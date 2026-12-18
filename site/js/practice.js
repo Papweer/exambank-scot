@@ -287,13 +287,14 @@ addEventListener("inkchange", () => {
     return f && !inkBelow(PR.run.items[+d.dataset.i].id, f.dataset.key, f.offsetHeight);
   })));
 });
-function respace(desks) {
-  if (!desks.length) return;
-  const view = scrollerOf(desks[0]), top = view === document.scrollingElement ? 0 : view.getBoundingClientRect().top;
-  const at = $$(".pr-desk .qdraw > [data-key]").find(f => f.getBoundingClientRect().bottom > top), desk = at?.closest(".pr-desk"), key = at?.dataset.key, y = at?.getBoundingClientRect().top;
-  for (const d of desks) paintDesk(d, C.q[PR.run.items[+d.dataset.i].id]);
-  const now = at && $$(".qdraw > [data-key]", desk).find(f => f.dataset.key === key);
-  if (now) view.scrollTop += now.getBoundingClientRect().top - y;
+function respace(desks) {                                   // (the line at the top of each frame kept there)
+  for (const d of desks) {
+    const v = $(":scope > .zm-view", d), top = v?.getBoundingClientRect().top;
+    const at = v && $$(".qdraw > [data-key]", d).find(f => f.getBoundingClientRect().bottom > top), key = at?.dataset.key, y = at?.getBoundingClientRect().top;
+    paintDesk(d, C.q[PR.run.items[+d.dataset.i].id]);
+    const now = at && $$(".qdraw > [data-key]", d).find(f => f.dataset.key === key);
+    if (now) $(":scope > .zm-view", d).scrollTop += now.getBoundingClientRect().top - y;
+  }
 }
 // Each part's mark and Question button beside the row of the scheme that draws it, resolved as the scheme
 // resolves it: its own row, or the row it is printed in (`same`), else a part's over it, else one under it, else the

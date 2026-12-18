@@ -1,11 +1,9 @@
 // A question zooms in its frame (.zm-view, sheetInto's: its sheet and the lines under it, .zm-doc), which fills its
 // desk, a sheet's pages in theirs (app.js sheetPages: .sp-doc in .sp-scroll) and a source's extracts in theirs
 // (fillSource). What is zoomed keeps the
-// size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. Where the screen
-// sets the frame's room (structure.css), the page never scrolls it: the frame scrolls down at rest, and both ways
-// zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller. Elsewhere
-// (Practice's paper all at once, which the page scrolls) the frame clips it at rest and is held, zoomed, no taller
-// than what shows it (frHold).
+// size the page lays it out at and is zoomed by a transform, so a zoom moves nothing else on the page. The screen sets
+// the frame's room (structure.css), and the page never scrolls it: the frame scrolls down at rest, and both ways
+// zoomed over a box (.zm-extent) as large as the zoomed content and its margins, the content's one scroller.
 // A gesture (zoom.js) begins, steps and ends: a step writes the transform alone, and the end lays out the scroll.
 // Zooms are in px per pt, as scaleBox's: z0 the resting size, its zoom z (0 at rest), up to zmax.
 const ZS = new WeakMap();                                  // a frame's state
@@ -112,8 +110,6 @@ function frSettle(st, c) {
   st.z = Math.max(st.z, frZ0(st));
   if (!frZoomed(st)) return frRest(st);
   st.k = st.z / frZ0(st);
-  const d = frHold(st);
-  if (d) { frMeasure(st); c = [c[0], c[1] - d]; }
   view.classList.add("zm-on");
   for (let i = 0; i < 2; i++) {                            // (again where its scroll bars took room from it)
     if (i) frMeasure(st);
@@ -130,55 +126,24 @@ function frSettle(st, c) {
   frObs.observe(view);
   for (const img of st.content.querySelectorAll("img[data-full]")) fullCheck(img);   // (a map's picture once drawn past its copy)
 }
-// Zoomed taller than its frame while the frame reaches past what shows it, the frame is held at the part that shows
-// (half the room at least), so its content scrolls down in it alone: the browser keeps a gesture on one scroller, and
-// a frame scrolling inside a page that scrolls it too took two to scroll through. Where its top was above the room,
-// what scrolls it scrolls by as much, so nothing on the screen moves. Returns how far its top moved down the screen
-function frHold(st) {
-  const { view } = st, { lo, hi, a, b, r } = frSeen(view);
-  if (st.W[1] * st.k + st.m[1][0] + st.m[1][1] <= st.V[1] + 0.5 || (r.top >= lo - 0.5 && r.bottom <= hi + 0.5) || b <= a) return 0;   // (off the screen: left where it is)
-  st.held ??= r.height;
-  const H = Math.max(b - a, Math.min(st.held, (hi - lo) / 2)), T = H > b - a ? clamp(r.top, lo, hi - H) : a;
-  Object.assign(view.style, { flex: "none", height: `${H}px` });
-  scrollChain(scrollerOf(view), 0, view.getBoundingClientRect().top - T);
-  return view.getBoundingClientRect().top - r.top;
-}
-// Back to its size. A frame taller than what shows of it (a booklet, a long question, full screen's) keeps the point
-// at the middle of what shows (or under the pointer: at) where it is on the screen, by its own scroll down at rest
-// where it has one (full screen's), or by what scrolls it
+// Back to its size, the point at the frame's middle (or under the pointer: at) kept where it is on the screen by the
+// frame's own scroll down
 function frRest(st, ease = false, at) {
   const { view, content } = st;
   for (const a of content.getAnimations()) a.finish();
   frMeasure(st);
-  const { lo, hi, a, b } = frSeen(view), y = at?.[1] ?? (a + b) / 2, top = view.getBoundingClientRect().top;
-  const z0 = frZ0(st), c = frShown(st), k = st.k, py = (y - st.at[1] - c[1]) / (st.z || z0);
+  const y = at ? at[1] - st.at[1] : st.V[1] / 2;
+  const z0 = frZ0(st), c = frShown(st), k = st.k, py = (y - c[1]) / (st.z || z0);
   view.scrollLeft = view.scrollTop = 0;
   view.classList.remove("zm-on");
   st.ext.style.display = "none";
-  if (st.held) { Object.assign(view.style, { flex: "", height: "" }); st.held = null; }
-  if (/auto|scroll/.test(getComputedStyle(view).overflowY)) view.scrollTop = st.P0[1] + z0 * py - (y - st.at[1]);
-  else if (view.offsetHeight > hi - lo + 1) scrollChain(scrollerOf(view), 0, st.at[1] + st.P0[1] + z0 * py - y);
-  const dy = top - view.getBoundingClientRect().top;      // (what scrolls it moved it)
+  if (/auto|scroll/.test(getComputedStyle(view).overflowY)) view.scrollTop = st.P0[1] + z0 * py - y;
   Object.assign(st, { z: 0, k: 1, t: [0, 0], s: frScroll(view) });
   frWrite(st);
   content.style.willChange = "";
   frObs.unobserve(view);
   if (ease && k !== 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    content.animate([{ transform: `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1] + dy}px) scale(${k})` }, { transform: "none" }], { duration: 150, easing: "ease-out" });
-}
-// The room that shows the frame down the screen: what scrolls it, in the window, less the page's bars. [lo, hi] the
-// room's, [a, b] the frame's part in it, r the frame's rect
-function frSeen(view) {
-  const r = view.getBoundingClientRect(), sc = scrollerOf(view);
-  let lo = 0, hi = innerHeight;
-  if (sc !== document.scrollingElement) { const p = sc.getBoundingClientRect(); lo = Math.max(lo, p.top); hi = Math.min(hi, p.bottom); }
-  for (const bar of $$("#navbar, #bottomnav, .pr-onefoot")) {
-    const p = bar.getBoundingClientRect();
-    if (!p.height) continue;
-    if (p.top < innerHeight / 2) lo = Math.max(lo, p.bottom);
-    else hi = Math.min(hi, p.top);
-  }
-  return { lo, hi, a: Math.max(r.top, lo), b: Math.min(r.bottom, hi), r };
+    content.animate([{ transform: `translate(${c[0] - st.P0[0] + st.s[0]}px, ${c[1] - st.P0[1] + st.s[1]}px) scale(${k})` }, { transform: "none" }], { duration: 150, easing: "ease-out" });
 }
 function frZoomTo(st, at, z) {
   zgEnd();
@@ -187,14 +152,12 @@ function frZoomTo(st, at, z) {
   frStep(g, z / g.z, at);
   frEnd(g, false);
 }
-// Laid out again (fitted to a new width, the window resized): the zoom's size kept, and the point at the middle of
-// what shows of the frame
+// Laid out again (fitted to a new width, the window resized): the zoom's size kept, and the point at the frame's middle
 function frRefit(st) {
   if (zg?.g?.st === st) zgEnd();
   if (!st.z) return;
-  const V0 = st.V, c = frShown(st, st.s), r = st.view.getBoundingClientRect(), V = [st.view.clientWidth, st.view.clientHeight];
-  const mid = (v, a, b) => { const lo = Math.max(0, -a), hi = Math.min(v, b - a); return hi > lo ? (lo + hi) / 2 : v / 2; };
-  frSettle(st, [0, 1].map(i => c[i] + mid(V[i], i ? r.top : r.left, i ? innerHeight : innerWidth) - mid(V0[i], i ? r.top : r.left, i ? innerHeight : innerWidth)));
+  const V0 = st.V, c = frShown(st, st.s), V = [st.view.clientWidth, st.view.clientHeight];
+  frSettle(st, [0, 1].map(i => c[i] + (V[i] - V0[i]) / 2));
 }
 const frObs = new ResizeObserver(es => {
   for (const { target } of es) {
@@ -234,19 +197,4 @@ function frAreaAt(t) {
   if (!v && t.closest(".b-pv-sheets")) return null;
   for (let a = t.closest("[data-zarea]"); !v && a; a = a.parentElement?.closest("[data-zarea]")) v = $(".desk > .zm-view", a);
   return v && getComputedStyle(v).visibility !== "hidden" ? frOf(v) : null;
-}
-
-function scrollerOf(el) {                                  // what scrolls it down: a panel, or the page
-  for (el = el.parentElement; el && el !== document.body; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
-  return document.scrollingElement;
-}
-function scrollChain(el, dx, dy) {                         // as far as el goes, the rest by what scrolls it, out to the page
-  while (el && (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5)) {
-    const [x, y] = frScroll(el);
-    el.scrollLeft = x + dx;
-    el.scrollTop = y + dy;
-    dx -= el.scrollLeft - x;
-    dy -= el.scrollTop - y;
-    el = el === document.scrollingElement ? null : scrollerOf(el);
-  }
 }

@@ -152,9 +152,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 - **The Draw button** floats in a corner of the question's area (`INK_AREAS`): at the foot's right in Practice and on
   a question's page, at the top right in Browse's window. It sits over that area's corner, taking no room. While
-  drawing is open (`.ink-open` on the root), the area is at least as tall as the bar (`--ink-h`, set on the area). In
-  a paper shown all at once it's sticky in the paper's corner, so it stays in view as the page scrolls; a negative
-  margin cancels its height there.
+  drawing is open (`.ink-open` on the root), the area is at least as tall as the bar (`--ink-h`, set on the area).
 - **The bar:** Pen, Highlighter, Text, Rubber, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
   card: five colours and five sizes; the rubber's has Line rubber, Partial rubber (which splits strokes) and three
   sizes. More holds Clear all (on a Practice paper, every question's, undone as one step), Draw with finger once a

@@ -202,7 +202,7 @@ web("a supplementary sheet: its words over the page unseen, copied as printed; i
   await page.mouse.move(doc.x + doc.width / 2, doc.y + 60);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
   await until(page, () => { const st = frViewAt($(".q-sheets .sp-doc")); return st.z > 1.5 * frZ0(st) && st.view.classList.contains("zm-on") && !st.ctl.hidden; }, null, "the wheel's zoom made");
-  const pan = () => page.evaluate(() => { const v = $(".q-sheets .sp-scroll"); return [v.scrollLeft, v.scrollTop + scrollerOf(v).scrollTop, String(getSelection()).length]; });
+  const pan = () => page.evaluate(() => { const v = $(".q-sheets .sp-scroll"); return [v.scrollLeft, v.scrollTop, String(getSelection()).length]; });
   const before = await pan();
   await page.mouse.move(doc.x + doc.width / 2, doc.y + 120); await page.mouse.down();
   await page.mouse.move(doc.x + doc.width / 2 - 90, doc.y + 60, { steps: 6 }); await page.mouse.up();

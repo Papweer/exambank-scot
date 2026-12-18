@@ -101,7 +101,8 @@ document.addEventListener("pointermove", ev => {
   if (g?.id !== ev.pointerId) return;
   const m = [ev.clientX, ev.clientY];
   if (!g.moved && Math.hypot(m[0] - g.from[0], m[1] - g.from[1]) > 4) { g.moved = true; if (g.hold) g.st.view.setPointerCapture?.(ev.pointerId); }
-  scrollChain(g.st.view, g.last[0] - m[0], g.last[1] - m[1]);
+  g.st.view.scrollLeft += g.last[0] - m[0];
+  g.st.view.scrollTop += g.last[1] - m[1];
   g.last = m;
 });
 function zmUp(ev) {

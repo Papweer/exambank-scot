@@ -458,7 +458,7 @@ function inkBar() {
     if (was === of) card.style.animation = "none";        // (the same card drawn again: no pop-in)
     card.style.top = `${clamp(b.offsetTop + b.offsetHeight / 2 - card.offsetHeight / 2, 0, a.firstElementChild.offsetHeight - card.offsetHeight)}px`;
   }
-  INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the bar taking no room in the area, the open area as tall as it)
+  INK.area?.style.setProperty("--ink-h", `${a.firstElementChild.offsetHeight}px`);   // (ink.css: the open area as tall as the bar)
 }
 const inkDrawn = () => $$(".sheet[data-q]", INK.area).map(inkOf).filter(ink => ink.strokes.length);   // (the area's: a paper's every question)
 const inkMore = () => `<div class="pop ink-card">${state.page === "practice" ? switchHtml('data-ink="spaces"', INK.spaces, "Expand answer spaces") : ""}${INK.pencil ? switchHtml('data-ink="finger"', INK.finger, "Draw with finger") : ""}

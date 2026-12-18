@@ -77,7 +77,7 @@ web("multiple choice clicked where printed: one at a time marked as its letter i
     b.scrollIntoView({ block: "center" });
     const st = frViewAt(b); frZoomTo(st, mid(), 2 * frZ0(st));
     const p = mid(); return document.elementFromPoint(...p) === b ? p : null; }, v);
-  const zoom = () => page.evaluate(() => { const v = $(".zm-view"), st = ZS.get(v); return [st.k, v.scrollLeft, v.scrollTop, scrollerOf(v.parentElement).scrollTop]; });
+  const zoom = () => page.evaluate(() => { const v = $(".zm-view"), st = ZS.get(v); return [st.k, v.scrollLeft, v.scrollTop]; });
   const before = await zoomAt(opts.wrong);
   assert.ok(before, "zoomed, the option is under the pointer");
   const shown = await zoom();

@@ -15,15 +15,10 @@
             box-shadow: 0 0 0 1px rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(255, 255, 255, .85); pointer-events: none; }
 .ink-ring[hidden] { display: none; }
 
-/* The bar in its area's corner, over the question. A paper all at once: sticky in its corner as the page scrolls, as
-   tall as the bar, its margin taking that back (and the paper's gap), so it takes no room */
+/* The bar in its area's corner, over the question */
 .ink-anchor { position: absolute; right: 16px; z-index: 6; }
 .ink-anchor[data-corner="br"] { bottom: 16px; }
 .ink-anchor[data-corner="tr"] { top: 16px; }
-.pr-paper > .ink-anchor { position: sticky; right: auto; bottom: calc(16px + var(--bottom-h, 0px)); align-self: flex-end; height: var(--ink-h, 0px);
-  margin: calc(-1 * var(--ink-h, 0px) - var(--gap-lg)) 4px 0 0; }   /* (its height the bar's as last measured: a new bar not moving the paper before its margin follows) */
-.app:has(.pr-timer) .pr-paper > .ink-anchor { bottom: calc(76px + var(--bottom-h, 0px)); }   /* (a paper's clock, fixed at the corner) */
-@container app (max-width: 719px) { .app:has(.pr-timer) .pr-paper > .ink-anchor { bottom: calc(16px + var(--bottom-h, 0px)); } }   /* (no clock in the corner) */
 .ink-open :has(> .ink-anchor) { min-height: calc(var(--ink-h) + 32px); }   /* (a short question's area as tall as the open bar) */
 .ink-bar { display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid var(--surface1); border-radius: calc(var(--r-btn) + 4px);
            background: var(--base); box-shadow: var(--shadow-pop); }
