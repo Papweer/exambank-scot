@@ -20,7 +20,13 @@ function cvFieldOrder() {
   for (const k of Object.keys(CV_FIELDS)) { const i = out.indexOf(k); if (i >= 0) at = i + 1; else out.splice(at++, 0, k); }
   return out;
 }
-const cvFieldOn = k => (CV.fieldOn || bdFormat().fields).includes(k);
+// the FOR OFFICIAL USE row's and the Mark box's rules (pt): six boxes at 197.3, 54.1, 28 tall, inside a .5 pt edge
+const CV_OFFICIAL = (() => {
+  let x = 197.8;
+  const cuts = [86.6, 57.9, 28.9, 57.9, 52.1].map(w => `M${round2((x += w) + 0.25)} 54.1V82.1`).join("");
+  return `M197.55 54.35H536.25V81.85H197.55Z${cuts}M493.75 108.25H535.25V149.75H493.75Z`;
+})();
+const cvFieldOn = k =>(CV.fieldOn || bdFormat().fields).includes(k);
 const cvFieldOf = key => CV_FIELDS[key] ? { key, ...CV_FIELDS[key], label: CV.labels[key] ?? CV_FIELDS[key].label, w: CV.widths[key] ?? CV_FIELDS[key].w }
   : { key, ...CV.own.find(f => f.key === key), w: CV.widths[key] ?? CV_CUSTOM_W };
 const CV_MM = 25.4 / 72;                                    // (mm to a pt: a box's least width is set in mm, as on paper)
@@ -80,8 +86,8 @@ function cvCover(pg, edit = false) {
     return h ? `<p data-part="${part}"${drag(part)}>${h}</p>` : "";
   }).join("");
   const official = def.answers && cvOn(book, "official");
-  return `<div class="cv-cover${def.answers ? " cv-answers" : ""}" data-cover="${book}"><i class="cv-rule"></i><i class="cv-rule cv-rule2"></i>
-    ${official ? `<div class="cv-official"><span>FOR OFFICIAL USE</span><i class="cv-obox">${[86.6, 57.9, 28.9, 57.9, 52.1, 54.8].map(w => `<i style="width:${w}px"></i>`).join("")}</i><span class="cv-markl">Mark</span><i class="cv-mark"></i></div>` : ""}
+  return `<div class="cv-cover${def.answers ? " cv-answers" : ""}" data-cover="${book}">${rulesSvg("M59.5 155H535.7M59.5 274H535.7", 1)}
+    ${official ? `<div class="cv-official"><span>FOR OFFICIAL USE</span><span class="cv-markl">Mark</span>${rulesSvg(CV_OFFICIAL)}</div>` : ""}
     <div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="cv-mast">${w("mast", true)}</div>
     <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${esc(C.subject)}</span>${w("name", true)}</div>
     <div class="cv-when">${w("date")}${w("time")}</div>

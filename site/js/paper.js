@@ -64,11 +64,11 @@ const spaceStep = (h, st, d) => st?.k === "lines" ? spaceRuled(Math.max(0, space
 // x origin in the block)
 function bdSpaceInk(style, h, dx = 0) {
   if (!style || style.k === "blank" || !h) return "";
-  const at = `left:${style.x0 + dx}px;width:${style.x1 - style.x0}px`;
-  if (style.k === "box") return h - style.top - style.pad > 4 ? `<i class="bd-abox" style="${at};top:${style.top}px;height:${h - style.top - style.pad}px"></i>` : "";
-  let out = "";
-  for (let y = style.first; y <= h - 1; y += style.pitch) out += `<i class="bd-arule" style="${at};top:${y}px"></i>`;
-  return out;
+  const x0 = style.x0 + dx, x1 = style.x1 + dx, b = h - style.pad;
+  if (style.k === "box") return b - style.top > 4 ? rulesSvg(`M${x0 + 0.25} ${style.top + 0.25}H${x1 - 0.25}V${b - 0.25}H${x0 + 0.25}Z`, 0.5, "bd-ink") : "";
+  const lines = [];
+  for (let y = style.first; y <= h - 1; y += style.pitch) lines.push(`M${x0} ${y + 0.25}H${x1}`);
+  return lines.length ? rulesSvg(lines, 0.5, "bd-ink") : "";
 }
 // the spaces inside a piece, top down (the builder's booklets and the editor's spaces)
 const bdInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);

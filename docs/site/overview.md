@@ -164,7 +164,7 @@ bundled as `CORE`.
 
 | Script | What it holds |
 |---|---|
-| `ui.js` | Helpers, icons, buttons, toasts and dialogs; `drawQuestion`, `drawScheme`, `fillSlots`, `sheet`, `scaleBox`; `QS_WORDS`, `ADAPTED`, `creditsOf` |
+| `ui.js` | Helpers, icons, buttons, toasts and dialogs; `drawQuestion`, `drawScheme`, `fillSlots`, `sheet`, `scaleBox`, `rulesSvg`; `QS_WORDS`, `ADAPTED`, `creditsOf` |
 | `app.js` | The course, loading, labels, sections, the practice record, sheets, thumbnails, share codes, routing |
 | `zoomview.js`, `zoom.js` | [Zoom and full screen](pages.md#zoom-and-full-screen-zoomjs-zoomviewjs): the frame; the gestures, the mouse and full screen |
 | `ink.js` | [Drawing on a question](pages.md#drawing-on-a-question-inkjs) |
@@ -187,6 +187,9 @@ Conventions:
   never the renderer's names (piece, text, run, maths, slot, rules, table, cell, group, figure, option, img, scheme).
 - Drawn questions are in pt (1 CSS px = 1 pt), scaled by a transform (`scaleBox`), never CSS `zoom`: WebKit draws no
   zoomed text below 9 px.
+- A printed page's own rules (the marker's grid, the answers table, answer spaces' lines, the covers' boxes) are SVG
+  strokes (`rulesSvg`, `.bd-rules`): a border is drawn in whole pixels before the transform, so scaled down a .5 pt one
+  can vanish.
 - The layout follows the app's width: `MODES` and `@container app` at 1280, 1024 and 720 px, with `(pointer: coarse)`.
 - A height from the screen's is in `dvh`, never `vh` (Safari's bars); a fixed least height in `svh`.
 - A button's arrow is on the side it goes.

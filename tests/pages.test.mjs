@@ -214,11 +214,11 @@ web("the builder draws a working space inside a part under its note; closed, the
 
 web("a part's ruled answer space prints the paper's lines, a line more at its pitch (N5 Computing Science 2024 Q7(b))", { at: "n5-computing-science/browse" }, async page => {
   await build(page, null, ["modern_2024_p1_q7"]);
-  await until(page, () => document.querySelector('.bd-space[data-part="b"] .bd-arule'));
-  const ruled = () => page.$$eval('.bd-space[data-part="b"] .bd-arule', els => els.length);
+  await until(page, () => document.querySelector('.bd-space[data-part="b"] .bd-ink path'));
+  const ruled = () => page.$$eval('.bd-space[data-part="b"] .bd-ink path', els => els.length);
   const before = await ruled(), printed = await page.evaluate(() => { const p = C.q.modern_2024_p1_q7.parts.find(p => p.label === "b"); return Math.floor((p.space - p.space_style.first) / p.space_style.pitch) + 1; });   // (a line at first, then every pitch)
   await page.evaluate(() => { const key = "modern_2024_p1_q7|b"; bdSetSpace(key, spaceStep(bdSpaceOf("modern_2024_p1_q7", "b"), bdSpaceStyle(key), 1)); });
-  await until(page, b => document.querySelectorAll('.bd-space[data-part="b"] .bd-arule').length === b + 1, before, "a line more");
+  await until(page, b => document.querySelectorAll('.bd-space[data-part="b"] .bd-ink path').length === b + 1, before, "a line more");
   assert.equal(before, printed, "the paper's lines");
 });
 

@@ -203,15 +203,14 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
 .bd-land .bd-pnum { top: 564.39px; }                       /* (as far from the foot as an upright page's) */
 /* the marking instructions as the SQA prints them (pt) */
 .bd-mshead { font-size: 11px; font-weight: bold; line-height: 14px; }
-.bd-mstable { background: #fff; color: #000; font-size: 11px; line-height: 1; }
+.bd-mstable { position: relative; background: #fff; color: #000; font-size: 11px; line-height: 1; }
 .bd-mstable table { border-collapse: collapse; }
-.bd-mstable :is(th, td) { width: 77.5px; height: 23.1px; padding: 0; border: .5px solid #000; text-align: center; box-sizing: border-box; }
+.bd-mstable :is(th, td) { width: 77.5px; height: 23.1px; padding: 0; text-align: center; }
 .bd-mstable th { height: 22.2px; background: #d9d9d9; font-weight: bold; }
 .bd-mstable td:is(:first-child, :last-child) { font-weight: bold; }
 .bd-mscover { position: absolute; inset: 0; font-size: 11px; line-height: 12.8px; }
 .bd-mscover .cv-badge { left: 41.2px; top: 47px; width: 130px; height: 103px; line-height: 117px; }   /* (its baseline 4.9 pt above the foot, as on the covers) */
 .bd-mscover .cv-badge[data-lv="ah"] { line-height: 118.6px; }
-.bd-msrule { position: absolute; left: 41.2px; top: 150px; width: 513.2px; border-top: .5px solid #000; }
 .bd-msmast { position: absolute; left: 183px; top: 90px; width: 300px; font-size: 16px; line-height: 19.8px; white-space: pre-line; }
 .bd-mslines { position: absolute; left: 40px; right: 40px; top: 317px; display: flex; flex-direction: column; align-items: center; gap: 21.8px; font-size: 17px; line-height: 20px; text-align: center; }
 .bd-msnote { position: absolute; left: 42.6px; top: 599px; width: 510px; }
@@ -332,14 +331,13 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
 .bd-margin span { display: grid; place-items: center; height: 28.3px; border-bottom: .5px solid #000; font-size: 6px; line-height: 7px; text-align: center; }
 /* a separate answer booklet (Mathematics'): the QUESTION NUMBER column at the left, each part's space ruled off under
    its number (but the first on a page), the margin at the right without MARKS; the marker's grid on its last page */
-.bd-abcol { position: absolute; left: 59.8px; top: 48.2px; width: 31.2px; height: 711.5px; border: 0 solid #000; border-width: 0 .5px; }
+.bd-abcol { position: absolute; left: 59.8px; top: 48.2px; width: 31.2px; height: 711.5px; }
 .bd-abcol span, .bd-abmargin span { display: block; height: auto; margin-top: -1.5px; border: 0; font-size: 6px; line-height: 7.2px; text-align: center; }
-.bd-abspace.bd-abrule { border-top: .5px solid #000; }
 .bd-abnum { position: absolute; left: 3.3px; top: 6px; font-size: 11px; line-height: 13.6px; white-space: nowrap; }
 .bd-extra.bd-abextra { top: 54px; left: 0; width: 100%; }
 .bd-markshead { position: absolute; right: 33.1px; top: calc(30px - var(--lift, 0px)); font-size: 10px; line-height: 12px; }   /* (over the marks, as printed: 530.5 to 562.2 pt) */
 .bd-marker { position: absolute; left: 163.2px; top: 168.6px; width: 268.9px; border-collapse: collapse; font-size: 10px; letter-spacing: .1em; }
-.bd-marker th, .bd-marker td { height: 22.2px; padding: 0; border: .5px solid #000; font-weight: normal; text-align: center; }
+.bd-marker th, .bd-marker td { height: 22.2px; padding: 0; font-weight: normal; text-align: center; }
 .bd-marker tr:first-child th { height: 28.7px; }
 .bd-marker td:first-child, .bd-marker th:first-child:not([colspan]) { width: 109.1px; }
 /* Section 1's instructions, the answer grid and its bubbles */

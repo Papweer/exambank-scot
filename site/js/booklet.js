@@ -623,7 +623,12 @@ function bdOwnPage(pg) {
       <b>${CREDITS_HEAD}</b><table>${pg.rows.map(r => `<tr><td>${esc(r.ref)}</td><td>${r.texts.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>`;
     case "turnfor": return `<div class="bd-blank"><b>[Turn over for ${pg.next}</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
     case "extra": return `<div class="bd-extra${bdFormat().answerBooks ? " bd-abextra" : ""}">${bdFormat().extra}</div>`;
-    case "marker": return `<table class="bd-marker"><tr><th colspan="2">For marker’s use</th></tr><tr><th>Question</th><th>Marks</th></tr>${"<tr><td></td><td></td></tr>".repeat(BD_MARKER_ROWS)}</table>`;
+    case "marker": {                                       // (at 163.2, 168.6 pt: its header 28.7 tall, its columns 109.1 and 159.8 wide)
+      const x0 = 163.2, x1 = 432.1, ys = [168.6, 197.3];
+      for (let i = 0; i <= BD_MARKER_ROWS; i++) ys.push(round2(ys.at(-1) + 22.2));
+      return `<table class="bd-marker"><tr><th colspan="2">For marker’s use</th></tr><tr><th>Question</th><th>Marks</th></tr>${"<tr><td></td><td></td></tr>".repeat(BD_MARKER_ROWS)}</table>
+        ${rulesSvg(`${ys.map(y => `M${x0} ${y}H${x1}`).join("")}M${x0} ${ys[0]}V${ys.at(-1)}M${x1} ${ys[0]}V${ys.at(-1)}M272.3 ${ys[1]}V${ys.at(-1)}`)}`;
+    }
   }
   return "";
 }
@@ -674,7 +679,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
     for (const b of pg.blocks) {
       const wrap = document.createElement("div"), wide = b.head === "section" || b.head === "end";
       const el = later && !b.el && b.draw ? null : bdBlockEl(b), drawn = el || b.draw;
-      wrap.className = `bd-block${drawn ? "" : " bd-space"}${!drawn && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}${pg.spaces ? ` bd-abspace${b.y > g.top + 0.5 ? " bd-abrule" : ""}` : ""}`;
+      wrap.className = `bd-block${drawn ? "" : " bd-space"}${!drawn && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}${pg.spaces ? " bd-abspace" : ""}`;
       if (b.item) wrap.dataset.item = b.item;
       if (b.part) wrap.dataset.part = b.part;
       if (b.key) wrap.dataset.key = b.key;
@@ -686,6 +691,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
       else if (b.style && !pg.spaces) wrap.insertAdjacentHTML("beforeend", bdSpaceInk(b.style, b.h, b.dx));   // (ruled, boxed)
       if (b.given) wrap.insertAdjacentHTML("beforeend", `<button class="bd-givenedit" title="Edit the stated result">Edit</button>`);   // (on the screen only: its click is the block's, bdGivenPop)
       if (b.style) wrap.dataset.dx = b.dx || 0;
+      if (pg.spaces && b.y > g.top + 0.5) wrap.insertAdjacentHTML("beforeend", rulesSvg(`M0 0.25H${BD_AB.x1 - BD_AB.x0}`));   // (ruled off from the one above)
       if (pg.spaces) wrap.insertAdjacentHTML("beforeend", `<b class="bd-abnum">${esc(b.num)}${b.cont ? "<br>(cont)" : ""}</b>`);
       a4.appendChild(wrap);
     }
@@ -703,7 +709,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
     if (pg.kind !== "cover" && BD.L.edges) a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);   // (as printed, unless left out: Layout's Grey edges)
     const back = ["extra", "graph", "additional", "answers"].includes(pg.kind);
     if (bdFormat().answerBooks && (pg.spaces || back))
-      a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol"><span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
+      a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol">${rulesSvg("M0.25 0V711.5M30.95 0V711.5")}<span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
     else if ((pg.kind === "questions" && pg.written) || back) a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
   } else if (pg.kind === "questions" && pg.written) a4.insertAdjacentHTML("beforeend", `<b class="bd-markshead">MARKS</b>`);
   if (pg.kind === "cover") {
@@ -764,6 +770,8 @@ function bdMcTable(ids) {                                  // the multiple choic
   const el = document.createElement("div");
   el.className = "bd-mstable";
   el.innerHTML = `<table><tr><th>Question</th><th>Answer</th><th>Mark</th></tr>${ids.map(id => `<tr><td>${bdNumbers()[id]}.</td><td>${esc(C.byId[id].ticks ? tickAnswer(C.q[id], C.byId[id].answer) : C.byId[id].answer || "–")}</td><td>${C.byId[id].marks}</td></tr>`).join("")}</table>`;
+  const w = 3 * 77.5, ys = [0, BD_MCH, ...ids.map((_, i) => round2(BD_MCH + (i + 1) * BD_MCR))];
+  el.insertAdjacentHTML("beforeend", rulesSvg(`${ys.map(y => `M0 ${y}H${w}`).join("")}${[0, 77.5, 155, w].map(x => `M${x} 0V${ys.at(-1)}`).join("")}`));
   return el;
 }
 // The marking instructions as the SQA prints them (measured from the 2025 National 5 instructions): a cover; "Marking
@@ -880,7 +888,7 @@ function bdSchemePages() {
     const a4 = document.createElement("div");
     a4.className = `bd-page bd-mspage${pg.land ? " bd-land" : ""}`;
     if (pg.g) a4.dataset.bottom = pg.g.bottom;
-    if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><i class="bd-msrule"></i><div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
+    if (pg.cover) a4.innerHTML = `<div class="bd-mscover">${rulesSvg("M41.2 150.25H554.4")}<div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
         <div class="bd-mslines">${F.msCover({ title: BD.title, course: C.name }).map(l => `<b>${esc(l)}</b>`).join("")}</div><div class="bd-msnote">${F.msNote.map(p => `<p>${esc(p)}</p>`).join("")}</div></div>`;
     for (const it of pg.items) {
       const wrap = document.createElement("div");

@@ -68,6 +68,9 @@ const html = s => { const t = document.createElement("template"); t.innerHTML = 
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const sum = (list, f = x => x) => list.reduce((s, x) => s + f(x), 0);
 const round2 = v => Math.round(v * 100) / 100;
+// a printed page's rules as SVG strokes (each path's data in pt from the parent's corner, the stroke centred on it): a
+// thin border is drawn in whole pixels before the page is scaled, so scaled down it can vanish, where a stroke is smoothed
+const rulesSvg = (d, sw = 0.5, cls = "") => `<svg class="bd-rules${cls && ` ${cls}`}" aria-hidden="true">${[d].flat().map(p => `<path d="${p}" fill="none" stroke="#000" stroke-width="${sw}" stroke-linecap="square"/>`).join("")}</svg>`;
 // a string's hash, for shuffling (a list sorted by the hashes of seed|id): FNV-1a, then murmur3's final mixing, without
 // which ids sharing a long prefix ("modern_2025_p1_q…") stay together and a set clusters by paper (Higher
 // Physics' 10 questions from 4.3 papers on average, 8.2 mixed, as a true shuffle)

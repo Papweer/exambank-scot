@@ -565,7 +565,7 @@ document.addEventListener("pointermove", ev => {
   d.pt = Math.min(d.max, spaceSnap(d.h0 + (ev.clientY - d.y) / bdPx(), d.style));
   const dy = d.pt - d.h0;
   d.el.style.height = `${d.pt}px`;
-  if (d.style) { for (const x of d.el.querySelectorAll(".bd-arule, .bd-abox")) x.remove(); d.el.insertAdjacentHTML("beforeend", bdSpaceInk(d.style, d.pt, d.dx)); }
+  if (d.style) { for (const x of d.el.querySelectorAll(".bd-ink")) x.remove(); d.el.insertAdjacentHTML("beforeend", bdSpaceInk(d.style, d.pt, d.dx)); }
   d.el.classList.toggle("bd-zero", !d.pt);
   for (const b of d.after) b.style.transform = dy ? `translateY(${dy}px)` : "";
   const s = $(".bd-stools");
