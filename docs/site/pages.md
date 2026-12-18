@@ -202,8 +202,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   pencil's first touch (`pointerType` `pen`, `inkPencil`) makes fingers scroll and zoom, and removes a finger's stroke
   begun in the last second (a palm). Safari's scroll under the pencil is stopped by cancelling its `touchstart`. Taps
   on the bar while the pencil draws are ignored. The Text tool places a text with a tap; a tap edits it and a drag
-  moves it. A text wraps at the sheet's right edge. The sheet clips without scrolling (`overflow: clip`), so lines typed
-  past its foot are cut off, as a stroke is.
+  moves it. A text wraps at the sheet's right edge. The sheet (on Practice's paper, its page) clips without scrolling
+  (`overflow: clip`), so lines typed past its foot are cut off, as a stroke is.
 - **The ink** is an SVG (`.ink`) and the texts (`.ink-tx`) inside the question's scaled box, so it zooms with the
   question. A stroke or a text belongs to the part it starts on (on a scheme, the row), in that part's own points, so
   showing or hiding parts doesn't move it. The card pictures in Browse and My library show it (`data-ink`, app.js).
