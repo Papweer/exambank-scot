@@ -11,8 +11,6 @@
 
 - A zoom in on a question narrower than its frame stays near its place at its size until it fills the frame, so the
   point under the pointer moves (`zmPlace`: the rule that ends a zoom out at that place works both ways).
-- The "DO NOT WRITE IN THIS MARGIN" column and the covers' write-in boxes can vanish zoomed out to about 50% (a .5 pt
-  border is drawn in whole pixels before it's scaled; their sizes come from layout, so they aren't SVG strokes).
 
 ## Load
 
