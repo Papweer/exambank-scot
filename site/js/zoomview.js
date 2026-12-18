@@ -12,11 +12,12 @@ const ZD = new WeakMap();                                  // a desk's last fram
 const ZMAX = 6 * PRINT;
 
 // One axis. V: the frame's room; Z: the zoomed content's size; m0, m1: the frame's padding; c: where the content's
-// edge is asked to be, from the frame's. Larger than the room, the content covers it within the padding; smaller, it
-// stays inside it. s: the scroll that shows it at c; extent: how far the frame scrolls.
-function zmPlace(V, Z, m0, m1, c) {
-  const a = V - m1 - Z;
-  c = clamp(c, Math.min(m0, a), Math.max(m0, a));
+// edge is asked to be, from the frame's; W, r: its size and place at rest. Larger than the room, the content covers it
+// within the padding; smaller, it stays inside it, and nearer its place at rest the nearer it is to its size at rest, so
+// a zoom out ends where the rest layout puts it. s: the scroll that shows it at c; extent: how far the frame scrolls.
+function zmPlace(V, Z, m0, m1, c, W, r) {
+  const a = V - m1 - Z, room = V - m0 - m1, u = Z < room ? clamp((Z - W) / (room - W), 0, 1) : 1;
+  c = clamp(c, r + (Math.min(m0, a) - r) * u, r + (Math.max(m0, a) - r) * u);
   const s = Math.max(0, m0 - c);
   return { c, s, extent: Math.max(V, Z + m0 + m1) };
 }
@@ -94,7 +95,7 @@ function frStep(g, f, at) {
   const { st } = g, z0 = frZ0(st);
   st.z = clamp(g.z * f, z0, Math.max(z0, st.zmax));
   st.k = st.z / z0;
-  st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i]).c + g.s[i] - st.P0[i]);
+  st.t = [0, 1].map(i => zmPlace(st.V[i], st.W[i] * st.k, ...st.m[i], at[i] - st.at[i] - st.z * g.p[i], st.W[i], st.P0[i]).c + g.s[i] - st.P0[i]);
   frWrite(st);
   return st.z / g.z;
 }
@@ -115,7 +116,7 @@ function frSettle(st, c) {
   view.classList.add("zm-on");
   for (let i = 0; i < 2; i++) {                            // (again where its scroll bars took room from it)
     if (i) frMeasure(st);
-    const P = [0, 1].map(j => zmPlace(st.V[j], st.W[j] * st.k, ...st.m[j], c[j]));
+    const P = [0, 1].map(j => zmPlace(st.V[j], st.W[j] * st.k, ...st.m[j], c[j], st.W[j], st.P0[j]));
     Object.assign(ext.style, { display: "block", width: `${P[0].extent}px`, height: `${P[1].extent}px` });
     view.scrollLeft = P[0].s;
     view.scrollTop = P[1].s;
