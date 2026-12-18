@@ -6,7 +6,6 @@
 - The editor has no drawing of shapes, no editing of a drawing's paths, no Edit on Practice's views, and no way to save
   a bank question's fixes into the course's content.
 - In the editor, untried: tapping a table's lines on a real tablet (12 px targets in short rows).
-- On an iPad, picking things in the editor goes wrong at times: what a tap picks is not always what was tapped.
 
 ## Zoom
 
