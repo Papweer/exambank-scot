@@ -161,9 +161,7 @@
 .pr-pname { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; min-width: 0; }
 .bd-page > .pr-qsheet { position: absolute; left: 0; width: 100%; max-width: none; overflow: visible; background: none; border-radius: 0; box-shadow: none; filter: none; }
 .pr-qsheet > .qdraw { height: 100%; }
-.pr-pages .bd-src { top: -11px; right: 0; display: flex; align-items: center; gap: 6px; font: 600 7.5px/1 var(--font); color: #555; }
-.pr-pages .bd-src::after { content: ""; flex: 1; border-top: .5px solid #bbb; }   /* (where a question is from, on a rule over it) */
-.pr-pages .bd-src .btn { order: 1; min-height: 0; height: auto; padding: 0; gap: 2px; font: inherit; color: inherit; background: none; }   /* (Star at the rule's end) */
+.pr-pages .bd-src .btn { min-height: 0; height: auto; padding: 0; gap: 2px; font: inherit; color: inherit; background: none; }   /* (Star at the rule's end) */
 .pr-pages .bd-src .btn svg { width: 8px; height: 8px; }
 .pr-pages .bd-src .btn[aria-pressed="true"] { color: var(--accent); }
 .pr-pages :is(.bd-givenedit, .bd-overmark) { display: none; }

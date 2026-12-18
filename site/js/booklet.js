@@ -344,7 +344,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
         sizeFrame(el, piece, 0);
-        if (src && L.source) el.insertAdjacentHTML("afterbegin", `<span class="bd-src">${esc((P ? longLabel : shortLabel)(C.byId[id]))}</span>`);   // (Practice's on a rule: practice.css)
+        if (src && L.source) el.insertAdjacentHTML("afterbegin", `<span class="bd-src">${esc(longLabel(C.byId[id]))}<i class="bd-srcrule"></i></span>`);
         P?.drew(el, part, id);
         return el;
       };

@@ -459,8 +459,7 @@ carries them ([My library](#my-library)).
 ### As a paper (`renderPaper`)
 
 - **The paper.** The set laid out on pages as the builder lays out a paper (`prLay`, through `bdAs`): one booklet, its
-  questions numbered throughout as the marking numbers them, where each is from on a rule over it (`source`, the long
-  label), Star at the rule's end (`prDrew`) and the acknowledgements on the last pages. The recipe's supplementary
+  questions numbered throughout as the marking numbers them, where each is from on a rule over it (`source`), Star at the rule's end (`prDrew`) and the acknowledgements on the last pages. The recipe's supplementary
   sheets, "[Turn over for SECTION 2" page and marker's grid are left out (`PR_SKIP`): the sheets open in the panel. A
   part left out is marked where it was, with Show (`q-show`).
 - **One frame.** The pages scroll and zoom in one frame filling the room under the bar (`.pr-pages`), as wide as it
@@ -621,7 +620,7 @@ for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as l
 | For the questions: Additional graph paper and diagrams | On/off | What questions bring to the back (`bdBackOf`); off, those pages and the line naming them go |
 | Questions: Numbering | Per section, Throughout | Not where the family fixes it |
 | Questions: Relabel parts | On/off | (`bdLabels`) |
-| Questions: Show where each question is from | On/off | |
+| Questions: Show where each question is from | On/off | Its long label on a rule over each question (`.bd-src`) |
 
 ### Adding questions and choosing parts
 
