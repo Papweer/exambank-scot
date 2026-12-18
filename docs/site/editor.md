@@ -67,7 +67,7 @@ and an editor's address says editing needs a bigger screen. While open it sets `
 ```
 the site's bar (none on a touch screen)
 ┌ way back · the question's name ─────────────────────────────────── ↶ ↷ │ Versions ⋯  saved state  Save ┐
-│ Text Formula Picture Table Answer space Part ─────── Several Group Ungroup Duplicate Delete │ Snap − Fit + │
+│ Text Formula Picture Table Answer space Part ─────── Several Group Ungroup Duplicate Delete │ Snap − % +   │
 │ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ── Layout ▾ Duplicate Delete │ ┌ This question ▾ ──────┐
 │   typing, in its place: B I U x² x₂ │ √ Ω │ Aa ≡▾ ─────── Esc ends            │ │ Part (b)(i)    − 2 +  │
 └───────────────────────────────────────────────────────────────────────────────┘ │ Topic [Selecting … ▾] │
@@ -87,24 +87,31 @@ the site's bar (none on a touch screen)
   picked ([below](#what-is-picked)), or the text's tools while typing. The panels come up beside it: the bar is painted
   and takes clicks everywhere but there (`--ea-top-h`, `--ea-side`). On a touch screen the site's bar is not shown
   (`setBare`), and the editor keeps a computer's sizes except handles and 16 px field text (an iPad zooms into smaller).
-- **Floating at the lower right:** Marking (shows or hides each part's marking, `ed-hidems`, `.ed-floatms`) and Trim
+- **Floating over the sheets' lower right corner:** Marking (shows or hides each part's marking, `ed-hidems`, `.ed-floatms`) and Trim
   Answer Space (`ED.trimSp`, `ed-trimsp`, on by default).
 - **The middle** holds a sheet per piece, each under its name; a click on the name picks the part. A part's name has
   its tools beside it, always shown: up, down, a part after, a sub-part, ⋯ (`ptCaption`). Each part's marking
   row is under its piece, the header over the first, unless Marking is off. A later row shows the line the scheme prints
-  as the row above's bottom (`edTopRuled`). Multiple choice has its answer under the stem as buttons.
+  as the row above's bottom (`edTopRuled`). Multiple choice has its answer under the stem as buttons. The questions'
+  credit line is under the sheets. The page never scrolls: the sheets scroll both ways in their frame (`.ed-desk`),
+  which fills the room to the screen's foot; the strips for picking several and for adding are over its top.
 - **The panels**, one over the other. The details: the question's line, then the part worked on (or last,
   `ED.lastPart`). Under it, the parts' list, as tall as the details leave room for and never under half the column;
-  past that the details' panel scrolls first (their height kept by `edSideObs`).
+  past that the details' panel scrolls first (their height kept by `edSideObs`). Each scrolls on its own.
 - **Narrow screens.** Below 1250 px the panel narrows and the text's tools show only while typing. Below 1000 px the
   panels open from Details.
 
-**Sheets and zoom** (`edCanvas`). Each piece is drawn by `renderPiece` with its slots filled and each marking row by
-`renderScheme`, on a sheet with `ED_PAD` of paper round it. The content is 1 px per pt, scaled by a transform. Fit is
-the default, at most 125 % of print (`PRINT`). Steps are 50-300 % (`ED_ZOOMS`); a gesture (zoom.js) sets any zoom, the page
-stretched as it goes and redrawn when it stops (`edZoomTo`, `edZoomAnchor`); a pinch's first 4 % does nothing. The page stays in its pane (`.ed-desk`).
+**Sheets and zoom** (`edCanvas`, `edScaleTo`). Each piece is drawn by `renderPiece` with its slots filled and each
+marking row by `renderScheme`, on a sheet with `ED_PAD` of paper round it. The content is 1 px per pt, scaled by a
+transform. A sheet's size, and the answer spaces and add buttons on it, are a `calc` of one scale on the canvas (`--s`,
+`edScaled`), so a zoom sets one value: no sheet is drawn again, and the text typed in keeps its editable copy. Fit
+(`ED.fit`) is the default, at most 125 % of print (`PRINT`), fitted again when the frame's width changes
+(`edCanvasObs`). The sheets zoom in their frame ([the site's zoom](pages.md#zoom-and-full-screen-zoomjs-zoomviewjs),
+`edFrameNew`), 50-300 % of print: − and + step, the % goes back to fit, and a gesture stretches the sheets as it goes
+and lays them out at the new zoom at its end (`edLay`), the place under the fingers kept (`edPin`). A press under way
+ends as a gesture starts (`edZoomStart`); a second finger held during a drag makes it straight, not a pinch.
 Outlines, handles and guides are in screen pixels (`.ed-over`). Sheets are built aside and swapped in, keeping the
-scroll.
+frame's scroll.
 
 **Drawn again after a change** (`edCanvas`, `ED.drawn`). Only blocks whose inputs changed are remade. Each keeps a
 signature of its frames, formula drawings (`edMathsDrawn`) and name; another covers what all sheets share (styles,
@@ -180,8 +187,8 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   one of a piece's table let go off every cell goes onto the piece. A marking row's stays in its cells. A piece's table's
   rows fit what they hold after (`edFitRows`).
 - **Scrolling in a gesture** (`edEdgeWatch`, `edEdgeScrolled`, `edScrolled`): moving, resizing, a rectangle, a table's
-  lines and bars and an answer space stay with the pointer as the page scrolls. Within `ED_EDGE` of the screen's foot, or
-  under the bar at its top, the page scrolls by itself, up to `ED_EDGE_SPEED`.
+  lines and bars and an answer space stay with the pointer as the frame scrolls (`edFrameScrolled`). Within `ED_EDGE` of
+  the frame's foot or top (`edSeen`), the frame scrolls by itself, up to `ED_EDGE_SPEED`.
 - **The menu** (`edMenu`): what is under the pointer, a table's actions, Cut, Copy, Paste, Duplicate, Group, Ungroup, Go
   inside, Delete.
 - **Copy and paste** work between pieces, marking rows and questions, and with other apps, by the browser's copy, cut
@@ -415,7 +422,7 @@ neighbour (`tbInsert`). One row and column stay.
 ## Parts
 
 **The parts' panel** (`ptSideHtml`) lists Question text, then a row a part, whole name, marks, the part worked on
-filled with the accent. The rows of the parts on the screen are in a band of it as the page scrolls, and the list
+filled with the accent. The rows of the parts in the frame's view are in a band of it as the frame scrolls, and the list
 scrolls to keep them in sight (`ptSeen`): a part whose text or marking row is on the screen, not just the paper round it. A move a row cannot make has no button, its place kept. A click picks it. Add a part is its last row. A click on a part's bare paper makes it the part worked on
 (`ptPartAt`).
 
@@ -485,7 +492,8 @@ marks set its row's max mark (`dtSetMarks`).
 
 - **Undo** keeps snapshots of what a save keeps (`bkSnapOf`). Each change is one step (`edChange`); a gesture one at its
   end (`edBegin`, `edCommit`). A change that throws leaves the copy as it was. Same-key changes within 1.2 s join;
-  typing within 1.5 s (`txEdit`). 200 steps. An undo or redo off the screen scrolls to what it changed (`edShowChange`).
+  typing within 1.5 s (`txEdit`). 200 steps. An undo or redo out of the frame's view scrolls it to what it changed
+  (`edShowChange`, `edShow`).
   While typing, Ctrl+Z and Ctrl+Y work with the focus off the text. A text an undo left empty goes when typing ends, and
   its words can still be redone (`keepRedo`).
 - **Drafts.** Written 500 ms after each change (`edDraftSoon`) and on leaving (`edDraftFlush`, `pagehide`, through

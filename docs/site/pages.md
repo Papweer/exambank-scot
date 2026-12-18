@@ -111,18 +111,23 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 
 - **One zoom for every surface** (a question, a sheet, the builder's pages, the editor's): Ctrl and the wheel (a
   trackpad's pinch), Safari's gesture events (a Mac's trackpad) and two fingers on a touch screen, each by the factor
-  since the gesture began, about the pointer or the fingers' middle (`zoomable`, `zoomOf`, `zg`). A surface gives
-  `find`, `begin`, `live` and `end`; one stretched as it goes makes its zoom at `end`: as a finger lifts, Safari's
-  gesture ends, or 200 ms after the wheel's last step. A pinch starts again as a finger is added or lifts; while two
+  since the gesture began, about the pointer or the fingers' middle (`zg`), zoom the frame under them (`frAreaAt`):
+  `frBegin`, `frStep` at each step, and `frEnd` as a finger lifts, Safari's gesture ends, or 200 ms after the wheel's
+  last step. A pinch starts again as a finger is added or lifts; while two
   fingers are down the browser's own pan is held off. On a touch screen Safari's gesture events only stop the page's
   zoom: the pointers do it.
-- **The frame** (`.zm-view`, zoomview.js) is what a question, its marking scheme, a source's extracts (all in one) and
-  a sheets panel's pages (`.sp-scroll`, made a frame as it is first zoomed: `frSheet`) zoom in. It fills the room the
+- **The frame** (`.zm-view`, zoomview.js) is what a question, its marking scheme, a source's extracts (all in one), a
+  sheets panel's pages (`.sp-scroll`, made a frame as it is first zoomed: `frSheet`), the builder's pages
+  (`.bd-scroll`) and the editor's sheets (`.ed-desk`) zoom in. It fills the room the
   screen gives it (structure.css), never sized by what it holds, and is the question's only scroller: the page never
   scrolls a question. At its size it scrolls down (`overflow: hidden auto`); zoomed, both ways over a box as large as
   the zoomed content and its margins (`.zm-on`, `.zm-extent`). So a zoom changes only how far the frame scrolls, with
-  one scroll bar and the browser's own scrolling. ↑ ↓ and Page Up and Down scroll the question's frame while the focus
-  is in no frame and nothing that takes those keys (the `keydown` listener in zoomview.js).
+  one scroll bar and the browser's own scrolling. ↑ ↓ and Page Up and Down scroll the question's frame (or the
+  builder's or the editor's) while the focus is in no frame and nothing that takes those keys (the `keydown` listener
+  in zoomview.js).
+- **Each surface sets its range** (`frNew`'s options): a question and a sheet from their size up (`zmax`); the
+  builder's pages 30 % to 300 % of print and the editor's 50 % to 300 % (`zmin`, `zmax`, `frRange`), so they also
+  zoom out below their size.
 - **A question** (`frameInto`, from `sheetInto`) zooms from its size to six times printed (`ZMAX`), about the point
   under the pointer or the fingers; a pinch never changes Question size. A pinch round the question zooms it too, never
   the page: in what holds it (`data-zarea`, `frAreaAt`; the browser's pinch is off there), not over sheets beside it
@@ -133,14 +138,23 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   the point under the fingers kept: nothing is laid out or scrolled, as Safari fights a scroll made while the fingers
   are down. Its end (`frEnd`, `frSettle`) sizes the box, sets the frame's scroll and rewrites the transform to match.
   `zmPlace` places it on each axis: larger than the frame, it covers it to the frame's padding; smaller, it stays
-  inside, nearer its place at its size the nearer it is to that size, so a zoom out ends with no jump. A gesture ending
-  within 6 % of its size eases back to it (150 ms; none with reduced motion).
+  inside, nearer its place at its size the nearer it is to that size, so a zoom out ends with no jump; smaller than at
+  its size, it stays at its place, centred across. Zoomed out, the content's box is shortened by a negative
+  `margin-bottom`, since a browser sizes the scroll from the box as laid out. A gesture ending within 6 % of its size,
+  either side, eases back to it (150 ms; none with reduced motion).
+- **The editor's sheets are laid out again at a gesture's end** (`frLay`, the frame's `lay` option) rather than left
+  transformed: the editor sizes them at the new zoom (`edLay`), and the frame's scroll puts the place under the
+  fingers back where it was (`edPin` finds it again). Its frame has no `.zm-extent`: the content as laid out sets how
+  far it scrolls, and nothing typed in is under the frame's transform.
 - **Back to its size** (`.zm-reset`, `frLabel`) shows the zoom as a % of printed size, over the frame's top right (in
-  Browse's window and on a sheet, its top left). Back at its size (`frRest`), the point at the frame's middle stays
-  where it is by the frame's scroll down, and the question is not scrolled across.
-- **Kept through a redraw** (`frFit`, from `fit`): a frame drawn again in the same desk with the same question (its
-  `key`), such as Practice's question once an option is clicked, keeps its zoom and the point shown, or at its size the
-  line at its top. Fitted to a new width (the marking scheme shown, the window resized), a zoomed frame keeps its zoom
+  Browse's window and on a sheet, its top left). The builder and the editor show it in their own button instead (the
+  `lab` option), which goes back to the size. Their − and + step through one list (`ZSTEPS`, `frNudge`), about the
+  frame's middle. Back at its size (`frRest`), the point at the frame's middle stays where it is by the frame's scroll
+  down, and the question is not scrolled across.
+- **Kept through a redraw** (`frFit`, from `fit`; `frKeep`): a frame drawn again in the same desk with the same
+  question (its `key`), such as Practice's question once an option is clicked, keeps its zoom and the point shown, or
+  at its size the line at its top. The builder's pages, drawn again at each change, are kept the same way by the page
+  (`#main`), their key the course and the paper loaded. Fitted to a new width (the marking scheme shown, the window resized), a zoomed frame keeps its zoom
   and its middle point (`frRefit`, also from a `ResizeObserver`), and one at its size the line at its top (`frTop`).
   Other content in the desk starts at its size.
 - **The mouse** drags a zoomed question or supplementary sheet or map (`.sp-drag`) to scroll it, holding the pointer
@@ -522,13 +536,17 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
   said); Print…, Share, Start a new paper, ⋯ (Practise this paper, Save a copy, All saved papers); the layout settings.
 - **What the pages show**: one switch over them, in words (`bdShows`): each booklet (`bdBookName`), Answer booklet,
   Marking scheme. A booklet's jumps to it, lit as the pages scroll.
-- **Zoom and pages across** float at the foot:
-  - zoom 50-150 %, or fit; Ctrl and the wheel or a pinch, 30-300 %, the point held (`bdZoomAt`, `bdPointAt`). A gesture
-    only stretches the pages until it ends, as script scrolling under fingers fights Safari's;
-  - one page or two across (`.bd-sheets[data-view="spread"]`, `qb-bdview`).
+- **Zoom and pages across** float over the frame's foot:
+  - − and + step from 30 % to 300 % of print, and the % (the zoom) goes back to fit; Ctrl and the wheel or a pinch
+    too, the point held. The pages zoom in their frame (`bdFrameNew`, [Zoom](#zoom-and-full-screen-zoomjs-zoomviewjs)),
+    fit being as wide as the room allows (`bdFit`). A redraw keeps the zoom and the place; another paper loaded starts
+    at fit. Hit tests on the pages use the zoom shown (`bdPx`);
+  - one page or two across (`.bd-sheets[data-view="spread"]`, `qb-bdview`), which goes back to fit.
 - **Narrower screens.** Below 1280 px the panel opens from Paper. Below 1024 px the contents too, from Contents, with
   Add beside it.
-- **Scrolling.** Both sides stay in view; the question in view is marked (`bdSpy`).
+- **Scrolling.** The page never scrolls: the pages scroll in their frame, filling the room to the screen's foot, and
+  the contents and the panel each in their own column. The booklets' switch and the zoom are over the frame. The
+  question in view is marked (`bdSpy`).
 
 ### The contents
 
