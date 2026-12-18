@@ -127,7 +127,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   scrolling, so a finger's keeps its momentum; the mouse drags it both ways. While a touch screen's pinch goes on, the
   box is moved down by a `translate` in place of a scroll, and the page or panel scrolls once at its end (`zmLand`):
   Safari fights a scroll made while the fingers are down. At its size, the box is not scrolled across. Back to its size
-  is at its top right (in Browse's window, its top left), outside the box (the zoom never moves it) and sticky in its desk, so it stays in view as the question scrolls past. A pinch ending within 6 % of its size goes back to it (a two-finger scroll's wobble). A
+  is at its top right (in Browse's window, its top left), outside the box (the zoom never moves it), over the frame's corner in its desk. A pinch ending within 6 % of its size goes back to it (a two-finger scroll's wobble). A
   mouse's double click zooms in or back, but on words or a formula, which it selects; a double tap zooms nothing.
   At its size a finger scrolls the page and the mouse selects. The content keeps its own transform (`scaleBox`) and
   is zoomed by CSS `scale`, so nothing is redrawn and it stays sharp. A Practice option is part of the
@@ -151,9 +151,10 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 ### Drawing on a question (`ink.js`, `ink.css`)
 
 - **The Draw button** floats in a corner of the question's area (`INK_AREAS`): at the foot's right in Practice and on
-  a question's page, at the top right in Browse's window. It's sticky in that area. Its height (`--ink-h`, set on the
-  area) is cancelled by a negative margin, so it takes no room; while drawing is open (`.ink-open` on the root), the
-  area is at least as tall as the bar.
+  a question's page, at the top right in Browse's window. It sits over that area's corner, taking no room. While
+  drawing is open (`.ink-open` on the root), the area is at least as tall as the bar (`--ink-h`, set on the area). In
+  a paper shown all at once it's sticky in the paper's corner, so it stays in view as the page scrolls; a negative
+  margin cancels its height there.
 - **The bar:** Pen, Highlighter, Text, Rubber, More, Undo, Redo, and Stop drawing. A second tap on a tool opens its
   card: five colours and five sizes; the rubber's has Line rubber, Partial rubber (which splits strokes) and three
   sizes. More holds Clear all (on a Practice paper, every question's, undone as one step), Draw with finger once a
@@ -282,10 +283,10 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
   - under its label, other papers it was printed in (`alsoIn`);
   - its head one band: title, tags (`tagRow`), Edit a copy, Previous and Next (arrow keys too, through every result),
     full screen, Close; S stars it, saying so (`starShown`);
-  - floating at the foot (`.b-pv-float`): the Question and Marking scheme switch (Answer for multiple choice, boxing the
+  - over its frame's foot (`.b-pv-float`), the frame keeping room under the question to clear them at its end: the Question and Marking scheme switch (Answer for multiple choice, boxing the
     answer in green: `optionBoxes`, `answeredInto`; M too), Open in new tab and Add to paper (`pvActs`);
-  - supplementary sheets beside it (`pvSheetsHtml`), the window widening, a switch where several. Below 1100 px under
-    the question;
+  - supplementary sheets beside it (`pvSheetsHtml`), the window widening, a switch where several, Open in new tab and
+    Add to paper over their frame's foot. Below 1100 px under the question;
   - sources first in that column ([Sources](#sources)).
 - **Add.** Each result has its own Add only while adding to a paper (`state.adding`, `bdAddingBar`); otherwise only the
   question opened has one.

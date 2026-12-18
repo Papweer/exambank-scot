@@ -172,24 +172,26 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-also { color: var(--subtext0); font-size: .88em; }
 .b-pv-head .b-tagrow { max-height: none; }                                  /* (the window: every tag, wrapped) */
 .b-modal-box .desk { --dpt: 16px; --dpb: 16px; --dpx: 10px; }
-.b-modal-box > .desk { flex: 1 1 auto; min-height: 120px; }               /* (the window's room, its frame the question's scroller) */
-.b-modal-box .desk > .zm-reset { align-self: flex-start; margin: 6px 0 calc(-36px - var(--gap)) 6px; }   /* (at the left: the Draw button is at the right) */
+.b-pv-q { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.b-modal-box > .b-pv-q { flex: 1 1 auto; min-height: 120px; }               /* (the window's room, its frame the question's scroller) */
+.b-pv-q > .desk { flex: 1 1 auto; min-height: 0; }
+.b-modal-box .desk > .zm-reset { right: auto; left: calc(var(--dpx) + 6px); }   /* (at the left: the Draw button is at the right) */
 .b-pv-edit { display: flex; gap: 4px; margin-right: 2px; }
 @container app (max-width: 899px) { .b-pv-edit .btn { width: var(--ctl-sm); padding: 0; } .b-pv-edit .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }   /* (narrow: its icons, named on hover) */
-/* Question and Marking scheme at the question's foot's left, Open in new tab and Add to paper at the window's foot's
-   right (with sheets beside the question, under them, with their switch at their left): floating over what scrolls
-   (sticky in it: the window, or a column), at its foot where it is short, under it at its end; their shadows small
-   enough to end inside what scrolls */
-.b-pv-float { position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  margin-top: auto; pointer-events: none; }
+/* Question and Marking scheme at the left of the question's frame's foot, Open in new tab and Add to paper at its right
+   (with sheets beside the question, at their frame's foot, with their switch at its left): over the frame, which keeps
+   room under what it shows for them to clear it at its end; their shadows small enough to end inside the column */
+.b-pv-float { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  pointer-events: none; }
 .b-pv-float > * { pointer-events: auto; }
-:is(.b-pv-q, .b-pv-sheets) > .b-pv-float { padding-inline: 10px; }
+.b-modal-box .b-pv-q > .desk { --dpb: calc(var(--ctl) + 30px); }
+.b-pv-sheets .sp-scroll { padding-bottom: calc(var(--ctl) + 30px); }
 .b-pv-tabs { flex: none; border: 1px solid var(--surface1); box-shadow: var(--shadow-paper); }
 .b-pv-float [data-act="side-tab"] { margin-right: auto; background: var(--base); border-color: var(--surface1); box-shadow: var(--shadow-paper); }   /* (a closed material's tab, beside them) */
 .b-pv-acts { display: flex; gap: 8px; }
 .b-pv-acts .btn { box-shadow: var(--shadow-paper); }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */
-.b-pv-sheets { display: flex; flex-direction: column; gap: 10px; }
+.b-pv-sheets { position: relative; display: flex; flex-direction: column; }
 .b-pv-sheets > .b-sheets-body { flex: 1 1 auto; min-height: 0; }
 .b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
 /* a phone: the window fills the screen between the bars, its question as wide as the screen allows */
@@ -236,8 +238,6 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-modal-box.with-sheets { width: min(1400px, 100%); overflow: hidden; }
 .b-pv-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 42%, 560px); gap: 12px; }
 .b-pv-q, .b-pv-sheets { min-height: 0; overflow: hidden; }
-.b-pv-q { display: flex; flex-direction: column; gap: 10px; }
-.b-pv-q > .desk { flex: 1 1 auto; min-height: 0; }                          /* (as tall as the sheets beside it: room for a zoom) */
 .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 40%, 560px); }
 .q-sheets { padding: calc(var(--pad) - 10px); }
 @container app (max-width: 1099px) {

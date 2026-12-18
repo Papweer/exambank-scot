@@ -97,7 +97,7 @@
 /* the question's panel and the scheme's: the desk fills the panel, its frame the one scroller (zoomview.js), its bar's
    room kept (structure.css) so the drawing never changes width; Qualifications Scotland's words under it in the frame */
 .pr-spanel { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; overflow: hidden; }
-.pr-scroll { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: calc(var(--pad) * .6) var(--pad) 0; border-bottom: var(--pad) solid transparent;
+.pr-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: calc(var(--pad) * .6) var(--pad) 0; border-bottom: var(--pad) solid transparent;
               display: flex; flex-direction: column; }
 .pr-scroll > * { flex: none; }
 .pr-scroll > .desk { flex: 1 1 auto; min-height: 0; }      /* (the panel's height: room for a zoom) */
@@ -144,7 +144,6 @@
 .pr-section { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 -4px; font-size: 1.1em; font-weight: 600; }
 .pr-section .dim { font-size: .82em; font-weight: 500; }
 .pr-pq { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: calc(var(--sticky-top) + 70px); }
-.pr-pq .desk > .zm-reset { top: calc(var(--sticky-top) + 70px); }   /* (a question's zoom held under the bar) */
 .pr-qhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .pr-pq-body { display: flex; align-items: flex-start; gap: var(--gap); }
 .pr-pq-body .desk { flex: 1; align-self: stretch; min-width: 0; }   /* (as tall as the letters beside it) */
@@ -261,7 +260,6 @@
   .pr-one, .pr-one.wide, .pr-one.solo { display: flex; flex-direction: column; }
   .pr-spanel { overflow: visible; }
   .pr-scroll { overflow: visible; }
-  .pr-scroll .desk > .zm-reset { top: calc(var(--sticky-top) + 70px); }   /* (the page: under the bar held in view) */
   .pr-marks-panel { position: sticky; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 5; max-height: 50dvh; box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
   .pr-answer .answer-opts { flex-direction: row; align-self: auto; }
   .pr-answer .answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); }

@@ -367,8 +367,8 @@ document.addEventListener("click", ev => {
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = pvSides(e);   //  sheets beside it
-  // (as much height for the question as can be: its tags under its title; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
-  //  right, floating over what scrolls and under it at its end: with sheets beside it, under them, with their switch)
+  // (as much height for the question as can be: its tags under its title; Question and Marking scheme at its frame's foot's left and Open in new tab and Add to paper at its
+  //  right, over the frame: with sheets beside it, over theirs, with their switch)
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
                 calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
@@ -377,9 +377,9 @@ function modalHtml() {                                     // a question opened 
       ${tagRow(tags)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
-    ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q" data-zarea>${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
+    ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q" data-zarea>${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : `<div class="b-pv-q">${q}</div>`}`;
 }
-// (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
+// (where sheets are beside the question, its actions are theirs, at the right of their frame's foot; one column, the
 //  question's again: browse.css shows the one in place)
 const questionTabs = (e, cur, act, cls) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], cur, act, cls);
 const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("external")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
