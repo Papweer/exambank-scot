@@ -367,14 +367,11 @@ document.addEventListener("click", ev => {
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = pvSides(e);   //  sheets beside it
-  // (as much height for the question as can be: its tags under its title; Question and Marking scheme at its frame's foot's left and Open in new tab and Add to paper at its
+  // (as much height for the question as can be: its head one row; Question and Marking scheme at its frame's foot's left and Open in new tab and Add to paper at its
   //  right, over the frame: with sheets beside it, over theirs, with their switch)
-  const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
-                calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
     <div class="b-pv-float">${questionTabs(e, B.previewTab, "b-tab", "b-pv-tabs", supps.length ? [["sheet", paneName(supps)]] : [])}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
-  return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}
-      ${tagRow(tags)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
+  return `<div class="b-pv-head"><div class="b-pv-title"><b${alsoIn(e) ? ` title="${esc(alsoIn(e))}"` : ""}>${esc(longLabel(e))}</b><span>${plural(e.marks, "mark")}</span>${recTag(e.id)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
     ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q" data-zarea>${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : `<div class="b-pv-q">${q}</div>`}`;

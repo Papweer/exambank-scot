@@ -318,8 +318,8 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
 - **Cards or a table**, in pages of 24. A card's picture is the whole question, drawn small, its units and topics a line
   each, those that fit (`tagRow`), all named on hover. The reference is a link: a click opens it over the results, Ctrl-click in a new tab.
 - **A question opened over the results** (`modalHtml`), the bars staying in use:
-  - under its label, other papers it was printed in (`alsoIn`);
-  - its head one band: title, tags (`tagRow`), Edit a copy, Previous and Next (arrow keys too, through every result),
+  - its head one row: title (naming other papers it was printed in on hover: `alsoIn`), marks, your last try, Edit a
+    copy, Previous and Next (arrow keys too, through every result),
     full screen, Close; S stars it, saying so (`starShown`);
   - over its frame's foot (`.b-pv-float`), the frame keeping room under the question to clear them at its end: the Question and Marking scheme switch (Answer for multiple choice, boxing the
     answer in green: `optionBoxes`, `answeredInto`; M too), Open in new tab and Add to paper (`pvActs`);

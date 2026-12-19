@@ -142,8 +142,8 @@ web("a question printed in other papers too names them in Browse's window and on
     B.q = ref; const bySearch = results().some(e => e.id === id); B.q = "";
     return { byYear, bySearch }; }, copy), { byYear: true, bySearch: true });
   await page.evaluate(id => { B.preview = id; updateResults(); }, copy.id);
-  await until(page, () => document.querySelector(".b-modal .b-pv-also"));
-  assert.equal(await page.$eval(".b-modal .b-pv-also", el => el.textContent), copy.also);
+  await until(page, () => document.querySelector(".b-modal .b-pv-title b"));
+  assert.equal(await page.$eval(".b-modal .b-pv-title b", el => el.title), copy.also);
   await page.evaluate(id => { B.preview = null; updateResults(); go("question", id); }, copy.id);
   await until(page, () => document.querySelector(".pagehead .ph-sub"));
   assert.equal(await page.$eval(".pagehead .ph-sub", el => el.textContent), copy.also);
