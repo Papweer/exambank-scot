@@ -11,11 +11,11 @@ and its topic too only when it has no content of its own. A question's unit is t
 `SKILLS` only when it has no content topic.
 
 ### ODU — Our Dynamic Universe
-- `ODU.motion` — Motion: equations and graphs (suvat, displacement/velocity/acceleration-time graphs, vectors & scalars, resultant/components of vectors, relative velocity)
+- `ODU.motion` — Motion: equations and graphs (suvat in a straight line, displacement/velocity/acceleration-time graphs, bouncing objects and objects thrown upwards)
 - `ODU.forces` — Forces, energy and power (Newton's laws, free-body diagrams, resolving forces on slopes, tension, lifts, terminal velocity, work done, Ep/Ek, power, conservation of energy)
 - `ODU.collisions` — Collisions, explosions and impulse (momentum conservation, elastic/inelastic, kinetic energy in collisions, impulse, force-time graphs, Newton's 3rd law in explosions)
 - `ODU.gravitation` — Gravitation (projectiles, satellites/orbits, Newton's universal law of gravitation)
-- `ODU.relativity` — Special relativity (frames of reference, constancy of c, time dilation, length contraction)
+- `ODU.relativity` — Special relativity (relative velocity at everyday speeds, frames of reference, constancy of c, time dilation, length contraction)
 - `ODU.universe` — The expanding Universe (Doppler effect for sound, redshift, Hubble's law, age/expansion of universe, dark matter/dark energy, Big Bang evidence, CMB, peak wavelength vs temperature of stellar objects)
 
 ### PW — Particles and Waves
