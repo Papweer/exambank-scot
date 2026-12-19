@@ -777,7 +777,10 @@
     ],
     "given": "The stationary points of the curve with equation y = f(x) occur at x = 2/3 and x = -2.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 12,

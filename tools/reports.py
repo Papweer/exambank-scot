@@ -13,7 +13,7 @@ one "Question paper" or "Component 1"), each comment under a heading naming one 
 From 2022 they define their words: "most" over 70% (2025: 70% or more), "many" 50-69%, "some" 25-49%, "a few" under 25%;
 2019 uses the same words undefined. An entry's band is the first such word in its comment's first sentence, turned round
 when that clause says candidates could not ("Many candidates could not …": some), lowered by a smaller one later in the
-sentence or in a "However, …" after it, for what the part asks in full ("Many could sketch the graph, although only some
+sentence or in a "However, …" or a "Few candidates …" after it, for what the part asks in full ("Many could sketch the graph, although only some
 correctly": some); in the list of parts found demanding, "Many candidates referred to …" (what they did instead of the
 task) turned round too, and in the list of parts done well, the task's own words ("described … poor practice") never
 turn it; a comment with no such word but "did well" is "most", one saying candidates "had difficulty" or that it "was
@@ -42,7 +42,7 @@ TURNED = {"most": "a few", "many": "some", "some": "many", "a few": "most"}
 DID = (r"(?:(?:correctly|successfully|then|also|fully)\s+)?"
        r"(?:were\s+able|could\b(?!\s*not)|able\b|managed|went on to|justified|explained|showed|gave|stated|identified|"
        r"described|completed|calculated|determined|derived|drew|sketched|suggested|took account|made it clear|"
-       r"included|obtained|gained|processed|equated|factorised|differentiated|integrated|simplified|solved|"
+       r"included|obtained|gained|processed|equated|factorised|differentiated|integrated|simplified|solved|checked|"
        r"expressed|evaluated|interpreted|proved|communicated|reached|arrived|selected|knew|understood|recognised|answered)"
        r"(?![^.,;]*?\b(?:incorrect(?! statement)|incorrectly|wrong|wrongly)\b)")   # (doing the task, not "stated
                                             # incorrectly"; "could choose an incorrect statement" is the task, the
@@ -81,7 +81,10 @@ def read_band(comment, listed=None):
                                                        #  N5 Design and Manufacture 2022's "Candidates were asked …";
                                                        #  Environmental Science's topic phrase, "Stating a role of …",
                                                        #  a sentence with no candidates in it, the next naming a band)
-    then = said[i + 1] if len(said) > i + 1 and re.match(r"However,|Only (?:some|a few)\b", said[i + 1]) else ""
+    then = said[i + 1] if len(said) > i + 1 and re.match(r"However,|Only (?:some|a few)\b|(?:Very )?[Ff]ew candidates\b(?! gained (?:partial|\d marks? for only))",
+                                                    said[i + 1]) else ""
+                                                       # ("Few candidates checked the endpoints …"; not a minority's
+                                                       #  partial credit, N5 Chemistry 2025 Q10(b)(iii))
     main = first.split(",", 1)[1] if re.match(r"(although|while|despite)\b", first, re.I) and "," in first else first
     for text in dict.fromkeys([main, first]):          # ("Although most could …, many did not …": the main clause
         band, how = _band(text, then, listed)          # says it; the whole sentence when the main clause names no
