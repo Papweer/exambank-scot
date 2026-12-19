@@ -20,7 +20,7 @@ The skills topics are needed in the same way. A part needs `SKILLS.map` when its
 
 The main topic is the topic of the part's situation: the content the part is about, as the paper's section and the course report would name it. A part of a global issue's question has that issue as its main topic. The skills question (Paper 2's last question in the papers from 2019, the "Application of geographical skills" question before) has `SKILLS.map` as its main topic. For a part whose marks need only a skills topic, it's that skill. Every part has its main topic, even when its marks need only National 5 content. The test above decides only which other topics a part needs beside its main one.
 
-The `OFF` topics are content the current Higher course doesn't teach, from earlier Higher courses, when the part's marks are for that content itself. The older papers (Old Higher 2008–2015, and the CfE Higher 2015–2018) were set for earlier courses and have such parts. A question set in an older paper's format, or in an older paper, needs no `OFF` topic when the content its marks test is on the course.
+The `OFF` topics are content the current Higher course doesn't teach: content from earlier Higher courses, and National 5 content the current Higher course doesn't teach again (the UK's weather, depressions, fronts and synoptic charts, environmental hazards, tourism, trade and globalisation), when the part's marks are for that content itself. The older papers (Old Higher 2008–2015, and the CfE Higher 2015–2018) were set for earlier courses and have such parts. A question set in an older paper's format, or in an older paper, needs no `OFF` topic when the content its marks test is on the course.
 
 Still on the current course, though they may look old: the global heat budget, atmospheric and oceanic circulation, air masses and the Intertropical Convergence Zone, hydrographs, glaciated and coastal landforms, the three soils, population data collection, population structure and migration, rural land degradation and land-use conflicts, urban housing and transport in developed and developing world cities, river basin management, development indicators, water-related diseases and primary healthcare, global climate change, energy, and the census.
 
@@ -48,6 +48,7 @@ TOPIC LIST
 - `OFF.european`: European regional inequalities. The old Higher's issue: core and periphery, the causes of regional disparities, EU and national policies to reduce them.
 - `OFF.limestone`: Upland limestone landscapes. Limestone surface and underground features and their formation.
 - `OFF.succession`: Vegetation succession. Sand dune and other successions, and climax vegetation.
+- `OFF.other`: Other content the current course doesn't teach. National 5 content not taught again at Higher, and other earlier courses' content, as TOPICS defines.
 - `OFF.wording`: Older wording. Wording the current course doesn't use, as TOPICS defines it.
 
 KIND OF TASK

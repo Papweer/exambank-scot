@@ -74,6 +74,7 @@ European Regional Inequalities are no longer on the course (`OFF`).
 - `OFF.european` — European regional inequalities (the old Higher's Paper 2 issue, 2008-2015: core and periphery, the causes of regional disparities, EU and national policies to reduce them)
 - `OFF.limestone` — Upland limestone landscapes (the old Higher's Lithosphere, 2008-2015: Carboniferous limestone surface and underground features, their formation)
 - `OFF.succession` — Vegetation succession (the old Higher's Biosphere, 2008-2015: sand dune succession, climax vegetation)
+- `OFF.other` — Other topics (National 5 content the current Higher doesn't teach again, such as the UK's weather, depressions and fronts, and environmental hazards; anything else not on the current course)
 
 ## Challenging — in Higher Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was:
