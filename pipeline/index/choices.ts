@@ -4,7 +4,7 @@
 
 import { linesOf, wordsIn, type IxDoc } from "./doc.ts";
 import { coverPage, covers, paperOf, type Heading, type SectionStart } from "./headings.ts";
-import { CHOOSE } from "./numbers.ts";
+import { CHOOSE, ONE_TASK } from "./numbers.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
@@ -48,6 +48,12 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
                                                     // list of texts, each with questions of its own, N5 Media's)
       const mine = questions.filter((q) => q.part === first.part).map((q) => q.q);
       if (mine.length > COUNTS[m[1]!.toUpperCase()]!) listed(p, COUNTS[m[1]!.toUpperCase()]!, mine);
+    }
+    for (const line of linesOf(ix.page(p))) {      // ("Attempt ONE task only" inside the first task it chooses among: it and the
+      const m = ONE_TASK.exec(line.text.trim());    //  part's tasks after it, Higher ESOL's Part 2)
+      const at = m && questions.filter((q) => q.page < p || (q.page === p && q.box[1] <= line.y)).at(-1);
+      const mine = at?.unnumbered ? questions.filter((q) => q.part === at.part && q.unnumbered && (q.page > at.page || (q.page === at.page && q.box[1] >= at.box[1]))).map((q) => q.q) : [];
+      if (m && mine.length > COUNTS[m[1]!.toUpperCase()]!) listed(p, COUNTS[m[1]!.toUpperCase()]!, mine);
     }
   }
   starts.forEach((s) => {                         // ("Attempt Question 5 and ONE other question": the rest of its section

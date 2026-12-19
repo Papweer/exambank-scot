@@ -153,20 +153,24 @@ export function matchFixedWhole(v: Vocabulary, c: string): Fixed | null {
 }
 
 /** G8's grammar, a line setting up several questions ("Questions 24 and 25 refer to …", "In your answers to Questions 8, 9
- *  and 10 you should …"): from its head word, two numbers or more ("and", "to" and commas between), then a set-up verb ->
- *  the numbers, else null. words: the head's and those after it on its line, then the next line's first (the verb may
- *  wrap); shared by the index's setUp and furniture's section chain, which keeps such a line */
+ *  and 10 you should …", ESOL's "Questions 5–7: Choose …"): from its head word, two numbers or more ("and", "to", a dash
+ *  and commas between), then a set-up verb, a colon or the first of them numbered under it (N5 ESOL 2023's "Questions
+ *  19–20" alone on its line over "19.") -> the numbers, else null. words: the head's and those after it on
+ *  its line, then the next line's first (the verb may wrap); shared by the index's setUp and furniture's section chain,
+ *  which keeps such a line */
 export function setUpNumbers(v: Vocabulary, words: readonly string[]): number[] | null {
   const ix = v.index;
   if (words[0]?.toLowerCase() !== ix.setupHead.toLowerCase()) return null;
-  const nums: number[] = [];
-  let range = false, j = 1;
-  for (; j < words.length && /^(?:and|to|,|\p{Nd}{1,2},?)$/u.test(words[j]!); j++) {
-    const t = words[j]!.replace(/,$/, "");
-    if (t === "to") range = true;
+  const ts = words.slice(1).flatMap((w) => w.split(/([–−-])/u).filter(Boolean)), nums: number[] = [];
+  let range = false, colon = false, j = 0;
+  for (; j < ts.length && !colon && /^(?:and|to|[–−-]|,|\p{Nd}{1,2}[,:]?)$/u.test(ts[j]!); j++) {
+    const t = ts[j]!.replace(/[,:]$/, "");
+    colon = ts[j]!.endsWith(":");
+    if (t === "to" || /^[–−-]$/u.test(t)) range = true;
     else if (/^\p{Nd}+$/u.test(t)) { const n = Number(t); if (range && nums.length) for (let q = nums[nums.length - 1]! + 1; q <= n; q++) nums.push(q); else nums.push(n); range = false; }
   }
-  return nums.length >= 2 && j < words.length && ix.setupVerbs.includes(words[j]!) ? nums : null;
+  const next = ts[j] ?? "";
+  return nums.length >= 2 && (colon || ix.setupVerbs.includes(next) || next === `${nums[0]}.`) ? nums : null;
 }
 
 const LONG_TITLE = 6, MIDDLE_WORDS = 3;   // words: a title this long may print its middle words on a line of their own, this many

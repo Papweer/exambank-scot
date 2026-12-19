@@ -69,7 +69,7 @@ const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―−-]\s*(.+)$/iu, PAR
                                                     // read as a minus sign: old Higher French 2015's "SECTION 2 − WRITING − 10 marks")
 const AT_MARGIN = 2;                // pt: a line starting this near the page's leftmost text stands at the margin
 const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, STUDY_HEAD = /^HISTORICAL\s+STUDY\s*:\s*(.+)$/iu, PART_ALONE = /^Part\s+(\p{Nd}|[A-Z])$/u;
-const TITLE_MARKS = /^(\p{Lu}[\p{Lu}\s’'-]*\p{Lu})\s*[—–―-]\s*\p{Nd}+\s+marks$/u;   // (a paper's own heading: AH English's "LITERARY STUDY — 20 marks")
+export const TITLE_MARKS = /^(\p{Lu}[\p{Lu}\s’'-]*\p{Lu})\s*[—–―-]\s*\p{Nd}+\s+marks$/u;   // (a paper's own heading: AH English's "LITERARY STUDY — 20 marks")
 /** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's Paper 2, a part),
  *  "HISTORICAL STUDY: BRITISH HISTORY" (its Paper 1, a section), old AH History's "(1)  Northern Britain from the Romans
  *  to AD 1000" (a section, its field), and a part's name alone, "Part 2" or "Part B" (2021's maths papers, "Attempt EITHER

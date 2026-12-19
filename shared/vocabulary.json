@@ -649,7 +649,7 @@
   "innerMargin": "^innermargin$",
   "schemeCover": "Marking",
   "translate": "^Read the following passage carefully\\b.*\\btranslate\\b",
-  "writeTask": "\\b\\d{2,3}\\s*[–-]\\s*\\d{2,3}\\s*(?:words|mots|Wörter|palabras|parole)\\b",
+  "writeTask": "\\b\\d{2,3}\\s*[–−-]\\s*\\d{2,3}\\s*(?:words|characters|mots|Wörter|palabras|parole)\\b",
   "leadIn": "^(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–-]|and)\\s*\\d+)?\\)\\.?$"
  },
  "stamp": {

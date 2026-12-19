@@ -22,6 +22,7 @@ export const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 const CONTINUED = /^\(?continued\b/i;
 export const HEAD_NUM = /^Q?(\p{Nd}{1,2}):?$/u, DASH_START = /^[—–―:-]/, PAGE_REF = /\(?\bpages?\s*\p{Nd}+(?:\s*[–−-]\s*\p{Nd}+)?\)?$/iu, COVER_TOTAL = /Total marks\s*[—–―-]\s*\p{Nd}/u;
 export const CHOOSE = /^Choose\s+(ONE|TWO)\s+(?:of|from)\s+the\s+following\b/iu;   // (a part's rubric over its tasks: Higher French's scenarios)
+export const ONE_TASK = /^Attempt\s+(ONE|TWO)\s+tasks?\s+only\b/iu;   // (inside the first task it chooses among, under its heading and mark: Higher ESOL's Part 2)
 /** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet") */
 const faceOf = (f: Family) => lookOf(f) ?? f;
 

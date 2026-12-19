@@ -11,8 +11,8 @@ import { median } from "../core/stats.ts";
 import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary.ts";
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { coverPage, headings, paperOf, sections, type Heading } from "./headings.ts";
-import { candidates, CHOOSE, numberedBand, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
+import { coverPage, headings, paperOf, sections, TITLE_MARKS, type Heading } from "./headings.ts";
+import { candidates, CHOOSE, numberedBand, ONE_TASK, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
 import { reach } from "./regions.ts";
@@ -54,7 +54,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   let letter: string | null = null;                 // (the last part heading's letter, its lone "Question" not yet seen)
   let section = 1;                                  // (the paper's last "SECTION n" heading's number)
   const translate = new RegExp(v.translate), writeTask = new RegExp(v.writeTask, "u"), paperTwo = new RegExp(v.paperTwo);
-  let task = 0, numbered = false, open: { p: number; x: number; y: number; h: number } | null = null;   // (writing tasks since the
+  let task = 0, numbered = false, chose = false, open: { p: number; x: number; y: number; h: number } | null = null;   // (writing tasks since the
                                                     // last cover, a number seen since, the first line after the last task's end)
   for (let p = 0; p < ix.pages; p++) {
     const page = ix.page(p), cands = candidates(page, v.questionWord, coverPage(ix, p));
@@ -70,15 +70,21 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       const t = l.text.trim(), w = l.words[0]!;      //  line after a cover's total, a section heading, a rubric's "Choose one of the
       const sec = /^SECTION\s+\p{Nd}/u.test(t);     //  following", an "OR" or the last task; numbered by its place after the cover
       if (sec) task = 0;                             //  or section heading)
-      if (sec || TOTAL_ANY.test(t) || CHOOSE.test(t) || t === "OR") { open = null; continue; }   // (its total in capitals too: N5 Spanish
-                                                    //  2015's "TOTAL MARKS – 20" under its cover's)
+      if (sec || TOTAL_ANY.test(t) || TITLE_MARKS.test(l.words.filter((v) => !v.furn).map((v) => v.text).join(" ")) || CHOOSE.test(t) || t === "OR") { open = null; continue; }   // (its total in
+                                                    //  capitals too, N5 Spanish 2015's "TOTAL MARKS – 20" under its cover's; Higher ESOL's centred
+                                                    //  "WRITING — 30 marks", on the margin's line in 2024)
       if (w.furn) continue;
-      open ??= { p, x: w.box[0], y: w.box[1], h: w.box[3] - w.box[1] };
-      if (!writeTask.test(t) || numbered) continue;
+      open ??={ p, x: w.box[0], y: w.box[1], h: w.box[3] - w.box[1] };
+      const rubric: boolean = chose && writeTask.test(t);    // (a length in a choice's rubric, before the next heading, is the rubric's:
+      chose = ONE_TASK.test(t) || (chose && !rubric && !l.words.every((v) => v.bold));   //  Higher ESOL's "… for the task you choose")
+      if (rubric || !writeTask.test(t) || numbered) continue;
       const c: Candidate = { q: ++task, x: open.x, y: open.y, box: [open.x - 12, open.y, open.x - 4, open.y + open.h], face: "", bold: false, label: false, hand: true, heading: true, unnumbered: true };
       (open.p === p ? cands : pageCands[open.p]!.cands).push(c);
       open = null;
     }
+    if (covered) open = null;                       // (a cover's rubric starts no task on the next page: Higher ESOL's "Attempt
+                                                    //  Part 1 and Part 2."; a page printing the total over its one task, N5
+                                                    //  French's Writing, is read as a cover too)
     for (const l of linesOf(page)) {                // (a part's one question, numbered by none: its "Question"
       const t = l.text.trim(), w = l.words[0]!;      //  heading alone at the margin, numbered by the part's letter, AH
       const head = PART_LETTER.exec(t);              //  English's Textual Analysis; a passage to translate whole, by its section's,
@@ -130,7 +136,9 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
                                                     // placed by hand stands where it is: old Human Biology 2013's page set 20 pt right; a
                                                     // heading where the first stood is no step of a list: N5 Modern Studies 2026 sets Q7's sources' page 14 pt left,
                                                     // and Q8 after it stands back at the margin; N5 Geography's indented rubric list of its headings stays out)
-        if (style && !c.hand && !!c.heading !== style.heading) continue;   // (a paper numbering by headings: no "1." of a list)
+        const sole = c.heading && c.q === expected && !placed.some((o) => o !== c && o.q === c.q);   // (the only number of the one expected:
+                                                    // Higher ESOL 2023's "Question 17: Match each person …" among "16." and "18.")
+        if (style && !c.hand && !!c.heading !== style.heading && !sole) continue;   // (a paper numbering by headings: no "1." of a list)
         if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
                                                     // weight varies, N5 Physics 2014's "2." printed regular)
         if (style && c.face && c.bold !== style.bold && c.q !== expected) continue;   // (the weight only for the number

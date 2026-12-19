@@ -207,20 +207,26 @@ by the "SECTION n" heading above it in its paper, else 1, with no number box. It
 ([Parts and scheme rows](#parts-and-scheme-rows)).
 
 A piece of writing with no number, where none has been printed since the last cover and none follows on its page, is a
-question of its own: its length (`writeTask`, "approximately 120–150 words", "Ecris 120–150 mots") ends it, and it
-starts at the first line after a cover's "Total marks — N", a "SECTION n" heading, a "Choose one of the following"
-rubric, an "OR" line or the task before. It is numbered by its place after the last cover or section heading (N5
-French's Writing; Higher French's two scenarios, one chosen), and recorded `unnumbered`.
+question of its own: its length (`writeTask`, "approximately 120–150 words", "150–200 characters", "Ecris 120–150 mots")
+ends it, and it starts at the first line after a cover's "Total marks — N", a "SECTION n" heading, a paper's heading in
+capitals with its marks ("WRITING — 30 marks"), a "Choose one of the following" rubric, an "OR" line or the task before.
+A task never runs on from a cover to the next page: a cover's rubric ("Attempt Part 1 and Part 2.") starts none, while a
+task page printing the total over the task and no "MARKS" (N5 French's Writing) counts as a cover and keeps its task. A
+length in the rubric under "Attempt ONE task only", before the next line in bold, is that rubric's ("… for the task you
+choose": Higher ESOL's Part 2). It is numbered by its place after the last cover or section heading (N5 French's
+Writing; Higher French's two scenarios, one chosen), and recorded `unnumbered`.
 
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where a right-column candidate
 is a multiple- choice number and none is past them. Elsewhere only the left zone counts. With no drawn divider,
 `numberedBand()` tells a band of columns by its numbers.
 
 **Style (G2) and sequence.** The first three consecutive numbers in one face and kind set the style; a number of the
-other kind is never one. A number in another face counts only when it is the expected one and a part label follows; in
-another weight only when expected. Accepted numbers run from the expected one to 3 past it. A number `INDENT` right of
-the last is a step inside a question, unless it is the expected one, first on a later page, with the next number under it
-at its x and none counting up to it (a page set right round a passage's line numbers, N5 English 2016).
+other kind is never one, unless it is a heading of the expected number that no other number on its page repeats (Higher
+ESOL 2023's "Question 17: Match each person …"). A number in another face counts only when it is the expected one and a
+part label follows; in another weight only when expected. Accepted numbers run from the expected one to 3 past it. A
+number `INDENT` right of the last is a step inside a question, unless it is the expected one, first on a later page,
+with the next number under it at its x and none counting up to it (a page set right round a passage's line numbers, N5
+English 2016).
 
 **Paper 2 (G3).** A series with `parts: 2` starts Paper 2 at a page (fifth or later) whose text matches `paperTwo` and
 `paperTwoWith` once Paper 1's `mcq` questions are seen, or at a restart at "1." once half of `mcq` are seen. A file
@@ -247,12 +253,13 @@ binding its printed Paper 1 second names that cover's words in the course's voca
 - **Widened.** On a two-column page a region at the outer edge reaches glyphs up to 30 pt past it.
 - **Reach (B4).** A drawing or picture centred in the region but printing past its sides or foot widens it.
 
-**Set-up lines (G8).** "Questions 24 and 25 refer …" (`setupHead`, then a `setupVerbs` word) above the first named
-question goes with it; the others named take a first region from there to its number line, and the question before ends
-above the line. On a two-column page a block running over the gutter (`overGutter()`) spans the page. A line above a
-part's question 1 matching `ahead` starts that question. A lead-in (`leadIn`: "Consider Letter 6 by Cicero (Prescribed
-Text, page 05).", naming its material's pages) on the line over a question's number, or wrapped over the two, starts
-that question, and the question before ends above it.
+**Set-up lines (G8).** "Questions 24 and 25 refer …" (`setupHead`, numbers joined by "and", "to", a dash or commas, then
+a `setupVerbs` word, a colon, or the first named numbered on the next line: ESOL's "Questions 5–7: Choose …") above the
+first named question goes with it; the others named take a first region from there to its number line, and the question
+before ends above the line. On a two-column page a block running over the gutter (`overGutter()`) spans the page. A line
+above a part's question 1 matching `ahead` starts that question. A lead-in (`leadIn`: "Consider Letter 6 by Cicero
+(Prescribed Text, page 05).", naming its material's pages) on the line over a question's number, or wrapped over the
+two, starts that question, and the question before ends above it.
 
 **Sections.** Where the series has `sections`, "SECTION n" headings give each question the latest at or above it. After
 a later cover the numbering may restart (`sections` in `course.json` names them all). Each heading keeps its rubric.
@@ -283,8 +290,9 @@ in neither part has its section only.
 - A section's "Attempt (any) TWO …", or "Attempt ONE question from the following …", is that many of the section's
   questions. "Attempt EITHER Section 2 OR Section 3" is
   one of those sections, of the paper printing it.
-- "Choose ONE of the following" before any of its part's questions: that many of the part's questions (Higher
-  French's scenarios).
+- "Choose ONE of the following" before any of its part's questions: that many of the part's questions (Higher French's
+  scenarios). "Attempt ONE task only", inside an unnumbered task: that many of it and its part's tasks after it (ESOL's
+  Part 2, its Task 1 and Task 2).
 - "Choose ONE text", a cover's too: the part's questions on each extract (their `case` source) are a group, one
   answered (the English Scottish texts). On a cover, the part is the one its first question is in.
 - History's (G15): a part's "Attempt TWO questions"; a section heading's "Answer ONE question" (old Higher's Paper 1),
@@ -306,9 +314,12 @@ such a question no space on its own pages. A paper printed without the pages giv
 2012's). Biology's "in the space below and on pages 26 and 27", in the question's own words, is the site's to read.
 
 **Case studies.** A case study, article or scenario several questions share (`caseStudies()`), from a rubric or section
-start to the line handing over to its questions, else the next question. The rubric is "Read the following …", or "Read
-the whole article" (or passage, or text), which a cover may print too (Higher French's, under its paper's total). Numbers inside are no question's. Its block is
-cut out and given as a source, `n: "case"`, to the questions after it up to the next study or section.
+start to the line handing over to its questions, else the next question. The rubric is "Read the following …", "Read the
+article below" (or text), or "Read the whole article" (or passage, or text), which a cover may print too (Higher
+French's, under its paper's total). A study a rubric opened also ends at a set-up line with a colon ("Questions 12–15:
+Choose …", "Question 21: …": ESOL's, whose articles print numbered paragraphs and glossaries). Numbers inside are no
+question's. Its block is cut out and given as a source, `n: "case"`, to the questions after it up to the next study or
+section.
 
 - What a section or part prints between its heading (and rubric) and first question, up to the next heading, words no
   fixed phrase explains, is a study too, its questions those up to the next heading (`sectionLeads()`; Higher English's
@@ -538,12 +549,13 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
 - **Each part's marks**, read twice, on the paper and in the scheme. A single paper mark is the part's when it equals
   the scheme's first number or sum, or the scheme prints none; several are summed when they equal its sum. A paper mark
   is a first sub-part's when the scheme prints there its parent's total, or the total with later unprinted rows. A
-  parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. A passage's block, the paper
-  printing no mark, takes the scheme's one number. Otherwise the part is null
-  with a problem. "q" with no mark takes the printed total, else its rubric's worth, else its section heading's marks
-  (`worthEach()`): a section of one question, or each question of a section a choice of k spans, its marks over k; in a
-  paper none of whose questions prints a mark, its cover's total over the questions its choices leave answered. It
-  is recorded `marks_apart`. A `marks` override wins.
+  parent marked only at its last sub-part is marked whole when the scheme's marks sum to it. A passage's block, the
+  paper printing no mark, takes the scheme's one number. Otherwise the part is null with a problem. "q" with no mark
+  takes the printed total, else its rubric's worth, else its section heading's marks (`worthEach()`): a section of one
+  question, or each question of a section a choice of k spans, its marks over k; in a paper none of whose questions
+  prints a mark, its cover's total over the questions its choices leave answered; an unnumbered task of a choice, the
+  one mark its other tasks print (ESOL's Task 2 under Part 2's "15"). It is recorded `marks_apart`. A `marks` override
+  wins.
 - **The question's marks**: its parts' sum, or one alternative's (`answered()`). Alternatives of different marks, and a
   written question of no marks, are problems.
 - **Totals**: in the old layout, totals printed under each question must equal its marks, in each part printing any. A
