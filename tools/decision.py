@@ -26,6 +26,7 @@ SAMPLE = os.path.join(OUT, "sample.json")
 UNLABELLED = set(CONFIG.get("unlabelled", []))
 REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))    # ("modern_2022_", …): the report papers
 MODEL = "gemini-decision-2"
+MOST_ASKED = 1000      # questions in one request: the API refuses more
 
 
 # ---------- the sample ----------
@@ -104,30 +105,30 @@ def vocabulary(prompt):
     return topics, kinds, {c: meaning.get(c, "") for c in codes}
 
 
-def questions(prompt, qid, cur):
-    """the request's questions for one question, and {question key: (label, field, code)} for the yes-or-no ones"""
-    topics, kinds, rels = vocabulary(prompt)
-    main = {t: d for t, d in topics.items() if t != "OFF.wording"}
+def questions(prompt, qid, cur, tag="", rels=True):
+    """the request's questions for one question, and {question key: (label, field, code)} for the yes-or-no ones; tag
+    names the question within a batch ("q3_", asked of as "question 3"), rels False asks for no relationships"""
+    topics, kinds, codes = vocabulary(prompt)
+    names = {t: d.split(". ")[0] for t, d in topics.items() if t != "OFF.wording"}
     e = next(x for x in catalogue() if x["id"] == qid)
     labels = [label for label, _ in classify.units(e)]
     now = {p["label"]: p for p in cur.get("parts", [])}
+    whole = f"question {tag[1:-1]}" if tag else "the question"
     qs, keys = {}, {}
     for n, label in enumerate(labels):
-        p, where = f"p{n}", "the question" if label == "q" else f"part {classify.printed(label)}"
-        qs[f"{p}_topic"] = {"type": "choice", "criteria": main,
-                            "instructions": f"Which is the main topic of {where}, as TOPICS defines?"}
+        p = f"{tag}p{n}"
+        where = whole if label == "q" else f"{whole + ', ' if tag else ''}part {classify.printed(label)}"
+        qs[f"{p}_topic"] = {"type": "choice", "criteria": names,
+                            "instructions": f"Which is the main topic of {where}, as TOPICS and TOPIC LIST define?"}
         for i, t in enumerate(topics):
             keys[f"{p}_t{i}"] = (label, "topics", t)
-            qs[f"{p}_t{i}"] = {"type": "noul", "instructions":
-                f"Does {where} need older wording's topic `OFF.wording`, as TOPICS defines older wording?" if t == "OFF.wording" else
-                f"Does {where} need the topic `{t}` ({topics[t].split('. ')[0]}), as TOPICS defines: would a pupil "
-                f"who has learned every other topic, but not this one, be unable to gain all its marks?"}
+            qs[f"{p}_t{i}"] = {"type": "noul", "instructions": f"Does {where} need `{t}`, as TOPICS defines?"}
         qs[f"{p}_kind"] = {"type": "choice", "criteria": kinds,
                            "instructions": f"Which kind of task does {where} set, as KIND OF TASK defines?"}
-        for i, (r, meaning) in enumerate(rels.items()):
+        for i, (r, meaning) in enumerate(codes.items() if rels else ()):
             keys[f"{p}_r{i}"] = (label, "relationships", r)
-            qs[f"{p}_r{i}"] = {"type": "noul", "instructions": f"Must the candidate use the relationship `{r}`"
-                               + (f" ({meaning})" if meaning else "") + f" for the marks of {where}, as RELATIONSHIPS defines?"}
+            qs[f"{p}_r{i}"] = {"type": "noul", "instructions": f"Does {where} use `{r}`"
+                               + (f" ({meaning})" if meaning else "") + ", as RELATIONSHIPS defines?"}
         for i, other in enumerate(labels[:n]):
             keys[f"{p}_d{i}"] = (label, "depends_on", other)
             qs[f"{p}_d{i}"] = {"type": "noul", "instructions":
@@ -144,12 +145,12 @@ def questions(prompt, qid, cur):
     return labels, qs, keys
 
 
-def answer(labels, keys, a):
+def answer(labels, keys, a, tag=""):
     """the answers as labels: each part's main topic first in its topics, every yes-or-no list sorted by probability
     with its probabilities kept, on_course from the parts' OFF topics"""
     out = {"parts": []}
     for n, label in enumerate(labels):
-        p, part = f"p{n}", {"label": label}
+        p, part = f"{tag}p{n}", {"label": label}
         for f in ("topic", "kind"):
             part[f] = a[f"{p}_{f}"]["choice"]
             probs = sorted(a[f"{p}_{f}"]["probabilities"].items(), key=lambda x: -x[1])
@@ -170,19 +171,30 @@ def answer(labels, keys, a):
     return out
 
 
-def request(prompt, qid, cur):
-    labels, qs, keys = questions(prompt, qid, cur)
-    e = next(x for x in catalogue() if x["id"] == qid)
-    text = classify.question_text(e, load_question(qid))
-    return labels, keys, {"model": MODEL, "input": prompt + "\n" + text, "questions": qs}
+def request(prompt, qids, rels=True):
+    """one request for several questions: the prompt, then each question under its own heading; [(qid, tag, labels,
+    keys)] to read the answers back"""
+    asks, texts, qs = [], [], {}
+    for j, qid in enumerate(qids, 1):
+        tag = f"q{j}_" if len(qids) > 1 else ""
+        labels, these, keys = questions(prompt, qid, classify.current(qid) or {}, tag, rels)
+        e = next(x for x in catalogue() if x["id"] == qid)
+        text = classify.question_text(e, load_question(qid))
+        texts.append(f"QUESTION {j} OF {len(qids)}\n\n{text}" if tag else text)
+        qs.update(these)
+        asks.append((qid, tag, labels, keys))
+    lead = "" if len(qids) == 1 else (f"\nThere are {len(qids)} questions below, each under its own heading "
+                                      f"\"QUESTION n OF {len(qids)}\". Each question you're asked names the question "
+                                      "it's about. Judge each question on its own.\n")
+    return asks, {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
 
 
 def show(args):
-    prompt = open(PROMPT).read()
-    _, _, body = request(prompt, args.id, classify.current(args.id) or {})
+    _, body = request(open(args.prompt or PROMPT).read(), args.ids, not args.no_relationships)
     qs = body["questions"]
-    print(f"{args.id}: {len(qs)} questions, {len(body['input'])} characters of input",
-          dict(Counter(k.split("_", 1)[1].rstrip("0123456789") for k in qs)))
+    print(f"{' '.join(args.ids)}: {len(qs)} questions, {len(body['input'])} characters of input, "
+          f"{sum(len(json.dumps(q, ensure_ascii=False)) for q in qs.values())} of questions",
+          dict(Counter(re.sub(r"^(q\d+_)?p\d+_", "", k).rstrip("0123456789") for k in qs)))
     for k in list(qs)[:3] + [k for k in qs if k.endswith(("_given", "_challenging"))][:2]:
         print(" ", k, json.dumps(qs[k], ensure_ascii=False)[:300])
 
@@ -192,25 +204,35 @@ def prompt_hash(text):
 
 
 def run(args):
-    prompt = open(PROMPT).read()
+    prompt = open(args.prompt or PROMPT).read()
     vocabulary(prompt)
-    path, h = os.path.join(OUT, f"{args.name}.json"), prompt_hash(prompt)
+    path = os.path.join(OUT, f"{args.name}.json")
+    asked = {"prompt": prompt_hash(prompt), "batch": args.batch, "relationships": not args.no_relationships}
     got = load_json(path, {})
-    other = {r.get("prompt") for r in got.values()} - {h}
+    other = {json.dumps({k: r.get(k) for k in asked}) for r in got.values()} - {json.dumps(asked)}
     if other:
-        sys.exit(f"{path} was asked with another prompt ({' '.join(sorted(map(str, other)))}): give the new prompt a new name")
+        sys.exit(f"{path} was asked another way ({' '.join(sorted(other))}): give this run a new name")
     have = load_json(SAMPLE, {"first": [], "fresh": []})
     todo = [q for q in have["first"] + have["fresh"] if q not in got and (not args.only or q in args.only)]
-    print(f"{COURSE} {args.name}: {len(todo)} to ask, {len(got)} done", flush=True)
-    for qid in todo:
+    batches = []
+    for qid in todo:                                    # (at most --batch questions, and MOST_ASKED questions asked)
+        n = len(questions(prompt, qid, classify.current(qid) or {}, "q1_", asked["relationships"])[1])
+        if batches and len(batches[-1][0]) < args.batch and batches[-1][1] + n <= MOST_ASKED:
+            batches[-1] = (batches[-1][0] + [qid], batches[-1][1] + n)
+        else:
+            batches.append(([qid], n))
+    print(f"{COURSE} {args.name}: {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
+    for qids, _ in batches:
         start = time.time()
-        labels, keys, body = request(prompt, qid, classify.current(qid) or {})
+        asks, body = request(prompt, qids, asked["relationships"])
         r = gemini.post("decisions", body)
-        got[qid] = {"answer": answer(labels, keys, r["answers"]), "usage": r.get("usage"),
-                    "seconds": round(time.time() - start, 1), "prompt": h}
-        save_json(path, got)
         used = (r.get("usage") or {}).get("total_input_tokens", args.per_minute)
-        print(f"  {qid} {time.time() - start:.0f}s, {used} tokens", flush=True)
+        for position, (qid, tag, labels, keys) in enumerate(asks):
+            got[qid] = {"answer": answer(labels, keys, r["answers"], tag), "usage": r.get("usage"),
+                        "seconds": round(time.time() - start, 1), **asked, "position": position, "of": len(qids)}
+        save_json(path, got)
+        print(f"  {' '.join(qids) if len(qids) < 3 else f'{qids[0]} … {qids[-1]}'}: {time.time() - start:.0f}s, "
+              f"{used} tokens", flush=True)
         time.sleep(max(0, start + used / args.per_minute * 60 + 1 - time.time()))    # (under the per-minute limit)
 
 
@@ -316,10 +338,59 @@ def report(args):
         cs = [c for g, c in wrong if g == f]
         if cs:
             print(f"  {f:14} {len(cs):3} ({sum(c >= 0.85 for c in cs)})")
-    tokens = [r["usage"]["total_input_tokens"] for r in got.values() if r.get("usage")]
-    if tokens:
-        print(f"input tokens a question: {sum(tokens) / len(tokens):.0f}")
+    shared = {}
+    for r in got.values():
+        if r.get("usage"):
+            shared[json.dumps(r["usage"], sort_keys=True)] = (r["usage"]["total_input_tokens"], r.get("of", 1))
+    if shared:
+        print(f"input tokens a question: {sum(t for t, _ in shared.values()) / sum(n for _, n in shared.values()):.0f}")
+    if args.against:
+        against(got, load_json(os.path.join(OUT, f"{args.against}.json"), {}), args.against, ev)
     print(out)
+
+
+def against(got, base, name, ev):
+    """the answers part by part against another run's: the fields that differ, how far challenging moved, the
+    confident flips, and agreement by place in the request"""
+    same, moved, flips, by_place = Counter(), [], [], {}
+    fields = ("topic", "kind", "topics", "challenging", "routine")
+    for qid, rec in got.items():
+        if qid not in base:
+            continue
+        theirs = {p["label"]: p for p in base[qid]["answer"]["parts"]}
+        third = min(2, rec.get("position", 0) * 3 // rec.get("of", 1))
+        for p in rec["answer"]["parts"]:
+            o = theirs[p["label"]]
+            ok = True
+            for f in fields:
+                if f in p and f in o:
+                    a, b = (set(p[f]) - {"OFF.wording"}, set(o[f]) - {"OFF.wording"}) if f == "topics" else (p[f], o[f])
+                    same[f, a == b] += 1
+                    ok &= a == b
+            if "challenging_p" in p and "challenging_p" in o:
+                moved.append(abs(p["challenging_p"] - o["challenging_p"]))
+                if (p["challenging"] != o["challenging"]) and min(conf(p["challenging_p"]), conf(o["challenging_p"])) >= 0.85:
+                    flips.append(f"{qid}:{p['label']} {o['challenging_p']:.2f} → {p['challenging_p']:.2f}")
+            key = f"{qid}:{p['label']}"
+            place = by_place.setdefault(("first", "middle", "last")[third], Counter())
+            place["parts"] += 1
+            place["agree"] += ok
+            if key in ev and "challenging" in p:
+                place["evidence"] += 1
+                place["right"] += p["challenging"] == ev[key]
+                place["right before"] += o.get("challenging") == ev[key]
+    print(f"against {name}, part by part:")
+    for f in fields:
+        if same[f, True] + same[f, False]:
+            print(f"  {f:12} {same[f, True]}/{same[f, True] + same[f, False]} the same")
+    if moved:
+        print(f"  challenging moved {sum(moved) / len(moved):.3f} on average, {sum(m >= 0.2 for m in moved)} parts by 0.2 or more")
+    print(f"  confident challenging flips (0.85 or more both times): {len(flips)}", *flips, sep="\n    ")
+    print("  by place in the request (every field the same; challenging right against the evidence, now and before):")
+    for k in ("first", "middle", "last"):
+        if k in by_place:
+            c = by_place[k]
+            print(f"    {k:6} third: {c['agree']}/{c['parts']} the same; {c['right']}/{c['evidence']} right, before {c['right before']}/{c['evidence']}")
 
 
 def main():
@@ -335,14 +406,17 @@ def main():
     s.add_argument("--seed", type=int, default=2)
     s = sub.add_parser("add")
     s.add_argument("ids", nargs="+")
-    s = sub.add_parser("show")
-    s.add_argument("id")
-    s = sub.add_parser("run")
-    s.add_argument("name")
+    for name in ("show", "run"):
+        s = sub.add_parser(name)
+        s.add_argument("name" if name == "run" else "ids", nargs=None if name == "run" else "+")
+        s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
+        s.add_argument("--no-relationships", action="store_true")
+    s.add_argument("--batch", type=int, default=1, help="questions to a request")
     s.add_argument("--only", nargs="*")
     s.add_argument("--per-minute", type=int, default=50000, help="input tokens a minute (the free tier's)")
     s = sub.add_parser("report")
     s.add_argument("name")
+    s.add_argument("--against", help="another run, compared part by part")
     args = ap.parse_args()
     {"sample": sample, "add": add, "show": show, "run": run, "report": report}[args.cmd](args)
 
