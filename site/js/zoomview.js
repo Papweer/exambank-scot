@@ -24,6 +24,13 @@ function zmPlace(V, Z, m0, m1, c, W, r, mid) {
   const s = Math.max(0, m0 - c);
   return { c, s, extent: Math.max(V, Z + m0 + m1) };
 }
+// One axis (i) of a frame's content at size Z, asked to be at c: centred while it fits where its rest layout centres
+// it (mid: both ways; a surface laid out at each zoom: across, at its top down), else kept near its place at rest
+function frPlace(st, i, Z, c) {
+  const V = st.V[i], [m0, m1] = st.m[i];
+  return st.mid || st.lay ? zmPlace(V, Z, m0, m1, c, Z, i && !st.mid ? m0 : (V + m0 - m1 - Z) / 2)
+    : zmPlace(V, Z, m0, m1, c, st.W[i], st.P0[i], !i);
+}
 
 // sheets, one under another, and the lines under them (foot: HTML, off the paper) into a frame in desk
 function frameInto(desk, sheets, key, foot = "") {
@@ -55,7 +62,7 @@ function frSheet(view) {
 }
 // o: key, z0(), zmin, zmax, drag, words (where a double click is the page's), lab (the surface's own % button, else
 // frLabel's), moved (told of every transform), allow() (may a pinch start), start() (told a gesture starts), lay(at)
-// (frLay: the surface laid out at the frame's zoom)
+// (frLay: the surface laid out at the frame's zoom), mid (centred both ways while it fits, as its rest layout puts it)
 function frNew(view, content, ext, o) {
   const st = { view, content, ext, ...o, z: 0, k: 1, t: [0, 0], s: [0, 0], ctl: null };
   ZS.set(view, st);
@@ -114,9 +121,9 @@ function frStep(g, f, at) {
   st.k = st.z / (st.lay ? g.z : frZ0(st));                 // (laid out at its zoom as the gesture began, or at rest)
   g.at = at;
   st.t = [0, 1].map(i => {
-    const Z = st.W[i] * st.k, [m0, m1] = st.m[i], c = at[i] - st.at[i] - st.z * g.p[i];
-    return (st.lay ? zmPlace(st.V[i], Z, m0, m1, c, Z, i ? m0 : (st.V[i] + m0 - m1 - Z) / 2)   // (where its layout at this size puts it:
-            : zmPlace(st.V[i], Z, m0, m1, c, st.W[i], st.P0[i], !i)).c + g.s[i] - st.P0[i];     //  narrower than the room, centred across, at its top)
+    const { c } = frPlace(st, i, st.W[i] * st.k, at[i] - st.at[i] - st.z * g.p[i]);
+    if (st.mid) g.p[i] = (at[i] - st.at[i] - c) / st.z;  // (centred, the point under the pointer now the one it zooms about once
+    return c + g.s[i] - st.P0[i];                          //  the content is too large to stay centred: no jump as it starts to)
   });
   frWrite(st);
   return st.z / g.z;
@@ -140,7 +147,7 @@ function frSettle(st, c) {
                                                                                   //  sets how far the frame scrolls, as short as it shows)
   for (let i = 0; i < 2; i++) {                            // (again where its scroll bars took room from it)
     if (i) frMeasure(st);
-    const P = [0, 1].map(j => zmPlace(st.V[j], st.W[j] * st.k, ...st.m[j], c[j], st.W[j], st.P0[j], !j));
+    const P = [0, 1].map(j => frPlace(st, j, st.W[j] * st.k, c[j]));
     Object.assign(ext.style, { display: "block", width: `${P[0].extent}px`, height: `${P[1].extent}px` });
     view.scrollLeft = P[0].s;
     view.scrollTop = P[1].s;

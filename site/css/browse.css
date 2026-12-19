@@ -166,6 +166,16 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 /* ---------- the question opened over the results ---------- */
 .scrim-layer.b-modal { top: var(--nav-h, 0px); bottom: var(--bottom-h, 0px); }   /* (the bars free over it: Paper builder takes you there, as you add) */
 .b-modal-box { width: min(880px, 100%); max-height: calc(100dvh - 32px - var(--nav-h, 0px) - var(--bottom-h, 0px)); padding: 12px; gap: 6px; }
+/* Zoomed, the window as wide and tall as its question's stand-in needs (browse.js pvGrows), the screen's room at most;
+   its question's frame the largest the desk can grow, out of the desk's flow and centred on it, and clipped by it */
+.b-modal-box:where(:has(> .b-pv-q > .zm-grow)) { width: fit-content; min-width: min(880px, 100%); }
+.b-modal-box > :is(.b-pv-head, .b-parts) { contain: inline-size; }       /* (as wide as the window, widening nothing) */
+.b-modal-box > .b-pv-q > .desk > .zm-view { justify-content: safe center; }   /* (shorter than its room, centred: as zoomed) */
+.zm-stand { display: none; }
+.zm-grow { overflow: clip; }
+.zm-grow > .zm-stand { display: block; }
+.b-pv-q > .desk.zm-grow > .zm-view { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; padding: var(--dpt) var(--dpx) var(--dpb);
+  contain: strict; }
 .b-pv-head { display: flex; align-items: center; gap: 4px; }
 .b-pv-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
 .b-pv-title b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

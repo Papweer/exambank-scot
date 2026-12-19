@@ -152,6 +152,16 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   put it: narrower than the frame, centred across and at its top; wider, within the frame's edges. A gesture ending
   within 6 % of fit eases back to it, as a transformed surface does. Its frame has no `.zm-extent`: the content as laid
   out sets how far it scrolls, and nothing typed in is under the frame's transform.
+- **Browse's window grows with its question's zoom** (`pvGrows` in browse.js, browse.css), up to the screen's size.
+  As a gesture starts, an empty stand-in (`.zm-stand`) takes the question's size on screen. The frame leaves the
+  desk's flow and takes the largest size the desk can reach (`.zm-grow`), centred on the desk, which clips it. At each
+  step the stand-in takes the question's new size, capped at the frame's room, and CSS sizes the window round it: never
+  narrower than at rest, and the head and parts line widening nothing (`contain: inline-size`). The window stays
+  centred on the screen, so the desk's centre never moves, and the question stays centred in the still frame (the
+  frame's `mid` option, `frPlace`): while it fits in a direction it's centred; larger, it fills the frame and zooms about
+  the point under the pointer at that step. Back at its size, the frame returns to the desk's flow, its scroll bar at
+  the desk's edge. At rest the frame centres a question shorter than it vertically too. Not where sheets are beside the
+  question, or where its desk has something under the frame (a multiple-choice answer's box).
 - **Back to its size** (`.zm-reset`, `frLabel`) shows the zoom as a % of printed size, over the frame's top right (in
   Browse's window and on a sheet, its top left). The builder and the editor show it in their own button instead (the
   `lab` option), which goes back to the size. Their − and + step through one list (`ZSTEPS`, `frNudge`), about the

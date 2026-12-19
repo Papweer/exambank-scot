@@ -570,10 +570,48 @@ function fillDesks(root) {                                 // question and schem
       if (scheme && q.type === "mcq") answeredInto(desk, q, e.answer, { pad: 20 });   // (the question, its answer boxed)
       else if (scheme) schemeInto(desk, q, base, { pad: 14 });
       else sheetInto(desk, drawQuestion(q, cutsOf(id, base)), { pad: 20 });
+      if (desk.closest(".b-modal-box:not(.with-sheets)")) pvGrows(desk);
       fit(desk.parentElement);
     }, () => loadFailed(desk));
   }
 }
+// Zoomed, Browse's window grows round a stand-in the size its question is shown at, as far as the screen allows
+// (browse.css). The question's frame is then as large as its desk can grow, still on the screen and centred on the desk,
+// which clips it; the question stays centred in it while it fits, as the stand-in does in the desk, so the two keep
+// together without the frame being laid out again. At rest the frame is in the desk's flow, its scroll bar at the
+// desk's edge. Not where something is under the question in its desk (a multiple-choice answer's box)
+function pvGrows(desk) {
+  const st = frOf($(":scope > .zm-view", desk));
+  if (!st || st.view.nextElementSibling) return;
+  const stand = desk.appendChild(Object.assign(document.createElement("div"), { className: "zm-stand" }));
+  const size = (w, h) => Object.assign(stand.style, { width: `${w}px`, height: `${h}px` });
+  let F = null;                                            // (the frame's size, grown)
+  st.mid = true;
+  st.grow = () => {                                        // (the desk's size and the room its window has left on the screen)
+    const box = desk.closest(".b-modal-box"), scrim = box.parentElement, cs = getComputedStyle(scrim);
+    F = [desk.offsetWidth + roomOf(scrim) - box.offsetWidth,
+         desk.offsetHeight + scrim.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - box.offsetHeight];
+    Object.assign(st.view.style, { width: `${F[0]}px`, height: `${F[1]}px` });
+  };
+  st.start = () => {
+    if (F) return;
+    const b = st.content.getBoundingClientRect();
+    size(b.width + st.view.offsetWidth - st.view.clientWidth, b.height);   // (its scroll bar's gutter beside it, as at rest)
+    st.grow();
+    desk.classList.add("zm-grow");
+  };
+  st.moved = () => {
+    if (st.z) {
+      if (!F) st.start();
+      size(...[0, 1].map(i => Math.min(st.W[i] * st.k, st.V[i] - st.m[i][0] - st.m[i][1]) + F[i] - st.V[i]));   // (no larger than the frame's room)
+    } else if (F) {
+      F = null;
+      desk.classList.remove("zm-grow");
+      st.view.style.width = st.view.style.height = "";
+    }
+  };
+}
+addEventListener("resize", () => { const d = $(".b-modal .zm-grow"); if (d) frOf($(":scope > .zm-view", d)).grow(); });
 // a question's Edit: yours, Edit; the bank's, Edit a copy (or, when you have one, Edit your copy and another)
 function editBtns(e, { kind = "", sm = false } = {}) {   // (each with its icon and named on hover: Browse's window shows the icons alone where it is narrow)
   const b = (l, ic, id, k = kind) => btn(l, ic, { kind: k, sm, attrs: `data-act="edit" data-id="${id}" title="${l}"` });

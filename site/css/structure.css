@@ -395,7 +395,7 @@ body.sheet-open { overflow: hidden; }
 .desk > .zm-view { display: flex; flex-direction: column; align-items: center; align-self: stretch; flex: 1 1 auto; border-radius: inherit;
   margin: calc(-1 * var(--dpt)) calc(-1 * var(--dpx)) calc(-1 * var(--dpb)); padding: var(--dpt) var(--dpx) var(--dpb); }
 .desk > :not(.zm-reset, .ink-anchor) + .zm-view { margin-top: 0; padding-top: 0; }
-.desk > .zm-view:has(+ :not(.ink-anchor)) { margin-bottom: 0; padding-bottom: 0; }
+.desk > .zm-view:has(+ :not(.ink-anchor, .zm-stand)) { margin-bottom: 0; padding-bottom: 0; }
 .desk > :not(.zm-view) { flex: none; }   /* (the frame alone gives up room) */
 .zm-view.zm-on { overflow: auto; }
 .zm-doc { display: flex; flex-direction: column; align-items: center; gap: var(--gap); flex: none; width: fit-content; max-width: 100%; transform-origin: 0 0; }
