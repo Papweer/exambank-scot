@@ -54,6 +54,8 @@ export interface Glyphs {           // one row per glyph as read (after the read
   outline: Int32Array;              // the drawing an outline character was read from, −1
   parts?: Map<number, readonly number[]>;   // drawings that print it: an outline character's, where it was read from
                                     // more than one; a stroke tracing its outline (Word's fake bold)
+  copies?: Map<number, readonly (readonly [number, number])[]>;   // its other copies printed on it, each [raw row, op]: drawn
+                                    // with it (a Word fake bold's fill under its stroke, Higher Mandarin (Traditional) 2022's "。")
   pics?: Map<number, number>;       // a character read from a picture (a formula printed as a bitmap): the picture
   px: Float64Array; py: Float64Array;          // where it printed when it is read elsewhere (NaN otherwise)
   cls: Uint32Array;                 // character-class bits (core/chars.ts) of its first character

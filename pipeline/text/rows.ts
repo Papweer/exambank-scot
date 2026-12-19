@@ -227,6 +227,7 @@ export const SUB: [number, number] = [0.04, 0.55];  // a subscript's this far be
 export const NEAR = 0.6;            // em: a script starts (or, before its base, ends) within this of a base glyph
 export const TIE = 0.1;             // em: two bases a script stands this alike from are as near
 export const APART = 3.0;           // em: a row splits into segments at gaps wider than this
+const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 export const WORDS = 3;             // words: a segment of this many is text, never a script
 const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
                                     // script size) is a caption apart, never joined to the base's line
@@ -323,6 +324,8 @@ export function buildLines(pg: PageModel): Lines {
         continue;
       }
       if (s.worded && s.sz < WORDED * t.sz) continue;
+      if (/\p{L}/u.test(s.text) && RTL.test(s.text) !== RTL.test(t.text)) continue;   // (letters by words in another script: Higher
+                                                      //  Urdu 2024 scheme Q12's English cell by its Nastaliq)
       if (noBase(s, t, up)) continue;
       const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
       if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;

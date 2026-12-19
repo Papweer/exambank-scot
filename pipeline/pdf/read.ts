@@ -52,6 +52,7 @@ export interface G {
   x: number; y: number; bb: Rect; sq: number; last?: number; px?: number; py?: number; ring?: number;
   raw: number; op: number; sy: number; ink: Rect | null; barcode: boolean;
   adv?: number;                     // its advance along its direction (a turned glyph's box cannot give it near 45°)
+  copies?: [raw: number, op: number][];   // its other printed copies (undouble's)
 }
 
 const f = Math.fround;
@@ -330,6 +331,7 @@ function undouble(glyphs: G[]): G[] {
     if (twin) {
       if (Math.abs(twin.sz - g.sz) < 0.01) twin.b = true;
       twin.last = Math.max(twin.last ?? twin.sq, g.sq);   // (the copy printed last shows: what is painted over it)
+      (twin.copies ??= []).push([g.raw, g.op], ...(g.copies ?? []));
       continue;
     }
     cells.set(cellOf(ky, kx), g);
@@ -479,6 +481,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     if (g.ring !== undefined) out.ring[k] = g.ring;
     if (g.px !== undefined) out.px[k] = g.px;
     if (g.py !== undefined) out.py[k] = g.py;
+    if (g.copies) (out.copies ??= new Map()).set(k, g.copies);
     out.cls[k] = g.c ? cls(g.c.codePointAt(0)!) : 0;
   });
   const copies = strokeCopies(out, drawings);

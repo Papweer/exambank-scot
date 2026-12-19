@@ -71,7 +71,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     if (num) for (const k of num.ids) if (!mark[k]) mark[k] = Furn.FOOTER;
     hidden(doc, pg, mark, dmark);
     struckMarks(pg, mark);
-    if (paper && f.drawn) drawnFaces(f, pg, mark);
+    if (f.drawn) drawnFaces(f, pg, mark);
     if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
                                                                      //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
     if (g.sheared) for (let k = 0; k < g.n; k++) if (!mark[k] && g.sheared[k] && !isSpace(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;   // (lettering sheared onto a face drawn

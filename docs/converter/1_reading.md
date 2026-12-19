@@ -333,7 +333,7 @@ records; `px`/`py` keep where a moved glyph printed. `READINGS` exposes each for
 | `unflip` | A level glyph whose box runs further below its baseline than above is set upright where its ink prints. | Glyphs set upside down |
 | `shafts` | A "¾" beside an arrow or "⎯" of its font is "⎯", repeated until nothing changes. | Symbol's extender coded 0xBE |
 | `halos` | A white glyph close to the same letter at about its size, in another colour, is dropped. | Text over a white copy for contrast |
-| `undouble` | The same character again within `DOUBLE` at a size within `OVERPRINT` is one glyph; at the same size it is bold. `last` keeps the last copy's paint number. | Fake bold, reprinted glyphs |
+| `undouble` | The same character again within `DOUBLE` at a size within `OVERPRINT` is one glyph; at the same size it is bold. `last` keeps the last copy's paint number; the others are its `copies`, drawn with it. | Fake bold, reprinted glyphs |
 | `inked` | A level glyph whose ink is at least `INKED` of its box's height takes its height from its ink. | Stretched and tall brackets |
 | `drawnCircled` | One or two upright black digits, or a capital, centred in a ring drawing are one ① to ⑳ or Ⓐ to Ⓩ, `ring` the drawing. | Circled numbers drawn as a circle and digits |
 
@@ -535,8 +535,9 @@ glyphs, its scripts keeping the levels the whole page gave them.
    **Text beside a formula.** A segment of `WORDS` words or more, or words alone with no digit or sign, at `WORD_SIZE`
    or more of the base's size and within `LEVEL` of its baseline, joins the base's line at level 0 (`lines.script`).
    Under `WORDED` of the base's size it is a caption, a line of its own. A shorter word at `WORD_TEXT` or more is no
-   script. An examiner's tick takes no script; a long run wholly before a base is no prescript; a closing bracket or
-   stop alone is no script.
+   script. Letters never take a base in another script, right to left against left to right (Higher Urdu 2024 scheme
+   Q12's English cell beside its Nastaliq). An examiner's tick takes no script; a long run wholly before a base is no
+   prescript; a closing bracket or stop alone is no script.
 
 4. **Chains**: levels summed along each chain; each root is a line. Lines are ordered by the top of their level-0
    glyphs, then left.
@@ -682,9 +683,11 @@ Then:
   blended, under no soft mask: an image without a mask, over its outline and inside its clips; a paint-out; a filled
   shape by its fill rule. A thin rule never covers.
 - **Drawn text** (`unknown_faces: "drawn"`, all courses): a glyph in the `other` family, or a `sans` face that is not
-  Trebuchet MS, neither the body's face; or a Black or Heavy sans cut. Not a run of two glyphs or fewer kept in a line
-  set as text (touching a set glyph, or with no ASCII letter or digit near one), nor a course's option letter alone on
-  its line. A sign or two set as text touching a drawn label goes with it. A line's text that its clip cuts
+  Trebuchet MS, neither the body's face; or a Black or Heavy sans cut. Not a run of two glyphs or fewer, each one
+  `sqa-font` has (never Higher Cantonese 2024's "陳萍"), kept in a line set as text (touching a set glyph, or with no
+  ASCII letter or digit near one), nor a course's option letter alone on its line. On a scheme, only a run of three or
+  more glyphs that `sqa-font` lacks (Higher Urdu 2022 Q10's Nastaliq), and any shorter run of a face such a run is drawn
+  in on the page. A sign or two set as text touching a drawn label goes with it. A line's text that its clip cuts
   (`clipped()`) is drawn, never in an equation object's window. On any paper, a glyph no name reads is drawn, never set
   as "�".
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt are one band, grown to their shading, the

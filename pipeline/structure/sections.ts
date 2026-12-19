@@ -212,12 +212,17 @@ function wordGaps(pg: PageModel, rec: Rec, ctx: TextCtx): number[] {
   return out;
 }
 
-/** how a line's word spaces were set: 1 stretched, −1 squeezed, 0 as the document sets them */
+/** how a line's word spaces were set: 1 stretched, −1 squeezed, 0 as the document sets them (beyond a tracking set on
+ *  its letters, which a gap holds twice, after a word's last letter and after the space: N5 ESOL 2022's Writing tasks at
+ *  −12, N5 French's adverts at −24; never the little a justified line's letters give, AH English 2026's passage at −4) */
 function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
-  const gaps = wordGaps(pg, rec, ctx), d = gaps.length ? median(gaps) - ctx.style.space : 0;
-  return Math.abs(d) <= 0.008 ? 0 : d > 0 ? 1 : -1;
+  const pairs = rec.runs.flatMap((r) => r._t ?? []), m = pairs.length >= TRACKED_PAIRS ? median(pairs) : 0, t = Math.abs(m) >= SPACING_TOL ? m : 0;
+  const gaps = wordGaps(pg, rec, ctx), d = gaps.length ? median(gaps) - ctx.style.space - 2 * t : 0;
+  return Math.abs(d) <= SPACING_TOL ? 0 : d > 0 ? 1 : -1;
 }
 
+const SPACING_TOL = 0.008;          // em: spaces this near the document's are as it sets them; tracking this much at least is set
+const TRACKED_PAIRS = 12;           // a line's letter pairs: this many at least measure its tracking
 const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
 const WRAPPED = 2.0;                 // em: a soft break's next line at most this far under it (further: a gap)
 const BESIDE = 1.5;                  // pt: a line whose baseline is this near a lone option letter's, right of it, is set beside it

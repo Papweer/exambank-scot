@@ -70,7 +70,9 @@ export function selectionOf(raw: RawPage, pg: PageModel, items: { drawings: read
     }
   }
   for (const i of items.paints ?? []) ops[pg.paintOuts.op[i]!] = 1;   // (white painted over its ink: a logo's lettering)
-  for (const k of items.glyphs) { const row = pg.glyphs.raw[k]!, op = pg.glyphs.op[k]!; if (row >= 0) { glyphs[row] = 1; if (ops[op] !== 1) ops[op] = 2; } }
+  for (const k of items.glyphs)
+    for (const [row, op] of [[pg.glyphs.raw[k]!, pg.glyphs.op[k]!] as const, ...pg.glyphs.copies?.get(k) ?? []])
+      if (row >= 0) { glyphs[row] = 1; if (ops[op] !== 1) ops[op] = 2; }
   return { ops, cmds, glyphs };
 }
 

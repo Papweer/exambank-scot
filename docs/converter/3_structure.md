@@ -344,12 +344,13 @@ its first line's start, `y` its first baseline less the first-line offset, `w` t
 ### Justified paragraphs
 
 A paragraph is justified (`align: "j"`) when its lines but the last end level, its last is no longer, some line's spaces
-are stretched or squeezed (`spacing`), and the level lines stand at an edge: within 4 em of the column or cell edge,
-level with another line, or all stretched. Where its last line is level and stretched too, `ja`. A lone line of three
-spaces or more, all stretched, is `ja` too (`wordGaps`) when it is its text's only paragraph or ends at its width. A line
-a forced break ends short of the others closes a block of lines as the last does, judged as it is and kept forced (the
-site fits no such line); its other breaks are made soft. Paragraphs justified to edges an em apart are separate texts
-(`measuresApart`).
+are stretched or squeezed (`spacing`: past twice a tracking of `SPACING_TOL` or more set on the line's letters, which
+each gap holds after a word and after its space), and the level lines stand at an edge: within 4 em of the column or
+cell edge, level with another line, or all stretched. Where its last line is level and stretched too, `ja`. A lone line
+of three spaces or more, all stretched, is `ja` too (`wordGaps`) when it is its text's only paragraph or ends at its
+width. A line a forced break ends short of the others closes a block of lines as the last does, judged as it is and kept
+forced (the site fits no such line); its other breaks are made soft. Paragraphs justified to edges an em apart are
+separate texts (`measuresApart`).
 
 Then each paragraph's tracking and kerning: `track(lines, align)` without pairs of unknown kerning; the kerning read
 (`kerning`, `paraKern`, or `docKern`); `track` again. An unjustified paragraph then has its odd spaces set as printed
