@@ -25,8 +25,8 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   fractions (FRACTIONS: laid out as its ½); ﬀ, ﬃ and ﬄ (its letters side by side); ‟ (” mirrored); the equilibrium
   arrows ⇌ and ⇋ (two harpoons, Symbol's → with a barb taken off and the other lowered, at the size and place Higher
   Chemistry prints ⇌: EQUILIBRIUM), ⇆ (MT Extra's ⇄ mirrored), ↿ and ⇂ (a harpoon turned upright); the lines ─, │ and ‖;
-  the upright styles' dashes – — ― (BARS: bars where Trebuchet 2010 prints its own, which run to its advance's ends;
-  the papers print no italic dash, so the italics keep Trebuchet MS's); ® (REGISTERED: Trebuchet MS's at the small
+  the dashes – — ― (BARS: bars as Trebuchet 2010 prints its own, which run to its advance's ends; its italic dashes
+  are the upright styles' bars, unslanted); ® (REGISTERED: Trebuchet MS's at the small
   raised size and place Trebuchet 2010 prints it, MS's full-size one squeezed onto 2010's narrow advance ran into its
   neighbours).
 A sign printed at two widths has a variant (TWO_WIDTHS, the character and VARIANT, a variation sequence in the cmap's
@@ -139,10 +139,11 @@ EQUILIBRIUM = {"adv": 1874, "top": 1401, "shafts": (1057.5, 591.5)}   # font uni
                                                                       # (the Royal Society of Chemistry's font): its
                                                                       # width, its ink's top, its shafts' centres
 # em: Trebuchet 2010's dashes as the nine stage 2 courses print them (median ink of 231 en dashes, 53 em dashes in
-# Regular; 16 and 437 in Bold): bars from x0 to x1 of each advance, y0 to y1 (none printed in italic: a slanted bar
-# run to its advance's ends met its neighbours)
+# Regular; 16 and 437 in Bold): bars from x0 to x1 of each advance, y0 to y1. The italics print the same upright bars
+# (AH English's 41 italic em dashes), so BoldItalic takes Bold's
 BARS = {"Regular": {"x": {"–": (0.0, 0.5), "—": (0.0, 1.0), "―": (0.0, 1.0)}, "y": (0.234, 0.310)},
         "Bold": {"x": {"–": (0.031, 0.469), "—": (0.031, 0.969), "―": (0.031, 0.969)}, "y": (0.245, 0.343)}}
+BARS |= {"Italic": BARS["Regular"], "BoldItalic": BARS["Bold"]}
 # em: Trebuchet 2010's ® (AH Graphic Communication 2018, 36 pt): its ink's left, bottom and top, its advance
 REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
 # em: Trebuchet 2010's degree sign, a larger ring set lower than Trebuchet MS's (its ink 0.308 em across, 0.058 thick,
@@ -1043,14 +1044,16 @@ def derive_cut(font, chars, fixed):
 
 
 def build_scheme(out_dir, style, recs, variants, printed):
-    """sqa-scheme: sqa-font's drawings, each on the advance Trebuchet MS prints it at (the most common of its letter boxes,
-    as sqa-font takes Trebuchet 2010's), for the text the schemes print in Trebuchet MS: no tracking fits a font whose letters
+    """sqa-scheme: sqa-font's drawings but Trebuchet MS's dashes, each on the advance Trebuchet MS prints it at (the
+    most common of its letter boxes, as sqa-font takes Trebuchet 2010's), for the text the schemes print in Trebuchet MS: no tracking fits a font whose letters
     differ one by one. The widths are the markers' later Trebuchet MS's, not the 1998 trace's ("t" 0.402 em against its 0.396).
     Unkerned: Word sets Trebuchet unkerned unless told to. A character Trebuchet MS never prints stays on sqa-font's
     -> (font, characters, how many took Trebuchet MS's width)"""
     # (never a fixed space: InDesign's are their own widths in every face, and the one PDF that printed U+2006, Higher
     # Physics 2015's scheme, printed it at a word space's width, which set the face's sixth space to 0.30 em)
     width = {chr(u): c.most_common(1)[0][0] for u, c in printed.items() if sum(c.values()) >= MS_SEEN and u not in FIXED_SPACES}
+    ms = traced("trebuchet", style)
+    recs = recs | {c: ms[c] for c in BARS[style]["x"]}      # (Trebuchet MS prints its own dashes, inside their advances)
     on = {c: refit(rec, width[c]) if c in width else rec for c, rec in recs.items()}
     path = os.path.join(out_dir, f"{SCHEME_FAMILY}-{style}.ttf")
     write(style, on, path, variants, SCHEME_FAMILY)

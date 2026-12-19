@@ -12,7 +12,7 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   (Higher French 2017's "où", Higher Spanish 2017's "países", N5 Spanish 2016's italic "heladería") give sqa-font's Ù
   and Í their widths (1161 against Ú's 1327, 506 against I's 520; italic Í 492).
 - Some documents' Trebuchet MS is another version than the one traced: letters a few pixels off (Higher Business
-  Management 2019 and 2021 schemes, N5 History's principles, AH History 2022's em dash), and advances about 1.5% off
+  Management 2019 and 2021 schemes, N5 History's principles), and advances about 1.5% off
   (Higher Physics 2015). Wants a reading of each document's own glyph against the traced one.
 - History's Symbol bullets draw as Trebuchet 2010's. sqa-font holds Symbol's as a variant the converter does not give:
   giving it split AH Mathematics' "•1" marking points.

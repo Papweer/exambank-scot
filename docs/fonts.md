@@ -92,13 +92,13 @@ Every build reads the papers for widths and kerning, so a plain build scans ever
 | `symbol` | Uses the traced Symbol outline for symbols the papers take from Symbol, unless printed more often in Trebuchet 2010; construct pieces are excluded because the converter treats missing Symbol characters as formula elements |
 | `dingbats`, `mtextra`, `wingdings`, `wingdings2`, `arial` (`EXTRAS`) | Fills characters absent from both Trebuchet MS and Symbol |
 | `derived` | Reuses another glyph's outline (`DERIVED`) or inserts an empty fixed-width space matching InDesign's width (`FIXED_SPACES`) |
-| `made` | Constructed from the style's glyphs: `CIRCLED`, scripts, `FRACTIONS`, `ﬀ ﬃ ﬄ`, lines, `EQUILIBRIUM` arrows, `BARS` dashes, and `REGISTERED` |
+| `made` | Constructed from the style's glyphs: `CIRCLED`, scripts, `FRACTIONS`, `ﬀ ﬃ ﬄ`, lines, `EQUILIBRIUM` arrows, `BARS` dashes (upright in every style, as Trebuchet 2010 prints its italic ones), and `REGISTERED` |
 
 A constructed glyph takes Trebuchet 2010's advance width when printed in the papers, or its constructed width otherwise. If the four styles do not match character for character, the build aborts and names the mismatch.
 
 Kerning for `sqa-font` comes from letter-pair gaps measured in Trebuchet 2010 across the papers. Pairs are kept when occurrences meet `KERN_AGREE` and `KERN_MIN`, or for single occurrences meeting `KERN_ONE`, while pairs containing a space are ignored. Each kerning pair reaches every character sharing that glyph, and styles printed unkerned receive no gaps (`unkerned()`, matching the converter's `docKern()` thresholds).
 
-`sqa-scheme` places `sqa-font` outlines on the advance widths printed by Trebuchet MS (`build_scheme`, `harvest_ms`, `MS_SEEN`) with no kerning. Because Trebuchet MS differs from Trebuchet 2010 letter by letter, uniform tracking cannot fit one into the other, leaving only Word's own layout placement (`WORD_TOL`, `DRIFT`).
+`sqa-scheme` places `sqa-font` outlines on the advance widths printed by Trebuchet MS (`build_scheme`, `harvest_ms`, `MS_SEEN`) with no kerning. Its dashes are Trebuchet MS's own, which sit inside their advances, in place of `sqa-font`'s `BARS`. Because Trebuchet MS differs from Trebuchet 2010 letter by letter, uniform tracking cannot fit one into the other, leaving only Word's own layout placement (`WORD_TOL`, `DRIFT`).
 
 All four families copy the layout's `ASCENT` and `DESCENT` values into the `typo`, `hhea`, and `win` metric tables for consistent cross-browser baselines.
 
