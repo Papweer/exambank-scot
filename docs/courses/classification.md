@@ -3,6 +3,7 @@
 How every question gets its labels: facts from the index, command words by rule, and every judged field from a
 model's recorded answers or by hand, over definitions in the repository, checked against the marking instructions, item
 statistics and course reports. A new course's steps: [adding_a_course.md](adding_a_course.md#5-the-classification).
+A trial of labels from Gemini Decision 2 runs beside it: [decision.md](decision.md).
 
 Contents:
 
@@ -30,6 +31,7 @@ The Python tools take `COURSE=<course>`, required.
 | `.venv/bin/python tools/check.py` | The files' consistency; exits 1 on any problem |
 | `.venv/bin/python tools/reports.py [--show]` | Part-by-part reports into `course_reports.json` |
 | `.venv/bin/python tools/itemstats.py` | Item statistics into `item_stats.json` |
+| `.venv/bin/python tools/decision.py …` | Gemini Decision 2's labels for a sample ([decision.md](decision.md)) |
 
 ## The fields
 
