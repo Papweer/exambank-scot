@@ -75,10 +75,6 @@ What the candidate has to do for the part's marks. A part has one kind.
 - `experimental`: an experimental method or improvement, analysing results, plotting a graph or drawing a line of best fit, a gradient of an experiment's graph, a mean of repeated results and its uncertainty.
 - `open`: an open-ended question ("Using your knowledge of physics, comment on …").
 
-RELATIONSHIPS
-
-The relationships the candidate must use for the part's marks, as the marking instructions' working uses them. A part answered in words, or by recall, uses none. A relationship only mentioned in the question, or a value the question gives, isn't used. `given-relationship` is a relationship that the question prints and the relationships sheet doesn't.
-
 DEPENDS ON
 
 A part depends on an earlier part when it can't be answered or understood without it:
@@ -89,33 +85,6 @@ A part depends on an earlier part when it can't be answered or understood withou
 A part doesn't depend on one it only shares the stem's information with. It depends only on the parts whose results it uses: a horizontal distance uses the horizontal component, not the vertical one.
 
 When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, with the value from the marking instructions' answer to that part (or the value a "show that" part states), its unit, and numbers written as the paper writes them. For example: "The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹." A part that needs the candidate's own graph or drawing, or their own answer where the earlier part has no one answer, has no given.
-
-ROUTINE OR NON-ROUTINE
-
-The level of demand of the task a part sets, as the SQA designs its papers. A routine part is one a candidate working at grade C is expected to manage. A non-routine part asks for what marks out a grade A candidate. Judge the demand of the task, not how many candidates get it right: a routine part can be one many get wrong (a definition, a sign convention, a unit), and a non-routine part can be short and worth one mark. A question from an older course is judged against the course it was set for.
-
-Routine: the standard method, applied as the course practises it. Whatever a kind of question needs every time it's set is routine, even when the question doesn't point it out and many candidates miss it.
-- Recall: a law, a definition, a unit, a particle or a classification the course teaches as a fact; a standard effect, mode or component identified.
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation the papers use again and again: components and times of a projectile, Newton's second law on a slope or for connected bodies, momentum and impulse in a collision, work, energy and power, gravitational force, time dilation and length contraction, the Doppler effect, redshift and Hubble's law, photon energy, photoelectric emission, energy levels and spectra, interference and gratings, refraction and critical angle, irradiance, resistor networks, EMF and internal resistance, potential dividers, capacitors, peak and r.m.s. values, a mean and its uncertainty.
-- A calculation the question breaks into steps ("Calculate: (i) … (ii) …"), however long it is.
-- The steps such a calculation always takes, pointed out or not: a capacitor's voltage as the supply's less the resistor's, the kinetic energy at the start added to the work done, a value taken from the data sheet, information the calculation doesn't need.
-- "Show that" a given value follows from such a calculation.
-- A relationship that the question prints, substituted and rearranged.
-- Reading a value, a gradient, an intercept or an area from a graph of a kind the course teaches, even when its axes don't start at zero; plotting results; sketching or choosing a graph whose shape the course teaches.
-- An explanation, description or experimental method candidates learn as an answer: why there is a threshold frequency, how an LED emits light in terms of bands, how to measure the acceleration down a slope, how to reduce the uncertainty in a standard experiment; showing a proportional or inverse-square relationship from a table.
-- The effect of a change, with its justification, when that answer is itself learnt (a larger grating spacing gives smaller angles; a larger internal resistance gives more lost volts).
-- A multiple-choice question that asks for any of these.
-
-Non-routine: the part asks for more than the standard method applied as practised.
-- An open-ended question: always.
-- A step or an insight particular to this question that it doesn't lead the candidate to: a quantity measured from somewhere other than where the standard relationship measures it, a quantity to work out that the question neither gives nor names, a choice of which of several quantities a relationship needs, results to combine that the question hasn't linked, a condition or an assumption to spot.
-- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two effects, or seeing that a quantity doesn't change when something it seems to depend on does, and why.
-- A justification or explanation built from more than one idea rather than recalled: the effect of a change when it isn't a learnt answer, how an observation supports a model when the link takes more than one step.
-- Reasoning beyond the model the course teaches (what air resistance does to a projectile's velocity graphs).
-- An unfamiliar situation, apparatus, model or analogy, where the candidate must decide which physics applies; a familiar relationship used in an unfamiliar way.
-- A printed relationship combined with another relationship or a further step, or matched to a graph's gradient or intercept to find a constant; a graph with axes the course doesn't use whose gradient or intercept must be interpreted.
-- Evaluating a claim, a conclusion or an experimental design; suggesting an improvement or a further investigation for an experiment the course doesn't teach; interpreting unfamiliar data.
-- A multiple-choice question whose options only a candidate who sees such a further step judges right.
 
 CHALLENGING
 

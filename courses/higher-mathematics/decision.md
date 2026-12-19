@@ -68,10 +68,6 @@ What the candidate has to do for the part's marks. A part has one kind. Where a 
 - `graph`: sketch or read a graph: a curve from its stationary points, a related function, a derivative's graph, a wave function's graph.
 - `explanation`: explain, justify or interpret in words, the part's marks for the words: why a limit exists, what a result means in its context.
 
-RELATIONSHIPS
-
-The formulae of the formulae list printed in every paper that the candidate must take from the list for the part's marks, as the marking instructions' working uses them: a circle's centre and radius read from the general equation, the scalar product worked, an addition or a double angle formula expanded, a standard derivative or integral of a sine or cosine used. Not one only mentioned in the question or given in it, and not a result the list leaves out (the discriminant, the laws of logarithms and exponents, the chain rule, the derivative and integral of xⁿ, cos²x + sin²x = 1): a part needing only those uses none.
-
 DEPENDS ON
 
 A part depends on an earlier part when it can't be answered or understood without it:
@@ -83,26 +79,6 @@ A part depends on an earlier part when it can't be answered or understood withou
 A part doesn't depend on one it only shares the stem's information with. It depends only on the parts whose results it uses.
 
 When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, with the value or expression from the marking instructions' answer to that part (or the result a "show that" part states), written as the paper writes it. For example: "The point of intersection of the medians is (2, 3)." A part that needs the candidate's own sketch, or their own answer where the earlier part has no one answer, has no given.
-
-ROUTINE OR NON-ROUTINE
-
-The level of demand of the task a part sets, as the SQA designs its papers. A routine part is one a candidate working at grade C is expected to manage. A non-routine part asks for what marks out a grade A candidate. Judge the demand of the task, not how many candidates get it right: a routine part can be one many get wrong (a sign, a constant of integration, a nature table), and a non-routine part can be short and worth one mark. A question from an older course is judged against the course it was set for. A long working, a difficult technique or an awkward context doesn't make a part non-routine.
-
-Routine: the standard method, applied as the course practises it. Whatever a kind of question needs every time it's set is routine, even when the question doesn't point it out and many candidates miss it.
-- A technique applied as the course practises it: differentiating and integrating powers, sines, cosines and composites by the chain rule; the equation of a tangent; stationary points and their nature; where a function is increasing; a definite integral; the area between curves with their intersections found first; the wave function and its equation; a trigonometric equation with a double angle; the addition formulae with a right-angled triangle's exact values; synthetic division and a cubic's factors; logarithmic and exponential equations; y = axᵇ or y = abˣ from a straight line; the discriminant for a condition on an unknown; a quadratic inequality; a composite function and an inverse; completing the square; a recurrence relation's terms and limit; medians, altitudes and perpendicular bisectors; a circle's equation and tangency by the discriminant; vector pathways, collinearity, internal division, the scalar product and the angle between vectors.
-- Graph transformations of the kinds listed, the graph of the derivative, and the inverse of a logarithmic or exponential function.
-- A familiar kind of problem however long: an optimisation with the function given, a closed interval's greatest and least values, a rate of change, a limit found and interpreted, the area enclosed by two given curves, an exponential model's value or constant.
-- The steps such a technique always takes, pointed out or not: the constant of integration, the nature table, radians or degrees as the interval says, every solution in the interval, exact values without a calculator, the ends of a closed interval.
-- "Show that" a given result follows from such a technique; a question broken into steps, each step routine however long the whole; a "hence" as it was set up to be used.
-- An explanation learnt as an answer: a limit exists because −1 < a < 1; a line is a tangent because the discriminant is zero; a stationary point's nature from the signs; a factor because the remainder is zero.
-- A multiple-choice question that asks for any of these.
-
-Non-routine: the part asks for more than the standard method applied as practised.
-- A method the question doesn't direct, or a step particular to the question that it doesn't lead to: an unknown in a polynomial's factors found through its graph, a vector relationship worked from a figure with no coordinates, a circle's centre found from a geometric condition, a function's domain restricted by a logarithm's argument or a denominator.
-- Results from several topics brought together in one part: the wave function with calculus, a trigonometric equation in a composite function, circles and the scalar product, an optimisation whose function must first be built from a figure.
-- An unfamiliar form of a familiar task: a recurrence relation worked backwards or with an unknown in its limit, an exponential model whose constants need logarithms in an unusual form, the graph of a composite or a transformed derivative, the integral of a function known only through its derivative, how two circles touch.
-- A model the question doesn't give, or a reason beyond the learnt forms.
-- A multiple-choice question whose options only a candidate who sees such a step judges right.
 
 CHALLENGING
 
