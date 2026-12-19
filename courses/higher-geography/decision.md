@@ -20,7 +20,7 @@ The skills topics are needed in the same way. A part needs `SKILLS.map` when its
 
 The main topic is the topic of the part's situation: the content the part is about, as the paper's section and the course report would name it. A part of a global issue's question has that issue as its main topic. The skills question (Paper 2's last question in the papers from 2019, the "Application of geographical skills" question before) has `SKILLS.map` as its main topic. For a part whose marks need only a skills topic, it's that skill. Every part has its main topic, even when its marks need only National 5 content. The test above decides only which other topics a part needs beside its main one.
 
-The `OFF` topics are content the current Higher course doesn't teach: content from earlier Higher courses, and National 5 content the current Higher course doesn't teach again (the UK's weather, depressions, fronts and synoptic charts, environmental hazards, tourism, trade and globalisation), when the part's marks are for that content itself. The older papers (Old Higher 2008–2015, and the CfE Higher 2015–2018) were set for earlier courses and have such parts. A question set in an older paper's format, or in an older paper, needs no `OFF` topic when the content its marks test is on the course.
+The `OFF` topics are content the current Higher course doesn't teach: content from earlier Higher courses, and National 5 content the current Higher course doesn't teach again (the UK's weather, depressions, fronts and synoptic charts, environmental hazards, tourism, trade and globalisation), when the part's marks are for that content itself. A part needs `OFF.other` only for content that no other `OFF` topic covers: never beside another `OFF` topic for the same content. The older papers (Old Higher 2008–2015, and the CfE Higher 2015–2018) were set for earlier courses and have such parts. A question set in an older paper's format, or in an older paper, needs no `OFF` topic when the content its marks test is on the course.
 
 Still on the current course, though they may look old: the global heat budget, atmospheric and oceanic circulation, air masses and the Intertropical Convergence Zone, hydrographs, glaciated and coastal landforms, the three soils, population data collection, population structure and migration, rural land degradation and land-use conflicts, urban housing and transport in developed and developing world cities, river basin management, development indicators, water-related diseases and primary healthcare, global climate change, energy, and the census.
 
@@ -48,7 +48,7 @@ TOPIC LIST
 - `OFF.european`: European regional inequalities. The old Higher's issue: core and periphery, the causes of regional disparities, EU and national policies to reduce them.
 - `OFF.limestone`: Upland limestone landscapes. Limestone surface and underground features and their formation.
 - `OFF.succession`: Vegetation succession. Sand dune and other successions, and climax vegetation.
-- `OFF.other`: Other content the current course doesn't teach. National 5 content not taught again at Higher, and other earlier courses' content, as TOPICS defines.
+- `OFF.other`: Other content the current course doesn't teach. National 5 content not taught again at Higher, and other earlier courses' content that no other `OFF` topic covers, as TOPICS defines.
 - `OFF.wording`: Older wording. Wording the current course doesn't use, as TOPICS defines it.
 
 KIND OF TASK
@@ -84,15 +84,15 @@ Not challenging: what most or many candidates manage, year after year.
 - The characteristics of air masses; atmospheric circulation cells and their winds; the pattern of ocean currents.
 - Population: the methods of collecting population data, the problems of collecting it, the reasons for a migration and its impacts, the consequences of an ageing population.
 - Human environments with a case study: land-use conflicts in a glaciated or coastal area, strategies to manage housing, transport or land degradation described, with named examples.
-- Global issues described from a case study: the impacts of a water-related disease, strategies to manage it, the impacts of climate change, strategies to tackle it described, the reasons for rising energy demand.
+- Global issues from a case study, described or explained: the impacts of a water-related disease, strategies to manage it and their effectiveness, the physical and human causes of climate change, its impacts, strategies to tackle it, the reasons for rising energy demand, and the effectiveness of renewable and non-renewable approaches in meeting a country's demand.
 - The skills question: a site's suitability and a development's impacts, judged from the map and the sources with map evidence.
 
 Challenging: the kinds of task only some or a few candidates manage, year after year.
 - The hydrological cycle within a drainage basin explained, beyond naming its stores and flows.
 - River basin management: the physical factors of a dam's site, the need for water management explained from the sources, and the consequences or benefits of a water control project, with a recent named project.
-- Global issues explained beyond description: the human causes of climate change explained (why emissions change, not only their sources), strategies to tackle climate change as specific policies, the effectiveness of renewable and non-renewable approaches in meeting a country's demand, the differences in development between developing countries explained beyond averages.
+- Global issues explained from up-to-date reasons: the differences in energy production between countries, and the differences in development between developing countries beyond averages.
 - A source read accurately and linked to the course's knowledge: a rainfall graph explained by the ITCZ's movement, a population pyramid's consequences across every age group, a basin's climate and flow graphs used for the need for management.
-- A part with two commands, or a command that differs from the usual one: "explain" after "describe", where candidates comment on effectiveness instead; "comment on the effectiveness", where candidates only describe; "impacts on the country", where candidates write about the migrants.
+- A part with two commands, or a command that differs from the usual one: "explain" after "describe", where candidates comment on effectiveness instead; "impacts on the country", where candidates write about the migrants.
 - A soil's formation processes explained, beyond its profile.
 
 A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it. A part of a kind most candidates manage stays not challenging, however many marks it has.

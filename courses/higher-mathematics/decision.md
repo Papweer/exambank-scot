@@ -90,7 +90,7 @@ Not challenging: what most or many candidates manage, year after year.
 - Where a function is strictly increasing or decreasing, when the question leads the candidate to f′(x).
 - The area between two curves, or under a curve wholly above the x-axis, with a calculator used for the arithmetic.
 - An optimisation's second part, once the function is given: its derivative, the stationary value and its nature.
-- Completing the square; the discriminant for a condition on an unknown; synthetic division, showing a factor and factorising or solving a cubic.
+- Completing the square; the discriminant for a condition on an unknown, the quadratic inequality it leads to included; synthetic division, showing a factor and factorising or solving a cubic.
 - A composite function; an inverse function by changing the subject.
 - Simplifying or evaluating a logarithmic expression; a logarithmic equation converted to exponential form; an exponential model's value when the time is given.
 - A recurrence relation's terms, whether its limit exists, and the limit, when the relation is given.
@@ -129,7 +129,7 @@ Challenging: the kinds of task only some or a few candidates manage, year after 
   - an optimisation's first part: building the function from a figure or a context;
   - a definite integral evaluated with a calculator in radians.
 - A recurrence relation built from a context, a limit that doesn't exist explained, or the number of terms before a value is reached.
-- A quadratic inequality, or showing a quadratic factor has no real roots by the discriminant.
+- A quadratic inequality that isn't a discriminant's condition, or showing a quadratic factor has no real roots by the discriminant.
 
 A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it. A part that shows only the standard case of a trap stays not challenging. A technique of a kind most candidates manage stays not challenging, however long or non-routine the question around it.
 
