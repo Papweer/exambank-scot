@@ -290,7 +290,7 @@ def _taxonomy_intro_notes(vocab):
             continue
         if re.match(r"^(Kinds in this course|In (?:National 5|Higher|Advanced Higher):)", cleaned):
             k_notes.append(cleaned)
-        elif re.match(r"^A question is dated", cleaned):
+        elif re.match(r"^(?:A question is dated|Whether a question is dated)", cleaned):
             d_notes.append(cleaned)
         else:
             t_notes.append(cleaned)
