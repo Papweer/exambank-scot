@@ -4,15 +4,16 @@ import { $, esc, json, report } from "./util.js";
 
 const LEVELS = { "n5-": "National 5", "higher-": "Higher", "ah-": "Advanced Higher" };
 const NEW = new Set([
-  "n5-cantonese", "n5-drama", "n5-french", "n5-gaelic-learners", "n5-german", "n5-italian",
-  "n5-mandarin-simplified", "n5-mandarin-traditional", "n5-spanish", "n5-urdu",
-  "higher-cantonese", "higher-classical-studies", "higher-drama", "higher-french", "higher-gaelic-learners",
-  "higher-german", "higher-history", "higher-italian", "higher-mandarin-simplified", "higher-mandarin-traditional",
-  "higher-media", "higher-modern-studies", "higher-philosophy", "higher-politics", "higher-rmps",
-  "higher-sociology", "higher-spanish", "higher-urdu",
-  "ah-business-management", "ah-cantonese", "ah-classical-studies", "ah-french", "ah-gaelic-learners",
-  "ah-german", "ah-history", "ah-italian", "ah-mandarin-simplified", "ah-mandarin-traditional",
-  "ah-modern-studies", "ah-rmps", "ah-spanish",
+  "n5-cantonese", "n5-drama", "n5-english", "n5-esol", "n5-french", "n5-gaelic-learners", "n5-german",
+  "n5-italian", "n5-latin", "n5-mandarin-simplified", "n5-mandarin-traditional", "n5-spanish", "n5-urdu",
+  "higher-cantonese", "higher-classical-studies", "higher-drama", "higher-english", "higher-esol",
+  "higher-french", "higher-gaelic-learners", "higher-german", "higher-history", "higher-italian",
+  "higher-latin", "higher-mandarin-simplified", "higher-mandarin-traditional", "higher-media",
+  "higher-modern-studies", "higher-philosophy", "higher-politics", "higher-rmps", "higher-sociology",
+  "higher-spanish", "higher-urdu",
+  "ah-business-management", "ah-cantonese", "ah-classical-studies", "ah-english", "ah-french",
+  "ah-gaelic-learners", "ah-german", "ah-history", "ah-italian", "ah-latin", "ah-mandarin-simplified",
+  "ah-mandarin-traditional", "ah-modern-studies", "ah-rmps", "ah-spanish",
 ]);
 const count = n => (n ? n.toLocaleString() : `<span class="zero">0</span>`);
 
