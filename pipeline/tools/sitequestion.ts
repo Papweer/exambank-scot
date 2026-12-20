@@ -171,7 +171,8 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
   }
   const asks = new Set<string>(q.parts.length ? q.parts.flatMap((p: Json) => p.meta.commands) : asked("stem"));
   q.meta = { unit: labels.unit ?? null, topics: labels.topics ?? [], kind: labels.kind ?? null,
-    ...(labels.routine !== undefined ? { routine: labels.routine, challenging: labels.challenging } : {}), ...(labels.material ? { material: labels.material } : {}),
+    ...(labels.routine !== undefined ? { routine: labels.routine } : {}),
+    ...(labels.challenging !== undefined ? { challenging: labels.challenging } : {}), ...(labels.material ? { material: labels.material } : {}),
     in_spec: e.on_course ?? null, spec_notes: e.course_note ?? null, formulas: labels.relationships ?? [],
     commands: order.filter((c) => asks.has(c)), ...(e.dated ? { dated_note: e.dated_note ?? "" } : {}) };
   return q;
