@@ -27,8 +27,8 @@ The current course is the Advanced Higher Statistics specification valid from se
 2023), its papers from 2021: Paper 1 (30 marks, 1 hour, a calculator allowed) and Paper 2 (90 marks, 2 hours 45
 minutes; 83 in 2021, 80 in the modified 2022 and 2023 papers), with the Statistical Formulae and Tables booklet. Paper
 1 is usually one or two long questions on an extract of a report. The CfE AH papers (2016–2019: one paper, 100 marks,
-calculators allowed) were set for a course of the same content; their questions are on the course. No old AH
-Statistics paper is in the bank.
+calculators allowed) were set for a course of the same content; their questions are on the course. Old AH Statistics
+papers (2005–2015, Section A) are also in the bank and shown with the modern Statistical Formulae and Tables booklet.
 
 ### DATA — Data analysis and modelling
 - `DATA.eda` — Exploratory data analysis (Exploratory data analysis of univariate data (tables, dot plots, stem-and-leaf diagrams, box plots, data types and methods of collection, outliers and what to do about them))
@@ -62,8 +62,9 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.critique` — Critiquing a study or a method (flaws in a report's design, data or conclusions; whether an assumption holds; what should be done instead)
 
 ### OFF — Old course topics
-Not on the current course: content the 2016–2019 papers had and the current course dropped.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
+Not on the current course: content older papers had that the current course or the modern Statistical Formulae and
+Tables booklet dropped.
+- `OFF.other` — Old course topics (content no longer on the current course or needing what only the 2004 Statistical Formulae and Tables booklet printed: the old Mann-Whitney table of rank-set counts and exact p-values by interpolation, the old E(W) and V(W) large-sample Mann-Whitney formulae, or any other dropped topic such as a sign test)
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae and tables of the Statistical Formulae and Tables booklet. A part uses one when the candidate

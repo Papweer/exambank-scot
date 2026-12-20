@@ -61,7 +61,9 @@ where it left off.
 `assemble_prompt()` builds the prompt from one source of truth:
 
 - `TOPICS` and `TOPIC LIST` from `courses/<course>/taxonomy.md` (`## Topics`), including any course-specific boundary
-  notes before the topic list (with inline exam-question citations stripped)
+  notes before the topic list (with inline exam-question citations stripped). On single-series courses whose only
+  `OFF.*` code is a bare catch-all `OFF.other`, `assemble_prompt()` omits `OFF.other` so it isn't used as a fallback on
+  current-course questions.
 - `KIND OF TASK` from `shared/classification/kinds/<family>.md`, plus any course-specific `Kinds in this course:` /
   `In <level>:` notes from `taxonomy.md`
 - `DEPENDS ON`, `MATERIAL` (when `course.json` sets `"materials": true`) and `DATED` (when `course.json` sets
@@ -79,7 +81,7 @@ check), and every kind code in `KIND OF TASK` must belong to the course's subjec
 ## What each question asks
 
 Requests run in two passes so large taxonomies stay well under the 1,000-ask API cap and never contradict the main
-topic choice. `OFF.*` topics are always included whenever the course has them, regardless of series.
+topic choice. `OFF.*` topics are always included whenever `TOPIC LIST` contains them, regardless of series.
 
 **Pass 1** asks, for each marked part:
 
@@ -135,4 +137,5 @@ An answer has `on_course`, optional `dated` and `dated_p`, and `parts`. Each par
   existing `fixed` labels, and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
 - `diff` and `apply --write` protect every field listed in `fixed`, keep `*_paper.json` compatible with `tools/check.py`
   (`topic` + `skills`, deriving `on_course` from the resulting part main topics), and store full Decision 2 answers
-  (including secondary content topics and probabilities) in `classification/runs.json`.
+  (including Pass 2 secondary content topics and probabilities) in `classification/runs.json`. Secondary content topics
+  are recorded in `runs.json` only and aren't yet wired into `*_paper.json` or the site's topic filters.

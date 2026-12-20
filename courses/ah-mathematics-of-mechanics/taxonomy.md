@@ -59,7 +59,7 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.justify` — Reasoning and justification (a reason or a conclusion in words that the part's marks are for: why a motion is simple harmonic, whether a particle reaches a point, an interpretation of a result)
 
 ### OFF — Old course topics
-Not on the current course: content the 2016–2019 papers had and the current course dropped.
+Not on the current course: content older papers had and the current course dropped.
 - `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 ## Relationships (`formulas`) — which relationships a question needs

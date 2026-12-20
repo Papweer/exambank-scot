@@ -171,15 +171,27 @@ def _trailing_paren_split(rest):
     return None
 
 
+def _is_bare_off(entries):
+    """true when the course has only one series and its only OFF.* entry is a bare catch-all OFF.other"""
+    if len(CONFIG.get("series", [])) > 1:
+        return False
+    offs = [(c, r) for c, r in entries if c.startswith("OFF.")]
+    return len(offs) == 1 and offs[0][0] == "OFF.other" and len(offs[0][1]) < 80
+
+
 def _topic_list_from_taxonomy():
     """build TOPIC LIST lines from courses/<course>/taxonomy.md"""
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    lines = []
+    entries = []
     for raw in classify.section(vocab, "Topics").splitlines():
         m = re.match(r"^- `([A-Z]+\.[a-z_]+)`\s*—\s*(.+)$", raw.strip())
-        if not m:
+        if m:
+            entries.append((m.group(1), m.group(2).strip()))
+    drop_off = _is_bare_off(entries)
+    lines = []
+    for code, rest in entries:
+        if drop_off and code == "OFF.other":
             continue
-        code, rest = m.group(1), m.group(2).strip()
         pm = _trailing_paren_split(rest)
         if pm:
             name, detail = pm[0].rstrip("."), pm[1].rstrip(".")
@@ -289,8 +301,9 @@ def assemble_prompt(path=None):
 
     name = CONFIG["name"]
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
+    topic_list = _topic_list_from_taxonomy()
     has_skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
-    has_off = any(t.startswith("OFF.") for t in taxonomy.load()["topics"])
+    has_off = "- `OFF." in topic_list
     t_notes, k_notes, d_notes = _taxonomy_intro_notes(vocab)
 
     intro = preamble or (
@@ -321,7 +334,7 @@ def assemble_prompt(path=None):
          "question not split into parts, is one marked part. Judge each marked part on its own, given what the parts "
          "before it have set up."),
         ("TOPICS", topics_body),
-        ("TOPIC LIST", _topic_list_from_taxonomy()),
+        ("TOPIC LIST", topic_list),
         ("KIND OF TASK", kinds_body),
         ("DEPENDS ON",
          "A part depends on an earlier part when it can't be answered or understood without it: it uses that part's "
