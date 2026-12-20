@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -17,19 +25,41 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [
+     "b"
+    ],
+    "relationships": [],
+    "given": "Over the last 20 years, the typical main character in these films has become younger and younger."
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -37,19 +67,41 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [
+     "b.i"
+    ],
+    "relationships": [],
+    "given": "Parents are often unable to set limits or boundaries and often abandon their role as parents."
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -57,19 +109,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -77,19 +149,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -97,11 +189,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "evaluation",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -109,11 +209,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "translation",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -122,11 +230,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CULT.trip",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -135,11 +251,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CULT.trip",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -148,10 +272,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

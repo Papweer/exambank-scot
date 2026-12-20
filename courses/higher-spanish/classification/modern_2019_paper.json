@@ -5,15 +5,29 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -21,19 +35,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -41,11 +75,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -53,11 +95,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -65,11 +115,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -77,19 +135,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -97,11 +175,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "evaluation",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -109,11 +195,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "translation",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -122,11 +216,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "SOC.family",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -135,10 +237,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

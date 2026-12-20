@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -17,11 +25,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -29,11 +45,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -41,11 +65,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -53,11 +85,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -65,19 +105,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -85,11 +145,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -97,15 +165,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": "The research says that 41% of people aged 18 to 35 spend more on coffee each year than on saving for retirement, and will not have enough money to retire until they are older than 65."
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -113,11 +197,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 7
+    "marks": 7,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "evaluation",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -126,11 +218,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "CULT.events",
+    "skills": [],
+    "kind": "translation",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -139,11 +239,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 40
+    "marks": 40,
+    "topic": "SOC.lifestyles",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -152,11 +260,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 40
+    "marks": 40,
+    "topic": "LEARN.learning",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -165,11 +281,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 40
+    "marks": 40,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -178,10 +302,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 40
+    "marks": 40,
+    "topic": "CULT.arts",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -5,35 +5,81 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [
+     "b.i"
+    ],
+    "relationships": [],
+    "given": "During his trip, Adam stayed at a youth hostel."
    },
    {
     "label": "b.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -41,27 +87,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.work",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.work",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.work",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.work",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.work",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -69,27 +147,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SOC.lifestyles",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SOC.lifestyles",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "SOC.lifestyles",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "SOC.lifestyles",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "SOC.lifestyles",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -98,10 +208,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

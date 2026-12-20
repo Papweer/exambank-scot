@@ -5,31 +5,71 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [
+     "c.i"
+    ],
+    "relationships": [],
+    "given": "At college, Karsten learns the theory and practice of agriculture and about the different aspects of life on a farm."
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -37,39 +77,89 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "e",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "f",
-    "marks": 1
+    "marks": 1,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "g",
-    "marks": 2
+    "marks": 2,
+    "topic": "CULT.countries",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -77,31 +167,69 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "LEARN.education",
+    "skills": [],
+    "kind": "understanding",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -110,10 +238,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "EMP.jobs",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
