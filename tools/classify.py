@@ -340,16 +340,17 @@ def scheme_rows(q):
 
 def context_unit(e):
     """the context a question is printed under (History's "Part A — The Wars of Independence, 1286–1328", the index's
-    context: pipeline/index/questions.ts G15) and its unit by rule, the taxonomy's unit whose name shares most words
-    with its part's and section's titles together (Higher Classical Studies' "Power and freedom" under Greece and under
-    Rome; N5's "Pompeii" names one word, "The Roman World" the rest), a unit named as the part first (N5 Modern Studies'
-    "Democracy in Scotland" under "Democracy in Scotland and the United Kingdom"), its part's title first where two tie,
-    or (None, None) when no unit shares two words or a second unit also matches two context words outside the best's
-    match without the part title settling it (AH Modern Studies' joint unit-and-research sections)"""
+    context: pipeline/index/questions.ts G15) and its unit by rule, the taxonomy's unit whose name shares most words or
+    4-digit years with its part's and section's titles together (Higher Classical Studies' "Power and freedom" under
+    Greece and under Rome; Higher History's "Britain, 1851–1951"; N5's "Pompeii" names one word, "The Roman World" the
+    rest), a unit named as the part first (N5 Modern Studies' "Democracy in Scotland" under "Democracy in Scotland and
+    the United Kingdom"), its part's title first where two tie, or (None, None) when no unit shares two tokens or a
+    second unit also matches two context tokens outside the best's match without the part title settling it (AH Modern
+    Studies' joint unit-and-research sections)"""
     key = re.sub(r"_paper$", "", e["source"]["paper"])
     entry = next((x for x in load_paper_index(key)["questions"] if x["part"] == e["part"] and x["q"] == e["q"]), {})
     ctx = entry.get("context") or {}
-    words = lambda t: set(re.findall(r"[a-z]{3,}", (t or "").lower())) - {"the", "and", "from", "its", "historical"}
+    words = lambda t: set(re.findall(r"[a-z]{3,}|\d{4}", (t or "").lower())) - {"the", "and", "from", "its", "historical"}
     part, section = words(ctx.get("part")), words(ctx.get("section"))
     both = part | section
     scored = []

@@ -457,9 +457,16 @@ def questions(prompt, qid, cur, tag=""):
 
 def secondary_questions(prompt, qid, parts_to_check, tag=""):
     """Pass 2 questions for parts where extra_p >= EXTRA_GATE: yes/no for every non-skill topic other than the main
-    topic, so Pass 2 never contradicts the main topic choice."""
+    topic, so Pass 2 never contradicts the main topic choice. When context_unit() sets the question's unit by rule,
+    only that unit's topics and any OFF.* topics are asked."""
     topics, _, _ = vocabulary(prompt)
     non_skills = [t for t in topics if not t.startswith("SKILLS.")]
+    e = next((x for x in catalogue() if x["id"] == qid), None)
+    _, unit = classify.context_unit(e) if e else (None, None)
+    if unit:
+        scoped = [t for t in non_skills if t.startswith(f"{unit}.") or t.startswith("OFF.")]
+        if scoped:
+            non_skills = scoped
     qs, keys = {}, {}
     for n, (label, main_topic) in enumerate(parts_to_check):
         p = f"{tag}p{n}"
@@ -519,10 +526,17 @@ LEAD = ("\nEach question you're asked names the question and the part it's about
 
 def _decision_text(entry, q, seen_sources=None, q_num=1):
     """classify.question_text trimmed for Decision 2: drop paper-wide principle:* grids, collapse repeated [diagram]
-    lines, and deduplicate identical SOURCE blocks within a batch."""
+    lines, and deduplicate identical SOURCE and SUPPLEMENTARY SHEETS blocks within a batch."""
     pieces = dict(q.get("pieces", {}))
     dedup_notes = []
     if seen_sources is not None:
+        if entry.get("supp"):
+            supp_sig = ("supp", entry["source"]["paper"], tuple(entry["supp"]))
+            if supp_sig in seen_sources:
+                entry = {**entry, "supp": []}
+                dedup_notes.append(f"SUPPLEMENTARY SHEETS (same as QUESTION {seen_sources[supp_sig]} above)")
+            else:
+                seen_sources[supp_sig] = q_num
         for key in sorted(k for k in pieces if k.startswith("source:")):
             src_text = "\n".join(classify.lines(pieces[key].get("objects", [])))
             sig = (key, src_text)
@@ -553,7 +567,8 @@ def _wrap_batch(prompt, items):
     lead = LEAD if len(items) == 1 else LEAD + (
         f"There are {len(items)} questions below, each under its own heading "
         f"\"QUESTION n OF {len(items)}\". Judge each question on its own. "
-        f"Where a question notes that a SOURCE is the same as an earlier question's, that source applies to it too.\n"
+        f"Where a question notes that a SOURCE or SUPPLEMENTARY SHEETS block is the same as an earlier question's, "
+        f"that material applies to it too.\n"
     )
     return {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
 

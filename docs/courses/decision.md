@@ -83,7 +83,8 @@ check), and every kind code in `KIND OF TASK` must belong to the course's subjec
 Requests run in two passes so large taxonomies stay well under the 1,000-ask API cap and never contradict the main
 topic choice. `OFF.*` topics are always included whenever `TOPIC LIST` contains them, regardless of series. Before
 sending, Decision 2 drops paper-wide `principle:*` marking grids (keeping a one-line placeholder when a question has no
-other marking rows), collapses repeated `[diagram]` lines, and prints identical `SOURCE` blocks once per batch.
+other marking rows), collapses repeated `[diagram]` lines, and prints identical `SOURCE` and `SUPPLEMENTARY SHEETS`
+blocks once per batch.
 
 **Pass 1** asks, for each marked part:
 
@@ -104,8 +105,9 @@ When `dates` is true, Pass 1 also asks one question-level yes-or-no (`dated`).
 **Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.10`
 (`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). On Modern Languages
 (`family: "languages"`), Pass 2 triggers only when `extra_p >= 0.20` (`LANGUAGES_EXTRA_GATE`) and skips
-`TOPIC_SPLIT_GATE`. It asks a yes-or-no for every non-skill topic other than the part's main topic and merges any topic
-at `>= 0.50` into `topics`.
+`TOPIC_SPLIT_GATE`. It asks a yes-or-no for every non-skill topic other than the part's main topic — scoped to the
+question's unit plus any `OFF.*` topics when `context_unit()` sets the unit by rule — and merges any topic at `>= 0.50`
+into `topics`.
 
 ## The answers
 
