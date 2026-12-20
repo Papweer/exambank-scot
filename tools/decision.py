@@ -241,6 +241,31 @@ def _challenging_from_taxonomy(vocab):
     return lead + ("\n\n" + "\n\n".join(kept) if kept else "")
 
 
+def _taxonomy_intro_notes(vocab):
+    """split course-specific intro prose before the topic list in taxonomy.md's ## Topics into (topics, kinds, dated)
+    guidance paragraphs, stripping inline exam-question citations"""
+    body = classify.section(vocab, "Topics")
+    if not body:
+        return [], [], []
+    intro = re.split(r"(?:^|\n)(?:### |- `[A-Z]+\.)", body, maxsplit=1)[0].strip()
+    if not intro:
+        return [], [], []
+    t_notes, k_notes, d_notes = [], [], []
+    for para in re.split(r"\n\s*\n", intro):
+        cleaned = re.sub(r",?\s*\b20[0-2]\d\s+Q\d+(?:\([a-z0-9]+\))*", "", para.strip())
+        cleaned = re.sub(r" +([,.;:])", r"\1", cleaned)
+        cleaned = re.sub(r" {2,}", " ", cleaned).strip()
+        if not cleaned:
+            continue
+        if re.match(r"^(Kinds in this course|In (?:National 5|Higher|Advanced Higher):)", cleaned):
+            k_notes.append(cleaned)
+        elif re.match(r"^A question is dated", cleaned):
+            d_notes.append(cleaned)
+        else:
+            t_notes.append(cleaned)
+    return t_notes, k_notes, d_notes
+
+
 def assemble_prompt(path=None):
     """assemble a Decision 2 prompt from taxonomy.md and shared/classification/, with any section in
     courses/<course>/decision.md (or --prompt) overriding its generated counterpart"""
@@ -253,12 +278,25 @@ def assemble_prompt(path=None):
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
     has_skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
     has_off = any(t.startswith("OFF.") for t in taxonomy.load()["topics"])
+    t_notes, k_notes, d_notes = _taxonomy_intro_notes(vocab)
 
     intro = preamble or (
         f"You label questions from SQA {name} exam papers (now set by Qualifications Scotland) for a question bank. "
         f"Teachers use the labels to build papers, and pupils use them to practise. Judge each label as an experienced "
         f"{name} teacher and marker would: one who knows the current course, its past papers and the course reports."
     )
+    topics_body = (
+        "A part's main topic is the topic from TOPIC LIST that its marks primarily test. Most parts need one topic. "
+        "A part needs a second content topic besides its main topic only when a pupil who has learned every other "
+        "topic of the course, but not that second topic, couldn't gain all its marks. Earlier levels of the same "
+        "subject and tools taught inside the main topic add no extra topic."
+        + ("\n\nA part needs a `SKILLS` topic when a mark specifically tests that skill. A part whose marks test only "
+           "a skill, with no content of its own, takes that skill as its main topic." if has_skills else "")
+        + ("\n\nThe `OFF` topics are content the current course no longer teaches. A part takes an `OFF` topic when "
+           "its marks test that dropped content itself, whatever the paper's age." if has_off else "")
+        + ("\n\n" + "\n\n".join(t_notes) if t_notes else "")
+    )
+    kinds_body = _kinds_from_family() + ("\n\n" + "\n\n".join(k_notes) if k_notes else "")
     defaults = [
         ("HOW THE QUESTION IS GIVEN",
          "The question follows these definitions, as its paper prints it in plain text: its paper and series at the "
@@ -269,17 +307,9 @@ def assemble_prompt(path=None):
          "A marked part is what the marking instructions give marks to. A multiple-choice question, or a written "
          "question not split into parts, is one marked part. Judge each marked part on its own, given what the parts "
          "before it have set up."),
-        ("TOPICS",
-         "A part's main topic is the topic from TOPIC LIST that its marks primarily test. Most parts need one topic. "
-         "A part needs a second content topic besides its main topic only when a pupil who has learned every other "
-         "topic of the course, but not that second topic, couldn't gain all its marks. Earlier levels of the same "
-         "subject and tools taught inside the main topic add no extra topic."
-         + ("\n\nA part needs a `SKILLS` topic when a mark specifically tests that skill. A part whose marks test only "
-            "a skill, with no content of its own, takes that skill as its main topic." if has_skills else "")
-         + ("\n\nThe `OFF` topics are content the current course no longer teaches. A part takes an `OFF` topic when "
-            "its marks test that dropped content itself, whatever the paper's age." if has_off else "")),
+        ("TOPICS", topics_body),
         ("TOPIC LIST", _topic_list_from_taxonomy()),
-        ("KIND OF TASK", _kinds_from_family()),
+        ("KIND OF TASK", kinds_body),
         ("DEPENDS ON",
          "A part depends on an earlier part when it can't be answered or understood without it: it uses that part's "
          "result (a value or conclusion that part asked the candidate to find, or a 'show that' value), or asks about "
@@ -291,7 +321,8 @@ def assemble_prompt(path=None):
     if MATERIALS:
         defaults.append(("MATERIAL", _field_section("Material")))
     if DATES:
-        defaults.append(("DATED", _field_section("Dated")))
+        dated_body = _field_section("Dated") + ("\n\n" + "\n\n".join(d_notes) if d_notes else "")
+        defaults.append(("DATED", dated_body))
     if "challenging" not in UNLABELLED:
         ch_body = _challenging_from_taxonomy(vocab)
         if ch_body:

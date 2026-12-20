@@ -60,10 +60,12 @@ where it left off.
 
 `assemble_prompt()` builds the prompt from one source of truth:
 
-- `TOPIC LIST` from `courses/<course>/taxonomy.md` (`## Topics`)
-- `KIND OF TASK` from `shared/classification/kinds/<family>.md`
+- `TOPICS` and `TOPIC LIST` from `courses/<course>/taxonomy.md` (`## Topics`), including any course-specific boundary
+  notes before the topic list (with inline exam-question citations stripped)
+- `KIND OF TASK` from `shared/classification/kinds/<family>.md`, plus any course-specific `Kinds in this course:` /
+  `In <level>:` notes from `taxonomy.md`
 - `DEPENDS ON`, `MATERIAL` (when `course.json` sets `"materials": true`) and `DATED` (when `course.json` sets
-  `"dates": true`) from `shared/classification/fields.md`
+  `"dates": true`, plus any `A question is dated…` note from `taxonomy.md`) from `shared/classification/fields.md`
 - `CHALLENGING` from `courses/<course>/taxonomy.md` (`## Challenging`, unless `"challenging"` is in `unlabelled`),
   stripped of report metadata paragraphs and parenthetical year/question citations so exam IDs don't leak into the prompt
 
