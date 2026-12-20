@@ -40,6 +40,7 @@ DATES = classify.DATES
 REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))
 MODEL = "gemini-decision-2"
 MOST_ASKED = 1000       # questions in one request: the API refuses more
+FREE_MAX_CHARS = 110000 # input character budget per free-tier request (~30-35k tokens, under 50k/min cap)
 EXTRA_GATE = 0.10       # secondary-topic gate threshold triggering Pass 2
 TOPIC_SPLIT_GATE = 0.85 # main-topic probability below which Pass 2 also checks secondary topics
 CHALLENGING_THRESHOLD = float(CONFIG.get("challenging_threshold", 0.5))
@@ -511,12 +512,37 @@ LEAD = ("\nEach question you're asked names the question and the part it's about
         "those of \"Which kind of task\" are KIND OF TASK's.\n")
 
 
+def _decision_text(entry, q, seen_sources=None, q_num=1):
+    """classify.question_text trimmed for Decision 2: drop paper-wide principle:* grids, collapse repeated [diagram]
+    lines, and deduplicate identical SOURCE blocks within a batch."""
+    pieces = dict(q.get("pieces", {}))
+    dedup_notes = []
+    if seen_sources is not None:
+        for key in sorted(k for k in pieces if k.startswith("source:")):
+            src_text = "\n".join(classify.lines(pieces[key].get("objects", [])))
+            sig = (key, src_text)
+            if sig in seen_sources:
+                pieces.pop(key)
+                dedup_notes.append(f"SOURCE {key.split(':', 1)[1]} (same as QUESTION {seen_sources[sig]} above)")
+            else:
+                seen_sources[sig] = q_num
+    ms = {k: v for k, v in q.get("ms", {}).items() if not k.startswith("principle:")}
+    had_principle = len(ms) < len(q.get("ms", {}))
+    has_other_ms = any(" ".join(classify.lines(v.get("objects", []))) for v in ms.values())
+    text = classify.question_text(entry, {**q, "pieces": pieces, "ms": ms})
+    if dedup_notes:
+        text = text.replace("\nQUESTION\n", "\nQUESTION\n" + "\n".join(dedup_notes) + "\n\n", 1)
+    if had_principle and not has_other_ms:
+        text = text.replace("\nMARKING INSTRUCTIONS\n", "\nMARKING INSTRUCTIONS\n[Marked against general marking principles / band grid.]\n", 1)
+    return re.sub(r"(?:\n\[diagram\]){2,}", "\n[diagram]", text)
+
+
 def _wrap_batch(prompt, items):
     """items: [(qid, tag, these_qs)] -> request body"""
-    texts, qs = [], {}
+    texts, qs, seen_sources = [], {}, {}
     by_id = {x["id"]: x for x in catalogue()}
     for j, (qid, tag, these) in enumerate(items, 1):
-        text = classify.question_text(by_id[qid], load_question(qid))
+        text = _decision_text(by_id[qid], load_question(qid), seen_sources if len(items) > 1 else None, j)
         texts.append(f"QUESTION {j} OF {len(items)}\n\n{text}" if tag else text)
         qs.update(these)
     lead = LEAD if len(items) == 1 else LEAD + (
@@ -576,16 +602,28 @@ def prompt_hash(text):
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
-def _pack_batches(items, max_q):
-    """pack [(item, n_asks)] into batches of at most max_q items and MOST_ASKED asks"""
-    batches = []
-    for item, n in items:
+def _pack_batches(items, max_q, max_chars=None, base_chars=0):
+    """pack [(item, n_asks, qid)] into batches of at most max_q items, MOST_ASKED asks and (when set) max_chars chars"""
+    by_id = {x["id"]: x for x in catalogue()} if max_chars else {}
+    batches, cur_seen, cur_chars = [], {}, base_chars
+    for item, n, qid in items:
         if n > MOST_ASKED:
             sys.exit(f"single question needs {n} asks (limit {MOST_ASKED}): {item}")
-        if batches and len(batches[-1][0]) < max_q and batches[-1][1] + n <= MOST_ASKED:
+        if max_chars:
+            probe_seen = dict(cur_seen)
+            add_chars = len(_decision_text(by_id[qid], load_question(qid), probe_seen, len(batches[-1][0]) + 1 if batches else 1))
+        else:
+            probe_seen, add_chars = {}, 0
+        fits_q = bool(batches) and len(batches[-1][0]) < max_q and batches[-1][1] + n <= MOST_ASKED
+        fits_c = (not max_chars) or (cur_chars + add_chars <= max_chars)
+        if fits_q and fits_c:
             batches[-1] = (batches[-1][0] + [item], batches[-1][1] + n)
+            cur_seen, cur_chars = probe_seen, cur_chars + add_chars
         else:
             batches.append(([item], n))
+            if max_chars:
+                cur_seen = {}
+                cur_chars = base_chars + len(_decision_text(by_id[qid], load_question(qid), cur_seen, 1))
     return batches
 
 
@@ -614,7 +652,11 @@ def run(args):
         have = load_json(SAMPLE, {"first": [], "fresh": []})
         pool = have["first"] + have["fresh"]
     todo = [q for q in pool if q not in got and (not args.only or q in args.only)]
-    batches = _pack_batches([(qid, len(questions(prompt, qid, classify.current(qid) or {}, "q1_")[1])) for qid in todo], args.batch)
+    max_chars = None if args.paid else FREE_MAX_CHARS
+    batches = _pack_batches(
+        [(qid, len(questions(prompt, qid, classify.current(qid) or {}, "q1_")[1]), qid) for qid in todo],
+        args.batch, max_chars=max_chars, base_chars=len(prompt) + 500,
+    )
     tier = "PAID" if args.paid else "free"
     print(f"{COURSE} {args.name} (Pass 1, {tier}): {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
     next_ready = 0.0
@@ -645,11 +687,11 @@ def run(args):
         if check:
             n_asks = len(secondary_questions(prompt, qid, check, "q1_")[0])
             if n_asks:
-                targets.append(((qid, check), n_asks))
+                targets.append(((qid, check), n_asks, qid))
     if not targets:
         return
-    p2_batches = _pack_batches(targets, args.batch)
-    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _ in targets)} parts across {len(targets)} "
+    p2_batches = _pack_batches(targets, args.batch, max_chars=max_chars, base_chars=len(prompt) + 500)
+    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _, _ in targets)} parts across {len(targets)} "
           f"questions in {len(p2_batches)} requests", flush=True)
     for batch_targets, _ in p2_batches:
         if next_ready > time.time():
