@@ -1098,13 +1098,16 @@ def short_topic(taxonomy, t):
     return re.split(r"[:;]", taxonomy["topics"].get(t, t))[0] if t else ""
 
 
-def run_words(runs):
+def run_words(runs, tex=False):
     """A paragraph's words, as app.js's bkRuns reads them: a run holds its own spaces, so only a line's end or a tab adds
-    one; a number raised on a number is a power ("^")"""
+    one; a number raised on a number is a power ("^"). With tex, an equation is its TeX, as "\\( \\)"."""
     out = ""
     for k, r in enumerate(runs):
         if r.get("lb") or r.get("br") or r.get("tab"):
             out += " "
+            continue
+        if tex and r.get("tex"):
+            out += f" \\({r['tex']}\\) "
             continue
         before = runs[k - 1] if k else {}
         power = r.get("sup") and not before.get("sup") and not before.get("sub") and out[-1:].isdecimal() and re.match(r"[\d+\-−–]", r.get("s") or "")
@@ -1112,11 +1115,11 @@ def run_words(runs):
     return out
 
 
-def words_of(pieces):
-    """The words of a question's pieces (or its scheme's), as app.js's bkWords reads them"""
+def words_of(pieces, tex=False):
+    """The words of a question's pieces (or its scheme's), as app.js's bkWords reads them (with tex, as run_words)"""
     def words(o):
         if o.get("t") == "text":
-            return [run_words(p["runs"]) for p in o["paras"]]
+            return [run_words(p["runs"], tex) for p in o["paras"]]
         kids = o["children"] if o.get("children") is not None else [c for cell in o.get("cells") or [] for c in cell.get("children") or []]
         return [w for c in kids for w in words(c)]
     text = " ".join(w for p in pieces.values() for o in p.get("objects") or [] for w in words(o))
@@ -1126,8 +1129,8 @@ def words_of(pieces):
 SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
-def powers(text):                                          # (a power as printed, not search's "^": app.js pageHead's)
-    return re.sub(r"\^(-?[0-9]+)", lambda m: m.group(1).translate(SUPERSCRIPT), text)
+def powers(text):                                          # (a power as printed, not search's "^": app.js pageHead's; TeX kept)
+    return re.sub(r"(\\\(.*?\\\))|\^(-?[0-9]+)", lambda m: m.group(1) or m.group(2).translate(SUPERSCRIPT), text)
 
 
 def excerpt(text, n=150):                                  # (its first words, cut at a word)
@@ -1188,14 +1191,29 @@ def question_page(template, course, taxonomy, series, index):
     near = {e["id"]: (order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None) for i, e in enumerate(order)}
     template = template.replace("/*PRELOAD*/", f'<link rel="preload" as="fetch" crossorigin href="{cid}/course.json">')
     card = (f"https://{DOMAIN}/og/{cid}.png", f"{ct}: past paper questions by topic, with marking schemes")
+    def marks_of(m):
+        m = float(m)
+        return f"{f'{int(m) or ""}½' if m % 1 else int(m)} mark{'' if m == 1 else 's'}"
+    def by_part(q, side):
+        """A paragraph for each of a side's pieces in reading order (ui.js orderedPieces, its sources after the stem),
+        a part's led by its label ("(a)(i)") and ended by its marks, a source's by its name, with equations as TeX"""
+        pieces, marks = q.get(side) or {}, {p["label"]: p.get("marks") for p in q.get("parts") or []}
+        order = ["stem", *sorted(k for k in pieces if k.startswith("source:")), *marks]
+        out = []
+        for k in sorted((k for k in pieces if not pieces[k].get("same")), key=lambda k: order.index(k) if k in order else len(order)):
+            words = powers(words_of({k: pieces[k]}, tex=True))
+            source = k.removeprefix("source:") if k.startswith("source:") else None
+            label = ("Case study" if source == "case" else f"Source {source}") if source else "".join(f"({x})" for x in k.split(".")) if k in marks else ""
+            if words:
+                out.append(f'<p>{f"<b>{esc(label)}</b> " if label else ""}{esc(words)}{f" ({marks_of(marks[k])})" if marks.get(k) else ""}</p>')
+        return "".join(out)
     def page(e, q, data, v):
         name, topic = question_name(e, series), short_topic(taxonomy, (e["topics"] or [None])[0])
         words, lead = powers(words_of(q.get("pieces") or {})), f"{ct} {name}: "
-        room, mcq, m = 158 - len(lead), e["type"] == "mcq", e["marks"]
-        marks = f"{f'{int(m) or ""}½' if m % 1 else int(m)} mark{'' if m == 1 else 's'}"
-        answer = (f"The answer is {e['answer']}." if e.get("answer") else "") if mcq else powers(words_of(q.get("ms") or {}))
-        body = (f'<div class="pre">{site_line(cid, ct)}<h1>{esc(ct)} {esc(name)}</h1><p>{marks}{f" · {esc(topic)}" if topic else ""}</p>'
-                f'<p>{esc(words)}</p><h2>{"Answer" if mcq else "Marking scheme"}</h2><p>{esc(answer)}</p>'
+        room, mcq = 158 - len(lead), e["type"] == "mcq"
+        answer = (f'<p>The answer is {esc(e["answer"])}.</p>' if e.get("answer") else "") if mcq else by_part(q, "ms")
+        body = (f'<div class="pre">{site_line(cid, ct)}<h1>{esc(ct)} {esc(name)}</h1><p>{marks_of(e["marks"])}{f" · {esc(topic)}" if topic else ""}</p>'
+                f'{by_part(q, "pieces")}<h2>{"Answer" if mcq else "Marking scheme"}</h2>{answer}'
                 + "".join(f'<p><a href="/{cid}/question/{x["id"]}">{word} question: {esc(ct)} {esc(question_name(x, series))}</a></p>'
                           for x, word in zip(near[e["id"]], ("Previous", "Next")) if x) + '</div>')
         data = data.replace("</", "<\\/").replace("<!--", "<\\u0021--")   # (nothing in it ends the block, or opens a comment)
