@@ -1,4 +1,5 @@
-"""Calls to the Gemini API (docs/courses/decision.md). The key is GEMINI_API_KEY in the project's .env, never printed."""
+"""Calls to the Gemini API (docs/courses/decision.md). Free runs use GEMINI_API_KEY in .env; paid runs (--paid) use
+GEMINI_API_KEY_PAID. Neither key is ever printed."""
 import json, re, time, urllib.error, urllib.request
 from pathlib import Path
 
@@ -6,16 +7,17 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
-def key():
+def key(paid=False):
+    name = "GEMINI_API_KEY_PAID" if paid else "GEMINI_API_KEY"
     for line in (ROOT / ".env").read_text().splitlines():
-        if line.startswith("GEMINI_API_KEY="):
+        if line.startswith(f"{name}="):
             return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("GEMINI_API_KEY is not in .env")
+    raise SystemExit(f"{name} is not in .env")
 
 
-def post(path, body, tries=6):
+def post(path, body, tries=6, paid=False):
     """the response to a POST, waiting out a rate limit (429) or a server error as the error says"""
-    headers = {"x-goog-api-key": key(), "Content-Type": "application/json"}
+    headers = {"x-goog-api-key": key(paid=paid), "Content-Type": "application/json"}
     for i in range(tries):
         req = urllib.request.Request(f"{BASE}/{path}", json.dumps(body).encode(), headers)
         try:

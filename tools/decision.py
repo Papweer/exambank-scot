@@ -1,36 +1,53 @@
-"""Gemini Decision 2's labels for a sample of a course's questions, compared with the labels as they stand and with the
-course reports (docs/courses/decision.md). The prompt is courses/<course>/decision.md; the sample, the answers and the
-reports are in courses/<course>/classification/decision/.
+"""Gemini Decision 2's labels for a course's questions (docs/courses/decision.md).
 
-  COURSE=<course> .venv/bin/python tools/decision.py sample [--per-paper N] [--old-off N] [--old-on N] [--seed S]
-                                  the first sample: N questions of each paper the reports cover part by part, with
-                                  report evidence for some part, and older questions off and on the course
-  … decision.py sample --fresh N [--seed S]   N more of each such paper, not yet sampled, scored apart as fresh
-  … decision.py add ID…           questions added to the first sample by hand
-  … decision.py show ID… [--prompt F]   the request for those questions, not sent: how many questions and a few
-  … decision.py run NAME [--batch N] [--prompt F] [--only ID…] [--per-minute T]   asks Decision 2 about each sampled
-                                  question not yet answered, up to N to a request, answers in NAME.json; one NAME is
-                                  one prompt and batch size (kept with each answer)
-  … decision.py report NAME [--against OTHER]   agreement with the current labels, challenging against the reports and
-                                  statistics, results by confidence; every difference in NAME.md; with --against, the
-                                  answers against another run's, part by part
+The prompt is assembled from taxonomy.md, shared/classification/kinds/<family>.md and fields.md, with any capital-headed
+section in courses/<course>/decision.md overriding its generated counterpart (a complete decision.md still works as is).
+Answers, samples and reports live in courses/<course>/classification/decision/.
 
-Relationships and routine aren't asked: their labels stay as the recorded model answers made them.
+  COURSE=<course> .venv/bin/python tools/decision.py prompt [--out FILE]
+  … decision.py sample [--per-paper N] [--old-off N] [--old-on N] [--seed S]
+  … decision.py sample --fresh N [--seed S]
+  … decision.py add ID…
+  … decision.py show ID… [--prompt F]
+  … decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]
+  … decision.py report NAME [--against OTHER]
+  … decision.py escalate NAME [--out FILE]
+  … decision.py diff NAME
+  … decision.py apply NAME [--write]
+
+Pass 1 asks each part's main topic (choice), its SKILLS.* topics (yes/no), a secondary-topic gate (yes/no), kind
+(choice), depends_on (yes/no), existing given (yes/no), material (choice, where configured), older wording (yes/no,
+where the prompt defines it), challenging (yes/no, where labelled), and dated (yes/no per question, where configured).
+Pass 2 automatically asks per-topic yes/no only for parts whose secondary-topic gate reaches EXTRA_GATE. OFF.* topics
+are always asked whenever the course has them. Relationships and routine stay as the recorded model answers made them.
 """
-import argparse, hashlib, json, os, random, re, sys, time
+import argparse, glob, hashlib, json, os, random, re, sys, time
 from collections import Counter
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, load_json, save_json, catalogue, load_question, series
-import classify, gemini
+from common import (COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, SHARED_DIR,
+                    load_json, save_json, catalogue, load_question, question_id)
+import classify, gemini, taxonomy
 
 PROMPT = os.path.join(COURSE_DIR, "decision.md")
 OUT = os.path.join(CLASSIFICATION_DIR, "decision")
 SAMPLE = os.path.join(OUT, "sample.json")
 UNLABELLED = set(CONFIG.get("unlabelled", []))
-REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))    # ("modern_2022_", …): the report papers
+MATERIALS = classify.MATERIALS
+DATES = classify.DATES
+REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))
 MODEL = "gemini-decision-2"
-MOST_ASKED = 1000      # questions in one request: the API refuses more
+MOST_ASKED = 1000       # questions in one request: the API refuses more
+EXTRA_GATE = 0.30       # secondary-topic gate threshold triggering Pass 2
+SCHEMA_VERSION = 2
+
+MATERIAL_NAMES = {
+    "uses": "Marks require the material",
+    "helps": "Material helps earn marks",
+    "context": "Material only sets the scene",
+    "none": "No material",
+}
 
 
 # ---------- the sample ----------
@@ -58,17 +75,25 @@ def sample(args):
     if not args.fresh and have["first"]:
         sys.exit(f"{SAMPLE} has a first sample: add to it (add), or take fresh questions (--fresh N)")
     pick, ids = random.Random(args.seed), []
-    for paper in REPORTED:
-        qs = sorted(q for q, e in cur.items() if q.startswith(paper) and q not in taken
-                    and any(f"{q}:{p['label']}" in ev for p in e["parts"]))
-        for part in sorted({re.search(r"_p\d+_", q).group() for q in qs}):
-            these = [q for q in qs if part in q]
-            ids += pick.sample(these, min(args.fresh or args.per_paper, len(these)))
-    if not args.fresh:
-        old = sorted(q for q in cur if not q.startswith(REPORTED))
-        off = [q for q in old if cur[q].get("on_course") in ("no", "partial")]
-        on = [q for q in old if cur[q].get("on_course") == "yes"]
-        ids += pick.sample(off, min(args.old_off, len(off))) + pick.sample(on, min(args.old_on, len(on)))
+    if cur and REPORTED:
+        for paper in REPORTED:
+            qs = sorted(q for q, e in cur.items() if q.startswith(paper) and q not in taken
+                        and any(f"{q}:{p['label']}" in ev for p in e["parts"]))
+            for part in sorted({re.search(r"_p\d+_", q).group() for q in qs}):
+                these = [q for q in qs if part in q]
+                ids += pick.sample(these, min(args.fresh or args.per_paper, len(these)))
+        if not args.fresh:
+            old = sorted(q for q in cur if not q.startswith(REPORTED))
+            off = [q for q in old if cur[q].get("on_course") in ("no", "partial")]
+            on = [q for q in old if cur[q].get("on_course") == "yes"]
+            ids += pick.sample(off, min(args.old_off, len(off))) + pick.sample(on, min(args.old_on, len(on)))
+    else:                                               # (unclassified course or one with no part-by-part reports)
+        pool = sorted(e["id"] for e in catalogue() if e["id"] not in taken)
+        by_paper = {}
+        for qid in pool:
+            by_paper.setdefault(qid.rsplit("_q", 1)[0], []).append(qid)
+        for qs in by_paper.values():
+            ids += pick.sample(qs, min(args.fresh or args.per_paper, len(qs)))
     have["fresh" if args.fresh else "first"] += sorted(ids)
     os.makedirs(OUT, exist_ok=True)
     save_json(SAMPLE, have)
@@ -76,10 +101,11 @@ def sample(args):
 
 
 def add(args):
-    have, known = load_json(SAMPLE, {"first": [], "fresh": []}), labelled()
+    known = {e["id"] for e in catalogue()}
     bad = [q for q in args.ids if q not in known]
     if bad:
-        sys.exit(f"not a labelled question: {' '.join(bad)}")
+        sys.exit(f"not a kept question: {' '.join(bad)}")
+    have = load_json(SAMPLE, {"first": [], "fresh": []})
     have["first"] = sorted(set(have["first"]) | set(args.ids))
     os.makedirs(OUT, exist_ok=True)
     save_json(SAMPLE, have)
@@ -87,47 +113,203 @@ def add(args):
 
 # ---------- the prompt ----------
 
-def section(text, head):
+_HEAD_RE = re.compile(r"^([A-Z][A-Z ,]+)\n\n(.*?)(?=\n[A-Z][A-Z ,]+(?:\n|\Z)|\Z)", re.S | re.M)
+
+
+def parse_sections(text):
+    """ordered {HEADING: body} from a prompt file, plus any text before the first heading"""
+    first = _HEAD_RE.search(text)
+    preamble = text[:first.start()].strip() if first else text.strip()
+    sections = {}
+    for m in _HEAD_RE.finditer(text):
+        sections[m.group(1).strip()] = m.group(2).strip()
+    return preamble, sections
+
+
+def section(text, head, required=True):
     """a prompt section's body: from its capital heading to the next one"""
-    m = re.search(rf"^{head}\n\n(.*?)(?=\n[A-Z][A-Z ,]+\n|\Z)", text, re.S | re.M)
+    m = re.search(rf"^{re.escape(head)}\n\n(.*?)(?=\n[A-Z][A-Z ,]+(?:\n|\Z)|\Z)", text, re.S | re.M)
     if not m:
-        sys.exit(f"{PROMPT} has no {head} section")
-    return m.group(1)
+        if required:
+            sys.exit(f"prompt has no {head} section")
+        return None
+    return m.group(1).strip()
+
+
+def _collapse_bullets(text):
+    """join wrapped markdown bullets '- `code` — ...' into one '- `code`: ...' line each"""
+    out, cur = [], None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        m = re.match(r"^- `([^`]+)`\s*[—:-]\s*(.*)$", line)
+        if m:
+            if cur:
+                out.append(cur)
+            cur = f"- `{m.group(1)}`: {m.group(2).strip()}"
+        elif cur and not line.startswith("#"):
+            cur += " " + line
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _topic_list_from_taxonomy():
+    """build TOPIC LIST lines from courses/<course>/taxonomy.md"""
+    vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
+    lines = []
+    for raw in classify.section(vocab, "Topics").splitlines():
+        m = re.match(r"^- `([A-Z]+\.[a-z_]+)`\s*—\s*(.+)$", raw.strip())
+        if not m:
+            continue
+        code, rest = m.group(1), m.group(2).strip()
+        pm = re.match(r"^([^(]+?)\s*\((.+)\)\s*$", rest)
+        if pm:
+            name, detail = pm.group(1).strip().rstrip("."), pm.group(2).strip().rstrip(".")
+            lines.append(f"- `{code}`: {name}. {detail}.")
+        elif ": " in rest and len(rest.split(": ", 1)[1]) > 40:
+            name, detail = rest.split(": ", 1)
+            lines.append(f"- `{code}`: {name.strip().rstrip('.')}. {detail.strip().rstrip('.')}.")
+        else:
+            lines.append(f"- `{code}`: {rest.rstrip('.')}.")
+    return "\n".join(lines)
+
+
+def _kinds_from_family():
+    """build KIND OF TASK section from shared/classification/kinds/<family>.md"""
+    _, text = taxonomy.kinds()
+    intro = text.split("\n- `", 1)[0].strip()
+    bullets = _collapse_bullets(text)
+    return (intro + "\n\n" if intro else "") + "\n".join(bullets)
+
+
+def _field_section(heading):
+    text = open(os.path.join(SHARED_DIR, "classification", "fields.md")).read()
+    return classify.section(text, heading)
+
+
+def assemble_prompt(path=None):
+    """assemble a Decision 2 prompt from taxonomy.md and shared/classification/, with any section in
+    courses/<course>/decision.md (or --prompt) overriding its generated counterpart"""
+    override_path = path or (PROMPT if os.path.exists(PROMPT) else None)
+    preamble, overrides = parse_sections(open(override_path).read()) if override_path else ("", {})
+    if path:                                            # (--prompt: use the given file verbatim)
+        return open(path).read()
+
+    name = CONFIG["name"]
+    vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
+    has_skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
+    has_off = any(t.startswith("OFF.") for t in taxonomy.load()["topics"])
+
+    intro = preamble or (
+        f"You label questions from SQA {name} exam papers (now set by Qualifications Scotland) for a question bank. "
+        f"Teachers use the labels to build papers, and pupils use them to practise. Judge each label as an experienced "
+        f"{name} teacher and marker would: one who knows the current course, its past papers and the course reports."
+    )
+    defaults = [
+        ("HOW THE QUESTION IS GIVEN",
+         "The question follows these definitions, as its paper prints it in plain text: its paper and series at the "
+         "top, then the stem, then each part with its label and marks. Formulas are LaTeX between $ signs, a diagram "
+         "or photograph is shown by its labels in [brackets], a table row by row, and multiple-choice options by their "
+         "letters. The marking instructions follow, part by part: the expected answer, the working that earns each "
+         "mark and what else is accepted. Read them to see what each part really needs.\n\n"
+         "A marked part is what the marking instructions give marks to. A multiple-choice question, or a written "
+         "question not split into parts, is one marked part. Judge each marked part on its own, given what the parts "
+         "before it have set up."),
+        ("TOPICS",
+         "A part's main topic is the topic from TOPIC LIST that its marks primarily test. Most parts need one topic. "
+         "A part needs a second content topic besides its main topic only when a pupil who has learned every other "
+         "topic of the course, but not that second topic, couldn't gain all its marks. Earlier levels of the same "
+         "subject and tools taught inside the main topic add no extra topic."
+         + ("\n\nA part needs a `SKILLS` topic when a mark specifically tests that skill. A part whose marks test only "
+            "a skill, with no content of its own, takes that skill as its main topic." if has_skills else "")
+         + ("\n\nThe `OFF` topics are content the current course no longer teaches. A part takes an `OFF` topic when "
+            "its marks test that dropped content itself, whatever the paper's age." if has_off else "")),
+        ("TOPIC LIST", _topic_list_from_taxonomy()),
+        ("KIND OF TASK", _kinds_from_family()),
+        ("DEPENDS ON",
+         "A part depends on an earlier part when it can't be answered or understood without it: it uses that part's "
+         "result (a value or conclusion that part asked the candidate to find, or a 'show that' value), or asks about "
+         "that part's working or answer. A part doesn't depend on one it only shares the stem or sources with.\n\n"
+         "When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The "
+         "given states each result the part needs, with the value from the marking instructions' answer to that part "
+         "and its unit. A part that needs the candidate's own graph, drawing or open choice has no given."),
+    ]
+    if MATERIALS:
+        defaults.append(("MATERIAL", _field_section("Material")))
+    if DATES:
+        defaults.append(("DATED", _field_section("Dated")))
+    if "challenging" not in UNLABELLED:
+        ch_body = classify.section(vocab, "Challenging")
+        if ch_body:
+            defaults.append(("CHALLENGING",
+                             "A part is challenging when fewer than half of a typical year's candidates would gain "
+                             "its marks: the course reports' 'some' or 'a few' candidates.\n\n" + ch_body))
+
+    parts = [intro]
+    emitted = set()
+    for head, body in defaults:
+        val = overrides.get(head, body)
+        if val:
+            parts.append(f"{head}\n\n{val}")
+            emitted.add(head)
+    for head, val in overrides.items():                 # (keep any extra custom sections such as OLDER WORDING)
+        if head not in emitted and head != "THE QUESTION" and val:
+            parts.append(f"{head}\n\n{val}")
+    parts.append("THE QUESTION")
+    return "\n\n".join(parts) + "\n"
 
 
 def vocabulary(prompt):
-    """({topic: its TOPIC LIST line}, {kind: its KIND OF TASK line}); a code the taxonomy doesn't have stops it"""
-    topics = dict(re.findall(r"^- `(\w+\.\w+)`: (.*)$", section(prompt, "TOPIC LIST"), re.M))
+    """({topic: line}, {kind: line}, has_wording); stops on codes absent from taxonomy.md"""
+    raw_topics = dict(re.findall(r"^- `(\w+\.\w+)`: (.*)$", section(prompt, "TOPIC LIST", required=False) or "", re.M))
     kinds = dict(re.findall(r"^- `(\w+)`: (.*)$", section(prompt, "KIND OF TASK"), re.M))
     known, kind_codes, _ = classify.vocabulary()
-    bad = (set(topics) - set(known) - {"OFF.wording"}) | (set(kinds) - set(kind_codes))
+    bad = (set(raw_topics) - set(known) - {"OFF.wording"}) | (set(kinds) - set(kind_codes))
     if bad:
-        sys.exit(f"{PROMPT} has codes the taxonomy doesn't: {' '.join(sorted(bad))}")
-    return topics, kinds
+        sys.exit(f"prompt has codes the taxonomy doesn't: {' '.join(sorted(bad))}")
+    has_wording = ("OFF.wording" in raw_topics) or (section(prompt, "OLDER WORDING", required=False) is not None)
+    topics = {t: d for t, d in raw_topics.items() if t != "OFF.wording"}
+    return topics, kinds, has_wording
+
+
+# ---------- building requests (Pass 1 & Pass 2) ----------
+
+def _where(label, tag):
+    whole = f"question {tag[1:-1]}" if tag else "the question"
+    return whole if label == "q" else f"{whole + ', ' if tag else ''}part {classify.printed(label)}"
 
 
 def questions(prompt, qid, cur, tag=""):
-    """the request's questions for one question, and {question key: (label, field, code)} for the yes-or-no ones; tag
-    names the question within a batch ("q3_", asked of as "question 3"). The options are short names: the prompt's
-    TOPIC LIST and KIND OF TASK define them. A question of the newest series is asked about no OFF topic: its paper
-    was set for the current course."""
-    topics, kinds = vocabulary(prompt)
+    """Pass 1 questions for one exam question: main topic (choice), SKILLS.* (noul), secondary-topic gate (noul),
+    optional older wording (noul), kind (choice), depends_on (noul), existing given (noul), optional material (choice),
+    optional challenging (noul), and optional question-level dated (noul). Always includes OFF.* when the course has
+    them."""
+    topics, kinds, has_wording = vocabulary(prompt)
     e = next(x for x in catalogue() if x["id"] == qid)
-    if series(e["source"]["paper"])["id"] == CONFIG["series"][0]["id"]:
-        topics = {t: d for t, d in topics.items() if not t.startswith("OFF.")}
-    names = {t: d.split(". ")[0] for t, d in topics.items() if t != "OFF.wording"}
+    skills = [t for t in topics if t.startswith("SKILLS.")]
+    non_skills = [t for t in topics if not t.startswith("SKILLS.")]
+    names = {t: d.split(". ")[0] for t, d in topics.items()}
     kind_names = {k: re.split(r"[.:;(]\s|, with ", d)[0] for k, d in kinds.items()}
     labels = [label for label, _ in classify.units(e)]
     now = {p["label"]: p for p in cur.get("parts", [])}
-    whole = f"question {tag[1:-1]}" if tag else "the question"
+    wording_sec = "OLDER WORDING" if section(prompt, "OLDER WORDING", required=False) else "TOPICS"
     qs, keys = {}, {}
     for n, label in enumerate(labels):
         p = f"{tag}p{n}"
-        where = whole if label == "q" else f"{whole + ', ' if tag else ''}part {classify.printed(label)}"
-        qs[f"{p}_topic"] = {"type": "choice", "criteria": names, "instructions": f"Which is the main topic of {where}?"}
-        for i, t in enumerate(topics):
-            keys[f"{p}_t{i}"] = (label, "topics", t)
-            qs[f"{p}_t{i}"] = {"type": "noul", "instructions": f"Does {where} need `{t}`?"}
+        where = _where(label, tag)
+        if names:
+            qs[f"{p}_topic"] = {"type": "choice", "criteria": names, "instructions": f"Which is the main topic of {where}?"}
+        for i, t in enumerate(skills):
+            keys[f"{p}_s{i}"] = (label, "skills", t)
+            qs[f"{p}_s{i}"] = {"type": "noul", "instructions": f"Does {where} need `{t}`?"}
+        if len(non_skills) > 1:
+            qs[f"{p}_extra"] = {"type": "noul", "instructions":
+                f"Does {where} also need a second topic from TOPIC LIST besides its main topic and skills, as TOPICS defines?"}
+        if has_wording:
+            qs[f"{p}_wording"] = {"type": "noul", "instructions":
+                f"Does {where} use older wording that pupils of the current course aren't taught, as {wording_sec} defines?"}
         qs[f"{p}_kind"] = {"type": "choice", "criteria": kind_names,
                            "instructions": f"Which kind of task does {where} set?"}
         for i, other in enumerate(labels[:n]):
@@ -140,34 +322,73 @@ def questions(prompt, qid, cur, tag=""):
             qs[f"{p}_given"] = {"type": "noul", "instructions":
                 f"A paper that left out part {needs} would print this given in its place: \"{given}\" Does it state, "
                 f"correctly and completely, every result {where} needs, as DEPENDS ON defines the given?"}
+        if MATERIALS:
+            qs[f"{p}_material"] = {"type": "choice", "criteria": MATERIAL_NAMES,
+                                   "instructions": f"How does {where} use the question's material, as MATERIAL defines?"}
         if "challenging" not in UNLABELLED:
             qs[f"{p}_challenging"] = {"type": "noul", "instructions": f"Is {where} challenging, as CHALLENGING defines?"}
+    if DATES:
+        whole = f"question {tag[1:-1]}" if tag else "the question"
+        qs[f"{tag}dated"] = {"type": "noul", "instructions":
+            f"Do the answers to {whole} rest on law, guidance, advice or current affairs that have changed since the "
+            f"paper was set, as DATED defines?"}
     return labels, qs, keys
 
 
+def secondary_questions(prompt, qid, parts_to_check, tag=""):
+    """Pass 2 questions for parts where extra_p >= EXTRA_GATE: yes/no for every non-skill topic other than the main
+    topic, so Pass 2 never contradicts the main topic choice."""
+    topics, _, _ = vocabulary(prompt)
+    non_skills = [t for t in topics if not t.startswith("SKILLS.")]
+    qs, keys = {}, {}
+    for n, (label, main_topic) in enumerate(parts_to_check):
+        p = f"{tag}p{n}"
+        where = _where(label, tag)
+        for i, t in enumerate(t for t in non_skills if t != main_topic):
+            keys[f"{p}_x{i}"] = (label, t)
+            qs[f"{p}_x{i}"] = {"type": "noul", "instructions": f"Does {where} need `{t}`?"}
+    return qs, keys
+
+
+def _compute_on_course(parts):
+    offs = [any(t.startswith("OFF.") for t in p.get("topics", [])) for p in parts]
+    return "no" if offs and all(offs) else "partial" if any(offs) else "yes"
+
+
 def answer(labels, keys, a, tag=""):
-    """the answers as labels: each part's main topic first in its topics, every yes-or-no list sorted by probability
-    with its probabilities kept, on_course from the parts' OFF topics"""
+    """Pass 1 answers as labels: main topic first in topics, skills and depends_on sorted by probability, optional
+    extra_p, older_wording, material, challenging, given_p, and question-level dated and on_course"""
     out = {"parts": []}
     for n, label in enumerate(labels):
         p, part = f"{tag}p{n}", {"label": label}
-        for f in ("topic", "kind"):
-            part[f] = a[f"{p}_{f}"]["choice"]
-            probs = sorted(a[f"{p}_{f}"]["probabilities"].items(), key=lambda x: -x[1])
-            part[f + "_probs"] = {c: round(v, 2) for c, v in probs[:3]}
-        for f in ("topics", "depends_on"):
-            probs = {c: round(a[k]["noul"], 2) for k, (l, ff, c) in keys.items() if l == label and ff == f}
-            part[f] = [c for c, v in sorted(probs.items(), key=lambda x: -x[1]) if v >= 0.5]
-            part[f + "_probs"] = {c: v for c, v in probs.items() if v >= 0.05}
-        part["topics"] = [part["topic"], *(t for t in part["topics"] if t != part["topic"])]   # (the main topic always)
+        for f in ("topic", "kind", "material"):
+            if f"{p}_{f}" in a:
+                part[f] = a[f"{p}_{f}"]["choice"]
+                probs = sorted(a[f"{p}_{f}"]["probabilities"].items(), key=lambda x: -x[1])
+                part[f + "_probs"] = {c: round(v, 2) for c, v in probs[:3]}
+        skill_probs = {c: round(a[k]["noul"], 2) for k, (l, ff, c) in keys.items() if l == label and ff == "skills"}
+        dep_probs = {c: round(a[k]["noul"], 2) for k, (l, ff, c) in keys.items() if l == label and ff == "depends_on"}
+        part["depends_on"] = [c for c, v in sorted(dep_probs.items(), key=lambda x: -x[1]) if v >= 0.5]
+        part["depends_on_probs"] = {c: v for c, v in dep_probs.items() if v >= 0.05}
+        main = part.get("topic")
+        picked_skills = [c for c, v in sorted(skill_probs.items(), key=lambda x: -x[1]) if v >= 0.5 and c != main]
+        part["topics"] = ([main] if main else []) + picked_skills
+        part["topics_probs"] = {c: v for c, v in skill_probs.items() if v >= 0.05}
+        if f"{p}_extra" in a:
+            part["extra_p"] = round(a[f"{p}_extra"]["noul"], 2)
+        if f"{p}_wording" in a:
+            part["older_wording_p"] = round(a[f"{p}_wording"]["noul"], 2)
+            part["older_wording"] = part["older_wording_p"] >= 0.5
         for f in ("challenging", "given"):
             if f"{p}_{f}" in a:
                 part[f + "_p"] = round(a[f"{p}_{f}"]["noul"], 2)
         if "challenging_p" in part:
             part["challenging"] = part["challenging_p"] >= 0.5
         out["parts"].append(part)
-    offs = [any(t.startswith("OFF.") for t in p["topics"]) for p in out["parts"]]
-    out["on_course"] = "no" if all(offs) else "partial" if any(offs) else "yes"
+    out["on_course"] = _compute_on_course(out["parts"])
+    if f"{tag}dated" in a:
+        out["dated_p"] = round(a[f"{tag}dated"]["noul"], 2)
+        out["dated"] = out["dated_p"] >= 0.5
     return out
 
 
@@ -176,74 +397,184 @@ LEAD = ("\nEach question you're asked names the question and the part it's about
         "those of \"Which kind of task\" are KIND OF TASK's.\n")
 
 
+def _wrap_batch(prompt, items):
+    """items: [(qid, tag, these_qs)] -> request body"""
+    texts, qs = [], {}
+    by_id = {x["id"]: x for x in catalogue()}
+    for j, (qid, tag, these) in enumerate(items, 1):
+        text = classify.question_text(by_id[qid], load_question(qid))
+        texts.append(f"QUESTION {j} OF {len(items)}\n\n{text}" if tag else text)
+        qs.update(these)
+    lead = LEAD if len(items) == 1 else LEAD + (
+        f"There are {len(items)} questions below, each under its own heading "
+        f"\"QUESTION n OF {len(items)}\". Judge each question on its own.\n"
+    )
+    return {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
+
+
 def request(prompt, qids):
-    """one request for several questions: the prompt, then each question under its own heading; [(qid, tag, labels,
-    keys)] to read the answers back"""
-    asks, texts, qs = [], [], {}
+    """Pass 1 request for one or more questions"""
+    asks, items = [], []
     for j, qid in enumerate(qids, 1):
         tag = f"q{j}_" if len(qids) > 1 else ""
         labels, these, keys = questions(prompt, qid, classify.current(qid) or {}, tag)
-        e = next(x for x in catalogue() if x["id"] == qid)
-        text = classify.question_text(e, load_question(qid))
-        texts.append(f"QUESTION {j} OF {len(qids)}\n\n{text}" if tag else text)
-        qs.update(these)
+        items.append((qid, tag, these))
         asks.append((qid, tag, labels, keys))
-    lead = LEAD if len(qids) == 1 else LEAD + (f"There are {len(qids)} questions below, each under its own heading "
-                                               f"\"QUESTION n OF {len(qids)}\". Judge each question on its own.\n")
-    return asks, {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
+    return asks, _wrap_batch(prompt, items)
+
+
+def secondary_request(prompt, targets):
+    """Pass 2 request for [(qid, [(label, main_topic), ...])]"""
+    asks, items = [], []
+    for j, (qid, parts_to_check) in enumerate(targets, 1):
+        tag = f"q{j}_" if len(targets) > 1 else ""
+        these, keys = secondary_questions(prompt, qid, parts_to_check, tag)
+        items.append((qid, tag, these))
+        asks.append((qid, keys))
+    return asks, _wrap_batch(prompt, items)
 
 
 def show(args):
-    _, body = request(open(args.prompt or PROMPT).read(), args.ids)
+    prompt = assemble_prompt(args.prompt)
+    _, body = request(prompt, args.ids)
     qs = body["questions"]
+    counts = dict(Counter(re.sub(r"^(q\d+_)?(p\d+_)?", "", k).rstrip("0123456789") for k in qs))
     print(f"{' '.join(args.ids)}: {len(qs)} questions, {len(body['input'])} characters of input, "
-          f"{sum(len(json.dumps(q, ensure_ascii=False)) for q in qs.values())} of questions",
-          dict(Counter(re.sub(r"^(q\d+_)?p\d+_", "", k).rstrip("0123456789") for k in qs)))
-    for k in list(qs)[:3] + [k for k in qs if k.endswith(("_kind", "_given", "_challenging"))][:3]:
+          f"{sum(len(json.dumps(q, ensure_ascii=False)) for q in qs.values())} of questions", counts)
+    shown = list(dict.fromkeys(
+        list(qs)[:4] + [k for k in qs if k.endswith(("_extra", "_wording", "_kind", "_material", "_given", "_challenging", "dated"))][:6]
+    ))
+    for k in shown:
         print(" ", k, json.dumps(qs[k], ensure_ascii=False)[:400])
+
+
+def prompt_cmd(args):
+    text = assemble_prompt(args.prompt)
+    if args.out:
+        with open(args.out, "w") as fh:
+            fh.write(text)
+        print(f"wrote {len(text)} characters to {args.out}")
+    else:
+        sys.stdout.write(text)
 
 
 def prompt_hash(text):
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
+def _pack_batches(items, max_q):
+    """pack [(item, n_asks)] into batches of at most max_q items and MOST_ASKED asks"""
+    batches = []
+    for item, n in items:
+        if n > MOST_ASKED:
+            sys.exit(f"single question needs {n} asks (limit {MOST_ASKED}): {item}")
+        if batches and len(batches[-1][0]) < max_q and batches[-1][1] + n <= MOST_ASKED:
+            batches[-1] = (batches[-1][0] + [item], batches[-1][1] + n)
+        else:
+            batches.append(([item], n))
+    return batches
+
+
 def run(args):
-    prompt = open(args.prompt or PROMPT).read()
+    prompt = assemble_prompt(args.prompt)
     vocabulary(prompt)
     path = os.path.join(OUT, f"{args.name}.json")
-    asked = {"prompt": prompt_hash(prompt), "batch": args.batch}
+    asked = {"prompt": prompt_hash(prompt), "batch": args.batch, "schema": SCHEMA_VERSION}
+    per_minute = args.per_minute or (1000000 if args.paid else 50000)
     got = load_json(path, {})
     other = {json.dumps({k: r.get(k) for k in asked}) for r in got.values()} - {json.dumps(asked)}
     if other:
         sys.exit(f"{path} was asked another way ({' '.join(sorted(other))}): give this run a new name")
-    have = load_json(SAMPLE, {"first": [], "fresh": []})
-    todo = [q for q in have["first"] + have["fresh"] if q not in got and (not args.only or q in args.only)]
-    batches = []
-    for qid in todo:                                    # (at most --batch questions, and MOST_ASKED questions asked)
-        n = len(questions(prompt, qid, classify.current(qid) or {}, "q1_")[1])
-        if batches and len(batches[-1][0]) < args.batch and batches[-1][1] + n <= MOST_ASKED:
-            batches[-1] = (batches[-1][0] + [qid], batches[-1][1] + n)
-        else:
-            batches.append(([qid], n))
-    print(f"{COURSE} {args.name}: {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
+    if args.all:
+        pool = [e["id"] for e in catalogue()]
+    else:
+        have = load_json(SAMPLE, {"first": [], "fresh": []})
+        pool = have["first"] + have["fresh"]
+    todo = [q for q in pool if q not in got and (not args.only or q in args.only)]
+    batches = _pack_batches([(qid, len(questions(prompt, qid, classify.current(qid) or {}, "q1_")[1])) for qid in todo], args.batch)
+    tier = "PAID" if args.paid else "free"
+    print(f"{COURSE} {args.name} (Pass 1, {tier}): {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
     for qids, _ in batches:
         start = time.time()
         asks, body = request(prompt, qids)
-        r = gemini.post("decisions", body)
-        used = (r.get("usage") or {}).get("total_input_tokens", args.per_minute)
+        r = gemini.post("decisions", body, paid=args.paid)
+        used = (r.get("usage") or {}).get("total_input_tokens", per_minute)
         for position, (qid, tag, labels, keys) in enumerate(asks):
             got[qid] = {"answer": answer(labels, keys, r["answers"], tag), "usage": r.get("usage"),
                         "seconds": round(time.time() - start, 1), **asked, "position": position, "of": len(qids)}
         save_json(path, got)
         print(f"  {' '.join(qids) if len(qids) < 3 else f'{qids[0]} … {qids[-1]}'}: {time.time() - start:.0f}s, "
               f"{used} tokens", flush=True)
-        time.sleep(max(0, start + used / args.per_minute * 60 + 1 - time.time()))    # (under the per-minute limit)
+        time.sleep(max(0, start + used / per_minute * 60 + 1 - time.time()))
+
+    if args.no_pass2:
+        return
+    # Pass 2: secondary non-skill topics for any part whose gate >= EXTRA_GATE
+    targets = []
+    for qid in (pool if not args.only else [q for q in pool if q in args.only]):
+        rec = got.get(qid)
+        if not rec:
+            continue
+        check = [(p["label"], p.get("topic")) for p in rec["answer"]["parts"]
+                 if p.get("extra_p", 0) >= EXTRA_GATE and not p.get("extra_checked")]
+        if check:
+            n_asks = len(secondary_questions(prompt, qid, check, "q1_")[0])
+            targets.append(((qid, check), n_asks))
+    if not targets:
+        return
+    p2_batches = _pack_batches(targets, args.batch)
+    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _ in targets)} parts across {len(targets)} "
+          f"questions in {len(p2_batches)} requests", flush=True)
+    for batch_targets, _ in p2_batches:
+        start = time.time()
+        asks, body = secondary_request(prompt, batch_targets)
+        r = gemini.post("decisions", body, paid=args.paid)
+        used = (r.get("usage") or {}).get("total_input_tokens", per_minute)
+        for qid, keys in asks:
+            ans = got[qid]["answer"]
+            by_label = {p["label"]: p for p in ans["parts"]}
+            grouped = {}
+            for k, (label, topic_code) in keys.items():
+                grouped.setdefault(label, {})[topic_code] = round(r["answers"][k]["noul"], 2)
+            for label, probs in grouped.items():
+                part = by_label[label]
+                part["topics_probs"].update({t: v for t, v in probs.items() if v >= 0.05})
+                main = part.get("topic")
+                extras = [t for t, v in sorted(part["topics_probs"].items(), key=lambda x: -x[1])
+                          if v >= 0.5 and t != main]
+                part["topics"] = ([main] if main else []) + extras
+                part["extra_checked"] = True
+            ans["on_course"] = _compute_on_course(ans["parts"])
+            got[qid]["pass2_usage"] = r.get("usage")
+            got[qid]["pass2_of"] = len(batch_targets)
+        save_json(path, got)
+        print(f"  pass2 {len(batch_targets)} qs: {time.time() - start:.0f}s, {used} tokens", flush=True)
+        time.sleep(max(0, start + used / per_minute * 60 + 1 - time.time()))
 
 
-# ---------- the report ----------
+# ---------- reporting, escalation, diff & apply ----------
 
 def conf(p):
     return max(p, 1 - p)
+
+
+def _wording_prob(part):
+    if "older_wording_p" in part:
+        return part["older_wording_p"]
+    return part.get("topics_probs", {}).get("OFF.wording", 0)
+
+
+def _challenging_metrics(rows):
+    """(tp, fp, fn, tn) and formatted summary line with precision, recall, F1 and always-no baseline"""
+    tp = sum(1 for pc, hard, *_ in rows if pc >= 0.5 and hard)
+    fp = sum(1 for pc, hard, *_ in rows if pc >= 0.5 and not hard)
+    fn = sum(1 for pc, hard, *_ in rows if pc < 0.5 and hard)
+    tn = sum(1 for pc, hard, *_ in rows if pc < 0.5 and not hard)
+    prec = tp / (tp + fp) if (tp + fp) else 0.0
+    rec = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
+    tot = tp + fp + fn + tn
+    return f"{tp + tn}/{tot} (TP={tp} FP={fp} FN={fn} TN={tn}, P={prec:.2f} R={rec:.2f} F1={f1:.2f}, always-no={tn + fp}/{tot})"
 
 
 def report(args):
@@ -252,36 +583,58 @@ def report(args):
         sys.exit(f"no answers in {args.name}.json")
     fresh = set(load_json(SAMPLE, {}).get("fresh", []))
     ev, raw = evidence(), load_json(os.path.join(CLASSIFICATION_DIR, "runs.json"), {"parts": {}})["parts"]
-    agree, wrong, rows, multi, wording = Counter(), [], [], [], []
+    agree, wrong, rows, multi, wording, leaks = Counter(), [], [], [], [], []
     ch = {}
     lines = [f"# {CONFIG['name']}, Decision 2, {args.name}", ""]
     for qid, rec in sorted(got.items()):
         e, a = classify.current(qid), rec["answer"]
+        if not e:
+            continue
         theirs, diffs = {p["label"]: p for p in a["parts"]}, []
-        agree["on_course", a["on_course"] == e.get("on_course")] += 1
-        if a["on_course"] != e.get("on_course"):
-            diffs.append(f"- on_course: now `{e.get('on_course')}`, decision `{a['on_course']}`")
+        if e.get("on_course"):
+            agree["on_course", a["on_course"] == e.get("on_course")] += 1
+            if a["on_course"] != e.get("on_course"):
+                diffs.append(f"- on_course: now `{e.get('on_course')}`, decision `{a['on_course']}`")
+                if e.get("on_course") in ("no", "partial") and a["on_course"] == "yes":
+                    leaks.append(qid)
+        if "dated" in a and "dated" in e:
+            agree["dated", a["dated"] == bool(e.get("dated"))] += 1
+            if a["dated"] != bool(e.get("dated")):
+                wrong.append(("dated", conf(a["dated_p"])))
+                diffs.append(f"- dated: now `{bool(e.get('dated'))}`, decision `{a['dated']}` ({a['dated_p']:.2f})")
         for p in e["parts"]:
+            if p["label"] not in theirs:
+                continue
             q, key = theirs[p["label"]], f"{qid}:{p['label']}"
             for f in ("topic", "kind"):
-                agree[f, q[f] == p.get(f)] += 1
-                if q[f] != p.get(f):
-                    wrong.append((f, q[f + "_probs"][q[f]]))
-                    diffs.append(f"- {p['label']} {f}: now `{p.get(f)}`, decision `{q[f]}` "
-                                 f"({', '.join(f'{k} {v:.2f}' for k, v in q[f + '_probs'].items())})")
-            if "topics" not in q:                           # (an answer of the old form: one topic and its skills)
+                if f in q and p.get(f):
+                    agree[f, q[f] == p.get(f)] += 1
+                    if q[f] != p.get(f):
+                        wrong.append((f, q[f + "_probs"][q[f]]))
+                        diffs.append(f"- {p['label']} {f}: now `{p.get(f)}`, decision `{q[f]}` "
+                                     f"({', '.join(f'{k} {v:.2f}' for k, v in q[f + '_probs'].items())})")
+            if "material" in q and (p.get("material") or q["material"] != "none"):
+                cur_mat = p.get("material") or "none"
+                agree["material", q["material"] == cur_mat] += 1
+                if q["material"] != cur_mat:
+                    wrong.append(("material", q["material_probs"][q["material"]]))
+                    diffs.append(f"- {p['label']} material: now `{cur_mat}`, decision `{q['material']}` "
+                                 f"({', '.join(f'{k} {v:.2f}' for k, v in q['material_probs'].items())})")
+            if "topics" not in q:
                 q = {**q, "topics": [q["topic"], *q.get("skills", [])],
                      "topics_probs": {**q.get("skills_probs", {}), q["topic"]: q["topic_probs"][q["topic"]]}}
             now, mine = {p.get("topic"), *p.get("skills", [])} - {None}, set(q["topics"]) - {"OFF.wording"}
-            agree["topics", now == mine] += 1
-            for c in sorted(now ^ mine):
-                v = q["topics_probs"].get(c, 0)
-                wrong.append(("topics", conf(v)))
-                diffs.append(f"- {p['label']} topics: `{c}` now {'in' if c in now else 'out'}, decision {v:.2f}")
+            if now:
+                agree["topics", now == mine] += 1
+                for c in sorted(now ^ mine):
+                    v = q["topics_probs"].get(c, q.get("topic_probs", {}).get(c, 0))
+                    wrong.append(("topics", conf(v)))
+                    diffs.append(f"- {p['label']} topics: `{c}` now {'in' if c in now else 'out'}, decision {v:.2f}")
             if len(mine) > 1:
-                multi.append((key, {t: q["topics_probs"].get(t, 0) for t in q["topics"]}))
-            if q["topics_probs"].get("OFF.wording", 0) >= 0.15:
-                wording.append((key, q["topics_probs"]["OFF.wording"]))
+                multi.append((key, {t: q["topics_probs"].get(t, q.get("topic_probs", {}).get(t, 0)) for t in q["topics"] if t != "OFF.wording"}))
+            wp = _wording_prob(q)
+            if wp >= 0.15:
+                wording.append((key, wp))
             for f in [f for f in ("relationships", "depends_on") if f in q]:
                 odd = sorted(set(p.get(f, [])) ^ set(q[f]))
                 agree[f, not odd] += 1
@@ -325,45 +678,64 @@ def report(args):
         fh.write("\n".join(lines) + "\n")
 
     print(f"{len(got)} questions. Agreement with the current labels:")
-    for f in ("on_course", "topic", "topics", "kind", "relationships", "depends_on", "given", "routine"):
+    for f in ("on_course", "topic", "topics", "kind", "material", "dated", "relationships", "depends_on", "given", "routine"):
         if agree[f, True] + agree[f, False]:
             print(f"  {f:14} {agree[f, True]}/{agree[f, True] + agree[f, False]}")
+    if leaks:
+        print(f"WARNING: {len(leaks)} off-course leak(s) (now off/partial -> decision yes): {', '.join(leaks)}")
     print(f"parts with two or more topics: {len(multi)}; older wording at 0.15 or more: {len(wording)}")
     if rows:
+        fresh_rows = [r for r in rows if r[3]]
+        first_rows = [r for r in rows if not r[3]]
+        if not fresh_rows:
+            print("WARNING: no fresh holdout questions in this run — challenging scores may overfit the prompt")
         print("challenging against the reports and statistics:")
-        for who, c in sorted(ch.items()):
-            print(f"  {who:30} {c[True]}/{c[True] + c[False]}")
+        print(f"  Decision 2 (all):        {_challenging_metrics(rows)}")
+        if first_rows and fresh_rows:
+            print(f"  Decision 2 (first):      {_challenging_metrics(first_rows)}")
+            print(f"  Decision 2 (fresh):      {_challenging_metrics(fresh_rows)}")
+        for who in ("current labels", "earlier model"):
+            if who in ch:
+                c = ch[who]
+                print(f"  {who:24} {c[True]}/{c[True] + c[False]}")
         print("Decision 2's challenging by its confidence:")
         for lo, hi in ((0.9, 1.01), (0.8, 0.9), (0.7, 0.8), (0.5, 0.7)):
             band = [r for r in rows if lo <= conf(r[0]) < hi]
             print(f"  {lo:.1f}–{min(hi, 1):.1f}: {sum((r[0] >= 0.5) == r[1] for r in band)}/{len(band)} right")
     print("differences from the current labels (at 0.85 or more):")
-    for f in ("topic", "topics", "kind", "relationships", "depends_on", "routine"):
+    for f in ("topic", "topics", "kind", "material", "dated", "relationships", "depends_on", "routine"):
         cs = [c for g, c in wrong if g == f]
         if cs:
             print(f"  {f:14} {len(cs):3} ({sum(c >= 0.85 for c in cs)})")
-    shared = {}
+    p1_shared, p2_shared = {}, {}
     for r in got.values():
         if r.get("usage"):
-            shared[json.dumps(r["usage"], sort_keys=True)] = (r["usage"]["total_input_tokens"], r.get("of", 1))
-    if shared:
-        print(f"input tokens a question: {sum(t for t, _ in shared.values()) / sum(n for _, n in shared.values()):.0f}")
+            p1_shared[json.dumps(r["usage"], sort_keys=True)] = (r["usage"]["total_input_tokens"], r.get("of", 1))
+        if r.get("pass2_usage"):
+            p2_shared[json.dumps(r["pass2_usage"], sort_keys=True)] = (r["pass2_usage"]["total_input_tokens"], r.get("pass2_of", 1))
+    if p1_shared:
+        total_tok = sum(t for t, _ in p1_shared.values()) + sum(t for t, _ in p2_shared.values())
+        p2_tok = sum(t for t, _ in p2_shared.values())
+        n_qs = sum(n for _, n in p1_shared.values())
+        extra = f" (Pass 2: {p2_tok} tokens)" if p2_tok else ""
+        print(f"input tokens a question: {total_tok / n_qs:.0f}{extra}")
     if args.against:
         against(got, load_json(os.path.join(OUT, f"{args.against}.json"), {}), args.against, ev)
     print(out)
 
 
 def against(got, base, name, ev):
-    """the answers part by part against another run's: the fields that differ, how far challenging moved, the
-    confident flips, and agreement by place in the request"""
+    """the answers part by part against another run's"""
     same, moved, flips, by_place = Counter(), [], [], {}
-    fields = ("topic", "kind", "topics", "challenging", "routine")
+    fields = ("topic", "kind", "topics", "material", "challenging", "routine")
     for qid, rec in got.items():
         if qid not in base:
             continue
         theirs = {p["label"]: p for p in base[qid]["answer"]["parts"]}
         third = min(2, rec.get("position", 0) * 3 // rec.get("of", 1))
         for p in rec["answer"]["parts"]:
+            if p["label"] not in theirs:
+                continue
             o = theirs[p["label"]]
             ok = True
             for f in fields:
@@ -397,11 +769,223 @@ def against(got, base, name, ev):
             print(f"    {k:6} third: {c['agree']}/{c['parts']} the same; {c['right']}/{c['evidence']} right, before {c['right before']}/{c['evidence']}")
 
 
+def _proposed_part(q, existing):
+    """map a Decision 2 part answer to *_paper.json compatible fields, keeping secondary content topics aside"""
+    main = q.get("topic")
+    topics = [t for t in q.get("topics", []) if t != "OFF.wording"]
+    skills = [t for t in topics if t.startswith("SKILLS.")]
+    if main and main.startswith("SKILLS.") and main not in skills:
+        skills = [main] + skills
+    other_content = [t for t in topics if t != main and not t.startswith("SKILLS.")]
+    out = {}
+    if main:
+        out["topic"] = main
+        out["skills"] = skills
+    if "kind" in q:
+        out["kind"] = q["kind"]
+    if "depends_on" in q:
+        out["depends_on"] = q["depends_on"]
+    if "challenging" in q and "challenging" not in UNLABELLED:
+        out["challenging"] = q["challenging"]
+    if MATERIALS and "material" in q:
+        out["material"] = None if q["material"] == "none" else q["material"]
+    return out, other_content
+
+
+def escalate(args):
+    """Stage 3 escalation manifest: items needing text generation or human review"""
+    got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
+    if not got:
+        sys.exit(f"no answers in {args.name}.json")
+    items = {"needs_given": [], "needs_dated_note": [], "fixed_conflict": [], "low_confidence": []}
+    for qid, rec in sorted(got.items()):
+        cur = classify.current(qid) or {}
+        cur_parts = {p["label"]: p for p in cur.get("parts", [])}
+        q_fixed = set(cur.get("fixed", []))
+        a = rec["answer"]
+        if a.get("dated") and not cur.get("dated_note"):
+            items["needs_dated_note"].append({"id": qid, "dated_p": a.get("dated_p")})
+        if "on_course" in q_fixed and a.get("on_course") != cur.get("on_course"):
+            items["fixed_conflict"].append({"id": qid, "field": "on_course",
+                                            "fixed": cur.get("on_course"), "decision": a.get("on_course")})
+        for p in a["parts"]:
+            label = p["label"]
+            key = f"{qid}:{label}"
+            cp = cur_parts.get(label, {})
+            p_fixed = set(cp.get("fixed", []))
+            if p.get("depends_on") and (not cp.get("given") or set(p["depends_on"]) != set(cp.get("depends_on", []))):
+                items["needs_given"].append({"part": key, "depends_on": p["depends_on"], "reason": "missing or changed dependency"})
+            elif "given_p" in p and p["given_p"] < 0.70:
+                items["needs_given"].append({"part": key, "depends_on": p.get("depends_on", []),
+                                             "given_p": p["given_p"], "given": cp.get("given"), "reason": "low given confidence"})
+            # High-confidence conflicts with existing fixed fields
+            proposed, _ = _proposed_part(p, cp)
+            for f in ("topic", "kind", "material", "challenging"):
+                if f not in p_fixed or f not in proposed:
+                    continue
+                cur_val = cp.get(f)
+                if proposed[f] == cur_val:
+                    continue
+                prob = conf(p["challenging_p"]) if f == "challenging" else p.get(f + "_probs", {}).get(p.get(f), 0)
+                if prob >= 0.90:
+                    items["fixed_conflict"].append({"part": key, "field": f, "fixed": cur_val,
+                                                    "decision": proposed[f], "p": prob})
+            # Low-confidence high-stakes calls
+            reasons = []
+            if "topic_probs" in p and p["topic_probs"].get(p["topic"], 1) < 0.70:
+                reasons.append(f"topic {p['topic']} ({p['topic_probs'].get(p['topic'])})")
+            if "material_probs" in p and p["material_probs"].get(p["material"], 1) < 0.70:
+                reasons.append(f"material {p['material']} ({p['material_probs'].get(p['material'])})")
+            off_doubt = {t: v for t, v in p.get("topics_probs", {}).items() if t.startswith("OFF.") and 0.30 <= v <= 0.70}
+            if off_doubt:
+                reasons.append(f"off doubt {off_doubt}")
+            if reasons:
+                items["low_confidence"].append({"part": key, "reasons": reasons})
+    out_path = args.out or os.path.join(OUT, f"{args.name}-escalate.json")
+    save_json(out_path, items)
+    print(f"{COURSE} {args.name} escalation ({len(got)} questions):")
+    for k, vals in items.items():
+        print(f"  {k:18} {len(vals)}")
+    print(out_path)
+
+
+def _diff_and_apply(name, write=False):
+    got = load_json(os.path.join(OUT, f"{name}.json"), {})
+    if not got:
+        sys.exit(f"no answers in {name}.json")
+    kept = {e["id"] for e in catalogue()}
+    changes, blocked, leaks, other_topics_count = Counter(), Counter(), [], 0
+    conflicts = []
+    runs_path = os.path.join(CLASSIFICATION_DIR, "runs.json")
+    st = load_json(runs_path, {"parts": {}, "runs": []}) if write else None
+
+    for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
+        paper = os.path.basename(path)[:-len(".json")]
+        entries = json.load(open(path))
+        dirty = False
+        for e in entries:
+            qid = question_id(paper, e["part"], e["q"])
+            if qid not in kept or qid not in got:
+                continue
+            a = got[qid]["answer"]
+            q_fixed = set(e.get("fixed", []))
+            if DATES and "dated" in a and bool(a["dated"]) != bool(e.get("dated")):
+                if "dated" in q_fixed:
+                    blocked["dated"] += 1
+                else:
+                    changes["dated"] += 1
+                    if write:
+                        e["dated"] = a["dated"]
+                        e.setdefault("dated_note", "")
+                        dirty = True
+            theirs = {p["label"]: p for p in a["parts"]}
+            for p in e["parts"]:
+                if p["label"] not in theirs:
+                    continue
+                q = theirs[p["label"]]
+                p_fixed = set(p.get("fixed", []))
+                proposed, other_content = _proposed_part(q, p)
+                if other_content:
+                    other_topics_count += 1
+                for f, val in proposed.items():
+                    cur_val = p.get(f)
+                    if val == cur_val:
+                        continue
+                    if f in p_fixed:
+                        blocked[f] += 1
+                        prob = conf(q["challenging_p"]) if f == "challenging" else q.get(f + "_probs", {}).get(q.get(f), 0)
+                        if prob >= 0.90:
+                            conflicts.append(f"{qid}:{p['label']} {f}: fixed `{cur_val}`, decision `{val}` ({prob:.2f})")
+                    else:
+                        changes[f] += 1
+                        if write:
+                            if f == "material" and val is None:
+                                p.pop("material", None)
+                            else:
+                                p[f] = val
+                            dirty = True
+                if write:
+                    p.setdefault("relationships", [])
+                    p.setdefault("given", "")
+                    if not p.get("depends_on"):
+                        p["given"] = ""
+                    key = f"{qid}:{p['label']}"
+                    st["parts"][key] = {**st["parts"].get(key, {}), **q}
+            # Derive paper-file on_course from resulting part main topics so check.py stays consistent
+            # even when a part's topic was kept by fixed (full topics/on_course stay in runs.json).
+            next_topics = [
+                p.get("topic") if "topic" in set(p.get("fixed", [])) else theirs.get(p["label"], {}).get("topic", p.get("topic"))
+                for p in e["parts"]
+            ]
+            marked_off = [bool(t and t.startswith("OFF.")) for t, p in zip(next_topics, e["parts"]) if p["marks"] > 0]
+            all_off = [bool(t and t.startswith("OFF.")) for t in next_topics if t]
+            target_oc = "no" if all_off and all(all_off) else "partial" if any(marked_off) else "yes"
+            if target_oc != e.get("on_course"):
+                if "on_course" in q_fixed:
+                    blocked["on_course"] += 1
+                    conflicts.append(f"{qid} on_course: fixed `{e.get('on_course')}`, decision `{target_oc}`")
+                else:
+                    changes["on_course"] += 1
+                    if e.get("on_course") in ("no", "partial") and target_oc == "yes":
+                        leaks.append(qid)
+                    if write:
+                        e["on_course"] = target_oc
+                        e.setdefault("course_note", "")
+                        dirty = True
+            if write:
+                st["parts"][qid] = {**st["parts"].get(qid, {}), "on_course": a["on_course"],
+                                    **({"dated": a["dated"], "dated_p": a["dated_p"]} if "dated" in a else {})}
+        if write and dirty:
+            save_json(path, entries)
+
+    if write:
+        st["runs"].append({
+            "batch": f"decision-{name}",
+            "when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "model": MODEL,
+            "prompt": next(iter(got.values())).get("prompt"),
+            "questions": sorted(got),
+            "answers": {qid: rec["answer"] for qid, rec in sorted(got.items())},
+        })
+        save_json(runs_path, st)
+
+    missing = len(kept - set(got))
+    mode = "APPLIED" if write else "DRY RUN"
+    print(f"{COURSE} {name} [{mode}]: {len(kept & set(got))}/{len(kept)} kept questions covered ({missing} missing)")
+    if changes:
+        print("  changes:", ", ".join(f"{k}={v}" for k, v in sorted(changes.items())))
+    else:
+        print("  changes: none")
+    if blocked:
+        print("  kept by fixed:", ", ".join(f"{k}={v}" for k, v in sorted(blocked.items())))
+    if other_topics_count:
+        print(f"  parts with secondary content topics (kept in runs.json): {other_topics_count}")
+    if leaks:
+        print(f"  WARNING off-course leaks ({len(leaks)}): {', '.join(leaks[:10])}")
+    if conflicts:
+        print(f"  high-confidence conflicts with fixed ({len(conflicts)}):")
+        for c in conflicts[:15]:
+            print(f"    {c}")
+    if not write:
+        print("Run `decision.py apply NAME --write` to write non-fixed changes into runs.json and *_paper.json.")
+
+
+def diff_cmd(args):
+    _diff_and_apply(args.name, write=False)
+
+
+def apply_cmd(args):
+    _diff_and_apply(args.name, write=args.write)
+
+
 def main():
     if not COURSE:
         sys.exit("set COURSE=<course>")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("prompt")
+    s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
+    s.add_argument("--out", help="write the assembled prompt to a file")
     s = sub.add_parser("sample")
     s.add_argument("--per-paper", type=int, default=4)
     s.add_argument("--old-off", type=int, default=8)
@@ -414,14 +998,35 @@ def main():
         s = sub.add_parser(name)
         s.add_argument("name" if name == "run" else "ids", nargs=None if name == "run" else "+")
         s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
-    s.add_argument("--batch", type=int, default=1, help="questions to a request")
+    s.add_argument("--all", action="store_true", help="run across every kept question in the course")
+    s.add_argument("--batch", type=int, default=20, help="questions to a request")
     s.add_argument("--only", nargs="*")
-    s.add_argument("--per-minute", type=int, default=50000, help="input tokens a minute (the free tier's)")
+    s.add_argument("--paid", action="store_true", help="use GEMINI_API_KEY_PAID (requires approval)")
+    s.add_argument("--per-minute", type=int, default=None, help="input tokens a minute (default 50000 free, 1000000 paid)")
+    s.add_argument("--no-pass2", action="store_true", help="skip Pass 2 secondary-topic lookup")
     s = sub.add_parser("report")
     s.add_argument("name")
     s.add_argument("--against", help="another run, compared part by part")
+    s = sub.add_parser("escalate")
+    s.add_argument("name")
+    s.add_argument("--out", help="path to write escalation JSON")
+    s = sub.add_parser("diff")
+    s.add_argument("name")
+    s = sub.add_parser("apply")
+    s.add_argument("name")
+    s.add_argument("--write", action="store_true", help="write changes to runs.json and *_paper.json")
     args = ap.parse_args()
-    {"sample": sample, "add": add, "show": show, "run": run, "report": report}[args.cmd](args)
+    {
+        "prompt": prompt_cmd,
+        "sample": sample,
+        "add": add,
+        "show": show,
+        "run": run,
+        "report": report,
+        "escalate": escalate,
+        "diff": diff_cmd,
+        "apply": apply_cmd,
+    }[args.cmd](args)
 
 
 if __name__ == "__main__":

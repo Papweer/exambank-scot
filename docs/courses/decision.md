@@ -1,11 +1,12 @@
 # Labels from Gemini Decision 2
 
-`tools/decision.py` asks Gemini Decision 2 (`gemini-decision-2`) to label a sample of a course's questions, and
-compares its answers with the labels as they stand and with the course reports. It runs beside the recorded model
-answers ([classification.md](classification.md)). Nothing reads its answers into the classification files.
+`tools/decision.py` asks Gemini Decision 2 (`gemini-decision-2`) to label a course's questions, scores the answers
+against existing labels and course reports, builds an escalation list for parts needing text generation or review, and
+can apply non-fixed changes to the classification files ([classification.md](classification.md)).
 
-It labels topics, kind, the parts depended on, givens and challenging. Relationships and routine aren't asked: their
-labels stay as the recorded model answers made them.
+It labels topics (main topic, skills and secondary topics), kind, the parts depended on, existing givens, material
+(where configured), dated (where configured), older wording (where defined in the prompt) and challenging (where
+labelled). Relationships and routine aren't asked: their labels stay as the recorded model answers made them.
 
 Contents:
 
@@ -14,7 +15,7 @@ Contents:
 - [The prompt](#the-prompt)
 - [What each question asks](#what-each-question-asks)
 - [The answers](#the-answers)
-- [The report](#the-report)
+- [The report, escalation and applying](#the-report-escalation-and-applying)
 
 ## Commands
 
@@ -23,110 +24,107 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python tools/decision.py sample [--per-paper N] [--old-off N] [--old-on N] [--seed S]` | The first sample (see below) |
+| `.venv/bin/python tools/decision.py prompt [--prompt F] [--out FILE]` | Prints or writes the assembled prompt |
+| `… decision.py sample [--per-paper N] [--old-off N] [--old-on N] [--seed S]` | The first sample (see below) |
 | `… decision.py sample --fresh N [--seed S]` | N more questions of each report paper, not yet sampled, scored apart as fresh |
 | `… decision.py add ID…` | Questions added to the first sample by hand |
-| `… decision.py show ID… [--prompt F]` | The request for those questions, not sent: how many questions it asks, and a few of them |
-| `… decision.py run NAME [--batch N] [--prompt F] [--only ID…] [--per-minute T]` | Asks about each sampled question not yet answered, up to N to a request and 1,000 questions asked (the API's limit); answers in `NAME.json` |
-| `… decision.py report NAME [--against OTHER]` | Agreement, challenging against the evidence, results by confidence; differences in `NAME.md`; with `--against`, the answers against another run's, part by part |
+| `… decision.py show ID… [--prompt F]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
+| `… decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`), packed up to N questions and 1,000 asks per request; answers in `NAME.json` |
+| `… decision.py report NAME [--against OTHER]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, and token cost; differences in `NAME.md` |
+| `… decision.py escalate NAME [--out FILE]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, dated notes, high-confidence `fixed` conflicts and low-confidence calls |
+| `… decision.py diff NAME` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
+| `… decision.py apply NAME [--write]` | Dry-run without `--write`; with `--write`, records the run in `runs.json` and updates non-`fixed` fields in `*_paper.json` |
 
-The first sample takes, from each paper that `course.json` `reports_by_part` lists, N questions of each of its
-question papers (4 by default) where some part has evidence. It adds older questions: 8 off the course and 7 on it by
-default.
+The first sample takes, from each paper that `course.json` `reports_by_part` lists, N questions of each question paper
+(4 by default) where some part has evidence, plus older questions (8 off the course and 7 on it by default). On
+unclassified courses or courses without part-by-part reports, it samples N questions per paper from the catalogue.
 
-`--prompt` takes a prompt file in place of `decision.md`, such as an earlier version from git.
+`--prompt` takes a prompt file verbatim in place of the assembled prompt.
 
-`run` waits between requests to stay under the free tier's limit of 50,000 input tokens a minute (`--per-minute`),
-and waits out a rate-limit error. It saves after each request, so a stopped run carries on where it left off. Give
-each run a short timeout and run it again until it's done.
-
-`tools/gemini.py` makes the calls. It reads `GEMINI_API_KEY` from `.env` and never prints it.
+`tools/gemini.py` makes the API calls. Free runs (the default) read `GEMINI_API_KEY` from `.env` and throttle to
+50,000 input tokens a minute. `--paid` reads `GEMINI_API_KEY_PAID` and defaults to 1,000,000 input tokens a minute.
+Neither key is ever printed. `run` waits out 429/5xx errors and saves after each request, so a stopped run resumes
+where it left off.
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `courses/<course>/decision.md` | The prompt: the course's definitions for Decision 2 |
+| `courses/<course>/decision.md` | Optional prompt overrides or full prompt for Decision 2 |
 | `courses/<course>/classification/decision/sample.json` | `{"first": [ids], "fresh": [ids]}` |
-| `courses/<course>/classification/decision/<name>.json` | One run's answers (below) |
+| `courses/<course>/classification/decision/<name>.json` | One run's Pass 1 and Pass 2 answers |
 | `courses/<course>/classification/decision/<name>.md` | The report's differences, part by part |
+| `courses/<course>/classification/decision/<name>-escalate.json` | Items needing text generation or review |
 
 ## The prompt
 
-The prompt is plain text in sections, each under a heading in capitals. The tool sends the whole prompt, then each
-question's text (`classify.question_text`: the question, its marking instructions and its parts), and parses these
-sections:
+`assemble_prompt()` builds the prompt from one source of truth:
 
-- `TOPIC LIST`: one line for each topic, ``- `CODE`: Name. Teaches …``. The name ends at the first ". ". Every code must
-  be in the course's `taxonomy.md`, except `OFF.wording`, which marks older wording.
-- `KIND OF TASK`: one line for each kind, ``- `code`: what it is``. Every code must be one of the subject family's
-  kinds.
+- `TOPIC LIST` from `courses/<course>/taxonomy.md` (`## Topics`)
+- `KIND OF TASK` from `shared/classification/kinds/<family>.md`
+- `DEPENDS ON`, `MATERIAL` (when `course.json` sets `"materials": true`) and `DATED` (when `course.json` sets
+  `"dates": true`) from `shared/classification/fields.md`
+- `CHALLENGING` from `courses/<course>/taxonomy.md` (`## Challenging`, unless `"challenging"` is in `unlabelled`)
 
-The other sections (`HOW THE QUESTION IS GIVEN`, `TOPICS`, `DEPENDS ON`, `CHALLENGING`) are read by the model only.
-A course that leaves challenging out (`course.json` `unlabelled`) isn't asked for it, so its prompt needs no
-section for it.
+If `courses/<course>/decision.md` exists, any capital-headed section in it (`HOW THE QUESTION IS GIVEN`, `TOPICS`,
+`TOPIC LIST`, `KIND OF TASK`, `DEPENDS ON`, `MATERIAL`, `DATED`, `CHALLENGING`, `OLDER WORDING`) overrides the
+assembled section. A standalone `decision.md` with every section works as is.
+
+Every topic code in `TOPIC LIST` must exist in `taxonomy.md` (except `OFF.wording`, which enables the `older_wording`
+check), and every kind code in `KIND OF TASK` must belong to the course's subject family.
 
 ## What each question asks
 
-After the prompt, a line (`LEAD`) says that each question names its question and part, that "Does … need `CODE`?"
-asks whether the part needs that topic as `TOPICS` defines, and that the choices' options are `TOPIC LIST`'s and
-`KIND OF TASK`'s. A request with several questions (`--batch`) says so too, and puts each under a heading,
-`QUESTION n OF N`. Its keys start `qn_`, and its questions name the question: "Does question 3, part (b) need
-`ODU.forces`?" For each marked part, the request asks:
+Requests run in two passes so large taxonomies stay well under the 1,000-ask API cap and never contradict the main
+topic choice. `OFF.*` topics are always included whenever the course has them, regardless of series.
+
+**Pass 1** asks, for each marked part:
 
 | Key | Type | Asks |
 |---|---|---|
-| `pN_topic` | choice | The main topic, over the topics' names without `OFF.wording` |
-| `pN_tI` | yes-or-no | Whether the part needs each topic of the list, `OFF.wording` included |
-| `pN_kind` | choice | The kind of task |
+| `pN_topic` | choice | Main topic over all `TOPIC LIST` codes (content, skills and `OFF.*`) |
+| `pN_sI` | yes-or-no | Whether the part needs each `SKILLS.*` topic |
+| `pN_extra` | yes-or-no | Gate: whether the part also needs a second non-skill topic (when the course has more than one) |
+| `pN_wording` | yes-or-no | Older wording (only when the prompt defines `OLDER WORDING` or `OFF.wording`) |
+| `pN_kind` | choice | Kind of task |
 | `pN_dI` | yes-or-no | Whether the part depends on each earlier part |
-| `pN_given` | yes-or-no | Whether the part's current given is correct and complete (only a part with a given) |
-| `pN_challenging` | yes-or-no | Challenging |
+| `pN_given` | yes-or-no | Whether the part's existing `given` is correct and complete (only when one exists) |
+| `pN_material` | choice | `uses`, `helps`, `context` or `none` (only when `materials` is true) |
+| `pN_challenging` | yes-or-no | Challenging (unless `challenging` is in `unlabelled`) |
 
-Decision 2 can't write text, so it checks the current given rather than writing one.
+When `dates` is true, Pass 1 also asks one question-level yes-or-no (`dated`).
 
-The questions are short, because the prompt's sections hold the definitions. A choice's options are short names: a
-topic's name, and a kind's first clause.
-
-A question of the newest series (the first in `course.json` `series`) is asked about no `OFF` topic, `OFF.wording`
-included, since its paper was set for the current course. A course whose newest series takes in content its
-specification has since dropped needs that changed.
-
-A request's input tokens are about 0.22 a character of its input (the prompt and the questions' text) and 0.36 a
-character of its questions. So the questions set most of the cost: each topic and earlier part adds one for each part. A batch shares the prompt between its questions.
+**Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.30`
+(`EXTRA_GATE`). It asks a yes-or-no for every non-skill topic other than the part's main topic and merges any topic
+at `>= 0.50` into `topics`.
 
 ## The answers
 
-`<name>.json` is `{"<id>": {"answer", "usage", "seconds", "prompt", "batch", "position", "of"}}`. `prompt` is
-the first 12 characters of the prompt's SHA-256, `batch` the run's `--batch`, and `position` and `of` the question's
-place in its request. `usage` is the whole request's. `run` stops if a name's
-answers were asked another way, so one name is one prompt and one batch size.
+`<name>.json` holds `{"<id>": {"answer", "usage", "pass2_usage"?, "seconds", "prompt", "batch", "schema", "position", "of"}}`.
+`run` stops if an existing file has a different prompt hash, batch size or schema version.
 
-An answer has `on_course` and its `parts`. Each part has:
+An answer has `on_course`, optional `dated` and `dated_p`, and `parts`. Each part has:
 
-- `topic`: the main topic, the choice's answer;
-- `topics`: the main topic first, then every other topic at 0.5 or more;
-- `kind`, `depends_on` and `challenging`, each at 0.5 or more;
-- `<field>_probs`: the probabilities (a choice's three highest, a yes-or-no list's at 0.05 or more), and
-  `challenging_p` and `given_p`.
+- `topic` and `topic_probs` (top three);
+- `topics` (main topic first, then skills and Pass 2 secondary topics at `>= 0.50`) and `topics_probs` (`>= 0.05`);
+- `extra_p` and `extra_checked` (when Pass 2 ran on the part);
+- `older_wording` and `older_wording_p` (when asked);
+- `kind` and `kind_probs`;
+- `depends_on` and `depends_on_probs`;
+- `given_p` (when asked);
+- `material` and `material_probs` (when asked);
+- `challenging` and `challenging_p` (when asked).
 
-Answers from earlier versions of the tool may also have `relationships` and `routine`, which the report still
-compares.
+`on_course` follows from the parts: `no` when every part has an `OFF.*` topic, `partial` when some do, otherwise `yes`.
 
-`on_course` follows from the parts: `no` when every part has an `OFF` topic, `partial` when some do, otherwise `yes`.
-An older wording part (`OFF.wording`) is off the course with its real topic kept.
+## The report, escalation and applying
 
-## The report
-
-`report` compares each answer with the classification files:
-
-- `topics` against the current `topic` and `skills`, leaving out `OFF.wording`;
-- `challenging` against the evidence that `classify.reports_say` settles (the item statistics first, then the reports),
-  leaving out parts whose report heading covers others. It scores the current labels and the earlier model's answers
-  (`runs.json`) on the same parts, and the first sample apart from the fresh questions.
-
-With `--against`, it compares the answers part by part with another run's: the fields that differ, how far
-challenging moved, the confident flips, and agreement by place in the request (its first, middle and last third).
-
-It lists the parts with two or more topics and those at 0.15 or more for older wording, and it prints the challenging
-results by Decision 2's confidence and the input tokens a question.
+- `report` compares answers against `classification/*_paper.json` and `classify.reports_say()`. It flags off-course
+  leaks (existing `no`/`partial` predicted as `yes`), warns if the run has no `fresh` holdout questions, and prints
+  confusion matrices (`TP/FP/FN/TN`, precision, recall, F1 and always-no baseline) split between `first` and `fresh`.
+- `escalate` collects parts needing text generation or review into `<name>-escalate.json`: missing or rejected
+  `given` sentences (`given_p < 0.70`), `dated` questions lacking `dated_note`, disagreements at `>= 0.90` with
+  existing `fixed` labels, and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
+- `diff` and `apply --write` protect every field listed in `fixed`, keep `*_paper.json` compatible with `tools/check.py`
+  (`topic` + `skills`, deriving `on_course` from the resulting part main topics), and store full Decision 2 answers
+  (including secondary content topics and probabilities) in `classification/runs.json`.
