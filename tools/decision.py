@@ -19,7 +19,8 @@ Pass 1 asks each part's main topic (choice), its SKILLS.* topics (yes/no), a sec
 (choice), depends_on (yes/no), existing given (yes/no), material (choice, where configured), older wording (yes/no,
 where the prompt defines it), challenging (yes/no, where labelled), and dated (yes/no per question, where configured).
 Pass 2 automatically asks per-topic yes/no only for parts whose secondary-topic gate reaches EXTRA_GATE or whose
-main-topic probability falls below TOPIC_SPLIT_GATE. OFF.* topics are always asked whenever the course has them.
+main-topic probability falls below TOPIC_SPLIT_GATE (on Modern Languages, only extra_p >= LANGUAGES_EXTRA_GATE).
+OFF.* topics are always asked whenever the course has them.
 Relationships and routine stay as the recorded model answers made them.
 """
 import argparse, glob, hashlib, json, os, random, re, sys, time
@@ -40,11 +41,14 @@ DATES = classify.DATES
 REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))
 MODEL = "gemini-decision-2"
 MOST_ASKED = 1000       # questions in one request: the API refuses more
-FREE_MAX_CHARS = 120000 # total input + asks character budget per free-tier request (~35k tokens, under 50k/min cap)
+FREE_MAX_TOKENS = 44000 # estimated input token cap per free-tier request (under 50k/min limit)
+CHARS_PER_TOKEN = 3.6   # conservative character-to-token ratio covering prose, code and LaTeX
+TOKENS_PER_ASK = 30     # per-ask API overhead on top of input and question JSON text
 EXTRA_GATE = 0.10       # secondary-topic gate threshold triggering Pass 2
+LANGUAGES_EXTRA_GATE = 0.20 # languages Pass 2 gate (skips TOPIC_SPLIT_GATE)
 TOPIC_SPLIT_GATE = 0.85 # main-topic probability below which Pass 2 also checks secondary topics
 CHALLENGING_THRESHOLD = float(CONFIG.get("challenging_threshold", 0.5))
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 MATERIAL_NAMES = {
     "uses": "Marks require the material",
@@ -547,7 +551,8 @@ def _wrap_batch(prompt, items):
         qs.update(these)
     lead = LEAD if len(items) == 1 else LEAD + (
         f"There are {len(items)} questions below, each under its own heading "
-        f"\"QUESTION n OF {len(items)}\". Judge each question on its own.\n"
+        f"\"QUESTION n OF {len(items)}\". Judge each question on its own. "
+        f"Where a question notes that a SOURCE is the same as an earlier question's, that source applies to it too.\n"
     )
     return {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
 
@@ -602,27 +607,31 @@ def prompt_hash(text):
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
-def _pack_batches(items, max_q, max_chars=None, base_chars=0):
+def _est_tokens(chars, n_asks):
+    return chars / CHARS_PER_TOKEN + TOKENS_PER_ASK * n_asks
+
+
+def _pack_batches(items, max_q, max_tokens=None, base_chars=0):
     """pack [(item, n_asks, qid, ask_chars)] into batches of at most max_q items, MOST_ASKED asks and (when set)
-    max_chars combined input + asks characters"""
-    by_id = {x["id"]: x for x in catalogue()} if max_chars else {}
+    max_tokens estimated input tokens"""
+    by_id = {x["id"]: x for x in catalogue()} if max_tokens else {}
     batches, cur_seen, cur_chars = [], {}, base_chars
     for item, n, qid, ask_chars in items:
         if n > MOST_ASKED:
             sys.exit(f"single question needs {n} asks (limit {MOST_ASKED}): {item}")
-        if max_chars:
+        if max_tokens:
             probe_seen = dict(cur_seen)
             add_chars = ask_chars + len(_decision_text(by_id[qid], load_question(qid), probe_seen, len(batches[-1][0]) + 1 if batches else 1))
         else:
             probe_seen, add_chars = {}, 0
         fits_q = bool(batches) and len(batches[-1][0]) < max_q and batches[-1][1] + n <= MOST_ASKED
-        fits_c = (not max_chars) or (cur_chars + add_chars <= max_chars)
-        if fits_q and fits_c:
+        fits_t = (not max_tokens) or (_est_tokens(cur_chars + add_chars, (batches[-1][1] if batches else 0) + n) <= max_tokens)
+        if fits_q and fits_t:
             batches[-1] = (batches[-1][0] + [item], batches[-1][1] + n)
             cur_seen, cur_chars = probe_seen, cur_chars + add_chars
         else:
             batches.append(([item], n))
-            if max_chars:
+            if max_tokens:
                 cur_seen = {}
                 cur_chars = base_chars + ask_chars + len(_decision_text(by_id[qid], load_question(qid), cur_seen, 1))
     return batches
@@ -631,6 +640,8 @@ def _pack_batches(items, max_q, max_chars=None, base_chars=0):
 def _needs_pass2(part):
     if part.get("extra_checked"):
         return False
+    if CONFIG.get("family") == "languages":
+        return part.get("extra_p", 0) >= LANGUAGES_EXTRA_GATE
     if part.get("extra_p", 0) >= EXTRA_GATE:
         return True
     main = part.get("topic")
@@ -653,12 +664,12 @@ def run(args):
         have = load_json(SAMPLE, {"first": [], "fresh": []})
         pool = have["first"] + have["fresh"]
     todo = [q for q in pool if q not in got and (not args.only or q in args.only)]
-    max_chars = None if args.paid else FREE_MAX_CHARS
+    max_tokens = None if args.paid else FREE_MAX_TOKENS
     p1_items = []
     for qid in todo:
         these = questions(prompt, qid, classify.current(qid) or {}, "q1_")[1]
-        p1_items.append((qid, len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_chars else 0))
-    batches = _pack_batches(p1_items, args.batch, max_chars=max_chars, base_chars=len(prompt) + 500)
+        p1_items.append((qid, len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_tokens else 0))
+    batches = _pack_batches(p1_items, args.batch, max_tokens=max_tokens, base_chars=len(prompt) + 500)
     tier = "PAID" if args.paid else "free"
     print(f"{COURSE} {args.name} (Pass 1, {tier}): {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
     next_ready = 0.0
@@ -679,7 +690,7 @@ def run(args):
 
     if args.no_pass2:
         return
-    # Pass 2: secondary non-skill topics where extra_p >= EXTRA_GATE or top-1 topic_prob < TOPIC_SPLIT_GATE
+    # Pass 2: secondary non-skill topics (languages: extra_p >= LANGUAGES_EXTRA_GATE; others: EXTRA_GATE or top-1 < TOPIC_SPLIT_GATE)
     targets = []
     for qid in (pool if not args.only else [q for q in pool if q in args.only]):
         rec = got.get(qid)
@@ -689,10 +700,10 @@ def run(args):
         if check:
             these = secondary_questions(prompt, qid, check, "q1_")[0]
             if these:
-                targets.append(((qid, check), len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_chars else 0))
+                targets.append(((qid, check), len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_tokens else 0))
     if not targets:
         return
-    p2_batches = _pack_batches(targets, args.batch, max_chars=max_chars, base_chars=len(prompt) + 500)
+    p2_batches = _pack_batches(targets, args.batch, max_tokens=max_tokens, base_chars=len(prompt) + 500)
     print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _, _, _ in targets)} parts across {len(targets)} "
           f"questions in {len(p2_batches)} requests", flush=True)
     for batch_targets, _ in p2_batches:

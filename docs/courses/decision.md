@@ -29,7 +29,7 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 | `… decision.py sample --fresh N [--seed S]` | N more questions of each report paper, not yet sampled, scored apart as fresh |
 | `… decision.py add ID…` | Questions added to the first sample by hand |
 | `… decision.py show ID… [--prompt F]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
-| `… decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`), packed up to N questions, 1,000 asks and (on free runs) 120,000 combined input and ask characters per request; answers in `NAME.json` |
+| `… decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`), packed up to N questions, 1,000 asks and (on free runs) 44,000 estimated input tokens per request; answers in `NAME.json` |
 | `… decision.py report NAME [--against OTHER] [--challenging-threshold T]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, probability calibration bands, best F1 threshold, and token cost; differences in `NAME.md` |
 | `… decision.py escalate NAME [--out FILE] [--challenging-threshold T]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, dated notes, high-confidence `fixed` conflicts and low-confidence calls |
 | `… decision.py diff NAME [--challenging-threshold T]` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
@@ -102,8 +102,10 @@ other marking rows), collapses repeated `[diagram]` lines, and prints identical 
 When `dates` is true, Pass 1 also asks one question-level yes-or-no (`dated`).
 
 **Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.10`
-(`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). It asks a yes-or-no for every
-non-skill topic other than the part's main topic and merges any topic at `>= 0.50` into `topics`.
+(`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). On Modern Languages
+(`family: "languages"`), Pass 2 triggers only when `extra_p >= 0.20` (`LANGUAGES_EXTRA_GATE`) and skips
+`TOPIC_SPLIT_GATE`. It asks a yes-or-no for every non-skill topic other than the part's main topic and merges any topic
+at `>= 0.50` into `topics`.
 
 ## The answers
 
