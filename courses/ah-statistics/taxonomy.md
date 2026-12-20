@@ -64,7 +64,7 @@ Cross-cutting: tested beside a content topic.
 ### OFF — Old course topics
 Not on the current course: content older papers had that the current course or the modern Statistical Formulae and
 Tables booklet dropped.
-- `OFF.other` — Old course topics (content no longer on the current course or needing what only the 2004 Statistical Formulae and Tables booklet printed: the old Mann-Whitney table of rank-set counts and exact p-values by interpolation, the old E(W) and V(W) large-sample Mann-Whitney formulae, or any other dropped topic such as a sign test)
+- `OFF.other` — Old course topics (content no longer on the current course or needing what only the 2004 Statistical Formulae and Tables booklet printed: a sign test, or the old Mann-Whitney Table 7 of rank-set counts and exact p-values by interpolation where the marking instructions expect a rank-set count fraction rather than a critical value; large-sample Mann-Whitney normal approximations using E(W) and V(W) are on the current course, as are unfamiliar formulae explicitly given in the question)
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae and tables of the Statistical Formulae and Tables booklet. A part uses one when the candidate

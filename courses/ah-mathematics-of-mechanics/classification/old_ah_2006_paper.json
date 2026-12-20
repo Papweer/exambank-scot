@@ -5,11 +5,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -17,11 +26,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.shm",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -29,15 +47,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The position of the light bulb relative to the lift floor is $\\left(2-\\dfrac{9}{16}gt^{2}\\right)\\mathbf{j}$ metres."
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -45,15 +81,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.projectiles",
+    "skills": [],
+    "kind": "proof",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.projectiles",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The horizontal range of the golf ball is $R=\\dfrac{V^{2}}{g}\\sin 2\\alpha$ metres."
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -61,15 +115,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "FEM.momentum",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "FEM.work",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "Immediately after the collision the trucks move at $\\dfrac{3}{4}u$ m s⁻¹, and the resistive force is $R=\\dfrac{3mu}{T}$ N."
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -77,15 +149,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "FEM.equilibrium",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "The extension of the string beyond its natural length is $x=\\dfrac{l}{4\\sqrt{2}}$ metres."
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -93,15 +183,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "FEM.friction",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "FEM.friction",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The magnitude of the tension in the rope is $T=\\left(\\dfrac{\\tan\\theta+\\mu}{1+\\mu\\tan\\theta}\\right)W$ N."
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -109,19 +217,46 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 4
+    "marks": 4,
+    "topic": "FEM.energy",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "a.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a.i"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "When $\\theta=45°$, the speed of the mass satisfies $v^{2}=\\dfrac{(3+2\\sqrt{2})gL}{2}$ m² s⁻²."
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a.i"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "At angle $\\theta$ to the downward vertical, the speed of the mass satisfies $v^{2}=\\left(\\dfrac{3}{2}+2\\cos\\theta\\right)gL$."
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -129,19 +264,48 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.newton",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "MOT.newton",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The speed of the box satisfies the differential equation $v\\dfrac{dv}{dx}=g-kv^{2}$, where $x$ metres is the distance fallen from A."
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "FEM.energy",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "After falling $x$ metres from A, the speed of the box satisfies $v^{2}=\\dfrac{g}{k}(1-e^{-2kx})$."
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -161,11 +325,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "TECH.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -185,11 +358,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "TECH.diff_equations",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -197,11 +379,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "TECH.substitution",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -209,18 +400,46 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "TECH.substitution",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "TECH.substitution",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "$\\displaystyle\\int_{0}^{1}xe^{2x}\\,dx=\\dfrac{1}{4}(e^{2}+1)$."
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "TECH.integration",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "b",
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "$\\displaystyle\\int_{0}^{1}xe^{2x}\\,dx=\\dfrac{1}{4}(e^{2}+1)$ and $\\displaystyle\\int_{0}^{1}x^{2}e^{2x}\\,dx=\\dfrac{1}{4}(e^{2}-1)$."
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

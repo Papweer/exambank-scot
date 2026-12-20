@@ -5,11 +5,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "FEM.momentum",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -17,11 +26,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.linear",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -29,11 +47,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "FEM.energy",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -41,19 +68,42 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "FEM.work",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "FEM.work",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.linear",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -61,15 +111,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "proof",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The angular velocities of the moons satisfy $\\omega_{B}=2\\sqrt{2}\\omega_{C}$."
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -77,15 +145,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.projectiles",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The acrobat's speed at the point of release is 8·24 m s⁻¹."
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -93,11 +179,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -105,15 +200,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.newton",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "FEM.work",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "Particle P travels 2·03 metres in reaching a speed of 5 m s⁻¹."
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -121,19 +234,46 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.newton",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.linear",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a.i"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The acceleration of the particles down the slope is 3·2 m s⁻²."
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.newton",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a.ii"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The speed of both particles when B reaches the original position of A is 1·265 m s⁻¹."
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -141,19 +281,46 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "FEM.equilibrium",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.i",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.shm",
+    "skills": [],
+    "kind": "proof",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "In equilibrium, the distance PS is $\\dfrac{7}{4}l$ metres."
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.shm",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "b.i"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The particle moves with simple harmonic motion with $\\omega^{2}=\\dfrac{4g}{l}$ (amplitude $l$ metres)."
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -161,11 +328,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "TECH.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -189,11 +365,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "TECH.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -213,11 +398,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "TECH.diff_equations",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -225,14 +419,32 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "TECH.partial_fractions",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "TECH.substitution",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "$\\dfrac{1}{1-y^{2}}=\\dfrac{1}{2}\\left(\\dfrac{1}{1+y}+\\dfrac{1}{1-y}\\right)$."
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

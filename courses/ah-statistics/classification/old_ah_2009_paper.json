@@ -5,15 +5,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The upper and lower three-sigma chart limits for the sample means are 50·6 mm and 49·4 mm."
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -21,15 +39,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.confidence",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.confidence",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "graph",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -37,15 +73,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "TEST.bivariate",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.correlation",
+    "skills": [],
+    "kind": "graph",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -53,15 +105,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "TEST.chi_squared",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "TEST.chi_squared",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -69,15 +139,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "DATA.normal_approx",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.normal_approx",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -85,19 +171,42 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.sampling_distribution",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "INF.sampling_distribution",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling_distribution",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -105,23 +214,65 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "There are 210 subsets of {1, 2, 3, 4, 5, 6, 7, 8, 9, 10} of size 4 that could provide ranks for A.",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "d",
-    "marks": 3
+    "marks": 3,
+    "topic": "TEST.nonparametric",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [
+     "c"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "Under the null hypothesis, the probability that the rank sum for A is less than or equal to 12 is $\\dfrac{4}{210}=\\dfrac{2}{105}$."
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -129,19 +280,46 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "Given that a battery fails during the warranty period, the probability that it came from supplier A is $\\dfrac{18}{23}$ (approximately 0·783)."
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "Given that a battery fails during the warranty period, the probability that it came from supplier A is $\\dfrac{18}{23}$ (with overall failure probability 0·023)."
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -149,19 +327,48 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "TEST.two_sample",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 4
+    "marks": 4,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "The paired $t$-test in part (b) gave $t=3.89$ (9 degrees of freedom, critical value 3·25), rejecting the null hypothesis at the 1% level of significance."
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (c)'s marking instructions use a sign test, which is not on the current Advanced Higher Statistics specification. Parts (a) and (b) are on the course."
  },
  {
   "marks": 4,

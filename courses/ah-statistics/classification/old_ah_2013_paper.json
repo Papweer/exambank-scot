@@ -5,15 +5,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -21,15 +37,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "DATA.normal_approx",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -37,15 +69,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.expectation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.expectation",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -53,15 +103,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "TEST.one_sample",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.confidence",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -69,15 +139,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "TEST.chi_squared",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.interpret",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -85,19 +173,42 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.correlation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.correlation",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.correlation",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -105,15 +216,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "proof",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "proof",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "Each type of malware follows a $\\mathrm{Po}(\\lambda)$ distribution independently, and the probability that an attack occurs on a given day is $1-e^{-2\\lambda}$."
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -121,23 +250,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.sampling_distribution",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The standard error of the sample proportion $X/n$ is $\\sqrt{\\dfrac{pq}{n}}$."
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.control_charts",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 4
+    "marks": 4,
+    "topic": "INF.control_charts",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -145,23 +310,64 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "DATA.eda",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "TEST.nonparametric",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "Part (b) carried out a Mann-Whitney test to compare the median journey times for the steel and carbon bicycles."
    },
    {
     "label": "d",
-    "marks": 4
+    "marks": 4,
+    "topic": "TEST.bivariate",
+    "skills": [
+     "SKILLS.interpret",
+     "SKILLS.critique"
+    ],
+    "kind": "problem",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": true,
+    "relationships": [],
+    "given": "Part (b) carried out a Mann-Whitney test comparing the distributions of journey times for the steel and carbon bicycles, finding no evidence of a difference in medians ($z=0.02$)."
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,

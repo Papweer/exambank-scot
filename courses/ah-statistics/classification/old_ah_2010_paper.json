@@ -5,15 +5,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.expectation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -21,15 +37,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "DATA.probability",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.conditional",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "From the completed tree diagram, the eight sequences have probabilities: select A, host opens B, stay (Car) 1/12 or switch (Goat) 1/12; select A, host opens C, stay (Car) 1/12 or switch (Goat) 1/12; select B, host opens C, stay (Goat) 1/6 or switch (Car) 1/6; select C, host opens B, stay (Goat) 1/6 or switch (Car) 1/6."
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -37,15 +73,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "INF.confidence",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -53,11 +107,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 7
+    "marks": 7,
+    "topic": "TEST.chi_squared",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -65,11 +130,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -77,11 +151,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 7
+    "marks": 7,
+    "topic": "INF.prediction",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -89,19 +172,46 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "TEST.one_sample",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.control_charts",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -109,15 +219,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.eda",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "graph",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 7
+    "marks": 7,
+    "topic": "TEST.nonparametric",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -125,23 +255,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "$F \\sim \\mathrm{Bin}(300, 0.002)$."
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.random_variables",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "Using the Poisson(0·6) approximation, $\\mathrm{P}(F\\ge 4)\\approx 1-1.816e^{-0.6}\\approx 0.00336$."
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,

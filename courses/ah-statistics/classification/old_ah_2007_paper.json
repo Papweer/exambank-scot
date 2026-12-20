@@ -5,15 +5,36 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [
+     "SKILLS.critique",
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "DATA.conditional",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -21,19 +42,44 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.sampling",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -41,15 +87,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "TEST.one_sample",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The critical region for the test is $\\overline{x}>2353$ kg."
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -57,11 +121,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The sign test is not on the current Advanced Higher Statistics specification."
  },
  {
   "marks": 7,
@@ -69,15 +144,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "INF.confidence",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.confidence",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "A 95% confidence interval for the mean systolic blood pressure in the population of diabetic men aged 50 to 59 is (138·0, 155·2) mmHg."
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -85,15 +180,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -101,23 +212,60 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "TEST.bivariate",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": true,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.correlation",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.correlation",
+    "skills": [],
+    "kind": "graph",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.regression",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "problem",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -125,23 +273,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "TEST.chi_squared",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.chi_squared",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.chi_squared",
+    "skills": [],
+    "kind": "explanation",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The estimated probabilities are $\\mathrm{P}(\\text{Ate seafood})=\\dfrac{30}{72}$ and $\\mathrm{P}(\\text{Ill})=\\dfrac{13}{72}$."
    },
    {
     "label": "d",
-    "marks": 5
+    "marks": 5,
+    "topic": "TEST.chi_squared",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -149,19 +331,46 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.expectation",
+    "skills": [],
+    "kind": "proof",
+    "depends_on": [],
+    "challenging": false,
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "DATA.expectation",
+    "skills": [],
+    "kind": "problem",
+    "depends_on": [
+     "a"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "A continuous uniform $(a, b)$ random variable has mean $\\dfrac{1}{2}(a+b)$ and variance $\\dfrac{1}{12}(b-a)^{2}$."
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "technique",
+    "depends_on": [
+     "b"
+    ],
+    "challenging": false,
+    "relationships": [],
+    "given": "The total assembly time $T$ has mean 120 minutes and standard deviation 4·24 minutes."
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,

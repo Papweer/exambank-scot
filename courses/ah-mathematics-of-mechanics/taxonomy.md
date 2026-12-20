@@ -27,6 +27,14 @@ The current course is the Advanced Higher Mathematics of Mechanics specification
 for a course of the same content; their questions are on the course. A formulae list is printed on page 2 of each
 paper.
 
+Kinds in this course: almost every mechanics question is set in a physical situation, so a physical setting alone does
+not make a part `context`. A standard mechanics calculation using one practised method (resolving forces, Hooke's law,
+work and power, conservation of energy or momentum, circular motion, SHM equations, projectiles, nearest approach,
+variable acceleration, centre of mass) is `technique`, as is a standard pure technique (`TECH`). A part that combines
+methods or sets up equations from conditions is `problem`. Reserve `context` for parts whose main demand is turning a
+real-world description into a mathematical model or interpreting a result in that real-world setting, and `proof` for
+deriving a general symbolic result or showing that a motion is simple harmonic.
+
 ### FEM — Forces, energy and momentum
 - `FEM.momentum` — Impulse and momentum (Impulse, change in momentum and conservation of momentum)
 - `FEM.work` — Work and power (work done by a constant or a variable force, in one or two dimensions; power as the rate of doing work)
