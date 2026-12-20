@@ -158,6 +158,19 @@ def _collapse_bullets(text):
     return out
 
 
+def _trailing_paren_split(rest):
+    """split 'Name (detail)' into (Name, detail) only when the first '(' matches the final ')'"""
+    if not rest.endswith(")") or "(" not in rest:
+        return None
+    start = rest.index("(")
+    depth = 0
+    for i in range(start, len(rest)):
+        depth += (rest[i] == "(") - (rest[i] == ")")
+        if depth == 0:
+            return (rest[:start].strip(), rest[start + 1:-1].strip()) if i == len(rest) - 1 and start else None
+    return None
+
+
 def _topic_list_from_taxonomy():
     """build TOPIC LIST lines from courses/<course>/taxonomy.md"""
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
@@ -167,9 +180,9 @@ def _topic_list_from_taxonomy():
         if not m:
             continue
         code, rest = m.group(1), m.group(2).strip()
-        pm = re.match(r"^([^(]+?)\s*\((.+)\)\s*$", rest)
+        pm = _trailing_paren_split(rest)
         if pm:
-            name, detail = pm.group(1).strip().rstrip("."), pm.group(2).strip().rstrip(".")
+            name, detail = pm[0].rstrip("."), pm[1].rstrip(".")
             lines.append(f"- `{code}`: {name}. {detail}.")
         elif ": " in rest and len(rest.split(": ", 1)[1]) > 40:
             name, detail = rest.split(": ", 1)
