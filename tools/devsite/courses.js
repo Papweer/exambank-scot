@@ -3,6 +3,12 @@
 import { $, esc, json, report } from "./util.js";
 
 const LEVELS = { "n5-": "National 5", "higher-": "Higher", "ah-": "Advanced Higher" };
+const NEW = new Set([
+  "ah-business-management", "ah-classical-studies", "ah-history", "ah-modern-studies", "ah-rmps",
+  "higher-classical-studies", "higher-drama", "higher-history", "higher-media", "higher-modern-studies",
+  "higher-philosophy", "higher-politics", "higher-rmps", "higher-sociology",
+  "n5-drama",
+]);
 const count = n => (n ? n.toLocaleString() : `<span class="zero">0</span>`);
 
 /** how far a course's sides have got: done, wrong, changed since their verdict, still open */
@@ -14,7 +20,7 @@ export function meter(t) {
 }
 
 function rows(list, current) {
-  return list.map(c => `<tr${c.id === current ? ` class="here"` : ""}><td><a href="?course=${esc(c.id)}">${esc(c.name)}</a></td><td>${meter(c)}</td>
+  return list.map(c => `<tr${c.id === current ? ` class="here"` : ""}><td><a${NEW.has(c.id) ? ` class="new"` : ""} href="?course=${esc(c.id)}">${esc(c.name)}</a></td><td>${meter(c)}</td>
     <td>${count(c.open + c.changed)}</td><td${c.malformed ? ` class="bad"` : ""}>${count(c.malformed)}</td><td>${count(c.changed)}</td><td>${count(c.wrong)}</td></tr>`).join("");
 }
 
