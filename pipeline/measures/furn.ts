@@ -52,8 +52,11 @@ export function questionRow(pg: PageModel, ws: readonly (readonly number[])[], v
 export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
   const rows = pg.rows(), ws: { box: Box; text: string }[] = [];
   for (let r = 0; r < rows.n; r++) for (const w of wordsOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!))) ws.push({ box: boxOf(pg.glyphs.box, w), text: textOf(pg, w) });
-  const found = ws.filter((w) => w.box[1] > pg.h * 0.88 && v.re.footer.test(w.text)   // (a word a sentence runs into is the
-    && !ws.some((o) => o !== w && Math.abs(o.box[1] - w.box[1]) < 3 && 0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] < 12));   // sentence's)
+  const notProse = (w: { box: Box; text: string }) => !/^(?:page|Page)$/.test(w.text)
+    || !ws.some((o) => o !== w && Math.abs(o.box[1] - w.box[1]) < 3 && o.box[0] > w.box[2] && /^\d+$/.test(o.text)
+      && ws.some((a) => Math.abs(a.box[1] - o.box[1]) < 3 && a.box[0] > o.box[2] && /^(?!of\b)[a-z]/.test(a.text)));
+  const found = ws.filter((w) => w.box[1] > pg.h * 0.88 && v.re.footer.test(w.text) && notProse(w)   // (a word a sentence runs into is the
+    && !ws.some((o) => o !== w && Math.abs(o.box[1] - w.box[1]) < 3 && 0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] < 12));   // sentence's; "page 06 and above." is prose)
   const top = Math.min(...found.map((w) => w.box[1]), pg.h * 0.97);
   const rest = Math.min(...found.filter((w) => !w.text.startsWith("[Turn")).map((w) => w.box[1]), pg.h * 0.97);
   return (turn || rest - top < 10 ? top : rest) - 4;    // (a "[Turn over" on the footer's line is the footer's)

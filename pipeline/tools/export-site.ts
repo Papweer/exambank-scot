@@ -488,7 +488,7 @@ function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<str
 /** course.json's essays: of(paper, q) the criteria its entry marks a whole question by; unused() the entries no question
  *  took. Criteria not adding up to their entry's marks, bands not running from 0 to their criterion's marks without a
  *  gap, a question two entries take, or one an entry's marks take that has parts, stops the export */
-export function essays(course: Course): { of: (paper: string, q: Json) => Essay["criteria"] | undefined; unused: () => number[] } {
+export function essays(course: Course): { of: (paper: string, q: Json, section?: string) => Essay["criteria"] | undefined; unused: () => number[] } {
   const all = course.config.essays ?? [], used = new Set<number>();
   all.forEach((x, i) => {
     const sum = x.criteria.reduce((a, c) => a + c.marks, 0);
@@ -500,9 +500,9 @@ export function essays(course: Course): { of: (paper: string, q: Json) => Essay[
     }
   });
   return {
-    of(paper, q) {
-      const s = course.series(paper).id, y = yearOf(paper.replace(/_paper$/, ""));
-      const hits = all.flatMap((x, i) => (x.marks === q.marks && (!x.series || x.series.includes(s)) && (!x.years || (x.years[0] <= y && y <= x.years[1])) ? [i] : []));
+    of(paper, q, section) {
+      const s = course.series(paper).id, y = yearOf(paper.replace(/_paper$/, "")), sec = section ?? (typeof q.section === "string" ? q.section : undefined);
+      const hits = all.flatMap((x, i) => (x.marks === q.marks && (!x.series || x.series.includes(s)) && (!x.years || (x.years[0] <= y && y <= x.years[1])) && (!x.sections || (sec !== undefined && x.sections.includes(sec))) ? [i] : []));
       if (hits.length > 1) throw new Error(`${q.id}: course.json essays ${hits.join(" and ")} both take it`);
       if (!hits.length) return undefined;
       if ((q.parts as Json[]).length) throw new Error(`${q.id}: course.json essays[${hits[0]}] takes it, but it has parts`);
@@ -543,7 +543,8 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     if (at?.lines?.length) { const got = lineBoxes(at.lines, q, supp.pages.get(e.paper)); q.lines = got.lines; unplaced += got.unplaced; }
     linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course
                                                     // revision's set, kept once in principles.json)
-    const criteria = graded.of(e.paper, q);
+    const section = sectionOf(course, e, labels.unit, at);
+    const criteria = graded.of(e.paper, q, section);
     if (criteria) q.criteria = criteria;
     await givenMaths(q);
     const cs = credited.get(e.id);
@@ -554,7 +555,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     const have = fs.existsSync(files) ? fs.readdirSync(files).sort() : [];
     for (const f of have) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
     for (const src of sources(q)) if (!have.includes(src.slice(`q/${e.id}/`.length))) lost.push(`${e.id}: ${src}`);
-    index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, at)));
+    index.push(indexEntry(e, q, section));
     search[e.id] = plainText(q);
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);

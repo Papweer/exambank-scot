@@ -11,7 +11,7 @@ import { median } from "../core/stats.ts";
 import { choiceNamed, compact, pagesNamed, vocabulary } from "../core/vocabulary.ts";
 import { choices, orBetweenParts } from "./choices.ts";
 import { divider, linesOf, wordsIn, type IxDoc } from "./doc.ts";
-import { coverPage, headings, paperOf, sections, TITLE_MARKS, type Heading } from "./headings.ts";
+import { coverPage, covers, headings, paperOf, sections, TITLE_MARKS, type Heading } from "./headings.ts";
 import { candidates, CHOOSE, numberedBand, ONE_TASK, twoColumn, type Anchor, type Candidate } from "./numbers.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { regionsFor, setUp, widened } from "./questionregions.ts";
@@ -53,7 +53,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
   let letter: string | null = null;                 // (the last part heading's letter, its lone "Question" not yet seen)
   let section = 1;                                  // (the paper's last "SECTION n" heading's number)
-  const translate = new RegExp(v.translate), writeTask = new RegExp(v.writeTask, "u"), paperTwo = new RegExp(v.paperTwo);
+  const translate = new RegExp(v.translate), writeTask = new RegExp(v.writeTask, "u"), paperTwo = new RegExp(v.paperTwo, "i");
   let task = 0, numbered = false, chose = false, open: { p: number; x: number; y: number; h: number } | null = null;   // (writing tasks since the
                                                     // last cover, a number seen since, the first line after the last task's end)
   for (let p = 0; p < ix.pages; p++) {
@@ -102,6 +102,22 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     const two = twoColumn(ix, page, cands);        // (the right column's zone only on a two-column page: a table's
     pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans ?? numberedBand(page, cands) : null });   // "4." elsewhere)
   }
+  if (restarts) {                                  // (a whole paper with one unnumbered question under a TITLE_MARKS heading:
+    const covs = covers(ix);                       //  Higher Media's Paper 2, "THE ROLE OF MEDIA — 20 marks / Attempt the question")
+    covs.forEach((c0, ci) => {
+      const c1 = covs[ci + 1] ?? ix.pages;
+      if (c0 === 0 || pageCands.slice(c0, c1).some((pc) => pc.cands.length)) return;
+      for (let p = c0 + 1; p < c1; p++) {
+        const allLines = linesOf(ix.page(p));
+        const hi = allLines.findIndex((l) => TITLE_MARKS.test(l.words.filter((w) => !w.furn).map((w) => w.text).join(" ")));
+        if (hi < 0 || !allLines.slice(hi + 1, hi + 5).some((l) => /^Attempt\s+the\s+question\b/i.test(l.text.trim()))) continue;
+        const first = allLines.slice(hi + 1).find((l) => l.words.some((v) => !v.furn)) ?? allLines[hi]!;
+        const w = first.words.find((v) => !v.furn)!;
+        pageCands[p]!.cands.push({ q: 1, x: w.box[0], y: w.box[1], box: [w.box[0] - 12, w.box[1], w.box[0] - 4, w.box[3]], face: "", bold: false, label: false, hand: true, heading: true, unnumbered: true });
+        break;
+      }
+    });
+  }
   const studies = caseStudies(ix, sections(ix));   // (a case study's own numbered lists are no questions')
   for (let p = 0; p < ix.pages; p++) pageCands[p]!.cands = pageCands[p]!.cands.filter((c) => !studies.some((b) => within(b, p, c.y)));
   const anchorsWith = (style: { face: string; bold: boolean; heading: boolean; prefixed: boolean } | null): Anchor[] => {
@@ -134,7 +150,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
         const setRight = c.q === expected && last !== undefined && last.page < p && at(c.q + 1) && !at(c.q - 1);   // (a page of questions set right round a
                                                     // passage's line numbers, N5 English 2016's Q33-36: the page's first, the next under it at its x, no list
                                                     // counting up to it: Higher Biology 2026 Q2's statements "1." to "4.")
-        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand || setRight) && c.x - last.x > INDENT && !(c.heading && Math.abs(c.x - anchors[0]!.x) <= HOME)) continue;   // (one
+        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand || setRight) && c.x - last.x > INDENT && !(c.heading && (Math.abs(c.x - anchors[0]!.x) <= HOME || (p > last.page && c.x < page.w * 0.16)))) continue;   // (one
                                                     // placed by hand stands where it is: old Human Biology 2013's page set 20 pt right; a
                                                     // heading where the first stood is no step of a list: N5 Modern Studies 2026 sets Q7's sources' page 14 pt left,
                                                     // and Q8 after it stands back at the margin; N5 Geography's indented rubric list of its headings stays out)
@@ -163,19 +179,20 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   // regions
   const zones = new Map<number, Set<number>>();
   for (const a of anchors) (zones.get(a.page) ?? zones.set(a.page, new Set()).get(a.page)!).add(a.zone);
-  const starts = sections(ix), heads = headings(ix);
+  const starts = sections(ix), heads = headings(ix), paperAt = paperOf(ix, anchors);
   const stops = [...starts, ...heads.filter((h) => h.kind === "part")].sort((s, t) => s.page - t.page || s.y - t.y);
   const marksOver = new Map<Question, Heading>();
   const questions: Question[] = anchors.map((a, i) => {
     const nxt = anchors[i + 1] ?? null, cut = stops.find((s) => (s.page > a.page || (s.page === a.page && s.y > a.box[3]))
       && (!nxt || s.page < nxt.page || (s.page === nxt.page && s.y < nxt.box[1]))) ?? null;   // (the next section's or part's heading before the next question)
+    const inPaper = starts.filter((s) => paperAt(s.page) === paperAt(a.page));
     const q: Question = { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds, cut),
-      text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
+      text: "", section: inPaper.length ? Math.max(1, ...inPaper.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
       ...(a.title ? { title: a.title } : {}), ...(a.whole ? { whole: true as const } : {}), ...(a.unnumbered ? { unnumbered: true as const } : {}) };
     if (cut && "mark" in cut && cut.mark) marksOver.set(q, cut);
     return q;
   });
-  const parted = heads.some((h) => h.kind === "part"), paperAt = paperOf(ix, questions);
+  const parted = heads.some((h) => h.kind === "part");
   for (const q of questions) {                     // (G15: its section's and part's titles, in a paper organised in parts; its own paper's)
     if (!parted) break;
     const before = heads.filter((h) => (h.page < q.page || (h.page === q.page && h.y <= q.box[1])) && paperAt(h.page) === paperAt(q.page));

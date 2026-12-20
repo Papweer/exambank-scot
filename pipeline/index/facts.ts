@@ -25,8 +25,8 @@ export type Fixes = Record<string, Record<string, Record<string, number | null>>
 function either(text: string): number {
   let own = 0;
   const seen = new Map<string, number>();
-  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER(?!\s+question)/gi)) seen.set(m[1]!, Number(m[2]));   // (an
-                                                    // EITHER naming questions is a choice the totals read: G14, questions.ts)
+  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER(?!\s+(?:question|part\b))/gi)) seen.set(m[1]!, Number(m[2]));   // (an
+                                                    // EITHER naming questions or parts is a choice the totals read: G14, questions.ts)
   for (const n of seen.values()) own += n;
   return own;
 }

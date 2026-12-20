@@ -106,7 +106,7 @@ as `profile.json`.
 | `materials` | `true`: the model says what each part does with shared material. Set before the batch |
 | `dates` | `true`: the model flags answers that date. Set before the batch |
 | `vocabulary` | Additions to the shared vocabulary |
-| `essays` | `[{"series"?, "years"?: [from, to], "marks", "criteria": [{"name"?, "marks", "bands"?: [[low, high], …]}]}]`: how a whole question of `marks` is marked, typed from the scheme's general grid. A single bar is one criterion without a name. The export gives it to each question it matches and stops where criteria do not add up to `marks`, bands do not run from 0 to their criterion's marks, two entries match a question, a matched question has parts, or an entry matches none |
+| `essays` | `[{"series"?, "years"?: [from, to], "sections"?, "marks", "criteria": [{"name"?, "marks", "bands"?: [[low, high], …]}]}]`: how a whole question of `marks` is marked, typed from the scheme's general grid. A single bar is one criterion without a name. The export gives it to each question it matches and stops where criteria do not add up to `marks`, bands do not run from 0 to their criterion's marks, two entries match a question, a matched question has parts, or an entry matches none |
 
 A series:
 

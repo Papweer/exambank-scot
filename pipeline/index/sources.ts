@@ -16,11 +16,12 @@ import type { Question, Region } from "./questions.ts";
  *  its section and part (G15). Returns whether the paper has any. */
 const SOURCE_START = /^(?:Sources?|SOURCES?)\s+([A-Z]|\p{Nd}{1,2})\b/u;   // (its label or a lead-in at the line's start: "Source C
                                                     // describes …"; old AH History's "SOURCE A")
-const SOURCE_NAMED = /\bSources?\s+((?:[A-Z]|\p{Nd}{1,2})(?:\s*(?:,|and|&)\s*(?:[A-Z]|\p{Nd}{1,2}))*)\b/gu;
+const SOURCE_NAMED = /\bSources?\s+((?:[A-Z]|\p{Nd}{1,2})(?:\s*(?:,|and|&|—|–|−|-|\bto\b)\s*(?:[A-Z]|\p{Nd}{1,2}))*)\b/gu;
 const QUESTION_LINE = /^Question\s+\p{Nd}{1,2}\b/iu;   // (a heading's number: no source runs on past it)
-const SOURCE_ALONE = /^SOURCE\s+\p{Nd}{1,2}(?::.*)?$/iu;   // (a numbered source's label, centred over it, a title after a colon
+const SOURCE_ALONE = /^SOURCE\s+(?:\p{Nd}{1,2}|[A-Z])(?::.*)?$/iu;   // (a source's label, centred over it, a title after a colon
 const CENTRED = 0.05;                              //  at times: N5 Modern Studies'; of the width: the label's middle off the page's)
-export const SOURCE_STOP = /^(?:Attempt\s+ALL\b|Attempt\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|OR$|Using\s+Sources?\b|You\s+must\s+decide\b)/i;   // (the last two a question's task under its sources: N5 Modern Studies')
+export const SOURCE_STOP = /^(?:(?:Attempt|Answer)\s+ALL\b|(?:Attempt|Answer)\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|\[END\s+OF\b|OR$|(?:Use|Using)\s+(?:only\s+the\s+information\s+in\s+)?Sources?\b|You\s+must\s+decide\b)/i;   // (the last two a question's task under its sources: N5 Modern Studies' and Higher Politics')
+const PAPER_END_PAGE = /^\s*(?:\[?BLANK PAGE\]?|DO NOT WRITE ON THIS PAGE|Acknowledgement of copyright)\s*$/i;
 const SOURCE_RUNS_ON = /\(continued\)/i;   // (a page's running heading: the source goes on under it)
 /** r less the band of b */
 export function cutRegion(r: Region, b: Region): Region[] {
@@ -31,8 +32,21 @@ export function cutRegion(r: Region, b: Region): Region[] {
   return out;
 }
 
+function expandSources(raw: string, out: Set<string>): void {
+  for (const part of raw.split(/\s*(?:,|and|&)\s*/)) {
+    const r = /^([A-Z]|\p{Nd}{1,2})\s*(?:—|–|−|-|\bto\b)\s*([A-Z]|\p{Nd}{1,2})$/u.exec(part.trim());
+    if (!r) { const s = part.trim(); if (s) out.add(s); continue; }
+    const [, a, b] = r;
+    if (/^[A-Z]$/.test(a!) && /^[A-Z]$/.test(b!) && a!.charCodeAt(0) <= b!.charCodeAt(0)) {
+      for (let c = a!.charCodeAt(0); c <= b!.charCodeAt(0); c++) out.add(String.fromCharCode(c));
+    } else if (/^\d+$/.test(a!) && /^\d+$/.test(b!) && Number(a) <= Number(b)) {
+      for (let n = Number(a); n <= Number(b); n++) out.add(String(n));
+    } else { out.add(a!); out.add(b!); }
+  }
+}
+
 export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolean {
-  type Block = { letter: string; scope: string; regions: Region[] };
+  type Block = { letter: string; scope: string; owner: Question | null; regions: Region[] };
   const partAt = (p: number, y: number) => {        // (its numbering's: the part of the next question, old AH History 2014's eleven
     const i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y)), next = questions[i];   // fields each its Sources A-D, under
     if (!next) return questions.at(-1)?.part ?? 0;  //  no heading the index reads; or the last one's, N5 2022's Source D after its last
@@ -43,23 +57,29 @@ export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]):
     const before = heads.filter((h) => h.page < p || (h.page === p && h.y <= y));   // (its headings', and its numbering's)
     return `${before.filter((h) => h.kind === "section").at(-1)?.key ?? ""}/${before.filter((h) => h.kind === "part").at(-1)?.key ?? ""}#${part}`;
   };
+  const ownerOf = (p: number, y: number) => {
+    const part = partAt(p, y);
+    return questions.filter((q) => q.part === part && (q.page < p || (q.page === p && q.box[1] <= y))).at(-1) ?? null;
+  };
   let open: Block | null = null;
   for (let p = 1; p < ix.pages; p++) {
-    if (coverPage(ix, p)) { open = null; continue; }
+    if (coverPage(ix, p) && !questions.some((q) => q.page === p)) { open = null; continue; }
     const page = ix.page(p), W = page.w, lines = linesOf(page).filter((l) => l.words.some((w) => !w.furn) && l.y >= page.top - 1 && l.y < page.bottom);
+    if (!lines.length || lines.every((l) => PAPER_END_PAGE.test(l.words.filter((w) => !w.furn).map((w) => w.text).join(" "))) || lines.some((l) => /^Acknowledgement\s+of\s+copyright\b/i.test(l.text.trim()))) { open = null; continue; }
     let top: number | null = open ? page.top : null;
     const close = (y: number) => { if (open && top !== null && y > top + 1) open.regions.push({ page: p, rect: [24, top, W - 24, y] }); };
     for (const line of lines) {
-      const kept = line.words.filter((w) => !w.furn), t = kept.map((w) => w.text).join(" ").trim(), first = kept[0]!, left = first.box[0] < W * 0.13;   // (its words, "MARKS" beside N5 Modern Studies 2022's label not)
-      const centred = Math.abs((first.box[0] + kept.at(-1)!.box[2]) / 2 - W / 2) < W * CENTRED;
-      const start = left || (centred && SOURCE_ALONE.test(t)) ? SOURCE_START.exec(t) : null;
-      const stop = !start && ((left && (NUM.test(strip(first.text)) || QUESTION_LINE.test(t))) || (headingOf(t) !== null && !SOURCE_RUNS_ON.test(t)) || SOURCE_STOP.test(t)
+      const kept = line.words.filter((w) => !w.furn), t = kept.map((w) => w.text).join(" ").trim(), first = kept[0]!, left = first.box[0] < W * 0.16;   // (its words, "MARKS" beside N5 Modern Studies 2022's label not; 0.16 matches questions.ts's margin)
+      const alone = SOURCE_ALONE.test(t), centred = Math.abs((first.box[0] + kept.at(-1)!.box[2]) / 2 - W / 2) < W * CENTRED;
+      const start = left || (centred && (alone || (first.bold && !!kept[1]?.bold))) ? SOURCE_START.exec(t) : null;
+      const isQ = NUM.test(strip(first.text)) && questions.some((q) => q.page === p && Math.abs(q.box[1] - line.y) < 15);
+      const stop = !start && ((left && (isQ || QUESTION_LINE.test(t)) && !SOURCE_RUNS_ON.test(t)) || (headingOf(t) !== null && !SOURCE_RUNS_ON.test(t)) || SOURCE_STOP.test(t)
         || LABEL_START.test(strip(first.text)));   // (a part's label: N5 2022's "(b) How fully does Source E …")
       if (start) {
         const letter = start[1]!;
         if (open && open.letter === letter && open.regions.length === 0 && top !== null) continue;   // (its label under its lead-in)
         close(line.y - 2);
-        open = { letter, scope: scopeAt(p, line.y), regions: [] };
+        open = { letter, scope: scopeAt(p, line.y), owner: ownerOf(p, line.y), regions: [] };
         blocks.push(open);
         top = line.y - 2;
         continue;
@@ -69,10 +89,18 @@ export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]):
     if (open) close(page.bottom);
   }
   if (!blocks.length) return false;
+  for (const b of blocks) if (b.regions.length) b.owner = ownerOf(b.regions[0]!.page, b.regions[0]!.rect[1]);
   // (a lead-in's block and its first source's label: one block, the lead-in's)
   for (let i = blocks.length - 1; i > 0; i--) {
     const a = blocks[i - 1]!, b = blocks[i]!;
-    if (a.letter === b.letter && a.scope === b.scope) { a.regions.push(...b.regions); blocks.splice(i, 1); }
+    if (a.letter === b.letter && a.scope === b.scope && a.owner === b.owner) { a.regions.push(...b.regions); blocks.splice(i, 1); }
+  }
+  const seen = new Map<string, Set<string>>(), repeated = new Set<string>();
+  for (const b of blocks) {
+    if (!b.regions.length) continue;
+    const ls = seen.get(b.scope) ?? seen.set(b.scope, new Set()).get(b.scope)!;
+    if (ls.has(b.letter)) repeated.add(b.scope);
+    ls.add(b.letter);
   }
   for (const q of questions) {
     for (const b of blocks) for (const br of b.regions) q.regions = q.regions.flatMap((r) => cutRegion(r, br));
@@ -81,8 +109,8 @@ export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]):
   for (const q of questions) {
     const scope = scopeAt(q.page, q.box[1], q.part), named = new Set<string>();
     for (const m of q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ").matchAll(SOURCE_NAMED))
-      for (const l of m[1]!.split(/\s*(?:,|and|&)\s*/)) named.add(l.trim());
-    const mine = blocks.filter((b) => b.scope === scope && named.has(b.letter) && b.regions.length);
+      expandSources(m[1]!, named);
+    const mine = blocks.filter((b) => b.scope === scope && named.has(b.letter) && b.regions.length && (!repeated.has(scope) || b.owner === q));
     if (mine.length) q.sources = mine.map((b) => ({ n: b.letter, regions: b.regions }));
   }
   for (const b of blocks) {                          // (a source no question names is the next one's, printed over it: AH Classical

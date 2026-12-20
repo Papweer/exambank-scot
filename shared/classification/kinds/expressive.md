@@ -1,4 +1,4 @@
-# Kinds of task: expressive (Art and Design, Photography, Media, Physical Education)
+# Kinds of task: expressive (Art and Design, Drama, Photography, Media, Physical Education)
 
 What the candidate actually has to do for a part's marks. One per marked part; a question's kind is the one with most
 of its marks. Read the question's opening words.

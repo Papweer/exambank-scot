@@ -76,10 +76,10 @@ interface CourseConfig {
   [key: string]: unknown;
 }
 
-/** a whole question worth marks, in series and years where given, is marked by criteria: each its marks, a name where
+/** a whole question worth marks, in series, years and sections where given, is marked by criteria: each its marks, a name where
  *  there are several, and the grid's mark ranges [low, high] where it prints them */
 export interface Essay {
-  series?: string[]; years?: [number, number]; marks: number;
+  series?: string[]; years?: [number, number]; sections?: string[]; marks: number;
   criteria: { name?: string; marks: number; bands?: [number, number][] }[];
 }
 

@@ -116,7 +116,9 @@ export function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: bool
  *  SPACE FOR ANSWERS", a cover's "Total marks —"), its furniture's words matched; or a near-empty page (acknowledgements
  *  end nothing: N5 Fashion and Textile Technology 2019 prints its last part over them, and alone they are no region) */
 function endsPaper(ix: IxDoc, p: number, ends: RegExp, pageEnds: RegExp): boolean {
-  return ends.test(ix.furnitureText(p - 1)) || pageEnds.test(ix.furnitureText(p)) || ix.page(p).words.filter((w) => strip(w.text)).length < 8;
+  const pics = ix.doc.page(p).pictures;
+  const hasPic = Array.from({ length: pics.n }, (_, i) => pics.full[4 * i + 2]! - pics.full[4 * i]!).some((w) => w > 20);
+  return ends.test(ix.furnitureText(p - 1)) || pageEnds.test(ix.furnitureText(p)) || (!hasPic && ix.page(p).words.filter((w) => strip(w.text)).length < 8);
 }
 
 /** G8: lines setting up several questions ("Questions 24 and 25 refer to …") go with the first named, whose region

@@ -62,7 +62,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
   const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], shared: [], start: { page: 0, y: Infinity } };
-  const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
+  const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) && !/\backnowledge?ment\s+of\s+copyright\b/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
   if (gone.notices.length) {                         // (a removed question's notice is no region's: those it opens start under it)
     const above = (r: Region, y: number) => wordsIn(p.ix.page(r.page), [r.rect[0], r.rect[1], r.rect[2], y - 1]).some((w) => strip(w.text) && !w.furn);
     const blank = (r: Region) => empty(p.ix, r.page, r.rect);
@@ -129,7 +129,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     while (types.some((t) => t.n === String.fromCharCode(c))) c++;
     const n = String.fromCharCode(c);
     types.push({ n, title: x.title, regions: x.regions });
-    for (const q of questions) if (q.part === x.part) principles?.used.set(`${q.part}_${q.q}`, [...principles.used.get(`${q.part}_${q.q}`) ?? [], n]);
+    for (const q of questions) if (q.part === x.part && (x.section === undefined || q.section === x.section)) principles?.used.set(`${q.part}_${q.q}`, [...principles.used.get(`${q.part}_${q.q}`) ?? [], n]);
   }
   for (const q of questions) {
     const k = `${q.part}_${q.q}`, u = principles?.used.get(k), by = given.get(k);
@@ -148,7 +148,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

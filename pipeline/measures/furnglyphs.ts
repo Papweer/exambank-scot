@@ -146,7 +146,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                                // headed: Higher French's "SCENARIO 2: Learning")
     else if (paper && choosing !== null && b[1] - choosing < 3 * sz && !allBold(pg, row) === LISTED.test(c) && !OWN_NUMBER.test(t)) why = Furn.CHOICE;   // (the list itself, the question it
                                                                   // names in regular type, its bold heading printed below: N5 Psychology's)
-    else if (b[1] >= fy && v.re.footer.test(t)) {
+    else if (b[1] >= fy && v.re.footer.test(t) && !/^(?:page|Page)\s+\d+\s+(?!of\b)[a-z]/.test(t.trim())) {
       why = Furn.FOOTER;
       const own = matchFixed(v, c);            // (a phrase running on from the footer's band: "[END OF SECTION 1 … / … BOOKLET]")
       if (own?.until && !ends(t, own.until)) runsOn = { until: own.until, bottom: b[3] };
@@ -156,9 +156,12 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     else if (second && (c === second || (c === v.choice.toLowerCase() && headingUnder(b)))) why = Furn.FIXED;
     else if (joined.has(i)) why = Furn.FIXED;
     else if (two) { why = Furn.FIXED; joined.add(i + 1); }
-    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && (!/\p{Lu}\W*$/u.test(t) || twice(c)))) {   // (a heading's letter a
+    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && (!/\p{Lu}\W*$/u.test(t) || twice(c)))
+        && (!fixed.until || ends(t, fixed.until) || page.segs.slice(i + 1).some((s) => ends(s.t, fixed!.until!)))) {   // (a heading's letter a
                                                // capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript;
-                                               // and printed once on its page: twice, it labels, AH Engineering's program listings)
+                                               // printed once on its page: twice, it labels, AH Engineering's program listings; and an "until"
+                                               // phrase only matches when its terminator actually appears later on the page, never swallowing
+                                               // Higher Modern Studies' "Attempt the following question, using only the information…")
       why = Furn.FIXED;
       let close = fixed.until && ")]".includes(fixed.until) ? row.findIndex((k) => g.c[k] === fixed!.until) : -1;   // (a bracketed phrase
       if (close >= 0 && g.c[row[close + 1]!] === ".") close++;                                                    //  closed part
@@ -170,7 +173,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …", "[END OF
       runsOn = ends(t, runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };   //  SECTION 1. … / … ANSWER BOOKLET]")
     } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
-    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !(titles && tabled(pg, b)) && !questionRow(pg, ws, v) && !besideNumber(b)
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !tabled(pg, b) && !questionRow(pg, ws, v) && !besideNumber(b)
         && !setsUp(ws) && !headline(c, ws.length, t) && !centredTitle(pg, b, t) && !(paper && SAYS_WHAT.test(c)) && !(paper && framed(pg, b, section)) && !(paper && opens.test(ws.map((w) => textOf(pg, w)).join(" ")))) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never a table's titles, nor
                                                // its first question's row, or a row beside its number: old Higher Biology

@@ -36,7 +36,10 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
   const numbers = (t: string) => [...t.matchAll(/\p{Nd}{1,2}/gu)].map((m) => Number(m[0]));
   for (let p = 0; p < ix.pages; p++) {
     const t = ix.text(p);
-    for (const m of t.matchAll(EITHER_LIST)) listed(p, 1, [...m[0].matchAll(/\bQuestion\s+(\p{Nd}{1,2})/giu)].map((n) => Number(n[1])));
+    for (const m of t.matchAll(EITHER_LIST)) {
+      const ns = [...m[0].matchAll(/\bQuestion\s+(\p{Nd}{1,2})/giu)].map((n) => Number(n[1]));
+      if (new Set(ns).size === ns.length && ns.length > 1) listed(p, 1, ns);
+    }
     for (const m of t.matchAll(EITHER_RUN)) listed(p, 1, [Number(m[1]), Number(m[2])]);
     for (const m of t.matchAll(FROM_LIST)) listed(p, COUNTS[m[1]!.toUpperCase()]!, numbers(m[2]!));
     const rest = ANY_OF_REST.exec(t);               // (N5 Health and Food Technology's: the paper's others, its questions those all answer)
@@ -79,7 +82,7 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     return [...g].filter(([h]) => h).map(([, ns]) => ns);
   };
   heads.forEach((h, i) => {                        // ("Attempt ONE question" under a part's heading; "Answer ONE question" under a
-    const m = /\b(?:Attempt|Answer)\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b(?!\s+from\b(?!\s+the\s+following\b))/i.exec(h.rubric);   //  section's,
+    const m = /\b(?:Attempt|Answer)\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b(?!\s+from\b(?!\s+the\s+following\b))/i.exec(`${h.title} ${h.rubric}`);   //  section's,
     if (!m || (h.kind === "section" && starts.length)) return;   //  its questions, where no "SECTION n" rule reads them: old Higher History's Paper 1)
     const next = heads.slice(i + 1).find((x) => x.kind === "section" || (h.kind === "part" && x.kind === "part"));
     const qs = questions.filter((q) => at(q, h.kind) === h && (!next || q.page < next.page || (q.page === next.page && q.box[1] < next.y)));
@@ -171,14 +174,19 @@ export function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]
     const part = partAt(at0), of = groupsBy(questions.filter((q) => q.part === part), "section"), k = COUNTS[SECTIONS.exec(ix.text(at0))![1]!.toUpperCase()]!;
     if (of.length > k) out.push({ part, k, of });
   }
-  return out;
+  const seenOut = new Set<string>();
+  return out.filter((c) => { const k = JSON.stringify(c); if (seenOut.has(k)) return false; seenOut.add(k); return true; });
 }
 
-/** a question offering its (a) or (b), an "OR" alone on its line between them and no (c) (N5 Modern Studies 2025-26 prints
- *  no rubric naming them) */
+/** a question offering one of its lettered parts (a) or (b) (or (c), (d), …), an "OR" alone on its line between them */
 export function orBetweenParts(ix: IxDoc, q: Question): boolean {
   if (!q.regions.some((r) => /\bOR\b/.test(ix.text(r.page)))) return false;
-  const lines = q.regions.flatMap((r) => linesOf(ix.page(r.page)).filter((l) => r.rect[1] <= l.y && l.y < r.rect[3])).map((l) => l.text.trim());
-  const or = lines.indexOf("OR"), starts = (s: string) => lines.filter((l) => l.startsWith(s)).length;
-  return or > 0 && lines.slice(0, or).some((l) => l.startsWith("(a)")) && lines.slice(or).some((l) => l.startsWith("(b)")) && starts("(a)") === 1 && starts("(b)") === 1 && !starts("(c)");
+  const lines = q.regions.flatMap((r) => linesOf(ix.page(r.page)).filter((l) => r.rect[1] - 4 <= l.y && l.y < r.rect[3])
+    .map((l) => l.words.filter((w) => !w.furn && w.box[0] < ix.page(r.page).w * 0.85).map((w) => w.text).join(" ").trim()));
+  const partAt = (l: string) => /^(?:(?:Question\s+)?\p{Nd}{1,2}\.?\s*)?\(([a-z])\)(?:\s|$)/iu.exec(l)?.[1]?.toLowerCase() ?? null;
+  const parts = lines.flatMap((l, i) => { const k = partAt(l); return k ? [{ k, i }] : []; });
+  if (parts.length < 2 || parts[0]!.k !== "a") return false;
+  if (new Set(parts.map((x) => x.k)).size !== parts.length) return false;
+  for (let j = 0; j < parts.length; j++) if (parts[j]!.k !== String.fromCharCode(97 + j)) return false;
+  return parts.slice(0, -1).every((a, j) => lines.slice(a.i + 1, parts[j + 1]!.i).includes("OR"));
 }

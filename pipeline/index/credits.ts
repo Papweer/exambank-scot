@@ -86,9 +86,9 @@ const TOKEN = {
   sheet: /supplementary\s+sheets?(?:\s+(\d{1,2}[a-z]?)(?!\w))?(?:\s+for\s+use\s+with\s+questions?\s+(\d{1,2})(?!\d))?/iy,
   question: /(?:questions?|q)\s*(?:([A-H])(\d{1,2})|(\d{1,2})(?:\.([A-Z])|([A-Za-z]))?)(?!\w)/iy,
   named: /(?:diagram|figure|fig\.?|table|map|graph|reference\s+photograph|photograph)\s*(?:(?:q\s*)?(\d{1,2})([A-Z])?(?!\w)|(?=questions?\s*\d))/iy,
-  material: /(case\s+study|source|document|exhibit|text|passage|article|graphic|image|insert)(?!\w)(?:\s+(\d{1,2}|[A-Z])(?!\w))?/iy,
+  material: /(case\s+study|source|document|exhibit|text|passage|article|graphic|image|insert|stimulus)(?!\w)(?:\s+(\d{1,2}|[A-Z])(?!\w))?/iy,
 };
-const OPENS = /^(?:case\s+study|source|document|exhibit|text|passage|article)$/i;   // (material that can open a line: the rest only after a locator)
+const OPENS = /^(?:case\s+study|source|document|exhibit|text|passage|article|stimulus)$/i;   // (material that can open a line: the rest only after a locator)
 const BETWEEN = /[ ,]*(?:and\s+)?/y;   // (never across a tab: the column the credit stands in)
 const SEP_NEXT = /\s*(?:[–—:]|-\s|\t|$)/y;         // (material named without a label: a separator follows it)
 const KEYWORD = /^(?:questions?|section|part|paper)\b/i;   // (one left unread: a reference missing its number)
@@ -405,7 +405,7 @@ function byHeading(hits: Question[], given: readonly { text: string }[], read: (
  *  questions' section (or its heading's number, AH History's fields), or by the paper's part where each part is
  *  numbered afresh and no paper is named; a part by its heading's letter. One the paper does not record is passed over
  *  where a question's number names the question, and leaves material unplaced */
-function placeOf(f: Entry, q: number | undefined, questions: readonly Question[], sheets: readonly Sheet[], inSupp: boolean, fixed: { paper?: number } | null = null): Question[] | Sheet | string {
+function placeOf(f: Entry, q: number | undefined, questions: readonly Question[], sheets: readonly Sheet[], inSupp: boolean, fixed: { paper?: number } | null = null, read: (r: Region) => string = () => ""): Question[] | Sheet | string {
   const numbered = new Set(questions.map((x) => x.part)).size > 1;   // (each part numbered afresh)
   const sectionOf = (e: Question) => e.section ?? (e.sectionKey && /^\d+$/.test(e.sectionKey) ? Number(e.sectionKey) : null);
   const { paper, section, part }: Entry["under"] = fixed ?? { paper: f.ref.paper ?? f.under.paper, section: f.ref.section ?? f.under.section, part: f.ref.part ?? f.under.part };   // (one
@@ -423,7 +423,11 @@ function placeOf(f: Entry, q: number | undefined, questions: readonly Question[]
   const pool = questions.filter((e) => checks.every((c) => c(e)));
   const where = [paper !== undefined ? `paper ${paper}` : "", section !== undefined ? `section ${section}` : "", part ? `part ${part}` : ""].filter(Boolean).join(", ");
   if (q !== undefined) {
-    const hits = pool.filter((e) => e.q === q);
+    let hits = pool.filter((e) => e.q === q);
+    if (hits.length > 1 && f.ref.material?.kind === "source" && f.ref.material.label) {
+      const has = hits.filter((e) => e.sources?.some((s) => s.n === f.ref.material!.label));
+      if (has.length) hits = has;
+    }
     return hits.length ? hits : `no question ${q}${where ? ` (${where})` : ""}`;
   }
   if (f.ref.sheet !== undefined) {
@@ -433,6 +437,11 @@ function placeOf(f: Entry, q: number | undefined, questions: readonly Question[]
   const booklet = sheets.find((s) => label !== undefined && s.n === label) ?? (sheets.length === 1 ? sheets[0]! : null);
   if (booklet && inSupp) return booklet;
   let holding = m?.kind === "source" && label ? pool.filter((e) => e.sources?.some((s) => s.n === label)) : pool.filter((e) => e.sources?.some((s) => s.n === "case"));
+  if (m && m.kind !== "source" && label && holding.length > 1) {
+    const re = new RegExp(`\\b${m.kind}\\s+${label}\\b`, "iu");
+    const named = holding.filter((e) => re.test((e.sources ?? []).filter((s) => s.n === "case").flatMap((s) => s.regions).map(read).join(" ")));
+    if (named.length) holding = named;
+  }
   if (!holding.length && label && /^(?:text|passage)$/.test(m!.kind)) holding = pool.filter((e) => new RegExp(`^${m!.kind}\\s+${label}\\b`, "iu").test(e.text.trim()));   // (a
                                                     // question headed by it, its own passage: N5 French's "Text 2")
   if (unchecked.length && !holding.length) return `${unchecked.join(" and ")} not recorded in the paper's index`;   // (one its
@@ -474,7 +483,7 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         if (to) { q = Number(to[2]); lead = to[3]!; }
         if (fixed) used.add(f.said);
         const place = prints ? questions.filter((e) => passage(e, read).includes(flat(prints)))
-          : placeOf(f, q, questions, sheets, doc !== paper, to && (to[1] ? { paper: Number(to[1]) } : {}));
+          : placeOf(f, q, questions, sheets, doc !== paper, to && (to[1] ? { paper: Number(to[1]) } : {}), read);
         if (prints && Array.isArray(place) && !place.length) { problems.push(`${at}: no question's passage prints '${prints}'`); continue; }
         if (typeof place === "string") { if (!(cut && q !== undefined)) problems.push(`${at}: ${place}`); continue; }   // (a paper that
                                                     // lost a question for copyright still credits it: N5 Business Management 2021's Q1)

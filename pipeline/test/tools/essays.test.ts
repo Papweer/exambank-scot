@@ -4,7 +4,7 @@ import { loadCourse, type Essay } from "../../core/course.ts";
 import { essays } from "../../tools/export-site.ts";
 
 const withEssays = (list: Essay[]) => { const c = loadCourse("higher-history"); c.config.essays = list; return c; };
-const q = (id: string, marks: number, parts: object[] = []) => ({ id, marks, parts });
+const q = (id: string, marks: number, parts: object[] = [], section?: string) => ({ id, marks, parts, ...(section ? { section } : {}) });
 const bar = (marks: number, bands: [number, number][]) => ({ marks, criteria: [{ marks, bands }] });
 
 test("an essay takes the criteria of the entry its marks, series and years match; one it does not match takes none", () => {
@@ -16,6 +16,14 @@ test("an essay takes the criteria of the entry its marks, series and years match
   assert.deepEqual(e.unused(), [1]);
   assert.equal(e.of("modern_2021_paper", q("d", 22))?.[0]?.marks, 22);
   assert.equal(e.of("modern_2022_paper", q("e", 22)), undefined);
+  assert.deepEqual(e.unused(), []);
+});
+
+test("an essay entry restricted by sections matches only questions in those sections", () => {
+  const e = essays(withEssays([{ sections: ["role"], ...bar(20, [[0, 9], [10, 20]]) }]));
+  assert.equal(e.of("modern_2022_paper", q("a", 20, [], "content")), undefined);
+  assert.equal(e.of("modern_2022_paper", q("b", 20, [{ label: "a" }], "content")), undefined);
+  assert.equal(e.of("modern_2022_paper", q("c", 20, [], "role"))?.[0]?.marks, 20);
   assert.deepEqual(e.unused(), []);
 });
 

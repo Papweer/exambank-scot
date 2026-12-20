@@ -342,10 +342,13 @@ section.
 - The paper's other directions are fixed phrases, furniture. A line a question still holds past its last mark naming
   another question is a problem (`strayNames()`).
 
-**Sources (G16).** A block starts at its label at a line's start ("Source A"), a numbered label centred over it, or a
-lead-in naming it ("Sources A and B are about …"), and runs to the next block, a question's number or part label, a
-heading, a fixed rubric, the task printed under the sources, or an "OR" line, over page feet. Every block is cut out of
-every question's regions and goes to the question whose words name it, in its section and part: its `sources`, converted
+**Sources (G16).** A block starts at its label at a line's start ("Source A"), a numbered or bold centred label
+("Source A Title …"), or a lead-in naming it ("Sources A and B are about …"), and runs to the next block, a question's
+number or part label (never a numbered list inside the source or a `(continued)` heading), a heading, a fixed rubric,
+the task printed under the sources, `[END OF …]`, a blank or acknowledgements page, or an "OR" line, over page feet.
+Ranges ("Sources A—F", "Sources A−E", "Sources A to F") expand when matching named sources. Every block is cut out of
+every question's regions and goes to the question whose words name it, in its section and part (and to its owning
+question when labels repeat inside one scope, such as Modern Studies' and Politics' Paper 2): its `sources`, converted
 as pieces of their own (`source:A`), with the `part` naming it where one does.
 
 **Text.** Each region's words outside furniture, regions joined by " | ".
@@ -380,9 +383,10 @@ neighbours holding five or more.
   ESSAY", `ownHeading()`) or the title its paper prints over each of its questions alone ("Critical Essay", else the
   part's name in `part_names`: Higher French's "Directed writing"), to its
   paper's end, is one scheme for all its questions (`shared`). It ends the part before
-  there, and is kept as a marking principle titled by the heading that each of the part's questions takes. A paper's
-  first part with no rows whose questions all print under one section title takes its paper's pages from where rows
-  would begin as that scheme, likewise (AH English's grid).
+  A paper's first part with no rows skips its scheme cover page where present; when its questions span multiple
+  numbered sections and each section has `Section N — Title` headings in the scheme, every span of each section merges
+  into one `shared` principle for that section (Higher Drama 2026). Otherwise it takes its paper's pages from where rows
+  would begin as that scheme (AH English's grid, Higher Media's Paper 2).
 
 **Written areas** (`writtenRows()`): numbers in the left 16%, at the page's text size, under no notes' heading
 (`inNotes()`), nothing to their left, from the expected one to 2 past it, never past the part's last question.

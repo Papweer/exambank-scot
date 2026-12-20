@@ -20,7 +20,7 @@ const NAMED = /\bImage\s+for\s+Q(?:uestion\s*)?(\p{Nd}{1,2})\b/iu;   // ("Image 
 /** a line of a page: its text and its words' places */
 export interface NoticeLine { text: string; words: { text: string; box: Box }[] }
 interface Removals { left: Set<string>; parts: Set<number>; problems: string[]; notices: { page: number; box: Box }[] }
-type Asked = Pick<Question, "part" | "q" | "page" | "box" | "regions">;
+type Asked = Pick<Question, "part" | "q" | "page" | "box" | "regions" | "sources">;
 
 /** the question a picture's notice takes: the one the line over it names, else the one printing it */
 function taken(lines: NoticeLine[], at: number, page: number, questions: readonly Asked[]): Asked | undefined {
@@ -29,7 +29,10 @@ function taken(lines: NoticeLine[], at: number, page: number, questions: readonl
     if (m) return questions.find((q) => q.q === Number(m[1]) && q.page >= page - 1) ?? questions.find((q) => q.q === Number(m[1]));
   }
   const b = lines[at]!.words.find((w) => /removed/i.test(w.text))!.box, x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2;
-  return questions.find((q) => q.regions.some((r) => r.page === page && r.rect[0] <= x && x <= r.rect[2] && r.rect[1] <= y && y <= r.rect[3]));
+  const all = (q: Asked) => [...q.regions, ...(q.sources ?? []).flatMap((s) => s.regions)];
+  const hit = questions.find((q) => all(q).some((r) => r.page === page && r.rect[0] <= x && x <= r.rect[2] && r.rect[1] <= y && y <= r.rect[3]));
+  if (hit) return hit;
+  return questions.find((q) => q.page < page && all(q).some((r) => r.page === page && r.rect[0] <= x && x <= r.rect[2] && r.rect[1] - 24 <= y && y <= r.rect[3]));
 }
 
 export function removals(pages: readonly NoticeLine[][], questions: readonly Asked[], paper = ""): Removals {

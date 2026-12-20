@@ -27,8 +27,8 @@ export interface SchemeQuestion {
   ruled: boolean;                   // its top is the row rule over its number (G5), not its line's ink top
 }
 
-/** a part's scheme printed once for all its questions, under the part's own heading */
-export interface Shared { part: number; title: string; regions: Region[] }
+/** a part's (or section's) scheme printed once for all its questions, under its own heading */
+export interface Shared { part: number; section?: number; title: string; regions: Region[] }
 
 const HEAD_LINES = 4;                // lines at most a part's heading at a page's top prints over its first question
 const PART_LINE = /^(?:Part\s+\p{Nd}{1,2}|Section\s+[A-Z]\b)/iu;
@@ -197,9 +197,14 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     for (const f of found) all.push({ ...f, under: head.some((h) => h.box[0] - 2 <= f.x && f.x <= h.box[2]),
       firstRow: head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16)) });
   }
-  const fits = (f: Found) => !(after && (f.page < after.page || (f.page === after.page && f.y <= after.y)))   // (a further
-    && !(f.prefix ? parityCol[(f.page % 2) as 0 | 1] !== null && f.x - parityCol[(f.page % 2) as 0 | 1]! > 15 && !f.under : column !== null && f.x - column > 15 && !f.under);   // section's: after the one before's last, or its own heading on
-                                                    // a later page; never right of the first one's column; mirrored margins per parity)
+  const fits = (f: Found) => {
+    if (after && (f.page < after.page || (f.page === after.page && f.y <= after.y))) return false;
+    if (f.prefix) return parityCol[(f.page % 2) as 0 | 1] === null || f.x - parityCol[(f.page % 2) as 0 | 1]! <= 15 || f.under;
+    if (column === null || f.x - column <= 15 || f.under) return true;
+    // A landscape grid-only page can shift its left margin by ~30 pt (Higher Media 2026 MS p7).
+    return f.n === expected && f.bold === weight && f.x - column <= 40 && f.page > (anchors.at(-1)?.page ?? -1) && f.y < ix.page(f.page).h * 0.2
+      && !all.some((g) => g !== f && g.n === f.n && g.x - column! <= 15 && g.page >= f.page);
+  };
   // (one of the other weight is the expected question when none of the questions' weight with its number comes before
   // that weight's next question, one or two past it: Higher History 2015-16 MS set "3.", "6.", "12." regular among bold
   // numbers; AH Mathematics 2016 MS's points "1." to "4.", regular under each bold question, are none)
@@ -321,7 +326,7 @@ function printedTitle(questions: readonly { part: number; context?: { section?: 
   return ts.size === 1 && t ? t : null;
 }
 
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean; whole?: true; context?: { section?: string } }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; section?: number | null; text?: string; either?: boolean; whole?: true; context?: { section?: string } }[]): { key: [number, string][]; written: SchemeQuestion[]; shared: Shared[]; start: { page: number; y: number } } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const choice = (part: number) => new Set(questions.filter((q) => q.part === part && alternativesOf(ms.course, q)).map((q) => q.q));
@@ -346,7 +351,7 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
   } else {
     const begins: number[] = [], principles: number[] = [];
     for (let p = 0; p < ms.pages; p++) { const t = opening(ms.page(p)); if (EACH.test(t)) begins.push(p); if (PRINCIPLES.test(t)) principles.push(p); }
-    const v = vocabulary(ms.course).index, paperTwo = new RegExp(v.paperTwo), ends = new RegExp(v.ends);
+    const v = vocabulary(ms.course).index, paperTwo = new RegExp(v.paperTwo, "i"), ends = new RegExp(v.ends);
     const order = ms.series.scheme_parts ?? Array.from({ length: ms.series.parts }, (_, i) => i + 1);   // (the scheme's
                                                     // order of the parts, its first part 1: old AH History 2014's each field's
                                                     // Part 1 then its Part 2, its paper's every Part 1 first)
@@ -395,7 +400,31 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
         c = mine.length && mine.every((q) => q.whole) ? passages(ms, from, covers[k + 1] ?? ms.pages, part, mine.map((q) => q.q))
           : writtenRows(ms, 1, last.get(part) ?? 0, from, part);   //  ending at its cover;
         if (b) stop = { page: covers[k]!, y: 0 };    //  no rows: its pages one scheme for all its questions, AH English's grid)
-        if (!c.length && title && last.has(part)) shared.push({ part, title: title[0]! + title.slice(1).toLowerCase(), regions: pagesOf(ms, from, covers[k + 1] ?? ms.pages) });
+        if (!c.length && last.has(part)) {
+          const end = covers[k + 1] ?? ms.pages, secs = [...new Set(mine.map((q) => q.section).filter((s): s is number => s !== null && s !== undefined))].sort((a, b) => a - b);
+          const scanFrom = from === covers[k] && (from === 0 || SCHEME_COVER.test(ms.text(from)) || ms.text(from).includes(v.schemeCover)) ? from + 1 : from;
+          const secHeads: { section: number; page: number; y: number; title: string }[] = [];
+          if (secs.length > 1) for (let p = scanFrom; p < end; p++) for (const l of linesOf(ms.page(p))) {
+            const m = /^Section\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu.exec(l.text.trim());
+            if (m && secs.includes(Number(m[1])) && l.words[0]!.box[0] < ms.page(p).w * 0.16)
+              secHeads.push({ section: Number(m[1]), page: p, y: l.y, title: m[2]!.trim() });
+          }
+          if (new Set(secHeads.map((h) => h.section)).size >= 2) {
+            const bySec = new Map<number, { title: string; regions: Region[] }>();
+            secHeads.forEach((h, j) => {
+              const next = secHeads[j + 1], stopAt = next ? next.page : end, regions: Region[] = [];
+              for (let p = h.page; p <= (next && next.y <= ms.page(next.page).top + 2 ? next.page - 1 : stopAt - (next ? 0 : 1)); p++) {
+                const pg = ms.page(p), top = p === h.page ? Math.max(pg.top, h.y - 2) : pg.top, bot = next && p === next.page ? next.y - 2 : pg.bottom;
+                if (bot - top > 3 && !empty(ms, p, [0, top, pg.w, bot], false)) regions.push({ page: p, rect: [0, top, pg.w, bot] });
+              }
+              if (!regions.length) return;
+              const entry = bySec.get(h.section) ?? { title: h.title, regions: [] };
+              entry.regions.push(...regions);
+              bySec.set(h.section, entry);
+            });
+            for (const [section, entry] of bySec) shared.push({ part, section, title: entry.title, regions: entry.regions });
+          } else shared.push({ part, title: title ? title[0]! + title.slice(1).toLowerCase() : "Marking instructions", regions: pagesOf(ms, scanFrom, end) });
+        }
       } else if (!b) break;
       else if (headed) {                            // (each further part numbered from 1 again from the page its own
         const was = headOf(b.page);                 //  running head or heading names)

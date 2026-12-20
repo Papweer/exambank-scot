@@ -47,7 +47,7 @@ export function sections(ix: IxDoc): SectionStart[] {
       if (!m || !(Number(m[1]) === printed + 1 || (afresh && Number(m[1]) === 1))) return;
       printed = Number(m[1]); afresh = false;
       const under: string[] = [];
-      for (const l of lines.slice(i + 1, i + 5)) { if (re.test(l.text) || NUM.test(strip(l.words[0]!.text)) || strip(l.words[0]!.text).toLowerCase() === vocabulary(ix.course).index.questionWord.toLowerCase()) break; under.push(l.text); }
+      for (const l of lines.slice(i + 1, i + 5)) { if (re.test(l.text) || headingOf(l.text.trim()) || NUM.test(strip(l.words[0]!.text)) || strip(l.words[0]!.text).toLowerCase() === vocabulary(ix.course).index.questionWord.toLowerCase()) break; under.push(l.text); }
       out.push({ page: p, y: line.y, n: out.length + 1, rubric: under.join(" ") });
     });
   }
@@ -87,8 +87,9 @@ export function headingOf(text: string): { kind: "section" | "part"; key: string
 type Line = ReturnType<typeof linesOf>[number];
 /** a part's title alone, under a section heading of its paper: a line in bold at the margin, no furniture, set over a
  *  question's number, ending in no stop (old Higher History's Paper 1, "Church, State and Feudal Society" over Q1) */
+const SOURCE_LABEL = /^SOURCES?\s+(?:[A-Z]|\p{Nd}{1,2})(?::|\b)/iu;
 const titleOver = (line: Line, next: Line | undefined, x0: number, margin: number) => !!next && line.words.every((w) => w.bold && !w.furn)
-  && x0 - margin <= AT_MARGIN && !NUM.test(strip(line.words[0]!.text)) && NUM.test(strip(next.words[0]!.text)) && !/[.?:]$/.test(line.text.trim()) && /\p{L}{2}/u.test(line.text);
+  && !SOURCE_LABEL.test(line.text.trim()) && x0 - margin <= AT_MARGIN && !NUM.test(strip(line.words[0]!.text)) && NUM.test(strip(next.words[0]!.text)) && !/[.?:]$/.test(line.text.trim()) && /\p{L}{2}/u.test(line.text);
 /** or a line in bold capitals centred, no furniture, ending in no stop, its first word one its section's rubric names
  *  (N5 English's "DRAMA", "PROSE" over each genre's guidance and essays, "Attempt ONE question from the following
  *  genres — Drama, Prose, …"; 2026's "FILM AND TV DRAMA" for "Film and Television Drama") */
@@ -117,11 +118,13 @@ export function headings(ix: IxDoc): Heading[] {
       const inColumn = words.filter((w) => DIGITS.test(strip(w.text)) && inMarksColumn(p, w.box, column)), own = words.filter((w) => !inColumn.includes(w));
       const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), x0 = line.words[0]!.box[0];   // margin's "DO NOT WRITE IN THIS MARGIN", "MARKS", on the line of Statistics 2021's "Part B")
       const centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
-      const printed = headingOf(text), titled = !printed && headed && (titleOver(line, lines[i + 1], x0, margin) || titleCentred(line, centred, rubric));
+      const printed = headingOf(text), titled = !printed && headed && !SOURCE_LABEL.test(text) && (titleOver(line, lines[i + 1], x0, margin) || titleCentred(line, centred, rubric));
       const h = printed ?? (titled ? { kind: "part" as const, key: text.toUpperCase(), title: text } : null);
       if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
                                                     // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
-      const { kind, key } = h, marks = HEAD_MARKS.exec(h.title)?.[1], title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      const { kind, key } = h, marks = HEAD_MARKS.exec(h.title)?.[1] ?? /^\p{Nd}+\s*marks?\b/iu.exec(h.title)?.[0]?.match(/\p{Nd}+/u)?.[0], rawTitle = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      const emptyOk = !rawTitle && !!marks && (kind === "part" || (kind === "section" && (out.some((x) => x.kind === "section") || lines.slice(i + 1, i + 4).some((l) => /^Part\s+[A-Z]\b/i.test(l.text.trim())))));
+      const title = emptyOk ? `${kind === "part" ? "Part" : "Section"} ${key}` : rawTitle;
       if (!/\p{L}{2}/u.test(title) || (h.once && titles.get(`${paper} ${key}`)! > 1)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
       const bare = (t: string) => t.replace(/[^\p{L}\p{Nd}]/gu, "").toLowerCase(), same = (a: string, b: string) => bare(a).startsWith(bare(b)) || bare(b).startsWith(bare(a));   // (a
