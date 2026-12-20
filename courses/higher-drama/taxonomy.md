@@ -8,17 +8,14 @@ the codes exactly.
 
 ## Topics
 From 2026 the paper has two sections: Theatre production: text in context (`TEXT`) and Performance analysis (`ANALYSIS`).
-Papers of 2015–2025 also include Theatre production: application (`APPLICATION`). A part's topic is the area of the
-specification its marks test; a part whose marks reach across two takes the one with most of them. The course has no
-skills codes, so a part's skills are always empty.
+Papers of 2019–2025 also include Section 2, Theatre production: application (`OFF.application`), dropped from 2026. A
+part's topic is the area of the specification its marks test; a part whose marks reach across two takes the one with
+most of them. The course has no skills codes, so a part's skills are always empty.
 
 ### TEXT — Theatre production: text in context
 - `TEXT.director` — Director perspective (contextual analysis, directing concepts and rehearsal techniques for a selected text)
 - `TEXT.actor` — Actor perspective (contextual analysis, acting concepts and rehearsal techniques for a selected text)
 - `TEXT.designer` — Designer perspective (contextual analysis and design concepts for a selected text)
-
-### APPLICATION — Theatre production: application
-- `APPLICATION.roles` — Applying production roles (2015–25 Section 2 questions applying acting, directing and design concepts)
 
 ### ANALYSIS — Performance analysis
 - `ANALYSIS.space` — Choice and use of performance space
@@ -28,4 +25,5 @@ skills codes, so a part's skills are always empty.
 - `ANALYSIS.general` — General performance analysis (essays covering multiple production areas equally)
 
 ### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
+Not on the current course: its earlier courses' content.
+- `OFF.application` — Theatre production: application (2019–25 Section 2 10-mark questions applying acting, directing and design concepts)

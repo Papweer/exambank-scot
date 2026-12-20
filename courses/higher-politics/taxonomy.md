@@ -35,6 +35,3 @@ since replaced or abolished.
 ### SOURCES — Source-based and information-handling skills
 - `SOURCES.compare` — Comparing sources (identifying points of comparison and reaching an overall conclusion)
 - `SOURCES.data` — Electoral data (interpreting data sources and evaluating the validity of a viewpoint)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

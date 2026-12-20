@@ -77,6 +77,3 @@ across two takes the one with most of them. The course has no skills codes, so a
 ### MIRACLES — Religious and philosophical questions: miracles
 - `MIRACLES.religious` — Religious explanations (evidence, strengths and weaknesses)
 - `MIRACLES.nonreligious` — Non-religious explanations (evidence, strengths and weaknesses, compatibility)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

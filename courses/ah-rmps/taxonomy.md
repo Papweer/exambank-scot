@@ -26,6 +26,3 @@ a part's skills are always empty.
 - `MEDICAL.beginning` — Beginning of life (sanctity of life, treatment and use of embryos, abortion; religious and non-religious responses)
 - `MEDICAL.organs` — Organ transplants (sanctity of life, organ procurement and allocation; religious and non-religious responses)
 - `MEDICAL.end_of_life` — End of life (sanctity of life, end-of-life care, assisted dying; religious and non-religious responses)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

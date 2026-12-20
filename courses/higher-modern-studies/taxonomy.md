@@ -58,6 +58,3 @@ since abolished.
 - `SOURCES.conclusions` — Conclusions (drawing and supporting conclusions from sources)
 - `SOURCES.objectivity` — Objectivity (detecting and explaining the degree of objectivity in sources)
 - `SOURCES.reliability` — Reliability (evaluating the reliability of sources)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

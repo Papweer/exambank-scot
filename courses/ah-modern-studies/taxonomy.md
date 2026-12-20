@@ -35,6 +35,3 @@ on a law, policy or institution since replaced or abolished.
 ### RESEARCH — Social science research methods and issues
 - `RESEARCH.methods` — Research methodology (official statistics, surveys, interviews, focus groups, observation, case studies, longitudinal studies)
 - `RESEARCH.sources` — Source evaluation (evaluating trustworthiness of data, reports, documents, surveys, interviews, focus groups, observation, media, virtual outputs, case studies)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

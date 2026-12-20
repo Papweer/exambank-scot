@@ -22,6 +22,3 @@ across two takes the one with most of them. The course has no skills codes, so a
 - `DEVISING.characterisation` — Characterisation (relationships, status, motivation, rehearsal and characterisation techniques)
 - `DEVISING.concepts` — Performance and design concepts (acting concepts and production roles: set, costume, make-up and hair, props, lighting, sound)
 - `DEVISING.audience` — Audience impact (applying concepts for impact and audience reaction)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

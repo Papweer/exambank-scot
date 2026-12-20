@@ -27,6 +27,3 @@ most of them. The course has no skills codes, so a part's skills are always empt
 - `ROLE.needs` — Meeting needs (entertainment, education, information)
 - `ROLE.purposes` — Achieving purposes (profit, promotion, public service)
 - `ROLE.influence` — Influencing attitudes and behaviour (intentionally and unintentionally)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
