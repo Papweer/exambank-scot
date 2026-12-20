@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "PHILOSOPHY.teleological",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 30,
@@ -17,11 +25,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "PHILOSOPHY.atheism",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 30,
@@ -29,11 +45,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "EXPERIENCE.understandings",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 30,
@@ -41,11 +65,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "EXPERIENCE.alternatives",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 30,
@@ -53,11 +85,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MEDICAL.organs",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 30,
@@ -65,10 +105,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MEDICAL.beginning",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

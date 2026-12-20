@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.director",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -17,11 +25,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.director",
+    "skills": [],
+    "kind": "explain",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -29,11 +45,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.actor",
+    "skills": [],
+    "kind": "explain",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -41,11 +65,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.actor",
+    "skills": [],
+    "kind": "explain",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -53,11 +85,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.designer",
+    "skills": [],
+    "kind": "explain",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -65,11 +105,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.designer",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -77,10 +125,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ANALYSIS.general",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

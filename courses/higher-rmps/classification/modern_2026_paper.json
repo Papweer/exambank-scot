@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "BUDDHISM.practices",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -17,11 +25,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "BUDDHISM.beliefs",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -29,11 +45,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CHRISTIANITY.practices",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -41,11 +65,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "CHRISTIANITY.beliefs",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -53,11 +85,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "HINDUISM.practices",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -65,11 +105,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "HINDUISM.beliefs",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -77,11 +125,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "ISLAM.practices",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -89,11 +145,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ISLAM.beliefs",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -101,11 +165,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "JUDAISM.practices",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -113,11 +185,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "JUDAISM.beliefs",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -125,11 +205,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "SIKHISM.practices",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -137,11 +225,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "SIKHISM.beliefs",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -149,11 +245,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "JUSTICE.causes",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -161,11 +265,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "JUSTICE.punishment",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -173,11 +285,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "RELATIONS.marriage",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -185,11 +305,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "RELATIONS.gender",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -197,11 +325,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "ENVIRONMENT.environmental",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 17,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -209,11 +345,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ENVIRONMENT.social",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 18,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -221,11 +365,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "MEDICINE.embryos",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 19,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -233,11 +385,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "MEDICINE.end_of_life",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 20,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -245,11 +405,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CONFLICT.armaments",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -257,11 +425,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "CONFLICT.consequences",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -269,11 +445,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ORIGINS.scientific",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -281,11 +465,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "GOD.nonreligious",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -293,11 +485,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "EVIL.humans",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -305,10 +505,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "MIRACLES.nonreligious",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

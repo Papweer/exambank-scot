@@ -5,19 +5,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "CONTENT.language",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 10
+    "marks": 10,
+    "topic": "CONTENT.categories",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 10
+    "marks": 10,
+    "topic": "CONTENT.audience",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -25,14 +45,30 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "ROLE.purposes",
+    "skills": [],
+    "kind": "studied",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 10
+    "marks": 10,
+    "topic": "ROLE.purposes",
+    "skills": [],
+    "kind": "studied",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

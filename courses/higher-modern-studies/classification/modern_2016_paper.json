@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SOURCES.conclusions",
+    "skills": [],
+    "kind": "decision",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -17,15 +25,29 @@
   "parts": [
    {
     "label": "a",
-    "marks": 12
+    "marks": 12,
+    "topic": "DEMOCRACY.electoral",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 12
+    "marks": 12,
+    "topic": "DEMOCRACY.influence",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -33,23 +55,49 @@
   "parts": [
    {
     "label": "a",
-    "marks": 20
+    "marks": 20,
+    "topic": "INEQUALITY.responses",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 20
+    "marks": 20,
+    "topic": "INEQUALITY.health",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 20
+    "marks": 20,
+    "topic": "CRIME.responses",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 20
+    "marks": 20,
+    "topic": "CRIME.causes",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -57,11 +105,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SOURCES.objectivity",
+    "skills": [],
+    "kind": "decision",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -69,22 +125,48 @@
   "parts": [
    {
     "label": "a",
-    "marks": 12
+    "marks": 12,
+    "topic": "POWERS.responses",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 12
+    "marks": 12,
+    "topic": "POWERS.participation",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 12
+    "marks": 12,
+    "topic": "WORLD.impact",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "d",
-    "marks": 12
+    "marks": 12,
+    "topic": "WORLD.organisations",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

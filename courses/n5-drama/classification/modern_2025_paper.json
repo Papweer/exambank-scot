@@ -5,11 +5,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "EVALUATION.performance",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -17,11 +25,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "EVALUATION.rehearsal",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -29,15 +45,29 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "EVALUATION.performance",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "EVALUATION.concepts",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -45,11 +75,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "EVALUATION.rehearsal",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -57,11 +95,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "EVALUATION.performance",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -69,11 +115,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "EVALUATION.concepts",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -81,15 +135,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "DEVISING.response",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DEVISING.response",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -97,15 +167,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.form",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "DEVISING.concepts",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -113,15 +199,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.response",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DEVISING.concepts",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -129,15 +231,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.characterisation",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "DEVISING.concepts",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -145,11 +263,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "DEVISING.characterisation",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -157,11 +283,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.form",
+    "skills": [],
+    "kind": "recall",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -169,15 +303,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.characterisation",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "DEVISING.concepts",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -185,18 +335,42 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.form",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DEVISING.audience",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "a"
+    ],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "DEVISING.form",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [
+     "b"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
