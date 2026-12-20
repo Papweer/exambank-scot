@@ -46,6 +46,7 @@ CHARS_PER_TOKEN = 3.6   # conservative character-to-token ratio covering prose, 
 TOKENS_PER_ASK = 30     # per-ask API overhead on top of input and question JSON text
 EXTRA_GATE = 0.10       # secondary-topic gate threshold triggering Pass 2
 LANGUAGES_EXTRA_GATE = 0.20 # languages Pass 2 gate (skips TOPIC_SPLIT_GATE)
+TEXT_TOPIC_CONFIDENCE = 0.50 # languages text-level topic share below which escalate flags low_confidence
 TOPIC_SPLIT_GATE = 0.85 # main-topic probability below which Pass 2 also checks secondary topics
 CHALLENGING_THRESHOLD = float(CONFIG.get("challenging_threshold", 0.5))
 SCHEMA_VERSION = 3
@@ -783,10 +784,64 @@ def _best_challenging_threshold(rows):
     return best, _challenging_metrics(rows, best)
 
 
+def _resolve_answers(got):
+    """For Modern Languages, give every part of a reading text one topic by summing per-part topic_probs across the
+    text (Paper 1 questions sharing a source:case at Higher/AH; each question on its own at N5 and on Paper 2/3
+    writing). Returns (resolved_got, text_stats) where text_stats maps each text's first qid to (qids, winner,
+    share, text_probs). Non-language courses are returned unchanged."""
+    if CONFIG.get("family") != "languages":
+        return got, {}
+    by_id = {x["id"]: x for x in catalogue()}
+    groups = {}
+    for qid in sorted(got):
+        e = by_id.get(qid)
+        if e and e["part"] == 1:
+            sc = load_question(qid).get("pieces", {}).get("source:case")
+            if sc:
+                src_text = "\n".join(classify.lines(sc.get("objects", [])))
+                gkey = (e["source"]["paper"], 1, src_text)
+            else:
+                gkey = (qid,)
+        else:
+            gkey = (qid,)
+        groups.setdefault(gkey, []).append(qid)
+    resolved, text_stats = {}, {}
+    for qids in groups.values():
+        totals = Counter()
+        for qid in qids:
+            for p in got[qid]["answer"]["parts"]:
+                for t, v in p.get("topic_probs", {}).items():
+                    totals[t] += v
+        if not totals:
+            for qid in qids:
+                resolved[qid] = got[qid]
+            continue
+        grand = sum(totals.values())
+        ranked = sorted(totals.items(), key=lambda kv: (-kv[1], kv[0]))
+        winner, win_sum = ranked[0]
+        share = win_sum / grand if grand else 0.0
+        text_probs = {t: round(v / grand, 2) for t, v in ranked[:3]} if grand else {}
+        text_stats[qids[0]] = (qids, winner, share, text_probs)
+        for qid in qids:
+            rec = got[qid]
+            ans = rec["answer"]
+            new_parts = []
+            for p in ans["parts"]:
+                np = dict(p)
+                if "topic_probs" in p:
+                    np["topic"] = winner
+                    np["topic_probs"] = text_probs
+                    np["topics"] = [winner] + [t for t in p.get("topics", [])[1:] if t != winner]
+                new_parts.append(np)
+            resolved[qid] = {**rec, "answer": {**ans, "parts": new_parts, "on_course": _compute_on_course(new_parts)}}
+    return resolved, text_stats
+
+
 def report(args):
-    got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
-    if not got:
+    raw_got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
+    if not raw_got:
         sys.exit(f"no answers in {args.name}.json")
+    got, _ = _resolve_answers(raw_got)
     thr = _challenging_threshold(args)
     fresh = set(load_json(SAMPLE, {}).get("fresh", []))
     ev, raw = evidence(), load_json(os.path.join(CLASSIFICATION_DIR, "runs.json"), {"parts": {}})["parts"]
@@ -943,7 +998,8 @@ def report(args):
         extra = f" (Pass 2: {p2_tok} tokens)" if p2_tok else ""
         print(f"input tokens a question: {total_tok / n_qs:.0f}{extra}")
     if args.against:
-        against(got, load_json(os.path.join(OUT, f"{args.against}.json"), {}), args.against, ev)
+        base, _ = _resolve_answers(load_json(os.path.join(OUT, f"{args.against}.json"), {}))
+        against(got, base, args.against, ev)
     print(out)
 
 
@@ -1017,9 +1073,10 @@ def _proposed_part(q, existing, thr=0.5):
 
 def escalate(args):
     """Stage 3 escalation manifest: items needing text generation or human review"""
-    got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
-    if not got:
+    raw_got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
+    if not raw_got:
         sys.exit(f"no answers in {args.name}.json")
+    got, text_stats = _resolve_answers(raw_got)
     thr = _challenging_threshold(args)
     items = {"needs_given": [], "needs_dated_note": [], "fixed_conflict": [], "low_confidence": []}
     for qid, rec in sorted(got.items()):
@@ -1032,6 +1089,15 @@ def escalate(args):
         if "on_course" in q_fixed and a.get("on_course") != cur.get("on_course"):
             items["fixed_conflict"].append({"id": qid, "field": "on_course",
                                             "fixed": cur.get("on_course"), "decision": a.get("on_course")})
+        if qid in text_stats:
+            qids, winner, share, text_probs = text_stats[qid]
+            if share < TEXT_TOPIC_CONFIDENCE:
+                breakdown = ", ".join(f"{t} {v:.2f}" for t, v in text_probs.items())
+                items["low_confidence"].append({
+                    "text": qids[0] if len(qids) == 1 else f"{qids[0]}..{qids[-1]}",
+                    "questions": qids,
+                    "reasons": [f"text topic {winner} ({share:.2f}; {breakdown})"],
+                })
         for p in a["parts"]:
             label = p["label"]
             key = f"{qid}:{label}"
@@ -1054,9 +1120,9 @@ def escalate(args):
                 if prob >= 0.90:
                     items["fixed_conflict"].append({"part": key, "field": f, "fixed": cur_val,
                                                     "decision": proposed[f], "p": prob})
-            # Low-confidence high-stakes calls
+            # Low-confidence high-stakes calls (languages topic uncertainty is scored per text above)
             reasons = []
-            if "topic_probs" in p and p["topic_probs"].get(p["topic"], 1) < 0.70:
+            if not text_stats and "topic_probs" in p and p["topic_probs"].get(p["topic"], 1) < 0.70:
                 reasons.append(f"topic {p['topic']} ({p['topic_probs'].get(p['topic'])})")
             if "material_probs" in p and p["material_probs"].get(p["material"], 1) < 0.70:
                 reasons.append(f"material {p['material']} ({p['material_probs'].get(p['material'])})")
@@ -1074,9 +1140,10 @@ def escalate(args):
 
 
 def _diff_and_apply(name, write=False, thr=0.5):
-    got = load_json(os.path.join(OUT, f"{name}.json"), {})
-    if not got:
+    raw_got = load_json(os.path.join(OUT, f"{name}.json"), {})
+    if not raw_got:
         sys.exit(f"no answers in {name}.json")
+    got, text_stats = _resolve_answers(raw_got)
     kept = {e["id"] for e in catalogue()}
     changes, blocked, leaks, other_topics_count = Counter(), Counter(), [], 0
     conflicts = []

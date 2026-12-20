@@ -139,6 +139,11 @@ An answer has `on_course`, optional `dated` and `dated_p`, and `parts`. Each par
 - `escalate` collects parts needing text generation or review into `<name>-escalate.json`: missing or rejected
   `given` sentences (`given_p < 0.70`), `dated` questions lacking `dated_note`, disagreements at `>= 0.90` with
   existing `fixed` labels, and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
+- On Modern Languages (`family: "languages"`), `report`, `escalate`, `diff` and `apply` resolve one topic per reading
+  text by summing per-part `topic_probs` across the text (Paper 1 questions sharing a `source:case` piece at Higher and
+  Advanced Higher; each question on its own at National 5 and on Paper 2/3 writing) and assigning the winning topic to
+  every part in the text. `escalate` flags text-level `low_confidence` when the winning topic's share of summed
+  probabilities is below `0.50` (`TEXT_TOPIC_CONFIDENCE`). The raw per-part probabilities stay unchanged in `<name>.json`.
 - `diff` and `apply --write` protect every field listed in `fixed`, keep `*_paper.json` compatible with `tools/check.py`
   (`topic` + `skills`, deriving `on_course` from the resulting part main topics), and store full Decision 2 answers
   (including Pass 2 secondary content topics and probabilities) in `classification/runs.json`. Secondary content topics
