@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "HIST.evidence",
+    "topic": "HIST.uses",
     "skills": [],
     "kind": "source_analysis",
     "relationships": [],
@@ -69,7 +69,7 @@
    {
     "label": "q",
     "marks": 15,
-    "topic": "HIST.uses",
+    "topic": "HIST.evidence",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -88,11 +88,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HIST.bias",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -100,11 +108,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HIST.bias",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -112,11 +128,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HIST.myth",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -124,11 +148,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HIST.evidence",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -200,7 +232,7 @@
    {
     "label": "q",
     "marks": 15,
-    "topic": "INDIV.organisation",
+    "topic": "INDIV.power",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -219,11 +251,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "INDIV.organisation",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -231,11 +271,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "INDIV.organisation",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -243,11 +291,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "INDIV.obligations",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -255,11 +311,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "INDIV.organisation",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -331,7 +395,7 @@
    {
     "label": "q",
     "marks": 15,
-    "topic": "HEROES.anti",
+    "topic": "HEROES.views",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -350,11 +414,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HEROES.views",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -362,11 +434,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HEROES.anti",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -374,11 +454,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HEROES.model",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -386,11 +474,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "HEROES.women",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -478,11 +574,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "COMEDY.politics",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 29,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -490,11 +594,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "COMEDY.conventions",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 30,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -502,11 +614,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "COMEDY.ambition",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 31,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -514,10 +634,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "COMEDY.conventions",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 32,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

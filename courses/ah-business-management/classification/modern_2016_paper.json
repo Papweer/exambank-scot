@@ -5,11 +5,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "GLOBAL.investment",
+    "skills": [],
+    "kind": "explain",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -17,11 +26,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "INFO.analytical",
+    "skills": [],
+    "kind": "discuss",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -29,11 +47,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "INFO.financial",
+    "skills": [],
+    "kind": "discuss",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -41,11 +68,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "ISSUES.ethics",
+    "skills": [],
+    "kind": "discuss",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -53,11 +89,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "INFO.financial",
+    "skills": [],
+    "kind": "describe",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -65,11 +110,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "ISSUES.technology",
+    "skills": [],
+    "kind": "discuss",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,

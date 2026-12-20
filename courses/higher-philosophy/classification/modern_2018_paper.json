@@ -8,10 +8,11 @@
     "marks": 2,
     "topic": "ARGUMENTS.components",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 1,
@@ -31,7 +32,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -41,7 +43,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "c",
@@ -51,7 +54,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 2,
@@ -71,7 +75,8 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 3,
@@ -201,7 +206,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 9,
@@ -221,7 +227,8 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 10,
@@ -314,7 +321,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "uses"
    },
    {
     "label": "b",
@@ -325,7 +332,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "uses"
    }
   ],
   "q": 14,
@@ -339,10 +346,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "MORAL.acts",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

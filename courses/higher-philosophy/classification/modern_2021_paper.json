@@ -28,7 +28,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.components",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -48,7 +48,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -71,7 +71,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -81,7 +82,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "c",
@@ -91,7 +93,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "d",
@@ -101,7 +104,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 4,
@@ -138,7 +142,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.methods",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -168,7 +172,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.formal",
     "skills": [],
-    "kind": "apply",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -211,7 +215,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.hominem",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -252,7 +256,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.reasoning",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -292,10 +296,11 @@
     "marks": 6,
     "topic": "ARGUMENTS.causal",
     "skills": [],
-    "kind": "judgement",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 12,
@@ -551,9 +556,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.forks",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "helps",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -563,9 +577,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.god",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "context",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -575,9 +598,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -587,8 +619,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -22,14 +22,15 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    },
    {
     "label": "c",
     "marks": 1,
     "topic": "ARGUMENTS.components",
     "skills": [],
-    "kind": "apply",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -50,10 +51,11 @@
     "marks": 2,
     "topic": "ARGUMENTS.acceptability",
     "skills": [],
-    "kind": "apply",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -63,17 +65,19 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    },
    {
     "label": "c",
     "marks": 1,
     "topic": "ARGUMENTS.form",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 2,
@@ -93,7 +97,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -103,7 +108,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    },
    {
     "label": "c",
@@ -113,7 +119,8 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 3,
@@ -134,7 +141,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "helps"
    },
    {
     "label": "b",
@@ -204,7 +211,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.authority",
     "skills": [],
-    "kind": "judgement",
+    "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -260,7 +267,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -272,19 +280,19 @@
     "depends_on": [
      "a"
     ],
-    "given": "The fallacy is post hoc ergo propter hoc."
+    "given": "The fallacy is post hoc ergo propter hoc.",
+    "material": "context"
    },
    {
     "label": "c",
     "marks": 2,
     "topic": "ARGUMENTS.causal",
     "skills": [],
-    "kind": "apply",
+    "kind": "explain",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The fallacy is post hoc ergo propter hoc."
+    "depends_on": [],
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 8,
@@ -470,9 +478,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.ideas",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "context",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -482,9 +499,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.kant",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -494,8 +520,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.kant",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

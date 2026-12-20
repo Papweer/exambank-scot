@@ -11,7 +11,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 1,
@@ -68,10 +69,11 @@
     "marks": 2,
     "topic": "ARGUMENTS.components",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 4,
@@ -121,7 +123,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 6,
@@ -141,17 +144,19 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    },
    {
     "label": "b",
     "marks": 2,
     "topic": "ARGUMENTS.reasoning",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 7,
@@ -168,10 +173,11 @@
     "marks": 3,
     "topic": "ARGUMENTS.acceptability",
     "skills": [],
-    "kind": "evaluate",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 8,
@@ -211,7 +217,8 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 9,
@@ -283,7 +290,8 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 12,
@@ -411,10 +419,11 @@
     "marks": 6,
     "topic": "KNOWLEDGE.ideas",
     "skills": [],
-    "kind": "analyse",
+    "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 18,
@@ -474,7 +483,8 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -483,10 +493,9 @@
     "skills": [],
     "kind": "judgement",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "Kant would say that Sinead's actions have no moral worth because she acts from inclination (feeling satisfied and enjoying meeting people), not from duty."
+    "depends_on": [],
+    "given": "",
+    "material": "helps"
    }
   ],
   "q": 21,
@@ -502,9 +511,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.god",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "context",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -514,9 +532,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.forks",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -526,9 +552,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -538,8 +573,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

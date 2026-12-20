@@ -58,7 +58,7 @@
     "marks": 2,
     "topic": "HUMAN.process",
     "skills": [],
-    "kind": "recall",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -126,7 +126,7 @@
    {
     "label": "q",
     "marks": 7,
-    "topic": "CULTURE.culture",
+    "topic": "CULTURE.power",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -165,10 +165,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 25
+    "marks": 25,
+    "topic": "ISSUES.other",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

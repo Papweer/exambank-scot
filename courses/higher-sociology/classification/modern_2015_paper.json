@@ -58,7 +58,7 @@
     "marks": 8,
     "topic": "CULTURE.socialisation",
     "skills": [],
-    "kind": "apply",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -98,10 +98,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "HUMAN.theories",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

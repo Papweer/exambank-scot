@@ -19,7 +19,7 @@
     "marks": 4,
     "topic": "ARGUMENTS.methods",
     "skills": [],
-    "kind": "evaluate",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -30,11 +30,11 @@
     "marks": 4,
     "topic": "ARGUMENTS.reasoning",
     "skills": [],
-    "kind": "judgement",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "helps"
    }
   ],
   "q": 1,
@@ -51,7 +51,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.causal",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -83,7 +83,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.formal",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -129,7 +129,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "uses"
    }
   ],
   "q": 5,
@@ -143,11 +143,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "KNOWLEDGE.cogito",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -155,10 +163,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

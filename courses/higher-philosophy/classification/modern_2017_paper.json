@@ -11,7 +11,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 1,
@@ -28,10 +29,11 @@
     "marks": 3,
     "topic": "ARGUMENTS.form",
     "skills": [],
-    "kind": "analyse",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 2,
@@ -145,11 +147,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "KNOWLEDGE.god",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -180,7 +190,7 @@
     "marks": 2,
     "topic": "MORAL.acts",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -248,7 +258,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "MORAL.adequacy",
+    "topic": "MORAL.kant",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

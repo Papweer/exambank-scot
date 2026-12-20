@@ -5,15 +5,29 @@
   "parts": [
    {
     "label": "a",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.fate",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.leadership",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -162,7 +176,7 @@
    {
     "label": "b",
     "marks": 12,
-    "topic": "GRELIG.death",
+    "topic": "GRELIG.challengers",
     "skills": [],
     "kind": "judgement",
     "relationships": [],

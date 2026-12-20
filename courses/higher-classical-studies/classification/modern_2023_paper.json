@@ -5,15 +5,29 @@
   "parts": [
    {
     "label": "a",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.fate",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.women",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -152,7 +166,7 @@
    {
     "label": "a",
     "marks": 12,
-    "topic": "GRELIG.challengers",
+    "topic": "GRELIG.state",
     "skills": [],
     "kind": "analyse",
     "relationships": [],

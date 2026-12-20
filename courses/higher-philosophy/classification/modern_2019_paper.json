@@ -51,20 +51,22 @@
     "marks": 1,
     "topic": "ARGUMENTS.acceptability",
     "skills": [],
-    "kind": "recall",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "ARGUMENTS.reasoning",
     "skills": [],
-    "kind": "recall",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    }
   ],
   "q": 2,
@@ -84,7 +86,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 3,
@@ -104,7 +107,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 4,
@@ -124,7 +128,8 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 5,
@@ -144,19 +149,19 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
     "marks": 2,
     "topic": "ARGUMENTS.ambiguity",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The phrase 'the lamb is ready to eat' can be understood in two ways: either the lamb is ready for its dinner, or the lamb is ready to be eaten for your dinner."
+    "depends_on": [],
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 6,
@@ -183,7 +188,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.bias",
     "skills": [],
-    "kind": "apply",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -213,7 +218,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.emotion",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -243,7 +248,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.formal",
     "skills": [],
-    "kind": "apply",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -454,9 +459,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.ideas",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "context",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -466,9 +480,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.kant",
+    "skills": [],
+    "kind": "evaluate",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -478,8 +501,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.kant",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

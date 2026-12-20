@@ -31,7 +31,8 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 2,
@@ -51,7 +52,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -61,7 +63,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "c",
@@ -71,7 +74,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "d.i",
@@ -121,17 +125,19 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    },
    {
     "label": "b",
     "marks": 3,
     "topic": "ARGUMENTS.acceptability",
     "skills": [],
-    "kind": "judgement",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    }
   ],
   "q": 4,
@@ -151,7 +157,8 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "uses"
    },
    {
     "label": "b",
@@ -161,7 +168,8 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "context"
    },
    {
     "label": "c",
@@ -173,7 +181,8 @@
     "depends_on": [
      "a"
     ],
-    "given": "The fallacy in the argument is the slippery slope."
+    "given": "The fallacy in the argument is the slippery slope.",
+    "material": "uses"
    }
   ],
   "q": 5,
@@ -231,7 +240,7 @@
     "marks": 3,
     "topic": "ARGUMENTS.methods",
     "skills": [],
-    "kind": "evaluate",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -282,7 +291,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.formal",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -412,7 +421,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "MORAL.imperative",
+    "topic": "MORAL.kant",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -433,9 +442,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "KNOWLEDGE.criticisms",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -445,9 +462,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "apply",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -457,8 +483,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 30
+    "marks": 30,
+    "topic": "MORAL.adequacy",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "material": "uses",
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

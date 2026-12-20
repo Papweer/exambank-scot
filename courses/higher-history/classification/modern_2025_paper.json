@@ -407,9 +407,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "FEUDAL.society",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -419,9 +427,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "FEUDAL.henry",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -431,9 +447,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "FEUDAL.john",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -443,9 +467,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "REVOL.james",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -455,9 +487,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "REVOL.alternative",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -467,9 +507,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "REVOL.settlement",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -479,9 +527,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "TRADE.development",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -491,9 +547,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "TRADE.africa",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -503,9 +567,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "TRADE.obstacles",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -515,9 +587,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "BRITAIN.democracy",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -527,9 +607,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "BRITAIN.liberal",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -539,9 +627,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "BRITAIN.liberal_effect",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -551,9 +647,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "IRELAND.tension",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -563,9 +667,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "IRELAND.civil_war",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -575,9 +687,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "IRELAND.crisis",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -587,9 +707,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "CRUSADES.calling",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -599,9 +727,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "CRUSADES.jerusalem",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -611,9 +747,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "CRUSADES.third",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -623,9 +767,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "AMERICA.resentment",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -635,9 +787,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "AMERICA.global",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -647,9 +807,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "AMERICA.victory",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -659,9 +827,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "FRANCE.threats",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -671,9 +847,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "FRANCE.terror",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -683,9 +867,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "FRANCE.consulate",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -695,9 +887,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "GERMANY.nationalism",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -707,9 +907,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "GERMANY.unification",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -719,9 +927,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "GERMANY.nazi_power",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -731,9 +947,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "ITALY.nationalism",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -743,9 +967,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "ITALY.unification",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -755,9 +987,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "ITALY.fascist_power",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -767,9 +1007,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "RUSSIA.security",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -779,9 +1027,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "RUSSIA.february",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -791,9 +1047,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "RUSSIA.october",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -803,9 +1067,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "USA.immigration",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -815,9 +1087,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "USA.new_deal",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -827,9 +1107,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "USA.campaign",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -839,9 +1127,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "APPEASE.aggression",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -851,9 +1147,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "APPEASE.containing",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -863,9 +1167,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "APPEASE.munich",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -875,9 +1187,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "COLDWAR.emergence",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -887,9 +1207,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "COLDWAR.vietnam",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -899,8 +1227,16 @@
   "parts": [
    {
     "label": "q",
-    "marks": 22
+    "marks": 22,
+    "topic": "COLDWAR.managing",
+    "skills": [],
+    "kind": "judgement",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
