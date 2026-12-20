@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -38,7 +36,6 @@
      "b.i"
     ],
     "given": "The stage of recruitment used by GRO is to advertise the job.",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -50,7 +47,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "helps"
    },
    {
@@ -62,11 +58,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "context",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "context"
    },
    {
     "label": "e",
@@ -77,7 +69,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -89,11 +80,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "helps",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "helps"
    }
   ],
   "q": 1,
@@ -114,7 +101,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -126,7 +112,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "helps"
    },
    {
@@ -138,11 +123,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "uses",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "uses"
    },
    {
     "label": "d",
@@ -153,7 +134,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "helps"
    },
    {
@@ -165,7 +145,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -177,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    }
   ],
@@ -198,11 +176,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -212,8 +186,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -223,8 +196,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -234,8 +206,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -245,8 +216,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -266,8 +236,7 @@
     "kind": "calculate",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -277,8 +246,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -288,11 +256,7 @@
     "kind": "diagram",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "c",
@@ -302,11 +266,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 4,
@@ -326,8 +286,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -339,8 +298,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The method of production chosen for the soft drinks manufacturer is batch production, where groups of identical products are made.",
-    "challenging": true
+    "given": "The method of production chosen for the soft drinks manufacturer is batch production, where groups of identical products are made."
    },
    {
     "label": "b",
@@ -350,8 +308,7 @@
     "kind": "justify",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -361,8 +318,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 5,
@@ -382,8 +338,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -393,8 +348,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -404,8 +358,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -415,11 +368,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 6,
@@ -439,8 +388,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -450,8 +398,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b.i",
@@ -461,8 +408,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b.ii",
@@ -472,8 +418,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -483,8 +428,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 7,

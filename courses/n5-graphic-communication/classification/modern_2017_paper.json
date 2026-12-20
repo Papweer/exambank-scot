@@ -13,8 +13,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -24,8 +23,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -35,8 +33,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -46,8 +43,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -57,8 +53,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "e",
@@ -68,8 +63,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "f",
@@ -79,8 +73,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "g",
@@ -90,8 +83,7 @@
     "kind": "procedure",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -111,8 +103,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -122,8 +113,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.iii",
@@ -133,8 +123,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -144,8 +133,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -155,8 +143,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "d",
@@ -166,8 +153,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "e.i",
@@ -177,8 +163,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "e.ii",
@@ -190,8 +175,7 @@
     "depends_on": [
      "e.i"
     ],
-    "given": "The 2D CAD command used to complete the sketch is mirror.",
-    "challenging": false
+    "given": "The 2D CAD command used to complete the sketch is mirror."
    },
    {
     "label": "f.i",
@@ -201,8 +185,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "f.ii",
@@ -212,8 +195,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "f.iii",
@@ -223,8 +205,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "g.i",
@@ -234,8 +215,7 @@
     "kind": "procedure",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "g.ii",
@@ -245,8 +225,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -266,8 +245,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -277,8 +255,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -288,8 +265,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d.i",
@@ -299,8 +275,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d.ii",
@@ -310,8 +285,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -331,8 +305,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -344,8 +317,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The chart used on the card is a pie chart.",
-    "challenging": false
+    "given": "The chart used on the card is a pie chart."
    },
    {
     "label": "c",
@@ -355,8 +327,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -366,8 +337,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -387,8 +357,7 @@
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -398,8 +367,7 @@
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.iii",
@@ -409,8 +377,7 @@
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.iv",
@@ -420,8 +387,7 @@
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b.i",
@@ -431,8 +397,7 @@
     "kind": "drawing",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b.ii",
@@ -442,8 +407,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -453,8 +417,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -464,8 +427,7 @@
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",

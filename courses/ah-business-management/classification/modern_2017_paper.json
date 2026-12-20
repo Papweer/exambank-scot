@@ -83,8 +83,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 7,
@@ -104,8 +103,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -115,8 +113,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 8,
@@ -136,8 +133,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -147,8 +143,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 9,
@@ -168,8 +163,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 10,

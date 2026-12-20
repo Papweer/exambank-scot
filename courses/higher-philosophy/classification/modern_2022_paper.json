@@ -11,8 +11,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -32,8 +31,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -53,8 +51,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -64,8 +61,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -85,8 +81,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -106,8 +101,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 5,
@@ -127,8 +121,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -138,8 +131,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 6,
@@ -159,8 +151,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -170,11 +161,7 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 7,
@@ -194,8 +181,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 8,
@@ -215,8 +201,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -226,8 +211,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -239,11 +223,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The word 'light' is used to mean different things in the first and second premises: in the first it means weight, in the second it means tone (the opposite of dark).",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": "The word 'light' is used to mean different things in the first and second premises: in the first it means weight, in the second it means tone (the opposite of dark)."
    }
   ],
   "q": 9,
@@ -264,7 +244,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -276,7 +255,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    }
   ],
@@ -297,8 +275,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 11,
@@ -318,8 +295,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -331,8 +307,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The fallacy in the argument is denying the antecedent.",
-    "challenging": true
+    "given": "The fallacy in the argument is denying the antecedent."
    }
   ],
   "q": 12,
@@ -352,8 +327,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 13,
@@ -373,8 +347,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 14,
@@ -394,8 +367,7 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 15,
@@ -415,8 +387,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 16,
@@ -436,8 +407,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 17,
@@ -457,8 +427,7 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 18,
@@ -478,8 +447,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 19,
@@ -499,8 +467,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 20,
@@ -520,8 +487,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 21,
@@ -541,8 +507,7 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 22,

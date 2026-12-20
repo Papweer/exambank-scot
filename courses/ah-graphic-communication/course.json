@@ -4,7 +4,10 @@
  "level": "Advanced Higher",
  "subject": "Graphic Communication",
  "family": "technologies",
- "unlabelled": ["routine"],
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
  "formulas": false,
  "unknown_faces": "drawn",
  "share_codes": [

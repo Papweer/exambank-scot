@@ -14,15 +14,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    },
    {
@@ -34,15 +32,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    },
    {
@@ -54,15 +50,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    },
    {
@@ -74,15 +68,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    }
   ],
@@ -108,15 +100,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    },
    {
@@ -128,15 +118,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    },
    {
@@ -148,15 +136,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    },
    {
@@ -168,15 +154,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "fixed": [
      "topic",
      "skills",
      "kind",
      "relationships",
      "depends_on",
-     "given",
-     "challenging"
+     "given"
     ]
    }
   ],
@@ -201,8 +185,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -212,8 +195,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -223,8 +205,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -244,8 +225,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -255,8 +235,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -266,8 +245,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -287,8 +265,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -298,8 +275,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -309,8 +285,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -330,8 +305,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -341,8 +315,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -352,8 +325,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",
@@ -373,8 +345,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -384,8 +355,7 @@
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -395,8 +365,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "on_course": "yes",

@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -36,7 +34,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "helps"
    },
    {
@@ -48,7 +45,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    },
    {
@@ -60,7 +56,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    },
    {
@@ -72,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -84,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    },
    {
@@ -96,7 +89,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    }
   ],
@@ -117,8 +109,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -128,8 +119,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -139,8 +129,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -150,8 +139,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -171,8 +159,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -182,8 +169,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -193,8 +179,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "d",
@@ -204,8 +189,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -225,8 +209,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -236,8 +219,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -247,8 +229,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -268,8 +249,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -279,8 +259,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -290,8 +269,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -301,8 +279,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 5,

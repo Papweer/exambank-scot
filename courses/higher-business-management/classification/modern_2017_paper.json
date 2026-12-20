@@ -11,8 +11,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -22,11 +21,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "c",
@@ -36,8 +31,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -57,8 +51,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -68,11 +61,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "c",
@@ -83,7 +72,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "topic"
     ]
@@ -110,11 +98,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -124,8 +108,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -145,8 +128,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -156,11 +138,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "c",
@@ -170,8 +148,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 5,

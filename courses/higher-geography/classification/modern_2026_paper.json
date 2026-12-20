@@ -11,8 +11,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -32,8 +31,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -53,8 +51,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -74,8 +71,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -95,8 +91,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 5,
@@ -116,8 +111,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 6,
@@ -137,8 +131,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 7,
@@ -159,7 +152,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "kind"
     ]
@@ -182,8 +174,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 9,
@@ -203,8 +194,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 10,
@@ -225,7 +215,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "kind"
     ]
@@ -248,8 +237,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 12,
@@ -269,8 +257,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -280,8 +267,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -302,7 +288,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "kind"
     ]
@@ -315,8 +300,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -336,8 +320,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -347,8 +330,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -368,8 +350,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -379,8 +360,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 4,
@@ -402,8 +382,7 @@
     "kind": "map",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 5,

@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -36,7 +34,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    }
   ],
@@ -57,8 +54,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -68,8 +64,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -89,8 +84,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -110,11 +104,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 4,
@@ -134,8 +124,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 5,
@@ -155,8 +144,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -168,8 +156,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The phrase 'the lamb is ready to eat' can be understood in two ways: either the lamb is ready for its dinner, or the lamb is ready to be eaten for your dinner.",
-    "challenging": true
+    "given": "The phrase 'the lamb is ready to eat' can be understood in two ways: either the lamb is ready for its dinner, or the lamb is ready to be eaten for your dinner."
    }
   ],
   "q": 6,
@@ -189,11 +176,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -203,11 +186,7 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 7,
@@ -227,8 +206,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -238,8 +216,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 8,
@@ -259,8 +236,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -270,8 +246,7 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -283,8 +258,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "An example of denying the antecedent is: If it is raining, then the ground is wet; it is not raining; therefore the ground is not wet.",
-    "challenging": true
+    "given": "An example of denying the antecedent is: If it is raining, then the ground is wet; it is not raining; therefore the ground is not wet."
    }
   ],
   "q": 9,
@@ -304,8 +278,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 10,
@@ -325,8 +298,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 11,
@@ -346,8 +318,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 12,
@@ -367,8 +338,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 13,
@@ -388,8 +358,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 14,
@@ -409,8 +378,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 15,
@@ -430,8 +398,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 16,
@@ -451,8 +418,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 17,
@@ -472,8 +438,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 18,

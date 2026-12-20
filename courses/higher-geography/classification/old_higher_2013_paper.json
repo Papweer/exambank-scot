@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "topic"
     ]
@@ -25,8 +24,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -50,8 +48,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -61,8 +58,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -102,8 +98,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "ii",
@@ -113,8 +108,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 4,
@@ -151,7 +145,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "fixed": [
      "topic"
     ]
@@ -164,8 +157,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 6,
@@ -189,8 +181,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -200,8 +191,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 7,
@@ -221,8 +211,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "ii",
@@ -232,8 +221,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 8,
@@ -253,8 +241,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -264,8 +251,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c.i",
@@ -275,8 +261,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c.ii",
@@ -288,8 +273,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "Environmental conflicts have occurred in the named upland or coastal area, such as traffic congestion, footpath erosion and pollution caused by visitors.",
-    "challenging": true
+    "given": "Environmental conflicts have occurred in the named upland or coastal area, such as traffic congestion, footpath erosion and pollution caused by visitors."
    }
   ],
   "q": 1,
@@ -309,8 +293,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -320,8 +303,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -331,8 +313,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -342,8 +323,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -363,8 +343,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -376,8 +355,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -387,8 +365,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "d",
@@ -398,8 +375,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -419,8 +395,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -430,8 +405,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c.i",
@@ -441,8 +415,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c.ii",
@@ -454,8 +427,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -477,8 +449,7 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -490,8 +461,7 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -501,8 +471,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -515,7 +484,6 @@
      "c"
     ],
     "given": "",
-    "challenging": true,
     "fixed": [
      "given"
     ]
@@ -538,8 +506,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -549,8 +516,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c.i",
@@ -560,8 +526,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c.ii",
@@ -571,8 +536,7 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c.iii",
@@ -582,8 +546,7 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 6,

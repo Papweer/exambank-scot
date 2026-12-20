@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    },
    {
@@ -26,7 +25,6 @@
      "a"
     ],
     "given": "The diagram which most accurately reflects the structure of the argument is diagram Two, in which statements 1, 2 and 3 are linked premises supporting conclusion 4: 1. Bumblebees are almost essential for the fertilisation of the wild pansy and the red clover. 2. The number of bumblebees in any district depends a great deal on the number of field-mice. 3. The number of mice is largely dependent on the number of cats. 4. It is quite credible that a lot of cats in a district might determine the frequency of certain flowers in that district.",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -38,7 +36,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    }
   ],
@@ -60,7 +57,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    }
   ],
@@ -82,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "context"
    }
   ],
@@ -104,7 +99,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    }
   ],
@@ -126,7 +120,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    }
   ],
@@ -147,8 +140,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 6,
@@ -168,8 +160,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 7,
@@ -189,8 +180,7 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 8,

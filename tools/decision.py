@@ -304,8 +304,15 @@ def assemble_prompt(path=None):
         if val:
             parts.append(f"{head}\n\n{val}")
             emitted.add(head)
+    skip_heads = set()
+    if "challenging" in UNLABELLED:
+        skip_heads.add("CHALLENGING")
+    if not MATERIALS:
+        skip_heads.add("MATERIAL")
+    if not DATES:
+        skip_heads.add("DATED")
     for head, val in overrides.items():                 # (keep any extra custom sections such as OLDER WORDING)
-        if head not in emitted and head != "THE QUESTION" and val:
+        if head not in emitted and head not in skip_heads and head != "THE QUESTION" and val:
             parts.append(f"{head}\n\n{val}")
     parts.append("THE QUESTION")
     return "\n\n".join(parts) + "\n"

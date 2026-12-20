@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    },
    {
@@ -36,11 +34,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
-    "material": "uses",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "uses"
    },
    {
     "label": "b.ii",
@@ -53,7 +47,6 @@
      "b.i"
     ],
     "given": "The trend in the recipe box delivery sector is that demand has increased, with the number of meals delivered growing to 800,000 in 2015.",
-    "challenging": true,
     "material": "helps"
    },
    {
@@ -65,7 +58,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -77,11 +69,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
-    "material": "context",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "context"
    },
    {
     "label": "e",
@@ -92,7 +80,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "context"
    }
   ],
@@ -114,7 +101,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -128,7 +114,6 @@
      "a.i"
     ],
     "given": "CHAS operates in the third sector (voluntary sector) of the economy.",
-    "challenging": true,
     "material": "context"
    },
    {
@@ -140,11 +125,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "context",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "context"
    },
    {
     "label": "b.ii",
@@ -155,11 +136,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "context",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "context"
    },
    {
     "label": "c",
@@ -170,7 +147,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    },
    {
@@ -182,7 +158,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -196,7 +171,6 @@
      "d.i"
     ],
     "given": "The types of technology used by the marketing function of CHAS are its website (online donations) and social media.",
-    "challenging": true,
     "material": "helps"
    }
   ],
@@ -217,8 +191,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -228,8 +201,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -239,8 +211,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -260,8 +231,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -271,8 +241,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -282,8 +251,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -303,8 +271,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b.i",
@@ -314,8 +281,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b.ii",
@@ -327,8 +293,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "Two methods of selecting the right person for a job are an interview and references.",
-    "challenging": false
+    "given": "Two methods of selecting the right person for a job are an interview and references."
    },
    {
     "label": "c",
@@ -338,8 +303,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 5,
@@ -359,11 +323,7 @@
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -373,8 +333,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -384,8 +343,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 6,
@@ -405,8 +363,7 @@
     "kind": "calculate",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -416,8 +373,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -427,8 +383,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 7,

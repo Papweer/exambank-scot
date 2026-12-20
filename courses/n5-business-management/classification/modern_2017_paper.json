@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -36,7 +34,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -50,7 +47,6 @@
      "b.i"
     ],
     "given": "The method of distribution that could be used to distribute the products to butchers across the UK is road transport.",
-    "challenging": true,
     "material": "context"
    },
    {
@@ -62,7 +58,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "uses"
    },
    {
@@ -74,11 +69,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "context",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "context"
    }
   ],
   "q": 1,
@@ -99,7 +90,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "uses"
    },
    {
@@ -111,7 +101,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "context"
    },
    {
@@ -123,7 +112,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    },
    {
@@ -137,7 +125,6 @@
      "b.i"
     ],
     "given": "",
-    "challenging": true,
     "material": "context",
     "fixed": [
      "given"
@@ -152,7 +139,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
     "material": "helps"
    },
    {
@@ -164,11 +150,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "uses",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "uses"
    }
   ],
   "q": 2,
@@ -188,8 +170,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "a.ii",
@@ -201,8 +182,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The two sectors of the economy identified are the private sector and the public sector.",
-    "challenging": true
+    "given": "The two sectors of the economy identified are the private sector and the public sector."
    },
    {
     "label": "b",
@@ -212,8 +192,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -223,8 +202,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -244,8 +222,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -255,8 +232,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "c",
@@ -266,8 +242,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d",
@@ -277,8 +252,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -298,8 +272,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b.i",
@@ -309,8 +282,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b.ii",
@@ -320,8 +292,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 5,
@@ -342,11 +313,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "uses",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "uses"
    },
    {
     "label": "b.i",
@@ -357,7 +324,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true,
     "material": "context"
    },
    {
@@ -371,7 +337,6 @@
      "b.i"
     ],
     "given": "",
-    "challenging": true,
     "material": "context",
     "fixed": [
      "given"
@@ -386,11 +351,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false,
-    "material": "context",
-    "fixed": [
-     "challenging"
-    ]
+    "material": "context"
    }
   ],
   "q": 6,

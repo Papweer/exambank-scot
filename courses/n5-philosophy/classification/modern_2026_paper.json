@@ -11,8 +11,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -22,8 +21,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -33,8 +31,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "d.i",
@@ -44,8 +41,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "d.ii",
@@ -55,8 +51,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "e.i",
@@ -66,8 +61,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "e.ii",
@@ -77,8 +71,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "e.iii",
@@ -88,8 +81,7 @@
     "kind": "argument",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "f",
@@ -99,11 +91,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "g.i",
@@ -113,8 +101,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "g.ii",
@@ -124,8 +111,7 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -145,8 +131,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -158,8 +143,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The three criteria of the tripartite theory of knowledge are justification, truth and belief.",
-    "challenging": false
+    "given": "The three criteria of the tripartite theory of knowledge are justification, truth and belief."
    },
    {
     "label": "c",
@@ -171,11 +155,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The three criteria of the tripartite theory of knowledge are justification, truth and belief.",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": "The three criteria of the tripartite theory of knowledge are justification, truth and belief."
    },
    {
     "label": "d",
@@ -185,8 +165,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "e",
@@ -196,8 +175,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "f.i",
@@ -207,8 +185,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "f.ii",
@@ -221,7 +198,6 @@
      "f.i"
     ],
     "given": "",
-    "challenging": false,
     "fixed": [
      "given"
     ]
@@ -237,7 +213,6 @@
      "f.i"
     ],
     "given": "",
-    "challenging": true,
     "fixed": [
      "given"
     ]
@@ -250,8 +225,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "g.ii",
@@ -261,8 +235,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "g.iii",
@@ -272,8 +245,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "h.i",
@@ -283,8 +255,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "h.ii",
@@ -296,8 +267,7 @@
     "depends_on": [
      "h.i"
     ],
-    "given": "Hume's missing shade of blue is the case of a person who has experienced every shade of blue except one and can imagine the missing shade.",
-    "challenging": true
+    "given": "Hume's missing shade of blue is the case of a person who has experienced every shade of blue except one and can imagine the missing shade."
    },
    {
     "label": "h.iii",
@@ -310,11 +280,7 @@
      "h.i",
      "h.ii"
     ],
-    "given": "Hume's missing shade of blue is the case of a person who has experienced every shade of blue except one and can imagine the missing shade. Hume dismisses it as so singular that it is scarcely worth observing.",
-    "challenging": false,
-    "fixed": [
-     "challenging"
-    ]
+    "given": "Hume's missing shade of blue is the case of a person who has experienced every shade of blue except one and can imagine the missing shade. Hume dismisses it as so singular that it is scarcely worth observing."
    }
   ],
   "q": 2,
@@ -334,8 +300,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -345,11 +310,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "c.i",
@@ -359,11 +320,7 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    },
    {
     "label": "c.ii",
@@ -375,8 +332,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime.",
-    "challenging": true
+    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime."
    },
    {
     "label": "c.iii",
@@ -388,11 +344,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime.",
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime."
    }
   ],
   "q": 3,

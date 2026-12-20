@@ -72,29 +72,4 @@ A part doesn't depend on one it only shares the stem's information, its sources 
 
 When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, as the paper would. A part that needs the candidate's own answer where the earlier part has no one answer (a case study, a strategy or an example they chose, what they described) has no given.
 
-CHALLENGING
-
-A part is challenging when fewer than half of a typical year's candidates would do well in it, gaining most of its marks: the course reports' "some" or "a few" candidates. Decide it from the kind of task the part sets and the traps its marks turn on, as listed below, not from how many marks it has or how unusual its setting is.
-
-Not challenging: what most or many candidates manage, year after year.
-- The formation of a glaciated or a coastal landform the course lists, with its processes, an annotated diagram and a named example: a corrie, an arête, a U-shaped valley, a drumlin, a stack, a headland and bay, a spit.
-- The formation of a river landform the course lists: a waterfall, a meander, an oxbow lake.
-- An annotated soil profile with its horizons, colour, texture, drainage and vegetation.
-- A hydrograph read and the river's changing level explained by the basin's land use, gradient, rock and tributaries.
-- The characteristics of air masses; atmospheric circulation cells and their winds; the pattern of ocean currents.
-- Population: the methods of collecting population data, the problems of collecting it, the reasons for a migration and its impacts, the consequences of an ageing population.
-- Human environments with a case study: land-use conflicts in a glaciated or coastal area, strategies to manage housing, transport or land degradation described, with named examples.
-- Global issues from a case study, described or explained: the impacts of a water-related disease, strategies to manage it and their effectiveness, the physical and human causes of climate change, its impacts, strategies to tackle it, the reasons for rising energy demand, and the effectiveness of renewable and non-renewable approaches in meeting a country's demand.
-- The skills question: a site's suitability and a development's impacts, judged from the map and the sources with map evidence.
-
-Challenging: the kinds of task only some or a few candidates manage, year after year.
-- The hydrological cycle within a drainage basin explained, beyond naming its stores and flows.
-- River basin management: the physical factors of a dam's site, the need for water management explained from the sources, and the consequences or benefits of a water control project, with a recent named project.
-- Global issues explained from up-to-date reasons: the differences in energy production between countries, and the differences in development between developing countries beyond averages.
-- A source read accurately and linked to the course's knowledge: a rainfall graph explained by the ITCZ's movement, a population pyramid's consequences across every age group, a basin's climate and flow graphs used for the need for management.
-- A part with two commands, or a command that differs from the usual one: "explain" after "describe", where candidates comment on effectiveness instead; "impacts on the country", where candidates write about the migrants.
-- A soil's formation processes explained, beyond its profile.
-
-A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it. A part of a kind most candidates manage stays not challenging, however many marks it has.
-
 THE QUESTION

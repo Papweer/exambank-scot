@@ -11,8 +11,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -25,7 +24,6 @@
      "a"
     ],
     "given": "",
-    "challenging": false,
     "fixed": [
      "given"
     ]
@@ -50,8 +48,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -61,8 +58,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "c",
@@ -74,8 +70,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The chosen activity to promote social and emotional development in a child aged 3-5 years is the one described in 2(b).",
-    "challenging": true
+    "given": "The chosen activity to promote social and emotional development in a child aged 3-5 years is the one described in 2(b)."
    }
   ],
   "q": 2,
@@ -97,8 +92,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -120,8 +114,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -133,8 +126,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The theory of cognitive development identified for children aged 8–12 years is Vygotsky's zone of proximal development / social construction theory.",
-    "challenging": true
+    "given": "The theory of cognitive development identified for children aged 8–12 years is Vygotsky's zone of proximal development / social construction theory."
    }
   ],
   "q": 4,
@@ -156,8 +148,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": true
+    "given": ""
    },
    {
     "label": "b",
@@ -169,8 +160,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The piece of legislation identified in 5(a) is the Children and Young People (Scotland) Act 2014.",
-    "challenging": true
+    "given": "The piece of legislation identified in 5(a) is the Children and Young People (Scotland) Act 2014."
    }
   ],
   "q": 5,
@@ -195,8 +185,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    },
    {
     "label": "b",
@@ -208,8 +197,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The regulatory body which registers Early Learning and Childcare practitioners in Scotland is the Scottish Social Services Council (SSSC).",
-    "challenging": true
+    "given": "The regulatory body which registers Early Learning and Childcare practitioners in Scotland is the Scottish Social Services Council (SSSC)."
    }
   ],
   "q": 6,
@@ -231,8 +219,7 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 7,
