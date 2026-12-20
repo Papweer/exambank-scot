@@ -6,11 +6,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -19,11 +27,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -32,11 +48,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -45,11 +69,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -58,11 +90,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -71,11 +111,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -84,11 +132,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -97,11 +153,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -110,11 +174,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -123,11 +195,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -136,11 +216,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -149,11 +237,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -162,11 +258,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -175,11 +279,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -188,11 +300,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -201,11 +321,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -214,11 +342,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 17,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -227,11 +363,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 18,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -240,11 +384,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 19,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -253,11 +405,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 20,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -266,11 +426,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -279,11 +447,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -292,11 +468,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -305,11 +489,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -318,11 +510,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 25,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -331,11 +531,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 26,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -344,11 +552,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 27,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -357,11 +573,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "LIT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 28,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -371,10 +595,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
-  "apart": true
+  "apart": true,
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -384,10 +616,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.prose_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
-  "apart": true
+  "apart": true,
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -397,10 +637,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.prose_non_fiction",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
-  "apart": true
+  "apart": true,
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -410,9 +658,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "TEXT.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
-  "apart": true
+  "apart": true,
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

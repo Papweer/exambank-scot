@@ -113,11 +113,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.greig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -125,11 +131,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.greig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -137,11 +149,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.greig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -149,11 +167,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.greig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -161,11 +185,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.greig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -173,11 +203,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.spence",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -185,11 +221,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.spence",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -197,11 +239,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.spence",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -209,11 +257,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.spence",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -221,11 +275,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.di_mambro",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -233,11 +293,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.di_mambro",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -245,11 +311,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.di_mambro",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -257,11 +329,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.di_mambro",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -269,11 +347,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.di_mambro",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -281,11 +365,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.percy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -293,11 +383,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.percy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -305,11 +401,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.percy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 17,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -317,11 +419,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.percy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 18,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -329,11 +437,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.stories",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 19,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -341,11 +455,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.stories",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 20,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -353,11 +473,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.stories",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -365,11 +491,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.stories",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -377,11 +509,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.stevenson",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -389,11 +527,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.stevenson",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -401,11 +545,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.stevenson",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 25,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -413,11 +563,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.stevenson",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 26,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -425,11 +581,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.donovan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 27,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -437,11 +599,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.donovan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 28,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -449,15 +617,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.donovan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.donovan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 29,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -465,11 +643,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.donovan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 30,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -477,11 +661,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.poems",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 31,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -489,11 +679,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.poems",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 32,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -501,11 +697,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.poems",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 33,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -513,11 +715,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.poems",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 34,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -525,11 +733,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.poems",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 35,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -537,11 +751,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.duffy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 36,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -549,11 +769,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.duffy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 37,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -561,11 +787,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.duffy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 38,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -573,11 +805,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.duffy",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 39,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -585,11 +823,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.morgan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 40,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -597,11 +841,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.morgan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 41,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -609,11 +859,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.morgan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 42,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -621,11 +877,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SCOT.morgan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 43,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -633,11 +895,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.morgan",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 44,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -645,11 +913,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.maccaig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 45,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -657,11 +931,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.maccaig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 46,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -669,11 +949,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.maccaig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 47,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -681,11 +967,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.maccaig",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 48,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -693,11 +985,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.kay",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 49,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -705,11 +1003,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.kay",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 50,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -717,11 +1021,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "SCOT.kay",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 51,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -729,11 +1039,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "SCOT.kay",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 52,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -742,11 +1058,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -755,11 +1079,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.drama",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -768,11 +1100,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.prose",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -781,11 +1121,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.prose",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -794,11 +1142,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -807,11 +1163,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.poetry",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -820,11 +1184,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.film_tv",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -833,11 +1205,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.film_tv",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -846,11 +1226,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.language",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -859,10 +1247,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "ESSAY.language",
+    "skills": [],
+    "kind": "essay",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

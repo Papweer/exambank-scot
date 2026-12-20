@@ -5,19 +5,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -25,23 +39,41 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -49,15 +81,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -65,15 +107,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -81,15 +133,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -97,11 +159,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "CAT.catullus",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -109,15 +177,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -125,15 +203,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -141,11 +229,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -153,15 +247,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -169,15 +273,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -185,11 +299,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -197,11 +317,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -209,11 +335,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "OVID.ovid",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -221,11 +353,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -233,11 +371,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -245,15 +389,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 17,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -261,15 +415,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 18,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -277,15 +441,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 19,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -293,11 +467,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 20,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -305,11 +485,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "VIRG.virgil",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -317,15 +503,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -333,19 +529,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -353,11 +563,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -365,15 +581,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 25,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -381,11 +607,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 26,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -393,15 +625,25 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 27,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -409,11 +651,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 28,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -421,11 +669,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "PLINY.pliny",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 29,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -433,19 +687,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 30,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -453,11 +721,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 31,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -465,11 +739,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 32,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -477,11 +757,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 33,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -489,11 +775,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 34,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -501,11 +793,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 35,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -513,11 +811,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 36,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -525,11 +829,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 37,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -537,11 +847,17 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "CIC.cicero",
+    "skills": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 38,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 40,
@@ -549,86 +865,208 @@
   "parts": [
    {
     "label": "1",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "2",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "3",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "4",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "5",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "6",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "7",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "8",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "9",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "10",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "11",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "12",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "13",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "14",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "15",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "16",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "17",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "18",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "19",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "20",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRANS.translating",
+    "skills": [],
+    "kind": "translation",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -385,11 +385,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 15
+    "marks": 15,
+    "topic": "LIFE.life",
+    "skills": [],
+    "kind": "writing",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 15,
@@ -397,11 +405,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 15
+    "marks": 15,
+    "topic": "WORK.work",
+    "skills": [],
+    "kind": "writing",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "apart": true,
@@ -410,10 +426,18 @@
   "parts": [
    {
     "label": "q",
-    "marks": 15
+    "marks": 15,
+    "topic": "STUDY.study",
+    "skills": [],
+    "kind": "writing",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
