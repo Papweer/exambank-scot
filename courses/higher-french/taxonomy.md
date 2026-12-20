@@ -18,15 +18,15 @@ or task is about: a reading text's subject, a writing task's scenario or title.
 - `SOC.citizenship` — Citizenship (global citizenship, democracy, politics, power)
 
 ### LEARN — Learning
-- `LEARN.learning` — Learning in context (understanding self as a learner, learning styles, the importance of language learning)
-- `LEARN.education` — Education (higher or further education, choosing a university or college, lifelong learning)
+- `LEARN.learning` — Learning in context (understanding self as a learner, study habits, learning styles, the value of language learning)
+- `LEARN.education` — Education (school, college or university systems, higher or further education, choosing where to study, lifelong learning)
 
 ### EMP — Employability
-- `EMP.jobs` — Jobs (a summer job, future jobs, higher education, gap year opportunities, career path, equality in the workplace)
-- `EMP.work` — Work and CVs (preparing for a job interview, the importance of language in global contexts, job opportunities)
+- `EMP.jobs` — Jobs (summer or part-time jobs, career paths, future jobs, workplace equality)
+- `EMP.work` — Work and CVs (work-experience placements, CVs, job applications and interviews, using languages at work)
 
 ### CULT — Culture
-- `CULT.trip` — Planning a trip (a gap year, working abroad, travel)
-- `CULT.countries` — Other countries (living in a multicultural society, stereotypes, prejudice, racism)
+- `CULT.trip` — Planning a trip (holidays, tourism, gap-year travel, living or working abroad as a travel experience)
+- `CULT.countries` — Other countries (multicultural society, national identity, stereotypes, prejudice, racism)
 - `CULT.events` — Celebrating a special event (the role of traditions in different cultures, customs and beliefs)
 - `CULT.arts` — Literature, film and television (analysis and evaluation)

@@ -19,16 +19,16 @@ for a job is Employability's.
 - `SOC.citizenship` — Citizenship (the local area as a tourist centre, town and country life, being environmentally friendly at home)
 
 ### LEARN — Learning
-- `LEARN.learning` — Learning in context (learning activities in each subject, liked or disliked, preparing for exams)
-- `LEARN.education` — Education (comparing and improving education systems, the candidate's responsibilities)
+- `LEARN.learning` — Learning in context (day-to-day school subjects, classroom activities, likes and dislikes, study habits and exam stress)
+- `LEARN.education` — Education (school systems, rules, timetables, uniform, comparing or improving schools, pupil responsibilities)
 
 ### EMP — Employability
-- `EMP.jobs` — Jobs (part-time jobs and studying, qualities for jobs, future plans)
-- `EMP.work` — Work and CV (work experience, achievements and ambitions)
+- `EMP.jobs` — Jobs (part-time or summer jobs, applying for jobs, qualities for jobs, future career plans)
+- `EMP.work` — Work and CV (work-experience placements, CVs, achievements and ambitions)
 
 ### CULT — Culture
-- `CULT.trip` — Planning a trip (the importance of travel and of learning a modern language, the best holiday, attitudes to travel)
-- `CULT.countries` — Other countries (educational, social, historical and political aspects of other countries)
+- `CULT.trip` — Planning a trip (holidays, tourism, travel plans, accommodation, transport and attitudes to travel)
+- `CULT.countries` — Other countries (life, history, geography, society and politics of another country, not a personal holiday)
 - `CULT.events` — Celebrating a special event (special occasions, traditions, celebrations and customs)
 - `CULT.literature` — Literature of another country (literary fiction, short stories)
 - `CULT.film` — Film and television (films in the modern language, television in other countries)

@@ -19,15 +19,15 @@ developments; the topics group them.
 - `SOC.citizenship` — Citizenship (democracy, politics, political engagement, human rights, environmental issues)
 
 ### LEARN — Learning
-- `LEARN.learning` — Learning (learning styles, the importance of language learning)
-- `LEARN.education` — Education (higher or further education, choosing a university or college, lifelong learning, a gap year)
+- `LEARN.learning` — Learning (learning styles, study approaches, the value of language learning)
+- `LEARN.education` — Education (school, college or university systems, higher or further education, choosing where to study, lifelong learning)
 
 ### EMP — Employability
-- `EMP.jobs` — Jobs and careers (planning for future jobs, higher education, gap year opportunities, career path, equality in the workplace, voluntary and charitable work)
-- `EMP.work` — Work (preparing for a job interview, the importance of language in global contexts, job opportunities, working abroad)
+- `EMP.jobs` — Jobs and careers (career paths, planning future jobs, workplace equality, voluntary and charitable work)
+- `EMP.work` — Work (CVs, job applications and interviews, using languages in global workplaces, working abroad)
 
 ### CULT — Culture
-- `CULT.trip` — Travel (a gap year, travel)
-- `CULT.countries` — Other countries (living in a multicultural society, stereotypes, prejudice, racism, immigration)
+- `CULT.trip` — Travel (travel, tourism, gap-year travel and attitudes to travel)
+- `CULT.countries` — Other countries (multicultural society, stereotypes, prejudice, racism, immigration)
 - `CULT.events` — Traditions (the role of traditions in different cultures, customs and beliefs)
 - `CULT.arts` — Literature, media, film and television (literature, the media, film and television)
