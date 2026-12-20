@@ -112,7 +112,8 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
       const img = [o.cluster[0] - 1, o.cluster[1] - 1, o.cluster[2] + 1, o.cluster[3] + 1];
       const children: ObjIR[] = [{ t: "img", id: -1, printed: { ...printed, box: img as unknown as Box }, x: r2(img[0]! - x0), y: r2(img[1]! - y0), w: r2(img[2]! - img[0]!), h: r2(img[3]! - img[1]!), src: "" },
         ...labels.map((p) => ({ ...p.ir, x: r2(p.x - x0), y: r2(p.y - y0) }) as ObjIR)];
-      return { o, x: x0, y: y0, w: x1 - x0, h: y1 - y0, ir: { t: "group", role: "figure", id: o.id, printed, x: x0, y: y0, w: x1 - x0, h: y1 - y0, children, figure: o.id,
+      const bottom = Math.max(y1, ...labels.map((p) => p.y + p.h));
+      return { o, x: x0, y: y0, w: x1 - x0, h: bottom - y0, ir: { t: "group", role: "figure", id: o.id, printed, x: x0, y: y0, w: x1 - x0, h: bottom - y0, children, figure: o.id,
         ...(o.far.length ? { far: true } : {}), ...(o.long.length ? { long: true } : {}) } };
     }
     case "shape": {

@@ -296,8 +296,8 @@ function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loos
 /** G12: from a line's top, the ink it reaches up to within REACH: boxes over [x0, x1] overlapping the top by more
  *  than half a point, one from another (a line above only touches it); a loose box (a script alone on its line, a
  *  drawn shape) touching it within TOUCH */
-export function inkTop(ix: IxDoc, page: IxPage, top: number, x0: number, x1: number): number {
-  const { grid, boxes, loose } = inkOf(ix, page), floor = top - REACH;
+export function inkTop(ix: IxDoc, page: IxPage, top: number, x0: number, x1: number, minTop = -Infinity): number {
+  const { grid, boxes, loose } = inkOf(ix, page), floor = Math.max(top - REACH, minTop);
   for (;;) {
     let up = top;
     grid.visit([x0, floor, x1, top + TOUCH], 0, (i) => {

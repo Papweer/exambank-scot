@@ -1,0 +1,52 @@
+{
+ "old_ah_2007_p1_q9": [
+  {
+   "side": "paper",
+   "piece": "stem",
+   "text": "V(X)={}_{12}^{1}",
+   "runs": [
+    {
+     "tex": "V(X)=\\frac{1}{12}"
+    }
+   ],
+   "why": "inline 1/12 had its fraction bar rejected against the text line above it and was read as scripts without a bar"
+  },
+  {
+   "side": "paper",
+   "page": 4,
+   "box": [
+    233,
+    409,
+    245,
+    413
+   ],
+   "remove": true,
+   "why": "leftover fraction bar from V(X) = 1/12, now drawn by the patched formula"
+  }
+ ],
+ "old_ah_2011_p1_q3": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\left(\\kern-0.17em\\begin{aligned}s\\\\[-0.63em]\\bar{x}-t_{n\\ -\\ 1,1\\ -}\\quad ,\\ \\infty\\\\[-0.69em]\\sqrt[α]{n}\\end{aligned}\\kern1.65em\\right)=\\left(0{·︀}75-1{·︀}833\\dfrac{1{·︀}789}{\\sqrt{10}},\\ \\infty\\right)",
+   "runs": [
+    {
+     "tex": "\\left(\\bar{x}-t_{n\\ -\\ 1,1\\ -\\ α}\\dfrac{s}{\\sqrt{n}},\\ \\infty\\right)=\\left(0{·︀}75-1{·︀}833\\dfrac{1{·︀}789}{\\sqrt{10}},\\ \\infty\\right)"
+    }
+   ],
+   "why": "the subscript α of t_{n-1, 1-α} sat against √n and was read as its root index, breaking s/√n into an aligned block"
+  },
+  {
+   "side": "ms",
+   "page": 2,
+   "box": [
+    267,
+    691,
+    285,
+    696
+   ],
+   "remove": true,
+   "why": "leftover fraction bar from s/√n, now drawn by the patched formula"
+  }
+ ]
+}

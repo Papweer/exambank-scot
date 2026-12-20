@@ -9,12 +9,19 @@
   {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": true, "paper_sections": ["paper1", "paper2"],
    "label": "AH {year} Paper {part} Q{q}", "name": "AH (2021 on)", "short": "AH 2021–"},
   {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true, "paper_sections": ["paper2"],
-   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
+   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"},
+  {"id": "old", "folder": "old_ah", "layout": "old", "parts": 2, "mcq": 0, "calculator": true, "marks": 100,
+   "paper_numbers": [1, 1], "part_name": "Section", "part_names": ["A", "B"], "paper_sections": ["paper2", "paper2"],
+   "label": "AH (old) {year} Section {part} Q{q}", "name": "Old AH (2005–15)", "short": "Old AH", "tag": "Old", "long": "Old AH",
+   "left_out": {"q": [], "parts": [2], "why": "Section B (Mathematics for Applied Mathematics) is not Statistics; its fitting questions go to AH Mathematics of Mechanics"}}
  ],
  "units_short": {"DATA": "Data & modelling", "INF": "Inference", "TEST": "Hypothesis testing", "SKILLS": "Skills", "OFF": "Old course topics"},
- "share_codes": ["modern"],
+ "vocabulary": {"fixed": [{"text": "Section A (Statistics 1 and 2)", "where": "whole"},
+                         {"text": "Section B (Mathematics for Applied Mathematics)", "where": "whole"}]},
+ "share_codes": ["modern", "old_ah"],
  "sheets": [
-  {"id": "tables", "title": "Statistical Formulae and Tables", "file": "data_booklet.pdf", "pages": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], "separate": true}
+  {"id": "tables", "title": "Statistical Formulae and Tables", "file": "data_booklet.pdf", "pages": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], "separate": true,
+   "older": {"to": 2015}}
  ],
  "exam": {"paper1": {"name": "Paper 1", "short": "Paper 1", "marks": 30, "minutes": 60},
           "paper2": {"name": "Paper 2", "short": "Paper 2", "marks": 90, "minutes": 165}},

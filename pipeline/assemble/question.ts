@@ -73,7 +73,7 @@ function paperMarks(frames: readonly FrameIR[], parts: readonly { label: string;
 function numForm(o: { k: string; fill?: { s?: string }; form?: string }): { form?: string } {
   if (o.form) return { form: o.form };
   const m = o.k === "num" ? /^(\D*?)\s*(\p{Nd}{1,2})(\D*)$/u.exec((o.fill?.s ?? "").trim()) : null;
-  return m && /\p{L}/u.test(m[1]! + m[3]!) ? { form: `${m[1]!.trim()} #${m[3]!}` } : {};
+  return m && /\p{L}{2}/u.test(m[1]! + m[3]!) ? { form: `${m[1]!.trim()} #${m[3]!}` } : {};
 }
 
 function sideInk(ctx: QuestionContext, s: Side, figureOf: ReadonlyMap<number, { s: Side; f: FigureObj }>): Ink {

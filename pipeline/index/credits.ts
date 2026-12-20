@@ -80,11 +80,11 @@ const TOKEN = {
   paper: /paper\s+(\d)(?!\w)/iy,
   section: /section\s+(\d{1,2}|one|two|three|four|five|[A-H])(?!\w)/iy,
   part: /part\s+([A-H])(?!\w)/iy,
-  bare: /(?:paper|section|part)\s+(?=(?:paper|section|part)\s)|(?:images?|photo(?:graph)?s?|pictures?)\s+(?:in|for|on)\s+(?=(?:text|passage|source)\s+\w)|reading\s*,?\s*(?=text\s)/iy,   // (one printed
+  bare: /(?:paper|section|part)\s+(?=(?:paper|section|part)\s)|(?:images?|photo(?:graph)?s?|pictures?)\s+(?:in|for|on)\s+(?=(?:text|passage|source)\s+\w)|reading\s*,?\s*(?=text\s)|[a-z]+\s*[–—-]\s*(?=questions?\s+[a-h]?\d)/iy,   // (one printed
                                                   // without its number before another, read past: Higher English's "Section Part C Text 1"; so is a
-                                                  // picture's place in its material, N5 French's "Image in Text 1", and the paper's name, its 2015 "Reading, Text 1")
+                                                  // picture's place in its material, N5 French's "Image in Text 1", the paper's name, its 2015 "Reading, Text 1", and the subject before a section-lettered question, old AH Statistics 2015's "Statistics – Question A6")
   sheet: /supplementary\s+sheets?(?:\s+(\d{1,2}[a-z]?)(?!\w))?(?:\s+for\s+use\s+with\s+questions?\s+(\d{1,2})(?!\d))?/iy,
-  question: /(?:questions?|q)\s*(\d{1,2})(?:\.([A-Z])|([A-Za-z]))?(?!\w)/iy,
+  question: /(?:questions?|q)\s*(?:([A-H])(\d{1,2})|(\d{1,2})(?:\.([A-Z])|([A-Za-z]))?)(?!\w)/iy,
   named: /(?:diagram|figure|fig\.?|table|map|graph|reference\s+photograph|photograph)\s*(?:(?:q\s*)?(\d{1,2})([A-Z])?(?!\w)|(?=questions?\s*\d))/iy,
   material: /(case\s+study|source|document|exhibit|text|passage|article|graphic|image|insert)(?!\w)(?:\s+(\d{1,2}|[A-Z])(?!\w))?/iy,
 };
@@ -125,7 +125,9 @@ export function reference(t: string): Ref | null {
       r.material = { kind: "named", text: m[0].trim() };
       if (m[1]) r.q = Number(m[1]); else namedAt = from;   // (its number the question's; else a question's, read next)
     } else if ((m = at(TOKEN.question))) {
-      r.q = Number(m[1]); r.letter = m[2] ?? m[3]; r.qText = m[0];
+      if (m[1]) { r.section = m[1].toLowerCase().charCodeAt(0) - 96; r.q = Number(m[2]); }
+      else { r.q = Number(m[3]); r.letter = m[4] ?? m[5]; }
+      r.qText = m[0];
       if (namedAt >= 0) { r.material!.text = t.slice(namedAt, i).replace(/\s+/g, " "); namedAt = -1; }
     } else if ((m = at(TOKEN.material)) && (any || OPENS.test(m[1]!.replace(/\s+/g, " "))) && (m[2] || (SEP_NEXT.lastIndex = i, SEP_NEXT.test(t)))) {
       if (r.material && !m[2] && /^(?:image|graphic)$/i.test(m[1]!)) continue;   // (its picture, after the material: N5 French's "Text 1 Image")

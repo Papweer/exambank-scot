@@ -298,9 +298,15 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       - (unanswered(choices.filter((o) => o !== c && o.part === c.part && o.of.flat().every((q) => g.includes(q))), (part, q) => out.find((f) => f.part === part && f.q === q)?.marks ?? 0).get(c.part) ?? 0)));
     if (each.size > 1) problems.push(`${paper} part ${c.part}: a choice of ${c.k} of ${c.of.map((g) => g.join("-")).join(", ")} has groups of ${[...each].join(", ")} marks`);
   }
-  for (const [part, total] of printedTotals(ix, questions)) {
+  const totalsMap = printedTotals(ix, questions);
+  for (const [part, total] of totalsMap) {
     const got = sum(out.filter((f) => f.part === part).map((f) => f.marks)) - (left.get(part) ?? 0);
     if (got !== total && !cut.has(part)) problems.push(`${paper} part ${part}: ${got} marks read, the paper prints ${total}`);
+  }
+  const onePaper = ix.series.paper_numbers && new Set(ix.series.paper_numbers).size === 1;
+  if (!totalsMap.size && typeof ix.series.marks === "number" && onePaper && !cut.size) {
+    const got = sum(out.map((f) => f.marks)) - sum([...left.values()]);
+    if (got !== ix.series.marks) problems.push(`${paper}: ${got} marks read, the paper is worth ${ix.series.marks}`);
   }
   return { facts: out, problems };
 }

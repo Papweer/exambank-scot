@@ -63,16 +63,24 @@ export function classifyLabel(token: string, x: number, W: number, scheme: boole
   return null;
 }
 
-/** the x span of a scheme page's "Question" column header (its first row), or null */
+/** the x span of a scheme page's "Question" column header (its first row), extended to its right cell border when drawn */
 export function questionColumn(page: IxPage): [number, number] | null {
   const h = page.words.find((w) => w.text === "Question" && w.box[1] < page.h * 0.2 && w.box[0] < page.w * 0.3);
-  return h ? [h.box[0], h.box[2]] : null;
+  if (!h) return null;
+  const c = page.model.rules().chains;
+  let border = Infinity;
+  for (let i = 0; i < c.n; i++) {
+    if (c.axis[i] !== 1 || c.at[i]! <= h.box[2] - 2 || c.at[i]! >= page.w * 0.35) continue;
+    if (c.from[i]! <= h.box[3] + 2 && c.to[i]! >= h.box[1] - 2 && c.at[i]! < border) border = c.at[i]!;
+  }
+  return [h.box[0], border < Infinity ? border - 2 : h.box[2]];
 }
 
 
 export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: ReadonlySet<string> | null = null): Label[] {
   const W = page.w, words = closed(wordsIn(page, rect, { all: true })), column = scheme ? questionColumn(page) : null;
-  const numbers = scheme ? page.words.filter((w) => /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.16).map((w) => w.box[0]) : [];
+  const numbers = scheme ? page.words.filter((w) => /^[A-Z]?\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.2).map((w) => w.box[0]) : [];
+  const schemeRight = scheme && numbers.length && Math.min(...numbers) > W * 0.16 ? 0.26 : 0.23;   // (mirrored odd/even margins: old AH Mechanics 2006-07 MS)
   const out: Label[] = [], upright = words.filter((w) => w.level).length > words.length / 2;   // (a turned word no label where the
   for (const w of words) {                                                                       //  text is upright: a graph's axis
     if (upright && !w.level) continue;                                                           //  title's "(g)", old Higher Biology
@@ -83,17 +91,19 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: Readonly
     if (lab && numbers.length && !w.text.startsWith("(") && !/^\p{Nd}/u.test(w.text) && !alts?.has(lab[0] ?? "") && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the
                                                     // numbers stand, but an alternative: with its number, "1A", old Human Biology 2013 MS; under
                                                     // it, Higher Environmental Science 2023's "10." over "A", its "9." indented)
-    if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;
+    if (!lab || (w.box[0] > W * (scheme ? schemeRight : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;
     if (/^[a-hj-uwyz]$/.test(strip(w.text)) && words.some((o) => 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 4 && Math.abs(midY(o.box) - midY(w.box)) < 6
       && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)) continue;   // (a bare letter set close to what follows: a formula's)
     const cy = midY(w.box), line = words.filter((o) => o.box[1] - 2 < cy && cy < o.box[3] + 2);
+    const isNum = (t: string) => /^[A-Z]?\p{Nd}{1,2}\.?$/u.test(t);
+    const isSectionLetter = (o: IxWord) => scheme && /^[A-Z]$/.test(strip(o.text)) && line.some((x) => /^\p{Nd}{1,2}\.?$/u.test(strip(x.text)) && x.box[0] > o.box[2] && x.box[2] <= w.box[0] + 1);
     if (line.some((o) => o.box[2] <= w.box[0] + 1 && strip(o.text) && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null
-      && !/^\p{Nd}{1,2}\.?$/u.test(strip(o.text)) && !STRAY.has(strip(o.text)) && !(scheme && TOTALS.test(strip(o.text))))) continue;   // (other text to its left)
+      && !isNum(strip(o.text)) && !isSectionLetter(o) && !STRAY.has(strip(o.text)) && !(scheme && TOTALS.test(strip(o.text))))) continue;   // (other text to its left)
     const after = line.filter((o) => o.box[0] >= w.box[2] - 0.5 && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)
       .sort((a, b) => a.box[0] - b.box[0])[0];       // (the first word after its labels: "(a) (i) (continued)", never a
     if (after && CONTINUED.test(strip(after.text))) continue;   // sentence's "continued", N5 Biology 2023 Q9 (a)(ii))
     const before = scheme ? line.filter((o) => o.box[2] <= w.box[0] + 1 && strip(o.text)).sort((a, b) => b.box[2] - a.box[2])[0] : undefined;   // (headed by
-    const numbered = !!before && /^\p{Nd}{1,2}\.?$/u.test(strip(before.text));   //  its question's number, straight before it: "22 (a)", not "1. (b) (i)"'s (i))
+    const numbered = !!before && isNum(strip(before.text));   //  its question's number, straight before it: "22 (a)", not "1. (b) (i)"'s (i))
     out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text), ...(numbered ? { numbered: true as const } : {}) });
   }
   return out;

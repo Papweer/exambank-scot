@@ -125,7 +125,7 @@ A series:
 | `halves` | Half marks |
 | `calculator` | One value or one per part; absent, allowed |
 | `scheme_columns` | `{"leave_out": [titles]}` ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |
-| `left_out` | `{"q": [[part, q], …], "sections"?, "why"}`: indexed and totalled, never converted (`Course.leftOut`). `unmapped`, `removed` and markless questions are left out too |
+| `left_out` | `{"q": [[part, q], …], "parts"?, "sections"?, "ids"?, "why"}`: indexed and totalled, never converted (`Course.leftOut`). `unmapped`, `removed` and markless questions are left out too |
 | `marks` | The paper's total where it prints none |
 | `paper_numbers` | The printed paper each part is, where they differ |
 | `sections`, `paper_sections` | Sections printed as headings; the section each part is |
@@ -163,7 +163,7 @@ file and no problems. Hand files, each entry with its reason: `index_overrides.j
 - `index` traces every PDF in a course's folders: one that fails stops every paper.
 - An either/or has parts "A" and "B", its marks one's.
 - A course's phrases (`vocabulary`) are appended to the shared ones, so a shared phrase that matches first wins.
-- `left_out` by `q` is every year's; a section with no title takes `sections`.
+- `left_out` by `q` or `parts` is every year's; a section with no title takes `sections`; `ids` lists individual question IDs (`old_ah_2005_p2_q2`).
 
 ## 4. Conversion
 

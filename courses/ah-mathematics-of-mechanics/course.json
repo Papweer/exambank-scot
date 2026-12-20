@@ -11,13 +11,32 @@
   {"id": "modified", "folder": "modern", "from": 2021, "to": 2023, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
    "label": "AH {year} Q{q}", "name": "AH (2021–23)", "short": "AH 2021–23"},
   {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
-   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
+   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"},
+  {"id": "old", "folder": "old_ah", "layout": "old", "parts": 2, "mcq": 0, "calculator": true, "marks": 100,
+   "paper_numbers": [1, 1], "part_name": "Section", "part_names": ["A", "B"],
+   "label": "AH (old) {year} Section {part} Q{q}", "name": "Old AH (2005–15)", "short": "Old AH", "tag": "Old", "long": "Old AH",
+   "left_out": {"q": [], "ids": [
+    "old_ah_2005_p2_q2", "old_ah_2005_p2_q4",
+    "old_ah_2006_p2_q1", "old_ah_2006_p2_q3",
+    "old_ah_2007_p2_q2", "old_ah_2007_p2_q4",
+    "old_ah_2008_p2_q1", "old_ah_2008_p2_q5",
+    "old_ah_2009_p2_q1", "old_ah_2009_p2_q4",
+    "old_ah_2010_p2_q2", "old_ah_2010_p2_q5",
+    "old_ah_2011_p2_q2", "old_ah_2011_p2_q4",
+    "old_ah_2012_p2_q1", "old_ah_2012_p2_q3",
+    "old_ah_2013_p2_q2", "old_ah_2013_p2_q4",
+    "old_ah_2014_p2_q2", "old_ah_2014_p2_q4", "old_ah_2014_p2_q5",
+    "old_ah_2015_p2_q2", "old_ah_2015_p2_q4"
+   ], "why": "Section B questions on matrices, the binomial theorem and series/sigma notation are outside AH Mathematics of Mechanics"}}
  ],
  "vocabulary": {"fixed": [{"text": "Note that g m s", "where": "start", "until": "."},
-                         {"text": "Candidates should observe that g m s", "where": "start", "until": "."}]},
+                         {"text": "Candidates should observe that g m s", "where": "start", "until": "."},
+                         {"text": "Where appropriate, take its magnitude to be", "where": "start", "until": "."},
+                         {"text": "Section A (Mechanics 1 and 2)", "where": "whole"},
+                         {"text": "Section B (Mathematics for Applied Mathematics)", "where": "whole"}]},
  "units_short": {"FEM": "Forces & energy", "MOT": "Motion", "TECH": "Techniques", "SKILLS": "Skills", "OFF": "Old course topics"},
  "unit_names": {"MOT": "Linear, periodic and parabolic motion"},
- "share_codes": ["modern"],
+ "share_codes": ["modern", "old_ah"],
  "sheets": [
   {"id": "formulae", "title": "Formulae list", "pages": [2]}
  ],

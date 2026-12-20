@@ -55,5 +55,18 @@
    ],
    "why": "\"ALTERNATIVE SOLUTION\" is printed over the page's column header, which is furniture and left out: the row stood over a blank band with no rules; moved down onto the table it heads"
   }
+ ],
+ "old_ah_2012_p1_q9": [
+  {
+   "side": "paper",
+   "piece": "stem",
+   "text": "\\left(\\text{You}\\ \\text{may}\\ \\text{assume}\\ \\text{that}\\dfrac{v}{300-20v-v^{2}}=\\left[\\rule[-1.11em]{0em}{2.71em}\\dfrac{1}{4}\\dfrac{-3}{30+v}+\\dfrac{1}{10-v}\\right]\\right)",
+   "runs": [
+    {
+     "tex": "\\left(\\text{You}\\ \\text{may}\\ \\text{assume}\\ \\text{that}\\ \\dfrac{v}{300-20v-v^{2}}=\\dfrac{1}{4}\\left[\\rule[-1.11em]{0em}{2.71em}\\dfrac{-3}{30+v}+\\dfrac{1}{10-v}\\right].\\right)"
+    }
+   ],
+   "why": "1/4 stands outside the square bracket on the paper, but was read inside it, changing the partial fractions identity"
+  }
  ]
 }

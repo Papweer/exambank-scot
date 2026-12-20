@@ -6,7 +6,7 @@ course picker lists them by curriculum area (`CATALOGUE` in `site/js/nav.js`). A
 
 ## What the site leaves out
 
-A series leaves questions out by number or section (`left_out` in `course.json`), and the index leaves out those it
+A series leaves questions out by number, part, section or id (`left_out` in `course.json`), and the index leaves out those it
 cannot give whole (`Course.leftOut`):
 
 - every listening paper;

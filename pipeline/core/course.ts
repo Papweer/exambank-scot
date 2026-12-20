@@ -39,7 +39,7 @@ export interface Series {
                                                 // (old and revised AH Biology's answer book: tools/export-site.ts)
   ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
-  left_out?: { q: [number, number][]; sections?: number[]; why: string };
+  left_out?: { q: [number, number][]; parts?: number[]; sections?: number[]; ids?: string[]; why: string };
                                                 // its questions the site leaves out, [part, q], every question of parts
                                                 // (old Higher History's Paper 1, essays, bound with Paper 2), those printed
                                                 // under a heading whose title says one of headings (History's essays,
@@ -220,7 +220,7 @@ export class Course {
    *  never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
     const lo = this.series(paper).left_out;
-    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q)) return true;
+    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || lo?.parts?.includes(part) || lo?.ids?.includes(this.questionId(paper, part, q))) return true;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
     return !!(e?.unmapped || e?.removed || e?.software || e?.marks === 0 || (e?.section != null && lo?.sections?.includes(e.section)));
   }

@@ -25,7 +25,8 @@ import type { PageMembers } from "./regions.ts";
 
 const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
 const PAD = 0.5;                    // pt round an index box
-const NUM = /^(\p{Nd}{1,2})[.,:]?$/u;   // (old Higher Geography's "Question 6:")
+const NUM = /^[A-Z]?(\p{Nd}{1,2})[.,:]?$/u;   // (old Higher Geography's "Question 6:", old AH Applied Mathematics' "A1.")
+const SECTION_LETTER = /^[A-Z]$/;
 const QUESTION = /^Question$/i, JOINED = /^Question(\p{Nd}{1,2})[.:]?$/iu;   // (a scheme's "Question 6" heading as its number,
                                     // AH History's; "Question79" joined, 2016)
 const LEADS = /^(\p{Nd}{1,2})\.?(?=[(\p{L}])/u;   // a scheme's number printed joined to its label: "10(a).", "1A", a block's "5(b)"
@@ -171,9 +172,10 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     const pg = ctx.ixPage(doc, r.page), column = questionColumn(pg);   // (a number stands under its header: a part with no number has its row's top word out in a column, AH 2024 Q1 (b)'s power's ½, Higher 2026 Q4 (b)(i)'s 4/5)
     const words = pg.words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
     const lineAt = (top: number) => words.filter((w) => Math.abs(mid(w) - top) < same).sort((a, b) => a.box[0] - b.box[0]);
-    // (its words: the number, or "Question" and its number, or the heading coding paper and question)
+    // (its words: the number, "Question" and its number, section letter and number, or the heading coding paper and question)
     const numberOn = (line: IxWord[]): { line: IxWord[]; num: IxWord[]; form?: string } | null => {
-      const w = line[0], t = w?.text.trim() ?? "", m = NUM.exec(t) ?? JOINED.exec(t), lead = !m && QUESTION.test(t) && line[1] ? NUM.exec(line[1].text.trim()) : null;
+      const w = line[0], t = w?.text.trim() ?? "", m = NUM.exec(t) ?? JOINED.exec(t);
+      const lead = !m && (QUESTION.test(t) || SECTION_LETTER.test(t)) && line[1] ? NUM.exec(line[1].text.trim()) : null;
       if (w && Number((m ?? lead)?.[1]) === q && !(column && w.box[0] > column[1])) return { line, num: line.slice(0, lead ? 2 : 1) };
       const code = line.find((x) => { const c = CODE.exec(x.text.trim()); return !!c && c[1] === sec && Number(c[2]) === q && x.size >= HEADING * body; });
       return code ? { line, num: [code], form: `${sec}.##` } : null;   // (the site pads "##" to two digits)

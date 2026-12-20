@@ -170,10 +170,16 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       const lined = !total && column.kind === "centres" && page.words.some((o) => o !== w && MARKS.test(strip(o.text)) && inMarksColumn(r.page, o.box, column) && Math.abs(o.box[2] - w.box[2]) <= ALIGNED);   // (right-aligned
                                                     // with a mark of the column: a single digit under two, old Higher Geography 2008 Paper 2 Q6's "8")
-      if (!m || !(inColumn(w.box) || lined) || ws.some((o, i) => o.text === "Total" && /^marks?$/i.test(ws[i + 1]?.text ?? "") && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w) || tabled(page.model, w) || scaled(page.words, w)) continue;   // (not "Total marks 7")
-      const value = total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0);
-      if (total && underTotal(page, w)) { under?.push({ word: w, page: r.page, value }); continue; }   // (a section's total, printed
-      out.push({ word: w, page: r.page, value });   //  right under its last question's)
+      if (!m || !(inColumn(w.box) || lined) || ws.some((o, i) => o.text === "Total" && /^marks?$/i.test(ws[i + 1]?.text ?? "") && Math.abs(mid(o.box) - mid(w.box)) < 4) || tabled(page.model, w) || scaled(page.words, w)) continue;   // (not "Total marks 7")
+      // (a spaced step list in the marks column: "2, 3" in old AH Applied Mathematics 2005 B3, its "2," alone to the left)
+      const h = w.box[3] - w.box[1];
+      const lead = !total ? ws.find((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < 2 && 0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= h
+        && /^\p{Nd}{1,2},$/u.test(strip(o.text)) && !page.words.some((x) => x !== o && Math.abs(mid(x.box) - mid(o.box)) < 2 && o.box[0] - x.box[2] >= 0 && o.box[0] - x.box[2] < 20)) : undefined;
+      if (!lead && grouped(page.words, w)) continue;
+      const word: IxWord = lead ? { ...w, text: `${strip(lead.text)}${t}`, box: [Math.min(lead.box[0], w.box[0]), Math.min(lead.box[1], w.box[1]), Math.max(lead.box[2], w.box[2]), Math.max(lead.box[3], w.box[3])], ids: Int32Array.from([...lead.ids, ...w.ids]) } : w;
+      const value = total ? Number(m[1]) : word.text.split(",").reduce((s, n) => s + Number(n), 0);
+      if (total && underTotal(page, word)) { under?.push({ word, page: r.page, value }); continue; }   // (a section's total, printed
+      out.push({ word, page: r.page, value });   //  right under its last question's)
     }
   }
   return out;

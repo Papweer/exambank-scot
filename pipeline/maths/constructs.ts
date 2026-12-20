@@ -243,7 +243,7 @@ export class Builder {
     if (!drawn.length) return null;
     const under = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
     if (!under.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...under.map((t) => t.size))) return null;
-    const sign = this.signGlyph(drawn, bar.y), index = this.indexOf(sign), body = this.radicand(under);
+    const sign = this.signGlyph(drawn, bar.y, undefined, Math.max(...under.map((t) => t.size))), index = this.indexOf(sign), body = this.radicand(under);
     return this.finish(this.root(sign, [...bar.drawings], body, index), [...index, ...body], [...bar.drawings, ...drawn], null);
   }
 
@@ -394,22 +394,24 @@ export class Builder {
     const snug = body.length > 0 && Math.min(...glyphs.map((t) => t.y - bar.y)) <= 1.6 * em && sign.sign[2] - sign.sign[0] <= 1.5 * em
       && sign.sign[3] >= Math.max(...glyphs.map((t) => t.y)) - 0.2 * em;
     if (!snug || !body.some(alnum)) return null;
-    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign), index = this.indexOf(glyph), pile = this.radicand(body);
+    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign, em), index = this.indexOf(glyph), pile = this.radicand(body);
     return this.finish(this.root(glyph, [], pile, index), [...index, ...pile], [...sign.drawings], null);
   }
 
   /** a √ drawn as line art, as a glyph for the tree (its drawings with it) */
-  private signGlyph(drawings: readonly number[], y: number, box?: Box): MG {
+  private signGlyph(drawings: readonly number[], y: number, box?: Box, size = this.ctx.size): MG {
     const bs = drawings.map((d) => this.ctx.sh.box(d)), b: Box = box ?? [Math.min(...bs.map((r) => r[0])), y, Math.max(...bs.map((r) => r[2])), Math.max(...bs.map((r) => r[3]))];
-    return { kind: "g", k: -1, c: "√", size: this.ctx.size, x: b[0], y: b[3], a0: b[0], a1: b[2], box: b, ink: b, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [...drawings] };
+    return { kind: "g", k: -1, c: "√", size, x: b[0], y: b[3], a0: b[0], a1: b[2], box: b, ink: b, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [...drawings] };
   }
 
   /** a root's index: script-size glyphs at its sign's upper left, a letter or digit among them (a small bracket or ∫ set
-   *  before a root is none: old AH 2012 scheme Q11), never a step's number ("•² √27", 2017 Higher scheme Q5) nor the limit
-   *  of the ∫ before it (old AH 2012 Q8's ∫₀² √(16 − x²)) */
+   *  before a root is none: old AH 2012 scheme Q11), never a step's number ("•² √27", 2017 Higher scheme Q5), a numerator
+   *  separated from it by a fraction bar (old AH Statistics 2011 MS A4's 1650/√36), nor the limit of the ∫ before it
+   *  (old AH 2012 Q8's ∫₀² √(16 − x²)) */
   private indexOf(sign: MG): MG[] {
     const index = this.pool.filter((t): t is MG => !isCon(t) && t !== sign && !BIG_OPS.includes(t.c) && t.size < this.share() * sign.size && centreX(t) <= sign.box[0] + 0.5 * (sign.box[2] - sign.box[0])
-      && t.box[0] >= sign.box[0] - 0.6 * sign.size && t.y <= Math.max((sign.box[1] + sign.box[3]) / 2 + 0.1 * sign.size, sign.box[1] + HOOK * (sign.box[3] - sign.box[1])) && t.y >= sign.box[1] - 0.2 * sign.size);
+      && t.box[0] >= sign.box[0] - 0.6 * sign.size && t.y <= Math.max((sign.box[1] + sign.box[3]) / 2 + 0.1 * sign.size, sign.box[1] + HOOK * (sign.box[3] - sign.box[1])) && t.y >= sign.box[1] - 0.2 * sign.size
+      && !this.ctx.bars.some((b) => overSpan(t, b.x0, b.x1) && t.y < b.top && b.bottom <= sign.box[1] + BAR_TOUCH));
     return !index.some(alnum) || index.some((t) => this.stepNumber(t) || this.pool.some((b) => !isCon(b) && BIG_OPS.includes(b.c) && Math.abs(t.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(t.y - b.y) <= b.size)) ? [] : index;
   }
 
@@ -548,7 +550,7 @@ export class Builder {
     const up = glyphs(above), down = glyphs(below);
     if (!up.length || !down.length) return false;
     const em = Math.max(...up.map((g) => g.size)), line = Math.max(...up.filter((g) => g.size >= this.share() * em).map((g) => g.y));
-    if (this.pool.some((t) => !isCon(t) && Math.abs(t.y - line) < 0.5 && bar.x0 <= centreX(t) && centreX(t) <= bar.x1
+    if (this.pool.some((t) => !isCon(t) && isAlnum(t.c) && Math.abs(t.y - line) < 0.5 && bar.x0 <= centreX(t) && centreX(t) <= bar.x1
         && inkOf(t)[1] < bar.top && inkOf(t)[3] > bar.bottom + 0.2)) return true;
     const [u0, u1] = [Math.min(...up.map((g) => g.box[0])), Math.max(...up.map((g) => g.box[2]))];
     const [d0, d1] = [Math.min(...down.map((g) => g.box[0])), Math.max(...down.map((g) => g.box[2]))];
@@ -825,7 +827,8 @@ const rowY = (row: readonly Item[]) => row[0]!.y;
  *  2023 Q10's "1/((2.0 × 10⁻⁴)/9)") */
 function firstLine(share: number, below: Item[], bottom: number): Item[] {
   if (!below.length) return below;
-  const under = below.filter((t) => inkOf(t)[1] - bottom <= UNDER_BAR * t.size);
+  const scriptOfBelow = (t: Item) => !isCon(t) && t.lv !== 0 && below.some((h) => !isCon(h) && h.line === t.line && h.lv === 0);
+  const under = below.filter((t) => !scriptOfBelow(t) && inkOf(t)[1] - bottom <= UNDER_BAR * t.size);
   const top = Math.max(...(under.length ? under : below).map((t) => t.size)), full = below.filter((t) => alnum(t) && t.size >= share * top);
   const use = full.length ? full : below, first = Math.min(...use.map((t) => t.y));
   const foot = Math.max(...use.filter((t) => Math.abs(t.y - first) <= 0.2 * t.size).map((t) => t.box[3]));

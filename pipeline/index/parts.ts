@@ -301,12 +301,17 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
   const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions, alts = alternativesOf(ix.course, q);
   let found: Found[] = [];
   segs.forEach((s, si) => {
+    let before: [number, number] | null = null, line: [number, number] | null = null;
     for (const l of readingOrder(injected(ix, labelsIn(ix.page(s.page), s.rect, false, alts), s.page, fix.inject ?? []))) {
+      const foot = l.box ? l.box[3] : l.y;
+      if (line === null || l.y - line[0] >= 4) { before = line; line = [l.y, foot]; } else line[1] = Math.max(line[1], foot);
       // (a label in a box of its own, or its line's first words in one beside it, from the box's top: Higher Geography
-      //  2026 P2 Q2's framed report beside "(b)", its top rule over the label's line)
+      //  2026 P2 Q2's framed report beside "(b)", its top rule over the label's line; never climbing over the previous
+      //  label's line: old AH Applied Mathematics 2013 B6's (b) d²y/dx² overlapping (a)'s dy/dx)
       const pg = ix.page(s.page), next = l.box ? wordsIn(pg, [l.box[2] + 0.5, l.box[1], s.rect[2], l.box[3]]).sort((a, b) => a.box[0] - b.box[0])[0] : undefined;
       const tops = [boxTop(ix, pg, l.y, l.x, SNAP), next ? boxTop(ix, pg, l.y, (next.box[0] + next.box[2]) / 2, SNAP) : null].filter((t): t is number => t !== null);
-      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], l.box ? textEnd(pg, l.box, s.rect[2]) : s.rect[2]) - 2, ...tops.map((t) => t - 0.5)) });
+      const minTop = before !== null && before[1] < l.y ? before[1] : -Infinity;
+      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], l.box ? textEnd(pg, l.box, s.rect[2]) : s.rect[2], minTop) - 2, ...tops.map((t) => t - 0.5)) });
     }
   });
   found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, column);
@@ -336,7 +341,8 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
                                                     // allows (0.53-0.65 pt over it on 18 page tops); a label set
         if (r !== null && before !== null && r < before[0] && before[1] <= l.y) r = null;   // lower on its line keeps it, N5
                                                     // Physics 2017 Q7's "(E)"; else over its line's ink, G12: a fraction's numerator)
-        msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : Math.min(l.y - 3, inkTop(ms, ms.page(s.page), l.y, s.rect[0], s.rect[2]) - 2) });
+        const minTop = before !== null && before[1] < l.y ? before[1] : -Infinity;
+        msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : Math.min(l.y - 3, inkTop(ms, ms.page(s.page), l.y, s.rect[0], s.rect[2], minTop) - 2) });
       }
     });
     msFound = ninthLetter(ranged(reprinted(msFound), (si) => wordsIn(ms.page(msSegs[si]!.page), msSegs[si]!.rect, { all: true })));

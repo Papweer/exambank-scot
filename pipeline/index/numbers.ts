@@ -14,10 +14,11 @@ import { Furn, MARGIN_SIDE } from "../measures/furn.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
 import type { IxDoc, IxPage, IxWord } from "./doc.ts";
 
-export interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean; heading?: boolean; title?: string; whole?: true; unnumbered?: true }
+export interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; prefix?: string; hand?: boolean; heading?: boolean; title?: string; whole?: true; unnumbered?: true }
 export interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
 
-export const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
+export const NUM = /^([A-Z])?(\p{Nd}{1,2})[.,]$/u, JOINED = /^([A-Z])?(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
+const PREFIXED_DIGITS = /^[A-Z]?\p{Nd}{1,2}$/u;
 export const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 const CONTINUED = /^\(?continued\b/i;
 export const HEAD_NUM = /^Q?(\p{Nd}{1,2}):?$/u, DASH_START = /^[—–―:-]/, PAGE_REF = /\(?\bpages?\s*\p{Nd}+(?:\s*[–−-]\s*\p{Nd}+)?\)?$/iu, COVER_TOTAL = /Total marks\s*[—–―-]\s*\p{Nd}/u;
@@ -38,7 +39,7 @@ export function candidates(page: IxPage, headWord: string, cover: boolean): Cand
                                                     // cover, alone on its line: N5 French 2023's "Text 1" under its paper's total, no list's)
       continue;
     }
-    if (DIGITS.test(text)) {                       // (its stop set apart: "17 .", revised Higher Chemistry 2012)
+    if (PREFIXED_DIGITS.test(text)) {              // (its stop set apart: "17 .", revised Higher Chemistry 2012)
       const stop = line.find((v) => v.text === "." && v.row === w.row && 0 <= v.box[0] - w.box[2] && v.box[0] - w.box[2] < 3);   // (on its
                                                     // baseline: a raised decimal point is no stop, "3·2", old AH Chemistry 2007)
       if (stop) { line = line.filter((v) => v !== stop); box = [w.box[0], Math.min(w.box[1], stop.box[1]), stop.box[2], Math.max(w.box[3], stop.box[3])]; text += "."; }
@@ -57,7 +58,7 @@ export function candidates(page: IxPage, headWord: string, cover: boolean): Cand
     const next = line.filter((v) => v.box[0] >= box[2] - 0.5).sort((a, b) => a.box[0] - b.box[0])[0];
     if (next && CONTINUED.test(strip(next.text))) continue;   // (a question running on: "1. (continued)" would read as Paper 2's
                                                     // restart in a paper of few questions, AH Statistics' Paper 1)
-    out.push({ q: Number(m[1]), x, y: box[1], box, face: faceOf(w.family), bold: w.bold, label: !!next && LABEL_START.test(strip(next.text)) });
+    out.push({ q: Number(m[2]), x, y: box[1], box, face: faceOf(w.family), bold: w.bold, label: !!next && LABEL_START.test(strip(next.text)), ...(m[1] ? { prefix: m[1] } : {}) });
   }
   const ors = ws.filter((w) => w.text === "OR").map((w) => w.box[1]);   // (a rubric's list of choices is no questions' headings: "Question 3 —
   const ack = ws.find((w) => ACK_TITLE.test(strip(w.text)))?.box[1] ?? Infinity;   // (nor an acknowledgement's: "Text 1 - ever/shutterstock.com", N5 French 2016)

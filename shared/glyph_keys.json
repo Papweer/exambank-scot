@@ -149,7 +149,10 @@
    "c": "+",
    "note": "old_ah_2013_ms p6, \"1 + u\""
   },
-  "478127161d603825": {"c": "⎟", "note": "SymbolMT's parenrightex, gid 184, adv 0.384: PDFs name it U+00F7 ÷ (Higher Mathematics 2021 scheme Q12's column vector); a true ÷ is another glyph"},
+  "478127161d603825": {
+   "c": "⎟",
+   "note": "SymbolMT's parenrightex, gid 184, adv 0.384: PDFs name it U+00F7 ÷ (Higher Mathematics 2021 scheme Q12's column vector); a true ÷ is another glyph"
+  },
   "48580d5dadc5f18d": {
    "c": "+",
    "note": "ah-chemistry old_ah_2008_paper p5: drawn alone, read by eye"
@@ -1277,6 +1280,22 @@
   "6e8f00b64bf57cc4": {
    "c": "ó",
    "note": "ah-history modern_2018_paper p5 (\"Fergus Mór\"): a small letter its text layer calls \"Ó\""
+  },
+  "fc55456b96ac2315": {
+   "c": "t",
+   "note": "proposed by the naming tool from fc55456b96ac2315 (1.00): old_ah_2013_ms:3"
+  },
+  "60ab71253cf03d95": {
+   "c": "d",
+   "note": "proposed by the naming tool from 60ab71253cf03d95 (1.00): old_ah_2013_ms:3"
+  },
+  "f37fcc052ef828e6": {
+   "c": "2",
+   "note": "proposed by the naming tool from f37fcc052ef828e6 (1.00): old_ah_2013_ms:3"
+  },
+  "51ef83c240dded8d": {
+   "c": "°",
+   "note": "proposed by the naming tool from 51ef83c240dded8d (1.00): old_ah_2014_ms:8"
   }
  },
  "frozen": {

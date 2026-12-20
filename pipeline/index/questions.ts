@@ -104,7 +104,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   }
   const studies = caseStudies(ix, sections(ix));   // (a case study's own numbered lists are no questions')
   for (let p = 0; p < ix.pages; p++) pageCands[p]!.cands = pageCands[p]!.cands.filter((c) => !studies.some((b) => within(b, p, c.y)));
-  const anchorsWith = (style: { face: string; bold: boolean; heading: boolean } | null): Anchor[] => {
+  const anchorsWith = (style: { face: string; bold: boolean; heading: boolean; prefixed: boolean } | null): Anchor[] => {
     const anchors: Anchor[] = [];
     let expected = 1, part = 1;
     for (let p = 0; p < ix.pages; p++) {
@@ -125,9 +125,11 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
         return { ...c, page: p, part, col, two: isTwo, zone, wide };
       }).sort((a, b) => a.zone - b.zone || a.col - b.col || a.y - b.y);
       for (const c of placed) {
-        if (restarts && c.q === 1 && expected > (part === 1 ? restartAfter : 2) && part < ix.series.parts && anchors.length && p > anchors[anchors.length - 1]!.page) { part++; expected = 1; }   // (a third section
-                                                    // numbered from 1 again: old Higher Biology's Section C)
         const last = anchors[anchors.length - 1];
+        const newSection = !!c.prefix && !!last?.prefix && c.prefix !== last.prefix;
+        if (restarts && c.q === 1 && expected > (part === 1 ? restartAfter : 2) && part < ix.series.parts && last && (p > last.page || newSection)) { part++; expected = 1; }   // (a third section
+                                                    // numbered from 1 again: old Higher Biology's Section C; or a new section letter: old AH Applied Mathematics' A1/B1)
+        if (last && last.part === part && newSection) continue;   // (a number from another section letter never runs on the current one)
         const at = (q: number) => placed.some((o) => o.q === q && Math.abs(o.x - c.x) <= HOME);
         const setRight = c.q === expected && last !== undefined && last.page < p && at(c.q + 1) && !at(c.q - 1);   // (a page of questions set right round a
                                                     // passage's line numbers, N5 English 2016's Q33-36: the page's first, the next under it at its x, no list
@@ -138,7 +140,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
                                                     // and Q8 after it stands back at the margin; N5 Geography's indented rubric list of its headings stays out)
         const sole = c.heading && c.q === expected && !placed.some((o) => o !== c && o.q === c.q);   // (the only number of the one expected:
                                                     // Higher ESOL 2023's "Question 17: Match each person …" among "16." and "18.")
-        if (style && !c.hand && !!c.heading !== style.heading && !sole) continue;   // (a paper numbering by headings: no "1." of a list)
+        if (style && !c.hand && (!!c.heading !== style.heading && !sole || !!c.prefix !== style.prefixed)) continue;   // (a paper numbering by headings or section letters: no "1." of a list)
         if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
                                                     // weight varies, N5 Physics 2014's "2." printed regular)
         if (style && c.face && c.bold !== style.bold && c.q !== expected) continue;   // (the weight only for the number
@@ -150,13 +152,13 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   };
   // (G2: the style the paper's first three consecutive numbers share, then every number in it)
   const loose = anchorsWith(null);
-  let style: { face: string; bold: boolean; heading: boolean } | null = null;
+  let style: { face: string; bold: boolean; heading: boolean; prefixed: boolean } | null = null;
   for (let i = 0; i + 2 < loose.length && !style; i++) {
     const [a, b, c] = [loose[i]!, loose[i + 1]!, loose[i + 2]!];
     if (b.q === a.q + 1 && c.q === b.q + 1 && b.part === a.part && c.part === a.part && a.face && a.face === b.face && b.face === c.face
-      && !!a.heading === !!b.heading && !!b.heading === !!c.heading) style = { face: a.face, bold: a.bold, heading: !!a.heading };
+      && !!a.heading === !!b.heading && !!b.heading === !!c.heading && !!a.prefix === !!b.prefix && !!b.prefix === !!c.prefix) style = { face: a.face, bold: a.bold, heading: !!a.heading, prefixed: !!a.prefix };
   }
-  if (!style && loose[0]?.face) style = { face: loose[0].face, bold: loose[0].bold, heading: !!loose[0].heading };   // (else the first number's: AH
+  if (!style && loose[0]?.face) style = { face: loose[0].face, bold: loose[0].bold, heading: !!loose[0].heading, prefixed: !!loose[0].prefix };   // (else the first number's: AH
   const anchors = style ? anchorsWith(style) : loose;                                 // Computing Science 2017's boxed steps)
   // regions
   const zones = new Map<number, Set<number>>();

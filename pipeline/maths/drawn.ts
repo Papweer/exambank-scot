@@ -30,7 +30,7 @@ export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "¨": 
   // the v, on its baseline)
   "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };
 const COMBINING = /^\p{Mn}$/u;
-const SPACING = "ˆ˜¯";              // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines; X̄, Cambria Math's)
+const SPACING = "ˆ˜¯¨";             // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines; X̄, Cambria Math's; old AH Mechanics 2012 MS A10's ẍ)
 export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
 export const EXTENDER = "⎯";        // an arrow's extender
 const WORD_EXTENDER = "\u20D7";     // (Word's: an equation's stretched arrow, its head and these overlapping along it)
@@ -416,12 +416,12 @@ export function accents(glyphs: readonly MG[]): MG[] {
     const bar = a.c === EXTENDER;                     // (an extender in any face, no arrow's: touching no head nor extender)
     if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a) && !SPACING.includes(a.c)) || long.has(a)) continue;
     if (bar && glyphs.some((e) => e !== a && (e.c === EXTENDER || ARROWS.includes(e.c)) && near(a, e))) continue;
-    const cx = (a.box[0] + a.box[2]) / 2;
+    const cx = a.ink[2] > a.ink[0] ? (a.ink[0] + a.ink[2]) / 2 : (a.box[0] + a.box[2]) / 2;
     // a spacing hat in another face stands a little off its letter's middle: AH Statistics 2021 Q10's p̂ q̂
     const over = SPACING.includes(a.c) ? 0.15 * a.size : 0;
     const under = glyphs.filter((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] - over <= cx && cx <= g.box[2] + over
-      // its baseline a little under the letter's, its ink over it
-      && (0 < g.y - a.y ? g.y - a.y < g.size : over > 0 && g.y - a.y > -0.2 * g.size && a.ink[3] <= g.ink[1] + 1));
+      // its baseline a little under the letter's, its ink over it (Symbol's 0xF8E5 radicalex sets its baseline 0.33 em low: old AH Statistics 2012 A7's x̄ ȳ)
+      && (0 < g.y - a.y ? g.y - a.y < g.size : over > 0 && g.y - a.y > -0.4 * g.size && a.ink[3] <= g.ink[1] + 1));
     if (!under.length) continue;
     let best = under[0]!;
     for (const g of under) if (g.y - a.y < best.y - a.y) best = g;
@@ -431,6 +431,19 @@ export function accents(glyphs: readonly MG[]): MG[] {
       gone.add(first).add(a);
       acc.set(best, { ...a, c: "¨", also: first, box: union(first.box, a.box), ink: union(first.ink, a.ink) });
     } else acc.set(best, a);
+  }
+  // two small Symbol middle dots set directly over one letter: Word's Equation Editor prints ẍ so (old AH Mechanics 2015 MS A10)
+  const dots = new Map<MG, MG[]>();
+  for (const a of glyphs) {
+    if (a.c !== "⋅" || gone.has(a)) continue;
+    const cx = (a.ink[0] + a.ink[2]) / 2;
+    const base = glyphs.find((g) => isAlpha(g.c) && !acc.has(g) && a.size < 0.8 * g.size && g.box[0] <= cx && cx <= g.box[2] && 0 < g.y - a.y && g.y - a.y < g.size && a.ink[3] <= g.ink[1]);
+    if (base) (dots.get(base) ?? dots.set(base, []).get(base)!).push(a);
+  }
+  for (const [base, pair] of dots) if (pair.length === 2 && Math.abs(pair[0]!.y - pair[1]!.y) < BASELINE) {
+    const [first, second] = pair as [MG, MG];
+    gone.add(first).add(second);
+    acc.set(base, { ...second, c: "¨", also: first, box: union(first.box, second.box), ink: union(first.ink, second.ink) });
   }
   if (!acc.size) return [...glyphs];
   for (const a of acc.values()) gone.add(a);

@@ -214,7 +214,7 @@ def left_out(paper, part, q):
     printed under a heading whose title says one of its headings (the index's context: History's essays), worth its
     marks or more (Higher Sociology's essay), or of its sections, the index's (AH Business Management's Section 1)"""
     lo = series(paper).get("left_out", {})
-    if [part, q] in lo.get("q", []) or part in lo.get("parts", []):
+    if [part, q] in lo.get("q", []) or part in lo.get("parts", []) or question_id(paper, part, q) in lo.get("ids", []):
         return True
     e = next((x for x in load_paper_index(_key(paper))["questions"] if x["part"] == part and x["q"] == q), {})
     if e.get("unmapped") or e.get("removed") or e.get("software") or e.get("marks") == 0:   # (it names a map extract its

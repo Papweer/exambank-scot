@@ -118,7 +118,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const lines = readLines(p.ix, supp ? ixDoc(supp, suppMeasures!) : null, questions, parts, sheets, gone.left);
   const maps = readMaps(course, paper, questions);
   const lo = course.series(paper).left_out, out = (w: { part: number; q: number }) =>
-    (lo?.q ?? []).some(([pt, n]) => pt === w.part && n === w.q), kept = written.findIndex((w) => !out(w));   // (the series' left-out
+    (lo?.q ?? []).some(([pt, n]) => pt === w.part && n === w.q) || !!lo?.parts?.includes(w.part) || !!lo?.ids?.includes(course.questionId(paper, w.part, w.q)), kept = written.findIndex((w) => !out(w));   // (the series' left-out
   const after = kept > 0 && written[kept]!.regions.length && written[kept - 1]!.regions.length ? {                  //  questions:
     from: { page: written[kept - 1]!.regions.at(-1)!.page, y: written[kept - 1]!.regions.at(-1)!.rect[3] },        //  the index file is
     to: { page: written[kept]!.regions[0]!.page, y: written[kept]!.regions[0]!.rect[1] } } : undefined;            //  being written)

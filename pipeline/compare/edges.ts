@@ -22,7 +22,8 @@ export function checkSlots(c: Checking): void {
     if (o.k === "num" && !shown) continue;              // (a number shown once, in the first frame)
     rep.slots.n++;
     const label = (s: string) => plain(s).toLowerCase(), lastLevel = (s: string) => /\(([^()]*)\)[.:]?$/.exec(s.replace(/\s/g, ""))?.[1] ?? s;
-    const same = o.k === "label" ? [unnumbered(printedText), lastLevel(unnumbered(printedText))].some((p) => label(shown) === label(p)) : plain(shown) === plain(printedText);
+    const same = o.k === "label" ? [unnumbered(printedText), lastLevel(unnumbered(printedText))].some((p) => label(shown) === label(p))
+      : plain(shown) === plain(printedText).replace(/^[A-Z](?=\d+$)/, "");
     if (!same) rep.slots.bad.push({ id: o.id, box: at(o), why: `shows "${shown}", printed "${printedText}"` });
   }
   if (f.marks) for (const [o] of all) {

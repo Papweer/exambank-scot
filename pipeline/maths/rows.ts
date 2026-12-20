@@ -61,7 +61,7 @@ const LIMIT_CENTRED = 0.3;          // em: and it stands centred on its sign wit
 const LIMIT_REACH = 0.3;
 const SIDE_LIMIT = 0.5;             // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
 export const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
-const SIDE_PAST = 0.5;              // em: and this far past its sign's top or foot at most
+const SIDE_PAST = 0.6;              // em: and this far past its sign's top or foot at most (old AH Mechanics 2009 MS B2's π/3)
 const PART_RUN = 0.3, PART_LEVEL = 0.15;   // em: a part's items this close along its line, this close to one baseline, run on
 
 /** the glyphs a line's size and baseline go by: never what MathType scales, unless the rest are its limits alone,

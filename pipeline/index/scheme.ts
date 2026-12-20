@@ -31,9 +31,11 @@ export interface SchemeQuestion {
 export interface Shared { part: number; title: string; regions: Region[] }
 
 const HEAD_LINES = 4;                // lines at most a part's heading at a page's top prints over its first question
-const PART_LINE = /^Part\s+\p{Nd}{1,2}$/u;
+const PART_LINE = /^(?:Part\s+\p{Nd}{1,2}|Section\s+[A-Z]\b)/iu;
 const STRIP = 60;                    // pt: at most this over the next question's header on a page of its own: its heading, no run-on
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
+const PREFIXED_NUM = /^([A-Z])(\p{Nd}{1,2})[.,]?$/u;     // ("A1.", "B2.": old AH Applied Mathematics' sections)
+const SECTION_LETTER = /^[A-Z]$/, BARE_NUM = /^(\p{Nd}{1,2})[.,]?$/u;   // ("A  1": old AH Applied Mathematics 2013-15's Question sub-columns)
 const EACH = /Instructions? for (?:each question|all questions)|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;   // ("Marking instructions for all questions": AH English's grid)
 const SCRIPT = 0.75;                // of the page's text size: a raised digit, no number of a question
 const COLUMN = 4;                   // pt: numbers this far apart along stand in one column
@@ -135,10 +137,12 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   const v = vocabulary(ix.course).index, ends = new RegExp(v.ends), paperTwo = new RegExp(v.paperTwo), wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
   const anchors: { q: number; page: number; y: number; box: Box }[] = [];
   let expected = firstQ, column: number | null = null, weight: boolean | null = null, lettered = false;
+  const parityCol: [number | null, number | null] = [null, null];
   if (after) after = sectionHead(ix, after) ?? after;   // (a further section's numbers from its heading on: the points of
                                                     // the essay before it, "2." at x 122 of an 842 pt page, are none, old AH Biology)
-  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; heading: boolean; hand?: boolean; coded?: boolean;
+  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; heading: boolean; prefix?: string; hand?: boolean; coded?: boolean;
     under: boolean; firstRow: boolean };
+  const wantPrefix = ix.series.part_names?.[part - 1], sectionLetter = wantPrefix && SECTION_LETTER.test(wantPrefix) ? wantPrefix : null;
   const all: Found[] = [], glued = new RegExp(`^${v.questionWord}(\\p{Nd}{1,2})\\.?$`, "iu");   // ("Question79", AH History 2016 MS)
   const hand = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_ms$/, ""), "scheme", part);   // (misprinted headings)
   for (let p = startPage; p < ix.pages; p++) {
@@ -148,16 +152,35 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     const bands = ws.filter((w) => /^Marks?$/.test(strip(w.text)) && w.box[0] < W * 0.16);
     const found: Omit<Found, "under" | "firstRow">[] = [], body = median(ws.map((w) => w.size));
     for (const w of ws) {
-      if (w.box[0] > W * 0.16) continue;
-      if (w.size < SCRIPT * body && !CODED.test(strip(w.text))) continue;   // (a bullet's raised number in the number column, "•³", Higher
+      const raw = strip(w.text);
+      if (w.box[0] > W * (sectionLetter && PREFIXED_NUM.test(raw) ? 0.2 : 0.16)) continue;   // (mirrored odd/even margins: old AH Mechanics 2006-07 MS at 0.183 W)
+      if (w.size < SCRIPT * body && !CODED.test(raw)) continue;   // (a bullet's raised number in the number column, "•³", Higher
                                                     // Mathematics 2015 MS; never a code, old Higher 2009 MS's "1.21" at 6 pt in its table)
-      const word = strip(w.text).toLowerCase(), after = word === v.questionWord.toLowerCase() || word === `${v.questionWord.toLowerCase()}s` ? numberAfter(w) : undefined, g = glued.exec(strip(w.text));
+      const word = raw.toLowerCase(), after = word === v.questionWord.toLowerCase() || word === `${v.questionWord.toLowerCase()}s` ? numberAfter(w) : undefined, g = glued.exec(raw);
       if (after || g) {                            // (G13: a "Question 6" heading, AH History's, the question repeated after it)
         found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : HEAD_NUMBER.exec(strip(after!.text))![1]), x: w.box[0],
           box: after ? [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])] : w.box, parted: false, bold: w.bold, letter: false, heading: true });
         continue;
       }
-      const c = CODED.exec(strip(w.text)), m = c ? null : NUM.exec(strip(w.text));
+      if (sectionLetter) {
+        const pm = PREFIXED_NUM.exec(raw);
+        if (pm && !ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0]) && !inNotes(pg, w)) {
+          const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
+          found.push({ page: p, y: w.box[1], n: Number(pm[2]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: false, heading: false, prefix: pm[1] });
+          continue;
+        }
+        if (SECTION_LETTER.test(raw) && !ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0]) && !inNotes(pg, w)) {
+          const num = ws.filter((o) => o !== w && sameLine(o.box, w.box) && o.box[0] >= w.box[2] - 0.5 && o.box[0] - w.box[2] < 35).sort((a, b) => a.box[0] - b.box[0])[0];
+          const bm = num && num.box[0] < W * 0.16 ? BARE_NUM.exec(strip(num.text)) : null;
+          if (bm) {
+            const box: Box = [w.box[0], Math.min(w.box[1], num!.box[1]), num!.box[2], Math.max(w.box[3], num!.box[3])];
+            const parted = ws.some((o) => sameLine(o.box, box) && 0 <= o.box[0] - box[2] && o.box[0] - box[2] < 30 && /^\(?a\)?$/.test(strip(o.text)));
+            found.push({ page: p, y: box[1], n: Number(bm[1]), x: w.box[0], box, parted, bold: w.bold, letter: false, heading: false, prefix: raw });
+            continue;
+          }
+        }
+      }
+      const c = CODED.exec(raw), m = c ? null : NUM.exec(raw);
       if (c ? Number(c[1]) !== part : !m) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0]) || inNotes(pg, w)) continue;
       if (!c && bands.some((h) => h.box[3] < w.box[1] && Math.abs(h.box[0] - w.box[0]) < BAND_COLUMN) && !head.some((h) => h.box[0] - 2 <= w.box[0] && w.box[0] <= h.box[2])) continue;   // (a
@@ -175,8 +198,8 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       firstRow: head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16)) });
   }
   const fits = (f: Found) => !(after && (f.page < after.page || (f.page === after.page && f.y <= after.y)))   // (a further
-    && !(column !== null && f.x - column > 15 && !f.under);   // section's: after the one before's last, or its own heading on
-                                                    // a later page; never right of the first one's column)
+    && !(f.prefix ? parityCol[(f.page % 2) as 0 | 1] !== null && f.x - parityCol[(f.page % 2) as 0 | 1]! > 15 && !f.under : column !== null && f.x - column > 15 && !f.under);   // section's: after the one before's last, or its own heading on
+                                                    // a later page; never right of the first one's column; mirrored margins per parity)
   // (one of the other weight is the expected question when none of the questions' weight with its number comes before
   // that weight's next question, one or two past it: Higher History 2015-16 MS set "3.", "6.", "12." regular among bold
   // numbers; AH Mathematics 2016 MS's points "1." to "4.", regular under each bold question, are none)
@@ -194,8 +217,12 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   const headed = new Set(all.filter((f) => f.heading && firstQ <= f.n && f.n <= lastQ).map((f) => f.n)).size >= Math.min(3, lastQ - firstQ + 1);
   // (nor a scheme coding them, "1.01" to "1.11": old Higher Mathematics 2007 MS's instructions to markers "1." to "7." before them)
   const coded = new Set(all.filter((f) => f.coded && firstQ <= f.n && f.n <= lastQ).map((f) => f.n)).size >= Math.min(3, lastQ - firstQ + 1);
+  // (nor one prefixing them by its section letter, "A1." / "B1." or "A  1": old AH Applied Mathematics)
+  const prefixed = !!sectionLetter && new Set(all.filter((f) => f.prefix === sectionLetter && firstQ <= f.n && f.n <= lastQ).map((f) => f.n)).size >= Math.min(3, lastQ - firstQ + 1);
   all.forEach((f, i) => {
     if (!fits(f) || !(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) return;
+    if (f.prefix && (!prefixed || f.prefix !== sectionLetter) && !f.hand) return;
+    if (prefixed && !f.prefix && !f.hand && !(f.n === expected && !all.slice(i + 1).some((g) => g.prefix === sectionLetter && g.n === expected && fits(g)))) return;
     if (headed && !f.heading && !f.hand && !(f.parted && all.slice(0, i).some((g) => g.heading && g.n === f.n && g.page === f.page))) return;
     if (f.heading && all.slice(i + 1).some((g) => !g.heading && g.n === f.n && g.page === f.page && fits(g) && (!headed || g.parted))) return;   // (a title over its table, its number
                                                     // in the first row: the row starts there, the header its own, Higher Geography 2021 MS's "Question 4: Energy";
@@ -210,6 +237,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     lettered ||= f.letter;
     expected = f.n + 1;
     column ??= f.x;
+    parityCol[(f.page % 2) as 0 | 1] ??= f.x;
     weight ??= f.bold;
   });
   const out: SchemeQuestion[] = [], heads = new Map<number, Region>();   // (a question's header row, above its number)
