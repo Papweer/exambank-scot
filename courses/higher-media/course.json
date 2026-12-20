@@ -1,0 +1,107 @@
+{
+ "id": "higher-media",
+ "name": "Higher Media",
+ "level": "Higher",
+ "subject": "Media",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2022,
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2022 on)",
+   "short": "H 2022–",
+   "sections": true,
+   "paper_sections": [
+    "content",
+    "role"
+   ]
+  },
+  {
+   "id": "revised",
+   "folder": "modern",
+   "from": 2019,
+   "to": 2021,
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019–21)",
+   "short": "H 2019–21",
+   "sections": true,
+   "paper_sections": [
+    "content",
+    "role"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "vocabulary": {
+  "index": {
+   "paperTwo": "The role of media"
+  }
+ },
+ "exam": {
+  "content": {
+   "name": "Analysis of media content",
+   "short": "Paper 1",
+   "marks": 30,
+   "minutes": 105
+  },
+  "role": {
+   "name": "The role of media",
+   "short": "Paper 2",
+   "marks": 20,
+   "minutes": 60
+  }
+ },
+ "units_short": {
+  "CONTENT": "Media content",
+  "TEXT": "Media texts",
+  "ROLE": "Role of media",
+  "OFF": "Old course topics"
+ },
+ "essays": [
+  {
+   "series": ["current", "revised"],
+   "marks": 10,
+   "criteria": [
+    {"marks": 10, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]}
+   ]
+  },
+  {
+   "series": ["current", "revised"],
+   "sections": ["role"],
+   "marks": 20,
+   "criteria": [
+    {"name": "Discussion", "marks": 10, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]},
+    {"name": "References to media content", "marks": 10, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]}
+   ]
+  }
+ ]
+}

@@ -27,21 +27,22 @@ cannot give whole (`Course.leftOut`):
 | Accounting (N5, Higher, AH) | As above |
 | Dance (N5, Higher) | The candidate's own dancing and chosen works |
 
-Not in the bank yet: Gàidhlig; Higher and AH Modern Studies and RMPS; Politics; Drama (N5, Higher); Higher Media.
+Not in the bank yet: Gàidhlig.
 
 Kept:
 
-- a short source with its question, even several together; a scenario or data inside a question; a map many questions
-  use; a picture with its question;
+- a short source with its question, even several together (including Modern Studies' and Politics' per-question source
+  sets); a scenario or data inside a question; a map many questions use; a picture with its question;
 - a case study or passage that sets the scene for questions marked on the course's knowledge: N5 and Higher Business
   Management's Section 1, AH Economics' Section 1, Environmental Science's case studies, AH Biology's passage question;
 - a case study or passage the questions are marked on, its own booklet shown beside them: AH Business Management's Case
   Study (2019's lost for copyright); N5 and Higher English's reading passages and Scottish text extracts, with the lines
   each question names (Higher's 2017 and 2018 reading passages lost for copyright; N5's printed in its paper), AH
   English's Textual Analysis texts; N5, Higher and AH Latin's prescribed texts, a sheet each author, with the lines
-  each question names;
+  each question names; N5 Drama's Section 2 stimuli;
 - extended answers marked point by point;
 - a passage translated whole, the scheme's blocks its parts: N5, Higher and AH Latin's Translating;
 - essays marked against a grid or bands, each criterion its own mark (`essays` in `course.json`), or the question's
   marks where the grid sets no split: Higher History's Paper 1, AH History, Higher Philosophy's Paper 1, Higher and AH
-  Classical Studies, Higher Sociology, N5 and Higher English's critical essays, AH English's Literary Study.
+  Classical Studies, Higher Sociology, N5 and Higher English's critical essays, AH English's Literary Study, AH Modern
+  Studies, Higher and AH RMPS, Higher Politics' Paper 2, Higher Drama, Higher Media.

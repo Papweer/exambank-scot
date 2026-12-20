@@ -1,0 +1,68 @@
+{
+ "id": "n5-drama",
+ "name": "National 5 Drama",
+ "level": "National 5",
+ "subject": "Drama",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "evaluation",
+    "devising"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17",
+   "sections": [
+    "evaluation",
+    "devising"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "evaluation": {
+   "name": "Evaluation of self and others",
+   "short": "Evaluation",
+   "marks": 20,
+   "minutes": 30
+  },
+  "devising": {
+   "name": "Creating a drama",
+   "short": "Creating a drama",
+   "marks": 40,
+   "minutes": 60
+  }
+ },
+ "units_short": {
+  "EVALUATION": "Evaluation",
+  "DEVISING": "Creating a drama",
+  "OFF": "Old course topics"
+ }
+}

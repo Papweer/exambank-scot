@@ -1,0 +1,96 @@
+{
+ "id": "higher-drama",
+ "name": "Higher Drama",
+ "level": "Higher",
+ "subject": "Drama",
+ "family": "expressive",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2026,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2026 on)",
+   "short": "H 2026–",
+   "sections": [
+    "text",
+    "analysis"
+   ]
+  },
+  {
+   "id": "cfe",
+   "folder": "modern",
+   "from": 2019,
+   "to": 2025,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019–25)",
+   "short": "H 2019–25",
+   "sections": [
+    "text",
+    "application",
+    "analysis"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2017–18)",
+   "short": "H 2017–18",
+   "sections": [
+    "text",
+    "analysis"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "text": {
+   "name": "Theatre production: text in context",
+   "short": "Text in context",
+   "marks": 20,
+   "minutes": 60
+  },
+  "analysis": {
+   "name": "Performance analysis",
+   "short": "Analysis",
+   "marks": 20,
+   "minutes": 60
+  }
+ },
+ "units_short": {
+  "TEXT": "Text in context",
+  "APPLICATION": "Application",
+  "ANALYSIS": "Performance analysis",
+  "OFF": "Old course topics"
+ },
+ "essays": [
+  {
+   "series": ["current"],
+   "marks": 20,
+   "criteria": [
+    {"marks": 20, "bands": [[0, 2], [3, 6], [7, 9], [10, 13], [14, 17], [18, 20]]}
+   ]
+  }
+ ]
+}

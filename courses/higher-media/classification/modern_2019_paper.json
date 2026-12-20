@@ -1,0 +1,59 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10
+   },
+   {
+    "label": "b",
+    "marks": 10
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10
+   },
+   {
+    "label": "b",
+    "marks": 10
+   }
+  ],
+  "q": 2,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10
+   }
+  ],
+  "q": 3,
+  "type": "written"
+ },
+ {
+  "apart": true,
+  "marks": 20,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ }
+]

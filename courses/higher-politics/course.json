@@ -1,0 +1,90 @@
+{
+ "id": "higher-politics",
+ "name": "Higher Politics",
+ "level": "Higher",
+ "subject": "Politics",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "paper_sections": [
+    "paper1",
+    "paper2"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "paper1": {
+   "name": "Question paper 1",
+   "short": "Paper 1",
+   "marks": 52,
+   "minutes": 105
+  },
+  "paper2": {
+   "name": "Question paper 2",
+   "short": "Paper 2",
+   "marks": 28,
+   "minutes": 90
+  }
+ },
+ "units_short": {
+  "THEORY": "Political theory",
+  "SYSTEMS": "Political systems",
+  "PARTIES": "Parties and elections",
+  "SOURCES": "Source skills",
+  "OFF": "Old course topics"
+ },
+ "essays": [
+  {
+   "series": ["current"],
+   "sections": ["paper2"],
+   "marks": 8,
+   "criteria": [
+    {"name": "Analysis (points of comparison)", "marks": 3},
+    {"name": "Analysis (relationships and judgements)", "marks": 3},
+    {"name": "Overall conclusion", "marks": 2}
+   ]
+  },
+  {
+   "series": ["current"],
+   "sections": ["paper2"],
+   "marks": 20,
+   "criteria": [
+    {"name": "Interpretation (first part)", "marks": 6},
+    {"name": "Interpretation (second part)", "marks": 9},
+    {"name": "Evaluation of validity", "marks": 5}
+   ]
+  }
+ ]
+}

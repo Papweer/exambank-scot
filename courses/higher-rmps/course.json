@@ -1,0 +1,134 @@
+{
+ "id": "higher-rmps",
+ "name": "Higher Religious, Moral and Philosophical Studies",
+ "level": "Higher",
+ "subject": "Religious, Moral and Philosophical Studies",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "sections": [
+    "religion",
+    "morality",
+    "questions"
+   ],
+   "heading_sections": {
+    "RELIGIOUS AND PHILOSOPHICAL QUESTIONS": "questions"
+   }
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18",
+   "sections": [
+    "religion",
+    "morality",
+    "questions"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "vocabulary": {
+  "index": {
+   "paperTwo": "Religious and Philosophical Questions"
+  }
+ },
+ "exam": {
+  "religion": {
+   "name": "World religion",
+   "short": "World religion",
+   "marks": 30,
+   "minutes": 68
+  },
+  "morality": {
+   "name": "Morality and belief",
+   "short": "Morality",
+   "marks": 30,
+   "minutes": 67
+  },
+  "questions": {
+   "name": "Religious and philosophical questions",
+   "short": "Questions",
+   "marks": 20,
+   "minutes": 45
+  }
+ },
+ "units_short": {
+  "BUDDHISM": "Buddhism",
+  "CHRISTIANITY": "Christianity",
+  "HINDUISM": "Hinduism",
+  "ISLAM": "Islam",
+  "JUDAISM": "Judaism",
+  "SIKHISM": "Sikhism",
+  "JUSTICE": "Morality and justice",
+  "RELATIONS": "Morality and relationships",
+  "ENVIRONMENT": "Environment and global issues",
+  "MEDICINE": "Medicine and the human body",
+  "CONFLICT": "Morality and conflict",
+  "ORIGINS": "Origins",
+  "GOD": "The existence of God",
+  "EVIL": "Suffering and evil",
+  "MIRACLES": "Miracles",
+  "OFF": "Old course topics"
+ },
+ "unit_names": {
+  "BUDDHISM": "Buddhism",
+  "CHRISTIANITY": "Christianity",
+  "HINDUISM": "Hinduism",
+  "ISLAM": "Islam",
+  "JUDAISM": "Judaism",
+  "SIKHISM": "Sikhism",
+  "JUSTICE": "Morality and justice",
+  "RELATIONS": "Morality and relationships",
+  "ENVIRONMENT": "Environment and global issues",
+  "MEDICINE": "Medicine and the human body",
+  "CONFLICT": "Morality and conflict",
+  "ORIGINS": "Origins",
+  "GOD": "The existence of God",
+  "EVIL": "Suffering and evil",
+  "MIRACLES": "Miracles"
+ },
+ "essays": [
+  {
+   "series": ["current"],
+   "marks": 10,
+   "criteria": [
+    {"name": "Knowledge and understanding", "marks": 6},
+    {"name": "Analysis", "marks": 4}
+   ]
+  },
+  {
+   "series": ["current"],
+   "marks": 20,
+   "criteria": [
+    {"name": "Knowledge and understanding", "marks": 10},
+    {"name": "Analysis", "marks": 5},
+    {"name": "Evaluation", "marks": 5}
+   ]
+  }
+ ]
+}

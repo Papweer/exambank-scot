@@ -1,0 +1,91 @@
+{
+ "id": "ah-modern-studies",
+ "name": "Advanced Higher Modern Studies",
+ "level": "Advanced Higher",
+ "subject": "Modern Studies",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2021,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2021 on)",
+   "short": "AH 2021–",
+   "heading_sections": {
+    "PART A": "essays",
+    "PART B": "research"
+   }
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2016–19)",
+   "short": "AH 2016–19",
+   "heading_sections": {
+    "PART A": "essays",
+    "PART B": "research"
+   }
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "essays": {
+   "name": "Part A: Extended response",
+   "short": "Part A",
+   "marks": 60,
+   "minutes": 120
+  },
+  "research": {
+   "name": "Part B: Research methods and sources",
+   "short": "Part B",
+   "marks": 30,
+   "minutes": 60
+  }
+ },
+ "units_short": {
+  "POLITICS": "Political issues",
+  "LAW": "Law and order",
+  "INEQUALITY": "Social inequality",
+  "RESEARCH": "Research methods",
+  "OFF": "Old course topics"
+ },
+ "essays": [
+  {
+   "marks": 30,
+   "criteria": [
+    {"name": "Analysis", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]},
+    {"name": "Comparison", "marks": 6, "bands": [[0, 0], [1, 2], [3, 4], [5, 6]]},
+    {"name": "Evaluation", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]},
+    {"name": "Synthesising information", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}
+   ]
+  },
+  {
+   "marks": 15,
+   "criteria": [
+    {"name": "Analysis", "marks": 6, "bands": [[0, 0], [1, 2], [3, 4], [5, 6]]},
+    {"name": "Evaluation", "marks": 6, "bands": [[0, 0], [1, 2], [3, 4], [5, 6]]},
+    {"name": "Conclusion", "marks": 3, "bands": [[0, 0], [1, 1], [2, 2], [3, 3]]}
+   ]
+  }
+ ]
+}

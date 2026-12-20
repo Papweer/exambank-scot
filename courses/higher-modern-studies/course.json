@@ -1,0 +1,88 @@
+{
+ "id": "higher-modern-studies",
+ "name": "Higher Modern Studies",
+ "level": "Higher",
+ "subject": "Modern Studies",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "dates": true,
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "paper_sections": [
+    "paper1",
+    "paper2"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2015–18)",
+   "short": "H 2015–18"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "paper1": {
+   "name": "Question paper 1",
+   "short": "Paper 1",
+   "marks": 52,
+   "minutes": 105
+  },
+  "paper2": {
+   "name": "Question paper 2",
+   "short": "Paper 2",
+   "marks": 28,
+   "minutes": 75
+  }
+ },
+ "units_short": {
+  "DEMOCRACY": "Democracy in Scotland & UK",
+  "INEQUALITY": "Social inequality",
+  "CRIME": "Crime and the law",
+  "POWERS": "World powers",
+  "WORLD": "World issues",
+  "SOURCES": "Source skills",
+  "OFF": "Old course topics"
+ },
+ "essays": [
+  {
+   "series": ["current"],
+   "marks": 10,
+   "criteria": [
+    {"name": "Use of sources", "marks": 8},
+    {"name": "Objectivity or conclusion", "marks": 2}
+   ]
+  },
+  {
+   "series": ["current"],
+   "marks": 8,
+   "criteria": [
+    {"name": "Use of sources", "marks": 6},
+    {"name": "Reliability", "marks": 2}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "id": "ah-rmps",
+ "name": "Advanced Higher Religious, Moral and Philosophical Studies",
+ "level": "Advanced Higher",
+ "subject": "Religious, Moral and Philosophical Studies",
+ "family": "social",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_booklet": "lined",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2021,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2021 on)",
+   "short": "AH 2021–",
+   "sections": [
+    "philosophy",
+    "section2"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2017–19)",
+   "short": "AH 2017–19",
+   "sections": [
+    "philosophy",
+    "section2"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "philosophy": {
+   "name": "Philosophy of religion",
+   "short": "Philosophy",
+   "marks": 45,
+   "minutes": 90
+  },
+  "section2": {
+   "name": "Religious experience or Medical ethics",
+   "short": "Section 2",
+   "marks": 45,
+   "minutes": 90
+  }
+ },
+ "units_short": {
+  "PHILOSOPHY": "Philosophy of religion",
+  "EXPERIENCE": "Religious experience",
+  "MEDICAL": "Medical ethics",
+  "OFF": "Old course topics"
+ },
+ "essays": [
+  {
+   "series": ["current"],
+   "marks": 30,
+   "criteria": [
+    {"name": "Knowledge and understanding", "marks": 10, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]},
+    {"name": "Analysis", "marks": 10, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]},
+    {"name": "Evaluation", "marks": 10, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]}
+   ]
+  }
+ ]
+}
