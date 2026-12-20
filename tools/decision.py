@@ -787,13 +787,14 @@ def report(args):
             wp = _wording_prob(q)
             if wp >= 0.15:
                 wording.append((key, wp))
-            for f in [f for f in ("relationships", "depends_on") if f in q]:
-                odd = sorted(set(p.get(f, [])) ^ set(q[f]))
-                agree[f, not odd] += 1
-                for c in odd:
-                    v = q[f + "_probs"].get(c, 0)
-                    wrong.append((f, conf(v)))
-                    diffs.append(f"- {p['label']} {f}: `{c}` now {'in' if c in p.get(f, []) else 'out'}, decision {v:.2f}")
+            if p.get("topic"):
+                for f in [f for f in ("relationships", "depends_on") if f in q]:
+                    odd = sorted(set(p.get(f, [])) ^ set(q[f]))
+                    agree[f, not odd] += 1
+                    for c in odd:
+                        v = q[f + "_probs"].get(c, 0)
+                        wrong.append((f, conf(v)))
+                        diffs.append(f"- {p['label']} {f}: `{c}` now {'in' if c in p.get(f, []) else 'out'}, decision {v:.2f}")
             if "given_p" in q:
                 agree["given", q["given_p"] >= 0.5] += 1
                 if q["given_p"] < 0.85:
