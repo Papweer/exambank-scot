@@ -18,8 +18,9 @@ Answers, samples and reports live in courses/<course>/classification/decision/.
 Pass 1 asks each part's main topic (choice), its SKILLS.* topics (yes/no), a secondary-topic gate (yes/no), kind
 (choice), depends_on (yes/no), existing given (yes/no), material (choice, where configured), older wording (yes/no,
 where the prompt defines it), challenging (yes/no, where labelled), and dated (yes/no per question, where configured).
-Pass 2 automatically asks per-topic yes/no only for parts whose secondary-topic gate reaches EXTRA_GATE. OFF.* topics
-are always asked whenever the course has them. Relationships and routine stay as the recorded model answers made them.
+Pass 2 automatically asks per-topic yes/no only for parts whose secondary-topic gate reaches EXTRA_GATE or whose
+main-topic probability falls below TOPIC_SPLIT_GATE. OFF.* topics are always asked whenever the course has them.
+Relationships and routine stay as the recorded model answers made them.
 """
 import argparse, glob, hashlib, json, os, random, re, sys, time
 from collections import Counter
@@ -39,7 +40,8 @@ DATES = classify.DATES
 REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))
 MODEL = "gemini-decision-2"
 MOST_ASKED = 1000       # questions in one request: the API refuses more
-EXTRA_GATE = 0.30       # secondary-topic gate threshold triggering Pass 2
+EXTRA_GATE = 0.10       # secondary-topic gate threshold triggering Pass 2
+TOPIC_SPLIT_GATE = 0.85 # main-topic probability below which Pass 2 also checks secondary topics
 SCHEMA_VERSION = 2
 
 MATERIAL_NAMES = {
@@ -475,6 +477,15 @@ def _pack_batches(items, max_q):
     return batches
 
 
+def _needs_pass2(part):
+    if part.get("extra_checked"):
+        return False
+    if part.get("extra_p", 0) >= EXTRA_GATE:
+        return True
+    main = part.get("topic")
+    return bool(main and part.get("topic_probs", {}).get(main, 1.0) < TOPIC_SPLIT_GATE)
+
+
 def run(args):
     prompt = assemble_prompt(args.prompt)
     vocabulary(prompt)
@@ -494,7 +505,10 @@ def run(args):
     batches = _pack_batches([(qid, len(questions(prompt, qid, classify.current(qid) or {}, "q1_")[1])) for qid in todo], args.batch)
     tier = "PAID" if args.paid else "free"
     print(f"{COURSE} {args.name} (Pass 1, {tier}): {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
-    for qids, _ in batches:
+    next_ready = 0.0
+    for idx, (qids, _) in enumerate(batches):
+        if next_ready > time.time():
+            time.sleep(next_ready - time.time())
         start = time.time()
         asks, body = request(prompt, qids)
         r = gemini.post("decisions", body, paid=args.paid)
@@ -505,27 +519,29 @@ def run(args):
         save_json(path, got)
         print(f"  {' '.join(qids) if len(qids) < 3 else f'{qids[0]} … {qids[-1]}'}: {time.time() - start:.0f}s, "
               f"{used} tokens", flush=True)
-        time.sleep(max(0, start + used / per_minute * 60 + 1 - time.time()))
+        next_ready = start + used / per_minute * 60 + 1
 
     if args.no_pass2:
         return
-    # Pass 2: secondary non-skill topics for any part whose gate >= EXTRA_GATE
+    # Pass 2: secondary non-skill topics where extra_p >= EXTRA_GATE or top-1 topic_prob < TOPIC_SPLIT_GATE
     targets = []
     for qid in (pool if not args.only else [q for q in pool if q in args.only]):
         rec = got.get(qid)
         if not rec:
             continue
-        check = [(p["label"], p.get("topic")) for p in rec["answer"]["parts"]
-                 if p.get("extra_p", 0) >= EXTRA_GATE and not p.get("extra_checked")]
+        check = [(p["label"], p.get("topic")) for p in rec["answer"]["parts"] if _needs_pass2(p)]
         if check:
             n_asks = len(secondary_questions(prompt, qid, check, "q1_")[0])
-            targets.append(((qid, check), n_asks))
+            if n_asks:
+                targets.append(((qid, check), n_asks))
     if not targets:
         return
     p2_batches = _pack_batches(targets, args.batch)
     print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _ in targets)} parts across {len(targets)} "
           f"questions in {len(p2_batches)} requests", flush=True)
     for batch_targets, _ in p2_batches:
+        if next_ready > time.time():
+            time.sleep(next_ready - time.time())
         start = time.time()
         asks, body = secondary_request(prompt, batch_targets)
         r = gemini.post("decisions", body, paid=args.paid)
@@ -549,7 +565,7 @@ def run(args):
             got[qid]["pass2_of"] = len(batch_targets)
         save_json(path, got)
         print(f"  pass2 {len(batch_targets)} qs: {time.time() - start:.0f}s, {used} tokens", flush=True)
-        time.sleep(max(0, start + used / per_minute * 60 + 1 - time.time()))
+        next_ready = start + used / per_minute * 60 + 1
 
 
 # ---------- reporting, escalation, diff & apply ----------

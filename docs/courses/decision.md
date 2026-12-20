@@ -94,9 +94,9 @@ topic choice. `OFF.*` topics are always included whenever the course has them, r
 
 When `dates` is true, Pass 1 also asks one question-level yes-or-no (`dated`).
 
-**Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.30`
-(`EXTRA_GATE`). It asks a yes-or-no for every non-skill topic other than the part's main topic and merges any topic
-at `>= 0.50` into `topics`.
+**Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.10`
+(`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). It asks a yes-or-no for every
+non-skill topic other than the part's main topic and merges any topic at `>= 0.50` into `topics`.
 
 ## The answers
 
