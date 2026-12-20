@@ -344,17 +344,30 @@ def context_unit(e):
     with its part's and section's titles together (Higher Classical Studies' "Power and freedom" under Greece and under
     Rome; N5's "Pompeii" names one word, "The Roman World" the rest), a unit named as the part first (N5 Modern Studies'
     "Democracy in Scotland" under "Democracy in Scotland and the United Kingdom"), its part's title first where two tie,
-    or (None, None)"""
+    or (None, None) when no unit shares two words or a second unit also matches two context words outside the best's
+    match without the part title settling it (AH Modern Studies' joint unit-and-research sections)"""
     key = re.sub(r"_paper$", "", e["source"]["paper"])
     entry = next((x for x in load_paper_index(key)["questions"] if x["part"] == e["part"] and x["q"] == e["q"]), {})
     ctx = entry.get("context") or {}
     words = lambda t: set(re.findall(r"[a-z]{3,}", (t or "").lower())) - {"the", "and", "from", "its", "historical"}
-    part, section, best = words(ctx.get("part")), words(ctx.get("section")), (0, 0, 0, None)
+    part, section = words(ctx.get("part")), words(ctx.get("section"))
+    both = part | section
+    scored = []
     for code, name in taxonomy.load()["units"].items():
-        n = (part == words(name), len((part | section) & words(name)), len(part & words(name)))
-        if n > best[:3]:
-            best = (*n, code)
-    return (ctx.get("part") or ctx.get("section"), best[3]) if best[1] >= 2 else (None, None)
+        u = words(name)
+        matched = both & u
+        scored.append(((part == u, len(matched), len(part & u)), matched, code))
+    if not scored:
+        return (None, None)
+    best_score, best_matched, best_code = max(scored, key=lambda x: x[0])
+    if best_score[1] < 2:
+        return (None, None)
+    if not best_score[0] and any(
+        len(m) >= 2 and (m - best_matched) and best_score[2] <= s[2]
+        for s, m, c in scored if c != best_code
+    ):
+        return (None, None)
+    return (ctx.get("part") or ctx.get("section"), best_code)
 
 
 def question_text(e, q):
