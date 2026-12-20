@@ -40,7 +40,7 @@ DATES = classify.DATES
 REPORTED = tuple(p + "_" for p in CONFIG.get("reports_by_part", []))
 MODEL = "gemini-decision-2"
 MOST_ASKED = 1000       # questions in one request: the API refuses more
-FREE_MAX_CHARS = 110000 # input character budget per free-tier request (~30-35k tokens, under 50k/min cap)
+FREE_MAX_CHARS = 120000 # total input + asks character budget per free-tier request (~35k tokens, under 50k/min cap)
 EXTRA_GATE = 0.10       # secondary-topic gate threshold triggering Pass 2
 TOPIC_SPLIT_GATE = 0.85 # main-topic probability below which Pass 2 also checks secondary topics
 CHALLENGING_THRESHOLD = float(CONFIG.get("challenging_threshold", 0.5))
@@ -603,15 +603,16 @@ def prompt_hash(text):
 
 
 def _pack_batches(items, max_q, max_chars=None, base_chars=0):
-    """pack [(item, n_asks, qid)] into batches of at most max_q items, MOST_ASKED asks and (when set) max_chars chars"""
+    """pack [(item, n_asks, qid, ask_chars)] into batches of at most max_q items, MOST_ASKED asks and (when set)
+    max_chars combined input + asks characters"""
     by_id = {x["id"]: x for x in catalogue()} if max_chars else {}
     batches, cur_seen, cur_chars = [], {}, base_chars
-    for item, n, qid in items:
+    for item, n, qid, ask_chars in items:
         if n > MOST_ASKED:
             sys.exit(f"single question needs {n} asks (limit {MOST_ASKED}): {item}")
         if max_chars:
             probe_seen = dict(cur_seen)
-            add_chars = len(_decision_text(by_id[qid], load_question(qid), probe_seen, len(batches[-1][0]) + 1 if batches else 1))
+            add_chars = ask_chars + len(_decision_text(by_id[qid], load_question(qid), probe_seen, len(batches[-1][0]) + 1 if batches else 1))
         else:
             probe_seen, add_chars = {}, 0
         fits_q = bool(batches) and len(batches[-1][0]) < max_q and batches[-1][1] + n <= MOST_ASKED
@@ -623,7 +624,7 @@ def _pack_batches(items, max_q, max_chars=None, base_chars=0):
             batches.append(([item], n))
             if max_chars:
                 cur_seen = {}
-                cur_chars = base_chars + len(_decision_text(by_id[qid], load_question(qid), cur_seen, 1))
+                cur_chars = base_chars + ask_chars + len(_decision_text(by_id[qid], load_question(qid), cur_seen, 1))
     return batches
 
 
@@ -653,10 +654,11 @@ def run(args):
         pool = have["first"] + have["fresh"]
     todo = [q for q in pool if q not in got and (not args.only or q in args.only)]
     max_chars = None if args.paid else FREE_MAX_CHARS
-    batches = _pack_batches(
-        [(qid, len(questions(prompt, qid, classify.current(qid) or {}, "q1_")[1]), qid) for qid in todo],
-        args.batch, max_chars=max_chars, base_chars=len(prompt) + 500,
-    )
+    p1_items = []
+    for qid in todo:
+        these = questions(prompt, qid, classify.current(qid) or {}, "q1_")[1]
+        p1_items.append((qid, len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_chars else 0))
+    batches = _pack_batches(p1_items, args.batch, max_chars=max_chars, base_chars=len(prompt) + 500)
     tier = "PAID" if args.paid else "free"
     print(f"{COURSE} {args.name} (Pass 1, {tier}): {len(todo)} to ask in {len(batches)} requests, {len(got)} done", flush=True)
     next_ready = 0.0
@@ -685,13 +687,13 @@ def run(args):
             continue
         check = [(p["label"], p.get("topic")) for p in rec["answer"]["parts"] if _needs_pass2(p)]
         if check:
-            n_asks = len(secondary_questions(prompt, qid, check, "q1_")[0])
-            if n_asks:
-                targets.append(((qid, check), n_asks, qid))
+            these = secondary_questions(prompt, qid, check, "q1_")[0]
+            if these:
+                targets.append(((qid, check), len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_chars else 0))
     if not targets:
         return
     p2_batches = _pack_batches(targets, args.batch, max_chars=max_chars, base_chars=len(prompt) + 500)
-    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _, _ in targets)} parts across {len(targets)} "
+    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _, _, _ in targets)} parts across {len(targets)} "
           f"questions in {len(p2_batches)} requests", flush=True)
     for batch_targets, _ in p2_batches:
         if next_ready > time.time():
