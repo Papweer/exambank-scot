@@ -4,12 +4,12 @@ The prompt is assembled from taxonomy.md, shared/classification/kinds/<family>.m
 section in courses/<course>/decision.md overriding its generated counterpart (a complete decision.md still works as is).
 Answers, samples and reports live in courses/<course>/classification/decision/.
 
-  COURSE=<course> .venv/bin/python tools/decision.py prompt [--out FILE]
+  COURSE=<course> .venv/bin/python tools/decision.py prompt [--out FILE] [--no-topic]
   … decision.py sample [--per-paper N] [--old-off N] [--old-on N] [--seed S]
   … decision.py sample --fresh N [--seed S]
   … decision.py add ID…
-  … decision.py show ID… [--prompt F]
-  … decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]
+  … decision.py show ID… [--prompt F] [--no-topic]
+  … decision.py run NAME [--all] [--unlabelled] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2] [--no-topic]
   … decision.py report NAME [--against OTHER] [--challenging-threshold T]
   … decision.py escalate NAME [--out FILE] [--challenging-threshold T]
   … decision.py diff NAME [--challenging-threshold T]
@@ -297,9 +297,10 @@ def _taxonomy_intro_notes(vocab):
     return t_notes, k_notes, d_notes
 
 
-def assemble_prompt(path=None):
+def assemble_prompt(path=None, no_topic=False):
     """assemble a Decision 2 prompt from taxonomy.md and shared/classification/, with any section in
-    courses/<course>/decision.md (or --prompt) overriding its generated counterpart"""
+    courses/<course>/decision.md (or --prompt) overriding its generated counterpart. With no_topic=True,
+    omit TOPICS and TOPIC LIST so Pass 1 skips topic, skill and secondary-topic asks."""
     override_path = path or (PROMPT if os.path.exists(PROMPT) else None)
     preamble, overrides = parse_sections(open(override_path).read()) if override_path else ("", {})
     if path:                                            # (--prompt: use the given file verbatim)
@@ -307,8 +308,8 @@ def assemble_prompt(path=None):
 
     name = CONFIG["name"]
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    topic_list = _topic_list_from_taxonomy()
-    has_skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
+    topic_list = "" if no_topic else _topic_list_from_taxonomy()
+    has_skills = (not no_topic) and any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
     has_off = "- `OFF." in topic_list
     t_notes, k_notes, d_notes = _taxonomy_intro_notes(vocab)
 
@@ -317,7 +318,7 @@ def assemble_prompt(path=None):
         f"Teachers use the labels to build papers, and pupils use them to practise. Judge each label as an experienced "
         f"{name} teacher and marker would: one who knows the current course, its past papers and the course reports."
     )
-    topics_body = (
+    topics_body = "" if no_topic else (
         "A part's main topic is the topic from TOPIC LIST that its marks primarily test. Most parts need one topic. "
         "A part needs a second content topic besides its main topic only when a pupil who has learned every other "
         "topic of the course, but not that second topic, couldn't gain all its marks. Earlier levels of the same "
@@ -339,8 +340,10 @@ def assemble_prompt(path=None):
          "A marked part is what the marking instructions give marks to. A multiple-choice question, or a written "
          "question not split into parts, is one marked part. Judge each marked part on its own, given what the parts "
          "before it have set up."),
-        ("TOPICS", topics_body),
-        ("TOPIC LIST", topic_list),
+    ]
+    if not no_topic:
+        defaults += [("TOPICS", topics_body), ("TOPIC LIST", topic_list)]
+    defaults += [
         ("KIND OF TASK", kinds_body),
         ("DEPENDS ON",
          "A part depends on an earlier part when it can't be answered or understood without it: it uses that part's "
@@ -368,6 +371,8 @@ def assemble_prompt(path=None):
             parts.append(f"{head}\n\n{val}")
             emitted.add(head)
     skip_heads = set()
+    if no_topic:
+        skip_heads |= {"TOPICS", "TOPIC LIST"}
     if "challenging" in UNLABELLED:
         skip_heads.add("CHALLENGING")
     if not MATERIALS:
@@ -524,6 +529,10 @@ LEAD = ("\nEach question you're asked names the question and the part it's about
         "those of \"Which kind of task\" are KIND OF TASK's.\n")
 
 
+LEAD_NO_TOPIC = ("\nEach question you're asked names the question and the part it's about. "
+                 "The options of \"Which kind of task\" are KIND OF TASK's.\n")
+
+
 def _decision_text(entry, q, seen_sources=None, q_num=1):
     """classify.question_text trimmed for Decision 2: drop paper-wide principle:* grids, collapse repeated [diagram]
     lines, and deduplicate identical SOURCE and SUPPLEMENTARY SHEETS blocks within a batch."""
@@ -564,7 +573,8 @@ def _wrap_batch(prompt, items):
         text = _decision_text(by_id[qid], load_question(qid), seen_sources if len(items) > 1 else None, j)
         texts.append(f"QUESTION {j} OF {len(items)}\n\n{text}" if tag else text)
         qs.update(these)
-    lead = LEAD if len(items) == 1 else LEAD + (
+    base_lead = LEAD if "\nTOPIC LIST\n" in prompt else LEAD_NO_TOPIC
+    lead = base_lead if len(items) == 1 else base_lead + (
         f"There are {len(items)} questions below, each under its own heading "
         f"\"QUESTION n OF {len(items)}\". Judge each question on its own. "
         f"Where a question notes that a SOURCE or SUPPLEMENTARY SHEETS block is the same as an earlier question's, "
@@ -596,7 +606,7 @@ def secondary_request(prompt, targets):
 
 
 def show(args):
-    prompt = assemble_prompt(args.prompt)
+    prompt = assemble_prompt(args.prompt, no_topic=args.no_topic)
     _, body = request(prompt, args.ids)
     qs = body["questions"]
     counts = dict(Counter(re.sub(r"^(q\d+_)?(p\d+_)?", "", k).rstrip("0123456789") for k in qs))
@@ -610,7 +620,7 @@ def show(args):
 
 
 def prompt_cmd(args):
-    text = assemble_prompt(args.prompt)
+    text = assemble_prompt(args.prompt, no_topic=args.no_topic)
     if args.out:
         with open(args.out, "w") as fh:
             fh.write(text)
@@ -664,8 +674,13 @@ def _needs_pass2(part):
     return bool(main and part.get("topic_probs", {}).get(main, 1.0) < TOPIC_SPLIT_GATE)
 
 
+def _is_fully_labelled(qid):
+    cur = classify.current(qid)
+    return bool(cur and "on_course" in cur and cur.get("parts") and all(p.get("topic") and p.get("kind") for p in cur["parts"]))
+
+
 def run(args):
-    prompt = assemble_prompt(args.prompt)
+    prompt = assemble_prompt(args.prompt, no_topic=args.no_topic)
     vocabulary(prompt)
     path = os.path.join(OUT, f"{args.name}.json")
     asked = {"prompt": prompt_hash(prompt), "batch": args.batch, "schema": SCHEMA_VERSION}
@@ -679,6 +694,8 @@ def run(args):
     else:
         have = load_json(SAMPLE, {"first": [], "fresh": []})
         pool = have["first"] + have["fresh"]
+    if args.unlabelled:
+        pool = [q for q in pool if not _is_fully_labelled(q)]
     todo = [q for q in pool if q not in got and (not args.only or q in args.only)]
     max_tokens = None if args.paid else FREE_MAX_TOKENS
     p1_items = []
@@ -1211,6 +1228,7 @@ def _diff_and_apply(name, write=False, thr=0.5):
                                 p[f] = val
                             dirty = True
                 if write:
+                    p.setdefault("skills", [])
                     p.setdefault("relationships", [])
                     p.setdefault("given", "")
                     if not p.get("depends_on"):
@@ -1297,6 +1315,7 @@ def main():
     s = sub.add_parser("prompt")
     s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
     s.add_argument("--out", help="write the assembled prompt to a file")
+    s.add_argument("--no-topic", action="store_true", help="omit TOPICS and TOPIC LIST")
     s = sub.add_parser("sample")
     s.add_argument("--per-paper", type=int, default=4)
     s.add_argument("--old-off", type=int, default=8)
@@ -1309,7 +1328,9 @@ def main():
         s = sub.add_parser(name)
         s.add_argument("name" if name == "run" else "ids", nargs=None if name == "run" else "+")
         s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
+        s.add_argument("--no-topic", action="store_true", help="skip topic, skill and secondary-topic asks (topics set by rule)")
     s.add_argument("--all", action="store_true", help="run across every kept question in the course")
+    s.add_argument("--unlabelled", action="store_true", help="only questions missing on_course, topic or kind")
     s.add_argument("--batch", type=int, default=20, help="questions to a request")
     s.add_argument("--only", nargs="*")
     s.add_argument("--paid", action="store_true", help="use GEMINI_API_KEY_PAID (requires approval)")

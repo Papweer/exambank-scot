@@ -24,12 +24,12 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python tools/decision.py prompt [--prompt F] [--out FILE]` | Prints or writes the assembled prompt |
+| `.venv/bin/python tools/decision.py prompt [--prompt F] [--out FILE] [--no-topic]` | Prints or writes the assembled prompt |
 | `… decision.py sample [--per-paper N] [--old-off N] [--old-on N] [--seed S]` | The first sample (see below) |
 | `… decision.py sample --fresh N [--seed S]` | N more questions of each report paper, not yet sampled, scored apart as fresh |
 | `… decision.py add ID…` | Questions added to the first sample by hand |
-| `… decision.py show ID… [--prompt F]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
-| `… decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`), packed up to N questions, 1,000 asks and (on free runs) 44,000 estimated input tokens per request; answers in `NAME.json` |
+| `… decision.py show ID… [--prompt F] [--no-topic]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
+| `… decision.py run NAME [--all] [--unlabelled] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2] [--no-topic]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`, or only those missing `on_course`, `topic` or `kind` with `--unlabelled`), packed up to N questions, 1,000 asks and (on free runs) 44,000 estimated input tokens per request; answers in `NAME.json` |
 | `… decision.py report NAME [--against OTHER] [--challenging-threshold T]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, probability calibration bands, best F1 threshold, and token cost; differences in `NAME.md` |
 | `… decision.py escalate NAME [--out FILE] [--challenging-threshold T]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, dated notes, high-confidence `fixed` conflicts and low-confidence calls |
 | `… decision.py diff NAME [--challenging-threshold T]` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
@@ -39,7 +39,9 @@ The first sample takes, from each paper that `course.json` `reports_by_part` lis
 (4 by default) where some part has evidence, plus older questions (8 off the course and 7 on it by default). On
 unclassified courses or courses without part-by-part reports, it samples N questions per paper from the catalogue.
 
-`--prompt` takes a prompt file verbatim in place of the assembled prompt.
+`--prompt` takes a prompt file verbatim in place of the assembled prompt. `--no-topic` omits `TOPICS` and `TOPIC LIST`
+so Pass 1 asks only `kind`, `depends_on` and any other configured fields (used when topics come from deterministic
+rules or map directly from `kind`).
 
 `tools/gemini.py` makes the API calls. Free runs (the default) read `GEMINI_API_KEY` from `.env` and throttle to
 50,000 input tokens a minute. `--paid` reads `GEMINI_API_KEY_PAID` and defaults to 1,000,000 input tokens a minute.
