@@ -30,10 +30,10 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 | `… decision.py add ID…` | Questions added to the first sample by hand |
 | `… decision.py show ID… [--prompt F]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
 | `… decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`), packed up to N questions and 1,000 asks per request; answers in `NAME.json` |
-| `… decision.py report NAME [--against OTHER]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, and token cost; differences in `NAME.md` |
-| `… decision.py escalate NAME [--out FILE]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, dated notes, high-confidence `fixed` conflicts and low-confidence calls |
-| `… decision.py diff NAME` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
-| `… decision.py apply NAME [--write]` | Dry-run without `--write`; with `--write`, records the run in `runs.json` and updates non-`fixed` fields in `*_paper.json` |
+| `… decision.py report NAME [--against OTHER] [--challenging-threshold T]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, probability calibration bands, best F1 threshold, and token cost; differences in `NAME.md` |
+| `… decision.py escalate NAME [--out FILE] [--challenging-threshold T]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, dated notes, high-confidence `fixed` conflicts and low-confidence calls |
+| `… decision.py diff NAME [--challenging-threshold T]` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
+| `… decision.py apply NAME [--write] [--challenging-threshold T]` | Dry-run without `--write`; with `--write`, records the run in `runs.json` and updates non-`fixed` fields in `*_paper.json` |
 
 The first sample takes, from each paper that `course.json` `reports_by_part` lists, N questions of each question paper
 (4 by default) where some part has evidence, plus older questions (8 off the course and 7 on it by default). On
@@ -64,7 +64,8 @@ where it left off.
 - `KIND OF TASK` from `shared/classification/kinds/<family>.md`
 - `DEPENDS ON`, `MATERIAL` (when `course.json` sets `"materials": true`) and `DATED` (when `course.json` sets
   `"dates": true`) from `shared/classification/fields.md`
-- `CHALLENGING` from `courses/<course>/taxonomy.md` (`## Challenging`, unless `"challenging"` is in `unlabelled`)
+- `CHALLENGING` from `courses/<course>/taxonomy.md` (`## Challenging`, unless `"challenging"` is in `unlabelled`),
+  stripped of report metadata paragraphs and parenthetical year/question citations so exam IDs don't leak into the prompt
 
 If `courses/<course>/decision.md` exists, any capital-headed section in it (`HOW THE QUESTION IS GIVEN`, `TOPICS`,
 `TOPIC LIST`, `KIND OF TASK`, `DEPENDS ON`, `MATERIAL`, `DATED`, `CHALLENGING`, `OLDER WORDING`) overrides the
@@ -120,8 +121,13 @@ An answer has `on_course`, optional `dated` and `dated_p`, and `parts`. Each par
 ## The report, escalation and applying
 
 - `report` compares answers against `classification/*_paper.json` and `classify.reports_say()`. It flags off-course
-  leaks (existing `no`/`partial` predicted as `yes`), warns if the run has no `fresh` holdout questions, and prints
-  confusion matrices (`TP/FP/FN/TN`, precision, recall, F1 and always-no baseline) split between `first` and `fresh`.
+  leaks (existing `no`/`partial` predicted as `yes`), warns if the run has no `fresh` holdout questions, prints
+  confusion matrices (`TP/FP/FN/TN`, precision, recall, F1 and always-no baseline) split between `first` and `fresh`,
+  and reports `challenging_p` calibration bands plus the best F1 threshold on `fresh` (or all evidence when no fresh
+  split exists).
+- Per-course challenging threshold: `course.json` can set `"challenging_threshold"` (default `0.50`), and
+  `--challenging-threshold T` overrides it on `report`, `escalate`, `diff` and `apply` without re-calling the API.
+  `apply --write` writes the thresholded boolean into `*_paper.json` while keeping raw `challenging_p` in `runs.json`.
 - `escalate` collects parts needing text generation or review into `<name>-escalate.json`: missing or rejected
   `given` sentences (`given_p < 0.70`), `dated` questions lacking `dated_note`, disagreements at `>= 0.90` with
   existing `fixed` labels, and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).

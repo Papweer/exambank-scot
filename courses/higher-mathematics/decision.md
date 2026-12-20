@@ -82,55 +82,18 @@ When a paper leaves out the parts a part depends on, it prints a sentence in the
 
 CHALLENGING
 
-A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide it from the kind of task the part sets and the traps its marks turn on, as listed below, not from how long or how unusual it is. Challenging is separate from routine: a routine part can be challenging (a closed interval's ends, a transformation's shape), and a non-routine part can be one most candidates manage.
+A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. Challenging is separate from routine: a routine closed-interval check or graph sketch can be challenging, and a long standard procedure isn't.
 
-Not challenging: what most or many candidates manage, year after year.
-- Differentiating and integrating powers of x after simplifying, negative and fractional powers included, with the constant of integration; a differential equation dy/dx = f(x) with a condition.
-- The equation of a tangent to a curve; stationary points and their nature for a cubic; the rate of change at a point.
-- Where a function is strictly increasing or decreasing, when the question leads the candidate to f′(x).
-- The area between two curves, or under a curve wholly above the x-axis, with a calculator used for the arithmetic.
-- An optimisation's second part, once the function is given: its derivative, the stationary value and its nature.
-- Completing the square; the discriminant for a condition on an unknown, the quadratic inequality it leads to included; synthetic division, showing a factor and factorising or solving a cubic.
-- A composite function; an inverse function by changing the subject.
-- Simplifying or evaluating a logarithmic expression; a logarithmic equation converted to exponential form; an exponential model's value when the time is given.
-- A recurrence relation's terms, whether its limit exists, and the limit, when the relation is given.
-- A single transformation of a graph (f(x) + k, f(x + k), kf(x)).
-- The equation of a straight line: a perpendicular line, a median, an altitude, a perpendicular bisector, and where two lines meet.
-- A circle's centre and radius, a tangent to a circle, the intersection of a line and a circle.
-- Expanding an addition formula with exact values from right-angled triangles; expressing a cos x + b sin x as k cos(x − α).
-- A trigonometric equation that a double angle formula turns into a quadratic in cos x or sin x, solved as a quadratic.
-- The scalar product and the angle between two vectors given in components; a vector pathway in a simple figure the question labels.
+Usually not challenging:
+- Standard practised procedures: differentiating and integrating powers of x (negative/fractional included), tangents, cubic stationary points, standard areas above the x-axis, optimisation Part 2 once the function is given, completing the square, discriminant conditions (including their quadratic inequality), synthetic division and factorising cubics, composite and inverse functions, single log/exponential evaluations, given recurrence relations and limits, single graph transformations, straight-line equations (medians, altitudes, bisectors, intersections), standard circle centre/radius/tangent/intersection, single addition-formula/wave-function/double-angle quadratic trig equations, scalar product, and labelled 2D vector pathways.
 
-Challenging: the kinds of task only some or a few candidates manage, year after year.
-- Logarithms beyond a single equation:
-  - y = axᵇ or y = abˣ found from a straight-line graph of logarithms;
-  - an exponential equation solved by taking logarithms, above all in a model: a time, a half-life or a constant found from eᵏᵗ or aᵗ;
-  - a range or a value read off a logarithmic or exponential graph through its equation.
-- Functions beyond a single step:
-  - the values a domain must leave out (where a denominator is zero or a logarithm's argument isn't positive), or the range of a composite;
-  - two transformations combined, or a reflection, with the shape and the key points of the new graph;
-  - the graph of the derivative sketched from the graph of a function;
-  - a polynomial's equation from its graph, with the unknown coefficient found from a point;
-  - a cubic sketched from its stationary points and a condition the question states.
-- Trigonometry beyond a single formula:
-  - the last step of a chain of double angle and addition formulae (sin 4x from sin 2x, tan a from sin a and cos a);
-  - a trigonometric equation solved by taking out a common factor (sin 2x = cos x), where dividing loses solutions;
-  - a wave function's equation solved in radians, its maximum or minimum used in a later step, its graph sketched, or a phase or a period applied;
-  - differentiating a composite of a trigonometric function by the chain rule, or a definite integral of a sine or cosine with a coefficient of x and exact values, without a calculator.
-- Geometry in figures:
-  - the point that divides a line in a ratio, and position vectors against points;
-  - a vector pathway through an unfamiliar three-dimensional figure;
-  - collinearity concluded in words: a common point and parallel vectors;
-  - m = tan θ where the angle in the figure isn't the one to the positive direction of the x-axis;
-  - a circle's equation from a geometric condition: a centre on a line found earlier, a circle touching another internally or externally, a circle through given points.
-- Calculus with a trap:
-  - the greatest and least values on a closed interval, where the ends of the interval must be checked;
-  - an area where part of the region is below the x-axis;
-  - an optimisation's first part: building the function from a figure or a context;
-  - a definite integral evaluated with a calculator in radians.
-- A recurrence relation built from a context, a limit that doesn't exist explained, or the number of terms before a value is reached.
-- A quadratic inequality that isn't a discriminant's condition, or showing a quadratic factor has no real roots by the discriminant.
+Challenging (verified multi-year patterns and traps):
+- Logarithms and exponentials beyond a single step: finding y = axᵇ or y = abˣ from a log straight-line graph, solving an exponential model for time, half-life or a constant by taking logs, or reading values/ranges from a log or exponential graph.
+- Functions and curve sketching: domain restrictions (zero denominator, non-positive log argument) or composite range, combined transformations or reflections with key points, sketching f′(x) from f(x), finding a polynomial's equation and unknown coefficient from its graph, or sketching a cubic from stationary points and a condition.
+- Trigonometry beyond a single formula: chained double-angle and addition identities, equations needing a common factor where dividing loses solutions (sin 2x = cos x), wave-function equations in radians or follow-up max/min/sketch/phase steps, chain-rule differentiation of trig composites, or exact non-calculator definite integrals of sin/cos with a coefficient of x.
+- Geometry and vectors with a twist: section/ratio division, unfamiliar 3D vector pathways, collinearity conclusions in words (common point and parallel vectors), m = tan θ where the given angle isn't to the positive x-axis, or circle equations from geometric conditions (touching circles, centre on an earlier line, through given points).
+- Calculus and algebra traps: greatest/least values on a closed interval (checking endpoints), areas partly below the x-axis, building an optimisation function from a figure or context (Part 1), definite integrals in radians, building a recurrence relation from context or explaining why a limit doesn't exist, and standalone quadratic inequalities or showing a quadratic factor has no real roots.
 
-A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it. A part that shows only the standard case of a trap stays not challenging. A technique of a kind most candidates manage stays not challenging, however long or non-routine the question around it.
+A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it.
 
 THE QUESTION

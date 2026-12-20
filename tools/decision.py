@@ -10,10 +10,10 @@ Answers, samples and reports live in courses/<course>/classification/decision/.
   … decision.py add ID…
   … decision.py show ID… [--prompt F]
   … decision.py run NAME [--all] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2]
-  … decision.py report NAME [--against OTHER]
-  … decision.py escalate NAME [--out FILE]
-  … decision.py diff NAME
-  … decision.py apply NAME [--write]
+  … decision.py report NAME [--against OTHER] [--challenging-threshold T]
+  … decision.py escalate NAME [--out FILE] [--challenging-threshold T]
+  … decision.py diff NAME [--challenging-threshold T]
+  … decision.py apply NAME [--write] [--challenging-threshold T]
 
 Pass 1 asks each part's main topic (choice), its SKILLS.* topics (yes/no), a secondary-topic gate (yes/no), kind
 (choice), depends_on (yes/no), existing given (yes/no), material (choice, where configured), older wording (yes/no,
@@ -42,6 +42,7 @@ MODEL = "gemini-decision-2"
 MOST_ASKED = 1000       # questions in one request: the API refuses more
 EXTRA_GATE = 0.10       # secondary-topic gate threshold triggering Pass 2
 TOPIC_SPLIT_GATE = 0.85 # main-topic probability below which Pass 2 also checks secondary topics
+CHALLENGING_THRESHOLD = float(CONFIG.get("challenging_threshold", 0.5))
 SCHEMA_VERSION = 2
 
 MATERIAL_NAMES = {
@@ -191,6 +192,55 @@ def _field_section(heading):
     return classify.section(text, heading)
 
 
+_YEAR_RE = re.compile(r"\b20[0-2]\d\b")
+_REPORT_META_RE = re.compile(r"\bcourse_reports\.json\b|\btools/reports\.py\b|\bdefine \"most\"|\bInternet Archive\b")
+
+
+def _strip_year_parens(text):
+    """drop top-level (...) spans that cite a report year (e.g. '(2022 Q7(a): few; 2023 Q10(a))'), handling nested
+    part-label parentheses cleanly"""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text[i] == "(":
+            depth, j = 1, i + 1
+            while j < n and depth:
+                depth += (text[j] == "(") - (text[j] == ")")
+                j += 1
+            if depth == 0 and _YEAR_RE.search(text[i:j]):
+                if out and out[-1] == " ":
+                    out.pop()
+                i = j
+                continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def _challenging_from_taxonomy(vocab):
+    """clean taxonomy.md's Challenging section for Decision 2: principles lead, drop report meta-paragraphs and
+    parenthetical exam citations so question IDs never leak into the prompt"""
+    body = classify.section(vocab, "Challenging")
+    if not body:
+        return None
+    kept = []
+    for para in body.split("\n\n"):
+        if _REPORT_META_RE.search(para) and not para.lstrip().startswith(("-", "Not challenging", "Challenging", "Most candidates", "Only some")):
+            continue
+        cleaned = _strip_year_parens(para)
+        cleaned = re.sub(r"\s*\(\s*`(?:true|false)`\s*\)", "", cleaned)
+        cleaned = re.sub(r" +([,.;:])", r"\1", cleaned)
+        cleaned = re.sub(r"(\n) (?![ -])", r"\1", cleaned)
+        cleaned = re.sub(r" {2,}", " ", cleaned).strip()
+        if cleaned:
+            kept.append(cleaned)
+    lead = (
+        "A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course "
+        "reports' 'some' or 'a few' candidates. Judge from the task and the traps its marks turn on, not from length "
+        "or an unusual setting. Challenging is separate from routine. Standard practised tasks stay not challenging."
+    )
+    return lead + ("\n\n" + "\n\n".join(kept) if kept else "")
+
+
 def assemble_prompt(path=None):
     """assemble a Decision 2 prompt from taxonomy.md and shared/classification/, with any section in
     courses/<course>/decision.md (or --prompt) overriding its generated counterpart"""
@@ -243,11 +293,9 @@ def assemble_prompt(path=None):
     if DATES:
         defaults.append(("DATED", _field_section("Dated")))
     if "challenging" not in UNLABELLED:
-        ch_body = classify.section(vocab, "Challenging")
+        ch_body = _challenging_from_taxonomy(vocab)
         if ch_body:
-            defaults.append(("CHALLENGING",
-                             "A part is challenging when fewer than half of a typical year's candidates would gain "
-                             "its marks: the course reports' 'some' or 'a few' candidates.\n\n" + ch_body))
+            defaults.append(("CHALLENGING", ch_body))
 
     parts = [intro]
     emitted = set()
@@ -580,12 +628,23 @@ def _wording_prob(part):
     return part.get("topics_probs", {}).get("OFF.wording", 0)
 
 
-def _challenging_metrics(rows):
-    """(tp, fp, fn, tn) and formatted summary line with precision, recall, F1 and always-no baseline"""
-    tp = sum(1 for pc, hard, *_ in rows if pc >= 0.5 and hard)
-    fp = sum(1 for pc, hard, *_ in rows if pc >= 0.5 and not hard)
-    fn = sum(1 for pc, hard, *_ in rows if pc < 0.5 and hard)
-    tn = sum(1 for pc, hard, *_ in rows if pc < 0.5 and not hard)
+def _challenging_threshold(args=None):
+    val = getattr(args, "challenging_threshold", None)
+    return CHALLENGING_THRESHOLD if val is None else float(val)
+
+
+def _challenging_at(part, thr=0.5):
+    if "challenging_p" in part:
+        return part["challenging_p"] >= thr
+    return part.get("challenging")
+
+
+def _challenging_metrics(rows, thr=0.5):
+    """formatted summary line with precision, recall, F1 and always-no baseline at threshold thr"""
+    tp = sum(1 for pc, hard, *_ in rows if pc >= thr and hard)
+    fp = sum(1 for pc, hard, *_ in rows if pc >= thr and not hard)
+    fn = sum(1 for pc, hard, *_ in rows if pc < thr and hard)
+    tn = sum(1 for pc, hard, *_ in rows if pc < thr and not hard)
     prec = tp / (tp + fp) if (tp + fp) else 0.0
     rec = tp / (tp + fn) if (tp + fn) else 0.0
     f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
@@ -593,10 +652,23 @@ def _challenging_metrics(rows):
     return f"{tp + tn}/{tot} (TP={tp} FP={fp} FN={fn} TN={tn}, P={prec:.2f} R={rec:.2f} F1={f1:.2f}, always-no={tn + fp}/{tot})"
 
 
+def _best_challenging_threshold(rows):
+    """sweep 0.10..0.90 (step 0.05) for highest F1, breaking ties toward 0.50"""
+    def score(thr):
+        tp = sum(1 for pc, hard, *_ in rows if pc >= thr and hard)
+        fp = sum(1 for pc, hard, *_ in rows if pc >= thr and not hard)
+        fn = sum(1 for pc, hard, *_ in rows if pc < thr and hard)
+        f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
+        return (round(f1, 6), -abs(thr - 0.5))
+    best = max((round(t / 100, 2) for t in range(10, 91, 5)), key=score)
+    return best, _challenging_metrics(rows, best)
+
+
 def report(args):
     got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
     if not got:
         sys.exit(f"no answers in {args.name}.json")
+    thr = _challenging_threshold(args)
     fresh = set(load_json(SAMPLE, {}).get("fresh", []))
     ev, raw = evidence(), load_json(os.path.join(CLASSIFICATION_DIR, "runs.json"), {"parts": {}})["parts"]
     agree, wrong, rows, multi, wording, leaks = Counter(), [], [], [], [], []
@@ -671,7 +743,7 @@ def report(args):
                     diffs.append(f"- {p['label']} routine: now `{p['routine']}`, decision {q['routine_p']:.2f}")
             if "challenging" in q and key in ev:
                 hard, group = ev[key], "fresh" if qid in fresh else "first sample"
-                for who, v in (("Decision 2", q["challenging"]), ("current labels", p.get("challenging")),
+                for who, v in (("Decision 2", _challenging_at(q, thr)), ("current labels", p.get("challenging")),
                                ("earlier model", raw.get(key, {}).get("challenging"))):
                     ch.setdefault(who, Counter())[v == hard] += 1
                     ch.setdefault(f"{who}, {group}", Counter())[v == hard] += 1
@@ -682,7 +754,7 @@ def report(args):
         lines += ["## Challenging against the reports and statistics", "",
                   "| Decision 2 | Evidence | Part | Kind |", "|---|---|---|---|"]
         for pc, hard, key, new, kind in sorted(rows, key=lambda r: -abs(r[0] - r[1])):
-            lines.append(f"| {pc:.2f}{'' if (pc >= 0.5) == hard else ' ✗'} | {'yes' if hard else 'no'} | "
+            lines.append(f"| {pc:.2f}{'' if (pc >= thr) == hard else ' ✗'} | {'yes' if hard else 'no'} | "
                          f"{key}{' (fresh)' if new else ''} | {kind} |")
     if multi:
         lines += ["", "## Parts with two or more topics", ""]
@@ -705,15 +777,30 @@ def report(args):
         first_rows = [r for r in rows if not r[3]]
         if not fresh_rows:
             print("WARNING: no fresh holdout questions in this run — challenging scores may overfit the prompt")
-        print("challenging against the reports and statistics:")
-        print(f"  Decision 2 (all):        {_challenging_metrics(rows)}")
+        at = f" (threshold {thr:.2f})" if thr != 0.5 else ""
+        print(f"challenging against the reports and statistics{at}:")
+        print(f"  Decision 2 (all):        {_challenging_metrics(rows, thr)}")
         if first_rows and fresh_rows:
-            print(f"  Decision 2 (first):      {_challenging_metrics(first_rows)}")
-            print(f"  Decision 2 (fresh):      {_challenging_metrics(fresh_rows)}")
+            print(f"  Decision 2 (first):      {_challenging_metrics(first_rows, thr)}")
+            print(f"  Decision 2 (fresh):      {_challenging_metrics(fresh_rows, thr)}")
+        if thr != 0.5:
+            cal_target = fresh_rows or rows
+            label = "fresh" if fresh_rows else "all"
+            print(f"  Decision 2 ({label} @0.50): {_challenging_metrics(cal_target, 0.5)}")
+        cal_rows = fresh_rows or rows
+        cal_label = "fresh" if fresh_rows else "all"
+        best_thr, best_summary = _best_challenging_threshold(cal_rows)
+        print(f"  best F1 ({cal_label} @{best_thr:.2f}):   {best_summary}")
         for who in ("current labels", "earlier model"):
             if who in ch:
                 c = ch[who]
                 print(f"  {who:24} {c[True]}/{c[True] + c[False]}")
+        print(f"Decision 2's challenging calibration ({cal_label}, actually challenging / total):")
+        for lo, hi in ((0.0, 0.1), (0.1, 0.3), (0.3, 0.5), (0.5, 0.7), (0.7, 0.9), (0.9, 1.01)):
+            band = [r for r in cal_rows if lo <= r[0] < hi]
+            if band:
+                hits = sum(1 for r in band if r[1])
+                print(f"  {lo:.1f}–{min(hi, 1):.1f}: {hits:3}/{len(band):<3} ({100 * hits / len(band):4.1f}%)")
         print("Decision 2's challenging by its confidence:")
         for lo, hi in ((0.9, 1.01), (0.8, 0.9), (0.7, 0.8), (0.5, 0.7)):
             band = [r for r in rows if lo <= conf(r[0]) < hi]
@@ -785,7 +872,7 @@ def against(got, base, name, ev):
             print(f"    {k:6} third: {c['agree']}/{c['parts']} the same; {c['right']}/{c['evidence']} right, before {c['right before']}/{c['evidence']}")
 
 
-def _proposed_part(q, existing):
+def _proposed_part(q, existing, thr=0.5):
     """map a Decision 2 part answer to *_paper.json compatible fields, keeping secondary content topics aside"""
     main = q.get("topic")
     topics = [t for t in q.get("topics", []) if t != "OFF.wording"]
@@ -801,8 +888,8 @@ def _proposed_part(q, existing):
         out["kind"] = q["kind"]
     if "depends_on" in q:
         out["depends_on"] = q["depends_on"]
-    if "challenging" in q and "challenging" not in UNLABELLED:
-        out["challenging"] = q["challenging"]
+    if ("challenging" in q or "challenging_p" in q) and "challenging" not in UNLABELLED:
+        out["challenging"] = _challenging_at(q, thr)
     if MATERIALS and "material" in q:
         out["material"] = None if q["material"] == "none" else q["material"]
     return out, other_content
@@ -813,6 +900,7 @@ def escalate(args):
     got = load_json(os.path.join(OUT, f"{args.name}.json"), {})
     if not got:
         sys.exit(f"no answers in {args.name}.json")
+    thr = _challenging_threshold(args)
     items = {"needs_given": [], "needs_dated_note": [], "fixed_conflict": [], "low_confidence": []}
     for qid, rec in sorted(got.items()):
         cur = classify.current(qid) or {}
@@ -835,14 +923,14 @@ def escalate(args):
                 items["needs_given"].append({"part": key, "depends_on": p.get("depends_on", []),
                                              "given_p": p["given_p"], "given": cp.get("given"), "reason": "low given confidence"})
             # High-confidence conflicts with existing fixed fields
-            proposed, _ = _proposed_part(p, cp)
+            proposed, _ = _proposed_part(p, cp, thr)
             for f in ("topic", "kind", "material", "challenging"):
                 if f not in p_fixed or f not in proposed:
                     continue
                 cur_val = cp.get(f)
                 if proposed[f] == cur_val:
                     continue
-                prob = conf(p["challenging_p"]) if f == "challenging" else p.get(f + "_probs", {}).get(p.get(f), 0)
+                prob = (p["challenging_p"] if proposed[f] else 1 - p["challenging_p"]) if f == "challenging" else p.get(f + "_probs", {}).get(p.get(f), 0)
                 if prob >= 0.90:
                     items["fixed_conflict"].append({"part": key, "field": f, "fixed": cur_val,
                                                     "decision": proposed[f], "p": prob})
@@ -865,7 +953,7 @@ def escalate(args):
     print(out_path)
 
 
-def _diff_and_apply(name, write=False):
+def _diff_and_apply(name, write=False, thr=0.5):
     got = load_json(os.path.join(OUT, f"{name}.json"), {})
     if not got:
         sys.exit(f"no answers in {name}.json")
@@ -900,7 +988,7 @@ def _diff_and_apply(name, write=False):
                     continue
                 q = theirs[p["label"]]
                 p_fixed = set(p.get("fixed", []))
-                proposed, other_content = _proposed_part(q, p)
+                proposed, other_content = _proposed_part(q, p, thr)
                 if other_content:
                     other_topics_count += 1
                 for f, val in proposed.items():
@@ -909,7 +997,7 @@ def _diff_and_apply(name, write=False):
                         continue
                     if f in p_fixed:
                         blocked[f] += 1
-                        prob = conf(q["challenging_p"]) if f == "challenging" else q.get(f + "_probs", {}).get(q.get(f), 0)
+                        prob = (q["challenging_p"] if val else 1 - q["challenging_p"]) if f == "challenging" else q.get(f + "_probs", {}).get(q.get(f), 0)
                         if prob >= 0.90:
                             conflicts.append(f"{qid}:{p['label']} {f}: fixed `{cur_val}`, decision `{val}` ({prob:.2f})")
                     else:
@@ -926,7 +1014,8 @@ def _diff_and_apply(name, write=False):
                     if not p.get("depends_on"):
                         p["given"] = ""
                     key = f"{qid}:{p['label']}"
-                    st["parts"][key] = {**st["parts"].get(key, {}), **q}
+                    stored = {**q, **({"challenging": proposed["challenging"]} if "challenging" in proposed else {})}
+                    st["parts"][key] = {**st["parts"].get(key, {}), **stored}
             # Derive paper-file on_course from resulting part main topics so check.py stays consistent
             # even when a part's topic was kept by fixed (full topics/on_course stay in runs.json).
             next_topics = [
@@ -955,19 +1044,23 @@ def _diff_and_apply(name, write=False):
             save_json(path, entries)
 
     if write:
-        st["runs"].append({
+        run_rec = {
             "batch": f"decision-{name}",
             "when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "model": MODEL,
             "prompt": next(iter(got.values())).get("prompt"),
             "questions": sorted(got),
             "answers": {qid: rec["answer"] for qid, rec in sorted(got.items())},
-        })
+        }
+        if thr != 0.5:
+            run_rec["challenging_threshold"] = thr
+        st["runs"].append(run_rec)
         save_json(runs_path, st)
 
     missing = len(kept - set(got))
     mode = "APPLIED" if write else "DRY RUN"
-    print(f"{COURSE} {name} [{mode}]: {len(kept & set(got))}/{len(kept)} kept questions covered ({missing} missing)")
+    thr_note = f", challenging>={thr:.2f}" if thr != 0.5 else ""
+    print(f"{COURSE} {name} [{mode}{thr_note}]: {len(kept & set(got))}/{len(kept)} kept questions covered ({missing} missing)")
     if changes:
         print("  changes:", ", ".join(f"{k}={v}" for k, v in sorted(changes.items())))
     else:
@@ -987,11 +1080,11 @@ def _diff_and_apply(name, write=False):
 
 
 def diff_cmd(args):
-    _diff_and_apply(args.name, write=False)
+    _diff_and_apply(args.name, write=False, thr=_challenging_threshold(args))
 
 
 def apply_cmd(args):
-    _diff_and_apply(args.name, write=args.write)
+    _diff_and_apply(args.name, write=args.write, thr=_challenging_threshold(args))
 
 
 def main():
@@ -1023,14 +1116,18 @@ def main():
     s = sub.add_parser("report")
     s.add_argument("name")
     s.add_argument("--against", help="another run, compared part by part")
+    s.add_argument("--challenging-threshold", type=float, default=None, help="override challenging_p cutoff (default course.json or 0.5)")
     s = sub.add_parser("escalate")
     s.add_argument("name")
     s.add_argument("--out", help="path to write escalation JSON")
+    s.add_argument("--challenging-threshold", type=float, default=None, help="override challenging_p cutoff (default course.json or 0.5)")
     s = sub.add_parser("diff")
     s.add_argument("name")
+    s.add_argument("--challenging-threshold", type=float, default=None, help="override challenging_p cutoff (default course.json or 0.5)")
     s = sub.add_parser("apply")
     s.add_argument("name")
     s.add_argument("--write", action="store_true", help="write changes to runs.json and *_paper.json")
+    s.add_argument("--challenging-threshold", type=float, default=None, help="override challenging_p cutoff (default course.json or 0.5)")
     args = ap.parse_args()
     {
         "prompt": prompt_cmd,

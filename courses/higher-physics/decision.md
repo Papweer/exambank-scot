@@ -88,51 +88,21 @@ When a paper leaves out the parts a part depends on, it prints a sentence in the
 
 CHALLENGING
 
-A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide it from the kind of task the part sets and the traps its marks turn on, as listed below, not from how long or how unusual it is. Challenging is separate from routine: a routine part can be challenging (a definition, a standard experiment, a precise sketch), and a non-routine part can be one most candidates manage.
+A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. Challenging is separate from routine: a routine definition, experiment or sketch can be challenging, and a long non-routine chain can be one most candidates manage.
 
-Not challenging: what most or many candidates manage, year after year.
-- A calculation with the relationships sheet in a standard situation: equations and graphs of motion, a projectile's components, range and times, weight and Newton's second law in a straight line, work, energy and power, momentum (a velocity after a collision, showing a collision inelastic), gravitational force, time dilation and length contraction, the Doppler effect, redshift and Hubble's law, orders of magnitude, the energy released in a nuclear reaction, photon energy and frequency, energy levels (an energy difference, the number of lines), refraction (a refractive index, a speed in a medium, a critical angle), path difference and gratings, irradiance by the inverse-square law, resistor networks, EMF, lost volts and internal resistance, peak and r.m.s. values and oscilloscope settings, capacitors (charge, energy, capacitance), a mean and its random uncertainty. A long chain counts when its steps are the usual ones. So do the standard cases of the traps listed under Challenging: the component of a weight down a slope on its own, and a grating's slit spacing from its lines per millimetre.
-- "Show that" calculations.
-- A relationship that the question prints, substituted or rearranged.
-- A graph of a kind the course teaches, read or chosen (a velocity–time graph from an acceleration–time one, EMF and internal resistance from V against I); drawing a graph from results: suitable scales, labelled axes, the points plotted and a line of best fit through them; showing a proportional or inverse-square relationship from a table; adding a line for a changed condition to a given graph.
-- Naming or identifying: the Doppler effect, time dilation, fusion, a fermion, baryon or meson, the weak force, dark energy, the photovoltaic effect, an element from its atomic number, a standard effect of temperature or of a darkened room.
-- Multiple-choice statements on standard content (stellar objects, the expanding Universe, coherent waves, wave–particle duality, metals, insulators and semiconductors).
-- An explanation candidates practise as a set answer and most give: how cushioning reduces a force (a longer time of contact), why the observed frequency rises in terms of wavefronts.
-- A well-known definition: EMF, acceleration, irradiance, a fundamental particle.
+Usually not challenging:
+- Standard calculations using the relationships sheet (including multi-step chains when every step is routine), "show that" calculations, or substituting into a relationship printed in the question. Standard cases of traps stay not challenging (weight component down a slope on its own, grating spacing from lines per millimetre).
+- Reading or choosing standard taught graphs, plotting results with a line of best fit, or verifying a proportional or inverse-square law from a table.
+- Direct single-fact recall, naming standard effects or particles, standard multiple-choice statements, and rehearsed explanations (cushioning increasing contact time, wavefront Doppler shift).
 
-Challenging: the kinds of task only some or a few candidates manage, year after year.
-- An open-ended question: always.
-- Practical work:
-  - describing a method, the course's mandatory experiments included (acceleration down a slope with light gates, verifying the inverse-square law, measuring EMF by opening the switch, the period of a pendulum by timing several swings, a refractive index from a graph of sin i against sin r);
-  - suggesting an improvement or an alteration to an experiment;
-  - uncertainties beyond a mean and its random uncertainty: which percentage uncertainty matters, a percentage made absolute, a systematic uncertainty and how it shows;
-  - a gradient taken from the line, not from data points, with an axis's ×10ⁿ or millimetres allowed for, and a constant found from it (g, Planck's constant, a spring constant, Young's modulus);
-  - a graph the course doesn't use (R against 1/I, a transmission spectrum), or why a source is or isn't a point source.
-- A definition or statement that must be exact: coherence, critical angle, alternating current, an elastic or inelastic collision (total kinetic energy), the conservation of momentum (total momentum, no external forces), work function, the features of the Bohr model, what beta decay was evidence for.
-- An explanation in words, above all:
-  - the photoelectric effect: why it's evidence for the particle model; irradiance as photons per second (more photoelectrons, not faster ones); photoelectrons completing a circuit; the supply reversed;
-  - spectra: how emission and absorption spectra are produced, absorption lines in the Sun's spectrum, why some lines are brighter, a transition given with its direction, a star's colour and peak wavelength;
-  - band theory: an LED, a photodiode or a solar cell in terms of bands, conduction in a semiconductor at room temperature, forward and reverse bias, which LEDs light in a circuit;
-  - interference and gratings: the central maximum, counting maxima, the effect of changing a grating, refraction kept apart from diffraction;
-  - the expanding Universe beyond redshift (Olbers' paradox, gravity against the expansion, a galaxy's mass from its stars' orbits);
-  - charged particles: a field pattern between plates, a magnetic field into or out of the page, a cyclotron's alternating voltage, particle accelerators;
-  - mass changed into energy in a nuclear reaction; why irradiance falls with distance from a point source;
-  - a conclusion drawn in words from a graph or data the course doesn't use, linked to the physics (which colours a pigment absorbs).
-- The effect of a change stated and justified ("State … Justify your answer"): the effect is often right, the justification seldom; seeing that something doesn't change is harder still.
-- A calculation whose marks turn on one of these traps:
-  - vectors: velocities that reverse in a collision or a rebound, components added to give a resultant speed, a direction needed as well as a magnitude;
-  - a sign convention through a change of direction, or a height not measured from the launch point;
-  - forces on a slope or in a system, beyond the weight's component on its own: friction added to the component, friction left out of a tension, the tensions in cables holding a load, a balance's reading in an accelerating lift, a velocity relative to another moving observer;
-  - a squared factor through a change (double the speed, four times the height), or a square dropped at substitution;
-  - a ray's angle taken from the surface instead of the normal, the geometry inside a prism, a ray that reflects inside a block;
-  - a circuit where a change alters the current, opposing sources whose p.d.s subtract, a supply's period from how often a lamp flashes;
-  - a conversion the candidate must notice for themselves (a prefix on a graph's axis, a time in years). A conversion every question of its kind needs, such as lines per millimetre, isn't a trap;
-  - a quantity asked for one object of an interaction that comes from the other object's values: the force car X exerts on car Y comes from car Y's change in momentum;
-  - two prefixed values combined (kΩ with mF in a charging time);
-  - the threshold frequency read from a graph of kinetic energy against frequency (its intercept), or used to find a work function.
-- A sketch or diagram marked for its precision: a velocity–time or force–time graph through a collision, a capacitor's charging or discharging curves with their values, a dip in brightness during a transit, a field pattern, a ray's path through a prism or a block.
-- A question like a familiar one but asking something else, which candidates answer with the familiar answer (an absorption spectrum answered as emission, a photodiode or solar cell as an LED, a photon's energy where the electron's kinetic energy is usual).
+Challenging (verified multi-year patterns and traps):
+- Open-ended questions ("Using your knowledge of physics, comment on …"): always.
+- Practical and uncertainty tasks: describing a method (mandatory experiments included), suggesting an improvement, uncertainties beyond a mean and random uncertainty (dominant percentage uncertainty, converting percentage to absolute, systematic uncertainty), taking a gradient from the line with axis prefixes/powers of ten to find a constant, or interpreting an unfamiliar graph.
+- Exact definitions and physics explanations: coherence, critical angle, a.c., elastic/inelastic collisions, conservation of momentum, work function, Bohr model and spectra (emission vs absorption, Sun's absorption lines, colour and peak wavelength), photoelectric effect (photons per second, irradiance, stopping/reversed supply), band theory (LEDs, photodiodes, solar cells, bias), interference and gratings, dark matter and Olbers' paradox, charged-particle fields and accelerators, and "State … Justify" parts (especially when a quantity doesn't change).
+- Precision sketches and graph comparisons: velocity–time or force–time graphs through a collision, capacitor charging/discharging curves with values, blackbody radiation curves for a changed temperature, ray paths through prisms or blocks, transit light curves, and field patterns.
+- Calculations whose marks turn on an unguided trap: reversing velocity or sign conventions, height not from launch point, forces with friction/tension/lifts or relative speed, vector direction needed as well as magnitude, squared-factor scaling, ray angles from the surface or internal reflection, changing circuit currents or opposing sources, unprompted prefix/unit conversions (axis prefixes, time in years, kΩ with mF), reading a threshold intercept from a graph, or finding the force on one object from the other object's momentum change.
+- Look-alike questions asking something different from the familiar version (absorption answered as emission, photodiode as LED, photon energy where electron kinetic energy is usual).
 
-A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it. A part that shows only the standard case of a trap stays not challenging. A calculation, a reading or a recall of a kind most candidates manage stays not challenging, however long or non-routine it is.
+A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it.
 
 THE QUESTION
