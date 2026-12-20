@@ -27,9 +27,7 @@ cannot give whole (`Course.leftOut`):
 | Accounting (N5, Higher, AH) | As above |
 | Dance (N5, Higher) | The candidate's own dancing and chosen works |
 
-Not in the bank yet: the languages (French, German, Spanish, Italian, Chinese
-Languages, Urdu, Gaelic (Learners), ESOL, Gàidhlig), their listening left out; Higher and AH Modern Studies and RMPS;
-Politics; Drama (N5, Higher); Higher Media.
+Not in the bank yet: Gàidhlig; Higher and AH Modern Studies and RMPS; Politics; Drama (N5, Higher); Higher Media.
 
 Kept:
 

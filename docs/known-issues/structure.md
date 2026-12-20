@@ -10,6 +10,9 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
   paper, Higher Computing Science 2019), and paragraphs at the other spacing stand as separate texts. Wants a text's steps
   as printed.
 - Justification is decided per paragraph (725 lines).
+- A long line condensed by under `LINE_OWN` a pair takes its paragraph's tracking and draws wider than print (Higher
+  Cantonese 2026 Directed Writing's "…in Chinese (Traditional),", 2.22 pt; N5 ESOL 2024's "childhood can preserve …",
+  1.04 pt).
 - Lines cut in more word-bearing pieces than needed, each formula 0.6 pt off its text (Higher 2024 P2 Q10's note 2, Higher
   2019 P2 Q8).
 

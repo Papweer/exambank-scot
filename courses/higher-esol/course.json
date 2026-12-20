@@ -1,0 +1,51 @@
+{
+ "id": "higher-esol",
+ "name": "Higher ESOL",
+ "level": "Higher",
+ "subject": "ESOL",
+ "family": "languages",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} {part_name} Q{q}",
+   "part_names": [
+    "Reading",
+    "Writing"
+   ],
+   "name": "Higher (2015 on)",
+   "short": "H 2015–",
+   "paper_sections": [
+    "reading",
+    "writing"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "reading": {
+   "name": "Reading",
+   "short": "Reading",
+   "marks": 35,
+   "minutes": 70
+  },
+  "writing": {
+   "name": "Writing",
+   "short": "Writing",
+   "marks": 30,
+   "minutes": 100
+  }
+ }
+}
