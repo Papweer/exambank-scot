@@ -14,7 +14,7 @@
 // its header), hidden text (white on no fill; under a later opaque picture or paint-out), and the totals. The first reason that fits a row wins, in the order above; a later
 // pass's reason replaces an earlier one.
 
-import { isSpace, strip } from "../core/chars.ts";
+import { isSpace, RTL, strip } from "../core/chars.ts";
 import { boxOf, roundEven, type Box } from "../core/geom.ts";
 import { compact, vocabulary } from "../core/vocabulary.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
@@ -55,6 +55,18 @@ function marginKey(pg: PageModel, d: number): string | null {
   return null;
 }
 
+const RTL_SIGN = /[\p{scx=Arabic}\p{scx=Hebrew}\uFFFD]/u;   // (a font's marks, signs and unnamed ligatures with its letters)
+
+/** a font that prints a right-to-left letter on the page: its letters, marks, signs and unnamed ligatures drawn as
+ *  printed, since the page holds them in the order they print and the site sets text left to right only (Higher Urdu's;
+ *  by font, as a Nastaliq word's glyphs step down off any one line). Never a sign in another font: an old Windows font's
+ *  minus read as the Hebrew maqaf, Higher Chemistry 2012's "OH־" */
+function rightToLeft(pg: PageModel, mark: Uint8Array): void {
+  const g = pg.glyphs, fonts = new Set<number>();
+  for (let k = 0; k < g.n; k++) if (/\p{L}/u.test(g.c[k]!) && RTL.test(g.c[k]!)) fonts.add(g.font[k]!);
+  if (fonts.size) for (let k = 0; k < g.n; k++) if (!mark[k] && fonts.has(g.font[k]!) && RTL_SIGN.test(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;
+}
+
 export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[]; footer: Float64Array; numbers: Float64Array } {
   const v = vocabulary(doc.course), paper = doc.course.parse(doc.source).kind === "paper", { letter, roman, capital, subroman } = v.labels;
   const f: DocCtx = { doc, prof, v, paper, columns: paper && doc.course.series(doc.source).layout !== "current",
@@ -71,9 +83,10 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     if (num) for (const k of num.ids) if (!mark[k]) mark[k] = Furn.FOOTER;
     hidden(doc, pg, mark, dmark);
     struckMarks(pg, mark);
-    if (f.drawn) drawnFaces(f, pg, mark);
+    if (paper && f.drawn) drawnFaces(f, pg, mark);
     if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
                                                                      //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
+    rightToLeft(pg, mark);
     if (g.sheared) for (let k = 0; k < g.n; k++) if (!mark[k] && g.sheared[k] && !isSpace(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;   // (lettering sheared onto a face drawn
                                                                      //  in perspective: drawn as printed, the site's text turns but never shears)
     const shades: Box[] = [], pieces: Box[] = [], frames: Box[] = [];

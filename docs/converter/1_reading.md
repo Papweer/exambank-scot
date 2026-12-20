@@ -682,14 +682,16 @@ Then:
   corners and middle lie under it and no outline edge passes through. A cover is opaque paint at alpha 1, normally
   blended, under no soft mask: an image without a mask, over its outline and inside its clips; a paint-out; a filled
   shape by its fill rule. A thin rule never covers.
-- **Drawn text** (`unknown_faces: "drawn"`, all courses): a glyph in the `other` family, or a `sans` face that is not
-  Trebuchet MS, neither the body's face; or a Black or Heavy sans cut. Not a run of two glyphs or fewer, each one
-  `sqa-font` has (never Higher Cantonese 2024's "陳萍"), kept in a line set as text (touching a set glyph, or with no
-  ASCII letter or digit near one), nor a course's option letter alone on its line. On a scheme, only a run of three or
-  more glyphs that `sqa-font` lacks (Higher Urdu 2022 Q10's Nastaliq), and any shorter run of a face such a run is drawn
-  in on the page. A sign or two set as text touching a drawn label goes with it. A line's text that its clip cuts
-  (`clipped()`) is drawn, never in an equation object's window. On any paper, a glyph no name reads is drawn, never set
-  as "�".
+- **Drawn text** (`unknown_faces: "drawn"`, all courses): on a paper, a glyph in the `other` family, or a `sans` face
+  that is not Trebuchet MS, neither the body's face; or a Black or Heavy sans cut. Not a run of two glyphs or fewer,
+  each one `sqa-font` has (never Higher Cantonese 2024's "陳萍"), kept in a line set as text (touching a set glyph, or
+  with no ASCII letter or digit near one), nor a course's option letter alone on its line. A sign or two set as text
+  touching a drawn label goes with it. A line's text that its clip cuts (`clipped()`) is drawn, never in an equation
+  object's window. On a paper, a glyph no name reads is drawn, never set as "�". On any document, a font that prints an
+  Arabic or Hebrew letter on the page (Higher Urdu's) has its letters, marks, signs and unnamed ligatures drawn
+  (`rightToLeft()`), since the page holds them in the order they print and the site sets text left to right only. By
+  font, not line: a Nastaliq word's glyphs step down off any one line. A Hebrew sign in another font stays text (an old
+  Windows font's minus read as the maqaf).
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt are one band, grown to their shading, the
   rules just over and under them, and adjoining empty shading. A box or table starting beside the titles is not such a
   rule. Titles side by side within one column's shading are a table nested in that cell.

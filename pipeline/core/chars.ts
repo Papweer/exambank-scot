@@ -84,6 +84,9 @@ export const CIRCLED = /[\u2460-\u2473\u24B6-\u24CF]/;
 /** a bracket set with its x axis reversed reads as its mirror (old Higher Biology's "}" printed as a mirrored "{") */
 export const MIRRORED: Readonly<Record<string, string>> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<" };
 
+/** a right-to-left script's character */
+export const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+
 export const isMathAlphanumeric = (c: string): boolean => { const o = c.codePointAt(0) ?? 0; return o >= 0x1d400 && o <= 0x1d7ff; };
 
 /** a mathematical alphanumeric character as the letter or digit it styles and whether it is bold and italic ("𝑘" k

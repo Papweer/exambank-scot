@@ -10,7 +10,7 @@
 //   regionText(page, mask): the page's rows and lines through a glyph mask
 //     (docs/converter/1_reading.md, "Rows and words"), each in its order
 
-import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
+import { isAlnum, isDigit, isSpace, RTL, split as pySplit } from "../core/chars.ts";
 import { BASELINE, roundEven } from "../core/geom.ts";
 import { SortedIndex } from "../core/spatial.ts";
 import { TRACING, glyphSubject, trace } from "../core/trace.ts";
@@ -227,7 +227,6 @@ export const SUB: [number, number] = [0.04, 0.55];  // a subscript's this far be
 export const NEAR = 0.6;            // em: a script starts (or, before its base, ends) within this of a base glyph
 export const TIE = 0.1;             // em: two bases a script stands this alike from are as near
 export const APART = 3.0;           // em: a row splits into segments at gaps wider than this
-const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 export const WORDS = 3;             // words: a segment of this many is text, never a script
 const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
                                     // script size) is a caption apart, never joined to the base's line
