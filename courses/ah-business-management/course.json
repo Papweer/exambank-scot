@@ -12,6 +12,7 @@
  "unknown_faces": "drawn",
  "answers": "booklet",
  "answer_booklet": "lined",
+ "materials": true,
  "series": [
   {
    "id": "current",
@@ -50,8 +51,7 @@
   "ISSUES": "Current issues",
   "MGT": "Management and leadership",
   "PEOPLE": "Teams, change and diversity",
-  "INFO": "Business information",
-  "OFF": "Old course topics"
+  "INFO": "Business information"
  },
  "reports_by_part": [
   "modern_2022",

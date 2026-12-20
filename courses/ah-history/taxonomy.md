@@ -1,42 +1,32 @@
 # Advanced Higher History: classification vocabulary
 
-The course's own vocabulary for the classification: its topics (routine and challenging are not labelled in History:
-`unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the history family's
-(`shared/classification/kinds/history.md`); `docs/courses/classification.md` says how a course is classified. The course
-has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+This file defines Advanced Higher History's topic codes. Routine and challenging aren't labelled (`unlabelled` in `course.json`). For shared field rules, see `shared/classification/fields.md`; for task kinds, see `shared/classification/kinds/history.md`; for how classification works, see `docs/courses/classification.md`. The course has no relationships sheet, so `relationships` is always empty. Use the codes exactly.
 
 ## Topics
-The units are the course's fields of study (the paper's "SECTION 1 — Northern Britain …", a candidate answering one),
-and the topics each field's issues from the course specification. Only each field's Part B, Historical sources, is in
-the bank (three questions on four sources, 40 marks: "How fully" 12, "Evaluate the usefulness" 12, "How much do Sources
-… reveal about differing interpretations" 16); Part A's essays are left out (`subjects.md`). The 2016–2019 papers had an
-eleventh field, Italy: the Renaissance (`OFF`).
 
-A part's topic is the key issue its marks test, within the unit of the context it is printed under: the question's
-context is given with it ("Context: …"), and its unit is that context's, by rule (the maintainer's decision); a part
-whose marks reach across two key issues takes the one with most of them. The course has no skills codes, so a part's
-skills are always empty: the skills a question tests (evaluating a source, comparing, judging) are its kind.
+The units follow the course's ten current fields of study, plus `OFF.renaissance` for Italy: the Renaissance (set until 2019). Each field has Part A (25-mark essays) and Part B (Historical sources: "How fully", "Evaluate the usefulness" and "How much do Sources … reveal about differing interpretations"). Where a `Context:` line names a unit, every part's topic belongs to that unit by rule. Assign each part the key issue its marks test; if a part's marks span two key issues, pick the main one (and record the second in secondary topics). The course has no `SKILLS` codes, so `skills` is always empty.
+
+Kinds in this course: Part A's 25-mark essays take `judgement`. Part B's source questions take `how_fully`, `usefulness` or `interpretations`.
 
 ### NORTH — Northern Britain: from the Iron Age to 1034
 - `NORTH.iron_age` — Iron Age society
-- `NORTH.romans` — Roman invasions (Roman invasions and their effects on the native peoples)
-- `NORTH.beliefs` — Changing beliefs (conversion, Columban monasticism, the Vikings' conversion)
-- `NORTH.post_roman` — Post-Roman societies (Picts, Britons, Angles, Scots, the Vikings)
-- `NORTH.alba` — Kingdom of Alba (The Kingdom of Alba and the emergence of the Scottish nation)
+- `NORTH.romans` — Roman invasions (Roman invasions and their effects on native peoples)
+- `NORTH.beliefs` — Changing beliefs (conversion, Columban monasticism, Vikings' conversion)
+- `NORTH.post_roman` — Post-Roman societies (Picts, Britons, Angles, Scots, Vikings)
+- `NORTH.alba` — Kingdom of Alba (Kingdom of Alba and the emergence of the Scottish nation)
 
 ### INDEP — Scotland: independence and kingship, 1249–1334
-- `INDEP.background` — Background to the conflict (Alexander III, Scotland and England, the succession crisis)
-- `INDEP.edward` — Edward I and Scotland, to 1296 (Edward I and Scotland: the Guardianship, the Great Cause, King John, 1296)
+- `INDEP.background` — Background to the conflict (Alexander III, Scotland and England, succession crisis)
+- `INDEP.edward` — Edward I and Scotland, to 1296 (the Guardianship, the Great Cause, King John, 1296)
 - `INDEP.resistance` — Wallace and resistance, to 1304 (Edward I and Scottish resistance: Wallace, continued resistance to 1304)
 - `INDEP.bruce` — King Robert's wars (King Robert, civil war and the war against England)
-- `INDEP.kingship` — King Robert in power (royal authority, his kingship justified, the dynasty)
+- `INDEP.kingship` — King Robert in power (royal authority, justifying his kingship, the dynasty)
 
 ### ENLIGHT — Scotland: from the Treaty of Union to the Enlightenment, 1707–1815
-- `ENLIGHT.highlands` — Assimilating the Highlands (The assimilation of the Highlands: Jacobitism, the Clearances)
+- `ENLIGHT.highlands` — Assimilating the Highlands (Jacobitism, the Clearances)
 - `ENLIGHT.wealth` — Growing wealth (agriculture, trade, industry)
 - `ENLIGHT.stability` — Political stability
-- `ENLIGHT.enlightenment` — Achievements of the Enlightenment (The cultural achievements of the Enlightenment)
+- `ENLIGHT.enlightenment` — Achievements of the Enlightenment (cultural achievements of the Enlightenment)
 
 ### DIVIDED — USA: a house divided, 1850–1865
 - `DIVIDED.society` — American society on the eve of war
@@ -54,11 +44,11 @@ skills are always empty: the skills a question tests (evaluating a source, compa
 - `GERMANY.creation` — The creation of the Weimar Republic
 - `GERMANY.stability` — A period of relative stability
 - `GERMANY.collapse` — The collapse of the Weimar Republic
-- `GERMANY.transformation` — Post-Weimar society (The transformation of post-Weimar society)
+- `GERMANY.transformation` — Post-Weimar society (transformation of post-Weimar society)
 
 ### AFRICA — South Africa: race and power, 1902–1984
 - `AFRICA.formation` — The formation of South Africa, 1902–1910
-- `AFRICA.politics` — Politics, 1910–1948 (Political developments, 1910 to the 1948 election)
+- `AFRICA.politics` — Politics, 1910–1948 (political developments from 1910 to the 1948 election)
 - `AFRICA.nationalist` — Nationalist rule and apartheid
 - `AFRICA.pressures` — International pressures
 
@@ -69,15 +59,16 @@ skills are always empty: the skills a question tests (evaluating a source, compa
 - `RUSSIA.authority` — The spread of Stalinist authority
 
 ### SPAIN — The Spanish Civil War: causes, conflict and consequences, 1923–1945
-- `SPAIN.problems` — Spain's long-term problems (Long-term political, economic and social problems in Spain)
+- `SPAIN.problems` — Spain's long-term problems (long-term political, economic and social problems)
 - `SPAIN.dictadura` — The Dictadura
 - `SPAIN.republic` — The Second Republic and Azaña's reforms
-- `SPAIN.war` — Rebellion and civil war (The transition from rebellion to civil war, and the war)
+- `SPAIN.war` — Rebellion and civil war (transition from rebellion to civil war, and the war itself)
 
 ### BRITAIN — Britain: at war and peace, 1938–1951
 - `BRITAIN.eve` — Britain on the eve of war
 - `BRITAIN.war` — Britain at war
 - `BRITAIN.domestic` — The domestic impact of war
 - `BRITAIN.postwar` — Britain in the post-war world
+
 ### OFF — Old course topics
 - `OFF.renaissance` — Italy: the Renaissance (the field set until 2019)
