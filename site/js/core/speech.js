@@ -18,7 +18,7 @@ const SAY = { times: "times", div: "divided by", pm: "plus or minus", mp: "minus
               rightarrow: "gives", longrightarrow: "gives", to: "tends to", Rightarrow: "implies", Longrightarrow: "implies",
               Leftrightarrow: "if and only if", leftarrow: "left arrow", uparrow: "up arrow", downarrow: "down arrow",
               rightleftharpoons: "is in equilibrium with", upharpoonleft: "is in equilibrium with", therefore: "therefore",
-              because: "because", infty: "infinity", partial: "partial", circ: "degrees", degree: "degrees", prime: "prime",
+              because: "because", infty: "infinity", partial: "partial", angle: "angle", circ: "degrees", degree: "degrees", prime: "prime",
               ldots: "dot dot dot", cdots: "dot dot dot", dots: "dot dot dot", otimes: "circled times", oplus: "circled plus",
               surd: "root", caret: "caret", vert: "|", "|": "‖", "%": "percent", "&": "and", "{": "{", "}": "}", "_": "_", "#": "#",
               $: "$", varepsilon: "epsilon", varphi: "phi", vartheta: "theta", varrho: "rho", varsigma: "sigma", varpi: "pi",
