@@ -9,7 +9,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -17,7 +19,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 1,
@@ -35,7 +39,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 2,
@@ -53,7 +59,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 3,
@@ -71,7 +79,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -79,7 +89,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 4,
@@ -97,7 +109,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 5,
@@ -115,7 +129,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -123,7 +139,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 6,
@@ -141,7 +159,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -149,7 +169,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 7,
@@ -167,7 +189,9 @@
     "topic": "LETTERS.letters",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "extended",
+    "depends_on": []
    }
   ],
   "q": 8,
@@ -185,7 +209,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -193,7 +219,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "c.i",
@@ -201,7 +229,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "c.ii",
@@ -209,7 +239,11 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "In lines 21–26, Ovid compares his girlfriend to Io, Leda and Europa, women seduced by Jupiter in disguise and made famous in poetry.",
+    "kind": "evaluation",
+    "depends_on": [
+     "c.i"
+    ]
    }
   ],
   "q": 9,
@@ -227,7 +261,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -235,7 +271,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 10,
@@ -253,7 +291,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 11,
@@ -271,7 +311,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 12,
@@ -289,7 +331,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 13,
@@ -307,7 +351,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 14,
@@ -325,7 +371,9 @@
     "topic": "LOVE.love",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "extended",
+    "depends_on": []
    }
   ],
   "q": 15,

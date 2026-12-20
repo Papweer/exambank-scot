@@ -9,7 +9,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b.i",
@@ -17,7 +19,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b.ii",
@@ -25,7 +29,11 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "In lines 11–13, Catullus suggests that they confuse the number of kisses.",
+    "kind": "understanding",
+    "depends_on": [
+     "b.i"
+    ]
    }
   ],
   "q": 1,
@@ -43,7 +51,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b.i",
@@ -51,7 +61,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b.ii",
@@ -59,7 +71,11 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "Catullus compares the man to a god (and says he is even luckier than a god).",
+    "kind": "evaluation",
+    "depends_on": [
+     "b.i"
+    ]
    },
    {
     "label": "c",
@@ -67,7 +83,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 2,
@@ -85,7 +103,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -93,7 +113,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 3,
@@ -111,7 +133,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -119,7 +143,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 4,
@@ -137,7 +163,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -145,7 +173,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 5,
@@ -163,7 +193,9 @@
     "topic": "CAT.catullus",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 6,
@@ -181,7 +213,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -189,7 +223,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 7,
@@ -207,7 +243,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -215,7 +253,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 8,
@@ -233,7 +273,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 9,
@@ -251,7 +293,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -259,7 +303,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 10,
@@ -277,7 +323,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -285,7 +333,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 11,
@@ -303,7 +353,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 12,
@@ -321,7 +373,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 13,
@@ -339,7 +393,9 @@
     "topic": "OVID.ovid",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 14,
@@ -357,7 +413,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 15,
@@ -375,7 +433,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 16,
@@ -393,7 +453,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -401,7 +463,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 17,
@@ -419,7 +483,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -427,7 +493,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 18,
@@ -445,7 +513,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -453,7 +523,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 19,
@@ -471,7 +543,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 20,
@@ -489,7 +563,9 @@
     "topic": "VIRG.virgil",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 21,
@@ -507,7 +583,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -515,7 +593,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 22,
@@ -533,7 +613,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -541,7 +623,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "c",
@@ -549,7 +633,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 23,
@@ -567,7 +653,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 24,
@@ -585,7 +673,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -593,7 +683,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 25,
@@ -611,7 +703,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 26,
@@ -629,7 +723,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -637,7 +733,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 27,
@@ -655,7 +753,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 28,
@@ -673,7 +773,9 @@
     "topic": "PLINY.pliny",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 29,
@@ -691,7 +793,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    },
    {
     "label": "b",
@@ -699,7 +803,11 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "Cicero's opinion is that the statue of Hercules is very beautiful.",
+    "kind": "understanding",
+    "depends_on": [
+     "a"
+    ]
    },
    {
     "label": "c",
@@ -707,7 +815,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 30,
@@ -725,7 +835,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 31,
@@ -743,7 +855,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 32,
@@ -761,7 +875,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 33,
@@ -779,7 +895,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 34,
@@ -797,7 +915,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 35,
@@ -815,7 +935,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 36,
@@ -833,7 +955,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 37,
@@ -851,7 +975,9 @@
     "topic": "CIC.cicero",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "background",
+    "depends_on": []
    }
   ],
   "q": 38,

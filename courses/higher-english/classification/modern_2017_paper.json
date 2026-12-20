@@ -117,7 +117,9 @@
     "topic": "SCOT.byrne",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 1,
@@ -135,7 +137,9 @@
     "topic": "SCOT.byrne",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 2,
@@ -153,7 +157,9 @@
     "topic": "SCOT.byrne",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 3,
@@ -171,7 +177,9 @@
     "topic": "SCOT.byrne",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 4,
@@ -189,7 +197,9 @@
     "topic": "OFF.mcgrath",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 5,
@@ -207,7 +217,9 @@
     "topic": "OFF.mcgrath",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 6,
@@ -225,7 +237,9 @@
     "topic": "OFF.mcgrath",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 7,
@@ -243,7 +257,9 @@
     "topic": "OFF.mcgrath",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 8,
@@ -261,7 +277,9 @@
     "topic": "SCOT.stewart",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 9,
@@ -279,7 +297,9 @@
     "topic": "SCOT.stewart",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 10,
@@ -297,7 +317,9 @@
     "topic": "SCOT.stewart",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 11,
@@ -315,7 +337,9 @@
     "topic": "SCOT.stewart",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 12,
@@ -333,7 +357,9 @@
     "topic": "SCOT.crichton_smith",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 13,
@@ -351,7 +377,9 @@
     "topic": "SCOT.crichton_smith",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 14,
@@ -369,7 +397,9 @@
     "topic": "SCOT.crichton_smith",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 15,
@@ -387,7 +417,9 @@
     "topic": "SCOT.crichton_smith",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 16,
@@ -405,7 +437,9 @@
     "topic": "OFF.mackay_brown",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 17,
@@ -423,7 +457,9 @@
     "topic": "OFF.mackay_brown",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 18,
@@ -441,7 +477,9 @@
     "topic": "OFF.mackay_brown",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 19,
@@ -459,7 +497,9 @@
     "topic": "OFF.mackay_brown",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 20,
@@ -477,7 +517,9 @@
     "topic": "OFF.galloway",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 21,
@@ -495,7 +537,9 @@
     "topic": "OFF.galloway",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 22,
@@ -513,7 +557,9 @@
     "topic": "OFF.galloway",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 23,
@@ -531,7 +577,9 @@
     "topic": "OFF.galloway",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 24,
@@ -549,7 +597,9 @@
     "topic": "OFF.gibbon",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "understanding",
+    "depends_on": []
    }
   ],
   "q": 25,
@@ -567,7 +617,9 @@
     "topic": "OFF.gibbon",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 26,
@@ -585,7 +637,9 @@
     "topic": "OFF.gibbon",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 27,
@@ -603,7 +657,9 @@
     "topic": "OFF.gibbon",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 28,
@@ -621,7 +677,9 @@
     "topic": "OFF.jenkins",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 29,
@@ -639,7 +697,9 @@
     "topic": "OFF.jenkins",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 30,
@@ -657,7 +717,9 @@
     "topic": "OFF.jenkins",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 31,
@@ -675,7 +737,9 @@
     "topic": "OFF.jenkins",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 32,
@@ -693,7 +757,9 @@
     "topic": "OFF.burns",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 33,
@@ -711,7 +777,9 @@
     "topic": "OFF.burns",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 34,
@@ -729,7 +797,9 @@
     "topic": "OFF.burns",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 35,
@@ -747,7 +817,9 @@
     "topic": "OFF.burns",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 36,
@@ -765,7 +837,9 @@
     "topic": "SCOT.duffy",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 37,
@@ -783,7 +857,9 @@
     "topic": "SCOT.duffy",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 38,
@@ -801,7 +877,9 @@
     "topic": "SCOT.duffy",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "evaluation",
+    "depends_on": []
    }
   ],
   "q": 39,
@@ -819,7 +897,9 @@
     "topic": "SCOT.duffy",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 40,
@@ -837,7 +917,9 @@
     "topic": "SCOT.lochhead",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 41,
@@ -855,7 +937,9 @@
     "topic": "SCOT.lochhead",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 42,
@@ -873,7 +957,9 @@
     "topic": "SCOT.lochhead",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 43,
@@ -891,7 +977,9 @@
     "topic": "SCOT.lochhead",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 44,
@@ -909,7 +997,9 @@
     "topic": "SCOT.maccaig",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 45,
@@ -927,7 +1017,9 @@
     "topic": "SCOT.maccaig",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 46,
@@ -945,7 +1037,9 @@
     "topic": "SCOT.maccaig",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 47,
@@ -963,7 +1057,9 @@
     "topic": "SCOT.maccaig",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 48,
@@ -981,7 +1077,9 @@
     "topic": "OFF.maclean",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 49,
@@ -999,7 +1097,9 @@
     "topic": "OFF.maclean",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 50,
@@ -1017,7 +1117,9 @@
     "topic": "OFF.maclean",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 51,
@@ -1035,7 +1137,9 @@
     "topic": "OFF.maclean",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 52,
@@ -1053,7 +1157,9 @@
     "topic": "SCOT.paterson",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 53,
@@ -1071,7 +1177,9 @@
     "topic": "SCOT.paterson",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 54,
@@ -1089,7 +1197,9 @@
     "topic": "SCOT.paterson",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "analysis",
+    "depends_on": []
    }
   ],
   "q": 55,
@@ -1107,7 +1217,9 @@
     "topic": "SCOT.paterson",
     "skills": [],
     "relationships": [],
-    "given": ""
+    "given": "",
+    "kind": "wider_text",
+    "depends_on": []
    }
   ],
   "q": 56,
