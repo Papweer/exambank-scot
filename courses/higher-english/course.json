@@ -47,6 +47,12 @@
  "share_codes": [
   "modern"
  ],
+ "units_short": {
+  "RUAE": "RUAE",
+  "SCOT": "Scottish text",
+  "ESSAY": "Critical essay",
+  "OFF": "Off the course"
+ },
  "vocabulary": {
   "index": {
    "paperTwo": "Critical Reading"

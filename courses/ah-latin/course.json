@@ -31,6 +31,11 @@
  "share_codes": [
   "modern"
  ],
+ "units_short": {
+  "LETTERS": "Letters",
+  "LOVE": "Love-poetry",
+  "TRANS": "Translating"
+ },
  "vocabulary": {
   "index": {
    "paperTwo": "Translating"
