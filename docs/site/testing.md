@@ -6,11 +6,11 @@ whole task, checks what the page shows, and fails when that task breaks. It says
 Contents:
 
 - [Running the tests](#running-the-tests)
+- [Tests come first](#tests-come-first)
 - [What to test](#what-to-test)
 - [What not to test](#what-not-to-test)
 - [Writing a test](#writing-a-test)
 - [Speed](#speed)
-- [Checking that a test works](#checking-that-a-test-works)
 - [An example](#an-example)
 
 ## Running the tests
@@ -40,6 +40,38 @@ The helpers are in `tests/site.mjs`:
 | `idle(page)` | Waits until nothing is loading and the fonts are in |
 | `openContext(options)` | A second browser, with storage of its own |
 
+## Tests come first
+
+Plan and write a feature's tests before its code. With no code to copy, a test can only say what the person should be
+able to do, and it catches faults while the feature is built.
+
+1. List what the person will do, what they should see, and what must stay as it is. Each line is a test or a step of one.
+2. Choose the names the test needs, such as a new button's `data-act`. The code then uses them.
+3. Write the tests and run them. Each must get through its set-up and stop at the first step that needs the feature. If
+   it stops earlier, the test is wrong. If it passes, it doesn't test the feature.
+4. Build the feature until the tests pass. Don't change a test to suit the code. Change it only when what the person
+   should see has changed.
+
+A first failure shows only that the feature is missing. It doesn't show that the later checks are right, so make those
+exact: "the drawing is within 1 px of where it was", not "there is a drawing".
+
+**Something that must not change** can be tested before the work starts, and passes then. It has to keep passing
+throughout.
+
+**A fault** gets a test that repeats what the person did. It fails until the fault is fixed.
+
+**A feature that already exists** is tested the same way: from what the person should see, without reading its code. If
+the test fails, find out which is wrong, the test or the site.
+
+When a later change breaks a test:
+
+- If the person would notice the difference and it's meant, change the test.
+- If they'd notice and it isn't meant, fix the site.
+- If they wouldn't notice, the test checks the wrong thing. Rewrite it or delete it.
+
+A test that sometimes fails has a wait missing, or has found a real fault. Don't repeat it until it passes, and don't
+lengthen its timeout.
+
 ## What to test
 
 Start from what would go wrong for the person using the site, not from the code. Three kinds of test find most faults:
@@ -49,9 +81,6 @@ Start from what would go wrong for the person using the site, not from the code.
 - **Something that must not change.** Measure the page, do something that shouldn't affect it, and measure again. Zooming
   leaves every line of a question where it was. Showing the marking scheme leaves a drawing on its question.
 - **Work that must not be lost.** Drawings, marks, papers and settings are the same after a reload.
-
-Write the test before the feature where you can. It then describes what the feature must do, and it catches faults while
-you build.
 
 Put a test at the size of screen where the fault would show:
 
@@ -102,24 +131,6 @@ The tests must be fast enough to run after every change. A test that's slow for 
   about a twentieth of that.
 - Don't put unrelated tasks in one test to save time. The first failure hides the rest.
 - Open a second page or browser context only when the test is about two of them, such as a shared link.
-
-## Checking that a test works
-
-A test that has never failed proves nothing. See each new test fail for the right reason before you keep it:
-
-- **Before the feature exists**, run the test and read its failure.
-- **For code that already works**, break the behaviour. The site's functions are global, so the test can replace one
-  for a moment, with no build: `await page.evaluate(() => { inkSave = () => {}; })`. Run the test, check that it
-  fails, and remove the line.
-
-Then run it several times. A test that sometimes fails has a wait missing, or has found a real fault. Don't repeat it
-until it passes, and don't lengthen its timeout.
-
-When a change breaks a test:
-
-- If the person using the site would notice the difference and it's meant, change the test.
-- If they'd notice and it isn't meant, fix the site.
-- If they wouldn't notice, the test checks the wrong thing. Rewrite it or delete it.
 
 ## An example
 
