@@ -3,7 +3,7 @@
 // your copy; a copy reopened as saved; what the browser keeps when it cannot (a failed write, no storage, two tabs, a
 // backup's papers, deleting several); two courses' questions of one id; and work not saved.
 import fs from "node:fs";
-import { web, frames, idle, assert } from "./site.mjs";
+import { web, frames, idle, assert } from "./old-site.mjs";
 import { edit, textIn, check, until, soon, status, mine, save, toasts, noToasts } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;

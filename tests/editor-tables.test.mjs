@@ -1,7 +1,7 @@
 // The editor's tables: picked, a line taken away and dragged, columns and rows by their bars and menus, cells picked,
 // merged, split, typed in and emptied, the plus strips; a column moved, its lines with it; rules at their own widths and a cell's walls; and a multiple-choice
 // question's options.
-import { web, frames, assert } from "./site.mjs";
+import { web, frames, assert } from "./old-site.mjs";
 import { edit, where, seen, inFrame, picked, apart, check, until } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;

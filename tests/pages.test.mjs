@@ -2,7 +2,7 @@
 // rows over pages, a printed page taller than the builder's, graph paper and additional diagrams, a booklet's last page
 // of credits, answer spaces and ruled lines, turn-over and end marks, the marks column, parts taken out, the marking
 // scheme's tools, and what prints of a masked drawing.
-import { web as webOf, go, until, frames, loadCourse, assert } from "./site.mjs";
+import { web as webOf, go, until, frames, loadCourse, assert } from "./old-site.mjs";
 
 // each test with the builder's scripts in as it opens a page: they are called before the builder is opened, which loads them
 const web = (name, options, fn) => typeof options === "function" ? webOf(name, { parts: ["builder"] }, options) : webOf(name, { parts: ["builder"], ...options }, fn);

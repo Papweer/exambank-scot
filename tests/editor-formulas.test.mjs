@@ -3,7 +3,7 @@
 // reload; nuclides, an arrow's printed length and every setting kept through an edit; a scheme row printed for two
 // parts; the converter's macros in the field and a tall ∫ drawn in its text typed in; what the papers print kept
 // through an edit in the field, and the LaTeX put in as typed; and MathJax's extensions loaded each after those it needs.
-import { web, frames, idle, assert } from "./site.mjs";
+import { web, frames, idle, assert } from "./old-site.mjs";
 import { edit, seen, inFrame, check, until, soon, apart } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;

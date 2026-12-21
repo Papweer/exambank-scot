@@ -1,7 +1,7 @@
 // What the site works out rather than draws, run in its page: times, powers and subscripts typed, a question's search
 // words, the fonts as the layout measures them (✓ and ✗ in each design, sqa-scheme's faces), a label's italic, a
 // tick box's name and a course's own name for its written section.
-import { web, until, assert } from "./site.mjs";
+import { web, until, assert } from "./old-site.mjs";
 
 web("times round to the minute before hours are taken; a given's powers and subscripts read as typed and back as they were; an underscore a name's where a course has no formulas; your question's search words as printed", { at: "higher-physics/browse" }, async page => {
   assert.deepEqual(await page.evaluate(() => [minutes(7170), minutes(7199.9), minutes(3599.6), minutes(5400)]), ["2 h", "2 h", "1 h", "1 h 30 min"]);

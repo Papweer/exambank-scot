@@ -1,6 +1,6 @@
 // The way in: a first visit, the course picker, the start page and its foot, About, addresses the site has no page for,
 // history, and the colour schemes from the first frame.
-import { web, visit, go, until, assert, ABORTED } from "./site.mjs";
+import { web, visit, go, until, assert, ABORTED } from "./old-site.mjs";
 
 web("a first visit: the site's start page, the picker as the page listing every course level by level, nothing loaded or kept", async page => {
   const fonts = [];

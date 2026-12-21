@@ -3,7 +3,7 @@
 // typing; the typing aids ("x10^"), a bold word typed over, a click while typing, a new size, a toast's Undo, a
 // marking row's cells emptied, Ctrl+S with a field typed in; the hidden settings typed in as drawn; ↑ and ↓; a line
 // with a tall formula, and an underline, as the page draws them.
-import { web, frames, assert } from "./site.mjs";
+import { web, frames, assert } from "./old-site.mjs";
 import { edit, where, seen, picked, obj, words, later, apart, clickTwice, textIn, check, status, mine, until, soon } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;

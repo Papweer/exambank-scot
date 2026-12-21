@@ -60,8 +60,8 @@ npm run test:pipeline       # run the pipeline unit tests (~2 minutes)
 npm test                    # run the website core, build, and browser tests
 ```
 
-The browser tests require a built site (`site/build.py`) and run in Firefox by default (set `BROWSER=chromium` to use
-Chromium instead).
+The browser tests require a built site (`site/build.py`) and run in Chromium (set `TEST_BROWSER=firefox` to use
+Firefox instead).
 
 ## Docs
 

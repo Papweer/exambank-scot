@@ -1,7 +1,7 @@
 // A question's page: its address, title and head, print, a face failing to load, zoom in place, supplementary sheets
 // (text layer, zoom, panning, full screen) and maps, credits, sources and marking principles, what a screen reader is
 // told, and parts drawn as printed when some are left out.
-import { web, visit, go, until, frames, idle, loadCourse, assert, ABORTED } from "./site.mjs";
+import { web, visit, go, until, frames, idle, loadCourse, assert, ABORTED } from "./old-site.mjs";
 
 const written = page => page.evaluate(() => C.entries.find(e => e.type === "written").id);
 

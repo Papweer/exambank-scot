@@ -1,6 +1,6 @@
 // The editor tests' helpers (tests/editor-*.test.mjs): a question opened in the editor, the things on its pages found by
 // what they are (never by an id the converter gave them), and where on the screen they are drawn.
-import { until, soon, frames, idle, assert } from "./site.mjs";
+import { until, soon, frames, idle, assert } from "./old-site.mjs";
 
 // the bank's question (or yours) opened in the editor, from the page the test is on
 export async function edit(page, id) {

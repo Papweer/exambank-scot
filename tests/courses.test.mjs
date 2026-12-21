@@ -2,7 +2,7 @@
 // two papers with and without a calculator, a choice of sections, the mathematics family's papers and old Higher's
 // multiple choice, sciences of two papers, data booklets, History's marking instructions, Geography's maps and the
 // sections that go by number.
-import { web as webOf, visit, go, until, idle, assert } from "./site.mjs";
+import { web as webOf, visit, go, until, idle, assert } from "./old-site.mjs";
 import fs from "node:fs";
 
 // each test with the builder's scripts in as it opens a page: they are called before the builder is opened, which loads them

@@ -1,6 +1,6 @@
 // Paper files and what the browser keeps: a paper file read into
 // another browser, a tampered file bringing in nothing that runs, storage the browser refuses, and two tabs at once.
-import { web, visit, go, until, assert, openContext } from "./site.mjs";
+import { web, visit, go, until, assert, openContext } from "./old-site.mjs";
 
 // a copy of a bank question saved, as the editor saves one: its id
 async function copy(page) {

@@ -1,7 +1,7 @@
 // The editor: picking (a click, a click again, Shift, a rectangle, Pick several, the menu), grouping, resizing, moving
 // with its snaps and limits, turning, dragging into another part, the page scrolled under a drag, redrawing only what
 // changed, the page's view, and touch.
-import { web, until, frames, assert } from "./site.mjs";
+import { web, until, frames, assert } from "./old-site.mjs";
 import { edit, things, where, seen, inFrame, picked, obj, words, later, apart, clickTwice, drag, check } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;         // (Higher Physics' questions; the page's clock moved past a double click)

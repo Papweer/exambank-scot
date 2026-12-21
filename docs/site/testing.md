@@ -20,25 +20,31 @@ The tests need a build (`site/build.py`).
 | Command | What it runs |
 |---|---|
 | `npm test` | Every `tests/*.test.mjs` |
-| `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `pages`…) runs that file, any other the tests whose names hold it |
-| `BROWSER=chromium npm test` | The tests in Chromium; Firefox by default where Playwright has it |
-| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default a quarter of the cores, at most four, and no more than the free memory holds at 1.5 GB each (`GB_PER_JOB`) |
+| `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `practice`…) runs that file, any other the tests whose names hold it |
+| `TEST_BROWSER=firefox npm test` | The tests in Firefox, which takes about twice as long. Chromium by default |
+| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default half the cores, at most six, and no more than the free memory holds at 0.75 GB each (`GB_PER_JOB`) |
 | `node tests/page-states.mjs TAG [BASE]` | No checks: saves many pages' DOM and screenshots in `tests/out/states/`, and with `BASE` names each that differs. For a change meant to alter nothing |
 
 The build is copied and served once for the whole run (`tests/serve.mjs`), so a build made meanwhile doesn't affect it.
-A test that times out stops the run, so later tests may not have run. A failed browser test's screen is in
-`tests/out/fail/`.
+The runner names each test over 2 seconds, and refuses a test file with a wait, a timer or a timeout in it. A failed
+browser test's screen is in `tests/out/fail/`.
 
 The helpers are in `tests/site.mjs`:
 
 | Helper | What it does |
 |---|---|
 | `web(name, options, fn)` | A test with a new page and empty storage. It also fails on a page or console error, a failed request, a request to another site, or a data file without `?v=` |
-| `visit(page, at)` | Opens an address afresh and waits for its page |
-| `go(page, where)` | Moves within the site by calling its `go`, for set-up only |
-| `until(page, fn, arg)` | Waits until `fn(arg)` is true in the page, for 20 seconds at most |
-| `idle(page)` | Waits until nothing is loading and the fonts are in |
+| `IPAD`, `PHONE` | `web()` options for those screens |
+| `visit(page, at)`, `reload(page)` | Opens an address afresh, or the same page again, and goes on once it's drawn |
+| `shows(page, text, sel)` | Goes on once the page, or what `sel` finds, shows the text |
+| `gone(page, sel)` | Goes on once nothing `sel` finds is shown |
+| `until(page, fn, arg)` | Goes on once `fn(arg)` is true in the page |
+| `idle(page)` | Goes on once nothing is loading and the fonts are in |
+| `screen(page)` | The colours on the screen: `rgb(x, y)`, and `share(box, yes)`, how much of a box is a colour |
+| `touches(page, fingers)` | Real fingers, for a drag or a pinch, in Chromium only (`browser: "chromium"`) |
 | `openContext(options)` | A second browser, with storage of its own |
+
+A step that never shows its result fails after 2 seconds, and a page that never loads after 8.
 
 ## Tests come first
 
@@ -87,8 +93,8 @@ Put a test at the size of screen where the fault would show:
 | Screen | `web()` options |
 |---|---|
 | Laptop | None: 1400 × 900 is the default |
-| iPad held sideways, in Safari | `{ viewport: { width: 1180, height: 708 }, touch: true }` |
-| Phone | `{ viewport: { width: 390, height: 800 }, touch: true }` |
+| iPad held sideways, in Safari | `IPAD`: 1180 × 708, with touch |
+| Phone | `PHONE`: 390 × 800, with touch |
 
 ## What not to test
 
@@ -109,7 +115,7 @@ Put a test at the size of screen where the fault would show:
    the site's own function for it. A direct call works even when the button is covered, off the screen or not connected.
 4. Never use a wait, a timer or anything like one: no `waitForTimeout`, `setTimeout` or `setInterval`, no timeout of
    the test's own, no loop that tries again. Where the page has to load or draw, go on as soon as it shows the result,
-   with `until` or `idle`. Where the site itself delays something, move the page's clock on with `clock: true` and
+   with `shows`, `until` or `idle`. Where the site itself delays something, move the page's clock on with `clock: true` and
    `page.clock`, which takes no real time.
 5. Check what the person would notice: what's shown, where it is, how big it is, what's in the printed file, or what's
    there after a reload.

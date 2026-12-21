@@ -3,7 +3,7 @@
 // a row's last line deleted, the row ending under what is left; and the mathematics courses' sections (Notes,
 // Commonly observed responses): emptied, folded away, added again headed as printed, their cells picked, moved, swapped,
 // typed in and deleted.
-import { web, frames, assert } from "./site.mjs";
+import { web, frames, assert } from "./old-site.mjs";
 import { check, until, later } from "./ed.mjs";
 
 const clock = true;

@@ -1,6 +1,6 @@
 // Browse: its counts, stars, filters and search, the question's window, the table view, Select, a filter's parts cut
 // where they were, supplementary sheets, a question printed in several papers, and the keyboard's focus.
-import { web, go, until, frames, assert } from "./site.mjs";
+import { web, go, until, frames, assert } from "./old-site.mjs";
 
 const count = page => page.$eval("#b-count", el => parseInt(el.textContent.replace(/,/g, ""), 10));
 

@@ -3,7 +3,7 @@
 // level, given sub-parts and added; a question's text optional where it has parts, a question of no parts; a new
 // question's parts and marking; a part's bar on the page; frames no part owns (merged marking rows, sources) kept;
 // renaming a question; a part's skills; and what a copy keeps of what its pages need.
-import { web, frames, assert } from "./site.mjs";
+import { web, frames, assert } from "./old-site.mjs";
 import { edit, where, seen, check, until, soon, status, textIn, save } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true, context = { reducedMotion: "reduce" };   // (the page scrolled to a part at once)

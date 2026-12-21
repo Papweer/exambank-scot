@@ -1,7 +1,7 @@
 // The editor: adding a thing where a click puts it (between rows, before a part's first, below everything, into a
 // marking table's cell, by a tap), what comes after it moved down to make room; a marking row a box round its texts;
 // and the answer spaces (picked, trimmed, sized by their grip, ruled, moved among the rows, added, deleted).
-import { web, frames, assert } from "./site.mjs";
+import { web, frames, assert } from "./old-site.mjs";
 import { edit, inFrame, picked, words, apart, rowsOf, ysOf, check, obj } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;

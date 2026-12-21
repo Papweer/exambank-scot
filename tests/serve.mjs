@@ -3,7 +3,7 @@
 // hard-linked to the build's files: a build meanwhile writes its files afresh, the copy keeps the ones the run started
 // with. For the tests (site.mjs) and the scripts beside them; `close` stops the server and removes the copy.
 import { execFileSync, spawn } from "node:child_process";
-import { firefox } from "playwright";
+
 import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
@@ -31,8 +31,7 @@ async function snapshot() {
   throw new Error("No build: run .venv/bin/python site/build.py first");
 }
 
-export const want = () => process.env.BROWSER || (fs.existsSync(firefox.executablePath()) ? "firefox" : "chromium");
-export const inChromium = () => want() === "chromium";
+export const want = () => process.env.TEST_BROWSER || "chromium";
 
 // the site served and the browser launched, once for the run: {base, dir, browser}
 export async function serveBuild() {
