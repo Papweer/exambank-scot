@@ -116,7 +116,9 @@ calculation", "… if required", "Space for rough working"; split off as a text 
 - **Spaces inside the piece** (`spaces`): a run, or the blank under a working note, with more of the part after it. It
   starts a lead below the content above and runs to the content below. Nothing may print beside it; a blank under a note
   must be `WORKING_MIN`. Each is `{y, h, k, note?}` with the style's fields.
-- **The style** (`spaceStyle`): lines `{k: "lines", first, pitch, x0, x1}`; a box `{k: "box", top, pad, x0, x1}`.
+- **The style** (`spaceStyle`): lines `{k: "lines", first, pitch, x0, x1}`; a box `{k: "box", top, pad, x0, x1}`; a
+  character-box grid `{k: "grid", first, pitch, cols, rowH, x0, x1}` (a trailing grid running onto empty continuation
+  pages sums all its rows into `space`).
 - **A run no space takes** (something printed beside it) is drawn as printed: line shapes. A part's last run keeps its
   space, even with a unit after it.
 

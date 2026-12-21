@@ -29,8 +29,12 @@ const AFTER = 12.0;          // pt: code starting this close after a line's end 
 export const BESIDE = 60.0;         // pt: ruled lines ending this close left of a kept box and filling its height (from its
                                     // top to its bottom, no further apart than STEP) are its answer area's (N5 D&M 2023-2026
                                     // Q1's lines beside a sketch box, 14-33 pt from it)
+const MIN_GRID_COLS = 4;            // empty equal squares in one row: character-box writing strip (N5/H Cantonese & Mandarin)
+const GRID_CELL: [number, number] = [18.0, 70.0];
+const GRID_ASPECT: [number, number] = [0.7, 1.3];
+const GRID_GAP = 45.0;              // pt: max vertical gap between consecutive rows in one grid run
 
-export interface AnswerRun { k: "lines" | "box"; d: Set<number>; top: number; bottom: number; x0: number; x1: number; ys: number[] }
+export interface AnswerRun { k: "lines" | "box" | "grid"; d: Set<number>; top: number; bottom: number; x0: number; x1: number; ys: number[]; cols?: number; rowH?: number }
 
 const near = (a: number, b: number, tol = 2.0) => Math.abs(a - b) <= tol;
 type R = [number, number, number, number];
@@ -83,6 +87,54 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
   const kept = boxes.filter((b) => !framed([b.x0, b.top, b.x1, b.bottom], b.d)), inBox = new Set<number>();
   for (const box of kept) for (const d of [...box.d]) { if (inBox.has(d)) box.d.delete(d); else inBox.add(d); }   // (a rule between two boxes the upper's: a blank
                                                       // table, its cells boxes each, N5 Environmental Science 2021 Q3 (b)(i))
+  // character-box strips: rows of empty, evenly spaced square cells with solid top and bottom edges
+  const gridRows: { d: Set<number>; top: number; bottom: number; x0: number; x1: number; cols: number; rowH: number }[] = [];
+  const vsForGrid = vs.filter((d) => !inBox.has(d) && !ds.dash[d] && black(d) && r(d)[3] - r(d)[1] >= GRID_CELL[0] && r(d)[3] - r(d)[1] <= GRID_CELL[1])
+    .sort((a, b) => r(a)[1] - r(b)[1] || r(a)[3] - r(b)[3] || r(a)[0] - r(b)[0]);
+  const vBands: number[][] = [];
+  for (const d of vsForGrid) {
+    const [, y0, , y1] = r(d), last = vBands[vBands.length - 1];
+    if (last && near(r(last[0]!)[1], y0) && near(r(last[0]!)[3], y1)) last.push(d);
+    else vBands.push([d]);
+  }
+  const coversSpan = (segs: readonly number[], lo: number, hi: number): boolean => {
+    const spans = segs.map((d) => [Math.max(lo, r(d)[0]), Math.min(hi, r(d)[2])] as const).filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0]);
+    let got = 0, end = lo;
+    for (const [a, b] of spans) { if (b > end) { got += b - Math.max(a, end); end = b; } }
+    return got >= 0.95 * (hi - lo);
+  };
+  for (const band of vBands) {
+    const xs: { x: number; d: number }[] = [];
+    for (const d of [...band].sort((a, b) => r(a)[0] - r(b)[0])) {
+      const x = (r(d)[0] + r(d)[2]) / 2;
+      if (!xs.length || x - xs[xs.length - 1]!.x > 1.5) xs.push({ x, d });
+    }
+    if (xs.length < MIN_GRID_COLS + 1) continue;
+    const gaps = xs.slice(1).map((v, i) => v.x - xs[i]!.x).sort((a, b) => a - b), cellW = gaps[gaps.length >> 1]!;
+    const x0 = xs[0]!.x, x1 = xs[xs.length - 1]!.x, cols = xs.length - 1;
+    if (x1 - x0 < MIN_BOX[0] || gaps.some((w) => !near(w, cellW))) continue;
+    const topV = Math.min(...band.map((d) => r(d)[1])), botV = Math.max(...band.map((d) => r(d)[3]));
+    const rowH = botV - topV, aspect = cellW / rowH;
+    if (aspect < GRID_ASPECT[0] || aspect > GRID_ASPECT[1]) continue;
+    const topHs = hs.filter((d) => !inBox.has(d) && near(r(d)[1], topV, 2.5) && r(d)[2] > x0 - 2 && r(d)[0] < x1 + 2);
+    const botHs = hs.filter((d) => !inBox.has(d) && near(r(d)[1], botV, 2.5) && r(d)[2] > x0 - 2 && r(d)[0] < x1 + 2);
+    if (!coversSpan(topHs, x0, x1) || !coversSpan(botHs, x0, x1)) continue;
+    const top = Math.min(...topHs.map((d) => r(d)[1])), bottom = Math.max(...botHs.map((d) => r(d)[3]));
+    const own = new Set([...band, ...topHs, ...botHs]);
+    if (framed([x0, top, x1, bottom], own) || !empty(x0, top, x1, bottom, own)) continue;
+    gridRows.push({ d: own, top, bottom, x0, x1, cols, rowH: bottom - top });
+  }
+  const grids: AnswerRun[] = [];
+  for (const row of gridRows.sort((a, b) => a.top - b.top)) {
+    for (const d of row.d) inBox.add(d);
+    const last = grids[grids.length - 1];
+    if (last && near(last.x0, row.x0, 3) && near(last.x1, row.x1, 3) && last.cols === row.cols && near(last.rowH!, row.rowH, 2) && row.top - last.bottom >= 1 && row.top - last.bottom <= GRID_GAP) {
+      for (const d of row.d) last.d.add(d);
+      last.ys.push(row.top); last.bottom = row.bottom;
+    } else {
+      grids.push({ k: "grid", d: new Set(row.d), top: row.top, bottom: row.bottom, x0: row.x0, x1: row.x1, ys: [row.top], cols: row.cols, rowH: row.rowH });
+    }
+  }
   for (const box of kept) {                           // (lines short of the edge filling a kept box's height beside it:
     const by = hs.filter((d) => {                     //  written on as it is)
       const [x0, y, x1] = r(d);
@@ -121,7 +173,7 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     if (last && last.k === "lines" && near(last.x0, x0, 3) && near(last.x1, x1, 3) && y - last.ys[last.ys.length - 1]! <= STEP) { last.d.add(d); last.ys.push(y); last.bottom = y; }
     else out.push({ k: "lines", d: new Set([d]), top: y, bottom: y, x0, x1, ys: [y] });
   }
-  return [...out, ...kept].sort((a, b) => a.top - b.top);
+  return [...out, ...kept, ...grids].sort((a, b) => a.top - b.top);
 }
 
 export function clearRun(pg: PageModel, run: AnswerRun, drawings: readonly number[], nearBy = 4.0): boolean {

@@ -534,7 +534,7 @@ function bdSpacesAgain(t) {                                // (the window's rows
   const at = `[data-act="${t.dataset.act}"][data-key="${t.dataset.key}"]${t.dataset.d ? `[data-d="${t.dataset.d}"]` : ""}`;
   requestAnimationFrame(() => { w.innerHTML = bdSpacesHtml(w.dataset.spaces); $(at, w)?.focus(); });
 }
-function bdSetSpace(key, pt) { bdKeepSpace(key, clamp(pt, 0, bdMaxSpace())); bdRedrawAt(key); }
+function bdSetSpace(key, pt) { bdKeepSpace(key, clamp(pt, 0, bdMaxSpace(bdSpaceStyle(key)))); bdRedrawAt(key); }
 
 // resizing a space by its handle (the first button or one finger): it starts once the pointer has moved 3 px (a click
 // changes nothing, so a double-click can reset it), goes by its lines (spaceSnap), from nothing up to as far

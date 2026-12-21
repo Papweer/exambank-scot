@@ -278,6 +278,9 @@ takes is reported lost.
   same ends within `STEP` are one run.
 - **Answer boxes:** a stroked rectangle or four rules, at least `MIN_BOX`, reaching `EDGE`, empty, not framed. Blank
   lines ending `BESIDE` to its left and filling its height join its run.
+- **Character-box grids:** rows of at least `MIN_GRID_COLS` empty, evenly spaced, roughly square stroked cells
+  (`GRID_CELL`, `GRID_ASPECT`) with solid top and bottom edges, not framed. Consecutive rows with matching geometry and
+  a gap within `GRID_GAP` are one `grid` run.
 
 Each run is a `space` object. Assembly decides whether it is the part's own space, a space inside the piece, or rules
 drawn as printed ([5_assembly.md](5_assembly.md#answer-space)).

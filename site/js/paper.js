@@ -48,6 +48,7 @@ const BD = {
 const BD_LINE = 21;                                        // a line of answer space, pt
 const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
 const BD_RULING = { first: 24.87, pitch: 27.37, edge: 19.3, max: 690 };   // the SQA's ruled lines (their right margin), a page's space
+const BD_GRID = { first: 20, pitch: 59.53, cols: 11, rowH: 39.44, pad: 20 };   // the SQA's 2026 character-box writing grid default
 // a new ruling's left and right across a piece, as the SQA's papers rule theirs: from its text's left
 function bdRuleX(piece) {
   const texts = (piece.objects || []).filter(o => o.t === "text");
@@ -55,17 +56,27 @@ function bdRuleX(piece) {
 }
 // An answer space's lines, and the heights it takes, in the builder and the editor alike: a ruled one's (st: its style,
 // {first, pitch}: its first line `first` down, as much room under its last) by whole lines, any other by half lines
-const spaceLines = (h, st) => st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
-const spaceWords = (h, st) => { const n = spaceLines(h, st); return h ? `${n} line${n === 1 ? "" : "s"}` : "No space"; };
-const spaceRuled = (n, st) => n < 1 ? 0 : round2(2 * st.first + (n - 1) * st.pitch);
-const spaceSnap = (h, st) => st?.k === "lines" ? spaceRuled(Math.round((h - 2 * st.first) / st.pitch) + 1, st) : round2(Math.max(0, Math.round(h / BD_SNAP) * BD_SNAP));
-const spaceStep = (h, st, d) => st?.k === "lines" ? spaceRuled(Math.max(0, spaceLines(h, st) + d), st) : spaceSnap(h + d * BD_LINE, st);   // (a line more or less)
-// a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
-// x origin in the block)
+const spaceLines = (h, st) => st?.k === "grid" ? (h + 0.5 >= st.first + st.rowH ? Math.floor((h + 0.5 - st.first - st.rowH) / st.pitch) + 1 : 0)
+  : st?.k === "lines" ? (h - 1 >= st.first ? Math.floor((h - 1 - st.first) / st.pitch) + 1 : 0) : Math.round(h / BD_LINE * 2) / 2;
+const spaceWords = (h, st) => { const n = spaceLines(h, st), u = st?.k === "grid" ? "row" : "line"; return h ? `${n} ${u}${n === 1 ? "" : "s"}` : "No space"; };
+const spaceRuled = (n, st) => n < 1 ? 0 : st?.k === "grid" ? round2(st.first + (n - 1) * st.pitch + st.rowH + BD_GRID.pad) : round2(2 * st.first + (n - 1) * st.pitch);
+const spaceSnap = (h, st) => st?.k === "grid" ? spaceRuled(Math.max(0, Math.round((h - st.first - st.rowH - BD_GRID.pad) / st.pitch) + 1), st)
+  : st?.k === "lines" ? spaceRuled(Math.round((h - 2 * st.first) / st.pitch) + 1, st) : round2(Math.max(0, Math.round(h / BD_SNAP) * BD_SNAP));
+const spaceStep = (h, st, d) => st?.k === "lines" || st?.k === "grid" ? spaceRuled(Math.max(0, spaceLines(h, st) + d), st) : spaceSnap(h + d * BD_LINE, st);   // (a line or row more or less)
+// a space's ink as the paper prints it, h tall: its lines every pitch from the first, its box, or its character grid
+// (dx: the frame's x origin in the block)
 function bdSpaceInk(style, h, dx = 0) {
   if (!style || style.k === "blank" || !h) return "";
   const x0 = style.x0 + dx, x1 = style.x1 + dx, b = h - style.pad;
   if (style.k === "box") return b - style.top > 4 ? rulesSvg(`M${x0 + 0.25} ${style.top + 0.25}H${x1 - 0.25}V${b - 0.25}H${x0 + 0.25}Z`, 0.5, "bd-ink") : "";
+  if (style.k === "grid") {
+    const cw = (x1 - x0) / style.cols, paths = [];
+    for (let y = style.first; y + style.rowH <= h + 0.5; y += style.pitch) {
+      paths.push(`M${x0 + 0.25} ${y + 0.25}H${x1 - 0.25}V${y + style.rowH - 0.25}H${x0 + 0.25}Z`);
+      for (let c = 1; c < style.cols; c++) paths.push(`M${x0 + c * cw} ${y + 0.25}V${y + style.rowH - 0.25}`);
+    }
+    return paths.length ? rulesSvg(paths, 0.5, "bd-ink") : "";
+  }
   const lines = [];
   for (let y = style.first; y <= h - 1; y += style.pitch) lines.push(`M${x0} ${y + 0.25}H${x1}`);
   return lines.length ? rulesSvg(lines, 0.5, "bd-ink") : "";
@@ -84,7 +95,7 @@ function bdExamSpace(id, label) {
   return { h: p?.space ?? 0, style: p?.space_style || null };
 }
 // too little for a line: a part with such a space has its answer in the question itself
-const bdNoRoom = ({ h, style }) => style?.k === "lines" ? h - 1 < style.first : h < BD_LINE;
+const bdNoRoom = ({ h, style }) => style?.k === "grid" ? h + 0.5 < style.first + style.rowH : style?.k === "lines" ? h - 1 < style.first : h < BD_LINE;
 // a ruled space of one printed line stays shown wherever a question is drawn; tall outliers cap to one line's room
 const bdAlwaysSpace = sp => sp?.style?.k === "lines" && spaceLines(sp.h, sp.style) === 1;
 const bdAlwaysH = sp => sp.style.first > 0 ? Math.min(sp.h, sp.style.first + BD_RULING.first) : sp.h;
@@ -115,8 +126,12 @@ function bdLinedSpace(q, label, piece) {
 }
 // A space in Practice: a multiple-choice question's blank, for working, about a 3-mark Physics part's; else ruled for
 // the part in a lined course (piece: the one it follows), else the exam's
-const bdPracticeSpace = (q, label, piece) => q.type === "mcq" ? { h: 12 * BD_LINE, style: null }
-  : piece && bdLined() ? bdLinedSpace(q, label, piece) : bdExamSpace(q.id, label);
+const bdPracticeSpace = (q, label, piece) => {
+  if (q.type === "mcq") return { h: 12 * BD_LINE, style: null };
+  const exam = bdExamSpace(q.id, label);
+  if (exam.style?.k === "grid") return exam;
+  return piece && bdLined() ? bdLinedSpace(q, label, piece) : exam;
+};
 // a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
 // and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one
 // closed takes its note with it, as closeSpaces does)

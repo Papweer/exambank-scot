@@ -10,6 +10,7 @@
  ],
  "formulas": false,
  "unknown_faces": "drawn",
+ "answer_space": "ruled",
  "answers": "booklet",
  "answer_booklet": "lined",
  "series": [

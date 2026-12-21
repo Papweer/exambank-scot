@@ -31,7 +31,10 @@ interface ImgIR extends Base { t: "img"; src: string }
 interface ShapeIR extends Base { t: "shape"; k: "line" | "rect"; stroke?: number; color?: string; fill?: string; dash?: 1; cap?: "butt" | "round" }
 export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | OptionIR | ImgIR | ShapeIR;
 export interface RegionIR { doc: SourceName; page: number; rect: Box; at: [number, number]; dy: number }
-export type SpaceStyle = { k: "lines"; first: number; pitch: number; x0: number; x1: number } | { k: "box"; top: number; pad: number; x0: number; x1: number };
+export type SpaceStyle =
+  | { k: "lines"; first: number; pitch: number; x0: number; x1: number }
+  | { k: "box"; top: number; pad: number; x0: number; x1: number }
+  | { k: "grid"; first: number; pitch: number; cols: number; rowH: number; x0: number; x1: number };
 export type SpaceIR = { y: number; h: number; note?: number } & (SpaceStyle | { k: "blank" });
 export function* objectsOf(objs: readonly ObjIR[], holder: ObjIR | null = null): Generator<[ObjIR, ObjIR | null]> {
   for (const o of objs) {

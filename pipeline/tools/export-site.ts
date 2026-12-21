@@ -536,7 +536,8 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
     const at = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q);
-    const q = siteQuestion(e, labels, dev, ask, order, booked(e.paper) ? booklet : null, course.config.formulas !== false, !!at?.alternatives);
+    const hasGrid = dev.space_style?.k === "grid" || (dev.parts as Json[] | undefined)?.some((p) => p.space_style?.k === "grid");
+    const q = siteQuestion(e, labels, dev, ask, order, booked(e.paper) && !hasGrid ? booklet : null, course.config.formulas !== false, !!at?.alternatives);
     for (const x of at?.sources ?? []) if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part
                                                     // naming it: the site places it there)
     if (at?.answer_pages) q.answer_pages = at.answer_pages;   // (its answer pages after the paper's questions: the site draws them)

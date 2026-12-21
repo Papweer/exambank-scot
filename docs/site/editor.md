@@ -254,10 +254,10 @@ piece stay whole, as what is under them would move.
 
 - **Where it is**: light stripes in a dashed outline, always, starting 8 px under its top so nothing touches the text
   over it (`.ed-sp`).
-- **A click picks it** (`ED.space`): its outline, name and a grip; settings: Blank, Lines or Box, size in lines, Delete.
-  Only a picked space drags.
+- **A click picks it** (`ED.space`): its outline, name and a grip; settings: Blank, Lines, Box or Grid, size in lines
+  (or rows for a grid), Delete. Only a picked space drags.
 - **Shift** adds to what is picked; a rectangle takes in spaces wholly inside (`ED.spaces`).
-- **Its grip** sizes it, as the builder's: a ruled space by whole lines, others by half a line (`spaceSnap`). One inside moves what is
+- **Its grip** sizes it, as the builder's: a ruled space by whole lines, a grid by whole rows, others by half a line (`spaceSnap`). One inside moves what is
   under its foot with it, never itself (`spShift`): at no lines its top is its foot, and it stays where it is as it
   grows again.
 - **Dragged, it moves** between its piece's rows (`edRows`, `spShift`), closed up and put in before the row. Under the

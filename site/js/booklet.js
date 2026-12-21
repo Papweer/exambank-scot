@@ -9,7 +9,7 @@
 
 const bdFormat = () => C.profile.booklet;
 const bdHasEdges = () => { const F = bdFormat(); return [F.two, F.one, F.answerBooks?.two, F.answerBooks?.one].flat().some(b => b?.answers); };   // (an answer booklet: its grey edges, bdPage)
-const bdMaxSpace = () => { const g = bdFormat().page.answers, h = g.bottom - g.top; return bdFormat().answerBooks ? 4 * h : h - 40; };   // (the tallest a part's answer space can be, pt: in an answer booklet, carried on over pages)
+const bdMaxSpace = (style = null) => { const g = bdFormat().page.answers, h = g.bottom - g.top; return style?.k === "grid" ? 6 * h : bdFormat().answerBooks ? 4 * h : h - 40; };   // (the tallest a part's answer space can be, pt: a grid or answer booklet carries on over pages)
 const BD_CARRY = { start: 40, slack: 2 };                  // pt: the least room left on an answer booklet's page that a space
                                                            //  starts in; how far past the foot one ends rather than carry on
 // a course's sheet in the paper: each in only when put in, by its own switch (a new paper is a
@@ -339,7 +339,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       }
       // (Practice's spaces its own: open as you draw, else only those drawn in; P.space asks of the frame over each)
       const spaced = !!P || isWritten && L.space && book.def.answers;
-      const inner = (j, fk, fh) => !spaced ? 0 : P ? P.space(id, `${key}@${j + 1}`, fk, fh)?.h || 0 : Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace());
+      const inner = (j, fk, fh, st) => !spaced ? 0 : P ? P.space(id, `${key}@${j + 1}`, fk, fh)?.h || 0 : Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace(st));
       const slices = bdSlices(bdInColumn(fillSlots(q, bdRepaged(id, key, frames[key] || piece, q.style), nums[id], { labels }), q.style, G), j => !!P || inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
@@ -354,7 +354,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         [fk, fh] = [j ? `${key}@${j}` : key, bdFrameH(part, q.style)];
         cur.push({ el: null, h: fh + gap, gap, frame: part, top: true, draw: (p, top) => draw(p, top && first), item: id, first, part: key, key: fk });
         if (last) return;
-        const h = inner(j, fk, fh);
+        const h = inner(j, fk, fh, space);
         if (note && h) cur.push({ el: null, h: bdFrameH(note, q.style), frame: note, top: false, draw: p => draw(p, false), item: id, part: key });
         cur.push({ el: null, h, item: id, part: `${key}@${j + 1}`, style: space });
       });
@@ -362,7 +362,8 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       const after = bdSpaceAfter(id, key, k === pieces.length - 1);
       if (!after) return;
       const [label, sp] = after;
-      const s = !spaced || !sp ? null : P ? P.space(id, sp, fk, fh, frames[key] || piece) : !bdNoSpace(id, sp) && { h: Math.min(bdSpaceOf(id, sp), bdMaxSpace()), style: bdExamSpace(id, sp).style };
+      const spSt = sp && bdExamSpace(id, sp).style;
+      const s = !sp || !(spaced || isWritten && L.space && spSt?.k === "grid") ? null : P ? P.space(id, sp, fk, fh, frames[key] || piece) : !bdNoSpace(id, sp) && { h: Math.min(bdSpaceOf(id, sp), bdMaxSpace(spSt)), style: spSt };
       if (s) cur.push({ el: null, h: s.h, item: id, part: sp, style: s.style });   // (the builder's dragged to nothing: a dashed line)
       units.push({ blocks: cur, own, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];
@@ -378,6 +379,16 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const putBlock = b => {
       const g = page.g, h = b.h - (b.gap || 0), mark = () => { if (b.out) (page.out ||= []).push({ y, id, parts: b.out }); };
       const at = () => { mark(); page.blocks.push({ ...bdShrunk(b, g.bottom - y), y }); y += page.blocks.at(-1).h; };
+      if (!b.frame && b.style?.k === "grid" && y + h > g.bottom + 0.5) {
+        const total = spaceLines(b.h, b.style), fit = spaceLines(g.bottom - y, b.style);
+        if (fit < 1 && y > g.top + 0.5) { newPage(isWritten); return putBlock(b); }
+        const n = Math.max(1, Math.min(total, fit));
+        if (n >= total) return at();
+        page.blocks.push({ ...b, h: Math.min(g.bottom - y, spaceRuled(n, b.style)), y });
+        newPage(isWritten);
+        const restStyle = { ...b.style, first: BD_GRID.first };
+        return putBlock({ ...b, style: restStyle, h: spaceRuled(total - n, restStyle) });
+      }
       if (y + h <= g.bottom + 0.5) return at();
       const cuts = b.frame ? bdCutsOf(b.frame, q, q.style) : [];
       let cut = cuts.filter(c => y + c <= g.bottom + 0.5).at(-1);

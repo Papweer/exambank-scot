@@ -103,7 +103,7 @@ Every question in the bank and every user-created or edited question uses format
 | `marks` | Mark allocation, or `null` for a lead-in part that only groups subparts. |
 | `meta.material` | Relationship between the part and its `source:` piece or supplementary sheet: `uses` (required to answer), `helps` (optional but helpful), or `context` (background only). The interface opens `uses` and `helps` materials alongside the question, and displays `context` in a closed tab. |
 | `space` | Answer space in points on the paper. In booklet courses or series, this comes from `answer_space.json` or falls back to `marks` multiplied by the per-mark allowance, capped at `690` pt. None in a course answered on lined paper. |
-| `space_style` | Ruling definition, either `{k: "lines", first, pitch, x0, x1}` or `{k: "box", top, pad, x0, x1}`. Omitted in booklet courses and series. |
+| `space_style` | Ruling definition: `{k: "lines", first, pitch, x0, x1}`, `{k: "box", top, pad, x0, x1}`, or `{k: "grid", first, pitch, cols, rowH, x0, x1}`. Omitted in booklet courses and series (except questions with a printed character grid). |
 | `meta` | Classification labels for the part: `topic`, `secondary_topics` (omitted when empty), `skills`, `kind`, `formulas` (relationships used), `routine`, `challenging`, and `commands` (taken from the part's own text, or inherited from its nearest ancestor). Lead-in parts have `null` or empty values. |
 | `depends_on` | Labels of earlier parts that this part relies on. |
 | `given` | Given values printed for omitted earlier parts, stored as text runs (such as `[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`) or formula runs (`{"tex": "y=2e^{5x}"}`) drawn from `maths` at the question's text size. |
@@ -180,7 +180,7 @@ A piece represents a framed container of objects, such as a question stem, a par
 
 Coordinates are measured in PDF points with the origin at the top-left and `y` increasing downward. Every object is positioned relative to its parent frame (a piece, group, or table cell). On question papers, `x = 0` aligns with the question-number margin (or the region's `at` origin for a wide block printed above a right-column question). In marking schemes, `x = 0` aligns with the table's leftmost vertical rule so rows and headers stack cleanly.
 
-A piece includes content printed inside the answer area (such as grids or tables to complete), while blank answer space, ruled lines, and empty answer boxes are omitted and stored in `space` instead. Intermediate answer spaces inside a piece appear in `spaces` as `[{y, h, k, note?, …}]`, where `k` is `blank`, `lines`, or `box` with `space_style` fields, and `note` marks the top of a heading shown only when the space is visible. All pages except the paper builder collapse `spaces` (`closeSpaces`); the builder sizes each one independently (named `a@1`), and the editor displays them as printed.
+A piece includes content printed inside the answer area (such as grids or tables to complete), while blank answer space, ruled lines, empty answer boxes, and character-box writing grids are omitted and stored in `space` instead. Intermediate answer spaces inside a piece appear in `spaces` as `[{y, h, k, note?, …}]`, where `k` is `blank`, `lines`, `box`, or `grid` with `space_style` fields, and `note` marks the top of a heading shown only when the space is visible. All pages except the paper builder collapse `spaces` (`closeSpaces`); the builder sizes each one independently (named `a@1`), and the editor displays them as printed.
 
 ### Merged parts
 

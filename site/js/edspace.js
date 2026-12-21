@@ -28,12 +28,14 @@ const spLong = h => ED.trimSp && h > SP_TRIMMED + 30;      // (one Trim Answer S
 // (a box's 11.67 pt over it and 24.85 under it: its sides as long over the tear as under it; a ruling's
 // first line and its last's distance from the foot; a blank one's halves), at least 3 pt of it
 function spKeeps(h, st) {
-  const last = st?.k === "lines" ? st.first + Math.floor((h - 1 - st.first) / st.pitch) * st.pitch : 0;
-  const [m0, m1] = st?.k === "box" ? [st.top, st.pad] : st?.k === "lines" ? [st.first, h - last] : [0, 0];
+  const rows = st?.k === "grid" ? spaceLines(h, st) : 0;
+  const last = st?.k === "grid" ? st.first + (rows - 1) * st.pitch + st.rowH : st?.k === "lines" ? st.first + Math.floor((h - 1 - st.first) / st.pitch) * st.pitch : 0;
+  const [m0, m1] = st?.k === "box" ? [st.top, st.pad] : st?.k === "lines" || st?.k === "grid" ? [st.first, Math.max(0, h - last)] : [0, 0];
   const e = Math.max(3, (SP_TRIMMED - SP_FOLD - m0 - m1) / 2);
   return [m0 + e, m1 + e];
 }
-const SP_RULING = ["k", "first", "pitch", "top", "pad", "x0", "x1"];  // (a ruling's fields, as space_style has them)
+const SP_RULING = ["k", "first", "pitch", "top", "pad", "cols", "rowH", "x0", "x1"];  // (a ruling's fields, as space_style has them)
+const spMax = st => st?.k === "grid" ? 6 * SP.max : SP.max;
 let spDrag = null;                                          // a picked space's grip or body being dragged
 const spBooklet = () => C.profile.answers === "booklet";    // (its own space in the answer booklet, never ruled there)
 // a piece that holds spaces: a part's, the question's (no source's, none printed in another's frame, no multiple choice's)
@@ -57,10 +59,11 @@ function spGet(ref, q = ED.q) {
 const spSame = (a, b) => !!a && !!b && a.key === b.key && a.i === b.i;
 const spIs = ref => ED.spaces.some(r => spSame(r, ref));
 const spOne = () => ED.spaces.length === 1 && !ED.sels.length ? ED.spaces[0] : null;   // (a space picked alone: its settings, ↑ and ↓)
-const spSnap = (h, st) => spaceSnap(Math.min(SP.max, h), st);   // (a height as the paper's lines allow it, paper.js; 0: none)
+const spSnap = (h, st) => spaceSnap(Math.min(spMax(st), h), st);   // (a height as the paper's lines or rows allow it, paper.js; 0: none)
 function spRuling(k, key, q) {                              // a new ruling, as the SQA's papers rule theirs
   if (k === "blank") return null;
   const x = bdRuleX(q.pieces[key] || {});
+  if (k === "grid") return { k, first: BD_GRID.first, pitch: BD_GRID.pitch, cols: BD_GRID.cols, rowH: BD_GRID.rowH, ...x };
   return k === "lines" ? { k, first: SP.first, pitch: SP.pitch, ...x } : { k, top: SP.top, pad: SP.pad, ...x };
 }
 const spFields = st => st ? Object.fromEntries(SP_RULING.filter(f => st[f] != null).map(f => [f, st[f]])) : null;
@@ -114,7 +117,7 @@ function spKind(k) {
   edChange(q => {
     const sp = spGet(ref, q);
     if (!sp || (sp.st?.k || "blank") === k) return;
-    const st = spRuling(k, ref.key, q), h = sp.h || (st ? 2 * SP.first + 3 * SP.pitch : 0);   // (none yet: four lines' worth)
+    const st = spRuling(k, ref.key, q), h = k === "grid" ? spaceRuled(3, st) : sp.h || (st ? 2 * SP.first + 3 * SP.pitch : 0);   // (none yet: four lines' or three rows' worth)
     if (sp.own) { if (st) sp.o.space_style = st; else delete sp.o.space_style; sp.o.space = spSnap(h, st); return; }
     for (const f of SP_RULING) delete sp.o[f];
     Object.assign(sp.o, st || { k: "blank" });
@@ -131,7 +134,7 @@ function spSetH(ref, q, h) {                                // (one inside: what
 function spStep(d) {
   const ref = spOne(), sp = spGet(ref);
   if (!sp) return;
-  const h = Math.min(SP.max, spaceStep(sp.h, sp.st, d));
+  const h = Math.min(spMax(sp.st), spaceStep(sp.h, sp.st, d));
   edChange(q => spSetH(ref, q, h), { merge: `sp:${ref.key}:${ref.i}` });
 }
 function spTakeAll(refs, q) {                              // (every one picked taken out, each piece's from the bottom up: its places hold)
@@ -150,11 +153,11 @@ function spPropsHtml() {
       <div class="ed-pacts">${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
   }
   if (!sp) return "";
-  const where = one.key === "stem" ? "the question" : label(one.key), book = sp.own && spBooklet();
+  const where = one.key === "stem" ? "the question" : label(one.key), book = sp.own && spBooklet() && sp.st?.k !== "grid", unit = sp.st?.k === "grid" ? "row" : "line";
   return `<div class="ed-props"><div class="ed-phead"><b>Answer space</b><span class="dim">in ${esc(where)}${book ? ", in the answer booklet" : ""}</span></div>
-    ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="Ruling">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"]].map(([k, n]) =>
+    ${book ? "" : `<div class="tabs ed-seg ed-spkind" role="radiogroup" aria-label="Ruling">${[["blank", "Blank"], ["lines", "Lines"], ["box", "Box"], ["grid", "Grid"]].map(([k, n]) =>
       `<button role="radio" data-ed="spkind" data-v="${k}" aria-selected="${(sp.st?.k || "blank") === k}">${n}</button>`).join("")}</div>`}
-    ${stepper('data-ed="spstep"', `<b>${esc(spaceWords(sp.h, sp.st))}</b>`, ["Remove a line", sp.h], ["Add a line"], "ed-spstep")}
+    ${stepper('data-ed="spstep"', `<b>${esc(spaceWords(sp.h, sp.st))}</b>`, [`Remove a ${unit}`, sp.h], [`Add a ${unit}`], "ed-spstep")}
     <div class="ed-pacts">${book ? "" : btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-ed="spdel" ${sp.own && !sp.h ? "disabled" : ""}` })}</div></div>`;
 }
 
@@ -181,7 +184,7 @@ function spPaint(el, h, st) {                               // (a part's own, at
   let ink = box.querySelector(":scope > .ed-spink");
   if (!ink) { ink = document.createElement("div"); ink.className = "ed-spink"; box.appendChild(ink); }
   Object.assign(ink.style, { top: `${L.top}px`, height: `${vh}px` });
-  const all = spBooklet() ? "" : bdSpaceInk(st, h, ED_PAD - L.left), c = keep ? keep[0] + SP_FOLD / 2 : 0;   // (c: cut at the fold's middle,
+  const all = spBooklet() && st?.k !== "grid" ? "" : bdSpaceInk(st, h, ED_PAD - L.left), c = keep ? keep[0] + SP_FOLD / 2 : 0;   // (c: cut at the fold's middle,
   ink.innerHTML = !keep ? all : `<div class="ed-spcut" style="top:0;height:${c}px">${all}</div>`              //  its ruling running into the tear)
     + `<div class="ed-spcut" style="top:${c}px;height:${vh - c}px"><div class="ed-spcut" style="top:${vh - c - h}px;height:${h}px">${all}</div></div>`
     + `<div class="ed-spfold" style="left:${L.x}px;width:${L.w}px;top:${keep[0]}px;height:${SP_FOLD}px"></div>`;   // (its top, its foot, the tear over them)

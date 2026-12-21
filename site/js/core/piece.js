@@ -254,6 +254,17 @@ function renderSpace(s) {
   };
   if (s.k === "box" && s.h - s.top - s.pad > 4) mark(s.top, s.h - s.top - s.pad);
   if (s.k === "lines") for (let y = s.first; y <= s.h - 1; y += s.pitch) mark(y);
+  if (s.k === "grid") {
+    const cellW = (s.x1 - s.x0) / s.cols;
+    for (let y = s.first; y + s.rowH <= s.h + 0.5; y += s.pitch) {
+      for (let c = 0; c < s.cols; c++) {
+        const m = document.createElement("div");
+        Object.assign(m.style, { position: "absolute", left: `${s.x0 + c * cellW}px`, width: `${cellW + (c ? 0.5 : 0)}px`, top: `${y}px`, height: `${s.rowH}px`,
+                                 boxSizing: "border-box", border: "0.5px solid currentColor", ...(c ? { borderLeft: "none" } : {}) });
+        el.appendChild(m);
+      }
+    }
+  }
   return el;
 }
 
@@ -273,7 +284,7 @@ export function renderPiece(piece, style, opts = {}) {
     el.appendChild(el.frame);
   }
   for (const obj of piece.objects) el.frame.appendChild(renderObject(obj, style, opts));
-  for (const s of piece.spaces || []) if (s.k === "lines" || s.k === "box") el.frame.appendChild(renderSpace(s));
+  for (const s of piece.spaces || []) if (s.k === "lines" || s.k === "box" || s.k === "grid") el.frame.appendChild(renderSpace(s));
   // drawings under everything else (the papers print text over a figure's white shapes): text, slots and rules a layer
   // up; groups, tables and cells get no z-index, so they make no layer of their own and their contents share this one
   for (const child of el.querySelectorAll(".text, .slot, .rules")) child.style.zIndex = "1";

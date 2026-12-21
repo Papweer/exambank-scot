@@ -128,6 +128,10 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
 export function spaceStyle(run: AnswerRun, top: number, h: number, fx: number): SpaceStyle {
   const x0 = r2(run.x0 - fx), x1 = r2(run.x1 - fx);
   if (run.k === "box") return { k: "box", top: r2(run.top - top), pad: r2(Math.max(0, top + h - run.bottom)), x0, x1 };
+  if (run.k === "grid") {
+    const ys = run.ys, pitch = ys.length > 1 ? (ys[ys.length - 1]! - ys[0]!) / (ys.length - 1) : r2(run.rowH! + 18);
+    return { k: "grid", first: r2(ys[0]! - top), pitch: r2(pitch), cols: run.cols!, rowH: r2(run.rowH!), x0, x1 };
+  }
   const ys = run.ys, pitch = ys.length > 1 ? (ys[ys.length - 1]! - ys[0]!) / (ys.length - 1) : PITCH;
   return { k: "lines", first: r2(ys[0]! - top), pitch: r2(pitch), x0, x1 };
 }
@@ -197,7 +201,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   const inside = new Set(s.objects.flatMap((o) => (o.kind === "table" ? o.children.flat() : o.kind === "figure" ? o.labels : [])));
   const edge = s.side === "paper" ? numberEdge(ctx) : 0;
   const regions: RegionIR[] = [], objects: ObjIR[] = [], spaces: SpaceIR[] = [];
-  let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null;
+  let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null, gridRows = 0, gridPitch: number | null = null;
   const texty = p.regions.map((_, rno) => s.objects.some((o) => o.piece === piece && s.regionOf.get(o.id) === rno && o.kind === "text"));
   // each region's uprights; a region with none, on the page its row runs on to, takes its row's (a scheme may rule only
   // a row's first page)
@@ -282,7 +286,14 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       const turn = !trail && pageTurn(ctx, s, r.page, lowest, rect[3], marks.some((m) => !m.run && m.bottom >= lowest - 1));
       if (!endMid && !(ruled && !placed.length) && !turn) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
       for (const f of found) {
-        if (f.trailing) { ruled ??= spaceStyle(f.run!, lowest, f.end - lowest, fx); continue; }
+        if (f.trailing) {
+          if (f.run!.k === "grid") {
+            gridRows += f.run!.ys.length;
+            if (gridPitch === null && f.run!.ys.length > 1) gridPitch = r2((f.run!.ys.at(-1)! - f.run!.ys[0]!) / (f.run!.ys.length - 1));
+          }
+          ruled ??= spaceStyle(f.run!, lowest, f.end - lowest, fx);
+          continue;
+        }
         spaces.push({ y: r2(f.y - fy + dy), h: r2(f.h), ...(f.note !== null ? { note: r2(f.note - fy + dy) } : {}), ...(f.run ? spaceStyle(f.run, f.y, f.h, fx) : { k: "blank" as const }) });
       }
       if (endMid) bottom = Math.max(bottom, endMid.y - fy + dy + endMid.h);
@@ -295,8 +306,12 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
   });
   if (s.side === "ms") runOnTables(ctx, s, p.regions, objects, starts);
-  const left = Math.min(0, ...objects.map((o) => o.x));
-  if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;
+  const left = Math.min(0, ...objects.map((o) => o.x)), final = ruled as SpaceStyle | null;
+  if (s.side === "paper" && final?.k === "grid" && gridRows) {
+    if (gridPitch !== null) final.pitch = gridPitch;
+    space = r2(final.first + (gridRows - 1) * final.pitch + final.rowH + Math.max(0, Math.min(TAIL, final.pitch - final.rowH)));
+  }
+  if (s.side === "paper" && s.ruled && !final && space < BLANK_MIN) space = 0;
   // answered on the answer pages after the paper's questions: no space of its own
   if (s.side === "paper" && ctx.spec().answerPages) { space = 0; ruled = null; }
   const column = s.side === "paper" && p.regions.every((r) => r.rect[2] - r.rect[0] < COLUMN * ctx.page(s.doc, r.page).w);
