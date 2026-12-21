@@ -513,9 +513,13 @@ beside the question or the paper, under the run bar.
 - **What is open.** `PR.wins` holds the open sheets' ids, in the order they were opened; the scheme (`ms`) is open where
   the question's is shown (`schemeOpen`). Each run bar button opens and closes its own sheet (`winsToggle`), the
   questions' own together; a phone's one button opens and closes them all.
-- **Sections** (`winGroups`). From 1024 px the scheme and the sheets each want a section (`winWants`), and there are as
-  many as fit: the question and every window at its least width or more, the last two sections joined as tabs until they
-  are, and parted again when there is room. Narrower, all share one, under the question, or on a phone in its place. A
+- **Where each goes** (`winAt`, kept in the browser for every course, `qb-windows`): the sections in order, each its tabs
+  in order, by kind of window (`winKind`): the scheme, a sheet of the course by its id, a question's sheets by their
+  number (`side:0`), so that the next question's open where the last one's were put. A closed window keeps its place.
+  Until one is dragged the scheme has a section of its own, and a sheet not opened before joins the sheets open
+  (`winPlace`).
+- **Sections** (`winGroups`). From 1024 px there are as many as fit (`winFold`): the question and every window at its
+  least width or more, the last two sections joined as tabs until they are, and parted again when there is room. Narrower, all share one, under the question, or on a phone in its place. A
   window alone has its title at the top; several have tabs, for what is open only. The one in front is the last brought
   there (`PR.recent`). Close closes the whole section, Esc the sheets.
 - **One grid.** Every window is an item of `.pr-work`, its place set by the styles, and its element is kept while it is
@@ -527,6 +531,14 @@ beside the question or the paper, under the run bar.
   too; its most is the question's size. Room over the least goes to the question first beside sheets alone, and to all
   in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
   come from the pages' printed widths (`winPt`), not from the room they have, so a fold never undoes itself.
+- **Dragging** (`winDrag`). Where the page is wide and two windows or more are open, a window is dragged by its tab or its
+  title. Nothing moves until it is let go; its name follows the pointer, and an outline shows where it would go.
+  - On a section's title or tabs, or the middle of its page: a tab there. On the left or right third of its page: a
+    section of its own on that side. On the question: the first section.
+  - With no room for another section it goes among the tabs. Where nothing would change there is no outline.
+  - Sections joined for want of room when a window is let go stay joined.
+  - Esc, or letting go off the windows, leaves all as it was.
+  - Tabs with more than fit (`.over`) scroll sideways under a finger; one is dragged from them up or down.
 - **Pages.** Most of the margin cropped, all of a sheet's pages at one size.
 - **Keys.** Away from a multiple-choice question, a number opens its sheet or brings it to the front, and closes it when
   it is there already.

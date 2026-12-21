@@ -794,7 +794,7 @@ function pastHtml() {
 
 // ---------- the windows beside the questions ----------
 // The marking scheme ("ms") and the sheets open (PR.wins: their ids). Those sharing a section are its tabs, one in front:
-// where the page is wide there are as many sections beside the question as fit (winGroups), else all share one, under the
+// where the page is wide there are as many sections beside the question as fit (winFold), else all share one, under the
 // question or on a phone over it. Every window is an item of the one grid (.pr-work), its column its section's, and is
 // kept while it is open, so that a new question or a new place loses neither its scroll nor its zoom
 const winEls = new Map();                                  // the windows drawn, by id: one behind a tab only once it has been in front
@@ -803,14 +803,27 @@ const schemeOpen = () => (marking() || state.arg === "do" && PR.run.mode === "on
 const winFront = g => PR.recent.find(id => g.includes(id)) ?? g[0];
 // the answer's column, for the styles (mcq, or grid as it is marked)
 const workCls = () => `${PR.run.mode === "one" || marking() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}`;
-// The sections wanted, by column, and those that fit: every window and the question at its least width or more, the last
-// two sections joined until they are. A page's least is WIN_LEAST px per pt, the question's Q_LEAST px too; its most, the
-// question's size. Worked out from the pages' printed widths (winPt), never from the room they have, so that joining two
-// sections cannot make the room that parts them again
+// Where each kind of window goes (winAt, kept in the browser): the sections in order, each its tabs in order, the closed in
+// their places too. A kind is the scheme, a sheet of the course or a question's first, second… sheet, so that the next
+// question's go where these were put
+let winAt = store.get("windows", [["ms"]]);
+const winKind = id => isSide(id) ? `side:${ctxSupps().findIndex(s => s.id === id)}` : id;
+const winOpen = () => new Map([...(schemeOpen() ? ["ms"] : []), ...PR.wins].map(id => [winKind(id), id]));   // (kind: id)
+const winIn = (secs, open) => secs.map(s => s.filter(k => open.has(k)).map(k => open.get(k))).filter(g => g.length);   // (the ids open, by section)
+function winPlace(open) {                                  // (a sheet never open before: a tab with the sheets open)
+  const sheets = seen => winAt.findLast(s => s.some(k => k !== "ms" && seen(k)));
+  for (const k of open.keys()) if (!winAt.some(s => s.includes(k))) {
+    const s = sheets(x => open.has(x)) || sheets(() => true);
+    if (s) s.push(k); else winAt.push([k]);
+  }
+}
+// The sections that fit: every window and the question at its least width or more, the last two sections joined until they
+// are. A page's least is WIN_LEAST px per pt, the question's Q_LEAST px too; its most, the question's size. Worked out from
+// the pages' printed widths (winPt), never from the room they have, so that joining two sections cannot make the room that
+// parts them again
 const WIN_LEAST = 0.75, Q_LEAST = 500;
 const winPt = { q: 528, ms: 528, sides: 48 };              // (the question's and the scheme's as last drawn, pt; px beside a page in its section)
 let winsDrawn = "";                                        // (the sections as last drawn)
-const winWants = () => [schemeOpen() ? ["ms"] : [], PR.wins];
 const winSize = (g, z, most = PAGE.w) => Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
 const winLeast = g => g[0] === "q" ? Math.max(Q_LEAST, winSize(g, WIN_LEAST)) : winSize(g, WIN_LEAST);
 const winGap = () => parseFloat(getComputedStyle($(".pr-work")).getPropertyValue("--gap"));
@@ -818,14 +831,19 @@ function winRoom(n) {                                      // (for the question 
   const work = $(".pr-work"), ans = $(".pr-answer", work), gap = winGap();
   return work.clientWidth - (ans ? ans.offsetWidth + gap : 0) - n * gap;
 }
-function winGroups() {
-  const gs = [...winWants()], wide = prWide();
+function winFold(secs, open) {
+  const out = secs.map(s => [...s]), wide = prWide();
   for (;;) {
-    const ks = [...gs.keys()].filter(k => gs[k].length), [a, b] = ks.slice(-2);
-    if (ks.length < 2 || wide && winLeast(["q"]) + sum(ks, k => winLeast(gs[k])) <= winRoom(ks.length)) return gs;
-    gs[b] = [...gs[a], ...gs[b]];
-    gs[a] = [];
+    const gs = winIn(out, open);
+    if (gs.length < 2 || wide && winLeast(["q"]) + sum(gs, winLeast) <= winRoom(gs.length)) return out;
+    const [a, b] = [...out.keys()].filter(k => out[k].some(x => open.has(x))).slice(-2);
+    out[a].push(...out.splice(b, 1)[0]);
   }
+}
+function winGroups() {
+  const open = winOpen();
+  winPlace(open);
+  return winIn(winFold(winAt, open), open);
 }
 const winIds = v => { const own = v === "sides" || v === "all" ? ctxSupps().map(s => s.id) : []; return v === "sides" ? own : v === "all" ? [...C.sheets.map(s => s.id), ...own] : [v]; };
 const winsOn = v => winIds(v).some(id => PR.wins.includes(id));
@@ -872,25 +890,26 @@ function renderWins() {
   for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); winEls.delete(id); }
   const was = work._open || open;                          // (those a question comes with are there at once)
   winsDrawn = JSON.stringify(groups);
+  winsWidths(groups);                                      // (first: a window in a column not there yet has no width, and loses its scroll)
   keepingFocus(work, () => {
     for (const h of $$(":scope > .pr-whead", work)) h.remove();
     let at = [...work.children].findLast(el => !el.matches(".pr-win"));
     for (const [k, g] of groups.entries()) {
-      if (!g.length) continue;
       const front = winFront(g), col = String(k + 3), fades = !g.some(id => was.includes(id));   // (a new section; a tab joining one is there at once)
-      const put = el => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
-      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
+      const put = el => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (at.nextElementSibling !== el) at.after(el); at = el; };
+      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title" data-v="${front}">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
       for (const id of g) {
         const el = id === front ? winEl(id) : winEls.get(id);
         if (!el) continue;
-        const fresh = !el.isConnected;
+        const moved = at.nextElementSibling !== el;
         put(el);
         el.classList.toggle("behind", id !== front);
-        if (fresh) for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at;   // (taken off the page, a frame forgets its scroll)
+        if (moved) for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at;   // (taken off the page, a frame forgets its scroll)
       }
     }
   });
   work.classList.toggle("wins", open.length > 0);
+  work.classList.toggle("drags", open.length > 1 && prWide());
   for (const b of $$('[data-act="pr-sheet"]')) b.setAttribute("aria-pressed", String(winsOn(b.dataset.v)));
   for (const b of $$('.pr-whead [aria-selected="true"]', work)) b.scrollIntoView({ block: "nearest", inline: "nearest" });
   const ms = $(".pr-msdesk:not(.drawn)", work), q = ms && C.q[PR.run.items[+ms.dataset.i].id];
@@ -915,10 +934,8 @@ function winsFit() {
 // Where the page is wide, each section its least width and a share of the room left, up to its pages at the question's
 // size: beside the scheme all grow together, beside sheets alone the question first. What is over is a map's, then the
 // question's
-function winsWidths(groups) {
-  const root = document.documentElement.style, on = [["q"], ...groups.filter(g => g.length)], n = on.length - 1;
-  if (!n || !prWide()) { for (const p of ["--pr-wins", "--pr-wins-w"]) root.removeProperty(p); return; }
-  const w = on.map(winLeast), gap = winGap();
+function winWidths(groups) {                               // -> each section's, its gap in it
+  const on = [["q"], ...groups], n = groups.length, w = on.map(winLeast), gap = winGap();
   let spare = winRoom(n) - sum(w, x => x);
   const grow = (gs, most) => {
     const more = gs.map((g, k) => Math.max(0, winSize(g, state.zoom * PRINT, most) - w[k])), t = Math.min(1, Math.max(0, spare) / (sum(more) || 1));
@@ -928,10 +945,102 @@ function winsWidths(groups) {
   if (!schemeOpen()) grow([on[0]]);
   grow(on);
   grow(on, Infinity);
-  let k = 0;
-  root.setProperty("--pr-wins", groups.map(g => `${g.length ? Math.floor(w[++k]) + gap : 0}px`).join(" "));
-  root.setProperty("--pr-wins-w", `${sum(w.slice(1), x => Math.floor(x) + gap)}px`);
+  return w.slice(1).map(x => Math.floor(x) + gap);
 }
+function winsWidths(groups) {
+  const root = document.documentElement.style;
+  if (!groups.length || !prWide()) { for (const p of ["--pr-wins", "--pr-wins-w"]) root.removeProperty(p); return; }
+  const w = winWidths(groups);
+  root.setProperty("--pr-wins", w.map(x => `${x}px`).join(" "));
+  root.setProperty("--pr-wins-w", `${sum(w, x => x)}px`);
+  for (const t of $$(".pr-whead .tabs")) t.classList.toggle("over", t.scrollWidth > t.clientWidth);
+}
+
+// ---------- dragging a window to another section ----------
+// By its tab or its title, where the page is wide and another is open. Nothing moves until it is let go: its name follows
+// the pointer, and where it would go is marked, a section of its own at the size it would have, or a place among the tabs
+let winDrag = null;
+document.addEventListener("pointerdown", ev => {
+  const head = ev.target.closest?.(".pr-work.drags > .pr-whead"), by = head && !ev.target.closest(".iconbtn") && (ev.target.closest("[data-v]") || $("h2", head));
+  if (by && !(ev.button > 0) && !winDrag?.on) winDrag = { by, id: by.dataset.v, pid: ev.pointerId, x: ev.clientX, y: ev.clientY };
+});
+function winDragStart(d) {
+  const open = winOpen();
+  Object.assign(d, { on: true, open, kind: winKind(d.id), secs: winFold(winAt, open) });
+  d.label = html(`<div class="pr-dragged">${esc(d.by.textContent)}</div>`).firstChild;
+  d.mark = html('<div class="pr-drop" hidden></div>').firstChild;
+  document.body.append(d.mark, d.label);
+  d.w = d.label.offsetWidth;
+  document.body.classList.add("pr-dragging");
+  d.by.classList.add("held");
+  $(".pr-work").setPointerCapture(d.pid);
+}
+// What a point is over: {i, tab: the kind it would go before, or null for the end} or {i, side: 0 before, 1 after}, i a
+// section with a window open, -1 the question
+function winOver(d, x, y) {
+  const work = $(".pr-work").getBoundingClientRect(), heads = $$(".pr-work > .pr-whead"), at = heads.map(h => h.getBoundingClientRect());
+  if (y < work.top - 24 || y > work.bottom + 24) return null;
+  const i = at.findLastIndex(r => r.left <= x);
+  if (i < 0) return { i: 0, side: 0 };
+  const across = (x - at[i].left) / at[i].width, tab = $$("[data-v]:not(.iconbtn)", heads[i]).find(t => { const r = t.getBoundingClientRect(); return t.dataset.v !== d.id && x < r.left + r.width / 2; });
+  if (y <= at[i].bottom) return { i, tab: tab ? winKind(tab.dataset.v) : null };
+  return across < 1 / 3 ? { i, side: 0 } : across > 2 / 3 ? { i, side: 1 } : { i, tab: null, body: true };
+}
+// The sections with the window let go there: null where that changes nothing or does not fit
+function winDropped(d, { i, side, tab, body }) {
+  const k = [...d.secs.keys()].filter(n => d.secs[n].some(x => d.open.has(x)))[i], secs = d.secs.map(s => s.filter(x => x !== d.kind));
+  if (side != null) secs.splice(k + side, 0, [d.kind]);
+  else if (body && d.secs[k].includes(d.kind)) return null;
+  else secs[k].splice(tab ? secs[k].indexOf(tab) : secs[k].length, 0, d.kind);
+  const to = secs.filter(s => s.length), gs = JSON.stringify(winIn(to, d.open));
+  if (gs === winsDrawn) return null;
+  if (gs === JSON.stringify(winIn(winFold(to, d.open), d.open))) return to;
+  return side == null ? null : winDropped(d, { i, tab: null, body: true });   // (no room for another section: a tab)
+}
+function winDragTo(d, x, y) {
+  d.label.style.translate = `${clamp(x - d.w / 2, 8, innerWidth - d.w - 8)}px ${y + 16}px`;   // (under the pointer, off the mark among the tabs)
+  const over = winOver(d, x, y), key = JSON.stringify(over);
+  if (key === d.over) return;
+  d.over = key;
+  d.to = over && winDropped(d, over);
+  d.mark.hidden = !d.to;
+  if (!d.to) return;
+  const groups = winIn(d.to, d.open), g = groups.findIndex(ids => ids.includes(d.id)), alone = groups[g].length === 1;
+  let r;
+  if (alone) {
+    const work = $(".pr-work").getBoundingClientRect(), w = winWidths(groups), gap = winGap();
+    r = { left: work.right - sum(w.slice(g), v => v) + gap, top: work.top, width: w[g] - gap, height: work.height };
+  } else {
+    const head = $$(".pr-work > .pr-whead")[over.i], ids = groups[g], n = ids.indexOf(d.id), at = id => $(`[data-v="${id}"]:not(.iconbtn)`, head).getBoundingClientRect();
+    r = head.getBoundingClientRect();
+    d.mark.style.setProperty("--at", `${(n + 1 < ids.length ? at(ids[n + 1]).left - 2 : at(ids[n - 1]).right + 2) - r.left}px`);
+  }
+  d.mark.classList.toggle("tab", !alone);
+  Object.assign(d.mark.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+}
+function winDragEnd(keep) {
+  const d = winDrag;
+  winDrag = null;
+  if (!d?.on) return;
+  d.label.remove();
+  d.mark.remove();
+  d.by.classList.remove("held");
+  document.body.classList.remove("pr-dragging");
+  dragEnded();
+  if (!keep || !d.to) return;
+  winAt = d.to;
+  store.set("windows", winAt);
+  winToFront(d.id);
+  renderWins();
+}
+document.addEventListener("pointermove", ev => {
+  const d = winDrag;
+  if (ev.pointerId !== d?.pid) return;
+  if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) return; winDragStart(d); }
+  winDragTo(d, ev.clientX, ev.clientY);
+});
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => { if (ev.pointerId === winDrag?.pid) winDragEnd(type === "pointerup"); });
+document.addEventListener("keydown", ev => { if (winDrag?.on) { ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.key === "Escape") winDragEnd(false); } }, true);   // (nothing else is done by a key meanwhile)
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
 function sheetNote(s) {

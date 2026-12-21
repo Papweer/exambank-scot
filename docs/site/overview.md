@@ -260,6 +260,7 @@ fetched from another site, and the tests fail if so.
 | | `record` | Each question's last try |
 | | `filters` | Each course's filters, in the address's form with those on what the browser keeps (`keepFilters`) |
 | | `period` | The period whose sets Your practice counts |
+| | `windows` | Where Practice's windows go (`winAt`) |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |
