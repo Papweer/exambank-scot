@@ -306,7 +306,7 @@ function lineBoxes(refs: readonly LineRef[], q: Json, sheets: SheetPages | undef
       return from ? [{ piece: "source:case", rect: [x0 - from.at[0], y0 - from.at[1] + from.dy, x1 - from.at[0], y1 - from.at[1] + from.dy].map(r2) }] : [];
     });
     if (boxes.length < ref.regions.length) unplaced++;
-    return { from: ref.from, to: ref.to, ...(ref.part ? { part: ref.part } : {}), boxes };
+    return { ...(ref.from != null ? { from: ref.from, to: ref.to } : {}), ...(ref.part ? { part: ref.part } : {}), boxes };
   });
   return { lines, unplaced };
 }

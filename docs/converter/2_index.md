@@ -628,10 +628,13 @@ its prescribed text's sheet). A question left out as `removed` has none.
   sheet with a single run gives it to every
   question.
 
-A reference becomes `{from, to, part?, sheet?, regions}`:
+A reference becomes `{from?, to?, part?, sheet?, regions}`:
+- `from` and `to` are the printed line numbers; they are omitted for a whole-section highlight (a question naming a
+  `Poem`, `Extract` or `Letter` with no lines on it, or `"the whole of"` one alongside line references for another,
+  matched from its heading line to the next heading or `[END OF ...]`, including short unnumbered texts).
 - `part` is the part printing it.
 - `sheet` is the sheet whose pages the regions are on; without one, they are on the paper's pages.
-- `regions` run on each page from the first line's top to the last line's foot, as wide as the run.
+- `regions` run on each page from the first line's top to the last line's foot, as wide as the run (or section).
 
 These are problems:
 - a reference its passage does not number;
