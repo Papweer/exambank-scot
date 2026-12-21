@@ -74,9 +74,9 @@
 /* the question (or the paper) and what is beside it, in one grid: its answer's column, then the windows' sections, each as
    wide as nothing until it is open (--pr-wins, each window's --col: practice.js winsWidths, renderWins), its gap its own
    margin. A section is its head over its windows, those behind a tab under the one in front */
-.pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--pr-wins, 0px 0px);
-           transition: grid-template-columns .14s ease-out; }
-.pr-work.still { transition: none; }
+.pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--pr-wins, 0px 0px); }
+.pr-work > .fades { animation: win-in .12s ease-out; }     /* (just opened: what is on the page already takes its place at once) */
+@keyframes win-in { from { opacity: 0; } }
 .pr-work.mcq { --c-ans: calc(232px + var(--gap)); }
 .pr-work.grid { --c-ans: auto; }                           /* (marking: the answer grid's width) */
 .pr-work > * { min-width: 0; min-height: 0; }
@@ -126,7 +126,6 @@
               font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
 .pr-gridrow[aria-current] .pr-gridnum { border-color: var(--accent); }
 .pr-gridmark { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .pr-work { transition: none; } }
 /* marks, part by part: one joined bar of numbers from 0, filled from the left up to your mark in its colour */
 .pr-nums { --mark-c: var(--accent); --mark-on: var(--on-accent); display: inline-flex; max-width: 100%; }
 .pr-nums[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--base); }
@@ -159,7 +158,7 @@
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
              padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-paper); }
 .pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: var(--z-float); display: flex; align-items: center; gap: 6px;
-            padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .14s ease-out; }
+            padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .pr-time.low, .pr-time.over { color: var(--bad-ink); }
 

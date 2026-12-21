@@ -870,7 +870,7 @@ function renderWins() {
   const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); winEls.delete(id); }
-  let moved = false;                                       // (a window on the page put in another column: no sliding)
+  const was = work._open || open, isNew = id => !was.includes(id);   // (those a question comes with are there at once)
   winsDrawn = JSON.stringify(groups);
   keepingFocus(work, () => {
     for (const h of $$(":scope > .pr-whead", work)) h.remove();
@@ -878,24 +878,26 @@ function renderWins() {
     for (const [k, g] of groups.entries()) {
       if (!g.length) continue;
       const front = winFront(g), col = String(k + 3);
-      const put = el => { moved ||= el.isConnected && el.style.getPropertyValue("--col") !== col; el.style.setProperty("--col", col); if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
-      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
+      const put = (el, fades) => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
+      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild, g.every(isNew));
       for (const id of g) {
         const el = id === front ? winEl(id) : winEls.get(id);
         if (!el) continue;
         const fresh = !el.isConnected;
-        put(el);
+        put(el, isNew(id));
         el.classList.toggle("behind", id !== front);
         if (fresh) for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at;   // (taken off the page, a frame forgets its scroll)
       }
     }
   });
   work.classList.toggle("wins", open.length > 0);
-  work.classList.toggle("still", moved);
   for (const b of $$('[data-act="pr-sheet"]')) b.setAttribute("aria-pressed", String(winsOn(b.dataset.v)));
   for (const b of $$('.pr-whead [aria-selected="true"]', work)) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const ms = $(".pr-msdesk:not(.drawn)", work), q = ms && C.q[PR.run.items[+ms.dataset.i].id];
+  if (q) { ms.classList.add("drawn"); paintDesk(ms, q); }  // (at once: its width sets the sections')
   drawDesks(work);
-  winsWidths(groups);
+  if (winsDrawn === JSON.stringify(groups)) winsWidths(groups);   // (else drawn again for the scheme's width)
+  work._open = open;
 }
 document.addEventListener("scroll", ev => { const v = ev.target; if (v.closest?.(".pr-win")) v._at = [v.scrollLeft, v.scrollTop]; }, { capture: true, passive: true });
 addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() => { winsFit(); }); }, { passive: true });
