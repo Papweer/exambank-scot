@@ -136,6 +136,8 @@ export function slim(svg: string): string {
     const t = tag.replace(/\sstroke-linejoin="miter"|\sstroke-linecap="butt"|\sstroke-miterlimit="4"/g, "");
     return /\sstroke-linejoin="(?:round|bevel)"/.test(t) ? t.replace(/\sstroke-miterlimit="[^"]*"/, "") : t;
   });
+  // MuPDF omits stroke-width for 0 w text strokes, which SVG defaults to 1 em (Higher Mandarin Traditional 2022 P1 Q1's "。").
+  svg = svg.replace(/<use\b[^>]*>/g, (tag) => (/\sstroke="(?!none")/.test(tag) && !/\sstroke-width="/.test(tag) ? tag.replace(/(\s*\/?>)$/, ' stroke-width="0"$1') : tag));
   const first = new Map<string, string>(), same = new Map<string, string>();
   svg = svg.replace(/<clipPath id="([^"]+)"([^>]*)>([\s\S]*?)<\/clipPath>\s*/g, (all, id: string, attrs: string, body: string) => {
     const key = attrs + body, was = first.get(key);

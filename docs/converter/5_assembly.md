@@ -387,7 +387,8 @@ over them (`paintsIn`). A tile takes its cell whole.
 **Figure files** (`figureFile(doc, page, sel, box, hooks)`):
 
 - Replayed into MuPDF's SVG writer as paths, on a page of the cluster box with `PAD`. Numbers rounded (`round`), unused
-  definitions pruned (`prune`), what draws nothing removed (`slim`).
+  definitions pruned (`prune`), what draws nothing removed (`slim`, which also sets `stroke-width="0"` on `<use>` glyphs
+  with a stroke and no `stroke-width`, since MuPDF omits it for `0 w` PDF text strokes).
 - A PNG at `RASTER` where the SVG is over `SVG_MAX`, or where something lies in a blend group (a browser isolates each
   clipped group, so a blend would mix with nothing).
 - A re-set figure's bends go as the `points` hook; the box grows to hold them.
