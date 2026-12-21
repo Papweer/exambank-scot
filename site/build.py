@@ -533,7 +533,7 @@ def write_supps(course, data, out, off=(), gone=()):
     return found
 
 
-WORKERS_FILES, WORKERS_FILE_BYTES = 20_000, 25 * 2**20     # (Cloudflare Workers' static assets: files a version, bytes a file)
+WORKERS_FILES, WORKERS_FILE_BYTES = 100_000, 25 * 2**20    # (Cloudflare Workers Paid's static assets: files a version, bytes a file)
 
 
 def classified(cid):
