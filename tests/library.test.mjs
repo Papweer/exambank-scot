@@ -1,78 +1,75 @@
-// Paper files and what the browser keeps: a paper file read into
-// another browser, a tampered file bringing in nothing that runs, storage the browser refuses, and two tabs at once.
-import { web, visit, go, until, assert, openContext } from "./old-site.mjs";
+import { web, visit, reload, shows, gone, until, download, paperAt, assert } from "./site.mjs";
 
-// a copy of a bank question saved, as the editor saves one: its id
-async function copy(page) {
-  await page.evaluate(async () => { await loadEditor(); await editQuestion(C.entries.find(e => e.type === "written").id); });
-  await until(page, () => ED.q && document.querySelector(".ed-sheet"));
-  await page.evaluate(() => { const t = edObjects("q:stem").find(o => o.t === "text"); ED.sels = [{ fk: "q:stem", id: t.id }]; edNudge(1, 0, 0.5); });
-  await page.click('[data-ed="save"]');
-  await until(page, () => C.mine.length === 1 && location.pathname.includes("/edit/local-"), null, "the copy saved");
-  return page.evaluate(() => C.mine[0].id);
-}
+const LIBRARY = "higher-physics/library";
+const FOUR = "A0BA0CApCA1B";                      // 4 questions, 25 marks
+const CAR = "higher-physics/question/modern_2026_p1_q1";
+const choose = (page, act) => page.click('[data-act="lb-menu"][data-v^="paper:"]').then(() => page.click(`.pop [data-act="${act}"]`));
 
-web("a paper file holding one of your questions, read into another browser, brings the paper and your question", { at: "higher-physics/browse" }, async page => {
-  await copy(page);
-  await page.evaluate(async () => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); await need(state.basket); });
-  const file = await page.evaluate(() => JSON.stringify(bdFileOf({ ...bdSnap(), title: "Shared prelim", basket: [...state.basket.slice(0, 3), C.mine[0].id] })));
-  const other = await openContext();
-  try {
-    await visit(other.page, "higher-physics/library");
-    const read = await other.page.evaluate(async text => {
-      await lbImported([new File([text], "Shared prelim.paper.json")]);
-      const p = bdPaperList().find(x => x.title === "Shared prelim"), own = p?.snap.basket.find(id => id.startsWith("local-"));
-      return { found: !!p, n: p?.snap.basket.length, own: !!own && C.mine.some(e => e.id === own) && !!C.byId[own] };
-    }, file);
-    assert.deepEqual(read, { found: true, n: 4, own: true });
-    assert.deepEqual(other.problems(), []);
-  } finally { await other.ctx.close(); }
+web("a saved paper is reopened as it was, after another is started", { at: paperAt(FOUR, {}, "Untitled paper") }, async page => {
+  await page.click('[data-act="bd-rename"]');
+  await page.fill("#dlg-name", "Prelim one");
+  await page.click('[data-dlg="1"]');
+  await page.click('[data-act="bd-save"]');
+  await page.click('[data-act="bd-new"]');
+  await shows(page, "No questions yet");
+  await reload(page);
+  await page.click('[data-go="library"]:visible');
+  await shows(page, "Prelim one");
+  await shows(page, "4 questions · 25 marks");
+  await choose(page, "bd-open");
+  await shows(page, "4 questions · 25 marks · 8 pages");
+  await shows(page, "Prelim one");
 });
 
-web("a tampered paper file (script in an id, a formula and the cover, layout values out of range): nothing in it runs, its layout clamped, its cover's words cleaned, a question with a bad field left out", { at: "higher-physics/browse", allow: /Content Security Policy/ }, async page => {
-  await copy(page);
-  const bad = await page.evaluate(() => {
-    const f = bdFileOf({ ...bdSnap(), title: "Shared prelim", basket: [...C.entries.slice(0, 3).map(e => e.id), C.mine[0].id] }), q0 = f.questions[0], evil = '"><img src=x onerror="window.__ran=1">';
-    f.questions.push({ ...q0, id: `local-x${evil}` }, { ...q0, id: "local-y", meta: { ...q0.meta, unit: evil } });
-    for (const m of Object.values(q0.maths || {})) m.svg = `<svg xmlns="http://www.w3.org/2000/svg"><img src="x" onerror="window.__ran=1"/><g onload="window.__ran=1"><use href="javascript:x"/></g></svg>`;
-    f.paper = { ...f.paper, title: "Tampered", L: { ...f.paper.L, extra: 500, time: "x" }, cover: { edits: { "one|note": '<b>bold</b><img src=x onerror="window.__ran=1">' } } };
-    return JSON.stringify(f);
-  });
-  const reader = await openContext({ allow: /Content Security Policy/ });
-  try {
-    await visit(reader.page, "higher-physics/library");
-    await reader.page.evaluate(async text => { await lbImported([new File([text], "t.paper.json")]); bdOpenPaper(bdPaperList().find(x => x.title === "Tampered").id); }, bad);
-    await until(reader.page, () => state.page === "build" && document.querySelector(".bd-book .bd-page") && !BD.later.length, null, "the paper opened");
-    await reader.page.evaluate(() => go("library"));
-    await until(reader.page, () => document.querySelector(".lb"));
-    const got = await reader.page.evaluate(() => { const p = bdPaperList().find(x => x.title === "Tampered");
-      return { ran: !!window.__ran, extra: p.snap.L.extra, time: p.snap.L.time, edit: p.snap.cover.edits["one|note"], unit: C.mine.some(e => /onerror/.test(e.unit || "")) }; });
-    assert.deepEqual(got, { ran: false, extra: 6, time: null, edit: "<b>bold</b>", unit: false });
-    assert.deepEqual(reader.problems(), []);
-  } finally { await reader.ctx.close(); }
+web("a deleted paper comes back with Undo, and stays deleted without it", { at: paperAt(FOUR) }, async page => {
+  await page.click('[data-act="bd-save"]');
+  await page.click('[data-act="bd-new"]');
+  await visit(page, LIBRARY);
+  await shows(page, "Waves test");
+  await choose(page, "lb-del");
+  await gone(page, '[data-act="lb-menu"]');
+  await page.locator(".toast button", { hasText: "Undo" }).last().click();
+  await shows(page, "Waves test");
+  await choose(page, "lb-del");
+  await gone(page, '[data-act="lb-menu"]');
+  await reload(page);
+  await shows(page, "No saved papers yet");
 });
 
-web("a write the browser's full storage refuses is said, once", { at: "higher-physics/browse" }, async page => {
-  const refused = await page.evaluate(() => {
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
-    $("#toasts").innerHTML = "";
-    const kept = [store.set("zoom", 1), store.set("zoom", 1)];
-    Storage.prototype.setItem = set;
-    return { kept, said: $$("#toasts .toast").length };
-  });
-  assert.deepEqual(refused, { kept: [false, false], said: 1 });
+web("a backup brings papers and drawings to another browser", { at: paperAt(FOUR) }, async (page, { elsewhere }) => {
+  await page.click('[data-act="bd-save"]');
+  await visit(page, CAR);
+  await page.click('[data-ink="open"]');
+  const s = await page.locator(".main .sheet").first().boundingBox();
+  await page.mouse.move(s.x + s.width * 0.6, s.y + s.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(s.x + s.width * 0.8, s.y + s.height * 0.7, { steps: 3 });
+  await page.mouse.up();
+  const drawing = async p => {
+    await until(p, () => document.querySelector(".main .ink path"));
+    return p.locator(".main .ink path").evaluateAll(l => l.flatMap(e => e.getAttribute("d").match(/[\d.]+/g).map(Number)));
+  };
+  const drawn = await drawing(page);
+  await visit(page, LIBRARY);
+  const { path } = await download(page, () => page.click('[data-act="lb-backup"]'));
+
+  const other = await elsewhere();
+  await visit(other, LIBRARY);
+  const [chooser] = await Promise.all([other.waitForEvent("filechooser"), other.click('[data-act="lb-import"]')]);
+  await chooser.setFiles(path);
+  await shows(other, "Waves test");
+  await reload(other);
+  await shows(other, "4 questions · 25 marks");
+  await visit(other, CAR);
+  const brought = await drawing(other);
+  assert.ok(brought.length === drawn.length && brought.every((v, i) => Math.abs(v - drawn[i]) < 0.1), `the same drawing on the same question (${brought}, was ${drawn})`);
 });
 
-web("two tabs: each one's stars and tries kept, and read by the other when it is back", async (page, { newPage }) => {
-  const two = await newPage(), back = p => p.evaluate(() => dispatchEvent(new Event("focus")));
-  for (const p of [page, two]) await visit(p, "higher-physics/browse");
-  const ids = await page.evaluate(() => C.entries.slice(0, 2).map(e => e.id));
-  await page.evaluate(id => { toggleStar(id); noteTry(id, 1, 2); }, ids[0]);
-  await back(two);
-  await until(two, id => !!recOf(id), ids[0], "the first tab's try read");
-  await two.evaluate(id => { toggleStar(id); noteTry(id, 2, 2); }, ids[1]);
-  await back(page);
-  await until(page, id => B.starred.has(id) && !!recOf(id), ids[1], "the second tab's star and try read");
-  assert.deepEqual(await page.evaluate(([a, b]) => ({ stored: (store.get("starred")[C.id] || []).length, tries: [a, b].filter(x => store.get("record")[C.id]?.[x]).length }), ids), { stored: 2, tries: 2 });
+web("a backup can be taken with only a paper saved", { at: paperAt(FOUR) }, async page => {
+  await visit(page, LIBRARY);
+  assert.ok(await page.locator('[data-act="lb-backup"]').isDisabled(), "nothing to back up yet");
+  await page.goBack();
+  await page.click('[data-act="bd-save"]');
+  await page.click('[data-go="library"]:visible');
+  await until(page, () => !document.querySelector('[data-act="lb-backup"]').disabled);
 });

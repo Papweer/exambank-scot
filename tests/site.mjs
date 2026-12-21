@@ -52,19 +52,23 @@ function watch(page, base, allow) {
 }
 
 export async function openContext({ viewport = { width: 1400, height: 900 }, touch = false, clock = false, browser, allow, context = {} } = {}) {
-  const { base } = await site(), b = borrow(browser || want());
-  const ctx = await (await b.launched).newContext({ viewport, hasTouch: touch, acceptDownloads: true, ...context });
-  ctx.setDefaultTimeout(SHOWS);
-  ctx.setDefaultNavigationTimeout(LOADS);
-  ctx.on("close", () => { b.busy = false; });
-  const problems = [];
-  const newPage = async () => {
-    const p = await ctx.newPage();
-    problems.push(watch(p, base, allow));
-    if (clock) await p.clock.install();
-    return p;
+  const { base } = await site(), b = borrow(browser || want()), problems = [], opened = [];
+  const open = async () => {
+    const ctx = await (await b.launched).newContext({ viewport, hasTouch: touch, acceptDownloads: true, ...context });
+    opened.push(ctx);
+    ctx.setDefaultTimeout(SHOWS);
+    ctx.setDefaultNavigationTimeout(LOADS);
+    const newPage = async () => {
+      const p = await ctx.newPage();
+      problems.push(watch(p, base, allow));
+      if (clock) await p.clock.install();
+      return p;
+    };
+    return { ctx, base, newPage, page: await newPage() };
   };
-  return { ctx, base, newPage, page: await newPage(), problems: () => problems.flat() };
+  const close = async () => { await Promise.all(opened.map(c => c.close())); b.busy = false; };
+  // elsewhere(): a page with storage of its own, as on another device
+  return { ...await open(), elsewhere: async () => (await open()).page, close, problems: () => problems.flat() };
 }
 
 export function web(name, options, fn) {
@@ -83,7 +87,7 @@ export function web(name, options, fn) {
     } finally {
       const took = (performance.now() - t0) / 1000;
       if (took > 2) slow.push(`${took.toFixed(1)} s  ${name}`);
-      await s.ctx.close();
+      await s.close();
     }
   });
 }
@@ -111,6 +115,20 @@ export async function visit(page, at) {
 export async function reload(page) {
   await page.reload();
   await idle(page);
+}
+
+// The address of a paper in Higher Physics: `codes` are its questions' codes in a shared link (2026 Paper 1's
+// Questions 1 to 25 are A0B to A0Z, 2026 Paper 2's 1 to 14 are A1B to A1O, 2020 Paper 2's Question 2 is ApC)
+export function paperAt(codes, layout = {}, title = "Waves test") {
+  const L = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false,
+              edges: false, relabel: true, source: false, grid: false, gridHow: false, ...layout };
+  return `higher-physics/build#p-${Buffer.from(JSON.stringify({ t: title, q: codes, L })).toString("base64url")}`;
+}
+
+// The file that `act` downloads
+export async function download(page, act) {
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: LOADS }), act()]);
+  return { name: file.suggestedFilename(), path: await file.path() };
 }
 
 // The colours on the screen, for what an element's box can't show, such as white text: rgb(x, y) is a point's, and

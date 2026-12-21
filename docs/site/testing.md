@@ -42,7 +42,10 @@ The helpers are in `tests/site.mjs`:
 | `idle(page)` | Goes on once nothing is loading and the fonts are in |
 | `screen(page)` | The colours on the screen: `rgb(x, y)`, and `share(box, yes)`, how much of a box is a colour |
 | `touches(page, fingers)` | Real fingers, for a drag or a pinch, in Chromium only (`browser: "chromium"`) |
-| `openContext(options)` | A second browser, with storage of its own |
+| `elsewhere()` | In a test's second argument: a page with storage of its own, as on another device |
+| `paperAt(codes, layout, title)` | A Higher Physics paper's address, as a shared link gives it |
+| `download(page, act)` | The file that `act` downloads: its `name`, and the `path` it's at |
+| `openContext(options)` | A page outside a test, for a script |
 
 A step that never shows its result fails after 2 seconds, and a page that never loads after 8.
 
@@ -139,7 +142,7 @@ The tests must be fast enough to run after every change. A test that's slow for 
 - Share one page across the steps of a task. A new page costs about half a second, and a move within the site (`go`)
   about a twentieth of that.
 - Don't put unrelated tasks in one test to save time. The first failure hides the rest.
-- Open a second page or browser context only when the test is about two of them, such as a shared link.
+- Open a second page, or one `elsewhere()`, only when the test is about two of them, such as a shared link.
 
 ## An example
 
