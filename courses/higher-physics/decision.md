@@ -25,8 +25,6 @@ The `OFF` topics are content the current Higher course doesn't teach: content fr
 
 Still on the current course, though they may look old: vectors, suvat, projectiles, momentum, impulse, a.c., capacitors, internal resistance, semiconductors and LEDs, the photoelectric effect, interference, refraction, spectra, irradiance, fission and fusion. A Kelvin conversion inside a stellar temperature question is on the course.
 
-Older wording is the topic `OFF.wording`. A part needs it when its physics is on the course but its wording isn't: it uses a term, a name for a quantity, a unit or a symbol that the current course doesn't use and its pupils aren't taught, or it asks in a way current papers don't, so that a pupil of the current course couldn't tell what it asks or what answer earns the marks. A term the current course still uses, or one the question explains, isn't older wording. A part needs `OFF.wording` beside its real topics, not in place of them.
-
 TOPIC LIST
 
 - `ODU.motion`: Motion: equations and graphs. Teaches the equations of motion for constant acceleration in a straight line (s = ut + ½at², v² = u² + 2as, s = ½(u + v)t), with a change of direction, and displacement–, velocity– and acceleration–time graphs, converting between them and reading values from them, bouncing objects and objects thrown upwards included.
@@ -61,7 +59,6 @@ TOPIC LIST
 - `OFF.ac_capacitor_frequency`: Capacitors and resistors in a.c. circuits. How the current in a capacitive or resistive circuit varies with frequency.
 - `OFF.polarisation`: Polarisation. Polarisation and the Brewster angle.
 - `OFF.other`: Other content the current course doesn't teach. Rutherford's alpha-particle scattering, and a wave's basic properties taught at National 5 (a wave's energy and its amplitude, the definitions of period and amplitude).
-- `OFF.wording`: Older wording. Wording the current course doesn't use, as TOPICS defines it.
 
 KIND OF TASK
 

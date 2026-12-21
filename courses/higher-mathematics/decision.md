@@ -25,8 +25,6 @@ The `OFF` topic is content the current Higher course doesn't teach: content from
 
 Still on the current course, though they may look old: recurrence relations and their limits, the wave function, three-dimensional vectors, the scalar product, collinearity and internal division, logarithms and y = axᵇ or y = abˣ from a straight-line graph, related functions, composite and inverse functions, the discriminant for an unknown, quadratic inequalities, synthetic division, differential equations of the form dy/dx = f(x), and radians.
 
-Older wording is the topic `OFF.wording`. A part needs it when its mathematics is on the course but its wording isn't: it uses a term, a notation or a symbol that the current course doesn't use and its pupils aren't taught, or it asks in a way current papers don't, so that a pupil of the current course couldn't tell what it asks or what answer earns the marks. A term the current course still uses, or one the question explains, isn't older wording. A multiple-choice question isn't older wording for being multiple-choice. A part needs `OFF.wording` beside its real topics, not in place of them.
-
 TOPIC LIST
 
 - `ALG.polynomials`: Polynomials. Teaches the factor theorem and synthetic division, factorising and solving a cubic or quartic, showing a quadratic factor has no real roots, the intersection of a line and a curve or of two curves when it needs a cubic solved, and a polynomial's equation from its graph.
@@ -54,7 +52,6 @@ TOPIC LIST
 - `SKILLS.strategy`: Choosing a strategy. The mathematics to use is the candidate's to find, as TOPICS defines.
 - `SKILLS.explain`: Explaining a solution. A mark for a reason or a conclusion in words, as TOPICS defines.
 - `OFF.other`: Content the current course doesn't teach. Earlier courses' content, and National 5 content not taught again at Higher, as TOPICS defines.
-- `OFF.wording`: Older wording. Wording the current course doesn't use, as TOPICS defines it.
 
 KIND OF TASK
 

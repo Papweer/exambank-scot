@@ -2,11 +2,13 @@
 
 `tools/decision.py` asks Gemini Decision 2 (`gemini-decision-2`) to label a course's questions, scores the answers
 against existing labels and course reports, builds an escalation list for parts needing text generation or review, and
-can apply non-fixed changes to the classification files ([classification.md](classification.md)).
+can apply non-fixed changes to the classification files ([classification.md](classification.md)). Prompt assembly and
+vocabulary parsing live in `tools/decision_prompt.py`; sampling, reporting, escalation and applying live in
+`tools/decision_eval.py`.
 
 It labels topics (main topic, skills and secondary topics), kind, the parts depended on, existing givens, material
-(where configured), dated (where configured), older wording (where defined in the prompt) and challenging (where
-labelled). Relationships and routine aren't asked: their labels stay as the recorded model answers made them.
+(where configured), dated (where configured) and challenging (where labelled). Relationships and routine aren't asked:
+their labels stay as the recorded model answers made them.
 
 Contents:
 
@@ -74,11 +76,11 @@ where it left off.
   stripped of report metadata paragraphs and parenthetical year/question citations so exam IDs don't leak into the prompt
 
 If `courses/<course>/decision.md` exists, any capital-headed section in it (`HOW THE QUESTION IS GIVEN`, `TOPICS`,
-`TOPIC LIST`, `KIND OF TASK`, `DEPENDS ON`, `MATERIAL`, `DATED`, `CHALLENGING`, `OLDER WORDING`) overrides the
-assembled section. A standalone `decision.md` with every section works as is.
+`TOPIC LIST`, `KIND OF TASK`, `DEPENDS ON`, `MATERIAL`, `DATED`, `CHALLENGING`) overrides the assembled section. A
+standalone `decision.md` with every section works as is.
 
-Every topic code in `TOPIC LIST` must exist in `taxonomy.md` (except `OFF.wording`, which enables the `older_wording`
-check), and every kind code in `KIND OF TASK` must belong to the course's subject family.
+Every topic code in `TOPIC LIST` must exist in `taxonomy.md`, and every kind code in `KIND OF TASK` must belong to the
+course's subject family.
 
 ## What each question asks
 
@@ -95,7 +97,6 @@ blocks once per batch.
 | `pN_topic` | choice | Main topic over all `TOPIC LIST` codes (content, skills and `OFF.*`) |
 | `pN_sI` | yes-or-no | Whether the part needs each `SKILLS.*` topic |
 | `pN_extra` | yes-or-no | Gate: whether the part also needs a second non-skill topic (when the course has more than one) |
-| `pN_wording` | yes-or-no | Older wording (only when the prompt defines `OLDER WORDING` or `OFF.wording`) |
 | `pN_kind` | choice | Kind of task |
 | `pN_dI` | yes-or-no | Whether the part depends on each earlier part |
 | `pN_given` | yes-or-no | Whether the part's existing `given` is correct and complete (only when one exists) |
@@ -121,14 +122,14 @@ An answer has `on_course`, optional `dated` and `dated_p`, and `parts`. Each par
 - `topic` and `topic_probs` (top three);
 - `topics` (main topic first, then skills and Pass 2 secondary topics at `>= 0.50`) and `topics_probs` (`>= 0.05`);
 - `extra_p` and `extra_checked` (when Pass 2 ran on the part);
-- `older_wording` and `older_wording_p` (when asked);
 - `kind` and `kind_probs`;
 - `depends_on` and `depends_on_probs`;
 - `given_p` (when asked);
 - `material` and `material_probs` (when asked);
 - `challenging` and `challenging_p` (when asked).
 
-`on_course` follows from the parts: `no` when every part has an `OFF.*` topic, `partial` when some do, otherwise `yes`.
+`on_course` follows from the parts' main topics: `no` when every part has an `OFF.*` topic, `partial` when some marked
+part does, otherwise `yes`.
 
 ## The report, escalation and applying
 

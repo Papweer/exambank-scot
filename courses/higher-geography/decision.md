@@ -24,8 +24,6 @@ The `OFF` topics are content the current Higher course doesn't teach: content fr
 
 Still on the current course, though they may look old: the global heat budget, atmospheric and oceanic circulation, air masses and the Intertropical Convergence Zone, hydrographs, glaciated and coastal landforms, the three soils, population data collection, population structure and migration, rural land degradation and land-use conflicts, urban housing and transport in developed and developing world cities, river basin management, development indicators, water-related diseases and primary healthcare, global climate change, energy, and the census.
 
-Older wording is the topic `OFF.wording`. A part needs it when its geography is on the course but its wording isn't: it uses a term or a name that the current course doesn't use and its pupils aren't taught, or it asks in a way current papers don't, so that a pupil of the current course couldn't tell what it asks or what answer earns the marks. A term the current course still uses, one the question explains, or one whose meaning a current pupil would know (an older name for developed and developing countries), isn't older wording. A part needs `OFF.wording` beside its real topics, not in place of them.
-
 TOPIC LIST
 
 - `PHY.atmosphere`: Atmosphere. Teaches the global heat budget, the redistribution of energy by atmospheric circulation (the cells and their winds) and by oceanic circulation (the currents and their pattern), air masses, and the Intertropical Convergence Zone: its cause, its characteristics, its seasonal movement and its impact on rainfall.
@@ -49,7 +47,6 @@ TOPIC LIST
 - `OFF.limestone`: Upland limestone landscapes. Limestone surface and underground features and their formation.
 - `OFF.succession`: Vegetation succession. Sand dune and other successions, and climax vegetation.
 - `OFF.other`: Other content the current course doesn't teach. National 5 content not taught again at Higher, and other earlier courses' content that no other `OFF` topic covers, as TOPICS defines.
-- `OFF.wording`: Older wording. Wording the current course doesn't use, as TOPICS defines it.
 
 KIND OF TASK
 
