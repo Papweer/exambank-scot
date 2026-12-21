@@ -516,7 +516,7 @@ glyphs, its scripts keeping the levels the whole page gave them.
    | Pass | Rule | Trace |
    |---|---|---|
    | Raised points | A segment of only "." `RAISED` over another's baseline with digits either side joins it as "·". | `lines.raised-point` |
-   | Loose brackets | A segment of only brackets within `BRACKET_DRIFT` of another's baseline and `NEAR` its glyphs joins it. | `lines.loose-bracket` |
+   | Loose brackets | A segment of only brackets within `BRACKET_DRIFT` (of the other's size) of another's baseline and `NEAR` its glyphs joins it. | `lines.loose-bracket` |
    | Loose operators | A big operator (∫∑∏∮) on its own baseline, `BIG` times the size, `DROP` under the nearest segment, joins it. | `lines.loose-operator` |
 
    Before them, a point between two digits of another segment, and a few glyphs with a sign, arrow or bond that fit a

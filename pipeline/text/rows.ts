@@ -503,7 +503,7 @@ export function buildLines(pg: PageModel): Lines {
     const moved = new Set<number>();
     list.forEach((sg, k) => {
       if (!sg.length || sg.some((q) => !"()[]{}".includes(ch(q)))) return;
-      const against = (b: number, other: number[]) => Math.abs(base(other) - across(b)) <= BRACKET_DRIFT * g.size[b]!
+      const against = (b: number, other: number[]) => Math.abs(base(other) - across(b)) <= BRACKET_DRIFT * size(other)
         && other.some((q) => Math.abs(a0(q) - a1(b)) <= NEAR * g.size[b]! || Math.abs(a1(q) - a0(b)) <= NEAR * g.size[b]!);
       const holds = (other: number[]) => a0(sg[0]!) <= a0(other[0]!) && a1(other[other.length - 1]!) <= a1(sg[sg.length - 1]!);
       for (let j = 0; j < list.length; j++) {
