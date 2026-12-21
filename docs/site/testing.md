@@ -126,7 +126,8 @@ rounding, such as 1 px.
 
 The tests must be fast enough to run after every change. A test that's slow for what it catches doesn't go in.
 
-- Aim for 2 seconds a test and a minute for the whole suite. A test over 4 seconds needs a good reason.
+- Keep a test under 1 second, one area's tests to about 5 seconds and the whole suite under 20.
+- A test over 2 seconds needs a good reason, such as printing the one exam.
 - Share one page across the steps of a task. A new page costs about half a second, and a move within the site (`go`)
   about a twentieth of that.
 - Don't put unrelated tasks in one test to save time. The first failure hides the rest.
