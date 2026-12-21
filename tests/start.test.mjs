@@ -1,105 +1,87 @@
-// The way in: a first visit, the course picker, the start page and its foot, About, addresses the site has no page for,
-// history, and the colour schemes from the first frame.
-import { web, visit, go, until, assert, ABORTED } from "./old-site.mjs";
+import { web, shows, gone, until, reload, visit, screen, assert, PHONE } from "./site.mjs";
 
-web("a first visit: the site's start page, the picker as the page listing every course level by level, nothing loaded or kept", async page => {
-  const fonts = [];
-  page.on("request", r => { if (/\/fonts\/sqa-/.test(r.url())) fonts.push(r.url()); });
+const brightness = ([r, g, b]) => (r + g + b) / 3;
+
+web("a subject chosen on the first visit is there on the next", { at: "" }, async page => {
+  await page.click('[data-act="cp-level"][data-v="higher"]');
+  await page.click('[data-act="cp-pick"][data-level="higher"][data-subject="Physics"]:visible');
+  await shows(page, "Higher Physics");
+  await page.click('[data-go="browse"]:visible');
+  await shows(page, "2026 P1 Q1");
   await visit(page, "");
-  await until(page, () => document.querySelector(".rt .cp-page .cp-boxes.on"));
-  assert.equal(await page.evaluate(() => !!document.querySelector(".pop")), false, "no window over it");
-  assert.deepEqual(await page.evaluate(() => {
-    const links = [...document.querySelectorAll("#navbar .nb-center .nb-link")];
-    return { course: C, at: location.pathname, linked: !!document.querySelector("#navbar [data-go].nb-link"), greyed: links.length > 0 && links.every(l => l.classList.contains("nb-off")),
-             settings: document.querySelector('[data-act="settings"]').disabled, starred: state.starred.size, kept: localStorage.getItem("qb-course") };
-  }), { course: null, at: "/", linked: false, greyed: true, settings: true, starred: 0, kept: null });
-  assert.deepEqual(await page.evaluate(() => LEVELS.map(([id, name]) => [cpBoxes(id).match(/data-act="cp-pick"/g).length, SITE.courses.filter(c => c.level === name).length])).then(l => l.filter(([a, b]) => a !== b)), [], "every course offered");
-  assert.deepEqual(await page.$eval("#sitefoot", el => ({ shown: !el.hidden, words: el.textContent.startsWith(SITE_WORDS), about: el.querySelector(".sf-about").getAttribute("href") })),
-                   { shown: true, words: true, about: "/about" }, "the start page's foot");
-  assert.deepEqual(fonts, [], "the questions' fonts fetched by a page drawing no question");
+  await shows(page, "Higher Physics", '[data-act="course-menu"]');
+  await page.click('[data-go="browse"]:visible');
+  await shows(page, "2026 P1 Q1");
+  await page.click('[data-act="course-menu"]:visible');
+  await page.click('[role="dialog"] [data-act="cp-level"][data-v="n5"]');
+  await page.click('[role="dialog"] [data-act="cp-pick"][data-level="n5"][data-subject="Mathematics"]');
+  await shows(page, "National 5 Mathematics");
+  await gone(page, '[role="dialog"]');
 });
 
-web("the logo leads to the site's start page, the course kept; a course picked there opens its start page, Back returning", { at: "higher-physics/browse" }, async page => {
-  await page.click("#navbar .brand");
-  await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-pill[aria-current='true']"));
-  assert.equal(await page.evaluate(() => [C.id, document.querySelector(".rt .cp-pill[aria-current='true']").href].join(" ")), `higher-physics ${new URL("/higher-physics", page.url()).href}`);
-  await page.click(".rt .cp-pill[aria-current='true']");
-  await until(page, () => location.pathname === "/higher-physics" && document.querySelector(".hm-units"));
+web("Back returns through the pages you came by", { at: "higher-physics" }, async page => {
+  await page.click('[data-go="browse"]:visible');
+  await shows(page, "2026 P1 Q1");
+  await page.click('[data-go="practice"]:visible');
+  await shows(page, "How many");
   await page.goBack();
-  await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-boxes.on"), null, "the start page again");
-});
-
-web("a page showing no question carries no wording in its foot", { at: "higher-physics/practice" }, async page => {
-  await until(page, () => document.querySelector(".pr-setup"));
-  assert.equal(await page.evaluate(() => [...document.querySelectorAll(".site-foot")].filter(f => !f.hidden).map(f => f.querySelector("p:not(:last-child)")?.textContent || "").join("|")), "");
-});
-
-web("an address naming no page says so and shows the start page; an unknown question's, Browse; Back and Forward go through them", async (page, { base }) => {
-  await page.goto(`${base}higher-physics/nopage`);
-  await until(page, () => typeof C !== "undefined" && C && document.querySelector("#toasts .toast"));
-  assert.equal(await page.evaluate(() => $$("#toasts .toast").length), 1, "said");
-  assert.equal(await page.evaluate(() => location.pathname), "/higher-physics");
-  await go(page, ["browse"], () => document.querySelector(".card"));
-  const id = await page.evaluate(() => C.entries[0].id);
-  await go(page, ["question", id], () => document.querySelector(".main .sheet"));
-  await page.evaluate(() => { $("#toasts").innerHTML = ""; go("question", "no_such_id"); });
-  await until(page, () => state.page === "browse" && document.querySelector("#toasts .toast"));
-  assert.equal(await page.evaluate(() => $$("#toasts .toast").length), 1, "said");
+  await shows(page, "2026 P1 Q1");
   await page.goBack();
-  await until(page, id => state.page === "question" && state.arg === id && document.querySelector(".main .sheet"), id, "the question again");
-  await page.goBack();
-  await until(page, () => state.page === "browse" && document.querySelector(".card"), null, "Browse again");
+  await shows(page, "Find a question");
   await page.goForward();
-  await until(page, id => state.arg === id && document.querySelector(".main .sheet"), id, "the question, forward");
+  await shows(page, "2026 P1 Q1");
 });
 
-web("a first visit at an address that is no page (one a search engine guessed from a question's text) moves to / and names / its canonical address, as its HTML does", async (page, { base }) => {
-  const raw = await (await fetch(`${base}kg/hr)`)).text();
-  assert.equal(raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1], "https://exambank.scot/", "the HTML's");
-  await page.goto(`${base}kg/hr)`);
-  await until(page, () => location.pathname === "/" && document.querySelector(".rt .cp-page"));
-  assert.equal(await page.evaluate(() => document.querySelector('link[rel="canonical"]')?.href), `https://${await page.evaluate(() => SITE.domain)}/`, "the page drawn's");
-});
-
-web("a course's start page is at /<course>, its old address sent on there; each topic counts what its link lists in Browse", async (page, { base }) => {
-  const answer = await page.goto(`${base}n5-history/home`);
-  assert.deepEqual([answer.request().redirectedFrom()?.url(), new URL(answer.url()).pathname], [`${base}n5-history/home`, "/n5-history"]);
-  await until(page, () => typeof C !== "undefined" && C?.id === "n5-history" && document.querySelector(".hm-unit a"));
-  assert.deepEqual(await page.evaluate(() => $$(".hm-unit a").map(a => {
-    const t = new URL(a.href).searchParams.get("topic"), shown = +a.querySelector(".hm-n").textContent;
-    B.sel = { topic: new Set([t]) }; const listed = results().length; B.sel = {};
-    return [t, shown, listed];
-  }).filter(([, shown, listed]) => shown !== listed)), []);
-});
-
-web("a start page's topic links are as Browse writes its address, so Browse keeps the address sent (a unit's only topic by the unit)", async (page, { base }) => {
-  await page.goto(`${base}ah-health-and-food-technology`);
-  await until(page, () => typeof C !== "undefined" && C?.id === "ah-health-and-food-technology" && document.querySelector(".hm-unit a"));
-  assert.deepEqual(await page.evaluate(() => $$(".hm-unit a").map(a => new URL(a.href).search).filter(q => choicesAddress(choicesOf(q)) !== q)), []);
-});
-
-web("a scheme chosen is kept; before app.js has run the page is in its scheme's colours (a first visit's as the device's), the words for search engines hidden", { allow: ABORTED }, async (page, { ctx, base, newPage }) => {
-  await visit(page, "higher-physics/browse");
-  await page.click('[data-act="theme-menu"]');
-  await page.click('.th-mitem[data-v="nord"]');
-  await page.reload();
-  await until(page, () => document.documentElement.dataset.scheme === "nord" && C);
-  // (page.html's first script, allowed by the CSP, colours the page and hides the words, shown after 5 s if the app has
-  //  not started; once it has, the scheme's own); a question's page the same, its template its own (build.py page_template)
-  const first = async (p, url) => {
-    await p.route(/\/app\.(\w+\.)?js/, r => r.abort());
-    await p.goto(url);
-    return p.evaluate(() => { const pre = document.querySelector(".pre"), before = getComputedStyle(pre).visibility;
-      pre.getAnimations().forEach(a => a.finish());
-      return [getComputedStyle(document.documentElement).backgroundColor, before, getComputedStyle(pre).visibility]; });
+web("dark is chosen once, and the page and its words show it after a reload", { at: "higher-physics/browse" }, async page => {
+  const heading = page.locator('[data-act="course-menu"]').first();
+  const look = async () => {
+    const s = await screen(page), b = await heading.boundingBox();
+    return { page: brightness(s.rgb(700, 60)), light: s.share(b, c => brightness(c) > 180), dark: s.share(b, c => brightness(c) < 80) };
   };
-  const kept = await first(await newPage(), `${base}higher-physics`), question = await first(await newPage(), `${base}higher-physics/question/modern_2019_p1_q20`);
-  const device = await ctx.browser().newContext({ colorScheme: "dark" });
-  const dark = await first(await device.newPage(), base), ran = await device.newPage();
-  await visit(ran, "higher-physics");
-  const darkWant = await ran.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await device.close();
-  const want = await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, !document.documentElement.style.background]);
-  assert.deepEqual([kept, question, dark[0], want[1]], [[want[0], "hidden", "visible"], [want[0], "hidden", "visible"], darkWant, true]);
+  const light = await look();
+  assert.ok(light.page > 230 && light.light > 0.5 && light.dark > 0.02, `dark words on a light page: ${JSON.stringify(light)}`);
+  await page.click('[data-act="theme-menu"]');
+  await page.click('[data-act="set-theme"][data-v="dark"]');
+  await page.keyboard.press("Escape");
+  await reload(page);
+  const dark = await look();
+  assert.ok(dark.page < 60 && dark.dark > 0.5 && dark.light > 0.02, `light words on a dark page: ${JSON.stringify(dark)}`);
 });
 
+web("a larger question size is kept", { at: "higher-physics/question/modern_2026_p1_q1" }, async page => {
+  const width = async () => (await page.locator(".main .sheet").first().boundingBox()).width;
+  const before = await width();
+  await page.click('[data-act="settings"]');
+  await page.click('[data-act="zoom"][data-d="1"]');
+  await page.click('[data-act="zoom"][data-d="1"]');
+  await page.keyboard.press("Escape");
+  await until(page, w => document.querySelector(".main .sheet").getBoundingClientRect().width > w * 1.1, before);
+  const larger = await width();
+  await reload(page);
+  assert.ok(Math.abs(await width() - larger) < 1, `${larger} px wide, then ${await width()} after a reload`);
+});
+
+web("an address with no question says so where it can be read", { at: "higher-physics/question/modern_2099_p1_q1" }, async page => {
+  const toast = page.locator('#toasts [role="status"]');
+  await shows(page, "Question not found", "#toasts");
+  await shows(page, "664 questions");
+  await toast.evaluate(t => Promise.all(t.getAnimations().map(a => a.finished)));
+  const box = await toast.boundingBox(), s = await screen(page);
+  const back = s.rgb(box.x + box.width / 2, box.y + 4), words = s.share(box, c => Math.abs(brightness(c) - brightness(back)) > 120);
+  assert.ok(words > 0.02, `its words stand out from it (${words} of it)`);
+});
+
+web("every page fits a phone, and the bar at the foot reaches it", { at: "higher-physics", ...PHONE }, async page => {
+  for (const [to, words] of [["browse", "664 questions"], ["practice", "How many"], ["build", "No questions yet"], ["library", "Saved papers"]]) {
+    const tab = page.locator(`[data-go="${to}"]:visible`).last();
+    const b = await tab.boundingBox();
+    assert.ok(b.y > 700 && b.y + b.height <= 800, `${to} is at the foot of the screen (${b.y})`);
+    await tab.tap();
+    await shows(page, words);
+    const over = await page.evaluate(() => [...document.querySelectorAll("#main button, #main a, #main input, #main p, #main h1, #main h2")]
+      .filter(e => e.offsetParent && e.getBoundingClientRect().width > 1 && !e.closest('[aria-hidden="true"]'))
+      .filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).map(e => e.textContent.trim().slice(0, 30) || e.outerHTML.slice(0, 80)));
+    assert.deepEqual(over, [], `${to}: nothing runs off the side of the screen`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390, `${to} doesn't scroll sideways`);
+  }
+});

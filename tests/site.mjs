@@ -95,8 +95,8 @@ async function inTime(page, fn, arg, ms) {
 export const until = (page, fn, arg) => inTime(page, fn, arg, SHOWS);
 // until what a selector finds is on the page and its words hold `text` (runs of spaces and line breaks as one space)
 export const shows = (page, text, sel = "#main") => until(page, ([t, s]) =>
-  [...document.querySelectorAll(s)].some(e => e.offsetParent && e.innerText.replace(/\s+/g, " ").includes(t)), [text, sel]);
-export const gone = (page, sel) => until(page, s => ![...document.querySelectorAll(s)].some(e => e.offsetParent), sel);
+  [...document.querySelectorAll(s)].some(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.innerText.replace(/\s+/g, " ").includes(t)), [text, sel]);
+export const gone = (page, sel) => until(page, s => ![...document.querySelectorAll(s)].some(e => e.checkVisibility()), sel);
 
 const atRest = () => document.querySelector("#main > *") && !document.querySelector("#main .loading") && document.fonts.status === "loaded";
 export async function idle(page) {
