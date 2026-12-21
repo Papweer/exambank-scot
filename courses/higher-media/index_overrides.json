@@ -1,0 +1,22 @@
+{
+  "modern_2015": {
+    "1_1": [
+      {
+        "kind": "content",
+        "side": "scheme",
+        "page": 8,
+        "at": [90.44, 343.39],
+        "text": "Marks",
+        "why": "Part (c)'s nested table title \"Marks\" stands alone below the outer header because \"Audience\" sits 6 pt higher, so furniture merges it into the page header band"
+      },
+      {
+        "kind": "content",
+        "side": "scheme",
+        "page": 8,
+        "at": [84.42, 383.95],
+        "text": "Audience",
+        "why": "Part (c)'s nested table title \"Audience\" is swept into the outer header band when \"Marks\" is read as a header row"
+      }
+    ]
+  }
+}

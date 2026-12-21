@@ -1,0 +1,11 @@
+{
+  "modern_2015_p1_q1": [
+    {
+      "side": "ms",
+      "page": 8,
+      "box": [337, 83.7, 521, 108.6],
+      "add": "upright",
+      "why": "Part (c)'s nested header row's three upright borders were swept into the page header band when \"Marks\" was read as a header row"
+    }
+  ]
+}
