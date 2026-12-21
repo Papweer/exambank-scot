@@ -303,7 +303,7 @@ function dtWarnings(q = ED.q) {
 }
 
 // ---------- keeping one: a copy made the first time ----------
-const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });
+const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks, space: q.space ?? null, space_style: q.space_style ?? null });
 // The formulas a question draws, each by the key its drawing is kept under in the question's `maths` (core/maths.js's
 // mathsKey: its size, as the layout sizes it, its own settings and its LaTeX)
 function bkFormulaKeys(q) {
