@@ -14,7 +14,8 @@ import { divider, empty, inkTop, linesOf, type IxDoc, type IxPage, type IxWord }
 import type { Anchor, Candidate } from "./numbers.ts";
 import type { Question, Region } from "./questions.ts";
 
-const LEAD_REACH = 48;              // pt: a lead-in's line stands this near its question's number at most
+const LEAD_REACH = 64;              // pt: a lead-in's top line stands this near its question's number at most (two-line wraps reach ~55 pt)
+const LEAD_GAP = 24;                // pt: a wrapped lead-in's two lines sit within this gap
 const WORD_APART = 12;              // pt: wider than a word space, narrower than a gutter (two columns' lines stand 20 pt or more apart)
 const marksHeaders = new WeakMap<IxDoc, [number, number][][]>();   // (per page: its MARKS headers' left and right edges)
 /** (x0, x1) of a question's region on a page */
@@ -182,7 +183,9 @@ export function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void
     const s = q.regions[0];                        //  Cicero (Prescribed Text, page 05).")
     if (!s || s.page !== q.page) continue;
     const above = linesOf(ix.page(s.page)).filter((l) => l.y < q.box[1] - 1 && q.box[1] - l.y < LEAD_REACH && l.words[0]!.box[0] >= s.rect[0] - 2).slice(-2);
-    const at = [...above].reverse().find((l, i) => lead.test(l.text.trim()) && (i === 0 || above.at(-1)!.y - l.y < LEAD_REACH / 2));
+    const at = above.length && lead.test(above.at(-1)!.text.trim()) ? above.at(-1)
+      : above.length === 2 && above[1]!.y - above[0]!.y < LEAD_GAP && lead.test(`${above[0]!.text.trim()} ${above[1]!.text.trim()}`) ? above[0]
+      : undefined;
     if (!at) continue;
     const y = at.y;
     for (const o of questions) if (o !== q) o.regions = o.regions.map((r): Region => (r.page === s.page && r.rect[1] < y && y < r.rect[3] ? { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y - 4] } : r));

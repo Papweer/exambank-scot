@@ -650,7 +650,7 @@
   "schemeCover": "Marking",
   "translate": "^Read the following passage carefully\\b.*\\btranslate\\b",
   "writeTask": "\\b\\d{2,3}\\s*[–−-]\\s*\\d{2,3}\\s*(?:words|characters|mots|Wörter|palabras|parole)\\b",
-  "leadIn": "^(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–-]|and)\\s*\\d+)?\\)\\.?$"
+  "leadIn": "^(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–−-]|and)\\s*\\d+)?\\)(?:\\s+by\\s+[A-Z][a-z]+)?\\.?$"
  },
  "stamp": {
   "about": "The copy's stamp in a page's bottom margin (scotpapers.com's, on the papers taken from it): its first words, the site it names and its last word; furniture, never a sheet's words, cut from what the site shows of a sheet",
