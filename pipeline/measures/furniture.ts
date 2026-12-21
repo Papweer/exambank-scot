@@ -67,8 +67,8 @@ function rightToLeft(pg: PageModel, mark: Uint8Array): void {
   if (fonts.size) for (let k = 0; k < g.n; k++) if (!mark[k] && fonts.has(g.font[k]!) && RTL_SIGN.test(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;
 }
 
-const CJK = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u;
-const CJK_SIGN = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}\u3000-\u303F\uFF00-\uFFEF\uFFFD]/u;
+const CJK = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
+const CJK_SIGN = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}\u3000-\u303F\u3099-\u30FF\uFF00-\uFFEF\uFFFD]/u;
 
 // sqa-font has no CJK glyphs and falls back to its missing-glyph width, stretching justified lines and overlapping
 // trailing text (such as Higher Cantonese 2022–2024 MS). Keep inline punctuation (such as KaiTi's ". . .") with it
