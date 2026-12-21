@@ -16,7 +16,7 @@ const CATALOGUE = [
                               "Graphic Communication"]]], 1],
   ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies", "Politics"]],
                       ["Ideas and beliefs", ["Philosophy", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]], 4],
-  ["Languages", [["Literacy", ["English", "ESOL", "Gàidhlig"]],
+  ["Languages", [["Literacy", ["English", "ESOL"]],
                  ["Modern languages", ["Cantonese", "French", "Gaelic (Learners)", "German", "Italian", "Mandarin (Simplified)", "Mandarin (Traditional)", "Spanish", "Urdu"]],
                  ["Classical languages", ["Latin"]]], 6],
   ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]], 3],
@@ -27,7 +27,7 @@ const CATALOGUE = [
 // shown greyed until their questions are in; a course with data is shown as any other, its entry here then unused
 const COMING = {
   "Cantonese": ["n5", "higher", "ah"], "Mandarin (Simplified)": ["n5", "higher", "ah"], "Mandarin (Traditional)": ["n5", "higher", "ah"],
-  "Urdu": ["n5", "higher"], "Gaelic (Learners)": ["n5", "higher", "ah"], "ESOL": ["n5", "higher"], "Gàidhlig": ["n5", "higher", "ah"],
+  "Urdu": ["n5", "higher"], "Gaelic (Learners)": ["n5", "higher", "ah"], "ESOL": ["n5", "higher"],
   "Modern Studies": ["higher", "ah"], "Religious, Moral and Philosophical Studies": ["higher", "ah"], "Politics": ["higher"],
   "Drama": ["n5", "higher"], "Media": ["higher"],
 };

@@ -26,8 +26,7 @@ cannot give whole (`Course.leftOut`):
 | AH Geography | As above |
 | Accounting (N5, Higher, AH) | As above |
 | Dance (N5, Higher) | The candidate's own dancing and chosen works |
-
-Not in the bank yet: Gàidhlig.
+| Gàidhlig (N5, Higher, AH) | Written wholly in Gaelic, which the converter doesn't read |
 
 Kept:
 
