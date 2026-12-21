@@ -119,7 +119,7 @@ const BAR_CLEAR = 3;                // pt: a revision bar stands this far left o
  *  pages print it at one place it is the box's (AH History 2026's sources, drawn as four lines, boxed at one place on every
  *  sheet; Higher Graphic Communication 2021 Q2's answer boxes, their feet just inside the bottom band): a margin's rule
  *  ends on no such rules */
-function boxSide(pg: PageModel, d: number): boolean {
+export function boxSide(pg: PageModel, d: number): boolean {
   const ds = pg.drawings, pc = pg.rules().pieces, b = ds.box.subarray(4 * d, 4 * d + 4), upright = ds.kind[d] === DrawKind.V;
   if (!upright && ds.kind[d] !== DrawKind.H) return false;
   const across = upright ? 0 : 1, mid = upright ? (b[0]! + b[2]!) / 2 : (b[1]! + b[3]!) / 2;
@@ -163,7 +163,7 @@ export function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Ban
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
     if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d) && !inTable(d) && !boxSide(pg, d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
-    else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
+    else if (paper && marginBelow(pg, d, seenMargin) && !boxSide(pg, d)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
     else if (paper && underMargin(pg, d, marginHead)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one under the page's margin
                                                   //  heading, where other pages' are not: drawn a point or more off them)
     else if (columns && ds.kind[d] === DrawKind.V && box(d, 2) - box(d, 0) <= RULE && pg.w / 3 <= x && x <= 2 * pg.w / 3

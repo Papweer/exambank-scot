@@ -21,7 +21,7 @@ import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { APART, textOf, wordsOf } from "../text/rows.ts";
 import { BANDS, count, crossed, drawKey, footerLine, Furn, inBands, REPEATS, stem, titled, type Counts, type DocCtx, type FurniturePage, type Row, type Seg, type Total } from "./furn.ts";
-import { continuedRules, drawingsOf, revisionBars } from "./furndrawings.ts";
+import { boxSide, continuedRules, drawingsOf, revisionBars } from "./furndrawings.ts";
 import { drawnFaces, glyphReasons, hidden, struckMarks } from "./furnglyphs.ts";
 import { headerBands, headingsOver, keepRubricHeaders, THIN, underHeads, underTitles } from "./furnheaders.ts";
 import type { Profile } from "./profile.ts";
@@ -51,7 +51,7 @@ function columnKey(pg: PageModel, d: number): number | null {
 /** a long upright rule in the side margin by its place across the page (old Higher Chemistry's marks column), else null */
 function marginKey(pg: PageModel, d: number): string | null {
   const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4);
-  if (ds.kind[d] === DrawKind.V && r[3]! - r[1]! >= 0.5 * pg.h && (r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3])) return `${roundEven(r[0]!)},${roundEven(r[2]!)}`;
+  if (ds.kind[d] === DrawKind.V && r[3]! - r[1]! >= 0.5 * pg.h && (r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3]) && !boxSide(pg, d)) return `${roundEven(r[0]!)},${roundEven(r[2]!)}`;
   return null;
 }
 

@@ -704,8 +704,8 @@ Then:
 - **Drawings**: inside a band and across the header → header, but a small bar centred in a content line, or anything
   starting under the header's closing rule, stays content. Repeated in the bands → repeated, unless a rule's piece, a
   box's side (a rule with a rule from the page's body ending on each of its ends: `boxSide()`), or on a scheme the
-  table under the header. A paper's margin rule → repeated, with an upright at its place running down
-  from part way, or just under the page's own margin heading (`underMargin`). On an old series, a thin upright in the
+  table under the header. A paper's margin rule (never a box's side: `boxSide()`) → repeated, with an upright at its place
+  running down from part way, or just under the page's own margin heading (`underMargin`). On an old series, a thin upright in the
   middle third no level rule crosses → column rule, with the rule across the page its ends meet. A short level rule
   between margin rules → margin.
 - **A continued row's rules** (`continuedRules()`, schemes): its own rules down to the first rule under it go with its
