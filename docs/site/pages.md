@@ -227,7 +227,9 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   paper (`bdLined`) has no printed spaces, so each marked part gets 3 ruled lines a mark, a page at most
   (`bdLinedSpace`). An essay gets none: a question marked by criteria, or a part worth more than 12 marks. A
   multiple-choice question gets a blank space for working under it, about a 3-mark Physics part's, in any course
-  (`bdPracticeSpace`).
+  (`bdPracticeSpace`). Wherever a question is drawn (including Browse, card thumbnails and Practice with Draw closed), a
+  ruled answer space of one line (`bdAlwaysSpace`) stays shown, with tall outliers capped to one line's room
+  (`bdAlwaysH`).
 - **Kept** in IndexedDB (`drawings`), a record for each question's ink and one for its scheme's (`inkWhere`), each
   with its own undo: Browse, a question's page and the card pictures share them; Practice's is the set's, apart from it, and lasts until another set starts (`inkSetsLeft`). A
   change is written as it's made (`inkSave`), a finished stroke's points thinned (`inkThin`) and rounded to 0.1 pt.
@@ -480,7 +482,8 @@ carries them ([My library](#my-library)).
   the builder's are, those in view first (`BD.later`, `bdDrawLater`).
 - **Multiple choice** is answered on the question's options (`prDrew`, `optionsOn`, `pr-pick`), a click again clearing
   it, and marked at the end.
-- **Answer spaces** are closed: the paper is answered on paper. While drawing is open each opens as printed
+- **Answer spaces** are closed (except ruled one-line spaces, `bdAlwaysSpace`, capped to `bdAlwaysH`): the paper is
+  answered on paper. While drawing is open each opens as printed
   (`prSpace`, `BD.practice`), or with Expand answer spaces off only one drawn in; a course answered on lined paper gets
   ruled lines (`bdLinedSpace`), and a multiple-choice question a blank space (`bdPracticeSpace`). Drawing opened or closed, or a stroke opening or closing a space (`prAsked`), lays the
   pages out again, the part at the top of the view kept where it is on the screen (`prRelay`).
@@ -610,8 +613,8 @@ desktop (`bdBarTools`).
 - **Alternatives' space.** A question answered by one of its alternatives, the last of which alone has a space under
   it ("Attempt either A or B. Write your answer in the space below", Biology's), has it after whichever is kept last
   (`bdSharedSpace`).
-- **Spaces inside a piece** (`a@1`): the piece is drawn in slices round it (`bdSlices`, `bdSpaceInk`). Every other page
-  closes them up (`closeSpaces`), but Practice opens them as you draw; the editor shows them as printed.
+- **Spaces inside a piece** (`a@1`): the piece is drawn in slices round it (`bdSlices`, `bdSpaceInk`). `drawQuestion`
+  closes them unless Draw opens them or the space is one ruled line (`bdAlwaysSpace`); the editor shows them as printed.
 
 ### The layout settings (`bdLayout`)
 

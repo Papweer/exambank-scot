@@ -437,8 +437,8 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     drawn.push(key);
     const lines = noMoreLines(piece, q.style), ticked = answer || wrong || pick;   // (a page only a built paper has not named)
-    const base = spaces && !ticked ? lines : closeSpaces(lines), fills = fillSlots(q, base, num, { marks });   // (the spaces inside it closed, as its own is)
-    const own = spaces && bdSpaceAfter(q.id, key, key === lastKey)?.[1], ownSpace = own && bdPracticeSpace(q, own, piece);
+    const base = !ticked ? lines : closeSpaces(lines), fills = fillSlots(q, base, num, { marks });
+    const own = !ticked && bdSpaceAfter(q.id, key, key === lastKey)?.[1], ownSpace = own && (spaces ? bdPracticeSpace(q, own, piece) : bdExamSpace(q.id, own));
     const slices = bdSlices(fills);
     let p, end;
     slices.forEach(({ piece: part, space, note }, j) => {  // (a slice a frame of its own: what is drawn on it moves with it)
@@ -448,14 +448,16 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       el.appendChild(p);
       h += Math.ceil(p.frameHeight);
       const sp = space ? { h: space.h, style: space } : j === slices.length - 1 && ownSpace && !bdNoRoom(ownSpace) ? ownSpace : null;
-      if (!sp?.h || !spaces(p.dataset.key, Math.ceil(p.frameHeight))) return;
+      const open = !!(sp?.h && spaces?.(p.dataset.key, Math.ceil(p.frameHeight))), always = !!sp?.h && bdAlwaysSpace(sp);
+      if (!open && !always) return;
+      const cap = always ? bdAlwaysH(sp) : 0, sh = open ? sp.h : cap, fixed = always && sp.h === cap;
       if (note) {
         const n = el.appendChild(renderPiece(note, q.style, { fill: true }));
         sizeFrame(n, piece, left);
         h += Math.ceil(n.frameHeight);
       }
-      end = el.appendChild(html(`<div class="q-space" style="height:${sp.h}px">${bdSpaceInk(sp.style, sp.h, -left)}</div>`).firstChild);
-      h += sp.h;
+      end = el.appendChild(html(`<div class="q-space"${fixed ? " data-fixed" : ""} style="height:${sh}px">${bdSpaceInk(sp.style, sh, -left)}</div>`).firstChild);
+      h += sh;
     });
     if (ticked) answered += optionsOn(p, piece, base.objects, q.style, { answer, wrong, pick });
     end.style.marginBottom = `${gap}px`;

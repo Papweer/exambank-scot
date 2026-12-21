@@ -85,6 +85,9 @@ function bdExamSpace(id, label) {
 }
 // too little for a line: a part with such a space has its answer in the question itself
 const bdNoRoom = ({ h, style }) => style?.k === "lines" ? h - 1 < style.first : h < BD_LINE;
+// a ruled space of one printed line stays shown wherever a question is drawn; tall outliers cap to one line's room
+const bdAlwaysSpace = sp => sp?.style?.k === "lines" && spaceLines(sp.h, sp.style) === 1;
+const bdAlwaysH = sp => sp.style.first > 0 ? Math.min(sp.h, sp.style.first + BD_RULING.first) : sp.h;
 // A question answered by one of its alternatives, the space under the last its only one ("Attempt either A or B. Write
 // your answer in the space below": Biology's): the space all of theirs, drawn after whichever is kept last (the label
 // of the part holding it), else null

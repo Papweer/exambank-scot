@@ -275,7 +275,7 @@ addEventListener("inkopen", () => {
 addEventListener("inkchange", () => {
   if (!INK.open || INK.spaces) return;
   if ($(".pr-pages")) return prAsked.some(([id, frame, h, open]) => inkBelow(id, frame, h) !== open) && prRelay();
-  respace(qDesks().filter(d => $$(".q-space", d).some(s => {
+  respace(qDesks().filter(d => $$(".q-space:not([data-fixed])", d).some(s => {
     let f = s.previousElementSibling;
     while (f && !f.dataset.key) f = f.previousElementSibling;
     return f && !inkBelow(PR.run.items[+d.dataset.i].id, f.dataset.key, f.offsetHeight);
@@ -575,10 +575,11 @@ function prPaper() {
 let prAsked = [];
 function prSpace(id, label, frame, h, piece) {
   const open = INK.open && INK.spaces || inkBelow(id, frame, h);
-  prAsked.push([id, frame, h, open]);
-  if (!open) return null;
   const s = bdPracticeSpace(C.q[id], label, piece);
-  return s?.h && !(piece && bdNoRoom(s)) ? s : null;
+  if (!s?.h || piece && bdNoRoom(s)) return null;
+  const fixed = bdAlwaysSpace(s), sh = fixed ? bdAlwaysH(s) : 0;
+  if (!fixed || s.h > sh) prAsked.push([id, frame, h, open]);
+  return open ? s : fixed ? { ...s, h: sh } : null;
 }
 function prDrew(el, frame, id) {                           // (a block drawn: Star on its rule; a multiple-choice question's options
   const R = PR.run;                                        //  clicked where printed)
