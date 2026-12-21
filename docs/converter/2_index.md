@@ -314,7 +314,8 @@ such a question no space on its own pages. A paper printed without the pages giv
 2012's). Biology's "in the space below and on pages 26 and 27", in the question's own words, is the site's to read.
 
 **Case studies.** A case study, article or scenario several questions share (`caseStudies()`), from a rubric or section
-start to the line handing over to its questions, else the next question. The rubric is "Read the following …", "Read the
+start to the line handing over to its questions (ignoring furniture on the same line, such as `MARKS` beside
+`Questions`), else the next question. The rubric is "Read the following …", "Read the
 article below" (or text), or "Read the whole article" (or passage, or text), which a cover may print too (Higher
 French's, under its paper's total). A study a rubric opened also ends at a set-up line with a colon ("Questions 12–15:
 Choose …", "Question 21: …": ESOL's, whose articles print numbered paragraphs and glossaries) or a `"Text N questions"`
