@@ -1,265 +1,268 @@
 [
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 2,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 2,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 1,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 1,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 3,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 2,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 2,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "evaluation",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 2,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "evaluation",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "translation",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 10,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "translation",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 10,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 10,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 10,
-    "topic": "CULT.events",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 10,
-  "part": 3,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "CULT.events",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 10,
-    "topic": "LEARN.education",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 3,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "LEARN.education",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "LEARN.learning"
+        ]
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

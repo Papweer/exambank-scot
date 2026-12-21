@@ -1,242 +1,245 @@
 [
- {
-  "marks": 30,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 30,
-    "topic": "PHILOSOPHY.atheism",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 30,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "PHILOSOPHY.atheism",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 30,
-    "topic": "PHILOSOPHY.cosmological",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 15,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 5,
-    "topic": "PHILOSOPHY.teleological",
-    "skills": [],
-    "kind": "describe",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 5,
-    "topic": "PHILOSOPHY.teleological",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 5,
-    "topic": "PHILOSOPHY.teleological",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 30,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "PHILOSOPHY.cosmological",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 15,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 5,
+        "topic": "PHILOSOPHY.teleological",
+        "skills": [],
+        "kind": "describe",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 5,
+        "topic": "PHILOSOPHY.teleological",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 5,
+        "topic": "PHILOSOPHY.teleological",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 30,
-    "topic": "EXPERIENCE.alternatives",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 30,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "EXPERIENCE.alternatives",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 30,
-    "topic": "EXPERIENCE.perspectives",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 15,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 5,
-    "topic": "EXPERIENCE.understandings",
-    "skills": [],
-    "kind": "describe",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 5,
-    "topic": "EXPERIENCE.understandings",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 5,
-    "topic": "EXPERIENCE.understandings",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 30,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "EXPERIENCE.perspectives",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "EXPERIENCE.understandings"
+        ]
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 15,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 5,
+        "topic": "EXPERIENCE.understandings",
+        "skills": [],
+        "kind": "describe",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 5,
+        "topic": "EXPERIENCE.understandings",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 5,
+        "topic": "EXPERIENCE.understandings",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 30,
-    "topic": "MEDICAL.organs",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 30,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "MEDICAL.organs",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 30,
-    "topic": "MEDICAL.end_of_life",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 15,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 5,
-    "topic": "MEDICAL.beginning",
-    "skills": [],
-    "kind": "describe",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 5,
-    "topic": "MEDICAL.beginning",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 5,
-    "topic": "MEDICAL.beginning",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "MEDICAL.end_of_life",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 15,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 5,
+        "topic": "MEDICAL.beginning",
+        "skills": [],
+        "kind": "describe",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 5,
+        "topic": "MEDICAL.beginning",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 5,
+        "topic": "MEDICAL.beginning",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

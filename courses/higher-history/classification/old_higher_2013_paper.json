@@ -1,1254 +1,1257 @@
 [
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 20,
-    "topic": "FEUDAL.church",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "FEUDAL.church",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "FEUDAL.david",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "FEUDAL.david",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "FEUDAL.henry"
+        ]
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "FEUDAL.decline",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "FEUDAL.decline",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "REVOL.charles",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "REVOL.charles",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "REVOL.alternative",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "REVOL.alternative",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "REVOL.changes",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "REVOL.changes",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "TRADE.economy",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "TRADE.economy",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "TRADE.africa",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "TRADE.africa",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "TRADE.abolition",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "TRADE.abolition",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "BRITAIN.how_democratic",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 10,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "BRITAIN.how_democratic",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 10,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "BRITAIN.liberal",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 11,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "BRITAIN.liberal",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 11,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "BRITAIN.labour",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 12,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "BRITAIN.labour",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 12,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "IRELAND.war",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 13,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "IRELAND.war",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 13,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "IRELAND.civil_war",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 14,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "IRELAND.civil_war",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 14,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "IRELAND.peace",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 15,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "IRELAND.peace",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 15,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "CRUSADES.motives",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 16,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "CRUSADES.motives",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 16,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "CRUSADES.jerusalem",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 17,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "CRUSADES.jerusalem",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 17,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "CRUSADES.decline",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 18,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "CRUSADES.decline",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 18,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "AMERICA.independence",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 19,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "AMERICA.independence",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 19,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "AMERICA.global",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 20,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "AMERICA.global",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 20,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "AMERICA.impact",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 21,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "AMERICA.impact",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 21,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "FRANCE.revolution",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 22,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "FRANCE.revolution",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 22,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "FRANCE.terror",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 23,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "FRANCE.terror",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 23,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "FRANCE.impact",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 24,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "FRANCE.impact",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 24,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "GERMANY.extent",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 25,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "GERMANY.extent",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 25,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "GERMANY.unification",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 26,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "GERMANY.unification",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 26,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "GERMANY.nazi_rule",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 27,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "GERMANY.nazi_rule",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 27,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "ITALY.extent",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 28,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "ITALY.extent",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 28,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "ITALY.unification",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 29,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "ITALY.unification",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 29,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "ITALY.fascist_rule",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 30,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "ITALY.fascist_rule",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 30,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "RUSSIA.revolution",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 31,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "RUSSIA.revolution",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 31,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "RUSSIA.february",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 32,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "RUSSIA.february",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 32,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "RUSSIA.civil_war",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 33,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "RUSSIA.civil_war",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 33,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "USA.obstacles",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 34,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "USA.obstacles",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 34,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "USA.new_deal",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 35,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "USA.new_deal",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 35,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "USA.movement",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 36,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "USA.movement",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 36,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "APPEASE.methods",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 37,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "APPEASE.methods",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 37,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "APPEASE.containing",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 38,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "APPEASE.containing",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 38,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "APPEASE.outbreak",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 39,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "APPEASE.outbreak",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 39,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "COLDWAR.eastern_europe",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 40,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "COLDWAR.eastern_europe",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 40,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "COLDWAR.vietnam",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 41,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "COLDWAR.vietnam",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 41,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "COLDWAR.end",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 42,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "COLDWAR.end",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 42,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "WARS.succession",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "WARS.succession",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "WARS.balliol",
-    "skills": [],
-    "kind": "compare",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": "",
-  "fixed": [
-   "course_note",
-   "on_course"
-  ]
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "WARS.balliol",
+        "skills": [],
+        "kind": "compare",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": "",
+    "fixed": [
+      "course_note",
+      "on_course"
+    ]
+  },
+  {
     "marks": 5,
-    "topic": "WARS.wallace",
-    "skills": [],
-    "kind": "usefulness",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "WARS.wallace",
+        "skills": [],
+        "kind": "usefulness",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "WARS.bruce",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": "",
-  "fixed": [
-   "course_note",
-   "on_course"
-  ]
- },
- {
-  "marks": 10,
-  "part": 3,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "WARS.bruce",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": "",
+    "fixed": [
+      "course_note",
+      "on_course"
+    ]
+  },
+  {
     "marks": 10,
-    "topic": "REFORM.reformation",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 3,
-  "parts": [
-   {
-    "label": "q",
+    "part": 3,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "REFORM.reformation",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "REFORM.mary",
-    "skills": [],
-    "kind": "compare",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 3,
-  "parts": [
-   {
-    "label": "q",
+    "part": 3,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "REFORM.mary",
+        "skills": [],
+        "kind": "compare",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "REFORM.kirk",
-    "skills": [],
-    "kind": "usefulness",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 3,
-  "parts": [
-   {
-    "label": "q",
+    "part": 3,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "REFORM.kirk",
+        "skills": [],
+        "kind": "usefulness",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "REFORM.impact",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 4,
-  "parts": [
-   {
-    "label": "q",
+    "part": 3,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "REFORM.impact",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "UNION.relations",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 4,
-  "parts": [
-   {
-    "label": "q",
+    "part": 4,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "UNION.relations",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "UNION.arguments",
-    "skills": [],
-    "kind": "compare",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 4,
-  "parts": [
-   {
-    "label": "q",
+    "part": 4,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "UNION.arguments",
+        "skills": [],
+        "kind": "compare",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "UNION.passing",
-    "skills": [],
-    "kind": "usefulness",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 4,
-  "parts": [
-   {
-    "label": "q",
+    "part": 4,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "UNION.passing",
+        "skills": [],
+        "kind": "usefulness",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "UNION.effects",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 5,
-  "parts": [
-   {
-    "label": "q",
+    "part": 4,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "UNION.effects",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "MIGR.migration",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 5,
-  "parts": [
-   {
-    "label": "q",
+    "part": 5,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "MIGR.migration",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "MIGR.immigrants",
-    "skills": [],
-    "kind": "compare",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 5,
-  "parts": [
-   {
-    "label": "q",
+    "part": 5,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MIGR.immigrants",
+        "skills": [],
+        "kind": "compare",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "MIGR.emigrants",
-    "skills": [],
-    "kind": "usefulness",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 5,
-  "parts": [
-   {
-    "label": "q",
+    "part": 5,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MIGR.emigrants",
+        "skills": [],
+        "kind": "usefulness",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "MIGR.effects",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 6,
-  "parts": [
-   {
-    "label": "q",
+    "part": 5,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "MIGR.effects",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "GWAR.front",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 6,
-  "parts": [
-   {
-    "label": "q",
+    "part": 6,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "GWAR.front",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "GWAR.politics",
-    "skills": [],
-    "kind": "compare",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": "",
-  "fixed": [
-   "course_note",
-   "on_course"
-  ]
- },
- {
-  "marks": 5,
-  "part": 6,
-  "parts": [
-   {
-    "label": "q",
+    "part": 6,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "GWAR.politics",
+        "skills": [],
+        "kind": "compare",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": "",
+    "fixed": [
+      "course_note",
+      "on_course"
+    ]
+  },
+  {
     "marks": 5,
-    "topic": "GWAR.economy",
-    "skills": [],
-    "kind": "usefulness",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 6,
-  "parts": [
-   {
-    "label": "q",
+    "part": 6,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "GWAR.economy",
+        "skills": [],
+        "kind": "usefulness",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "GWAR.politics",
-    "skills": [],
-    "kind": "how_fully",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 6,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "GWAR.politics",
+        "skills": [],
+        "kind": "how_fully",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

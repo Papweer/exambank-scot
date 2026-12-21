@@ -1,174 +1,177 @@
 [
- {
-  "marks": 12,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+  {
     "marks": 12,
-    "topic": "DEMOCRACY.governance",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 12,
-    "topic": "DEMOCRACY.voting",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": "",
-  "dated": true,
-  "dated_note": "Part (a) was set before the UK left the European Union in January 2020, so it asks about the potential impact rather than the actual consequences."
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 12,
+        "topic": "DEMOCRACY.governance",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 12,
+        "topic": "DEMOCRACY.voting",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": "",
+    "dated": true,
+    "dated_note": "Part (a) was set before the UK left the European Union in January 2020, so it asks about the potential impact rather than the actual consequences."
+  },
+  {
     "marks": 8,
-    "topic": "SOURCES.objectivity",
-    "skills": [],
-    "kind": "decision",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 12,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 8,
+        "topic": "SOURCES.objectivity",
+        "skills": [],
+        "kind": "decision",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 12,
-    "topic": "INEQUALITY.impact",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 12,
-    "topic": "INEQUALITY.debate",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 12,
-    "topic": "CRIME.society",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "d",
-    "marks": 12,
-    "topic": "CRIME.causes",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 12,
+        "topic": "INEQUALITY.impact",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 12,
+        "topic": "INEQUALITY.debate",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 12,
+        "topic": "CRIME.society",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "d",
+        "marks": 12,
+        "topic": "CRIME.causes",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 8,
-    "topic": "SOURCES.conclusions",
-    "skills": [],
-    "kind": "decision",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 8,
+        "topic": "SOURCES.conclusions",
+        "skills": [],
+        "kind": "decision",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "POWERS.inequality",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 20,
-    "topic": "POWERS.participation",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 20,
-    "topic": "WORLD.causes",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "d",
-    "marks": 20,
-    "topic": "WORLD.organisations",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 20,
+        "topic": "POWERS.inequality",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 20,
+        "topic": "POWERS.participation",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 20,
+        "topic": "WORLD.causes",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "d",
+        "marks": 20,
+        "topic": "WORLD.organisations",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "WORLD.countries"
+        ]
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

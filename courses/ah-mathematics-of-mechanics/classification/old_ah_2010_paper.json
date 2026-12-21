@@ -1,423 +1,433 @@
 [
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 4,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 4,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The cycle comes to rest after 10 seconds, with velocity $v=4-\\dfrac{t^{2}}{25}$ m s⁻¹."
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3,
-    "topic": "FEM.momentum",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "proof",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The car moves with simple harmonic motion satisfying $\\dfrac{d^{2}x}{dt^{2}}=-16x$, with $\\omega=4$ rad s⁻¹."
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "FEM.energy",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "MOT.projectiles",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 7,
-    "topic": "MOT.projectiles",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The trajectory of the football is given by $y=x\\tan\\theta-\\dfrac{gx^{2}}{2V^{2}}(1+\\tan^{2}\\theta)$."
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 6,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "a",
-     "b"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "At time $t$ seconds, aircraft A has position vector $\\mathbf{r}_{A}=\\dfrac{Vt}{\\sqrt{2}}(\\mathbf{i}+\\mathbf{k})$ and aircraft B has position vector $\\mathbf{r}_{B}=L\\mathbf{i}+\\left(\\dfrac{Vt}{\\sqrt{2}}-L\\right)\\mathbf{j}+4L\\mathbf{k}$."
-   }
-  ],
-  "q": 10,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "FEM.energy",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "FEM.energy",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 6,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "b"
-    ],
-    "challenging": true,
-    "relationships": [],
-    "given": "At angle $\\theta$, the speed of the particle satisfies $v^{2}=u^{2}-2gR(1-\\cos\\theta)$."
-   }
-  ],
-  "q": 11,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "TECH.differentiation",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "TECH.differentiation",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 4
-   }
-  ],
-  "q": 2,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "TECH.partial_fractions",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The cycle comes to rest after 10 seconds, with velocity $v=4-\\dfrac{t^{2}}{25}$ m s⁻¹."
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "FEM.momentum",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "proof",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The car moves with simple harmonic motion satisfying $\\dfrac{d^{2}x}{dt^{2}}=-16x$, with $\\omega=4$ rad s⁻¹."
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "FEM.energy",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "FEM.work",
+          "FEM.friction"
+        ]
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "MOT.projectiles",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 7,
+        "topic": "MOT.projectiles",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The trajectory of the football is given by $y=x\\tan\\theta-\\dfrac{gx^{2}}{2V^{2}}(1+\\tan^{2}\\theta)$."
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 6,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "a",
+          "b"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "At time $t$ seconds, aircraft A has position vector $\\mathbf{r}_{A}=\\dfrac{Vt}{\\sqrt{2}}(\\mathbf{i}+\\mathbf{k})$ and aircraft B has position vector $\\mathbf{r}_{B}=L\\mathbf{i}+\\left(\\dfrac{Vt}{\\sqrt{2}}-L\\right)\\mathbf{j}+4L\\mathbf{k}$."
+      }
+    ],
+    "q": 10,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "FEM.energy",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "FEM.energy",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 6,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "b"
+        ],
+        "challenging": true,
+        "relationships": [],
+        "given": "At angle $\\theta$, the speed of the particle satisfies $v^{2}=u^{2}-2gR(1-\\cos\\theta)$."
+      }
+    ],
+    "q": 11,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 7,
-    "topic": "TECH.diff_equations",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3
-   },
-   {
-    "label": "b",
-    "marks": 6
-   }
-  ],
-  "q": 5,
-  "type": "written"
- }
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "TECH.differentiation",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "TECH.differentiation",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4
+      }
+    ],
+    "q": 2,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "TECH.partial_fractions",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "TECH.integration"
+        ]
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 7,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 7,
+        "topic": "TECH.diff_equations",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "TECH.substitution"
+        ]
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 9,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3
+      },
+      {
+        "label": "b",
+        "marks": 6
+      }
+    ],
+    "q": 5,
+    "type": "written"
+  }
 ]

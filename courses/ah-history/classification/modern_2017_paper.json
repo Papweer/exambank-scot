@@ -1351,7 +1351,10 @@
         "kind": "judgement",
         "depends_on": [],
         "relationships": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "RUSSIA.stalinist"
+        ]
       }
     ],
     "q": 68,
@@ -1451,7 +1454,10 @@
         "kind": "judgement",
         "depends_on": [],
         "relationships": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "SPAIN.dictadura"
+        ]
       }
     ],
     "q": 73,
@@ -1651,7 +1657,10 @@
         "kind": "judgement",
         "depends_on": [],
         "relationships": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "BRITAIN.war"
+        ]
       }
     ],
     "q": 83,
@@ -1751,7 +1760,10 @@
         "kind": "usefulness",
         "relationships": [],
         "depends_on": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "BRITAIN.postwar"
+        ]
       }
     ],
     "q": 88,

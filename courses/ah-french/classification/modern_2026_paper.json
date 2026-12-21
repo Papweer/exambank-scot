@@ -1,336 +1,339 @@
 [
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b.i",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b.ii",
-    "marks": 3,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c.i",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c.ii",
-    "marks": 2,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 2,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "understanding",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 7,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "evaluation",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b.i",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b.ii",
+        "marks": 3,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 2,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c.i",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c.ii",
+        "marks": 2,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 2,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 2,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 1,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 1,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "understanding",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 7,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 7,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "evaluation",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "EMP.work",
-    "skills": [],
-    "kind": "translation",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 40,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "EMP.work",
+        "skills": [],
+        "kind": "translation",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 40,
-    "topic": "SOC.lifestyles",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 40,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 40,
+        "topic": "SOC.lifestyles",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 40,
-    "topic": "LEARN.learning",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 40,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 40,
+        "topic": "LEARN.learning",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 40,
-    "topic": "EMP.jobs",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 40,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 40,
+        "topic": "EMP.jobs",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
     "marks": 40,
-    "topic": "CULT.arts",
-    "skills": [],
-    "kind": "writing",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 40,
+        "topic": "CULT.arts",
+        "skills": [],
+        "kind": "writing",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "SOC.media"
+        ]
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

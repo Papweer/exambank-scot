@@ -1,371 +1,394 @@
 [
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 4,
-    "topic": "DATA.conditional",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "INF.sampling",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 5,
-    "topic": "INF.confidence",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "DATA.conditional",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 7,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "INF.sampling",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 5,
+        "topic": "INF.confidence",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "DATA.continuous",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 5,
-    "topic": "TEST.one_sample",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "DATA.continuous",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.expectation"
+        ]
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "TEST.one_sample",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 7,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 5,
+        "topic": "TEST.one_sample",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "TEST.one_sample",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.critique"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "TEST.bivariate",
+        "skills": [
+          "SKILLS.critique"
+        ],
+        "kind": "proof",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "proof",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "TEST.chi_squared",
-    "skills": [],
-    "kind": "recall",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "TEST.chi_squared",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "TEST.chi_squared",
-    "skills": [
-     "SKILLS.interpret"
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 7,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "TEST.chi_squared",
+        "skills": [],
+        "kind": "recall",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "TEST.chi_squared",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.discrete"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "TEST.chi_squared",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 6,
-    "topic": "TEST.bivariate",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "INF.regression",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The slope of the least squares regression line of $y$ on $x$ is $b=0.6247$."
-   },
-   {
-    "label": "c",
-    "marks": 2,
-    "topic": "INF.correlation",
-    "skills": [],
-    "kind": "recall",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 11,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "INF.control_charts",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "INF.control_charts",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "INF.control_charts",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "TEST.nonparametric",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "TEST.bivariate",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "INF.regression",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The slope of the least squares regression line of $y$ on $x$ is $b=0.6247$.",
+        "secondary_topics": [
+          "INF.prediction"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 2,
+        "topic": "INF.correlation",
+        "skills": [],
+        "kind": "recall",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 1,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3
-   },
-   {
-    "label": "b",
-    "marks": 2
-   }
-  ],
-  "q": 2,
-  "type": "written"
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2
-   },
-   {
-    "label": "b",
-    "marks": 2
-   },
-   {
-    "label": "c",
-    "marks": 2
-   }
-  ],
-  "q": 3,
-  "type": "written"
- },
- {
-  "marks": 7,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 7
-   }
-  ],
-  "q": 4,
-  "type": "written"
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4
-   },
-   {
-    "label": "b",
-    "marks": 2
-   },
-   {
-    "label": "c",
-    "marks": 3
-   }
-  ],
-  "q": 5,
-  "type": "written"
- }
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 11,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "INF.control_charts",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.continuous"
+        ]
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "INF.control_charts",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.discrete",
+          "DATA.continuous"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "INF.control_charts",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.discrete",
+          "DATA.continuous"
+        ]
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "TEST.nonparametric",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.confidence"
+        ]
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 1,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3
+      },
+      {
+        "label": "b",
+        "marks": 2
+      }
+    ],
+    "q": 2,
+    "type": "written"
+  },
+  {
+    "marks": 6,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2
+      },
+      {
+        "label": "b",
+        "marks": 2
+      },
+      {
+        "label": "c",
+        "marks": 2
+      }
+    ],
+    "q": 3,
+    "type": "written"
+  },
+  {
+    "marks": 7,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 7
+      }
+    ],
+    "q": 4,
+    "type": "written"
+  },
+  {
+    "marks": 9,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4
+      },
+      {
+        "label": "b",
+        "marks": 2
+      },
+      {
+        "label": "c",
+        "marks": 3
+      }
+    ],
+    "q": 5,
+    "type": "written"
+  }
 ]

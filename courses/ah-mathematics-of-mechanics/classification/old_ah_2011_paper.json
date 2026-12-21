@@ -1,355 +1,361 @@
 [
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 3,
-    "topic": "FEM.momentum",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "FEM.momentum",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The car passes B at $T_{B}=60$ seconds with a speed of 15 m s⁻¹."
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The car passes B at $T_{B}=60$ seconds with a speed of 15 m s⁻¹."
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "FEM.work",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "FEM.work",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "MOT.newton"
+        ]
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "FEM.equilibrium",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "FEM.equilibrium",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "MOT.projectiles",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 7,
-    "topic": "FEM.energy",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 10,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "TECH.differentiation",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "TECH.differentiation",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 2,
-  "type": "written"
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "MOT.projectiles",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 7,
+        "topic": "FEM.energy",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "MOT.projectiles"
+        ]
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 10,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "TECH.differentiation",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "TECH.differentiation",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 2,
+    "type": "written"
+  },
+  {
     "marks": 4,
-    "topic": "TECH.implicit",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 4,
-  "type": "written"
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "TECH.implicit",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 4,
+    "type": "written"
+  },
+  {
     "marks": 4,
-    "topic": "TECH.substitution",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "TECH.substitution",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 9,
-    "topic": "TECH.diff_equations",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 9,
+        "topic": "TECH.diff_equations",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

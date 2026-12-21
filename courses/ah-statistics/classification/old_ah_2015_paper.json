@@ -1,474 +1,490 @@
 [
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "INF.sampling",
-    "skills": [],
-    "kind": "recall",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "INF.sampling",
-    "skills": [
-     "SKILLS.critique"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "DATA.conditional",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "explanation",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The probability that the batch was produced at F1 is $\\dfrac{p_{1}^{x}(1-p_{1})^{n-x}}{p_{1}^{x}(1-p_{1})^{n-x}+p_{2}^{x}(1-p_{2})^{n-x}}$."
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "INF.sampling_distribution",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "INF.sampling_distribution",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "INF.sampling_distribution",
-    "skills": [],
-    "kind": "recall",
-    "depends_on": [
-     "a",
-     "b"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The normal approximations to $\\mathrm{P}(4<\\overline{X}<6)$ were 0·5763 for a sample of 16 customers and 0·9545 for a sample of 100 customers."
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "TEST.two_sample",
-    "skills": [
-     "SKILLS.critique",
-     "SKILLS.interpret"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 2,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "explanation",
-    "depends_on": [
-     "a",
-     "b"
-    ],
-    "challenging": true,
-    "relationships": [],
-    "given": "The sign test in part (a) gave $p=0.5034$ (no evidence of a difference in median activity), whereas the $t$-test in part (b) gave $p=0.030$ (unsafe because the differences are highly skewed)."
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) asks for a sign test, which is not on the current Advanced Higher Statistics specification. Parts (b) and (c) are on the course."
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "INF.confidence",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "DATA.probability",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "INF.confidence",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 6,
-    "topic": "TEST.chi_squared",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "DATA.discrete",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "INF.control_charts",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
+  {
     "marks": 5,
-    "topic": "INF.control_charts",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "DATA.continuous",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "b"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "INF.sampling",
+        "skills": [],
+        "kind": "recall",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "INF.sampling",
+        "skills": [
+          "SKILLS.critique"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "From the control chart, the current process has mean 7·520 g and standard deviation $\\sigma=0.035$ g."
-   },
-   {
-    "label": "d",
-    "marks": 1,
-    "topic": "INF.control_charts",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 12,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "DATA.conditional",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.probability"
+        ]
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "SKILLS.interpret",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The probability that the batch was produced at F1 is $\\dfrac{p_{1}^{x}(1-p_{1})^{n-x}}{p_{1}^{x}(1-p_{1})^{n-x}+p_{2}^{x}(1-p_{2})^{n-x}}$."
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "INF.sampling_distribution",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "INF.sampling_distribution",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "INF.sampling_distribution",
+        "skills": [],
+        "kind": "recall",
+        "depends_on": [
+          "a",
+          "b"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The normal approximations to $\\mathrm{P}(4<\\overline{X}<6)$ were 0·5763 for a sample of 16 customers and 0·9545 for a sample of 100 customers."
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "OFF.other",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "TEST.two_sample",
+        "skills": [
+          "SKILLS.critique",
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 2,
+        "topic": "SKILLS.interpret",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [
+          "a",
+          "b"
+        ],
+        "challenging": true,
+        "relationships": [],
+        "given": "The sign test in part (a) gave $p=0.5034$ (no evidence of a difference in median activity), whereas the $t$-test in part (b) gave $p=0.030$ (unsafe because the differences are highly skewed)."
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "partial",
+    "course_note": "Part (a) asks for a sign test, which is not on the current Advanced Higher Statistics specification. Parts (b) and (c) are on the course."
+  },
+  {
+    "marks": 7,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "INF.confidence",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "DATA.probability",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.discrete",
+          "INF.confidence"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "INF.confidence",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "TEST.bivariate",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 9,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "TEST.chi_squared",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "DATA.discrete",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "INF.control_charts",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 5,
+        "topic": "INF.control_charts",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.continuous"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "DATA.continuous",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "b"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "From the control chart, the current process has mean 7·520 g and standard deviation $\\sigma=0.035$ g."
+      },
+      {
+        "label": "d",
+        "marks": 1,
+        "topic": "INF.control_charts",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 12,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "TEST.bivariate",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "INF.prediction",
+        "skills": [
+          "SKILLS.critique",
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.regression"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "INF.correlation",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "d",
+        "marks": 3,
+        "topic": "INF.prediction",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.regression"
+        ]
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3
+      }
+    ],
+    "q": 1,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2
+      },
+      {
+        "label": "b",
+        "marks": 3
+      }
+    ],
+    "q": 2,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 3,
+    "type": "written"
+  },
+  {
     "marks": 4,
-    "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "INF.prediction",
-    "skills": [
-     "SKILLS.critique",
-     "SKILLS.interpret"
+    "q": 4,
+    "type": "written"
+  },
+  {
+    "marks": 6,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "INF.correlation",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "d",
-    "marks": 3,
-    "topic": "INF.prediction",
-    "skills": [
-     "SKILLS.interpret"
+    "q": 5,
+    "type": "written"
+  },
+  {
+    "marks": 9,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3
+      },
+      {
+        "label": "b",
+        "marks": 6
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3
-   }
-  ],
-  "q": 1,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2
-   },
-   {
-    "label": "b",
-    "marks": 3
-   }
-  ],
-  "q": 2,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 3,
-  "type": "written"
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 4
-   }
-  ],
-  "q": 4,
-  "type": "written"
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6
-   }
-  ],
-  "q": 5,
-  "type": "written"
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3
-   },
-   {
-    "label": "b",
-    "marks": 6
-   }
-  ],
-  "q": 6,
-  "type": "written"
- }
+    "q": 6,
+    "type": "written"
+  }
 ]

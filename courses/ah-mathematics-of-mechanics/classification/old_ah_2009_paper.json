@@ -1,410 +1,422 @@
 [
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The period of oscillation is $\\dfrac{\\pi}{50}$ seconds (angular frequency $\\omega=100$ rad s⁻¹)."
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5,
-    "topic": "MOT.projectiles",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+  {
     "marks": 4,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "proof",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "proof",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The period of oscillation is $\\dfrac{\\pi}{50}$ seconds (angular frequency $\\omega=100$ rad s⁻¹)."
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The velocity and displacement satisfy $v=u+at$ and $s=ut+\\dfrac{1}{2}at^{2}$."
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MOT.projectiles",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "proof",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "proof",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The velocity and displacement satisfy $v=u+at$ and $s=ut+\\dfrac{1}{2}at^{2}$."
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 3,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "FEM.momentum",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "FEM.momentum",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "MOT.vectors"
+        ]
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 4,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "proof",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "proof",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "MOT.linear"
+        ]
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "MOT.circular",
-    "skills": [
-     "SKILLS.modelling"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MOT.circular",
+        "skills": [
+          "SKILLS.modelling"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "FEM.friction"
+        ]
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "FEM.equilibrium",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 5,
-    "topic": "FEM.energy",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": true,
-    "relationships": [],
-    "given": "The magnitude of the tension in string BC is $0.5W$ N."
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "FEM.energy",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 6,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": true,
-    "relationships": [],
-    "given": "The kinetic energy of the sledge at C is 4·5 J."
-   }
-  ],
-  "q": 10,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 11,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 7,
-    "topic": "MOT.newton",
-    "skills": [
-     "SKILLS.modelling"
-    ],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The curve OB has equation $v=20(1-e^{-0.25t})$ and the line BC has equation $v=39-3.9t$."
-   }
-  ],
-  "q": 11,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 4
-   }
-  ],
-  "q": 1,
-  "type": "written"
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 4,
-    "topic": "TECH.substitution",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5,
-    "topic": "TECH.implicit",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 4
-   }
-  ],
-  "q": 4,
-  "type": "written"
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "TECH.diff_equations",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 9,
-    "topic": "TECH.differentiation",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "FEM.equilibrium",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 5,
+        "topic": "FEM.energy",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": true,
+        "relationships": [],
+        "given": "The magnitude of the tension in string BC is $0.5W$ N."
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "FEM.energy",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 6,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": true,
+        "relationships": [],
+        "given": "The kinetic energy of the sledge at C is 4·5 J.",
+        "secondary_topics": [
+          "FEM.energy"
+        ]
+      }
+    ],
+    "q": 10,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 11,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 7,
+        "topic": "MOT.newton",
+        "skills": [
+          "SKILLS.modelling"
+        ],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The curve OB has equation $v=20(1-e^{-0.25t})$ and the line BC has equation $v=39-3.9t$."
+      }
+    ],
+    "q": 11,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4
+      }
+    ],
+    "q": 1,
+    "type": "written"
+  },
+  {
+    "marks": 4,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "TECH.substitution",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "TECH.implicit",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4
+      }
+    ],
+    "q": 4,
+    "type": "written"
+  },
+  {
+    "marks": 6,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "TECH.diff_equations",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 9,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 9,
+        "topic": "TECH.differentiation",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

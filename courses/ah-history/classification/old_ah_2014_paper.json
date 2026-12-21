@@ -1631,7 +1631,10 @@
         "kind": "how_fully",
         "relationships": [],
         "depends_on": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "RUSSIA.stalinist"
+        ]
       }
     ],
     "q": 3,

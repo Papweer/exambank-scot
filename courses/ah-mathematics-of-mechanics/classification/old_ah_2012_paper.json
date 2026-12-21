@@ -1,408 +1,417 @@
 [
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 3,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "MOT.projectiles",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "MOT.linear",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "FEM.equilibrium",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "FEM.equilibrium",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "MOT.projectiles",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The tension in the spring AC is $\\sqrt{3}g$ N (approximately 16·97 N)."
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "MOT.circular",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MOT.linear",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The speed of the satellite in its orbit is 7676 m s⁻¹."
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "FEM.equilibrium",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "FEM.equilibrium",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The tension in the spring AC is $\\sqrt{3}g$ N (approximately 16·97 N)."
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 7,
-    "topic": "FEM.momentum",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "MOT.circular",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The speed of the satellite in its orbit is 7676 m s⁻¹."
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The position vector of Q at time $t$ seconds is $\\mathbf{r}_{Q}=(t^{2}-4t)\\mathbf{i}+(t+8)\\mathbf{j}$ metres."
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "MOT.vectors",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 7,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 7,
+        "topic": "FEM.momentum",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "FEM.energy"
+        ]
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The position vector of Q at time $t$ seconds is $\\mathbf{r}_{Q}=(t^{2}-4t)\\mathbf{i}+(t+8)\\mathbf{j}$ metres (velocity $\\mathbf{v}_{Q}=(2t-4)\\mathbf{i}+\\mathbf{j}$ m s⁻¹)."
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The position vector of Q at time $t$ seconds is $\\mathbf{r}_{Q}=(t^{2}-4t)\\mathbf{i}+(t+8)\\mathbf{j}$ metres."
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "MOT.vectors",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The position vector of Q at time $t$ seconds is $\\mathbf{r}_{Q}=(t^{2}-4t)\\mathbf{i}+(t+8)\\mathbf{j}$ metres (velocity $\\mathbf{v}_{Q}=(2t-4)\\mathbf{i}+\\mathbf{j}$ m s⁻¹)."
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 9,
-    "topic": "MOT.newton",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 9,
+        "topic": "MOT.newton",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "FEM.work"
+        ]
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "proof",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "MOT.shm",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 10,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 1,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "TECH.differentiation",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "TECH.integration",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "proof",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "MOT.shm",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 10,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 1,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "TECH.differentiation",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "TECH.integration",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2
-   },
-   {
-    "label": "b",
-    "marks": 2
-   },
-   {
-    "label": "c",
-    "marks": 2
-   }
-  ],
-  "q": 3,
-  "type": "written"
- },
- {
-  "marks": 7,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2
+      },
+      {
+        "label": "b",
+        "marks": 2
+      },
+      {
+        "label": "c",
+        "marks": 2
+      }
+    ],
+    "q": 3,
+    "type": "written"
+  },
+  {
     "marks": 7,
-    "topic": "TECH.applications",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "TECH.diff_equations",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "TECH.diff_equations",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 7,
+        "topic": "TECH.applications",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "TECH.partial_fractions"
+        ]
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The temperature of the turkey satisfies $T=180-176e^{-kx}$."
-   },
-   {
-    "label": "c",
-    "marks": 3,
-    "topic": "TECH.diff_equations",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "b",
-     "a"
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 9,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "TECH.diff_equations",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "TECH.diff_equations",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The temperature of the turkey satisfies $T=180-176e^{-kx}$."
+      },
+      {
+        "label": "c",
+        "marks": 3,
+        "topic": "TECH.diff_equations",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "b",
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The temperature of the turkey satisfies $T=180-176e^{-kx}$ with $k=0.16$."
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The temperature of the turkey satisfies $T=180-176e^{-kx}$ with $k=0.16$."
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

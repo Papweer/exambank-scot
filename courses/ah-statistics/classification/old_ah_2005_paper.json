@@ -1,396 +1,403 @@
 [
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 5,
-    "topic": "DATA.conditional",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "DATA.continuous",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "DATA.continuous",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5,
+        "topic": "DATA.conditional",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The BMI distribution has mean 22 kg/m² and standard deviation 2·04 kg/m²."
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "INF.confidence",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "SKILLS.critique",
-    "skills": [
-     "SKILLS.critique"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 2,
-    "topic": "SKILLS.critique",
-    "skills": [
-     "SKILLS.critique"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 7,
-    "topic": "TEST.one_sample",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "DATA.continuous",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "DATA.continuous",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The BMI distribution has mean 22 kg/m² and standard deviation 2·04 kg/m²."
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.interpret"
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "INF.confidence",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "SKILLS.critique",
+        "skills": [
+          "SKILLS.critique"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.sampling"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 2,
+        "topic": "SKILLS.critique",
+        "skills": [
+          "SKILLS.critique"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.sampling",
+          "DATA.eda"
+        ]
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 5,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "DATA.discrete",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "DATA.discrete",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 12,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 5,
-    "topic": "DATA.discrete",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 6,
-    "topic": "TEST.chi_squared",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": true,
-    "relationships": [],
-    "given": "The mean number of impacts per square is 0·93, and the missing expected frequencies for 1, 2 and 3 impacts are 211·4, 98·3 and 30·5 respectively."
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "explanation",
-    "depends_on": [
-     "b"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The goodness-of-fit test does not reject the null hypothesis that the number of impacts per square follows a Poisson(0·93) distribution."
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "DATA.eda",
-    "skills": [
-     "SKILLS.interpret"
-    ],
-    "kind": "graph",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 7,
-    "topic": "TEST.nonparametric",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 7,
+        "topic": "TEST.one_sample",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "INF.control_charts",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "INF.control_charts",
-    "skills": [
-     "SKILLS.interpret"
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "TEST.bivariate",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 5,
-    "topic": "INF.control_charts",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "DATA.discrete",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "DATA.discrete",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3
-   },
-   {
-    "label": "b",
-    "marks": 3
-   }
-  ],
-  "q": 1,
-  "type": "written"
- },
- {
-  "marks": 3,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3
-   }
-  ],
-  "q": 2,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 3,
-  "type": "written"
- },
- {
-  "marks": 3,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 3
-   }
-  ],
-  "q": 4,
-  "type": "written"
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6
-   }
-  ],
-  "q": 5,
-  "type": "written"
- },
- {
-  "marks": 9,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4
-   },
-   {
-    "label": "b",
-    "marks": 5
-   }
-  ],
-  "q": 6,
-  "type": "written"
- }
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 12,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 5,
+        "topic": "DATA.discrete",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 6,
+        "topic": "TEST.chi_squared",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": true,
+        "relationships": [],
+        "given": "The mean number of impacts per square is 0·93, and the missing expected frequencies for 1, 2 and 3 impacts are 211·4, 98·3 and 30·5 respectively."
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "SKILLS.interpret",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [
+          "b"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The goodness-of-fit test does not reject the null hypothesis that the number of impacts per square follows a Poisson(0·93) distribution."
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "DATA.eda",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "graph",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 7,
+        "topic": "TEST.nonparametric",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "INF.control_charts",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "INF.control_charts",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 5,
+        "topic": "INF.control_charts",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3
+      },
+      {
+        "label": "b",
+        "marks": 3
+      }
+    ],
+    "q": 1,
+    "type": "written"
+  },
+  {
+    "marks": 3,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3
+      }
+    ],
+    "q": 2,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 3,
+    "type": "written"
+  },
+  {
+    "marks": 3,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3
+      }
+    ],
+    "q": 4,
+    "type": "written"
+  },
+  {
+    "marks": 6,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6
+      }
+    ],
+    "q": 5,
+    "type": "written"
+  },
+  {
+    "marks": 9,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4
+      },
+      {
+        "label": "b",
+        "marks": 5
+      }
+    ],
+    "q": 6,
+    "type": "written"
+  }
 ]

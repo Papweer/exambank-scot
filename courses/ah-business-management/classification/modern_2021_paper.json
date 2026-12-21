@@ -1,228 +1,237 @@
 [
- {
-  "marks": 14,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 8,
-    "topic": "GLOBAL.investment",
-    "skills": [],
-    "kind": "discuss",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 6,
-    "topic": "GLOBAL.investment",
-    "skills": [],
-    "kind": "discuss",
-    "depends_on": [],
-    "material": "helps",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
+    "marks": 14,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 8,
+        "topic": "GLOBAL.investment",
+        "skills": [],
+        "kind": "discuss",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "GLOBAL.blocs"
+        ]
+      },
+      {
+        "label": "b",
+        "marks": 6,
+        "topic": "GLOBAL.investment",
+        "skills": [],
+        "kind": "discuss",
+        "depends_on": [],
+        "material": "helps",
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "GLOBAL.multinationals"
+        ]
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 4,
-    "topic": "MGT.theories",
-    "skills": [],
-    "kind": "discuss",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "MGT.theories",
+        "skills": [],
+        "kind": "discuss",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "ISSUES.technology",
-    "skills": [],
-    "kind": "explain",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "ISSUES.technology",
+        "skills": [],
+        "kind": "explain",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INFO.financial"
+        ]
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 8,
-    "topic": "INFO.analytical",
-    "skills": [],
-    "kind": "discuss",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 8,
+        "topic": "INFO.analytical",
+        "skills": [],
+        "kind": "discuss",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 8,
-    "topic": "ISSUES.ethics",
-    "skills": [],
-    "kind": "describe",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 6,
-    "topic": "ISSUES.technology",
-    "skills": [],
-    "kind": "discuss",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "ISSUES.government",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 6,
-    "topic": "PEOPLE.change",
-    "skills": [],
-    "kind": "describe",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "PEOPLE.change",
-    "skills": [],
-    "kind": "discuss",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 8,
+        "topic": "ISSUES.ethics",
+        "skills": [],
+        "kind": "describe",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 10,
-    "topic": "MGT.theories",
-    "skills": [],
-    "kind": "discuss",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 6,
-    "topic": "PEOPLE.teams",
-    "skills": [],
-    "kind": "describe",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "PEOPLE.teams",
-    "skills": [],
-    "kind": "discuss",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "ISSUES.technology",
+        "skills": [],
+        "kind": "discuss",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "ISSUES.government",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "PEOPLE.change",
+        "skills": [],
+        "kind": "describe",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "PEOPLE.change",
+        "skills": [],
+        "kind": "discuss",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "MGT.theories",
+        "skills": [],
+        "kind": "discuss",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "PEOPLE.teams",
+        "skills": [],
+        "kind": "describe",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "PEOPLE.teams",
+        "skills": [],
+        "kind": "discuss",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

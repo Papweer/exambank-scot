@@ -611,7 +611,10 @@
         "kind": "how_fully",
         "relationships": [],
         "depends_on": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "ENLIGHT.highlands"
+        ]
       }
     ],
     "q": 31,
@@ -1491,7 +1494,10 @@
         "kind": "judgement",
         "depends_on": [],
         "relationships": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "SPAIN.republic"
+        ]
       }
     ],
     "q": 75,

@@ -1,103 +1,106 @@
 [
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 10,
-    "topic": "CONTENT.institution",
-    "skills": [],
-    "kind": "studied",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 10,
-    "topic": "CONTENT.institution",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 10,
-    "topic": "CONTENT.narrative",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 10,
-    "topic": "CONTENT.society",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 10,
-    "topic": "TEXT.comparison",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "apart": true,
-  "marks": 20,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 20,
-    "topic": "ROLE.influence",
-    "skills": [],
-    "kind": "studied",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 10,
+        "topic": "CONTENT.institution",
+        "skills": [],
+        "kind": "studied",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 10,
+        "topic": "CONTENT.institution",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 20,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 10,
+        "topic": "CONTENT.narrative",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 10,
+        "topic": "CONTENT.society",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 10,
+        "topic": "TEXT.comparison",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "apart": true,
+    "marks": 20,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "ROLE.influence",
+        "skills": [],
+        "kind": "studied",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "ROLE.purposes"
+        ]
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

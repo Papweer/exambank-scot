@@ -1,115 +1,124 @@
 [
- {
-  "marks": 12,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "HUMAN.perspectives",
-    "skills": [],
-    "kind": "describe",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 8,
-    "topic": "HUMAN.theories",
-    "skills": [],
-    "kind": "analyse",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 8,
-    "topic": "HUMAN.quantitative",
-    "skills": [],
-    "kind": "evaluate",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 8,
-    "topic": "CULTURE.socialisation",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "fixed": [
-     "topic"
-    ]
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 12,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 12,
-    "topic": "CULTURE.cohen",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 20,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "HUMAN.perspectives",
+        "skills": [],
+        "kind": "describe",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "secondary_topics": [
+          "HUMAN.theories"
+        ]
+      },
+      {
+        "label": "b",
+        "marks": 8,
+        "topic": "HUMAN.theories",
+        "skills": [],
+        "kind": "analyse",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "secondary_topics": [
+          "HUMAN.perspectives"
+        ]
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 8,
+        "topic": "HUMAN.quantitative",
+        "skills": [],
+        "kind": "evaluate",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 8,
+        "topic": "CULTURE.socialisation",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "fixed": [
+          "topic"
+        ],
+        "secondary_topics": [
+          "HUMAN.theories"
+        ]
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 12,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 12,
+        "topic": "CULTURE.cohen",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 20,
-    "topic": "HUMAN.theories",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- }
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 20,
+        "topic": "HUMAN.theories",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]

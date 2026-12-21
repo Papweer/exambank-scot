@@ -232,7 +232,10 @@
           "b"
         ],
         "given": "The word 'light' is used to mean different things in the first and second premises: in the first it means weight, in the second it means tone (the opposite of dark).",
-        "material": "uses"
+        "material": "uses",
+        "secondary_topics": [
+          "ARGUMENTS.reasoning"
+        ]
       }
     ],
     "q": 9,
@@ -436,7 +439,10 @@
         "kind": "evaluate",
         "relationships": [],
         "depends_on": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "KNOWLEDGE.forks"
+        ]
       }
     ],
     "q": 18,
@@ -581,7 +587,11 @@
         "depends_on": [],
         "material": "uses",
         "relationships": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "MORAL.duty",
+          "MORAL.imperative"
+        ]
       }
     ],
     "on_course": "yes",

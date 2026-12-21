@@ -911,7 +911,10 @@
         "kind": "usefulness",
         "relationships": [],
         "depends_on": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "JAPAN.mid_century"
+        ]
       }
     ],
     "q": 46,
@@ -1611,7 +1614,10 @@
         "kind": "judgement",
         "depends_on": [],
         "relationships": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "BRITAIN.eve"
+        ]
       }
     ],
     "q": 81,
@@ -1731,7 +1737,10 @@
         "kind": "usefulness",
         "relationships": [],
         "depends_on": [],
-        "given": ""
+        "given": "",
+        "secondary_topics": [
+          "BRITAIN.war"
+        ]
       }
     ],
     "q": 87,

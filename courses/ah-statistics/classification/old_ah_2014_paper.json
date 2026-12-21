@@ -1,466 +1,478 @@
 [
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "DATA.probability",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 4,
-    "topic": "DATA.conditional",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The probability that the nurse secured the post is 0·41."
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "INF.sampling",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "INF.sampling",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "INF.sampling",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "d",
-    "marks": 2,
-    "topic": "INF.sampling",
-    "skills": [],
-    "kind": "recall",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 6,
-    "topic": "TEST.chi_squared",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "DATA.probability",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "DATA.conditional"
+        ]
+      },
+      {
+        "label": "b",
+        "marks": 4,
+        "topic": "DATA.conditional",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The probability that the nurse secured the post is 0·41."
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "INF.sampling",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "INF.sampling",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "INF.sampling",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "d",
+        "marks": 2,
+        "topic": "INF.sampling",
+        "skills": [],
+        "kind": "recall",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "no",
-  "course_note": "The marking instructions use the 2004 Statistical Formulae and Tables booklet's Mann-Whitney table of rank-set counts rather than the modern booklet's critical values."
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3,
-    "topic": "INF.confidence",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "INF.confidence",
-    "skills": [],
-    "kind": "problem",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 2,
-    "topic": "INF.confidence",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "b"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The maximum margin of error possible, with 95% confidence, in a poll of $n$ respondents is approximately $1/\\sqrt{n}$."
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 7,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 5,
-    "topic": "TEST.one_sample",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "INF.confidence",
-    "skills": [],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 8,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 4,
-    "topic": "DATA.expectation",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "DATA.continuous",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [
-     "a"
-    ],
-    "challenging": false,
-    "relationships": [],
-    "given": "The total shopping time $T$ has mean $\\mu=40$ minutes and standard deviation $\\sigma\\approx 11.9$ minutes.",
-    "fixed": [
-     "topic"
-    ]
-   },
-   {
-    "label": "c",
-    "marks": 2,
-    "topic": "SKILLS.critique",
-    "skills": [
-     "SKILLS.critique"
-    ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 10,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 6,
-    "topic": "DATA.normal_approx",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 3,
-    "topic": "DATA.normal_approx",
-    "skills": [],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "SKILLS.critique",
-    "skills": [
-     "SKILLS.critique"
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "TEST.chi_squared",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 11,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "OFF.other",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
+    "q": 4,
+    "type": "written",
+    "on_course": "no",
+    "course_note": "The marking instructions use the 2004 Statistical Formulae and Tables booklet's Mann-Whitney table of rank-set counts rather than the modern booklet's critical values."
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3,
+        "topic": "INF.confidence",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "INF.confidence",
+        "skills": [],
+        "kind": "problem",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 2,
+        "topic": "INF.confidence",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "b"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The maximum margin of error possible, with 95% confidence, in a poll of $n$ respondents is approximately $1/\\sqrt{n}$."
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": false,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "c",
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 7,
-    "topic": "INF.prediction",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 5,
+        "topic": "TEST.one_sample",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "INF.confidence",
+        "skills": [],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "TEST.one_sample"
+        ]
+      }
     ],
-    "kind": "technique",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   },
-   {
-    "label": "d",
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 8,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 4,
+        "topic": "DATA.expectation",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "DATA.continuous",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [
+          "a"
+        ],
+        "challenging": false,
+        "relationships": [],
+        "given": "The total shopping time $T$ has mean $\\mu=40$ minutes and standard deviation $\\sigma\\approx 11.9$ minutes.",
+        "fixed": [
+          "topic"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 2,
+        "topic": "SKILLS.critique",
+        "skills": [
+          "SKILLS.critique"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 10,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 6,
+        "topic": "DATA.normal_approx",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 3,
+        "topic": "DATA.normal_approx",
+        "skills": [],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "SKILLS.critique",
+        "skills": [
+          "SKILLS.critique"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 11,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "SKILLS.interpret",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "SKILLS.interpret",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": false,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.regression"
+        ]
+      },
+      {
+        "label": "c",
+        "marks": 7,
+        "topic": "INF.prediction",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "technique",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": ""
+      },
+      {
+        "label": "d",
+        "marks": 2,
+        "topic": "TEST.bivariate",
+        "skills": [
+          "SKILLS.interpret"
+        ],
+        "kind": "explanation",
+        "depends_on": [],
+        "challenging": true,
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "INF.regression"
+        ]
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4
+      }
+    ],
+    "q": 1,
+    "type": "written"
+  },
+  {
+    "marks": 6,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1
+      },
+      {
+        "label": "b",
+        "marks": 2
+      },
+      {
+        "label": "c",
+        "marks": 1
+      },
+      {
+        "label": "d",
+        "marks": 2
+      }
+    ],
+    "q": 2,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 5
+      }
+    ],
+    "q": 3,
+    "type": "written"
+  },
+  {
     "marks": 2,
-    "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.interpret"
+    "part": 2,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 2
+      }
     ],
-    "kind": "explanation",
-    "depends_on": [],
-    "challenging": true,
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 4
-   }
-  ],
-  "q": 1,
-  "type": "written"
- },
- {
-  "marks": 6,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1
-   },
-   {
-    "label": "b",
-    "marks": 2
-   },
-   {
-    "label": "c",
-    "marks": 1
-   },
-   {
-    "label": "d",
-    "marks": 2
-   }
-  ],
-  "q": 2,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 5
-   }
-  ],
-  "q": 3,
-  "type": "written"
- },
- {
-  "marks": 2,
-  "part": 2,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 2
-   }
-  ],
-  "q": 4,
-  "type": "written"
- },
- {
-  "marks": 5,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 3
-   },
-   {
-    "label": "b",
-    "marks": 2
-   }
-  ],
-  "q": 5,
-  "type": "written"
- },
- {
-  "marks": 10,
-  "part": 2,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1
-   },
-   {
-    "label": "b",
-    "marks": 5
-   },
-   {
-    "label": "c",
-    "marks": 4
-   }
-  ],
-  "q": 6,
-  "type": "written"
- }
+    "q": 4,
+    "type": "written"
+  },
+  {
+    "marks": 5,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 3
+      },
+      {
+        "label": "b",
+        "marks": 2
+      }
+    ],
+    "q": 5,
+    "type": "written"
+  },
+  {
+    "marks": 10,
+    "part": 2,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1
+      },
+      {
+        "label": "b",
+        "marks": 5
+      },
+      {
+        "label": "c",
+        "marks": 4
+      }
+    ],
+    "q": 6,
+    "type": "written"
+  }
 ]

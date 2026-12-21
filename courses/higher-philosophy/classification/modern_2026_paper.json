@@ -1,528 +1,544 @@
 [
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.components",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "ARGUMENTS.components",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "ARGUMENTS.components",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 1,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.components",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "ARGUMENTS.form",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "c",
-    "marks": 1,
-    "topic": "ARGUMENTS.acceptability",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 2,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.form",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "ARGUMENTS.form",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 3,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "ARGUMENTS.components",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 4,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.reasoning",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "ARGUMENTS.reasoning",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 5,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "ARGUMENTS.bias",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 6,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 2,
-    "topic": "ARGUMENTS.reasoning",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   },
-   {
-    "label": "b",
-    "marks": 2,
-    "topic": "ARGUMENTS.formal",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 7,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.acceptability",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "ARGUMENTS.acceptability",
-    "skills": [],
-    "kind": "argument",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 8,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.ambiguity",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "ARGUMENTS.ambiguity",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "c",
-    "marks": 2,
-    "topic": "ARGUMENTS.ambiguity",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 9,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+  {
     "marks": 3,
-    "topic": "ARGUMENTS.authority",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 10,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 2,
-    "topic": "ARGUMENTS.causal",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 11,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 2,
-  "part": 1,
-  "parts": [
-   {
-    "label": "a",
-    "marks": 1,
-    "topic": "ARGUMENTS.hominem",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   },
-   {
-    "label": "b",
-    "marks": 1,
-    "topic": "ARGUMENTS.hominem",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "material": "uses"
-   }
-  ],
-  "q": 12,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 1,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 1,
-    "topic": "KNOWLEDGE.cogito",
-    "skills": [],
-    "kind": "recall",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 13,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 3,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.components",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "ARGUMENTS.components",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "ARGUMENTS.components",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 1,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 3,
-    "topic": "KNOWLEDGE.cogito",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 14,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "KNOWLEDGE.cogito",
-    "skills": [],
-    "kind": "evaluate",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 15,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 6,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
-    "marks": 6,
-    "topic": "MORAL.imperative",
-    "skills": [],
-    "kind": "explain",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 16,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "marks": 4,
-  "part": 1,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.components",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "ARGUMENTS.form",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "c",
+        "marks": 1,
+        "topic": "ARGUMENTS.acceptability",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      }
+    ],
+    "q": 2,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 2,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.form",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "ARGUMENTS.form",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      }
+    ],
+    "q": 3,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 1,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 1,
+        "topic": "ARGUMENTS.components",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 4,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.reasoning",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "ARGUMENTS.reasoning",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 5,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 1,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 1,
+        "topic": "ARGUMENTS.bias",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 6,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
     "marks": 4,
-    "topic": "MORAL.kant",
-    "skills": [],
-    "kind": "evaluate",
-    "relationships": [],
-    "depends_on": [],
-    "given": ""
-   }
-  ],
-  "q": 17,
-  "type": "written",
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "part": 2,
-  "q": 1,
-  "type": "written",
-  "marks": 30,
-  "parts": [
-   {
-    "label": "q",
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 2,
+        "topic": "ARGUMENTS.reasoning",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      },
+      {
+        "label": "b",
+        "marks": 2,
+        "topic": "ARGUMENTS.formal",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses",
+        "secondary_topics": [
+          "ARGUMENTS.reasoning"
+        ]
+      }
+    ],
+    "q": 7,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 2,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.acceptability",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "ARGUMENTS.acceptability",
+        "skills": [],
+        "kind": "argument",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      }
+    ],
+    "q": 8,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.ambiguity",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "ARGUMENTS.ambiguity",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "c",
+        "marks": 2,
+        "topic": "ARGUMENTS.ambiguity",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      }
+    ],
+    "q": 9,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "ARGUMENTS.authority",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      }
+    ],
+    "q": 10,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 2,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 2,
+        "topic": "ARGUMENTS.causal",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 11,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 2,
+    "part": 1,
+    "parts": [
+      {
+        "label": "a",
+        "marks": 1,
+        "topic": "ARGUMENTS.hominem",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      },
+      {
+        "label": "b",
+        "marks": 1,
+        "topic": "ARGUMENTS.hominem",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "material": "uses"
+      }
+    ],
+    "q": 12,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 1,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 1,
+        "topic": "KNOWLEDGE.cogito",
+        "skills": [],
+        "kind": "recall",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 13,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 3,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 3,
+        "topic": "KNOWLEDGE.cogito",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 14,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "KNOWLEDGE.cogito",
+        "skills": [],
+        "kind": "evaluate",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 15,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 6,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 6,
+        "topic": "MORAL.imperative",
+        "skills": [],
+        "kind": "explain",
+        "relationships": [],
+        "depends_on": [],
+        "given": ""
+      }
+    ],
+    "q": 16,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "marks": 4,
+    "part": 1,
+    "parts": [
+      {
+        "label": "q",
+        "marks": 4,
+        "topic": "MORAL.kant",
+        "skills": [],
+        "kind": "evaluate",
+        "relationships": [],
+        "depends_on": [],
+        "given": "",
+        "secondary_topics": [
+          "MORAL.imperative"
+        ]
+      }
+    ],
+    "q": 17,
+    "type": "written",
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "part": 2,
+    "q": 1,
+    "type": "written",
     "marks": 30,
-    "topic": "KNOWLEDGE.criticisms",
-    "skills": [],
-    "kind": "evaluate",
-    "depends_on": [],
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "part": 2,
-  "q": 2,
-  "type": "written",
-  "marks": 30,
-  "parts": [
-   {
-    "label": "q",
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "KNOWLEDGE.criticisms",
+        "skills": [],
+        "kind": "evaluate",
+        "depends_on": [],
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "KNOWLEDGE.forks",
+          "KNOWLEDGE.ideas"
+        ]
+      }
+    ],
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "part": 2,
+    "q": 2,
+    "type": "written",
     "marks": 30,
-    "topic": "MORAL.adequacy",
-    "skills": [],
-    "kind": "analyse",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "on_course": "yes",
-  "course_note": ""
- },
- {
-  "part": 2,
-  "q": 3,
-  "type": "written",
-  "marks": 30,
-  "parts": [
-   {
-    "label": "q",
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "MORAL.adequacy",
+        "skills": [],
+        "kind": "analyse",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "MORAL.principle"
+        ]
+      }
+    ],
+    "on_course": "yes",
+    "course_note": ""
+  },
+  {
+    "part": 2,
+    "q": 3,
+    "type": "written",
     "marks": 30,
-    "topic": "MORAL.adequacy",
-    "skills": [],
-    "kind": "judgement",
-    "depends_on": [],
-    "material": "uses",
-    "relationships": [],
-    "given": ""
-   }
-  ],
-  "on_course": "yes",
-  "course_note": ""
- }
+    "parts": [
+      {
+        "label": "q",
+        "marks": 30,
+        "topic": "MORAL.adequacy",
+        "skills": [],
+        "kind": "judgement",
+        "depends_on": [],
+        "material": "uses",
+        "relationships": [],
+        "given": "",
+        "secondary_topics": [
+          "MORAL.principle"
+        ]
+      }
+    ],
+    "on_course": "yes",
+    "course_note": ""
+  }
 ]
