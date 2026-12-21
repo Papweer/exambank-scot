@@ -293,7 +293,9 @@ is on the Workers Paid plan, which takes 100,000 files per version, each up to 2
 | `workers_dev` | `true` | Also serves on workers.dev, for networks blocking exambank.scot |
 | `preview_urls` | `false` | So an old version never serves what a takedown removed |
 | `routes` | `exambank.scot`, `custom_domain: true` | The domain |
-| `observability.logs` | enabled | So a deploy does not turn them off |
+
+There's no `observability` block: requests served from static assets don't run a Worker, so Workers Logs records
+nothing.
 
 | Command | What it does |
 |---|---|
