@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { strip } from "../core/chars.ts";
 import type { Course } from "../core/course.ts";
+import { Code, PipelineError } from "../core/errors.ts";
 import { readJson } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
 import type { NameTable } from "../pdf/names.ts";
@@ -22,7 +23,7 @@ import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readLines } from "./lines.ts";
 import { readMaps, unmapped } from "./maps.ts";
 import { GENERAL_N, readPrinciples } from "./principles.ts";
-import { indexOverrides, keysAt, marksFixes, topsAt, typesAt } from "./overrides.ts";
+import { indexOverrides, keysAt, marksFixes, mergesAt, topsAt, typesAt } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { clearHeads, handTops, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
@@ -37,11 +38,11 @@ import { indexFile, readIndex, type IndexFile } from "./write.ts";
 /** what no other check sees: a number missing from a part's run of questions (the totals print none on some papers; a
  *  part a question was removed from for copyright, `cut`, has one by rights), a multiple-choice question the scheme's
  *  key gives no letter (Practice would mark every choice wrong) */
-export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questions: { part: number; q: number }[], key: [number, string][] | null, cut: ReadonlySet<number> = new Set()): string[] {
+export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questions: { part: number; q: number }[], key: [number, string][] | null, cut: ReadonlySet<number> = new Set(), merged: ReadonlySet<string> = new Set()): string[] {
   const out: string[] = [], parts = new Map<number, number[]>(), keyed = new Set(key?.map(([n]) => Number(n)));
   for (const q of questions) (parts.get(q.part) ?? parts.set(q.part, []).get(q.part)!).push(q.q);
   for (const [part, ns] of parts) {
-    const have = new Set(ns), gone = Array.from({ length: Math.max(...ns) - Math.min(...ns) + 1 }, (_, i) => Math.min(...ns) + i).filter((n) => !have.has(n));
+    const have = new Set(ns), gone = Array.from({ length: Math.max(...ns) - Math.min(...ns) + 1 }, (_, i) => Math.min(...ns) + i).filter((n) => !have.has(n) && !merged.has(`${part}_${n}`));
     if (gone.length && !cut.has(part)) out.push(`${paper} part ${part}: no question ${gone.join(", ")}`);
   }
   const unkeyed = key ? questions.filter((q) => course.isMcq(paper, q.part, q.q) && !keyed.has(q.q)).map((q) => q.q) : [];
@@ -57,11 +58,46 @@ export function unschemed(course: Pick<Course, "isMcq">, paper: string, question
     && !shared.some((x) => x.part === q.part && x.regions.length)).map((q) => `${paper} ${q.part}_${q.q}: no scheme found`);
 }
 
+function mergeRegions(rs: readonly Region[]): Region[] {
+  const sorted = [...rs].map((r) => ({ page: r.page, rect: [...r.rect] as Region["rect"] }))
+    .sort((a, b) => a.page - b.page || a.rect[1] - b.rect[1] || a.rect[0] - b.rect[0]);
+  const out: Region[] = [];
+  for (const r of sorted) {
+    const last = out.at(-1);
+    if (last && last.page === r.page && Math.abs(last.rect[0] - r.rect[0]) < 0.5 && Math.abs(last.rect[2] - r.rect[2]) < 0.5 && r.rect[1] <= last.rect[3] + 0.5) {
+      last.rect[3] = Math.max(last.rect[3], r.rect[3]);
+    } else out.push(r);
+  }
+  return out;
+}
+
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
-  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], shared: [], start: { page: 0, y: Infinity } };
+  const found = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, found.questions) : { key: [], written: [], shared: [], start: { page: 0, y: Infinity } };
+  const { choices, lettered, numbers } = found, ov = indexOverrides(course), merges = mergesAt(ov, paper), merged = new Set<string>();
+  const questions = [...found.questions];
+  for (const [key, ns] of merges) {
+    const head = questions.find((q) => `${q.part}_${q.q}` === key);
+    if (!head) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${key}: merge target not found`);
+    const abs = ns.map((n) => {
+      const q = questions.find((x) => x.part === head.part && x.q === n);
+      if (!q || q === head) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${key}: merge question ${n} not found`);
+      return q;
+    });
+    head.regions = mergeRegions([head, ...abs].flatMap((q) => q.regions));
+    head.text = [head.text, ...abs.map((q) => (q.text.includes(" | ") ? q.text.split(" | ").slice(1).join(" | ") : q.text))].join(" ");
+    const wHead = scheme.written.find((w) => w.part === head.part && w.q === head.q);
+    if (wHead) wHead.regions = mergeRegions([wHead, ...abs.map((q) => scheme.written.find((w) => w.part === q.part && w.q === q.q)).filter((w): w is NonNullable<typeof w> => !!w)].flatMap((w) => w.regions));
+    for (const q of abs) {
+      merged.add(`${q.part}_${q.q}`);
+      const qi = questions.indexOf(q);
+      if (qi >= 0) questions.splice(qi, 1);
+      const wi = scheme.written.findIndex((w) => w.part === q.part && w.q === q.q);
+      if (wi >= 0) scheme.written.splice(wi, 1);
+    }
+  }
   const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) && !/\backnowledge?ment\s+of\s+copyright\b/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
   if (gone.notices.length) {                         // (a removed question's notice is no region's: those it opens start under it)
     const above = (r: Region, y: number) => wordsIn(p.ix.page(r.page), [r.rect[0], r.rect[1], r.rect[2], y - 1]).some((w) => strip(w.text) && !w.furn);
@@ -148,7 +184,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

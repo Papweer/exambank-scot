@@ -1,0 +1,12 @@
+{
+ "modern_2022": {
+  "1_28": [
+   {"kind": "merge", "questions": [29, 30, 31], "why": "Questions 28–31 share titles A–E printed after Q31"}
+  ]
+ },
+ "modern_2024": {
+  "1_17": [
+   {"kind": "merge", "questions": [18, 19, 20], "why": "Questions 17–20 share opinions A–E printed after Q20"}
+  ]
+ }
+}

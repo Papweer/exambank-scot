@@ -1,0 +1,18 @@
+{
+ "modern_2022": {
+  "1_9": [
+   {"kind": "merge", "questions": [10, 11], "why": "Questions 9–11 share opinions A–E printed after Q11"}
+  ],
+  "1_20": [
+   {"kind": "merge", "questions": [21, 22], "why": "Questions 20–22 share opinions A–E printed after Q22"}
+  ]
+ },
+ "modern_2024": {
+  "1_7": [
+   {"kind": "merge", "questions": [8, 9], "why": "Questions 7–9 share opinions A–D printed after Q9"}
+  ],
+  "1_28": [
+   {"kind": "merge", "questions": [29, 30], "why": "Questions 28–30 share opinions A–D printed after Q30"}
+  ]
+ }
+}

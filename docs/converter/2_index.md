@@ -756,6 +756,7 @@ its `why` (without one, or of another kind: `BAD_INPUT`):
 | `box` | `page`, `at` | an empty box at `at` is answer space though it stops short of `EDGE` |
 | `mark` | `page`, `at` | the word at `at` is the paper's mark, printed off its column |
 | `blank` | `page` | the question's blank down to that page's foot is answer space, though unruled: room to draw in |
+| `merge` | `questions` | later questions in the same part merged into this one, combining their regions, text and scheme areas |
 
 Overrides are a last resort, for misprints and layouts no general rule reads, after a general rule has been tried on
 every course.

@@ -22,13 +22,15 @@
 //     {kind: "blank", page, why}: the question's blank down to that page's foot is answer space, though no lines or box
 //       rule it: room the paper leaves to draw in (N5 Engineering Science 2014 Q13's flowchart, drawn on from its
 //       "start"), for assembly
+//     {kind: "merge", questions: [10, 11], why}: later questions in the same part merged into this one (shared trailing
+//       options printed after the last: ESOL's "Questions 9–11: Match each person…"), before regions and scheme settle
 //   indexOverrides(course) -> IndexOverrides (a missing why is an error)
 //   labelsAt(ov, paper, key, side) -> the label injections for readParts; marksFixes(ov) -> the facts' fixes;
 //   questionsAt(ov, paper, side, part?) -> the question numbers placed by hand; typesAt(ov, paper) -> the types given by hand;
 //   keysAt(ov, paper) -> the answers given by hand, as the scheme's key has them; contentAt(ov, paper, key, side) -> the
 //   phrases given back as content; topsAt(ov, paper, key) -> the parts' tops placed by hand; boxesAt(ov, paper, key) ->
 //   the answer boxes given by hand; marksAt(ov, paper, key) -> the marks placed by hand; blanksAt(ov, paper, key) -> the
-//   pages whose foot's blank is answer space by hand
+//   pages whose foot's blank is answer space by hand; mergesAt(ov, paper) -> later question numbers merged into each key
 
 import path from "node:path";
 import type { Course } from "../core/course.ts";
@@ -50,7 +52,8 @@ type Override =
   | { kind: "top"; part: string; page: number; y: number; why: string }
   | { kind: "box"; page: number; at: [number, number]; why: string }
   | { kind: "mark"; page: number; at: [number, number]; why: string }
-  | { kind: "blank"; page: number; why: string };
+  | { kind: "blank"; page: number; why: string }
+  | { kind: "merge"; questions: number[]; why: string };
 type IndexOverrides = Record<string, Record<string, Override[]>>;
 export type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 
@@ -64,7 +67,8 @@ export function indexOverrides(course: Course): IndexOverrides {
     for (const [q, list] of Object.entries(qs)) {
       for (const o of list) {
         if (!o.why || !o.why.trim()) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: an override without its why`);
-        if (!["label", "marks", "question", "principles", "key", "content", "top", "box", "mark", "blank"].includes(o.kind)) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: no kind ${(o as { kind: string }).kind}`);
+        if (!["label", "marks", "question", "principles", "key", "content", "top", "box", "mark", "blank", "merge"].includes(o.kind)) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: no kind ${(o as { kind: string }).kind}`);
+        if (o.kind === "merge" && (!Array.isArray(o.questions) || !o.questions.length || o.questions.some((n) => !Number.isInteger(n)))) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: ${paper} ${q}: merge needs question numbers`);
       }
     }
   }
@@ -103,6 +107,10 @@ export function marksAt(ov: IndexOverrides, paper: string, key: string): { page:
 
 export function blanksAt(ov: IndexOverrides, paper: string, key: string): number[] {
   return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "blank" ? [o.page] : []));
+}
+
+export function mergesAt(ov: IndexOverrides, paper: string): Map<string, number[]> {
+  return new Map(Object.entries(ov[paper] ?? {}).flatMap(([key, list]) => list.flatMap((o) => (o.kind === "merge" ? [[key, o.questions] as [string, number[]]] : []))));
 }
 
 export function marksFixes(ov: IndexOverrides): Fixes {
