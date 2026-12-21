@@ -55,7 +55,7 @@ export function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[]
         continue;
       }
       const heading = Boolean(open) && TEXT_QUESTIONS.test(line.words.filter((w) => w.furn === Furn.NONE || w.furn === Furn.FIXED).map((w) => w.text).join(" ").trim());
-      if (!(STUDY_CLOSES.test(t) || (own && STUDY_CLOSES.test(ownText)) || heading || (open && HANDS_OVER.test(t))) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
+      if (!(STUDY_CLOSES.test(t) || (own && (open || heard) && STUDY_CLOSES.test(ownText)) || heading || (open && HANDS_OVER.test(t))) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
       const at: { page: number; y: number } = { page: p, y: line.y - 2 }, before = (s: { page: number; y: number }) => s.page < p || (s.page === p && s.y <= line.y);
       const start = [...starts].reverse().find(before), first = !closedAt || (start && (start.page > closedAt.page || (start.page === closedAt.page && start.y > closedAt.y)));
       if (!own && !heard && !open && !line.words.every((w) => w.furn === Furn.REPEATED)) continue;   // (a hand-over in furniture closes only

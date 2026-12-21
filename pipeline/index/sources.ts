@@ -68,10 +68,12 @@ export function readSources(ix: IxDoc, questions: Question[], heads: Heading[]):
     if (!lines.length || lines.every((l) => PAPER_END_PAGE.test(l.words.filter((w) => !w.furn).map((w) => w.text).join(" "))) || lines.some((l) => /^Acknowledgement\s+of\s+copyright\b/i.test(l.text.trim()))) { open = null; continue; }
     let top: number | null = open ? page.top : null;
     const close = (y: number) => { if (open && top !== null && y > top + 1) open.regions.push({ page: p, rect: [24, top, W - 24, y] }); };
-    for (const line of lines) {
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li]!, prev = lines[li - 1];
       const kept = line.words.filter((w) => !w.furn), t = kept.map((w) => w.text).join(" ").trim(), first = kept[0]!, left = first.box[0] < W * 0.16;   // (its words, "MARKS" beside N5 Modern Studies 2022's label not; 0.16 matches questions.ts's margin)
       const alone = SOURCE_ALONE.test(t), centred = Math.abs((first.box[0] + kept.at(-1)!.box[2]) / 2 - W / 2) < W * CENTRED;
-      const start = left || (centred && (alone || (first.bold && !!kept[1]?.bold))) ? SOURCE_START.exec(t) : null;
+      const wrapped = !!prev && line.y - prev.y < 18 && !/[.?!:]$/.test(prev.words.filter((w) => !w.furn).map((w) => w.text).join(" ").trim());
+      const start = !wrapped && (left || (centred && (alone || (first.bold && !!kept[1]?.bold)))) ? SOURCE_START.exec(t) : null;
       const isQ = NUM.test(strip(first.text)) && questions.some((q) => q.page === p && Math.abs(q.box[1] - line.y) < 15);
       const stop = !start && ((left && (isQ || QUESTION_LINE.test(t)) && !SOURCE_RUNS_ON.test(t)) || (headingOf(t) !== null && !SOURCE_RUNS_ON.test(t)) || SOURCE_STOP.test(t)
         || LABEL_START.test(strip(first.text)));   // (a part's label: N5 2022's "(b) How fully does Source E …")

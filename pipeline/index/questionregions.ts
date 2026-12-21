@@ -118,11 +118,15 @@ export function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: bool
  *  end nothing: N5 Fashion and Textile Technology 2019 prints its last part over them, and alone they are no region) */
 function endsPaper(ix: IxDoc, p: number, ends: RegExp, pageEnds: RegExp): boolean {
   const pm = ix.doc.page(p), pics = pm.pictures, ds = pm.drawings, fu = ix.measures.furniture[p]?.drawing, pg = ix.page(p);
-  const hasPic = Array.from({ length: pics.n }, (_, i) => pics.full[4 * i + 2]! - pics.full[4 * i]!).some((w) => w > 20);
+  const hasPic = Array.from({ length: pics.n }, (_, i) => {
+    const cy = (pics.full[4 * i + 1]! + pics.full[4 * i + 3]!) / 2;
+    return cy >= pg.top && cy <= pg.bottom && pics.full[4 * i + 2]! - pics.full[4 * i]! > 20;
+  }).some(Boolean);
   let draws = 0;
   for (let d = 0; d < ds.n; d++) {
     if (fu?.[d]) continue;
     const cy = (ds.box[4 * d + 1]! + ds.box[4 * d + 3]!) / 2;
+    if (ds.box[4 * d + 2]! - ds.box[4 * d]! <= 1.5 || ds.box[4 * d + 3]! - ds.box[4 * d + 1]! <= 1.5) continue;
     if (cy >= pg.top && cy <= pg.bottom && ++draws >= 8) break;
   }
   return ends.test(ix.furnitureText(p - 1)) || pageEnds.test(ix.furnitureText(p)) || (!hasPic && draws < 8 && pg.words.filter((w) => strip(w.text)).length < 8);
