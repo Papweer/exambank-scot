@@ -1081,16 +1081,19 @@ def against(got, base, name, ev):
 
 
 def _proposed_part(q, existing, thr=0.5):
-    """map a Decision 2 part answer to *_paper.json compatible fields, keeping secondary content topics aside"""
+    """map a Decision 2 part answer to *_paper.json fields"""
     main = q.get("topic")
     topics = [t for t in q.get("topics", []) if t != "OFF.wording"]
     skills = [t for t in topics if t.startswith("SKILLS.")]
     if main and main.startswith("SKILLS.") and main not in skills:
         skills = [main] + skills
-    other_content = [t for t in topics if t != main and not t.startswith("SKILLS.")]
+    other_content = [] if (main and main.startswith("OFF.")) else [
+        t for t in dict.fromkeys(topics) if t != main and not t.startswith(("SKILLS.", "OFF."))
+    ]
     out = {}
     if main:
         out["topic"] = main
+        out["secondary_topics"] = other_content
         out["skills"] = skills
     if "kind" in q:
         out["kind"] = q["kind"]
@@ -1208,10 +1211,16 @@ def _diff_and_apply(name, write=False, thr=0.5):
                 q = theirs[p["label"]]
                 p_fixed = set(p.get("fixed", []))
                 proposed, other_content = _proposed_part(q, p, thr)
+                eff_topic = p.get("topic") if "topic" in p_fixed else proposed.get("topic", p.get("topic"))
+                if "secondary_topics" in proposed:
+                    proposed["secondary_topics"] = [] if (eff_topic and eff_topic.startswith("OFF.")) else [
+                        t for t in proposed["secondary_topics"] if t != eff_topic
+                    ]
+                    other_content = proposed["secondary_topics"]
                 if other_content:
                     other_topics_count += 1
                 for f, val in proposed.items():
-                    cur_val = p.get(f)
+                    cur_val = (p.get(f) or []) if f == "secondary_topics" else p.get(f)
                     if val == cur_val:
                         continue
                     if f in p_fixed:
@@ -1224,6 +1233,8 @@ def _diff_and_apply(name, write=False, thr=0.5):
                         if write:
                             if f == "material" and val is None:
                                 p.pop("material", None)
+                            elif f == "secondary_topics" and not val:
+                                p.pop("secondary_topics", None)
                             else:
                                 p[f] = val
                             dirty = True
@@ -1288,7 +1299,7 @@ def _diff_and_apply(name, write=False, thr=0.5):
     if blocked:
         print("  kept by fixed:", ", ".join(f"{k}={v}" for k, v in sorted(blocked.items())))
     if other_topics_count:
-        print(f"  parts with secondary content topics (kept in runs.json): {other_topics_count}")
+        print(f"  parts with secondary topics: {other_topics_count}")
     if leaks:
         print(f"  WARNING off-course leaks ({len(leaks)}): {', '.join(leaks[:10])}")
     if conflicts:

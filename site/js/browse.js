@@ -274,7 +274,7 @@ function partsLine(e) {
 }
 // a question's topics (its own, then its parts'), those in the unit off the current course left out unless every one is
 // (one of yours may have none yet); their units, the question's own first
-const allTopics = e => (e._topics ||= new Set([...e.topics, ...e.parts.map(p => p.topic).filter(Boolean)]));
+const allTopics = e => (e._topics ||= new Set([...e.topics, ...e.parts.flatMap(p => [p.topic, ...(p.secondary_topics || [])]).filter(Boolean)]));
 function topicsOf(e) {
   const all = [...allTopics(e)], on = all.filter(t => unitOfTopic(t) !== "OFF");
   return on.length ? on : all.length ? all : [null];
@@ -639,16 +639,18 @@ function renderQuestion(main, id) {
   const step = (d, name) => { const x = list[at + d]; return x ? `<a class="iconbtn" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" aria-label="${name}" title="${name}">${icon(d < 0 ? "left" : "right")}</a>`
     : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
   const actions = `${at >= 0 ? `<span class="q-steps">${step(-1, "Previous result")}${step(1, "Next result")}</span>` : ""}${e.local ? "" : paperSteps(e)}${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
+  const qTopics = !parts.length ? topicsOf(e).filter(t => t && !t.startsWith("SKILLS.")) : [];
+  const detailTopics = qTopics.length ? qTopics : [e.topics[0]];
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${e.unit ? unitTag(e.unit, true) : "No unit yet"}</dd></div>
-      <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
+      <div><dt>${detailTopics.length > 1 ? "Topics" : "Topic"}</dt><dd>${detailTopics.map(t => esc(shortTopic(t))).join(", ")}</dd></div>
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       ${sectioned() ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>` : ""}
       <div><dt>Type</dt><dd>${esc(kindName(e.kind))}</dd></div>
       ${parts.length || !labelled("routine") ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>`}
       ${parts.length || !labelled("challenging") ? "" : `<div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
-      ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
+      ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc([p.meta?.topic, ...(p.meta?.secondary_topics || [])].filter(Boolean).map(shortTopic).join(", ") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
   // where it sits, its title the last step (as pageHead's breadcrumbs for search engines): Home, the subjects (its link
   // opens the picker: / is the course's own start page once one is chosen), the course, Browse
@@ -694,7 +696,7 @@ const schemeWords = (e, q) => `<section class="q-scheme-words" hidden aria-label
 // ---------- actions ----------
 // The filters a part matches, by its name in a match, its filter, and its values (a part with no topic is classified as
 // its question is; the question: e itself, if one part)
-const PART_FILTERS = [["topics", "topic", (p, e) => p.topic ? [p.topic, ...(p.skills || [])] : e.topics], ["kinds", "kind", (p, e) => [p.kind || e.kind]],
+const PART_FILTERS = [["topics", "topic", (p, e) => p.topic ? [p.topic, ...(p.secondary_topics || []), ...(p.skills || [])] : e.topics], ["kinds", "kind", (p, e) => [p.kind || e.kind]],
   ["rels", "rel", (p, e) => (p.topic ? p.formulas : e.formulas) || []], ["demand", "demand", p => [demandOf(p)]], ["hard", "hard", p => [hardOf(p)]]];
 const filterMatch = (st = B, skip = null) => {             // what the parts shown must match: the part filters in use
   const m = Object.fromEntries(PART_FILTERS.filter(([, f]) => f !== skip && st.sel[f]?.size).map(([k, f]) => [k, [...st.sel[f]]]));

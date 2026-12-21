@@ -57,6 +57,14 @@ def main():
                     problem(f"{at} {p['label']}: unknown topic, skill or kind")
                 if p["topic"].startswith("SKILLS.") and p["topic"] not in p["skills"]:   # (fields.md: its skill as its topic too)
                     problem(f"{at} {p['label']}: topic {p['topic']} not among its skills")
+                sec = p.get("secondary_topics", [])
+                if sec:
+                    if not isinstance(sec, list) or len(sec) != len(set(sec)):
+                        problem(f"{at} {p['label']}: secondary_topics must be a unique list")
+                    elif any(t not in topics or t == p["topic"] or t.startswith(("SKILLS.", "OFF.")) for t in sec):
+                        problem(f"{at} {p['label']}: invalid secondary_topics {sec}")
+                    elif p["topic"].startswith("OFF."):
+                        problem(f"{at} {p['label']}: off-course part has secondary_topics {sec}")
                 if not set(p["relationships"]) <= codes:
                     problem(f"{at} {p['label']}: unknown relationship code")
                 if not set(p["depends_on"]) <= set(mine[:i]):

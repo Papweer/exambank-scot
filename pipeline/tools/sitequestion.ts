@@ -16,7 +16,7 @@ type Json = Record<string, any>;
 
 /** a marked part in a classification file (shared/classification/fields.md) */
 interface ClassPart {
-  label: string; marks: number; topic?: string; skills?: string[]; kind?: string; relationships?: string[];
+  label: string; marks: number; topic?: string; secondary_topics?: string[]; skills?: string[]; kind?: string; relationships?: string[];
   depends_on?: string[]; given?: string; routine?: boolean; challenging?: boolean; material?: "uses" | "helps" | "context";
 }
 /** a question of a classification file, with what the catalogue adds: its paper ("<folder>_<year>_paper"), id and the
@@ -51,7 +51,7 @@ export function labelsOf(e: Entry): Labels {
   const content = new Map([...units].filter(([u]) => u !== "SKILLS"));
   const one = e.parts.length === 1 && e.parts[0]!.label === "q";
   return { unit: most(content.size ? content : units), kind: most(kinds),
-    topics: [...new Set(parts.flatMap((p) => [p.topic!, ...(p.skills ?? [])]))],
+    topics: [...new Set(parts.flatMap((p) => [p.topic!, ...(p.secondary_topics ?? []), ...(p.skills ?? [])]))],
     relationships: [...new Set(parts.flatMap((p) => p.relationships ?? []))],
     ...(one ? { routine: parts[0]!.routine, challenging: parts[0]!.challenging, ...(parts[0]!.material ? { material: parts[0]!.material } : {}) } : {}) };
 }
@@ -159,7 +159,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
     const m = marked.get(p.label), space = booklet ? bookletSpace(booklet, e.id, p.label, m?.marks) : p.space;
     const { space: _s, space_style: ruled, marks: _m, ...rest } = p;
     return { ...rest, marks: m?.marks ?? null, ...(space !== undefined ? { space } : {}), ...(ruled && !booklet ? { space_style: ruled } : {}),
-      meta: { topic: m?.topic ?? null, skills: m?.skills ?? [], kind: m?.kind ?? null, formulas: m?.relationships ?? [],
+      meta: { topic: m?.topic ?? null, ...(m?.secondary_topics?.length ? { secondary_topics: m.secondary_topics } : {}), skills: m?.skills ?? [], kind: m?.kind ?? null, formulas: m?.relationships ?? [],
         routine: m?.routine ?? null, challenging: m?.challenging ?? null, commands: m?.marks ? asked(p.label) : [], ...(m?.material ? { material: m.material } : {}) },
       ...(m?.depends_on?.length ? { depends_on: m.depends_on } : {}), ...(m?.given ? { given: givenRuns(m.given, formulas) } : {}) };
   });

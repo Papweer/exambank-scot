@@ -104,7 +104,7 @@ Every question in the bank and every user-created or edited question uses format
 | `meta.material` | Relationship between the part and its `source:` piece or supplementary sheet: `uses` (required to answer), `helps` (optional but helpful), or `context` (background only). The interface opens `uses` and `helps` materials alongside the question, and displays `context` in a closed tab. |
 | `space` | Answer space in points on the paper. In booklet courses or series, this comes from `answer_space.json` or falls back to `marks` multiplied by the per-mark allowance, capped at `690` pt. None in a course answered on lined paper. |
 | `space_style` | Ruling definition, either `{k: "lines", first, pitch, x0, x1}` or `{k: "box", top, pad, x0, x1}`. Omitted in booklet courses and series. |
-| `meta` | Classification labels for the part: `topic`, `skills`, `kind`, `formulas` (relationships used), `routine`, `challenging`, and `commands` (taken from the part's own text, or inherited from its nearest ancestor). Lead-in parts have `null` or empty values. |
+| `meta` | Classification labels for the part: `topic`, `secondary_topics` (omitted when empty), `skills`, `kind`, `formulas` (relationships used), `routine`, `challenging`, and `commands` (taken from the part's own text, or inherited from its nearest ancestor). Lead-in parts have `null` or empty values. |
 | `depends_on` | Labels of earlier parts that this part relies on. |
 | `given` | Given values printed for omitted earlier parts, stored as text runs (such as `[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`) or formula runs (`{"tex": "y=2e^{5x}"}`) drawn from `maths` at the question's text size. |
 
@@ -115,7 +115,7 @@ The export script (`pipeline/tools/sitequestion.ts`) computes question-level `me
 | Field | Description |
 |---|---|
 | `unit` | Content unit with the most marks across parts (falling back to skills only when no content unit exists). |
-| `topics` | All topics and skills across parts. |
+| `topics` | All main topics, secondary topics and skills across parts. |
 | `kind` | Task kind with the most marks. |
 | `routine`, `challenging`, `material` | Present only on single-part questions, mirroring the single part's values; on multi-part questions, these live on the marked parts. |
 | `in_spec`, `spec_notes` | Copied from the classification's `on_course` and `course_note` fields. |

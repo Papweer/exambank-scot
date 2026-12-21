@@ -13,7 +13,9 @@ relationships all its parts' relationships), except whether it is on the course,
 question. Routine and challenging stay the parts' own: the site finds a question by its parts and shows which match.
 
 ## Topic, and skills
-`topic`: the one topic of the course's list whose content the part's marks test. `skills`: the course's skills topics
+`topic`: the main topic of the course's list whose content the part's marks test. `secondary_topics` (optional, omitted
+when empty): other on-course content topics the part also tests besides its main topic (never `SKILLS.*` or `OFF.*`,
+and empty on an off-course part). `skills`: the course's skills topics
 (its `SKILLS` group) that the part also tests, if any: an uncertainty to find, an experimental method or analysis, an
 open-ended question. An open-ended question about collisions has the collisions topic and the open-ended skill; a part
 with no content of its own (a mean and its uncertainty, nothing else) takes its skill as its topic as well. A part whose

@@ -86,6 +86,6 @@ test("review queue: a side judged stays listed until the filters change, so it c
 });
 
 test("review queue: a multiple-choice question, or a written one not split, is one part", () => {
-  assert.deepEqual(marked({ type: "mcq", marks: 1, topics: ["T", "S"], parts: [] }).map((p: { label: string; topic: string; skills: string[] }) => [p.label, p.topic, p.skills]), [["q", "T", ["S"]]]);
+  assert.deepEqual(marked({ type: "mcq", marks: 1, topics: ["T", "T2", "SKILLS.s"], parts: [] }).map((p: { label: string; topic: string; secondary_topics?: string[]; skills: string[] }) => [p.label, p.topic, p.secondary_topics, p.skills]), [["q", "T", ["T2"], ["SKILLS.s"]]]);
   assert.deepEqual(marked({ type: "written", parts: [{ label: "a", marks: 2 }, { label: "b", marks: null }] }).map((p: { label: string }) => p.label), ["a"]);
 });

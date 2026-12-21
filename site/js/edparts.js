@@ -719,8 +719,8 @@ function ptToWhole(q, roots, part) {
   (q.ms ||= {}).q = rest;
   q.marks = part?.marks || 0;
   if (!bdLined()) q.space = part?.space ?? (roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r.p]; })[0]?.space ?? 150);
-  const m = q.meta ||= {}, pm = part?.meta || {};             // (its details the question's: its topic and skills, kind, …)
-  m.topics = [pm.topic, ...(pm.skills || [])].filter(Boolean);
+  const m = q.meta ||= {}, pm = part?.meta || {};             // (its details the question's: its topic, secondary topics and skills, kind, …)
+  m.topics = [pm.topic, ...(pm.secondary_topics || []), ...(pm.skills || [])].filter(Boolean);
   for (const f of ["kind", "formulas", "routine", "challenging"]) if (pm[f] != null) m[f] = pm[f]; else if (part) delete m[f];
   roots.length = 0;
   return { whole: part ? `${label(part.label)} is now the question itself, with no parts.` : "The question has no parts now." };
@@ -731,7 +731,8 @@ function ptToParts(q, roots) {                               // the first part o
   if (q.ms?.q) { p._ms = q.ms.q; delete q.ms.q; }
   p.marks = q.marks || null;
   if (q.space != null) { p.space = q.space; delete q.space; }
-  p.meta = { topic: (m.topics || []).find(t => !dtIsSkill(t)) ?? null, skills: (m.topics || []).filter(dtIsSkill), ...Object.fromEntries(["kind", "formulas", "routine", "challenging"].filter(f => m[f] != null).map(f => [f, m[f]])) };
+  const content = (m.topics || []).filter(t => !dtIsSkill(t));
+  p.meta = { topic: content[0] ?? null, ...(content.length > 1 ? { secondary_topics: content.slice(1) } : {}), skills: (m.topics || []).filter(dtIsSkill), ...Object.fromEntries(["kind", "formulas", "routine", "challenging"].filter(f => m[f] != null).map(f => [f, m[f]])) };
   const stem = q.pieces.stem;                                // (the question's marks now its part's)
   if (stem) stem.objects = stem.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
 }

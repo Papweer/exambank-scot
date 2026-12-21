@@ -471,17 +471,18 @@ The panel's top line says marks, unit and what is left (`dtTopHtml`). It, or Que
 
 - **The question**: section, marks, unit; Reset the whole question; multiple choice's answer; what is missing, each a
   click from its part.
-- **Every part** in a table: marks, topic, kind, non-routine, challenging, and ⌄ for skills, relationships and parts it
-  uses. A label the course lacks (`unlabelled`) has no column.
+- **Every part** in a table: marks, topic, kind, non-routine, challenging, and ⌄ for other topics, skills, relationships
+  and parts it uses. A label the course lacks (`unlabelled`) has no column.
 
 A part picked shows its details in the panel: its name with its marks, − n + (the number alone); topic; kind;
 Non-routine and Challenging, two ticks on a line (unticked Non-routine is routine). Under More, folded (`ed-dtmore`) and
-naming those set: skills, relationships, the parts it uses and what a paper prints when they are left out (`given`,
-`dtGivens`, `givenFrame`). Skills and relationships show as tags with a menu (`dtSkillsPop`, `dtRelsPop`).
+naming those set: other topics, skills, relationships, the parts it uses and what a paper prints when they are left out
+(`given`, `dtGivens`, `givenFrame`). Other topics, skills and relationships show as tags with a menu (`dtOtherTopicsPop`,
+`dtSkillsPop`, `dtRelsPop`).
 
-**Derived labels** (`dtDerive`): marks the marked parts' sum; topics their topics and skills; unit the content unit with
-most marks; kind the kind with most; relationships all; routine when every part is; challenging when any is. A part's
-marks set its row's max mark (`dtSetMarks`).
+**Derived labels** (`dtDerive`): marks the marked parts' sum; topics their main topics, secondary topics and skills; unit
+the content unit with most marks; kind the kind with most; relationships all; routine when every part is; challenging when
+any is. A part's marks set its row's max mark (`dtSetMarks`).
 
 **Marks where they print** (`dtMarksAt`): a click on printed marks opens − n + over them; one undo step.
 

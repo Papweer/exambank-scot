@@ -15,16 +15,31 @@ const DT = { top: false, more: null };                      // (the details' win
 const dtKeys = (q = ED.q) => q.type === "mcq" || ptWhole(q) || dtMarkedWhole(q) ? ["q"] : dtLeaves(q).map(p => p.label);   // (a question of no parts, or marked whole: its own)
 const dtPart = (q, key) => q.parts?.find(p => p.label === key);
 const dtIsSkill = t => t?.startsWith("SKILLS.");
+const dtIsContent = t => !!t && !dtIsSkill(t) && unitOfTopic(t) !== "OFF";
 function dtGet(q, key, f) {
   const m = key === "q" ? q.meta || {} : dtPart(q, key)?.meta || {};
   if (key === "q" && f === "topic") return (m.topics || []).find(t => !dtIsSkill(t)) ?? null;   // (a multiple-choice question's: its own)
+  if (key === "q" && f === "secondary_topics") return (m.topics || []).filter(t => !dtIsSkill(t)).slice(1);
   if (key === "q" && f === "skills") return (m.topics || []).filter(dtIsSkill);
-  return m[f] ?? (f === "skills" || f === "formulas" ? [] : null);
+  return m[f] ?? (f === "skills" || f === "secondary_topics" || f === "formulas" ? [] : null);
 }
 function dtSet(q, key, f, v) {
   const m = key === "q" ? (q.meta ||= {}) : (dtPart(q, key).meta ||= {});
-  if (key === "q" && (f === "topic" || f === "skills")) m.topics = [f === "topic" ? v : dtGet(q, key, "topic"), ...(f === "skills" ? v : dtGet(q, key, "skills"))].filter(Boolean);
-  else if (v == null) delete m[f]; else m[f] = v;
+  if (key === "q" && (f === "topic" || f === "secondary_topics" || f === "skills")) {
+    const topic = f === "topic" ? v : dtGet(q, key, "topic");
+    const sec = (f === "secondary_topics" ? v : dtGet(q, key, "secondary_topics")).filter(t => t !== topic && dtIsContent(t));
+    const skills = f === "skills" ? v : dtGet(q, key, "skills");
+    m.topics = [...new Set([topic, ...(topic && unitOfTopic(topic) === "OFF" ? [] : sec), ...skills].filter(Boolean))];
+  } else if (f === "secondary_topics") {
+    const topic = m.topic, sec = (v || []).filter(t => t !== topic && dtIsContent(t));
+    if (sec.length && (!topic || unitOfTopic(topic) !== "OFF")) m.secondary_topics = sec; else delete m.secondary_topics;
+  } else {
+    if (v == null) delete m[f]; else m[f] = v;
+    if (f === "topic" && m.secondary_topics?.length) {
+      const sec = v && unitOfTopic(v) === "OFF" ? [] : m.secondary_topics.filter(t => t !== v);
+      if (sec.length) m.secondary_topics = sec; else delete m.secondary_topics;
+    }
+  }
   dtDerive(q);
 }
 function dtDerive(q) {                                      // the question's own labels, from its parts'
@@ -37,7 +52,7 @@ function dtDerive(q) {                                      // the question's ow
   const leaves = dtLeaves(q), most = f => { const by = {}; for (const p of leaves) { const v = f(p); if (v) by[v] = (by[v] || 0) + (p.marks || 0) + 0.001; }
     return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null; };
   q.marks = partsMarks(q, leaves);                          // (an either/or's: one alternative's)
-  m.topics = uniq(leaves.flatMap(p => [p.meta?.topic, ...(p.meta?.skills || [])]));
+  m.topics = uniq(leaves.flatMap(p => [p.meta?.topic, ...(p.meta?.secondary_topics || []), ...(p.meta?.skills || [])]));
   m.unit = most(p => !dtIsSkill(p.meta?.topic) && p.meta?.topic?.split(".")[0]) ?? m.unit ?? null;
   m.kind = most(p => p.meta?.kind);
   m.formulas = uniq(leaves.flatMap(p => p.meta?.formulas || []));
@@ -81,6 +96,19 @@ function dtSkillsPop(key) {                                 // the course's skil
       `<label class="check dt-rel"><input type="checkbox" data-dt="skill" data-k="${key}" value="${esc(t)}" ${on.includes(t) ? "checked" : ""}><span class="box">${icon("check")}</span><span>${esc(topicName(t))}</span></label>`).join("")}</div>
     <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
 }
+function dtOtherTopicsHtml(key) {
+  const on = dtGet(ED.q, key, "secondary_topics").filter(dtIsContent);
+  return `<div class="chips dt-skills">${on.map(t => `<span class="tag" title="${esc(topicName(t))}">${esc(shortTopic(t))}</span>`).join("")}${btn(on.length ? "Change" : "Add", on.length ? "edit" : "plus", { sm: true, attrs: `data-dt-act="other_topics" data-k="${key}"` })}</div>`;
+}
+function dtOtherTopicsPop(key) {
+  const main = dtGet(ED.q, key, "topic"), on = dtGet(ED.q, key, "secondary_topics"), by = {};
+  for (const [t, n] of Object.entries(C.tax.topics)) if (dtIsContent(t) && t !== main) (by[unitOfTopic(t)] ||= []).push([t, n]);
+  return `<div class="dt-pop dt-relpop"><b class="ed-poph">Other topics in ${esc(dtWhose(key))}</b>
+    <label class="field search">${icon("search")}<input type="search" data-dt-find placeholder="Find a topic" aria-label="Find a topic" autocomplete="off"></label>
+    <div class="dt-rellist">${Object.entries(by).map(([u, ts]) => `<div class="dt-relgroup"><span class="dt-relunit">${esc(C.tax.units[u] || u)}</span>${ts.map(([t, n]) =>
+      `<label class="check dt-rel" data-name="${esc(`${n} ${C.tax.units[u] || ""}`.toLowerCase())}"><input type="checkbox" data-dt="other_topic" data-k="${key}" value="${esc(t)}" ${on.includes(t) ? "checked" : ""}><span class="box">${icon("check")}</span><span>${esc(shortTopic(t))}</span></label>`).join("")}</div>`).join("")}</div>
+    <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
+}
 // non-routine and challenging, two ticks of one kind on a line (a routine part
 // unticked, as one not yet said)
 const DT_HARD = "Fewer than half of candidates get it right";
@@ -113,9 +141,9 @@ function dtDepsHtml(key) {                                  // the earlier parts
 // shorter, for the parts' list under it)
 function dtFieldsHtml(key, panel = false) {
   const q = ED.q, fld = (l, body) => `<div class="ed-fld"><span>${l}</span>${body}</div>`;
-  const skills = Object.keys(C.tax.topics).some(dtIsSkill), rels = Object.keys(C.tax.formulas || {}).length;
-  const rare = `${skills ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}${rels ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
-  const set = [skills && dtGet(q, key, "skills").length && "Skills", rels && dtGet(q, key, "formulas").length && C.profile.rels.group,
+  const others = Object.keys(C.tax.topics).filter(dtIsContent).length > 1, skills = Object.keys(C.tax.topics).some(dtIsSkill), rels = Object.keys(C.tax.formulas || {}).length;
+  const rare = `${others ? fld("Other topics", dtOtherTopicsHtml(key)) : ""}${skills ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}${rels ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
+  const set = [others && dtGet(q, key, "secondary_topics").length && "Other topics", skills && dtGet(q, key, "skills").length && "Skills", rels && dtGet(q, key, "formulas").length && C.profile.rels.group,
                key !== "q" && dtPart(q, key).depends_on?.length && "Depends on"].filter(Boolean);
   return `${panel || (key === "q" && !ptWhole(q) && !dtMarkedWhole(q)) ? "" : fld("Marks", dtMarksHtml(key))}
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
@@ -153,12 +181,12 @@ function dtCardHtml() {                                   // the window's: the q
     ${answer || warn || own ? `<div class="ed-details dt-wide">${answer || warn ? `<div class="dt-wcol">${answer}${warn}</div>` : ""}${own ? `<div class="dt-fields dt-wfields">${dtFieldsHtml("q")}</div>` : ""}</div>` : ""}${own ? "" : dtEveryHtml()}</section>`;
 }
 function dtEveryHtml() {                                    // every part's details in one table, a row's ⌄ for the rest
-  const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);
+  const q = ED.q, others = Object.keys(C.tax.topics).filter(dtIsContent).length > 1, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);
   const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 10) + (hard ? 0 : 10);   // (a label's column given to topic and kind)
   const rows = (q.parts || []).map(p => {
     const k = p.label, name = `<th><button class="ed-cname" data-pt="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th>`;
     if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(sum(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null), x => x.marks), "mark")}</td></tr>`;
-    const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="${span}"><div class="dt-mgrid">${skills ? `<div class="ed-fld dt-mwide"><span>Skills it also tests</span>${dtSkillsHtml(k)}</div>` : ""}
+    const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="${span}"><div class="dt-mgrid">${others ? `<div class="ed-fld dt-mwide"><span>Other topics</span>${dtOtherTopicsHtml(k)}</div>` : ""}${skills ? `<div class="ed-fld dt-mwide"><span>Skills it also tests</span>${dtSkillsHtml(k)}</div>` : ""}
       ${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}<div class="ed-fld"><span>Depends on</span>${dtDepsHtml(k)}</div></div></td></tr>` : "";   // (the skills, the widest, across the row and first)
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
       <td>${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${label(k)}`)}</td>
@@ -249,6 +277,7 @@ document.addEventListener("click", ev => {
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; } });
   if (a === "rels") return dtPopAt(t, dtRelsPop(k));
   if (a === "skills") return dtPopAt(t, dtSkillsPop(k));
+  if (a === "other_topics") return dtPopAt(t, dtOtherTopicsPop(k));
   edPopClose();
 });
 document.addEventListener("change", ev => {
@@ -259,6 +288,7 @@ document.addEventListener("change", ev => {
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
   if (f === "skill") return edChange(q => { const s = dtGet(q, k, "skills"); dtSet(q, k, "skills", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
+  if (f === "other_topic") return edChange(q => { const s = dtGet(q, k, "secondary_topics"); dtSet(q, k, "secondary_topics", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
   if (f === "given") {                                     // (a formula typed in it typeset, then drawn: edTypesetMissing)
     edChange(q => { const p = dtPart(q, k), runs = textRuns(t.value.trim(), txUsesMiddleDot()); if (runs.length) p.given = runs; else delete p.given; });
     return edTypesetMissing();

@@ -578,7 +578,7 @@ def offcheck(batch=None):
 
 # ---------- the classification files ----------
 
-LABELS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"] if f not in DROPPED] + (["material"] if MATERIALS else [])
+LABELS = [f for f in ["topic", "secondary_topics", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"] if f not in DROPPED] + (["material"] if MATERIALS else [])
 
 
 def merge():
@@ -613,6 +613,12 @@ def merge():
                         p[f] = values[key][f]
                 if p.get("material") == "none":     # (no material: nothing to say)
                     del p["material"]
+                sec = [t for t in dict.fromkeys(p.get("secondary_topics") or [])
+                       if t != p.get("topic") and not t.startswith(("SKILLS.", "OFF."))]
+                if p.get("topic", "").startswith("OFF.") or not sec:
+                    p.pop("secondary_topics", None)
+                else:
+                    p["secondary_topics"] = sec
                 if p.get("topic", "").startswith("SKILLS.") and p["topic"] not in p.get("skills", []):
                     p["skills"] = [p["topic"]] + p.get("skills", [])   # (a part with no content of its own: its skill as
                                                                         #  its topic and among its skills, fields.md)

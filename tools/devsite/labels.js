@@ -27,6 +27,7 @@ function partHtml(it, p) {
   const challenging = p.challenging ? `<span class="tag hard">Challenging</span>` : `<span class="tag easy">Not challenging</span>`;
   return `<div class="part"><span class="lab">${printed(p.label)}<br><span class="note">${p.marks} mark${p.marks === 1 ? "" : "s"}</span></span>
     ${field("Topic", topic(p.topic))}
+    ${p.secondary_topics?.length ? field("Secondary topics", p.secondary_topics.map(topic).join("; ")) : ""}
     ${p.skills?.length ? field("Skills", p.skills.map(topic).join("; ")) : ""}
     ${field("Kind", esc(p.kind || "–"))}
     ${field("Relationships", p.formulas?.length ? p.formulas.map(relationship).join("") : `<span class="note">none</span>`)}

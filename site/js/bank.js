@@ -221,6 +221,7 @@ function bkFaces(q) {
 function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs): what its pages need
   const m = q.meta || {}, created = new Date(q.created), bank = C?.byId[q.derived_from?.id], srcs = Object.keys(q.pieces || {}).filter(k => k.startsWith("source:"));
   const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
+    ...(p.meta?.secondary_topics?.length ? { secondary_topics: p.meta.secondary_topics } : {}),
     skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], routine: p.meta?.routine ?? null, challenging: p.meta?.challenging ?? null,
     ...(p.meta?.material ? { material: p.meta.material } : {}), depends_on: p.depends_on || [], given: p.given ?? null }));
   return { id: q.id, local: true, from: q.derived_from?.id ?? null, modified: q.modified,
@@ -442,7 +443,7 @@ function bkClean(q) {
   const key = v => v == null || (typeof v === "string" && BK_KEY.test(v)), keys = (v, re = BK_KEY) => v == null || (Array.isArray(v) && v.every(x => typeof x === "string" && re.test(x)));
   const frames = (fs, re = BK_KEY) => fs == null || (typeof fs === "object" && Object.entries(fs).every(([k, f]) => re.test(k) && bkFrameOk(f)));
   const part = p => p && typeof p === "object" && BK_KEY.test(p.label) && key(p.parent) && (p.marks == null || Number.isFinite(p.marks)) && (p.space == null || Number.isFinite(p.space))
-    && key(p.meta?.topic) && key(p.meta?.kind) && keys(p.meta?.skills) && keys(p.meta?.formulas, BK_REL) && keys(p.depends_on) && (p.given == null || Array.isArray(p.given) && p.given.every(r => typeof r?.s === "string" || typeof r?.tex === "string"));
+    && key(p.meta?.topic) && keys(p.meta?.secondary_topics) && key(p.meta?.kind) && keys(p.meta?.skills) && keys(p.meta?.formulas, BK_REL) && keys(p.depends_on) && (p.given == null || Array.isArray(p.given) && p.given.every(r => typeof r?.s === "string" || typeof r?.tex === "string"));
   const m = q?.meta || {};
   if (!q || typeof q !== "object" || !["mcq", "written"].includes(q.type) || !Number.isFinite(q.marks ?? 0) || !key(q.section) || (q.answer != null && !/^[A-Z]$/.test(q.answer))
       || !key(m.unit) || !keys(m.topics) || !key(m.kind) || !keys(m.formulas, BK_REL) || !keys(m.commands) || (m.summary != null && typeof m.summary !== "string")

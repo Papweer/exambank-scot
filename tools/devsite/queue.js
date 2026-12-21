@@ -54,9 +54,13 @@ export function tally() {
 
 /** each marked part with its labels (a multiple-choice question, or a written one not split, is one part "q") */
 export function marked(e) {
-  if (e.type === "mcq" || !e.parts.length)
-    return [{ label: "q", marks: e.marks, topic: e.topics[0], skills: e.topics.slice(1), kind: e.kind, formulas: e.formulas,
+  if (e.type === "mcq" || !e.parts.length) {
+    const rest = (e.topics || []).slice(1);
+    const secondary_topics = rest.filter(t => !t.startsWith("SKILLS."));
+    const skills = rest.filter(t => t.startsWith("SKILLS."));
+    return [{ label: "q", marks: e.marks, topic: e.topics[0], ...(secondary_topics.length ? { secondary_topics } : {}), skills, kind: e.kind, formulas: e.formulas,
               routine: e.routine, challenging: e.challenging, depends_on: [], given: null }];
+  }
   return e.parts.filter(p => p.marks != null);
 }
 

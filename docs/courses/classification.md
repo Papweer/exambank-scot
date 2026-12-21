@@ -41,7 +41,7 @@ The Python tools take `COURSE=<course>`, required.
 | answer | question | the index (the key) | Practice, a question's page |
 | also in | question | `identical.json` | "Also in …", Years, search |
 | command words | part | rules (`commandWords`, `vocabulary.json` `commands`) | Browse |
-| `topic`, `skills` | part | the model or hand | Browse, Practice, the builder |
+| `topic`, `secondary_topics`, `skills` | part | the model or hand | Browse, Practice, the builder |
 | `kind` | part | the model or hand | Browse, the booklets |
 | `relationships` | part | the model or hand | Browse |
 | `depends_on`, `given` | part | the model or hand | Practice, the builder |
@@ -61,7 +61,7 @@ A marked part is what the scheme gives marks to. Multiple choice, or a written q
 (`units()`). A part marked with another has no entry. An either/or has its alternatives' parts ("A", "B.ii"), its marks
 one's (`alternatives()`).
 
-A question's labels follow from its parts' (`labelsOf`): topics its parts' topics and skills, unit the content unit with
+A question's labels follow from its parts' (`labelsOf`): topics its parts' main topics, secondary topics and skills, unit the content unit with
 most marks (`SKILLS` only with no other), kind the kind with most, relationships every part's. Routine and challenging
 stay the parts' own, unless it is one part. Whether it is on the course is judged whole.
 
