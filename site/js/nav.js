@@ -24,15 +24,6 @@ const CATALOGUE = [
   ["Health and wellbeing", [["Physical education", ["Physical Education"]],
                             ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]], 5],
 ];
-// shown greyed until their questions are in; a course with data is shown as any other, its entry here then unused
-const COMING = {
-  "Cantonese": ["n5", "higher", "ah"], "Mandarin (Simplified)": ["n5", "higher", "ah"], "Mandarin (Traditional)": ["n5", "higher", "ah"],
-  "Urdu": ["n5", "higher"], "Gaelic (Learners)": ["n5", "higher", "ah"], "ESOL": ["n5", "higher"],
-  "Modern Studies": ["higher", "ah"], "Religious, Moral and Philosophical Studies": ["higher", "ah"], "Politics": ["higher"],
-  "Drama": ["n5", "higher"], "Media": ["higher"],
-};
-const comingSoon = (level, subject) => !courseWithData(level, subject)
-  && (!!COMING[subject]?.includes(level) || SITE.coming.some(([l, s]) => s === subject && l === levelOf(level)[1]));
 // the areas in three columns, the same on every level, so little moves as the level changes; an area a level has no
 // course in left out of its column. CP_LAST goes under the first column with the fewest areas at the level, which keeps
 // the columns' heights about even. Every area of CATALOGUE in one (the site test counts each level's courses listed)
@@ -168,7 +159,6 @@ function cpPicker(lv) {
 const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
 function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses:
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);   //  the same
-  if (comingSoon(lv, s)) return `<button class="cp-pill cp-soon" data-act="cp-soon" data-level="${lv}" data-subject="${esc(s)}" aria-disabled="true" aria-label="${name}: coming soon">${name}</button>`;   // (its "Coming soon" on hover or a tap: nav.css)
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
   const data = courseWithData(lv, s), tag = data ? `a href="${addressOf("home", null, data.id)}"` : "button";   // (a course's link, so a search engine
   return `<${tag} class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</${tag.split(" ")[0]}>`;
@@ -182,7 +172,7 @@ function cpBoxes(lv) {                                     // a level's areas in
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
   const box = area => {
     const [, all, tint] = CATALOGUE.find(([a]) => a === area);
-    const groups = all.map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s) || comingSoon(lv, s))]).filter(([, ss]) => ss.length);
+    const groups = all.map(([g, ss]) => [g, ss.filter(s => courseWithData(lv, s))]).filter(([, ss]) => ss.length);
     return groups.length ? `<section class="cp-box" style="--area: var(--u-${tint})"><h3 class="cp-box-h">${esc(area)}</h3><div class="cp-subs">${groups.map(sub).join("")}</div></section>` : "";
   };
   const cols = CP_COLUMNS.map(areas => areas.map(box).filter(Boolean));
@@ -238,7 +228,6 @@ document.addEventListener("click", ev => {
       return refillCourse();
     }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
-    case "cp-soon": t.classList.remove("tip"); void t.offsetWidth; t.classList.add("tip"); return;   // (its bubble again from the start)
     case "cp-pick": if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) pickCourse(d.level, d.subject); return;   // (a course's link: Ctrl, Cmd or Shift the browser's own, a tab or a window)
     case "settings": return openPop(t, settingsPop(), "settings-pop");
     case "clear-record": closePop(); return clearRecord();

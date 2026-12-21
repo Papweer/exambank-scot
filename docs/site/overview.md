@@ -40,9 +40,8 @@ beside a folder `x/`), a file where one exists, else the site's page (`Handler.s
 
 `site/build.py` empties its output folder and writes everything from `site/data/`, `js/`, `css/`, `fonts/`, `licences/`,
 `page.html`, `settings.py`, `hidden.json` and `node_modules/`. `site/data/` is in git; `site/build/` is not. A course
-in which no question has a topic is not built: the picker shows it as coming soon (`SITE.coming`), with the courses in
-`nav.js` `COMING` that have no data yet. In a course that is built, a question with no topic is left out as a hidden
-one is.
+in which no question has a topic is not built, so the picker doesn't list it. In a course that is built, a question with
+no topic is left out as a hidden one is.
 
 A course's part (`data/<course>/`, `<course>/question/`, `<course>/course.json`: `build_course`) is kept in
 `cache/site/courses/<course>/` with a hash of what it was made from (`course_key`): `build.py` itself, the course's entry

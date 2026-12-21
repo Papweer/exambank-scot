@@ -51,8 +51,7 @@ picker as the page (`cpPicker`). Each keeps its own level, and both have the sam
 It lists `SITE.courses`, arranged by `CATALOGUE`. Each course's pill is a link to its start page, so a search engine
 reading the site's start page finds every course; a click loads it and stays on the same page (`pickCourse`); a
 question's page or the editor goes to Browse; the site's start page goes to the course's. Ctrl, Cmd or Shift opens the
-link as the browser does. A course still to come is a dashed pill; a hover, a click or a tap shows Coming soon over it
-(`.cp-soon`, the `tip` class for a click or a tap).
+link as the browser does.
 
 ### Settings (`settingsPop`)
 
