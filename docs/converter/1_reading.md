@@ -693,7 +693,9 @@ Then:
   Arabic or Hebrew letter on the page (Higher Urdu's) has its letters, marks, signs and unnamed ligatures drawn
   (`rightToLeft()`), since the page holds them in the order they print and the site sets text left to right only. By
   font, not line: a Nastaliq word's glyphs step down off any one line. A Hebrew sign in another font stays text (an old
-  Windows font's minus read as the maqaf).
+  Windows font's minus read as the maqaf). Likewise, a font that prints a CJK character on the page has its CJK glyphs
+  drawn (`drawnCjk()`), since `sqa-font` has none; when the font sets no Latin letters on the page, its other non-space
+  glyphs (such as `KaiTi`'s `. . .` and commas) are drawn with it.
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt are one band, grown to their shading, the
   rules just over and under them, and adjoining empty shading. A box or table starting beside the titles is not such a
   rule. Titles side by side within one column's shading are a table nested in that cell. A shaded table header holding

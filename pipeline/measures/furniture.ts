@@ -67,6 +67,26 @@ function rightToLeft(pg: PageModel, mark: Uint8Array): void {
   if (fonts.size) for (let k = 0; k < g.n; k++) if (!mark[k] && fonts.has(g.font[k]!) && RTL_SIGN.test(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;
 }
 
+const CJK = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u;
+const CJK_SIGN = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}\u3000-\u303F\uFF00-\uFFEF\uFFFD]/u;
+
+// sqa-font has no CJK glyphs and falls back to its missing-glyph width, stretching justified lines and overlapping
+// trailing text (such as Higher Cantonese 2022–2024 MS). Keep inline punctuation (such as KaiTi's ". . .") with it
+// when the font sets no Latin letters on the page.
+function drawnCjk(pg: PageModel, mark: Uint8Array): void {
+  const g = pg.glyphs, cjk = new Set<number>(), latin = new Set<number>();
+  for (let k = 0; k < g.n; k++) {
+    const ch = g.c[k]!;
+    if (CJK.test(ch)) cjk.add(g.font[k]!);
+    else if (/[A-Za-z]/.test(ch)) latin.add(g.font[k]!);
+  }
+  if (!cjk.size) return;
+  for (let k = 0; k < g.n; k++) {
+    const f = g.font[k]!, ch = g.c[k]!;
+    if (!mark[k] && cjk.has(f) && !isSpace(ch) && (!latin.has(f) || CJK_SIGN.test(ch))) mark[k] = Furn.DRAWN_TEXT;
+  }
+}
+
 export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[]; footer: Float64Array; numbers: Float64Array } {
   const v = vocabulary(doc.course), paper = doc.course.parse(doc.source).kind === "paper", { letter, roman, capital, subroman } = v.labels;
   const f: DocCtx = { doc, prof, v, paper, columns: paper && doc.course.series(doc.source).layout !== "current",
@@ -87,6 +107,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
                                                                      //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
     rightToLeft(pg, mark);
+    drawnCjk(pg, mark);
     if (g.sheared) for (let k = 0; k < g.n; k++) if (!mark[k] && g.sheared[k] && !isSpace(g.c[k]!)) mark[k] = Furn.DRAWN_TEXT;   // (lettering sheared onto a face drawn
                                                                      //  in perspective: drawn as printed, the site's text turns but never shears)
     const shades: Box[] = [], pieces: Box[] = [], frames: Box[] = [];
