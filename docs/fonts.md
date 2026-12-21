@@ -36,7 +36,7 @@ Each source typeface is rendered as a bitmap and traced into new outlines rather
 
 ## Paper fonts in the project
 
-The published site holds none of the papers' fonts—no font files, outlines, or typeface names outside question content. Running `node pipeline/tools/fontcheck.ts` (optionally with `--build`, also run by `npm test`) scans for names from the face table and fails if any appear. Figures render directly from the paper pages with text converted to outlines, reproducing the page rather than embedding a font.
+The published site holds none of the papers' fonts—no font files, outlines, or typeface names outside question content. Running `node pipeline/tools/fontcheck.ts` (with `--build` for the build only, or a build's folder; `site/publish.py` runs it on the build it uploads) scans for names from the face table and fails if any appear. Figures render directly from the paper pages with text converted to outlines, reproducing the page rather than embedding a font.
 
 The tracing tools and conversion pipeline may read locally installed copies of fonts to render bitmaps and identify outline characters. `vocabulary.json` lists each required file and its hash under `references.files`, and `pipeline/core/fonts.ts` stops if a file is missing or does not match. No tool extracts font data from PDFs; when a PDF cannot name a glyph, the pipeline identifies it by shape.
 

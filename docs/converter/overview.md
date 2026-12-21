@@ -134,7 +134,7 @@ Details: [run_and_tools.md](run_and_tools.md).
 | 5 | `node pipeline/run/cli.ts serve` | The review page at `http://127.0.0.1:8770/` | [6_checks.md](6_checks.md#the-review-page) |
 | 6 | `.venv/bin/python tools/classify.py …` and the other classification tools | The labels | [../courses/classification.md](../courses/classification.md) |
 | 7 | `node pipeline/run/cli.ts export-site --course C` | Writes `site/data/<course>/` and `site/data/courses.json` | [5_assembly.md](5_assembly.md) |
-| 8 | `.venv/bin/python site/build.py`, then `npm test` | The site built, walked, and checked clean of the papers' fonts | [../site/overview.md](../site/overview.md) |
+| 8 | `.venv/bin/python site/build.py`, then `npm test` and `node pipeline/tools/fontcheck.ts` | The site built, tested, and checked clean of the papers' fonts | [../site/overview.md](../site/overview.md) |
 
 `--all-courses` in place of `--course C` runs every course in one process, which suits light commands such as `index
 --check`. A new course: [../courses/adding_a_course.md](../courses/adding_a_course.md).

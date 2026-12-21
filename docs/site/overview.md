@@ -300,7 +300,7 @@ nothing.
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds apart and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. It stops on uncommitted `site/data`, a course the manifest does not record or records as mixed, and the review's gate on the questions the site shows (`verdicts.ts --all-courses --gate --strict`); `--unchecked` goes past them. Where `/tmp` is in memory: `TMPDIR=~/.cache/exambank-publish` |
+| `.venv/bin/python site/publish.py` | Builds apart and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. It stops on uncommitted `site/data`, a course the manifest does not record or records as mixed, and the review's gate on the questions the site shows (`verdicts.ts --all-courses --gate --strict`); `--unchecked` goes past them. The papers' fonts in the build (`fontcheck.ts`) stop it always. Where `/tmp` is in memory: `TMPDIR=~/.cache/exambank-publish` |
 | `… publish.py --dry-run` | Builds and checks, uploading nothing |
 | `npx wrangler login` (once) | Or an API token in `CLOUDFLARE_API_TOKEN` |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | The versions |

@@ -9,7 +9,8 @@ Nothing is published that the checks stop: site/data with changes not committed 
 public is a commit's); a course the export manifest (site/data/manifest.json, export-site's) does not record, or records
 as made by more than one converter; a Wrong verdict, or a malformed side no holding OK verdict clears, in a question the site shows
 (pipeline/tools/verdicts.ts --gate, which reads the review files and reports on this machine). A dry run says what they
-found and goes on; --unchecked publishes past them, saying so.
+found and goes on; --unchecked publishes past them, saying so. The papers' fonts in the finished build
+(pipeline/tools/fontcheck.ts) stop it always.
 """
 import argparse
 import json
@@ -56,6 +57,8 @@ def main():
         out = Path(tmp) / "site"
         build.main(out, fresh=True)                        # (every course built again: nothing taken from a last build)
         sys.stdout.flush()                                 # (the build's lines before Wrangler's)
+        if subprocess.run(["node", "pipeline/tools/fontcheck.ts", str(out)], cwd=build.ROOT).returncode:
+            sys.exit("Nothing published: the build names or holds the papers' fonts")
         deploy = ["npx", "wrangler", "deploy", "-c", str(CONFIG), "--assets", str(out), *(["--dry-run"] if args.dry_run else [])]
         if subprocess.run(deploy, cwd=build.ROOT).returncode:
             sys.exit("Wrangler failed: nothing published")

@@ -49,5 +49,5 @@ The public repository omits the exam papers and all files generated from them. S
 - The converter uses no models and flags any formula that its rules cannot parse.
 - Part trees are protected because labels are keyed by part label. Running `cli.ts index` will not write a changed part tree unless you pass `--accept-parts`.
 - The question editor preserves every per-item setting stored by the converter. Formula settings, tracking, and `kern: 0` remain hidden data, while all other settings can be edited.
-- The website never includes the exam papers' own fonts ([fonts.md](fonts.md)), and `npm test` fails if the build or dataset references one.
+- The website never includes the exam papers' own fonts ([fonts.md](fonts.md)), and `site/publish.py` publishes nothing if the build references one.
 - Run heavy operations on one course per call, because a worker retains the documents for every course it processes.

@@ -15,7 +15,8 @@
 //     build's .woff2 are made from).
 // Third-party libraries published as their authors made them (build/mathjax, mathlive, qrcode, pdf-lib, and ui-fonts:
 // the pages' own fonts, from their @fontsource packages) are not the papers'.
-//   node pipeline/tools/fontcheck.ts [--build]   (--build: site/build/ only) -> exit 1 listing each finding
+//   node pipeline/tools/fontcheck.ts [--build | DIR]   (--build: site/build/ only; DIR: a build elsewhere, as
+//   site/publish.py checks before it uploads) -> exit 1 listing each finding
 
 import fs from "node:fs";
 import path from "node:path";
@@ -116,7 +117,7 @@ export function fontcheck(dirs: readonly string[]): string[] {
 
 if (import.meta.main) {
   const build = path.join(ROOT, "site", "build"), data = path.join(ROOT, "site", "data");
-  const found = fontcheck(process.argv.includes("--build") ? [build] : [build, data]);
+  const arg = process.argv[2], found = fontcheck(arg === "--build" ? [build] : arg ? [path.resolve(arg)] : [build, data]);
   for (const f of found.slice(0, 50)) process.stdout.write(`${f}\n`);
   process.stdout.write(found.length ? `fontcheck: ${found.length} findings\n` : "fontcheck: the site names none of the papers' fonts\n");
   process.exitCode = found.length ? 1 : 0;
