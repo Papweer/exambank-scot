@@ -4,7 +4,6 @@
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
-import { hasChar } from "../core/site.ts";
 import { compact, matchFixed, matchFixedWhole, setUpNumbers, type Fixed } from "../core/vocabulary.ts";
 import { covers } from "../pdf/covers.ts";
 import { isBlack, isFallback, isTrebuchetMS, lookOf, type Family } from "../pdf/faces.ts";
@@ -292,12 +291,11 @@ export function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
                                                           //  a face near nor a drawing: a key, N5 Chemistry 2015 P1 Q13's in Myriad;
                                                           //  never a word set round a curve, a glyph to a line, AH Graphic
                                                           //  Communication 2025's, nor a seat map's or a section mark's letter)
-      if (run.length <= INLINE_MAX && run.every((k) => hasChar(g.c[k]!)) && (beside(TOUCH) || (run.every((k) => !ASCII_WORD.test(g.c[k]!)) && beside(SIGN_GAP)))) continue;
+      if (run.length <= INLINE_MAX && (beside(TOUCH) || (run.every((k) => !ASCII_WORD.test(g.c[k]!)) && beside(SIGN_GAP)))) continue;
       for (const k of run) mark[k] = Furn.DRAWN_TEXT;   // (part of a set word, AH Chemistry 2020 P2 Q11's iodine I in Tahoma, "I₂"; or a
     }                                                   //  sign or a stop set in another face beside its words, borrowed, or old Higher
   }                                                     //  Mathematics 2012's stops in Comic Sans: a label's or a hand's letters and
-                                                        //  digits stand apart, N5 CS 2023's entries 0.3 em after their printed colons;
-                                                        //  never a character sqa-font lacks, Higher Cantonese 2024's "陳萍")
+                                                        //  digits stand apart, N5 CS 2023's entries 0.3 em after their printed colons)
   for (let k = 0; k < g.n; k++) if (ln.line[k] === -1 && open(k) && ours(k)) mark[k] = Furn.DRAWN_TEXT;
   for (let l = 0; l < ln.n; l++) {                  // (a set sign or two touching a drawn label, and no set word, go with it: N5
     const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!)).filter((k) => !isSpace(g.c[k]!));   //  Mathematics 2016

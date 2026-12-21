@@ -243,7 +243,7 @@ export class Builder {
     if (!drawn.length) return null;
     const under = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
     if (!under.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...under.map((t) => t.size))) return null;
-    const sign = this.signGlyph(drawn, bar.y, undefined, Math.max(...under.map((t) => t.size))), index = this.indexOf(sign), body = this.radicand(under);
+    const sign = this.signGlyph(drawn, bar.y), index = this.indexOf(sign), body = this.radicand(under);
     return this.finish(this.root(sign, [...bar.drawings], body, index), [...index, ...body], [...bar.drawings, ...drawn], null);
   }
 
@@ -394,14 +394,14 @@ export class Builder {
     const snug = body.length > 0 && Math.min(...glyphs.map((t) => t.y - bar.y)) <= 1.6 * em && sign.sign[2] - sign.sign[0] <= 1.5 * em
       && sign.sign[3] >= Math.max(...glyphs.map((t) => t.y)) - 0.2 * em;
     if (!snug || !body.some(alnum)) return null;
-    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign, em), index = this.indexOf(glyph), pile = this.radicand(body);
+    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign), index = this.indexOf(glyph), pile = this.radicand(body);
     return this.finish(this.root(glyph, [], pile, index), [...index, ...pile], [...sign.drawings], null);
   }
 
   /** a √ drawn as line art, as a glyph for the tree (its drawings with it) */
-  private signGlyph(drawings: readonly number[], y: number, box?: Box, size = this.ctx.size): MG {
+  private signGlyph(drawings: readonly number[], y: number, box?: Box): MG {
     const bs = drawings.map((d) => this.ctx.sh.box(d)), b: Box = box ?? [Math.min(...bs.map((r) => r[0])), y, Math.max(...bs.map((r) => r[2])), Math.max(...bs.map((r) => r[3]))];
-    return { kind: "g", k: -1, c: "√", size, x: b[0], y: b[3], a0: b[0], a1: b[2], box: b, ink: b, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [...drawings] };
+    return { kind: "g", k: -1, c: "√", size: this.ctx.size, x: b[0], y: b[3], a0: b[0], a1: b[2], box: b, ink: b, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [...drawings] };
   }
 
   /** a root's index: script-size glyphs at its sign's upper left, a letter or digit among them (a small bracket or ∫ set

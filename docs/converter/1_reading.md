@@ -686,7 +686,7 @@ Then:
   shape by its fill rule. A thin rule never covers.
 - **Drawn text** (`unknown_faces: "drawn"`, all courses): on a paper, a glyph in the `other` family, or a `sans` face
   that is not Trebuchet MS, neither the body's face; or a Black or Heavy sans cut. Not a run of two glyphs or fewer,
-  each one `sqa-font` has (never Higher Cantonese 2024's "陳萍"), kept in a line set as text (touching a set glyph, or
+  kept in a line set as text (touching a set glyph, or
   with no ASCII letter or digit near one), nor a course's option letter alone on its line. A sign or two set as text
   touching a drawn label goes with it. A line's text that its clip cuts (`clipped()`) is drawn, never in an equation
   object's window. On a paper, a glyph no name reads is drawn, never set as "�". On any document, a font that prints an
