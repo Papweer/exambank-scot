@@ -15,7 +15,7 @@ web("a subject chosen on the first visit is there on the next", { at: "" }, asyn
   await page.click('[data-act="course-menu"]:visible');
   await page.click('[role="dialog"] [data-act="cp-level"][data-v="n5"]');
   await page.click('[role="dialog"] [data-act="cp-pick"][data-level="n5"][data-subject="Mathematics"]');
-  await shows(page, "National 5 Mathematics");
+  await shows(page, "National 5 Mathematics", '[data-act="course-menu"]');
   await gone(page, '[role="dialog"]');
 });
 

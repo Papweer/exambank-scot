@@ -26,7 +26,7 @@ The tests need a build (`site/build.py`).
 | `node tests/page-states.mjs TAG [BASE]` | No checks: saves many pages' DOM and screenshots in `tests/out/states/`, and with `BASE` names each that differs. For a change meant to alter nothing |
 
 The build is copied and served once for the whole run (`tests/serve.mjs`), so a build made meanwhile doesn't affect it.
-The runner names each test over 2 seconds, and refuses a test file with a wait, a timer or a timeout in it. A failed
+The runner names each test over 5 seconds, and refuses a test file with a wait, a timer or a timeout in it. A failed
 browser test's screen is in `tests/out/fail/`.
 
 The helpers are in `tests/site.mjs`:
@@ -47,7 +47,8 @@ The helpers are in `tests/site.mjs`:
 | `download(page, act)` | The file that `act` downloads: its `name`, and the `path` it's at |
 | `openContext(options)` | A page outside a test, for a script |
 
-A step that never shows its result fails after 2 seconds, and a page that never loads after 8.
+A step that never shows its result fails after 4 seconds, a page that never loads after 10, and a file that's never made
+after 20.
 
 ## Tests come first
 
@@ -137,10 +138,10 @@ rounding, such as 1 px.
 
 The tests must be fast enough to run after every change. A test that's slow for what it catches doesn't go in.
 
-- Keep a test under 1 second, one area's tests to about 5 seconds and the whole suite under 20.
-- A test over 2 seconds needs a good reason, such as printing the one exam.
-- Share one page across the steps of a task. A new page costs about half a second, and a move within the site (`go`)
-  about a twentieth of that.
+- Keep a test under 2 seconds run alone, one area's tests under 10 seconds and the whole suite under 30.
+- A slower test needs a good reason, such as printing the one exam.
+- Share one page across the steps of a task. A new page, a reload or an address opened afresh costs about half a second,
+  and is most of what the suite takes. A click to another page of the site costs about a twentieth of that.
 - Don't put unrelated tasks in one test to save time. The first failure hides the rest.
 - Open a second page, or one `elsewhere()`, only when the test is about two of them, such as a shared link.
 

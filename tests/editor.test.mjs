@@ -148,6 +148,24 @@ web("a figure goes where it's dragged, alone, and is resized in proportion", { .
   near(back.width, was.width, "as wide as it was");
 });
 
+web("things picked together are lined up on the edge asked for", { ...STILL, at: edit(TRAIN) }, async page => {
+  await press(page, run(page, STEM, "A train consists"));
+  const last = await run(page, STEM, "friction").boundingBox();
+  await page.keyboard.down("Shift");
+  await page.mouse.click(last.x + 20, last.y + 8);
+  await page.keyboard.up("Shift");
+  const edges = async () => { const [a, b] = [await box(page, "o2"), await box(page, "o9")]; return [a.x, b.x, a.x + a.width, b.x + b.width]; };
+  const was = await edges();
+  assert.ok(Math.abs(was[2] - was[3]) > 50, "the two texts end apart");
+  await page.click('[data-ed="align"][data-v="r"]');
+  const right = await edges();
+  near(right[3], right[2], "they end together");
+  near(right[2], was[2], "at the end of the longer one");
+  await page.click('[data-ed="align"][data-v="l"]');
+  const left = await edges();
+  near(left[1], left[0], "they start together");
+});
+
 web("a text added between two others moves down only what's under it", { ...STILL, at: edit(TRAIN) }, async page => {
   await run(page, STEM, "accelerating along").waitFor();
   const before = await words(page, STEM);

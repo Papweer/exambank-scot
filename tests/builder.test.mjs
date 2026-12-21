@@ -1,11 +1,12 @@
 import * as mupdf from "mupdf";
 import fs from "node:fs";
-import { web, visit, reload, shows, gone, until, download, paperAt, assert, PHONE } from "./site.mjs";
+import { web, visit, reload, shows, gone, until, download, paperAt, codes, assert, PHONE } from "./site.mjs";
 
 // 2026 Paper 1 Questions 1 and 2 (1 mark each), 2020 Paper 2 Question 2 (9 marks), 2026 Paper 2 Question 1 (14 marks)
 const FOUR = "A0BA0CApCA1B";
 const TRAIN = "modern_2020_p2_q2";                // (a) 4 marks, (b)(i) 3, (b)(ii) 2
 const row = (page, id) => page.locator(`[role="listitem"][data-id="${id}"]`);
+const toSection2 = page => page.click('[data-act="bd-jump"][data-v="2"]');   // a page is drawn as it nears the screen
 const contents = page => page.locator('[data-act="bd-qmenu"]').evaluateAll(l => l.map(b => b.dataset.id));
 async function fromMenu(page, id, act) {
   await row(page, id).hover();
@@ -19,8 +20,7 @@ const tops = (page, id) => page.locator(`#main [data-item="${id}"][data-key]`).e
 });
 
 // ---------- the one printed exam: 2026, both papers and the marking scheme ----------
-const letters = (from, to) => Array.from({ length: to.charCodeAt() - from.charCodeAt() + 1 }, (_, i) => String.fromCharCode(from.charCodeAt() + i));
-const EXAM = [...letters("B", "Z").map(c => `A0${c}`), ...letters("B", "O").map(c => `A1${c}`)].join("");
+const EXAM = codes("A0", 25) + codes("A1", 14);
 const KEY = "ABCCCBADEDDEECABECABDCBDC";          // the printed marking instructions' answers to Paper 1
 const upTo = n => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -51,8 +51,11 @@ web("a whole exam prints with every question, mark, picture and answer", { at: p
   assert.deepEqual(numbers(paper1), upTo(25), "Section 1's questions in order");
   assert.deepEqual(numbers(paper2.slice(2)), upTo(14), "Section 2's questions in order");
   assert.deepEqual(numbers(answers), [...upTo(25), ...upTo(14)], "the marking scheme's questions in order");
-  const margin = paper2.flatMap(p => p.lines.filter(l => /^\d{1,2}$/.test(l.text) && l.left > 505 && l.left < 530).map(l => Number(l.text)));
-  assert.equal(margin.reduce((a, b) => a + b), 130, "the marks in Section 2's margin add up to its total");
+  // the numbers alone on their lines whose middle is in a column, `from` to `to` points across, added up
+  const column = (pages, from, to) => pages.flatMap(p => p.lines).filter(l => /^\d{1,2}$/.test(l.text) && (l.left + l.right) / 2 > from && (l.left + l.right) / 2 < to)
+    .reduce((sum, l) => sum + Number(l.text), 0);
+  assert.equal(column(paper2, 510, 530), 130, "the marks in Section 2's margin add up to its total");
+  assert.equal(column(answers, 330, 346), 130, "and so do those in its marking scheme");
   const key = answers.flatMap(p => p.lines).filter(l => /^[A-E]$/.test(l.text)).map(l => l.text).join("");
   assert.equal(key.slice(0, 25), KEY, "Section 1's answers are the printed ones");
 
@@ -98,22 +101,29 @@ async function leaveOutA(page) {                   // by keyboard
 }
 
 web("a part left out leaves the paper, its marks and its scheme, and comes back", { at: paperAt(FOUR, { cover: true }), context: { reducedMotion: "reduce" } }, async page => {
+  await toSection2(page);
   await shows(page, "Total marks — 25");
   await fromMenu(page, TRAIN, "bd-parts");
   await page.locator(`#main [data-item="${TRAIN}"][data-key="a"]`).scrollIntoViewIfNeeded();
   await page.click('[data-act="bd-pdrop"][data-part="a"]');
   await shows(page, "4 questions · 21 marks");
+  await toSection2(page);
   await shows(page, "Total marks — 21");
   await gone(page, `#main [data-item="${TRAIN}"][data-key="a"]`);
   await page.click('[data-act="bd-jump"][data-v="ms"]');
+  await row(page, TRAIN).click();
   await shows(page, "The passenger and engine are travelling at the same velocity");
   assert.doesNotMatch(await page.locator("#main").innerText(), /3·0759/, "the answer to part (a) is gone");
-  await page.click('[data-act="bd-jump"][data-v="2"]');
+  await toSection2(page);
   await page.click('[data-act="bd-pkeep"]');
   await shows(page, "4 questions · 25 marks");
-  await shows(page, "Total marks — 25");
+  await page.mouse.move(675, 600);
+  await page.mouse.wheel(0, 800);                 // (it's printed on the next page)
   await shows(page, "Determine the tension");
+  await toSection2(page);
+  await shows(page, "Total marks — 25");
   await page.click('[data-act="bd-jump"][data-v="ms"]');
+  await row(page, TRAIN).click();
   await shows(page, "3·0759");
 });
 
@@ -141,6 +151,7 @@ web("a taller answer space moves only what's under it", { at: paperAt("ApC") }, 
 
 web("questions numbered throughout have the same numbers in the marking scheme", { at: paperAt(FOUR) }, async page => {
   const number = n => until(page, ([id, n]) => document.querySelector(`#main [data-item="${id}"][data-first]`)?.innerText.match(/^\s*(\d+)\./m)?.[1] === n, [TRAIN, String(n)]);
+  await toSection2(page);
   await number(1);
   await page.click('[data-act="bd-set"][data-k="numbering"][data-v="throughout"]');
   await number(3);
@@ -150,6 +161,7 @@ web("questions numbered throughout have the same numbers in the marking scheme",
 });
 
 web("a cover's words and boxes are kept", { at: paperAt(FOUR, { cover: true }) }, async page => {
+  await toSection2(page);
   await shows(page, "Scottish candidate number");
   await page.click('[data-act="cv-open"]');
   await page.locator('[data-cv="date"]:visible').first().click();
@@ -157,8 +169,9 @@ web("a cover's words and boxes are kept", { at: paperAt(FOUR, { cover: true }) }
   await page.locator('label:has([data-act="cv-field"][data-v="scn"])').click();
   await page.click('[data-act="cv-done"]');
   await reload(page);
-  await shows(page, "Friday 13 November");
-  assert.doesNotMatch(await page.locator("#main").innerText(), /Scottish candidate number/, "the box taken off");
+  await toSection2(page);
+  await shows(page, "Friday 13 November", "#bd-book-2");
+  assert.doesNotMatch(await page.locator("#bd-book-2").innerText(), /Scottish candidate number/, "the box taken off");
 });
 
 // ---------- the page around it ----------
@@ -181,6 +194,7 @@ web("a shared paper opens the same in another browser", { at: paperAt(FOUR, { co
   const other = await elsewhere();
   await visit(other, new URL(link).pathname.slice(1) + new URL(link).hash);
   await shows(other, "4 questions · 21 marks");
+  await toSection2(other);
   await shows(other, "Total marks — 21");
   assert.deepEqual(await contents(other), await contents(page), "the same questions in the same order");
 });

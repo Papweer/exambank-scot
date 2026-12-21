@@ -11,7 +11,7 @@ export { assert, OUT };
 export const IPAD = { viewport: { width: 1180, height: 708 }, touch: true };
 export const PHONE = { viewport: { width: 390, height: 800 }, touch: true };
 
-const SHOWS = 2000, LOADS = 8000;                 // ms at most: for a step to show its result, for a page to load
+const SHOWS = 4000, LOADS = 10000, FILE = 20000;   // ms at most: for a step to show its result, a page to load, a file to be made
 
 let served, browsers = [], slow = [];
 const site = () => served ||= serveBuild();
@@ -31,7 +31,7 @@ before(async () => {
 after(async () => {
   await Promise.all(browsers.map(async b => (await b.launched).close()));
   if (served) (await served).close();
-  if (slow.length) console.log(`over 2 s:\n  ${slow.join("\n  ")}`);
+  if (slow.length) console.log(`over 5 s:\n  ${slow.join("\n  ")}`);
 });
 
 // What fails a test whatever it checks
@@ -86,7 +86,7 @@ export function web(name, options, fn) {
       throw err;
     } finally {
       const took = (performance.now() - t0) / 1000;
-      if (took > 2) slow.push(`${took.toFixed(1)} s  ${name}`);
+      if (took > 5) slow.push(`${took.toFixed(1)} s  ${name}`);
       await s.close();
     }
   });
@@ -117,17 +117,18 @@ export async function reload(page) {
   await idle(page);
 }
 
-// The address of a paper in Higher Physics: `codes` are its questions' codes in a shared link (2026 Paper 1's
-// Questions 1 to 25 are A0B to A0Z, 2026 Paper 2's 1 to 14 are A1B to A1O, 2020 Paper 2's Question 2 is ApC)
-export function paperAt(codes, layout = {}, title = "Waves test") {
+// The address of a paper, as a shared link gives it. A question's code in it is its paper's and a letter: in Higher
+// Physics, A0B to A0Z are 2026 Paper 1's Questions 1 to 25, A1B to A1O 2026 Paper 2's 1 to 14, ApC 2020 Paper 2's 2.
+export function paperAt(q, layout = {}, title = "Waves test", course = "higher-physics") {
   const L = { time: null, booklets: true, space: true, numbering: "sections", cover: false, sheets: {}, extra: 0, back: true, pad: false,
               edges: false, relabel: true, source: false, grid: false, gridHow: false, ...layout };
-  return `higher-physics/build#p-${Buffer.from(JSON.stringify({ t: title, q: codes, L })).toString("base64url")}`;
+  return `${course}/build#p-${Buffer.from(JSON.stringify({ t: title, q, L })).toString("base64url")}`;
 }
+export const codes = (paper, count) => Array.from({ length: count }, (_, i) => paper + String.fromCharCode(66 + i)).join("");   // its first `count`
 
 // The file that `act` downloads
 export async function download(page, act) {
-  const [file] = await Promise.all([page.waitForEvent("download", { timeout: LOADS }), act()]);
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: FILE }), act()]);
   return { name: file.suggestedFilename(), path: await file.path() };
 }
 

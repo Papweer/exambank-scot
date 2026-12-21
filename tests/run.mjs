@@ -19,7 +19,7 @@ const files = named.length ? all.filter(f => named.some(w => names(w, f))) : all
 const patterns = words.filter(w => !named.includes(w));
 
 const WAITS = /\b(waitForTimeout|setTimeout|setInterval|setDefaultTimeout)\b|\btimeout\s*:/;
-const waiting = files.filter(f => !fs.readFileSync(path.join(HERE, f), "utf8").includes("old-site.mjs")).flatMap(f => fs.readFileSync(path.join(HERE, f), "utf8").split("\n")
+const waiting = files.flatMap(f => fs.readFileSync(path.join(HERE, f), "utf8").split("\n")
   .flatMap((line, i) => WAITS.test(line) ? [`tests/${f}:${i + 1}: ${line.trim()}`] : []));
 if (waiting.length) { console.error(`A test can't wait or set a timeout (docs/site/testing.md, "Writing a test"):\n${waiting.join("\n")}`); process.exit(1); }
 

@@ -250,9 +250,8 @@ printed size. Never CSS `zoom`: WebKit draws no zoomed text below 9 px. The one 
 
 | Command | What it checks |
 |---|---|
-| `npm test` (`tests/core.test.mjs`) | The model against golden placements; `wordsOf`, `textBox`, `textRise`; compaction and re-breaking on made-up frames |
+| `node tests/run.mjs core` (`tests/core.test.mjs`) | Each word of four printed pieces (options, a figure, a marking scheme's table, justified lines) is within 0.7 pt of where its paper's PDF has it |
 | `npm run test:pipeline` | MathJax's tuning and the glyph sheet |
 
-**The golden placements**, `tests/layout_golden.json`: texts from the papers' frames, each with the placement every line
-must keep, to 0.001 pt. Anything that moves one fails. It has no generator: a deliberate change rewrites its placements
-and `about`.
+Compaction and re-breaking are tested where they're used: the builder's answer spaces and the editor's texts
+([testing.md](testing.md)).

@@ -103,7 +103,7 @@ Writes `site/data/<course>/` and `site/data/courses.json` ([5_assembly.md](5_ass
 | `npm run check` | `tsc`: the pipeline type-checked |
 | `npm run test:pipeline` | The unit tests in six processes, about 15 s |
 | `npm run test:slow` | The determinism, seeded-fault, key and review page tests |
-| `npm test` | The core's layout cases, the website's tests and the fonts check ([../site/testing.md](../site/testing.md)) |
+| `npm test` | The rendering core against printed papers, and the website's tests ([../site/testing.md](../site/testing.md)) |
 
 ## Workers, scheduling and limits
 
@@ -243,7 +243,7 @@ To keep a copy, use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain c
 | shared | `node pipeline/tools/shared.ts --course C [ids…]` | Pairs of pieces crossing their border |
 | names | `node pipeline/tools/names.ts --course C` | Characters proposed by shape ([1_reading.md](1_reading.md#the-naming-tool)) |
 | acceptreadings | `node pipeline/tools/acceptreadings.ts COURSE…` | Clusters read surely, accepted unreviewed |
-| fontcheck | `node pipeline/tools/fontcheck.ts [--build]` | The site's files clean of the papers' fonts; part of `npm test` |
+| fontcheck | `node pipeline/tools/fontcheck.ts [--build \| DIR]` | The site's files clean of the papers' fonts; `site/publish.py` runs it on the build it uploads |
 | scheme-lines | `.venv/bin/python pipeline/tools/scheme-lines.py [course …]` | Every line a scheme prints against the site's text, after an export: sees a line simply absent (about two minutes) |
 | furnlog | `node pipeline/tools/furnlog.ts COURSE… > furn.tsv` | Every furniture decision; two logs diffed by their first five columns show what a change takes or releases |
 | fit-mathjax, fit-fences | `node tools/fit-mathjax.ts`, `fit-fences.ts` | [4_formulas.md](4_formulas.md#fitting-the-tuning) |
@@ -359,7 +359,7 @@ A failure prints as `FAILED <course> <id> <stage> [<code>] <message> (at <node>)
 | `npm run check` | Types |
 | `npm run test:pipeline` | `pipeline/test/<area>/*.test.ts`, on synthetic input and small extracts. Six shards, each one process (`--test-isolation=none`), so a test leaves no state behind. `node --test FILE` runs one |
 | `npm run test:slow` | `determinism.slow.ts`: a sample with one worker and with four, byte for byte. `seeds.slow.ts`: seeded faults on clean sides, each flagged as `seeds.json` records, controls clean (`SEEDS_RECORD=1`, `SEEDS_KEEP=1`; `pick_seeds.py` re-picks). `keys.slow.ts`: every key read a second way by `pdftotext`, at every index landing. `reviewpage.slow.ts`: the review page in Chromium |
-| `npm test` | After a site export: the core, the site walked, `fontcheck.ts` |
+| `npm test` | After a site export: the core and the website's tests |
 
 ## Pitfalls
 

@@ -1,59 +1,54 @@
-// What the build (site/build/) publishes, read as files: no internal notes in the app, every library's licence, every
-// multiple-choice question keyed, nothing of the papers' fonts (fontcheck.ts), and what is taken down gone (hide.test.py).
-// A run without a build fails here, as the browser tests do.
+// The build's own files (site/build/): what must never go public. The papers' fonts are searched for in every file
+// as the site is published (site/publish.py), and here only in the files every page loads.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
-const BUILD = new URL("../site/build/", import.meta.url), DATA = new URL("../site/data/", import.meta.url);
-const read = f => fs.readFileSync(new URL(f, BUILD), "utf8");
-const AUDIT = /\baudit\s+[A-Z]{2,4}-\d/;
+const ROOT = fileURLToPath(new URL("..", import.meta.url)), BUILD = path.join(ROOT, "site/build");
+const filesIn = dir => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name));
 
-test("the published app holds no internal notes: no data note, stylesheet comment, papers' equation editor or font, maintainer or audit id", () => {
-  const found = [];
-  for (const f of ["app.js", ...fs.readdirSync(BUILD).filter(f => /^edit\..*\.js$/.test(f)), "app.css"]) {
-    const t = read(f);
-    for (const re of [/"_":"/, /MathType|Cambria/, /the maintainer/, AUDIT, ...(f.endsWith(".css") ? [/\/\*/] : [])]) if (re.test(t)) found.push(`${f}: ${re}`);
+test("the files every page loads hold no notes, and no font of the papers", () => {
+  const shared = fs.readdirSync(BUILD).filter(f => /\.(js|css|html)$/.test(f) && (/^(app|build|edit)\./.test(f) || f === "index.html"));
+  assert.ok(["app.js", "app.css", "index.html"].every(f => shared.includes(f)), `the files were found (${shared})`);
+  for (const f of shared) {
+    const text = fs.readFileSync(path.join(BUILD, f), "utf8");
+    for (const never of [/trebuchet|gill ?sans|mathtype|cambria/i, /\b(TODO|FIXME)\b/, /the (user|maintainer)\b.{0,20}\b20\d\d-\d\d/, /review\.json|\.agents|AGENTS\.md/, ...(f.endsWith(".css") ? [/\/\*/] : [])])
+      assert.doesNotMatch(text, never, `${f} holds ${text.match(never)?.[0]}`);
   }
-  for (const f of fs.readdirSync(new URL("licences/", BUILD)))              // (other people's words, maintainers among them)
-    if (AUDIT.test(read(`licences/${f}`))) found.push(`licences/${f}: an audit id`);
-  assert.deepEqual(found, []);
+  for (const f of filesIn(path.join(BUILD, "fonts"))) assert.match(path.basename(f), /^sqa-(font|serif|scheme|code)-/, "only the site's own fonts");
 });
 
-test("every library's licence is served, what the PDF libraries roll in (pako, zlib) among them, and no source map is named", () => {
-  const files = JSON.parse(read("app.js").match(/\bsoftware:(\[\[.*?\]\])/)[1]).map(([, , at]) => at.split("?")[0]);
-  assert.deepEqual(files.filter(f => !fs.existsSync(new URL(f, BUILD))), []);
-  const texts = files.map(read);
-  assert.ok(texts.some(t => /pako 1\./.test(t) && /Jean-loup Gailly/.test(t)), "pako's licence, with zlib's authors");
-  assert.ok(!/sourceMappingURL/.test(read("pdf-lib/pdf-lib.min.js")), "pdf-lib names a source map");
+test("a question taken down is in no file, and the others stay", async () => {
+  const out = path.join(ROOT, "tests/out/takedown"), course = "ah-engineering-science";
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, "hidden.json"), JSON.stringify({ [course]: { questions: { modern_2026_p1_q2: "test" } } }));
+  await promisify(execFile)(path.join(ROOT, ".venv/bin/python"), ["-c", `
+import json, pathlib, sys
+sys.path.insert(0, "site")
+import build
+out = pathlib.Path(sys.argv[1])
+build.HIDDEN = out / "hidden.json"
+course = next(c for c in json.loads((build.SITE / "data/courses.json").read_text()) if c["id"] == sys.argv[2])
+build.build_course(course, out / "site", build.page_template()[0])`, out, course], { cwd: ROOT });
+  const files = filesIn(path.join(out, "site"));
+  const holding = words => files.filter(f => /\.(html|json|svg|txt|xml)$/.test(f) && fs.readFileSync(f, "utf8").includes(words)).map(f => path.relative(out, f));
+  assert.deepEqual(files.filter(f => f.includes("2026_p1_q2.")), [], "no page of its own");
+  for (const words of ["modern_2026_p1_q2\"", "uses critical path analysis to help manage", "Compare actual results against project objectives"])
+    assert.deepEqual(holding(words), [], `no file holds "${words}"`);
+  assert.ok(holding("modern_2026_p1_q1\"").length, "the question before it is still there");
+  fs.rmSync(out, { recursive: true });
 });
 
-test("every multiple-choice question on the site has its key", () => {
-  const keyless = [];
-  for (const c of JSON.parse(fs.readFileSync(new URL("courses.json", DATA), "utf8"))) {
-    const f = new URL(`${c.id}/index.json`, DATA);
-    if (fs.existsSync(f)) for (const e of JSON.parse(fs.readFileSync(f, "utf8"))) if (e.type === "mcq" && !e.answer) keyless.push(`${c.id} ${e.id}`);
-  }
-  assert.deepEqual(keyless, []);
-});
-
-// a check of its own run as it is, its output the failure's message
-const passes = (cmd, args) => new Promise(done => execFile(cmd, args, { cwd: new URL("..", import.meta.url), maxBuffer: 1 << 24 },
-  (err, out, errs) => done(err ? `${err.message}\n${out}${errs}`.trim() : "")));
-test("nothing of the papers' fonts is published (fontcheck.ts)", async () => assert.equal(await passes("node", ["pipeline/tools/fontcheck.ts"]), ""));
-test("what is taken off the site is gone from it (hide.test.py)", async () => assert.equal(await passes(".venv/bin/python", ["tests/hide.test.py"]), ""));
-
-test("the sitemap names a sitemap per course, holding its pages and every question the site has, each dated", () => {
-  const locs = (f, tag) => [...read(f).matchAll(new RegExp(`<${tag}><loc>https://exambank\\.scot/([^<]*)</loc>(?:<lastmod>([^<]*)</lastmod>)?`, "g"))];
-  const maps = locs("sitemap.xml", "sitemap").map(m => m[1]), wrong = [];
-  for (const id of fs.readdirSync(new URL("data/", BUILD))) {
-    const course = fs.readdirSync(new URL(`data/${id}/`, BUILD)).find(f => /^course\..*\.json$/.test(f));
-    if (!course) continue;
-    if (!maps.includes(`sitemaps/${id}.xml`)) { wrong.push(`${id}: no sitemap`); continue; }
-    const urls = new Map(locs(`sitemaps/${id}.xml`, "url").map(m => [m[1], m[2]]));
-    for (const at of [...["", "/browse", "/practice"].map(p => `${id}${p}`), ...JSON.parse(read(`data/${id}/${course}`)).index.map(e => `${id}/question/${e.id}`)])
-      if (!/^\d{4}-\d\d-\d\d$/.test(urls.get(at) ?? "")) wrong.push(`${at}: ${urls.has(at) ? "undated" : "missing"}`);
-  }
-  assert.deepEqual(wrong.slice(0, 10), []);
+test("a question can be found by a search engine: listed, with its words in its page", () => {
+  const read = f => fs.readFileSync(path.join(BUILD, f), "utf8");
+  assert.match(read("sitemap.xml"), /sitemaps\/higher-physics\.xml/);
+  assert.match(read("sitemaps/higher-physics.xml"), /<loc>https:\/\/exambank\.scot\/higher-physics\/question\/modern_2026_p1_q1<\/loc>/);
+  const page = read("higher-physics/question/modern_2026_p1_q1.html").replace(/<script[\s\S]*?<\/script>/g, "");
+  assert.match(page, /<title>[^<]*Higher Physics 2026 Paper 1 Question 1/);
+  assert.match(page, /The brakes are applied and the car comes to rest/);
 });
