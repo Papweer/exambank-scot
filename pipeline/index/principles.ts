@@ -15,7 +15,7 @@
 //   paper printing none to its course revision's: tools/export-site.ts)
 
 import { strip } from "../core/chars.ts";
-import { empty, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import { empty, rowRuleAbove, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import type { Question, Region } from "./questions.ts";
 
 export interface Principle { n: string; title: string; regions: Region[] }
@@ -160,12 +160,13 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
         }
         const title = b ?? table?.title ?? titleOf(a ? a[2]! : n![1] ?? n![2]!);
         if (!title || /^(?:\p{Nd}|(?:other|these|all|the)\b)/iu.test(title)) continue;   // (a number: a table's grid on its line, its command's)
-        close(p, l.y - 2);
+        const edge = table ? (() => { const r = rowRuleAbove(page, l.y, 30, l.words[0]!.box[0]); return r !== null ? r - 1 : l.y - 2; })() : l.y - 2;
+        close(p, edge);
         open = { n: a?.[1] ?? String.fromCharCode(65 + types.length), title, regions: [] };
         types.push(open);
         if (table?.command) asks.set(open.n, table.command);
         ask = table ? null : open; below = 0;
-        top = l.y - 2;
+        top = edge;
       }
       close(p, page.bottom);
       if (open === general) open = null;               // (the general principles end with their page: AH History's essays'
