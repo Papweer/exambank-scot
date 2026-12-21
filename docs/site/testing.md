@@ -107,9 +107,10 @@ Put a test at the size of screen where the fault would show:
    such as an address or `page.evaluate`, as long as another test does those steps by hand.
 3. Do what you're testing with real input: `page.click`, `page.mouse`, `page.keyboard`, `page.touchscreen`. Never call
    the site's own function for it. A direct call works even when the button is covered, off the screen or not connected.
-4. Never wait for a length of time: no `waitForTimeout`, no `setTimeout`, no pause "to be safe". Where the page needs a
-   moment to load or draw, go on as soon as it shows the result, with `until` or `idle`. Where the site itself waits,
-   such as before it saves, move its clock on with `clock: true` and `page.clock`.
+4. Never use a wait, a timer or anything like one: no `waitForTimeout`, `setTimeout` or `setInterval`, no timeout of
+   the test's own, no loop that tries again. Where the page has to load or draw, go on as soon as it shows the result,
+   with `until` or `idle`. Where the site itself delays something, move the page's clock on with `clock: true` and
+   `page.clock`, which takes no real time.
 5. Check what the person would notice: what's shown, where it is, how big it is, what's in the printed file, or what's
    there after a reload.
 6. Give each check a message that says what's wrong and the value seen.
