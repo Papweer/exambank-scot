@@ -93,7 +93,7 @@ const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 // there Surface 0), and what is pointed at there Mantle. The list is in :where(), so the rule is only as strong as the
 // scheme's attribute: a page's own rule for a ground that changes with the width wins (Browse's filters, a sheet on Base).
 const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .lb-kept, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
-  .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page`;
+  .desk, .bd-canvas, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page`;
 function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
   // (--hover-on-mantle: what is filled Surface 0, pointed at, where that has turned Base: Mantle. --tab-on-mantle:

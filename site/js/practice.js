@@ -6,7 +6,7 @@
 // paper (one long page, an optional timer from the marks in the corner, then marked against the marking scheme set
 // out as the papers' is, each part with its mark and its question in a window). Marks are optional, entered part by
 // part as a bar of numbers; with marks, the results start with where marks were lost and offer similar questions. The
-// course's sheets open in a panel at the side; a set goes as a short link (and a QR code); each try goes into the
+// course's sheets and the marking scheme open as windows beside the questions; a set goes as a short link (and a QR code); each try goes into the
 // practice record (app.js). Under the setup, Your practice: the marks of the sets done in a period chosen, by topic, and
 // each past set, which opens its results.
 
@@ -20,7 +20,8 @@ const PR = {
   mcFirst: false,                                          // order: listed (as sent), shuffle or paper (newest paper first); mcFirst: multiple choice first
   custom: null,                                            // a custom set's sizes (prCustom), the course's own
   run: null,                                               // the set being done (startRun)
-  sheet: null, resultsY: 0,                                // the sheet open in the panel; the results' scroll
+  wins: [], recent: [],                                    // the sheets open as windows, in their tabs' order; the windows last brought to the front, the latest first
+  resultsY: 0,                                             // the results' scroll
   z: 1,                                                    // a paper's pages' size at rest, px per pt (prFit)
   marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
   allTopics: false, allSets: false,                        // Your practice: every topic shown, every past set listed
@@ -28,7 +29,7 @@ const PR = {
 // The filters' choices are Browse's (browse.js: B.sel, kept for each course there), so a filter chosen on either page is
 // chosen on both; Browse's search and order stay its own
 Object.defineProperty(PR, "sel", { get: () => B.sel, set: v => { B.sel = v; }, enumerable: true });
-perCourse(PR, () => ({ src: null, similar: null, units: new Set(), relQ: "", run: prKept(), sheet: null, resultsY: 0, custom: prCustom(), allTopics: false, allSets: false }));
+perCourse(PR, () => ({ src: null, similar: null, units: new Set(), relQ: "", run: prKept(), wins: [], recent: [], resultsY: 0, custom: prCustom(), allTopics: false, allSets: false }));
 // A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
 // section's in the exam (a written section's in fives), by questions ten multiple choice and four of a written section
 function prCustom() {
@@ -315,22 +316,21 @@ function renderPractice(main) {
     if (state.arg) { history.replaceState(null, "", addressOf("practice")); state.arg = null; }
     renderSetup(main);
   }
-  renderSheets();
+  renderWins();
 }
-// a phone's one button for the sheets panel, whose tabs choose: it opens the question's own sheet, else the course's
-// first, and shuts the panel
-const sheetsBtn = () => { const first = ctxSupps()[0]?.id || C.sheets[0]?.id;
-  return first ? btn(C.sheets.length ? "Sheets" : sidesName(ctxSupps()), "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${first}" data-all="" aria-pressed="${!!PR.sheet}"` }) : ""; };
-const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
-  + (ctxSupps().length ? btn(sidesName(ctxSupps()), "book",   // (a question's own; the titles: where only the icons show)
-      { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${isSide(PR.sheet)}" title="${sidesName(ctxSupps())}"` }) : "");
-// One at a time, a question's source or supplementary sheet opens with it (the panel closed by hand stays closed for the set;
-// one that only sets the scene stays closed, its button the tab), and one of the question before closes
+// The run bar's buttons, each opening and closing its own (data-v: a sheet, "sides" the questions' own, "all" a phone's one
+// button, for every sheet)
+const barName = s => s.title === "Relationships sheet" ? "Relationships" : s.title;
+const sheetBtn = (name, v) => btn(name, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${v}" aria-pressed="${winsOn(v)}" title="${esc(name)}"` });
+const sheetsBtn = () => winIds("all").length ? sheetBtn(C.sheets.length ? "Sheets" : sidesName(ctxSupps()), "all") : "";
+const sheetBtns = () => C.sheets.map(s => sheetBtn(barName(s), s.id)).join("") + (ctxSupps().length ? sheetBtn(sidesName(ctxSupps()), "sides") : "");
+// One at a time, a question's sources and supplementary sheets open with it (closed by hand, they stay closed for the set;
+// those that only set the scene stay closed, their button the tab), and those of the question before close
 function suppFollow() {                                   // (open only on a set's own pages, where its buttons are: never over the
   const R = PR.run, mine = ctxSupps();                     //  setup's, the results' or the marking's)
-  if (!R || R.finished || state.arg !== "do") { PR.sheet = null; return; }
-  if (isSide(PR.sheet) && !mine.some(s => s.id === PR.sheet)) PR.sheet = null;
-  if (R.mode === "one" && mine.length && !PR.sheet && !R.suppClosed && !mine[0].closed) PR.sheet = mine[0].id;
+  if (!R || R.finished || state.arg !== "do") { PR.wins = []; return; }
+  PR.wins = PR.wins.filter(id => !isSide(id) || mine.some(s => s.id === id));
+  if (R.mode === "one" && mine.length && !PR.wins.some(isSide) && !R.suppClosed && !mine[0].closed) winsAdd(winIds("sides"));
 }
 
 // ---------- the setup ----------
@@ -432,29 +432,27 @@ function renderOne(main) {
       <div id="pr-progress">${progressHtml()}</div>
       ${next}
       <div class="pr-onetools">${tools}</div></div>
-    <div class="pr-one${oneCols()}">
+    <div class="pr-work pr-one${workCls()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
         <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
-      <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
+      ${C.byId[R.items[R.i].id].type === "mcq" ? `<div class="pr-answer" id="pr-answer">${answerHtml()}</div>` : ""}
     </div><div class="pr-onefoot">${prev}${mark ? "" : sheetsBtn()}${next}</div></div>`;
+  winEls.delete("ms");                                     // (drawn again with its question)
   drawDesks(main);
   $(".pr-gridrow[aria-current]", main)?.scrollIntoView({ block: "nearest" });
   for (const x of [steps[s + 1], steps[s - 1]]) if (x) need([R.items[x[0]].id]).catch(() => {});   // (the next question ready before it is asked for)
 }
 const schemeShown = () => { const R = PR.run, id = R.items[R.i].id; return C.byId[id].type === "written" && (!!R.done[id] || marking()) && !R.hid[id]; };   // (shown once done, until hidden again)
-// the columns: a written question the whole width until its scheme is shown (solo), then the scheme beside it (wide);
-// multiple choice its letters in a column, or the answer grid's width (grid)
-const oneCols = () => schemeShown() ? " wide" : C.byId[PR.run.items[PR.run.i].id].type === "written" ? " solo" : marking() ? " grid" : "";
-function qHeadHtml() {                                     // where the question is from, Star, its marks; Show the marking scheme until it is
+function qHeadHtml() {                                     // where the question is from, Star, its marks; a written one's marking scheme shown and hidden
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id];
-  return `<div class="pr-qtitle"><h2 class="panel-title">${esc(longLabel(e))}</h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type === "written" && !schemeShown()
-    ? btn("Show the marking scheme", "eye", { kind: "primary", sm: true, attrs: 'data-act="pr-reveal"' }) : ""}`;
+  return `<div class="pr-qtitle"><h2 class="panel-title">${esc(longLabel(e))}</h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type !== "written" ? "" : schemeShown()
+    ? btn("Hide the marking scheme", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-scheme" title="Hide the marking scheme"' })
+    : btn("Show the marking scheme", "eye", { kind: "primary", sm: true, attrs: 'data-act="pr-scheme"' })}`;
 }
 // a question starred while it is practised, as on Browse's cards (toggleStar), its button after its title (.pr-qtitle: a
 // button's baseline is its icon's foot, so the two are centred together, the title's text keeping the head's baseline)
 const prStar = id => { const on = B.starred.has(id); return btn(on ? "Starred" : "Star", on ? "starfill" : "star", { kind: "ghost", sm: true, attrs: `data-act="pr-star" data-id="${id}" aria-pressed="${on}"` }); };
 function answered() { $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml(); }
-function setOneCols() { $(".pr-qhead").innerHTML = qHeadHtml(); const one = $(".pr-one"); one.className = `pr-one${oneCols()}`; }   // (the question moves over for the scheme, or back)
 // the progress bar: a step per question, coloured by its mark; one left without a mark shows as skipped
 const PR_STEP = { current: "this one", full: "full marks", part: "some marks", zero: "no marks", skipped: "skipped: no mark", todo: "not done yet", none: "not marked" };
 function markState(it) {                                   // full, part, zero or none; partial: some of its parts not marked
@@ -477,24 +475,23 @@ function progressHtml() {
       `<button class="pr-step${all[k].length > 1 ? " many" : ""}" data-act="pr-go" data-i="${all[k][0]}" data-s="${x.s}" data-partial="${x.partial}" aria-label="${which(all[k])}: ${name(x)}" title="${which(all[k])}: ${name(x)}"></button>`).join("")}</div>
     <span class="dim pr-count" title="${esc(R.name)}"><span class="pr-cword">Question${cur.length > 1 ? "s" : ""} </span>${cur.length > 1 ? `${cur[0] + 1}–${cur.at(-1) + 1}` : R.i + 1} of ${n}<span class="pr-cmore"> · ${marked.length} marked${of ? ` · ${markStr(got)} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></span></div>`;
 }
-function answerHtml() {                                    // the answer column's panels
+function answerHtml() {                                    // multiple choice's column: its letters, or the answer grid
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id], id = it.id;
-  const box = (title, body, cls = "", actions = "") => `<section class="panel ${cls}"><div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>${body}</section>`;
-  if (e.type === "mcq" && marking()) return mcGridHtml(prSteps().find(ks => ks.includes(R.i)));
-  if (e.type === "mcq") {
-    const chosen = R.chosen[id];
-    return box("Your answer", `<div class="panel-body">${e.ticks ? (chosen ? "" : `<p class="hint">${TICK_LINE}</p>`) : `<div class="answer-opts" role="radiogroup" aria-label="Options">${optionKeys().map(k => {
-        const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
-        return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
-      }).join("")}</div>`}
-      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Incorrect: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The correct box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div>`);
-  }
-  if (!schemeShown()) return "";                          // (not shown: its button in the question's head, qHeadHtml)
-  return box("Marking scheme", `<div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
-          btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme"' }))
-    + box(`Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(R.i)}</span>`,   // the marks stay in view under it;
-          `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, `pr-marks-panel scrolls${PR.marksOpen ? "" : " folded"}`,                    //  a phone's one line, its total and Full
-          btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }) + marksFold());                  //  marks, until opened)
+  if (marking()) return mcGridHtml(prSteps().find(ks => ks.includes(R.i)));
+  const chosen = R.chosen[id];
+  return `<section class="panel"><div class="panel-head"><h2 class="panel-title">Your answer</h2></div><div class="panel-body">${e.ticks ? (chosen ? "" : `<p class="hint">${TICK_LINE}</p>`) : `<div class="answer-opts" role="radiogroup" aria-label="Options">${optionKeys().map(k => {
+      const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
+      return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
+    }).join("")}</div>`}
+    ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Incorrect: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The correct box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div></section>`;
+}
+// The marking scheme's window: the scheme scrolls on its own, the marks in view under it (a phone's one line, its total
+// and Full marks, until opened)
+function schemeHtml() {
+  const i = PR.run.i;
+  return `<div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${i}"></div></div>
+    <section class="panel pr-marks-panel scrolls${PR.marksOpen ? "" : " folded"}"><div class="panel-head"><h2 class="panel-title">Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(i)}</span></h2>${
+      btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${i}"` })}${marksFold()}</div><div class="panel-body">${partsMarkHtml(i)}</div></section>`;
 }
 // Marking, a step of multiple choice as the answer grid: a row of letters for each question, your answer red where it is
 // wrong and the answer green; one not answered on screen has its letters to give the answer written, a tick-box
@@ -592,7 +589,7 @@ function renderPaper(main) {
     <div class="pr-runbar"><span class="pr-pname"><b>${R.name === "Your set" ? "Practice paper" : esc(R.name)}</b><span class="dim">${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}</span></span>
       ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}${sheetBtns()}${sheetsBtn()}${fullBtn()}<span class="grow"></span>
       ${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}<button class="btn primary" data-act="pr-finish" title="Finish and mark">${icon("check")}<span class="lbl">Finish<span class="pr-finmore"> and mark</span></span></button></div>
-    <section class="pr-paper" aria-label="The paper"><div class="zm-view pr-pages" tabindex="0"><div class="zm-extent"></div><div class="bd-doc"><div class="bd-sheets"></div></div></div></section></div>`;
+    <div class="pr-work${workCls()}"><section class="pr-paper" aria-label="The paper"><div class="zm-view pr-pages" tabindex="0"><div class="zm-extent"></div><div class="bd-doc"><div class="bd-sheets"></div></div></div></section></div></div>`;
   const view = $(".pr-pages", main);
   frKeep(main, frNew(view, $(".bd-doc", view), $(".zm-extent", view), { key: `practice:${C.id}:${R.id}`, z0: () => PR.z, zmin: .3 * PRINT, zmax: ZMAX, drag: true, words: ".text, .maths" }));
   prLay();
@@ -795,42 +792,99 @@ function pastHtml() {
       <tbody>${shown.map(row).join("")}</tbody></table>${sets.length > PR_SHOWN ? `<div class="pr-more">${btn(PR.allSets ? "Show fewer" : `Show all ${sets.length} sets`, PR.allSets ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-allsets" aria-expanded="${PR.allSets}"` })}</div>` : ""}`, { flush: true })}</section>`;
 }
 
-// ---------- the sheets beside the questions ----------
-function renderSheets() {
-  let box = $("#pr-sheets");
-  const s = PR.sheet && state.page === "practice" ? sheetOf(PR.sheet) : null;
-  if (!s) { box?.remove(); document.body.classList.remove("pr-sheets-open"); sheetsWidth(); return; }
-  if (!box) { box = document.createElement("div"); box.id = "pr-sheets"; box.className = "pr-sheets-side"; $("#app").appendChild(box); }
-  document.body.classList.add("pr-sheets-open");             // (what is under the run bar moves over for it, where there is room)
-  const supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
-  box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
-      <div class="pr-sheets-head">${tabs([...C.sheets.map(x => [x.id, esc(x.title)]), ...supps.map(x => [x.id, esc(suppShort(x, years))])], PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      ${sheetNote(s)}<div class="pr-sheets-body">${sheetPages(s, prShown())}</div></div>`;   // (a supplementary sheet prints its own title: the tab names it)
-  sheetsTop();
+// ---------- the windows beside the questions ----------
+// The marking scheme ("ms") and the sheets open (PR.wins: their ids). Those sharing a section are its tabs, one in front:
+// where the page is wide the scheme has a section of its own beside the sheets', else all share one, under the question or
+// on a phone over it. Every window is an item of the one grid (.pr-work), its place set by the styles, and is kept while
+// it is open, so that a new question or a new place loses neither its scroll nor its zoom
+const winEls = new Map();                                  // the windows drawn, by id: one behind a tab only once it has been in front
+const prWide = () => $(".app").offsetWidth >= 1024;
+let winsWide = null;                                       // (as last drawn)
+const schemeOpen = () => (marking() || state.arg === "do" && PR.run.mode === "one") && schemeShown();
+const winGroups = () => { const ms = schemeOpen() ? ["ms"] : []; return (prWide() ? [ms, PR.wins] : [[...ms, ...PR.wins]]).filter(g => g.length); };
+const winFront = g => PR.recent.find(id => g.includes(id)) ?? g[0];
+// what is open, for the styles: the answer's column (mcq, or grid as it is marked), the scheme (ms), sheets (sh)
+const workCls = () => `${PR.run.mode === "one" || marking() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}${schemeOpen() ? " ms" : ""}${PR.wins.length ? " sh" : ""}`;
+const winIds = v => { const own = v === "sides" || v === "all" ? ctxSupps().map(s => s.id) : []; return v === "sides" ? own : v === "all" ? [...C.sheets.map(s => s.id), ...own] : [v]; };
+const winsOn = v => winIds(v).some(id => PR.wins.includes(id));
+const winToFront = id => { PR.recent = [id, ...PR.recent.filter(x => x !== id)]; };
+function winsAdd(ids) {                                    // (a question's own in front of the course's)
+  PR.wins = [...new Set([...PR.wins, ...ids])];
+  winToFront(ids.find(isSide) ?? ids[0]);
 }
-// The panel's top: under the run bar, which keeps its width, following it as it sticks
-// (a paper's bar starts under the page's head)
-function sheetsTop() {
-  const box = $("#pr-sheets");
-  if (!box) return;
-  const bar = $(".main .pr-runbar")?.getBoundingClientRect(), nav = $("#navbar").getBoundingClientRect().bottom;
-  box.style.top = `${Math.round(Math.max(nav + 8, bar ? bar.bottom + 12 : 0))}px`;
+function winsClose(ids) {
+  const R = PR.run;
+  if (ids.some(isSide)) R.suppClosed = true;
+  PR.wins = PR.wins.filter(id => !ids.includes(id));
+  if (ids.includes("ms")) return showScheme(false);
+  renderWins();
+}
+function winsToggle(v) {
+  if (winsOn(v)) return winsClose(winIds(v));
+  winsAdd(winIds(v));
+  renderWins();
+}
+function showScheme(on) {                                  // (hidden, the marks are kept)
+  const R = PR.run, it = R.items[R.i];
+  if (on) { R.done[it.id] = true; delete R.hid[it.id]; noteScore(it); winToFront("ms"); } else R.hid[it.id] = true;
+  keepingFocus($(".pr-qhead"), () => { $(".pr-qhead").innerHTML = qHeadHtml(); });
+  $("#pr-progress").innerHTML = progressHtml();
+  renderWins();
+}
+function winEl(id) {                                       // a window, drawn unless it is as it was
+  const s = id === "ms" ? null : sheetOf(id), was = winEls.get(id);
+  const key = s ? `${sheetNote(s)}<div class="pr-scroll">${sheetPages(s, prShown())}</div>` : `ms:${PR.run.id}:${PR.run.i}`;
+  if (was?._key === key) return was;
+  was?.remove();
+  const el = html(`<section class="panel pr-win" aria-label="${s ? esc(s.title) : "Marking scheme"}">${s ? key : schemeHtml()}</section>`).firstChild;
+  el._key = key;
+  winEls.set(id, el);
+  return el;
+}
+function renderWins() {
+  const work = $(".pr-work");
+  if (!work) return winEls.clear();
+  const groups = winGroups(), open = groups.flat(), wide = winsWide = prWide(), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
+  const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
+    return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
+  for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); winEls.delete(id); }
+  keepingFocus(work, () => {
+    for (const h of $$(":scope > .pr-whead", work)) h.remove();
+    let at = [...work.children].findLast(el => !el.matches(".pr-win"));
+    for (const g of groups) {
+      const front = winFront(g), slot = wide && g[0] === "ms" ? "ms" : "sh";
+      const put = el => { el.dataset.slot = slot; if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
+      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
+      for (const id of g) {
+        const el = id === front ? winEl(id) : winEls.get(id);
+        if (!el) continue;
+        const fresh = !el.isConnected;
+        put(el);
+        el.classList.toggle("behind", id !== front);
+        if (fresh) for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at;   // (taken off the page, a frame forgets its scroll)
+      }
+    }
+  });
+  for (const c of ["ms", "sh"]) work.classList.toggle(c, c === "ms" ? open.includes("ms") : PR.wins.length > 0);
+  for (const b of $$('[data-act="pr-sheet"]')) b.setAttribute("aria-pressed", String(winsOn(b.dataset.v)));
+  for (const b of $$('.pr-whead [aria-selected="true"]', work)) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  drawDesks(work);
   sheetsWidth();
 }
-for (const type of ["scroll", "resize"]) addEventListener(type, () => { if ($("#pr-sheets")) requestAnimationFrame(sheetsTop); }, { passive: true });
-// The panel's width where the page holds both: the room the questions leave drawn at their size, up to the sheet's
-// pages at that size, never under --pr-sheet-base (a case study or a landscape sheet beside a question narrower than its
-// column). Measured from what the questions need, not the room they have, so the panel's own move changes nothing;
-// one at a time, with the scheme hidden, kept as it shows
+document.addEventListener("scroll", ev => { const v = ev.target; if (v.closest?.(".pr-win")) v._at = [v.scrollLeft, v.scrollTop]; }, { capture: true, passive: true });
+addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() => { if ($(".pr-work") && prWide() !== winsWide) renderWins(); else sheetsWidth(); }); }, { passive: true });
+// The sheets' section where the page is wide: the room the question leaves drawn at its size, up to the widest sheet
+// open at that size, never under --pr-sheet-base. Measured from what the question needs, not the room it has, so the
+// section's own move changes nothing; with the scheme or an answer beside the question, kept as it was
 function sheetsWidth() {
-  const root = document.documentElement.style, box = $("#pr-sheets"), s = box && sheetOf(PR.sheet), col = $(".main :is(.pr-one, .pr-paper)");
-  if (!s?.pages?.every(p => p.w) || !col || $(".app").offsetWidth < 1024) return root.removeProperty("--pr-sheet-fit");
-  if (col.matches(".pr-one:not(.solo)")) return;
-  const qs = $$(".desk:not(.pr-msdesk) > .zm-view > .zm-doc > .sheet", col).filter(q => q._fit), z = q => q._fit.pref ?? state.zoom * PRINT;
-  if (!qs.length) return;
-  const at = col.getBoundingClientRect(), need = Math.max(...qs.map(q => at.width - sheetRoom(q) + q._fit.w * z(q)));
-  const room = box.getBoundingClientRect().right - at.left - need - parseFloat(getComputedStyle(col).getPropertyValue("--gutter"));
-  const most = Math.max(...s.pages.map(sheetPt)) * z(qs[0]) + box.offsetWidth - $(".sp-scroll", box).clientWidth;
+  const root = document.documentElement.style, work = $(".pr-work"), sized = PR.wins.map(sheetOf).filter(s => s?.pages?.every(p => p.w));
+  if (!work || !sized.length || !prWide()) return root.removeProperty("--pr-sheet-fit");
+  if (work.matches(".ms, .mcq, .grid")) return;
+  const q = $(".pr-spanel .sheet", work);
+  if (!q?._fit) return;
+  const z = q._fit.pref ?? state.zoom * PRINT, sides = $(".pr-spanel", work).offsetWidth - sheetRoom(q);   // (beside a page in its section: the question's, and a sheet's)
+  const room = work.offsetWidth - parseFloat(getComputedStyle(work).getPropertyValue("--gap")) - sides - q._fit.w * z;
+  const most = Math.max(...sized.flatMap(s => s.pages.map(sheetPt))) * z + sides;
   root.setProperty("--pr-sheet-fit", `${Math.floor(Math.min(room, most))}px`);
 }
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
@@ -843,11 +897,6 @@ function sheetNote(s) {
   if (!n) return "";
   const who = n < ids.length ? "Some of these questions" : n > 1 ? "These questions" : "This question";
   return `<div class="pr-sheets-note">${icon("info")}<span>${who} originally used an older version of the ${esc(s.title.toLowerCase())}. Some values may have changed.</span></div>`;
-}
-function setSheet(id) {
-  PR.sheet = id;
-  renderSheets();
-  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(b.dataset.all != null ? !!PR.sheet : b.dataset.supp != null ? isSide(PR.sheet) : PR.sheet === b.dataset.v));
 }
 
 // ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
@@ -932,19 +981,7 @@ document.addEventListener("click", ev => {
       if (held) $(".pr-one .pr-scroll")?.focus({ preventScroll: true });
       return;
     }
-    case "pr-reveal": {
-      const it = R.items[R.i];
-      R.done[it.id] = true; delete R.hid[it.id];
-      noteScore(it);
-      answered();
-      setOneCols();
-      return drawDesks($("#pr-answer"));
-    }
-    case "pr-hide": {                                      // (the scheme and the marks out of view, the marks kept)
-      R.hid[R.items[R.i].id] = true;
-      $("#pr-answer").innerHTML = answerHtml();
-      return setOneCols();
-    }
+    case "pr-scheme": return showScheme(!schemeShown());
     case "pr-star": toggleStar(d.id); for (const b of $$(`[data-act="pr-star"][data-id="${d.id}"]`)) b.outerHTML = prStar(d.id); return;
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);
     case "pr-mfold": {                                     // (a phone's marks: their one line, or the bars)
@@ -997,12 +1034,9 @@ document.addEventListener("click", ev => {
     case "pr-similar":                                     // (the setup's own filters: the topics marks were lost on, not tried; as many as asked for)
       Object.assign(PR, { src: null, similar: state.arg || "setup", sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), count: "10", order: "shuffle", mcFirst: false, seed: newSeed() });
       return go("practice");
-    case "pr-sheet":
-      if (d.all != null) { if (!PR.sheet) return setSheet(d.v); if (isSide(PR.sheet) && PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (a phone's Sheets: open or shut)
-      if (d.supp != null && isSide(PR.sheet)) { if (PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (the questions' sheets: shut, or the first)
-      return setSheet(PR.sheet === d.v ? null : d.v);
-    case "pr-sheet-tab": return setSheet(d.v);
-    case "pr-sheet-close": if (isSide(PR.sheet) && PR.run) PR.run.suppClosed = true; return setSheet(null);
+    case "pr-sheet": return winsToggle(d.v);
+    case "pr-tab": winToFront(d.v); return renderWins();
+    case "pr-close": return winsClose(winGroups().find(g => g.includes(d.v)));
   }
 });
 document.addEventListener("change", ev => {
@@ -1015,7 +1049,7 @@ document.addEventListener("change", ev => {
 document.addEventListener("keydown", ev => {
   if (state.page !== "practice" || ev.target.closest?.("input, select, textarea") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const R = PR.run;
-  if (ev.key === "Escape") { if (PR.sheet) setSheet(null); return; }
+  if (ev.key === "Escape") { if (PR.wins.length) winsClose(PR.wins); return; }
   const doing = state.arg === "do" && R && !R.finished, mark = marking() && R?.mode === "paper", one = doing && R.mode === "one" || mark;
   if (one && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
     const b = $(`.pr-onebar [data-dir="${ev.key === "ArrowRight" ? 1 : -1}"]`);
@@ -1026,18 +1060,18 @@ document.addEventListener("keydown", ev => {
   const k = ev.key.toUpperCase(), e = one ? C.byId[R.items[R.i].id] : null, keys = optionKeys();
   const press = sel => { const b = $(sel); if (b) { ev.preventDefault(); b.click(); } };
   if (e?.type === "mcq" && (keys.includes(k) || keys[+k - 1])) return press(`[data-act="pr-choose"][data-v="${keys.includes(k) ? k : keys[+k - 1]}"]${mark ? `[data-i="${R.i}"]` : ""}`);
-  if (e?.type === "written" && k === "M") return press('[data-act="pr-hide"], [data-act="pr-reveal"]');
+  if (e?.type === "written" && k === "M") return press('[data-act="pr-scheme"]');
   if (e && k === "F") return press('[data-act="pr-full"]');
   if (e && k === "S") return press('[data-act="pr-star"]');
-  const sheet = [...C.sheets, ...ctxSupps()][+k - 1];      // (a number: the sheets panel's tab, in its order; its own number again closes it)
-  if (!mark && e?.type !== "mcq" && /\d/.test(k) && sheet) {
+  const id = winIds("all")[+k - 1];                        // (a number: its sheet, in their order; in front already, closed)
+  if (!mark && e?.type !== "mcq" && /\d/.test(k) && id) {
     ev.preventDefault();
-    if (PR.sheet !== sheet.id) return setSheet(sheet.id);
-    if (isSide(sheet.id)) R.suppClosed = true;
-    setSheet(null);
+    if (winGroups().some(g => winFront(g) === id)) return winsClose([id]);
+    winsAdd([id]);
+    renderWins();
   }
 });
 for (const type of ["click", "keydown", "change"]) document.addEventListener(type, () => { if (state.page === "practice") prKeep(); });   // (after the page's own)
 addEventListener("pagehide", () => { if (state.page === "practice") prKeep(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && state.page === "practice") prKeep(); });
-onRoute(to => { if (to.page !== "practice") { PR.sheet = null; PR.more = false; renderSheets(); renderMore(); } });   // (leaving Practice: its panels close)
+onRoute(to => { if (to.page !== "practice") { PR.wins = []; PR.more = false; winEls.clear(); renderMore(); } });   // (leaving Practice: its windows close)

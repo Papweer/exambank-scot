@@ -120,7 +120,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   `touchend` leaves no finger on the screen, or a first finger (`isPrimary`) comes down (`touchesLost`). Every
   surface's cancel then ends its press, so a lost finger never leaves a pinch or a drag held.
 - **The frame** (`.zm-view`, zoomview.js) is what a question, its marking scheme, a source's extracts (all in one), a
-  sheets panel's pages (`.sp-scroll`, made a frame as it is first zoomed: `frSheet`), the builder's pages
+  sheet's pages in its window (`.sp-scroll`, made a frame as it is first zoomed: `frSheet`), the builder's pages
   (`.bd-scroll`) and the editor's sheets (`.ed-desk`) zoom in. It fills the room the
   screen gives it (structure.css), never sized by what it holds, and is the question's only scroller: the page never
   scrolls a question. At its size it scrolls down (`overflow: hidden auto`); zoomed, both ways over a box as large as
@@ -454,9 +454,9 @@ carries them ([My library](#my-library)).
     another's is its letter alone.
   - a tick-box question (`ticks`) keeps its printed boxes: each option a button, drawing a ✓ in the box (`at`,
     `.q-tick`), marked as a letter is. Several ticks in one part stay self-marked.
-  - a written question takes the whole width, with Show the marking scheme (M shows and hides it): a column beside it (`oneCols`), with Your
-    marks under it. Below 1024 px, under the question, each in half the room. On a phone, in the question's place
-    (Hide shows the question again), with Your marks one line under it (`PR.marksOpen`).
+  - a written question takes the whole width, with Show the marking scheme in its head (M shows and hides it): a window
+    beside it ([The windows](#the-windows-beside-the-questions-renderwins)), with Your marks at its foot, on a phone one
+    line (`PR.marksOpen`).
 - **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). A series' `halves` goes in halves.
 - **An essay** with `criteria` has a bar per criterion, named, the names in a column (`markParts`: parts `c1`…; one
   criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
@@ -505,22 +505,32 @@ carries them ([My library](#my-library)).
 
 Each try goes in the practice record (`noteTry`).
 
-### The sheets panel (`renderSheets`)
+### The windows beside the questions (`renderWins`)
 
-The course's sheets and a question's supplementary sheets open in a side panel under the run bar; the bar keeps its
-width and what is under it moves over (`sheetsTop`).
+The marking scheme and the sheets (the course's, a question's supplementary sheets and its sources) open as windows
+beside the question or the paper, under the run bar.
 
-- **Width.** At least `--pr-sheet-base`. From 1024 px a supplementary sheet's panel takes the room the questions leave
-  drawn at their size, up to its pages' own width at that size (`sheetsWidth`, each page's `w` from the build). One at a
-  time it is measured with the scheme hidden and kept while the scheme shows.
-
+- **What is open.** `PR.wins` holds the open sheets' ids, in the order they were opened; the scheme (`ms`) is open where
+  the question's is shown (`schemeOpen`). Each run bar button opens and closes its own sheet (`winsToggle`), the
+  questions' own together; a phone's one button opens and closes them all.
+- **Sections** (`winGroups`). From 1024 px the scheme has a section and the sheets share another. Narrower, all share
+  one, under the question, or on a phone in its place. A window alone has its title at the top; several have tabs, for
+  what is open only. The one in front is the last brought there (`PR.recent`). Close closes the whole section, Esc the
+  sheets.
+- **One grid.** Every window is an item of `.pr-work`, its place set by the styles, and its element is kept while it is
+  open (`winEls`), so a new question, another tab or a change of width keeps its scroll and its zoom. One behind a tab
+  is hidden, not removed, and is drawn once it has been in front. A sheet is drawn again when its note or its marked
+  lines change, the scheme with each question.
+- **The sheets' width.** At least `--pr-sheet-base`. From 1024 px, where the build gives the pages' own width (`w`), the
+  section takes the room the question leaves drawn at its size, up to the widest open sheet's width at that size
+  (`sheetsWidth`). It is measured with nothing else beside the question, and kept while the scheme shows.
 - **Pages.** Most of the margin cropped, all of a sheet's pages at one size.
-- **Tabs.** One per sheet, per supplementary sheet ("Sheet 1", or its own name). Away from a multiple-choice question,
-  a number key opens its tab, and closes it again.
-- **Supplementary sheets.** One at a time, a question's opens by itself (`suppFollow`); closed by hand it stays closed
-  for the set. The panel closes on leaving the set's pages.
-- **Sources** are tabs of the same panel, first; the button is called by what it opens (`sidesName`): a booklet titled
-  "Case study" is "Case study".
+- **Keys.** Away from a multiple-choice question, a number opens its sheet or brings it to the front, and closes it when
+  it is there already.
+- **A question's own sheets** open with it, one at a time (`suppFollow`); closed by hand they stay closed for the set.
+  Their names are "Sheet 1", or the sheet's own. The windows close on leaving the set's pages.
+- **Sources** are windows too; the button is called by what it opens (`sidesName`): a booklet titled "Case study" is
+  "Case study".
 
 ### Sources
 

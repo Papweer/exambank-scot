@@ -451,7 +451,7 @@ def copy_page(data, src, out, stem, off):
 def write_sheets(course, data, order, out, off=()):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), in the order a paper prints
     them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, text, crop, aspect}]}]. A page's crop
-    is the part of it Practice's sheets panel shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's
+    is the part of it Practice shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's
     width over its height: what is printed with a little margin round it, as wide across every page of a sheet (its
     pages at one size) and as tall as each page's own."""
     out.mkdir(parents=True)

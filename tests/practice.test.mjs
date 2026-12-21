@@ -61,11 +61,11 @@ web("the filters are kept over a reload, those on what the browser keeps too, fo
 web("one at a time: a written question takes the whole width; with its marking scheme shown it fits the screen, question and answer in line", { at: "higher-physics/practice" }, async page => {
   await run(page, es => [es.find(e => e.type === "written")], { mode: "one", name: "One" });
   await until(page, () => document.querySelector(".pr-step") && document.querySelector(".main .sheet"));
-  assert.ok(await page.evaluate(() => $(".pr-one").classList.contains("solo") && !$(".pr-answer").getClientRects().length), "the whole width");
-  await page.click('.pr-qhead [data-act="pr-reveal"]');
-  await until(page, () => document.querySelector(".pr-one.wide .pr-msdesk .sheet"), null, "the scheme shown");
-  assert.ok(await page.evaluate(() => { const q = $(".pr-one > .pr-spanel").getBoundingClientRect(), a = $(".pr-answer").getBoundingClientRect();
-    return Math.abs(q.top - a.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }), "it fits the screen, in line");
+  assert.ok(await page.evaluate(() => $(".pr-one > .pr-spanel").offsetWidth === $(".pr-one").offsetWidth), "the whole width");
+  await page.click('.pr-qhead [data-act="pr-scheme"]');
+  await until(page, () => document.querySelector(".pr-one.ms .pr-msdesk .sheet"), null, "the scheme shown");
+  assert.ok(await page.evaluate(() => { const q = $(".pr-one > .pr-spanel").getBoundingClientRect(), h = $(".pr-whead").getBoundingClientRect(), a = $(".pr-win").getBoundingClientRect();
+    return Math.abs(q.top - h.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }), "it fits the screen, in line");
 });
 web("multiple choice clicked where printed: one at a time marked as its letter is; as a paper picked, unmarked, and cleared by a click again; zoomed, a click still picks (one at a time, its zoom kept) and a drag moves the question", { at: "higher-physics/practice" }, async page => {
   const mcq = es => es.filter(e => e.type === "mcq" && e.answer && !e.ticks).slice(0, 3);
@@ -160,7 +160,7 @@ web("the keyboard: / goes to Browse's search, ? lists the keys, over Settings to
   await until(page, () => state.page === "practice" && document.querySelector("#main h1"));
   assert.ok(await page.evaluate(() => document.activeElement === $("#main h1")), "the heading has it");
   await run(page, es => [...es.filter(e => e.type === "mcq" && !e.ticks).slice(0, 2), ...es.filter(e => e.type === "written").slice(0, 2)], { mode: "one", timer: "off", name: "Keys" });   // (the last left undone: End asks)
-  const R = () => page.evaluate(() => { const R = PR.run, it = R.items[R.i]; return { chosen: R.chosen[it.id] ?? null, shown: !!(R.done[it.id] && !R.hid[it.id]), got: prScore(it) ?? null, of: prOf(it), sheet: PR.sheet }; });
+  const R = () => page.evaluate(() => { const R = PR.run, it = R.items[R.i]; return { chosen: R.chosen[it.id] ?? null, shown: !!(R.done[it.id] && !R.hid[it.id]), got: prScore(it) ?? null, of: prOf(it), sheets: PR.wins }; });
   await until(page, () => document.querySelector('.pr-one [data-act="pr-choose"]'));
   await page.keyboard.press("b");
   await page.keyboard.press("s");
@@ -170,7 +170,7 @@ web("the keyboard: / goes to Browse's search, ? lists the keys, over Settings to
   await page.keyboard.press("3");
   assert.deepEqual([b, star, (await R()).chosen], ["B", "true", "C"]);
   await page.keyboard.press("ArrowRight");
-  await until(page, () => document.querySelector('.pr-qhead [data-act="pr-reveal"]'));
+  await until(page, () => document.querySelector('.pr-qhead [data-act="pr-scheme"]'));
   await page.keyboard.press("f");
   const hidden = await R();
   await page.keyboard.press("m");
@@ -182,9 +182,9 @@ web("the keyboard: / goes to Browse's search, ? lists the keys, over Settings to
   assert.deepEqual([hidden.got, full.shown, full.got === full.of, again.shown], [null, true, true, false]);
   const first = await page.evaluate(() => C.sheets[0].id);
   await page.keyboard.press("1");
-  const open = (await R()).sheet;
+  const open = (await R()).sheets;
   await page.keyboard.press("1");
-  assert.deepEqual([open, (await R()).sheet], [first, null]);
+  assert.deepEqual([open, (await R()).sheets], [[first], []]);
   await page.click('[data-act="settings"]');
   await page.keyboard.press("?");
   await until(page, () => document.querySelector("#layer .dialog .keys-table") && !document.querySelector(".pop-layer"), null, "? over Settings: the list, the menu closed");
@@ -228,8 +228,8 @@ web("an either/or question is worth one alternative's marks; marking one greys t
              alts: e.alternatives.map(a => e.parts.filter(p => altOf(e, p.label) === a && p.marks != null).map(p => [p.label, p.marks])) };
   });
   assert.deepEqual([e.whole, e.item], [e.marks, e.marks]);
-  await until(page, () => document.querySelector('.pr-qhead [data-act="pr-reveal"]'));
-  await page.click('.pr-qhead [data-act="pr-reveal"]');
+  await until(page, () => document.querySelector('.pr-qhead [data-act="pr-scheme"]'));
+  await page.click('.pr-qhead [data-act="pr-scheme"]');
   await until(page, () => document.querySelector(".pr-marks-panel .pr-nums"));
   const greyed = () => page.evaluate(() => $$(".pr-marks-panel .pr-nums").filter(n => n.dataset.off === "true").map(n => n.dataset.part).join());
   const [[[first]], second] = e.alts, low = second.reduce((s, [, m]) => s + m, 0) > 1 ? 1 : 0;
@@ -245,7 +245,7 @@ web("an either/or question is worth one alternative's marks; marking one greys t
 
 web("marking a paper: a written question has its scheme shown and a mark bar for every part", { at: "ah-biology/practice" }, async page => {
   await page.evaluate(() => { startRun([C.byId.modern_2016_p2_q11], { mode: "paper", timer: "off", name: "Bars" }); PR.run.finished = true; go("practice", "mark"); });
-  await until(page, () => document.querySelector(".pr-one.wide .pr-msdesk .sheet") && $$(".pr-marks-panel .pr-nums").length);
+  await until(page, () => document.querySelector(".pr-one.ms .pr-msdesk .sheet") && $$(".pr-marks-panel .pr-nums").length);
   assert.equal(await page.evaluate(() => $$(".pr-marks-panel .pr-nums").length === markParts(PR.run.items[0]).length), true);
 });
 
@@ -290,12 +290,12 @@ web("material that sets the scene stays closed in Practice, its button the tab; 
     return e.id;
   });
   await until(page, () => document.querySelector(".pr-desk .sheet"));
-  assert.deepEqual(await page.evaluate(() => ({ open: !!PR.sheet, btn: !!$('[data-act="pr-sheet"][data-supp]') })), { open: false, btn: true });
+  assert.deepEqual(await page.evaluate(() => ({ open: !!PR.wins.length, btn: !!$('[data-act="pr-sheet"][data-v="sides"]') })), { open: false, btn: true });
   await page.evaluate(id => { C.byId[id].material = "helps"; startRun([C.byId[id]], { mode: "one", name: "Material" }); }, id);
-  await until(page, () => PR.sheet, null, "helps: open");
+  await until(page, () => PR.wins.length, null, "helps: open");
   await page.evaluate(() => { PR.run.finished = true; go("practice", "results"); });
   await until(page, () => state.arg === "results" && document.querySelector(".main .pagehead"));
-  assert.ok(await page.evaluate(() => !PR.sheet && !$("#pr-sheets")));
+  assert.ok(await page.evaluate(() => !PR.wins.length && !$(".pr-win")));
 });
 web("Practise similar questions sets the setup's own filters: the topics marks were lost on, not tried, so none of the set; as many as asked for", { at: "higher-physics/practice" }, async page => {
   await run(page, es => es.filter(e => e.type === "written").slice(0, 3), { mode: "one", name: "Lost" });
@@ -366,10 +366,10 @@ web("a case study's booklet: shuffled, the questions sharing it go one after ano
   });
   assert.deepEqual(order, ["modern_2024_p1_q1", "modern_2024_p1_q2", "modern_2024_p1_q8", "modern_2023_p1_q1", "modern_2023_p1_q2"]);
   await page.evaluate(() => startRun([C.byId.modern_2024_p1_q1], { mode: "one", name: "Case study" }));
-  await until(page, () => PR.sheet && document.querySelector(".pr-desk .sheet") && document.documentElement.style.getPropertyValue("--pr-sheet-fit"));
+  await until(page, () => PR.wins.length && document.querySelector(".pr-desk .sheet") && document.documentElement.style.getPropertyValue("--pr-sheet-fit"));
   const got = await page.evaluate(() => {
     const q = $(".pr-desk .sheet"), base = Math.min(540, Math.max(340, innerWidth * 0.34));
-    return { wider: $("#pr-sheets").offsetWidth > base + 50, full: Math.abs(q.firstChild._z - state.zoom * PRINT) < 0.01 };
+    return { wider: $(".pr-win").offsetWidth > base + 50, full: Math.abs(q.firstChild._z - state.zoom * PRINT) < 0.01 };
   });
   assert.deepEqual(got, { wider: true, full: true });
 });
@@ -388,9 +388,9 @@ web("an essay is marked by its scheme's criteria, each band of a bar its own", {
 web("the lines a question names are marked on its passage, a sheet's page or its extract, and scrolled to", { at: "higher-english/practice", skip: "fails, to be fixed" }, async page => {
   for (const id of ["modern_2015_p1_q8", "modern_2015_p2_q14"]) {
     await page.evaluate(id => startRun([C.byId[id]], { mode: "one" }), id);
-    await until(page, id => PR.run?.items[0]?.id === id && document.querySelector("#pr-sheets .ln-mark"), id, "the lines marked");
+    await until(page, id => PR.run?.items[0]?.id === id && document.querySelector(".pr-win .ln-mark"), id, "the lines marked");
     await idle(page);
-    assert.deepEqual(await page.evaluate(() => { const b = $(".pr-sheets-body").getBoundingClientRect(), m = $("#pr-sheets .ln-mark").getBoundingClientRect();
-      return { marks: $$("#pr-sheets .ln-mark").length, shown: m.top >= b.top && m.bottom <= b.bottom, moved: $("#pr-sheets .zm-view").scrollTop > 0 }; }), { marks: 1, shown: true, moved: id.includes("_p1_") }, id);
+    assert.deepEqual(await page.evaluate(() => { const b = $(".pr-win .pr-scroll").getBoundingClientRect(), m = $(".pr-win .ln-mark").getBoundingClientRect();
+      return { marks: $$(".pr-win .ln-mark").length, shown: m.top >= b.top && m.bottom <= b.bottom, moved: $(".pr-win .zm-view").scrollTop > 0 }; }), { marks: 1, shown: true, moved: id.includes("_p1_") }, id);
   }
 });

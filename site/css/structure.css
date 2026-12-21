@@ -28,7 +28,7 @@
   /* stacking over the page, lowest first (a component's own layers, under 10, stay with it) */
   --z-float: 25;                                         /* (a bar floating over the results or the page: a selection's, a timer) */
   --z-sticky: 30;                                        /* (the editor's bar, over what floats under it) */
-  --z-panel: 35;                                         /* (a panel by the page: Practice's sheets, the builder's row preview) */
+  --z-panel: 35;                                         /* (a panel by the page: the builder's row preview) */
   --z-bar: 40;                                           /* (the site's bars, top and foot) */
   --z-scrim: 50; --z-drawer: 60;                         /* (a side panel over the page on a narrow screen, and the dimming under it) */
   --z-tools: 70;                                         /* (tools by what is pointed at: the editor's text tools) */
@@ -199,10 +199,9 @@ kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border
    and what has a Base background say the one, what has a Mantle background the other; a chosen tab
    on a track turned Base takes the scheme's Surface 0, and what is filled Surface 0 there turns Mantle when pointed at.
    (A dark scheme's Surface 0 is the same everywhere.) */
-:where(body, .pop, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .ed-answer, .bd-views, .bd-hpanels, .bd-hpaper, .bd-corner, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
-       .pr-sheets) { --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); }
+:where(body, .pop, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .ed-answer, .bd-views, .bd-hpanels, .bd-hpaper, .bd-corner, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer) { --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); }
 :where(.navbar, .bottomnav, .panel, .card, .card-thumb, .b-table-wrap, .lb-card, .lb-kept, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
-       .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle);
+       .bd-canvas, .bd-side, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle);
        --hover-btn: var(--hover-on-mantle); }
 
 /* the selection and the text cursor */
@@ -364,7 +363,7 @@ body.sheet-open { overflow: hidden; }
 .rec[data-r="lost"] { background: var(--bad-soft); color: var(--bad-ink); }
 .rec[data-r="unmarked"] { background: var(--surface0); color: var(--subtext0); }
 
-/* a sheet's page as an image (app.js sheetPages: Practice's sheets panel, a question's supplementary sheets) */
+/* a sheet's page as an image (app.js sheetPages: Practice's sheets, a question's supplementary sheets) */
 .sp-page { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (a page's edge as a question's) */
 .sp-page { content-visibility: auto; }   /* (a page out of view not laid out or drawn again as the sheet zooms: its size its
    aspect-ratio's; its words still found) */
@@ -414,10 +413,10 @@ body.sheet-open { overflow: hidden; }
 .src-desk { --dpt: 0px; --dpb: 0px; --dpx: 0px; flex: 1 1 auto; min-height: 0; background: none; border-radius: 0; }
 /* the frames whose room the screen sets, each scrolling what it shows: Browse's window and its columns, Practice's
    question, scheme and sheets, a question's page and its sheets */
-:is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame, .pr-one .pr-scroll > .desk,
-    .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view:not(.zm-on) { overflow: hidden auto; }
-:is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame, .pr-one .pr-scroll > .desk,
-    .pr-sheets-body .desk, .pr-sheets-body .sp-frame) > .zm-view { scrollbar-gutter: stable; }
+:is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame, .pr-scroll .desk, .pr-scroll .sp-frame)
+    > .zm-view:not(.zm-on) { overflow: hidden auto; }
+:is(.qmain > .desk, .b-pv-q > .desk, .q-sheets .desk, .q-sheets .sp-frame, .b-pv-sheets .desk, .b-pv-sheets .sp-frame, .pr-scroll .desk, .pr-scroll .sp-frame)
+    > .zm-view { scrollbar-gutter: stable; }
 .zm-on:not(.sp-scroll), .zm-on:has(> .sp-drag) { cursor: grab; }
 .zm-on:not(.sp-scroll):active, .zm-on:has(> .sp-drag):active { cursor: grabbing; }
 .zm-on > .sp-drag .sp-page * { cursor: inherit; }       /* (a zoomed supplementary sheet's words dragged, not selected) */

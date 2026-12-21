@@ -140,7 +140,7 @@ function setFull(on) {
   else if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
   for (const b of $$('[data-zm="full"]')) b.outerHTML = fullBtn();
   measureNav();                                            // (the bar gone: what sticks under it goes to the top)
-  requestAnimationFrame(() => { fit(); if ($("#pr-sheets")) sheetsTop(); });
+  requestAnimationFrame(() => { fit(); sheetsWidth(); });
 }
 for (const type of ["fullscreenchange", "webkitfullscreenchange"])
   document.addEventListener(type, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) setFull(false); });
