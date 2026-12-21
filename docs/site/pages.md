@@ -374,8 +374,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   oldest paper first (`paperSteps`, Browse's Oldest first: `oldestFirst`), through its paper, then into the next. A
   question in another part or paper is named by its short label ("CfE 2015 S2 Q1"). The page's words for search
   engines link the same two (`build.py question_page`). Above it, where it sits: Home › the course › Browse, its title the last step (`pagehead`'s
-  `trail`, as its breadcrumbs for search engines say). Home is `/`, and opens the course picker: once a course is chosen, `/` is
-  that course's start page. The browser's Back returns to wherever it was opened from.
+  `trail`, as its breadcrumbs for search engines say). Home is `/`, the site's start page. The browser's Back returns to wherever it was opened from.
 - **The page never scrolls.** The question's frame fills the room down to the screen's foot and scrolls it.
 - **The tabs.** Question and Marking scheme (Answer for multiple choice); M switches. Below 1100 px, Details too, and
   on a phone the supplementary sheets. Each is shown in the question's place, the question kept under it with its zoom

@@ -19,5 +19,6 @@
 
 ## Drawing and printing
 
+- Words under the highlighter turn brown: `.ink-hl`'s `mix-blend-mode: multiply` does nothing inside `.ink`'s own layer.
 - A downloaded PDF and Chromium's print differ in hairlines Chromium draws and the screen does not.
 - Characters no face holds draw in a browser's fallback font: [reading.md](reading.md#characters-and-fonts).
