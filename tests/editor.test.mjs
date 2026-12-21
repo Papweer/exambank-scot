@@ -1,0 +1,324 @@
+import { web, visit, reload, shows, gone, until, idle, touches, paperAt, assert, IPAD } from "./site.mjs";
+
+const TRAIN = "modern_2020_p2_q2";                // (a) 4 marks, (b)(i) 3, (b)(ii) 2; the text's last line is about friction
+const CAR = "modern_2026_p1_q1";                  // multiple choice, answer A
+const STILL = { context: { reducedMotion: "reduce" } };   // no smooth scrolling, so that a place found is where it stays
+const edit = id => `higher-physics/edit/${id}`, question = id => `higher-physics/question/${id}`;
+const QUESTION = ".main .sheet:visible", STEM = '.ed-block[data-key="stem"]';
+const part = k => `.ed-block[data-key="${k}"]`;
+const FRICTION = "The effects of friction can be ignored.";
+
+// the words drawn in what `sel` finds, each with its box in shares of its own sheet's width
+const words = (page, sel) => page.locator(sel).evaluateAll(sheets => sheets.flatMap(sheet => {
+  const s = (sheet.querySelector(".ed-sheet") || sheet).getBoundingClientRect();
+  return [...sheet.querySelectorAll(".run")].filter(e => e.textContent.trim()).map(e => {
+    const r = e.getBoundingClientRect();
+    return { text: e.textContent, x: (r.left - s.left) / s.width, y: (r.top - s.top) / s.width, right: (r.right - s.left) / s.width, foot: (r.bottom - s.top) / s.width };
+  });
+}));
+const all = list => list.map(w => w.text).join("").replace(/\s+/g, " ");
+// every word of `before`, but those `but` matches, is in the same place in `after`
+function still(before, after, but = /^$/) {
+  for (const w of before.filter(w => !but.test(w.text))) {
+    const same = after.find(o => o.text === w.text && Math.abs(o.x - w.x) < 0.002 && Math.abs(o.y - w.y) < 0.002);
+    assert.ok(same, `"${w.text}" stayed at ${w.x.toFixed(3)}, ${w.y.toFixed(3)} (now ${JSON.stringify(after.filter(o => o.text === w.text))})`);
+  }
+}
+const run = (page, block, text) => page.locator(`${block} .run`, { hasText: text }).first();
+async function press(page, at, clicks = 1) {      // by its place: what's picked has its outline over it
+  await at.scrollIntoViewIfNeeded();
+  await idle(page);
+  const { x, y, width, height } = await at.boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2, { clickCount: clicks });
+}
+const typing = page => until(page, () => document.activeElement.isContentEditable);
+async function type(page, at, text) {             // double-clicked, and added to its end
+  await press(page, at, 2);
+  await typing(page);
+  await page.keyboard.press("End");
+  await page.keyboard.type(text);
+}
+async function save(page) {
+  await page.click('[data-ed="save"]');
+  await until(page, () => /\/edit\/local-/.test(location.pathname));
+  await shows(page, "Saved");
+}
+async function savedPage(page) {                  // the copy's own page
+  await save(page);
+  await page.click('[data-ed="back"]');
+  await until(page, () => /\/question\/local-/.test(location.pathname));
+  await idle(page);
+}
+const parts = page => page.locator(".ed-block[data-key]:not([data-key=stem]) .ed-plabel").evaluateAll(l => l.map(e => e.innerText.replace(/\s+/g, " ").trim()));
+
+// ---------- words ----------
+web("a changed sentence is kept in your copy, and nothing else on the question moves", { ...STILL, at: question(TRAIN) }, async page => {
+  const before = await words(page, QUESTION);
+  await page.click('[data-act="edit"]:visible');
+  await type(page, run(page, STEM, "friction"), " The day is calm.");
+  await savedPage(page);
+  await reload(page);
+  const after = await words(page, QUESTION);
+  assert.match(all(after), /friction can be ignored\. The day is calm\./);
+  still(before, after, /friction/);
+  await visit(page, question(TRAIN));
+  assert.doesNotMatch(all(await words(page, QUESTION)), /The day is calm/, "the original is as it was");
+});
+
+web("a longer sentence breaks into lines that fit, and Undo gives back the old ones", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "friction").waitFor();
+  const before = await words(page, STEM), edge = Math.max(...before.map(w => w.right));
+  await type(page, run(page, STEM, "friction"), " Air resistance is small as it speeds up.");
+  await page.keyboard.press("Escape");
+  const after = await words(page, STEM);
+  assert.match(all(after), /ignored\. Air resistance is small as it speeds up\./);
+  still(before, after, /friction/);
+  const added = after.slice(after.findIndex(w => /friction/.test(w.text)));
+  assert.ok(new Set(added.map(w => w.y.toFixed(2))).size >= 2, "on two lines or more");
+  for (const w of added) assert.ok(w.right <= edge + 0.002, `"${w.text}" is inside the column (${w.right}, the column ${edge})`);
+  await page.click('[data-ed="undo"]');
+  await until(page, s => !/Air resistance/.test(document.querySelector(s).innerText), STEM);
+  const undone = await words(page, STEM);
+  assert.equal(undone.length, before.length, "the same words");
+  still(before, undone);
+});
+
+web("bold and a superscript are kept as typed", { ...STILL, at: edit(TRAIN) }, async page => {
+  await type(page, run(page, STEM, "friction"), " ");
+  await page.keyboard.press("Control+b");
+  await page.keyboard.type("Area");
+  await page.keyboard.press("Control+b");
+  await page.keyboard.type(" is 5 m");
+  await page.click('[data-tx="sup"]');
+  await page.keyboard.type("7");
+  await savedPage(page);
+  const look = text => page.locator(`${QUESTION} .run`).evaluateAll((l, t) => {
+    const e = l.filter(e => e.textContent.trim() === t).at(-1), s = getComputedStyle(e), r = e.getBoundingClientRect();
+    return { weight: Number(s.fontWeight) || 700, height: r.height, foot: r.bottom };
+  }, text);
+  const bold = await look("Area"), power = await look("7"), unit = await look("is 5 m");
+  assert.ok(bold.weight >= 600 && unit.weight < 600, `only "Area" is bold (${bold.weight}, then ${unit.weight})`);
+  assert.ok(power.height < unit.height * 0.8 && power.foot < unit.foot - 2, "the 7 is small and raised");
+});
+
+web("a text is put on the right, and back on the left", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "A train consists").click();
+  const lines = async () => (await words(page, STEM)).filter(w => /A train consists|accelerating along/.test(w.text));
+  const before = await lines();
+  assert.ok(Math.abs(before[0].x - before[1].x) < 0.002, "both lines start on the left");
+  await page.click('[data-ed="prop"][data-p="align"][data-v="r"]');
+  const right = await lines();
+  assert.ok(Math.abs(right[0].right - right[1].right) < 0.004, "both lines end on the right");
+  assert.ok(right[1].x > before[1].x + 0.1, "the shorter line has moved right");
+  await page.click('[data-ed="prop"][data-p="align"][data-v="l"]');
+  still(before, await lines());
+});
+
+// ---------- things on the page ----------
+const box = (page, id) => page.locator(`${STEM} [data-id="${id}"]`).boundingBox();
+const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1.5, `${what}: ${a}, not ${b}`);
+const FIGURE = "o3";                              // the drawing of the train
+async function drag(page, from, by, keys = []) {
+  const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
+  await page.mouse.move(x, y);
+  for (const k of keys) await page.keyboard.down(k);
+  await page.mouse.down();
+  await page.mouse.move(x + by[0], y + by[1], { steps: 4 });
+  await page.mouse.up();
+  for (const k of keys) await page.keyboard.up(k);
+}
+
+web("a figure goes where it's dragged, alone, and is resized in proportion", { ...STILL, at: edit(TRAIN) }, async page => {
+  await page.locator(`${STEM} [data-id="${FIGURE}"]`).click();
+  const was = await box(page, FIGURE), before = await words(page, STEM);
+  await drag(page, was, [60, 40], ["Alt"]);
+  const moved = await box(page, FIGURE);
+  near(moved.x - was.x, 60, "moved across");
+  near(moved.y - was.y, 40, "moved down");
+  still(before, await words(page, STEM), /carriage|coupling|steam|engine/);
+  await drag(page, await page.locator('.ed-over [data-h="se"]').boundingBox(), [-160, -66], ["Alt"]);
+  const small = await box(page, FIGURE);
+  assert.ok(small.width < moved.width - 100, `it's smaller (${small.width}, was ${moved.width})`);
+  assert.ok(Math.abs(small.width / small.height - moved.width / moved.height) < 0.02, "in proportion");
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  const back = await box(page, FIGURE);
+  near(back.x, was.x, "back after Undo, across");
+  near(back.y, was.y, "back after Undo, down");
+  near(back.width, was.width, "as wide as it was");
+});
+
+web("a text added between two others moves down only what's under it", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "accelerating along").waitFor();
+  const before = await words(page, STEM);
+  await page.click('[data-ed="add"][data-v="text"]');
+  const last = await run(page, STEM, "accelerating along").boundingBox();
+  await page.mouse.click(last.x + 40, last.y + last.height + 6);
+  await typing(page);
+  await page.keyboard.type("It leaves at noon.");
+  await page.keyboard.press("Escape");
+  const after = await words(page, STEM), at = t => after.find(w => w.text.includes(t)), was = t => before.find(w => w.text.includes(t));
+  still(before.filter(w => /A train consists|accelerating along/.test(w.text)), after);
+  assert.ok(at("noon").y >= at("accelerating along").foot - 0.01, "under the line clicked");
+  assert.ok(at("coupling").y > was("coupling").y + 0.01, "the figure is lower");
+  assert.ok(Math.abs((at("friction").y - at("coupling").y) - (was("friction").y - was("coupling").y)) < 0.002, "what follows keeps its spacing");
+});
+
+web("a text copied from one part is pasted in another", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "A train consists").click();
+  await page.keyboard.press("Control+c");
+  await run(page, part("a"), "Determine the tension").click();
+  await page.keyboard.press("Control+v");
+  await until(page, s => /accelerating along a straight level track/.test(document.querySelector(s).innerText), part("a"));
+  await savedPage(page);
+  assert.equal(all(await words(page, ".main .sheet:visible")).match(/A train consists of a steam engine/g).length, 2, "in both places");
+});
+
+web("zooming the editor moves nothing on its sheets", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "friction").waitFor();
+  const before = await words(page, STEM), { width } = await page.locator(`${STEM} .ed-sheet`).boundingBox();
+  await page.click('[data-ed="zoom"][data-d="1"]');
+  await until(page, ([s, w]) => document.querySelector(`${s} .ed-sheet`).getBoundingClientRect().width > w * 1.05, [STEM, width]);
+  still(before, await words(page, STEM));
+});
+
+web("a table's cells are typed in one after another", { ...STILL, at: edit(TRAIN) }, async page => {
+  await page.click('[data-ed="add"][data-v="table"]');
+  await run(page, STEM, "friction").click();
+  const table = page.locator(`${STEM} .table`);
+  await table.waitFor();
+  await idle(page);
+  const t = await table.boundingBox();
+  await page.mouse.dblclick(t.x + t.width / 6, t.y + t.height / 6);
+  await typing(page);
+  for (const word of ["Mass", "Speed", "Time", "Ten"]) {
+    await page.keyboard.type(word);
+    await page.keyboard.press("Tab");
+  }
+  await page.keyboard.press("Escape");
+  await savedPage(page);
+  const list = await words(page, QUESTION), at = t => list.find(w => w.text.trim() === t);
+  assert.ok(at("Mass").x < at("Speed").x && at("Speed").x < at("Time").x, "across the first row");
+  assert.ok(Math.abs(at("Mass").y - at("Time").y) < 0.01 && at("Ten").y > at("Mass").foot, "then the second");
+});
+
+web("a formula is typed as it looks, and printed", { ...STILL, at: edit(TRAIN) }, async page => {
+  await page.click('[data-ed="add"][data-v="maths"]');
+  await run(page, STEM, "friction").click();
+  await page.locator("math-field").waitFor({ state: "visible" });
+  await page.locator("math-field").click();
+  await page.keyboard.type("v^2");
+  await until(page, () => /v\^2|v\^\{2\}/.test(document.querySelector(".ed-fxsrc").value));
+  await page.click('[data-fx="done"]');
+  await gone(page, "math-field");
+  await savedPage(page);
+  const f = await page.locator(`${QUESTION} [aria-label="v squared"] svg`).boundingBox(), above = await run(page, QUESTION, "friction").boundingBox();
+  assert.ok(f.height > 6 && f.y >= above.y + above.height - 2 && Math.abs(f.x - above.x) < 6, `drawn under the line about friction (${JSON.stringify(f)})`);
+});
+
+// ---------- parts, marks and answers ----------
+web("a part put in between others is lettered, marked and counted with them", { ...STILL, at: edit(TRAIN) }, async page => {
+  await page.click(`${part("a")} [data-pt="op"][data-op="after"]`);
+  await typing(page);
+  await page.keyboard.type("State what is meant by tension.");
+  await page.keyboard.press("Escape");
+  await page.click('[data-dt-act="marks"][data-k="b"][data-d="1"]');
+  await page.click('[data-dt-act="marks"][data-k="b"][data-d="1"]');
+  assert.deepEqual(await parts(page), ["(a) 4 marks", "(b) 2 marks", "(c)", "(c)(i) 3 marks", "(c)(ii) 2 marks"]);
+  await savedPage(page);
+  await shows(page, "Total 11");
+  const text = all(await words(page, QUESTION));
+  assert.match(text, /\(a\).*Determine the tension.*\(b\).*State what is meant by tension.*\(c\).*Later in the journey.*\(i\).*\(ii\)/, "in order on the question's page");
+  await page.click('[data-act="tab"][data-v="scheme"]');
+  await shows(page, "3·0759");
+});
+
+web("a part moved down takes its marking with it, and a deleted one takes its marks", { ...STILL, at: edit(TRAIN) }, async page => {
+  await page.click(`${part("a")} [data-pt="op"][data-op="down"]`);
+  await until(page, s => /Determine the tension/.test(document.querySelector(s)?.innerText), part("b"));
+  assert.deepEqual(await parts(page), ["(a)", "(a)(i) 3 marks", "(a)(ii) 2 marks", "(b) 4 marks"]);
+  assert.match(await page.locator('.ed-block[data-ms="b"]').innerText(), /3·0759/, "part (b)'s marking is the tension's");
+  await press(page, page.locator(`${part("a.i")} [data-pt="rowmenu"]`));
+  await page.click('.pop-item[data-op="remove"]');
+  await until(page, () => document.querySelectorAll(".ed-block[data-ms]").length === 2);
+  await savedPage(page);
+  await shows(page, "Total 6");
+  assert.doesNotMatch(all(await words(page, QUESTION)), /sounds a whistle/, "the deleted part is gone");
+});
+
+web("another right answer is the one marked", { ...STILL, at: edit(CAR) }, async page => {
+  await page.click('[data-ed="answer"][data-v="C"]');
+  await savedPage(page);
+  await page.keyboard.press("m");
+  await until(page, () => document.querySelector(".answer-box"));
+  const a = await page.locator(".answer-box").first().boundingBox(), c = await page.locator(`${QUESTION} .run`, { hasText: "90 m" }).locator("visible=true").first().boundingBox();
+  assert.ok(a.y < c.y + c.height / 2 && a.y + a.height > c.y + c.height / 2, `90 m is boxed (the box is at ${a.y}, 90 m at ${c.y})`);
+});
+
+// ---------- keeping work ----------
+web("work not saved is there after a reload, until it's discarded", { ...STILL, at: edit(TRAIN), clock: true }, async page => {
+  await type(page, run(page, STEM, "friction"), " The day is calm.");
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(1000);
+  await reload(page);
+  await shows(page, "The day is calm.", STEM);
+  await page.click('[data-ed="more"]');
+  await page.click('[data-ed="leave"]');
+  await page.click('[data-dlg="1"]');
+  await visit(page, edit(TRAIN));
+  await shows(page, FRICTION, STEM);
+  assert.doesNotMatch(await page.locator(STEM).innerText(), /The day is calm/, "discarded for good");
+});
+
+web("a question written from nothing is kept, and goes into a paper", { ...STILL, at: "higher-physics/library" }, async page => {
+  await page.click('[data-act="new-question"]');
+  await page.click('[data-dlg="2"]');
+  await typing(page);
+  await page.keyboard.type("Which of these is a vector?");
+  for (const [option, text] of [["B", "speed"], ["C", "velocity"]]) {
+    const at = page.locator(STEM).getByText(`Option ${option}`, { exact: true });
+    await press(page, at, 2);                      // into the option, then into its text
+    await press(page, at);
+    await typing(page);
+    await page.keyboard.type(text);
+  }
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="answer"][data-v="C"]');
+  await save(page);
+  await page.click('[data-ed="back"]');
+  await shows(page, "My questions 1");
+  await page.locator('[data-lb-open^="q:"]').getByText("your own").click();
+  await shows(page, "Which of these is a vector?");
+  await page.click("[data-add]");
+  await page.click('[data-go="build"]:visible');
+  await shows(page, "1 question · 1 mark");
+  await shows(page, "velocity");
+});
+
+web("a question edited from a paper takes the original's place in it", { ...STILL, at: paperAt("ApCA1B") }, async page => {
+  await page.locator(`[role="listitem"][data-id="${TRAIN}"]`).hover();
+  await page.click(`[data-act="bd-qmenu"][data-id="${TRAIN}"]`);
+  await page.click('.pop [data-act="edit"]');
+  await type(page, run(page, STEM, "friction"), " The day is calm.");
+  await save(page);
+  await page.click('[data-ed="back"]');
+  await shows(page, "2 questions · 23 marks");
+  await shows(page, "The day is calm.");
+  const ids = await page.locator('[role="listitem"][data-id]').evaluateAll(l => l.map(e => e.dataset.id));
+  assert.ok(ids.length === 2 && ids[0].startsWith("local-") && ids[1] === "modern_2026_p2_q1", `your copy, then the other (${ids})`);
+});
+
+web("on an iPad a tap picks, a drag moves what's picked, and elsewhere it scrolls", { ...STILL, at: edit(TRAIN), ...IPAD, browser: "chromium" }, async page => {
+  await page.locator(`${STEM} [data-id="${FIGURE}"]`).tap();
+  await page.locator('.ed-over [data-h="se"]').waitFor();
+  const was = await box(page, FIGURE), [x, y] = [was.x + was.width / 2, was.y + was.height / 2];
+  await touches(page, [[[x, y], [x + 30, y + 45]]]);
+  const moved = await box(page, FIGURE);
+  assert.ok(Math.abs(moved.x - was.x - 30) < 8 && Math.abs(moved.y - was.y - 45) < 8, `moved with the finger, near enough to snap (${moved.x - was.x}, ${moved.y - was.y})`);
+  const line = await run(page, STEM, "A train consists").boundingBox(), heading = await box(page, "o2");
+  const paper = await run(page, STEM, "friction").boundingBox();
+  await touches(page, [[[paper.x + 100, paper.y + 5], [paper.x + 100, paper.y - 145]]]);
+  await until(page, ([s, y]) => document.querySelector(`${s} .run`).getBoundingClientRect().y < y - 80, [STEM, line.y]);
+  const [figure, words] = await page.locator(`${STEM} [data-id="${FIGURE}"], ${STEM} [data-id="o2"]`).evaluateAll(l => l.map(e => e.getBoundingClientRect().y).sort((a, b) => b - a));
+  near(figure - words, moved.y - heading.y, "the figure stayed where it was put, the sheets scrolling");
+});

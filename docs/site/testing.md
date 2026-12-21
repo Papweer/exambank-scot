@@ -22,7 +22,7 @@ The tests need a build (`site/build.py`).
 | `npm test` | Every `tests/*.test.mjs` |
 | `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `practice`…) runs that file, any other the tests whose names hold it |
 | `TEST_BROWSER=firefox npm test` | The tests in Firefox, which takes about twice as long. Chromium by default |
-| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default half the cores, at most six, and no more than the free memory holds at 0.75 GB each (`GB_PER_JOB`) |
+| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default half the cores, at most eight, and no more than the free memory holds at 0.75 GB each (`GB_PER_JOB`) |
 | `node tests/page-states.mjs TAG [BASE]` | No checks: saves many pages' DOM and screenshots in `tests/out/states/`, and with `BASE` names each that differs. For a change meant to alter nothing |
 
 The build is copied and served once for the whole run (`tests/serve.mjs`), so a build made meanwhile doesn't affect it.

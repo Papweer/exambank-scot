@@ -551,9 +551,5 @@ The scripts are plain scripts in the shared scope, bundled as `edit.js` (`EDITOR
 
 ## Tests
 
-| Command | What it runs |
-|---|---|
-| `npm test` | Every test, the editor's among them |
-| `node tests/run.mjs editor` | The editor's alone: `editor-picking`, `-adding`, `-text`, `-formulas`, `-tables`, `-parts`, `-saving`, `-marking` (`node tests/run.mjs editor-tables` one of them) |
-
-Both need a build ([testing.md](testing.md)).
+`node tests/run.mjs editor` runs the editor's tests, `tests/editor.test.mjs`. They need a build
+([testing.md](testing.md)).

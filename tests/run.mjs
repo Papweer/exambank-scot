@@ -26,7 +26,7 @@ if (waiting.length) { console.error(`A test can't wait or set a timeout (docs/si
 // Each test running at once has a browser of its own, so the free memory limits them as well as the cores.
 const GB_PER_JOB = 0.75;
 const free = () => { try { return Number(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync("/proc/meminfo", "utf8"))[1]) / 2 ** 20; } catch { return os.freemem() / 2 ** 30; } };
-const JOBS = Number(process.env.JOBS) || Math.max(1, Math.min(6, Math.floor(os.availableParallelism() / 2), Math.floor(free() / GB_PER_JOB)));
+const JOBS = Number(process.env.JOBS) || Math.max(1, Math.min(8, Math.floor(os.availableParallelism() / 2), Math.floor(free() / GB_PER_JOB)));
 process.env.BROWSERS = patterns.length ? 1 : JOBS;           // (how many site.mjs starts)
 fs.rmSync(path.join(HERE, "out", "fail"), { recursive: true, force: true });
 
