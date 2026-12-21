@@ -870,21 +870,21 @@ function renderWins() {
   const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); winEls.delete(id); }
-  const was = work._open || open, isNew = id => !was.includes(id);   // (those a question comes with are there at once)
+  const was = work._open || open;                          // (those a question comes with are there at once)
   winsDrawn = JSON.stringify(groups);
   keepingFocus(work, () => {
     for (const h of $$(":scope > .pr-whead", work)) h.remove();
     let at = [...work.children].findLast(el => !el.matches(".pr-win"));
     for (const [k, g] of groups.entries()) {
       if (!g.length) continue;
-      const front = winFront(g), col = String(k + 3);
-      const put = (el, fades) => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
-      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild, g.every(isNew));
+      const front = winFront(g), col = String(k + 3), fades = !g.some(id => was.includes(id));   // (a new section; a tab joining one is there at once)
+      const put = el => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
+      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
       for (const id of g) {
         const el = id === front ? winEl(id) : winEls.get(id);
         if (!el) continue;
         const fresh = !el.isConnected;
-        put(el, isNew(id));
+        put(el);
         el.classList.toggle("behind", id !== front);
         if (fresh) for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at;   // (taken off the page, a frame forgets its scroll)
       }

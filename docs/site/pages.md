@@ -520,9 +520,9 @@ beside the question or the paper, under the run bar.
   there (`PR.recent`). Close closes the whole section, Esc the sheets.
 - **One grid.** Every window is an item of `.pr-work`, its place set by the styles, and its element is kept while it is
   open (`winEls`), so a new question, another tab or a change of width keeps its scroll and its zoom. One behind a tab
-  is hidden, not removed, and is drawn once it has been in front. One just opened fades in (`fades`); what is on the
-  page already takes its new place at once. A sheet is drawn again when its note or its marked lines change, the scheme
-  with each question.
+  is hidden, not removed, and is drawn once it has been in front. A new section fades in (`fades`); a tab joining one,
+  and what is on the page already, is in place at once. A sheet is drawn again when its note or its marked lines change,
+  the scheme with each question.
 - **Widths** (`winsWidths`). A page's least is `WIN_LEAST` px per pt of its printed width, the question's `Q_LEAST` px
   too; its most is the question's size. Room over the least goes to the question first beside sheets alone, and to all
   in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
