@@ -1,0 +1,153 @@
+# Testing the website
+
+The website's tests (`tests/`) use the built site in a real browser, as a student or teacher does. A good test does a
+whole task, checks what the page shows, and fails when that task breaks. It says nothing about how the code does it.
+
+Contents:
+
+- [Running the tests](#running-the-tests)
+- [What to test](#what-to-test)
+- [What not to test](#what-not-to-test)
+- [Writing a test](#writing-a-test)
+- [Speed](#speed)
+- [Checking that a test works](#checking-that-a-test-works)
+- [An example](#an-example)
+
+## Running the tests
+
+The tests need a build (`site/build.py`).
+
+| Command | What it runs |
+|---|---|
+| `npm test` | Every `tests/*.test.mjs` |
+| `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `pages`…) runs that file, any other the tests whose names hold it |
+| `BROWSER=chromium npm test` | The tests in Chromium; Firefox by default where Playwright has it |
+| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default a quarter of the cores, at most four, and no more than the free memory holds at 1.5 GB each (`GB_PER_JOB`) |
+| `node tests/page-states.mjs TAG [BASE]` | No checks: saves many pages' DOM and screenshots in `tests/out/states/`, and with `BASE` names each that differs. For a change meant to alter nothing |
+
+The build is copied and served once for the whole run (`tests/serve.mjs`), so a build made meanwhile doesn't affect it.
+A test that times out stops the run, so later tests may not have run. A failed browser test's screen is in
+`tests/out/fail/`.
+
+The helpers are in `tests/site.mjs`:
+
+| Helper | What it does |
+|---|---|
+| `web(name, options, fn)` | A test with a new page and empty storage. It also fails on a page or console error, a failed request, a request to another site, or a data file without `?v=` |
+| `visit(page, at)` | Opens an address afresh and waits for its page |
+| `go(page, where)` | Moves within the site by calling its `go`, for set-up only |
+| `until(page, fn, arg)` | Waits until `fn(arg)` is true in the page, for 20 seconds at most |
+| `idle(page)` | Waits until nothing is loading and the fonts are in |
+| `openContext(options)` | A second browser, with storage of its own |
+
+`tests/ed.mjs` has the question editor's.
+
+## What to test
+
+Start from what would go wrong for the person using the site, not from the code. Three kinds of test find most faults:
+
+- **A whole task.** Filter Browse, add three questions, open the builder and print. Draw on a question, reload and find
+  the drawing still there.
+- **Something that must not change.** Measure the page, do something that shouldn't affect it, and measure again. Zooming
+  leaves every line of a question where it was. Showing the marking scheme leaves a drawing on its question.
+- **Work that must not be lost.** Drawings, marks, papers and settings are the same after a reload.
+
+Write the test before the feature where you can. It then describes what the feature must do, and it catches faults while
+you build.
+
+Put a test at the size of screen where the fault would show:
+
+| Screen | `web()` options |
+|---|---|
+| Laptop | None: 1400 × 900 is the default |
+| iPad held sideways, in Safari | `{ viewport: { width: 1180, height: 708 }, touch: true }` |
+| Phone | `{ viewport: { width: 390, height: 800 }, touch: true }` |
+
+## What not to test
+
+- **A copy of the code.** A test that works out its answer the way the site does passes when both are wrong.
+- **An internal function or variable.** It breaks when the code is tidied and passes when the page is broken. The
+  exceptions are the rendering core (`core`) and the build's files (`build`), which have exact outputs and need no page.
+- **The site's wording, or that a button or class exists.** Use the button and check what it does.
+- **Every paper or course.** Choose one question or paper that has the case. Print one exam at most in the whole suite.
+- **A stored screenshot.** It fails on every deliberate change of look. Compare the page with itself, before and after.
+- **What another test already covers.** Widen that test instead.
+
+## Writing a test
+
+1. Name the test after what the person can rely on, in one short clause: "a drawing is kept over a reload".
+2. Open the page at its address with `at`. For a test further into a task, set up the earlier steps the quickest way,
+   such as an address or `page.evaluate`, as long as another test does those steps by hand.
+3. Do what you're testing with real input: `page.click`, `page.mouse`, `page.keyboard`, `page.touchscreen`. Never call
+   the site's own function for it. A direct call works even when the button is covered, off the screen or not connected.
+4. Wait for what the page shows, with `until` or `idle`. Never wait for a fixed time. For the site's own timers, use
+   `clock: true` and `page.clock`.
+5. Check what the person would notice: what's shown, where it is, how big it is, what's in the printed file, or what's
+   there after a reload.
+6. Give each check a message that says what's wrong and the value seen.
+
+**Expected answers** come from outside the site's code: the printed paper, a sum you do by hand, or the page as it was a
+moment before. Write the answer in the test. Choose a question by its id, so that you can look its answer up in the paper.
+
+**Finding things on the page.** Use the attributes that name an action (`data-act`, `data-ink`, `data-ed`) or a thing
+(`.sheet[data-q]`). Don't use the visible text, or a chain of classes that a change of layout would break.
+
+**Measurements** need a tolerance, since browsers round. Make it smaller than anyone could see and larger than the
+rounding, such as 1 px.
+
+## Speed
+
+The tests must be fast enough to run after every change. A test that's slow for what it catches doesn't go in.
+
+- Aim for 2 seconds a test and a minute for the whole suite. A test over 4 seconds needs a good reason.
+- Share one page across the steps of a task. A new page costs about half a second, and a move within the site (`go`)
+  about a twentieth of that.
+- Don't put unrelated tasks in one test to save time. The first failure hides the rest.
+- Open a second page or browser context only when the test is about two of them, such as a shared link.
+
+## Checking that a test works
+
+A test that has never failed proves nothing. See each new test fail for the right reason before you keep it:
+
+- **Before the feature exists**, run the test and read its failure.
+- **For code that already works**, break the behaviour. The site's functions are global, so the test can replace one
+  for a moment, with no build: `await page.evaluate(() => { inkSave = () => {}; })`. Run the test, check that it
+  fails, and remove the line.
+
+Then run it several times. A test that sometimes fails has a wait missing, or has found a real fault. Don't repeat it
+until it passes, and don't lengthen its timeout.
+
+When a change breaks a test:
+
+- If the person using the site would notice the difference and it's meant, change the test.
+- If they'd notice and it isn't meant, fix the site.
+- If they wouldn't notice, the test checks the wrong thing. Rewrite it or delete it.
+
+## An example
+
+This test measures everything drawn on a question, zooms with the mouse wheel, and measures again. It names none of the
+site's functions, so it holds however zooming is written.
+
+```js
+import { web, until, assert } from "./site.mjs";
+
+const layout = page => page.locator(".main .sheet").first().evaluate(sheet => {
+  const s = sheet.getBoundingClientRect();
+  return [...sheet.querySelectorAll("text, img, svg, span")].map(el => el.getBoundingClientRect())
+    .flatMap(r => [r.left - s.left, r.top - s.top, r.width].map(v => v / s.width));
+});
+
+web("zooming a question moves nothing on it", { at: "higher-physics/question/modern_2026_p1_q1" }, async page => {
+  const sheet = page.locator(".main .sheet").first();
+  const before = await layout(page), { width } = await sheet.boundingBox();
+  await sheet.hover();
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await until(page, w => document.querySelector(".main .sheet").getBoundingClientRect().width > w * 1.2, width);
+  const after = await layout(page);
+  assert.ok(before.length && after.length === before.length, "the same things drawn");
+  const moved = Math.max(...after.map((v, i) => Math.abs(v - before[i])));
+  assert.ok(moved < 0.002, `moved by ${moved} of the sheet's width`);
+});
+```

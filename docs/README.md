@@ -10,10 +10,11 @@ The public repository omits the exam papers and all files generated from them. S
 |---|---|
 | [format.md](format.md) | Defines the question format, the development export, the site dataset, and the browser bank format. |
 | [fonts.md](fonts.md) | Explains how `sqa-font`, `sqa-code`, and `sqa-serif` are sourced, traced, built, and checked. |
-| [site/overview.md](site/overview.md) | Covers running, building, hosting, and testing the website, along with routing, script layout, data loading, storage, and takedowns. |
+| [site/overview.md](site/overview.md) | Covers running, building, and hosting the website, along with routing, script layout, data loading, storage, and takedowns. |
 | [site/pages.md](site/pages.md) | Documents each page and interface component, including the navigation bar, picker, settings, start pages, Browse, question pages, Practice, the paper builder, booklets, covers, and My library. |
 | [site/editor.md](site/editor.md) | Covers the question editor. |
 | [site/rendering.md](site/rendering.md) | Explains the rendering core shared by the website and the converter. |
+| [site/testing.md](site/testing.md) | Covers running the website's tests and how to write one. |
 | [converter/overview.md](converter/overview.md) | Introduces the converter's inputs, outputs, stages, commands, review page, and code conventions. |
 | [converter/run_and_tools.md](converter/run_and_tools.md) | Details the command-line interface, workers, caches, stamps, the reports database, helper tools, failure diagnosis, and tests. |
 | [converter/1_reading.md](converter/1_reading.md) | Covers Stage 1, which handles raw traces, fonts, glyph naming, the page model, rows, lines, rule lines, and document measures. |

@@ -103,7 +103,7 @@ Writes `site/data/<course>/` and `site/data/courses.json` ([5_assembly.md](5_ass
 | `npm run check` | `tsc`: the pipeline type-checked |
 | `npm run test:pipeline` | The unit tests in six processes, about 15 s |
 | `npm run test:slow` | The determinism, seeded-fault, key and review page tests |
-| `npm test` | The core's layout cases, the website's tests and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
+| `npm test` | The core's layout cases, the website's tests and the fonts check ([../site/testing.md](../site/testing.md)) |
 
 ## Workers, scheduling and limits
 

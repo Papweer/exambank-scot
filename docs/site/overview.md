@@ -26,7 +26,7 @@ Contents:
 |---|---|
 | `.venv/bin/python site/build.py [--full]` | Builds into `site/build/` (needs `npm install`); `--full` builds every course again |
 | `python3 site/serve.py [--port 8100] [--bind ADDR] [--dir site/build]` | Serves the build; listens on every address by default, so a tablet can reach it |
-| `npm test` | Every test ([below](#tests)) |
+| `npm test` | Every test ([testing.md](testing.md)) |
 | `.venv/bin/python site/publish.py [--dry-run]` | Builds into a temporary folder and deploys ([Hosting](#hosting)) |
 | `.venv/bin/python site/hide.py …` | Takes something off the site ([below](#taking-something-down)) |
 
@@ -357,29 +357,4 @@ only once something is hidden; commit it. `build.py` reads it:
 
 ## Tests
 
-| Command | What it runs |
-|---|---|
-| `npm test` | `tests/run.mjs`: every `tests/*.test.mjs` |
-| `node tests/run.mjs [WORD…]` | A word naming a file (`builder`, `pages`…) runs that file, any other the tests whose names hold it |
-| `BROWSER=chromium npm test` | In Chromium; Firefox by default where Playwright has it |
-| `JOBS=2 node tests/run.mjs` | Two tests at a time; by default a quarter of the cores, at most four, and no more than the free memory holds at 1.5 GB each (`GB_PER_JOB`) |
-| `node tests/page-states.mjs TAG [BASE]` | 116 states' DOM and screenshots, in `tests/out/states/`; with `BASE`, every state that differs is named |
-
-Every test file runs in one process (`tests/run.mjs`, node's test runner), so the build is served once and the tests
-share it, `JOBS` at a time. Each browser test has a browser context of its own, and each test running at once a
-browser of its own (Firefox's windows side by side in one browser lose clicks). A test waits on what the page says
-(`until`, `idle`: nothing drawn as Loading, the builder's later blocks drawn, the fonts in), never a fixed time; a test
-of the app's timers moves the page's clock on (`clock: true`, then `page.clock`). A test timing out stops the whole run
-there, with the failures so far, since one timing out mostly means all will.
-
-| File | What it covers |
-|---|---|
-| `site.mjs` | The helpers: `web(name, options, fn)`, a test in a fresh context that fails on any page or console error, failed request, request to another site, or data file without `?v=`; `visit`, `go`, `until`, `idle` |
-| `serve.mjs` | The build served from a hard-linked copy, so a build meanwhile cannot pull files from under the tests; it waits for `index.html`, the build's last file |
-| `core`, `build`, `logic` | The core's layout cases; what the build publishes (no notes, every licence, MCQ keys, `fontcheck.ts`, `hide.test.py`); the app's small functions and the fonts as drawn |
-| `start`, `browse`, `question`, `practice`, `library` | The first visit, Browse, a question's page and its sheets, Practice, My library and paper files |
-| `builder`, `pages`, `courses` | The builder's tools and views, its pages as printed (a whole exam with nothing cut or past a foot among them), and each exam shape's papers and schemes |
-| `editor-*` | The question editor, by area ([editor.md](editor.md#tests)) |
-
-A test finds the question it needs by what it is (a written question of three parts), not by id, unless it tests that
-question's own case. A failed browser test's screen is in `tests/out/fail/`.
+`npm test` runs every test. [testing.md](testing.md) covers running the tests and writing them.

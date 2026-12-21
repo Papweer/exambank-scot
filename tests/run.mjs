@@ -1,4 +1,4 @@
-// The website's tests (docs/site/overview.md, "Tests"): every tests/*.test.mjs in one process, so one served build serves
+// The website's tests (docs/site/testing.md): every tests/*.test.mjs in one process, so one served build serves
 // them all, JOBS of them at a time (default: a quarter of the cores, at most 4, and no more than the free memory holds),
 // each browser test in a context of its own.
 //   node tests/run.mjs [WORD…]       (npm test runs it whole)
