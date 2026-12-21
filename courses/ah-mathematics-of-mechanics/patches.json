@@ -68,5 +68,112 @@
    ],
    "why": "1/4 stands outside the square bracket on the paper, but was read inside it, changing the partial fractions identity"
   }
+ ],
+ "old_ah_2011_p1_q3": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "L=\\dfrac{2}{\\kern0.68em3}mg",
+   "runs": [
+    {
+     "tex": "L=\\dfrac{2}{\\sqrt{3}}mg"
+    }
+   ],
+   "why": "the drawn radical sign for √3 was split off as a separate figure, leaving a blank gap before 3"
+  },
+  {
+   "side": "ms",
+   "page": 3,
+   "box": [
+    329,
+    230,
+    340,
+    244
+   ],
+   "remove": true,
+   "why": "leftover radical drawing for L = 2/√3 mg, now drawn by the patched formula"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\dfrac{U^{2}}{R}=\\dfrac{g}{\\kern0.68em3}",
+   "runs": [
+    {
+     "tex": "\\dfrac{U^{2}}{R}=\\dfrac{g}{\\sqrt{3}}"
+    }
+   ],
+   "why": "the drawn radical sign for √3 was split off as a separate figure, leaving a blank gap before 3"
+  },
+  {
+   "side": "ms",
+   "page": 3,
+   "box": [
+    320,
+    365,
+    330,
+    379
+   ],
+   "remove": true,
+   "why": "leftover radical drawing for U²/R = g/√3, now drawn by the patched formula"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "R=\\dfrac{\\kern0.66em3U^{2}}{g}",
+   "runs": [
+    {
+     "tex": "R=\\dfrac{\\sqrt{3}U^{2}}{g}"
+    }
+   ],
+   "why": "the drawn radical sign for √3 was split off as a separate figure, leaving a blank gap before 3"
+  },
+  {
+   "side": "ms",
+   "page": 3,
+   "box": [
+    320,
+    384,
+    330,
+    398
+   ],
+   "remove": true,
+   "why": "leftover radical drawing for R = √3U²/g, now drawn by the patched formula"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "T=\\dfrac{2\\ 3πU}{g}",
+   "runs": [
+    {
+     "tex": "T=\\dfrac{2\\sqrt{3}πU}{g}"
+    }
+   ],
+   "why": "the drawn radical sign for √3 was split off as a separate figure, leaving a blank gap before 3"
+  },
+  {
+   "side": "ms",
+   "page": 3,
+   "box": [
+    312,
+    485,
+    323,
+    499
+   ],
+   "remove": true,
+   "why": "leftover radical drawing for T = 2√3πU/g, now drawn by the patched formula"
+  }
+ ],
+ "old_ah_2015_p1_q7": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\prescript{}{Y}{v}_{T\\ Y}^{•}r_{T}=\\left(\\begin{aligned}&7\\\\[0.17em]&24\\end{aligned}\\right)^{•}\\left(\\begin{aligned}&7t\\\\[0.17em]&24t-k\\end{aligned}\\kern0.11em\\right)=49t+576t-24k",
+   "runs": [
+    {
+     "tex": "\\prescript{}{Y}{v}_{T}\\cdot\\prescript{}{Y}{r}_{T}=\\left(\\begin{aligned}&7\\\\[0.17em]&24\\end{aligned}\\right)\\cdot\\left(\\begin{aligned}&7t\\\\[0.17em]&24t-k\\end{aligned}\\kern0.11em\\right)=49t+576t-24k"
+    }
+   ],
+   "why": "both dot product symbols sat as superscripts above the baseline and column vectors instead of centred between them"
+  }
  ]
 }

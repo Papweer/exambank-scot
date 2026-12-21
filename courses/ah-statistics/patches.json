@@ -48,5 +48,25 @@
    "remove": true,
    "why": "leftover fraction bar from s/√n, now drawn by the patched formula"
   }
+ ],
+ "old_ah_2015_p1_q9": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "=\\dfrac{-0\\cdot06029}{0\\cdot231_{/}5\\kern4.08em}",
+   "runs": [
+    {
+     "tex": "=\\dfrac{-0\\cdot06029}{0\\cdot2315/\\sqrt{676\\cdot1053}}"
+    }
+   ],
+   "why": "the denominator 0.2315/√676.1053 was split into a separate radical formula and the slash dropped as a subscript on 1"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "\\sqrt{676\\cdot1053}",
+   "runs": [],
+   "why": "merged into the patched fraction denominator above"
+  }
  ]
 }
