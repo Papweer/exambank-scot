@@ -722,6 +722,9 @@ function renderBuild(main) {
   if (all.length) bdFrameNew(scroll);
   bdObs.observe(scroll);
   scroll.addEventListener("scroll", bdScrolled, { passive: true });
+  $(".bd-pticks", main).addEventListener("focusin", ev => {  // (outside what scrolls, so the browser can't show one itself)
+    if (ev.target.matches(":focus-visible")) bdPartBlock(ev.target.dataset.id, ev.target.dataset.part)?.scrollIntoView({ block: "nearest" });
+  });
   bdFit();
   bdTools();
   bdSpy();
