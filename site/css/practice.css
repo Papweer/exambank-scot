@@ -75,7 +75,7 @@
    wide as nothing until it is open (--pr-wins, each window's --col: practice.js winsWidths, renderWins), its gap its own
    margin. A section is its head over its windows, those behind a tab under the one in front */
 .pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--pr-wins, 0px 0px);
-           transition: grid-template-columns .3s ease; }
+           transition: grid-template-columns .14s ease-out; }
 .pr-work.still { transition: none; }
 .pr-work.mcq { --c-ans: calc(232px + var(--gap)); }
 .pr-work.grid { --c-ans: auto; }                           /* (marking: the answer grid's width) */
@@ -159,7 +159,7 @@
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
              padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-paper); }
 .pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: var(--z-float); display: flex; align-items: center; gap: 6px;
-            padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .2s; }
+            padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .14s ease-out; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .pr-time.low, .pr-time.over { color: var(--bad-ink); }
 
