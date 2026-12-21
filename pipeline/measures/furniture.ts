@@ -23,7 +23,7 @@ import { APART, textOf, wordsOf } from "../text/rows.ts";
 import { BANDS, count, crossed, drawKey, footerLine, Furn, inBands, REPEATS, stem, titled, type Counts, type DocCtx, type FurniturePage, type Row, type Seg, type Total } from "./furn.ts";
 import { continuedRules, drawingsOf, revisionBars } from "./furndrawings.ts";
 import { drawnFaces, glyphReasons, hidden, struckMarks } from "./furnglyphs.ts";
-import { headerBands, headingsOver, THIN, underHeads, underTitles } from "./furnheaders.ts";
+import { headerBands, headingsOver, keepRubricHeaders, THIN, underHeads, underTitles } from "./furnheaders.ts";
 import type { Profile } from "./profile.ts";
 
 /** a row split where its words are far apart, APART em as the lines split it (text set apart on one baseline is not one
@@ -97,6 +97,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       else if (ds.kind[d] === DrawKind.SHAPE) frames.push(r);   // (a drawn box)
     }
     if (!paper) underHeads(pg, mark, headerRows, shades, page.rows.map((r) => r.box), pieces, frames);
+    if (!paper) keepRubricHeaders(pg, mark, headerRows, page.segs, shades, page.rows.map((r) => r.box), pieces, frames);
     const bands = headerBands(headerRows.map((r) => boxOf(g.box, r)), shades, page.rows.map((r) => r.box), pieces, frames);
     if (!paper) { headingsOver(pg, mark, bands, page.segs, v); underTitles(mark, bands, page.segs, shades); }
     for (const row of later) {                     // (a title's second line, in a header band)

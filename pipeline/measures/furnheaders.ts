@@ -27,6 +27,36 @@ export function underHeads(pg: PageModel, mark: Uint8Array, headerRows: number[]
   }
 }
 
+/** a shaded table header holding more non-title columns than title columns is a rubric table's header (for example
+ *  Modern Languages' "Category | Mark | Content | Accuracy | Language resource – variety, range, structures" or ESOL's
+ *  "Content and organisation | Vocabulary and spelling | Grammar and punctuation | Marks"), not the page's marking-table
+ *  header: unmark its repeated or title rows so the band doesn't strip its neighbouring columns */
+export function keepRubricHeaders(pg: PageModel, mark: Uint8Array, headerRows: number[][], segs: readonly Seg[], shades: Box[], texts: Box[], pieces: Box[], frames: Box[] = []): void {
+  const g = pg.glyphs, shaded = shades.filter((s) => s[3] - s[1] > THIN);
+  if (!shaded.length || !headerRows.length) return;
+  const bands = headerBands(headerRows.map((r) => boxOf(g.box, r)), shades, texts, pieces, frames);
+  const drop = new Set<number>();
+  for (const [top, , x0, x1, foot] of bands) {
+    const inBand = segs.filter((s) => top <= s.box[1] + 0.5 && s.box[3] <= foot + 0.5 && x0 <= s.box[0] + 0.5 && s.box[2] <= x1 + 0.5
+      && shaded.some((sh) => centreIn(s.box, sh)));
+    const tops = inBand.filter((s) => !inBand.some((h) => h !== s && h.box[3] <= s.box[1] + 1
+      && Math.min(h.box[2], s.box[2]) > Math.max(h.box[0], s.box[0]) - 2));
+    const titled = tops.filter((s) => s.titles).length;
+    const untitled = tops.filter((s) => !s.titles && mark[s.ids[0]!] !== Furn.FIXED && mark[s.ids[0]!] !== Furn.CONTINUED).length;
+    if (untitled <= titled) continue;
+    for (const s of inBand) if (mark[s.ids[0]!] === Furn.HEADER || mark[s.ids[0]!] === Furn.REPEATED) for (const k of s.ids) mark[k] = Furn.NONE;
+    headerRows.forEach((r, i) => {
+      const b = boxOf(g.box, r);
+      if (top <= b[1] + 0.5 && b[3] <= foot + 0.5 && x0 <= b[0] + 0.5 && b[2] <= x1 + 0.5
+        && shaded.some((sh) => centreIn(b, sh))) drop.add(i);
+    });
+  }
+  if (!drop.size) return;
+  const keep = headerRows.filter((_, i) => !drop.has(i));
+  headerRows.length = 0;
+  headerRows.push(...keep);
+}
+
 export const THIN = 1.5, LONG = 20; // pt: a rule's piece at most this thick; a header's rule at least this long
 const ROW = 3;                      // pt: titles this level stand on one row
 const COLUMN = 0.9;                 // of the header's width: shading no wider is one column's

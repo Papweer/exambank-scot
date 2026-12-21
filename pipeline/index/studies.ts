@@ -27,6 +27,7 @@ const STUDY_OPENS = /^Read\s+(?:through\s+)?(?:ALL\s+)?the\s+(?:following|(?:art
   WHOLE_TEXT = /^Read\s+the\s+whole\s+(?:article|passage|text)\b/i, STUDY_ONE = /\bquestion\s+(?:below|that\s+follows|which\s+follows|\p{Nd}{1,2}\b)/iu;
 const STUDY_PART = /\bquestion\s+(\p{Nd}{1,2})\s*\(/iu;   // ("answer question 5(b)": printed between that question's parts)
 const STUDY_CLOSES = /^(?:The\s+following\s+questions?\s+(?:is|are)\s+based\s+on\b|You\s+should\s+note\s+that\s+although\b|Questions$)/i;
+const TEXT_QUESTIONS = /^(?:Text|Passage|Article)\s+\p{Nd}{1,2}\s+questions$/iu;
 const HANDS_OVER = /^Questions?\s+\p{Nd}{1,2}(?:\s*(?:[–−-]|and|to)\s*\p{Nd}{1,2})?\s*:/u;   // (ESOL's "Questions 12–15: Choose …" under an
                                                     //  article with a numbered glossary, "Question 21: Choose …": closes only a study its rubric opened)
 const CLOSE_LINES = 60;             // pt: two hand-over lines this near close one study ("QUESTIONS", "You should note …": old Higher Business Management)
@@ -45,19 +46,21 @@ export function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[]
       if (line.y >= page.bottom || (own && line.y < page.top - 1)) continue;
       if (cover && !WHOLE_TEXT.test(t)) continue;
       const above = title;
-      if (own) title = TEXT_TITLE.test(line.words.filter((w) => !w.furn).map((w) => w.text).join(" ")) ? title ?? line.y : null;
+      const ownText = own ? line.words.filter((w) => !w.furn).map((w) => w.text).join(" ").trim() : "";
+      if (own) title = TEXT_TITLE.test(ownText) ? title ?? line.y : null;
       if ((STUDY_OPENS.test(t) || WHOLE_TEXT.test(t)) && !STUDY_ONE.test(t)) {
         if (!own) { heard = { page: p, y: line.y - 2 }; continue; }
         if (open) out.push({ from: open, to: null, closed: false });
         open = { page: p, y: (above ?? line.y) - 2 };
         continue;
       }
-      if (!(STUDY_CLOSES.test(t) || (open && HANDS_OVER.test(t))) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
+      const heading = Boolean(open) && TEXT_QUESTIONS.test(line.words.filter((w) => w.furn === Furn.NONE || w.furn === Furn.FIXED).map((w) => w.text).join(" ").trim());
+      if (!(STUDY_CLOSES.test(t) || heading || (open && HANDS_OVER.test(t))) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
       const at: { page: number; y: number } = { page: p, y: line.y - 2 }, before = (s: { page: number; y: number }) => s.page < p || (s.page === p && s.y <= line.y);
       const start = [...starts].reverse().find(before), first = !closedAt || (start && (start.page > closedAt.page || (start.page === closedAt.page && start.y > closedAt.y)));
       if (!own && !heard && !open && !line.words.every((w) => w.furn === Furn.REPEATED)) continue;   // (a hand-over in furniture closes only
                                                     //  a study its rubric opened, or one repeated over its pages: N5 English 2026's "Questions")
-      out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : heard), to: at, closed: own });
+      out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : heard), to: at, closed: own && !heading });
       open = null; heard = null; closedAt = at;
     }
   }

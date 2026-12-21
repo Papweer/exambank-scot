@@ -47,5 +47,13 @@
    "marks": 30,
    "minutes": 70
   }
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Text # questions",
+    "where": "whole"
+   }
+  ]
  }
 }

@@ -550,7 +550,8 @@ glyphs, its scripts keeping the levels the whole page gave them.
 ([3_structure.md](3_structure.md)). A formula already read stands as a placeholder (id −1 − its index in `ph`, U+FFFC).
 
 `ChunkCtx`: `widest` and `space` (the document's, em), `vrules`, `crossings`, `ends` (where a figure's strokes end, and
-which way they run; `strokeEnds()`), `starts` (a multiple-choice piece's line starts), `options`, `fonts`.
+which way they run; `strokeEnds()`), `starts` (a multiple-choice piece's line starts), `bodyStarts` (where lines of the
+region start), `options`, `fonts`.
 
 A gap runs from one printed glyph's end to the next's start. The cuts, in order (traced as `chunks.<name>`):
 
@@ -560,6 +561,7 @@ A gap runs from one printed glyph's end to the next's start. The cuts, in order 
 | `tab` | a printed tab after the chunk's last glyph |
 | `operator` | no cut: a `BINARY` operator binds a gap up to 1 em after it |
 | `label` | after a label (`LABEL`: a bullet, I-IV, "(a)", "(iv)", "1."), a jump of `TAB` past the word space |
+| `lineNum` | after a bare 1–3 digit number opening the line (`LINE_NUM`), a jump of `TAB` past the word space when at least two lines of the region start at the next glyph's x (`bodyStarts`) |
 | `option`, `option-start` | an option letter followed by a jump past the median space; in a multiple-choice piece, one with no space glyph, or landing where an option's next line or another option's value starts |
 | `rule` | a vertical rule between the two glyphs, crossing the line's lower half em, with room for it: a gap of `CROSS_GAP`, a word space, or its stroke clear of the glyphs. A rule through a word set tight is no cut (`chunks.ruleTight`) |
 | `raised` | a glyph `RAISED` off the last one's baseline at the same level |
@@ -694,7 +696,9 @@ Then:
   Windows font's minus read as the maqaf).
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt are one band, grown to their shading, the
   rules just over and under them, and adjoining empty shading. A box or table starting beside the titles is not such a
-  rule. Titles side by side within one column's shading are a table nested in that cell.
+  rule. Titles side by side within one column's shading are a table nested in that cell. A shaded table header holding
+  more non-title columns than title columns (`keepRubricHeaders()`) keeps its repeated and title rows as content so the
+  band does not strip its neighbouring columns.
 - **Drawings**: inside a band and across the header → header, but a small bar centred in a content line, or anything
   starting under the header's closing rule, stays content. Repeated in the bands → repeated, unless a rule's piece, a
   box's side (a rule with a rule from the page's body ending on each of its ends: `boxSide()`), or on a scheme the

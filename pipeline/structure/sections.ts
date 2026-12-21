@@ -83,6 +83,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
   const ph = ctx.formulas ?? [], v = itemView(pg, ph), ln = pg.lines(), ch = v.ch, sp = (k: number) => isSpace(ch(k));
   const lines = ph.length ? withFormulas(pg, mask, ph) : regionText(pg, mask).lines().filter((l) => l.some((k) => !sp(k)));
   const starts = ctx.mcq ? [...new Set(lines.map((l) => Math.round(v.a0(l.find((k) => !sp(k))!) * 10) / 10))] : null;
+  const bodyStarts = lines.map((l) => Math.round(v.a0(l.find((k) => !sp(k))!) * 10) / 10);
   const values = ctx.mcq ? lines.flatMap((l) => {     // (where what follows a line's opening option letter starts)
     const ids = Array.from(l).filter((k) => !sp(k));
     return ids.length > 1 && ctx.options.includes(ch(ids[0]!)) ? [Math.round(v.a0(ids[1]!) * 10) / 10] : [];
@@ -108,7 +109,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
     return median((level.length ? level : Array.from(l).filter((q) => !sp(q))).map(v.y));
   };
   lines.forEach((l, k) => {
-    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, starts, values, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings, ends: ctx.ends }, ph);
+    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, starts, values, bodyStarts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings, ends: ctx.ends }, ph);
     const base = baseOf(l);
     cs.forEach((c, ci) => {
       const printed = c.filter((q) => !sp(q));

@@ -317,7 +317,8 @@ such a question no space on its own pages. A paper printed without the pages giv
 start to the line handing over to its questions, else the next question. The rubric is "Read the following …", "Read the
 article below" (or text), or "Read the whole article" (or passage, or text), which a cover may print too (Higher
 French's, under its paper's total). A study a rubric opened also ends at a set-up line with a colon ("Questions 12–15:
-Choose …", "Question 21: …": ESOL's, whose articles print numbered paragraphs and glossaries). Numbers inside are no
+Choose …", "Question 21: …": ESOL's, whose articles print numbered paragraphs and glossaries) or a `"Text N questions"`
+heading (N5 ESOL's `Text 1 questions`–`Text 3 questions`, left off both the passage and the question). Numbers inside are no
 question's. Its block is cut out and given as a source, `n: "case"`, to the questions after it up to the next study or
 section.
 

@@ -42,6 +42,7 @@ const OPTION_JUMP = 0.2;     // em past the line's median space: an option's let
                                     // justified line is spaced as its words are)
 export const TAB: [number, number] = [0.15, 4.0];   // em more than a word space after a label: a tab's jump
 export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (\p{Nd}: any digit)
+const LINE_NUM = /^\p{Nd}{1,3}$/u;   // a passage's bare margin line number ("5", "10", "15")
 const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
 export const CLEAR = 0.05;          // pt: a rule's stroke this far into a glyph's box still stands clear of it (a cell's text set
                                     // flush: AH History 2016's scheme, its rule's edge on the next cell's first letter)
@@ -73,6 +74,7 @@ export interface ChunkCtx {
   ends?: Ends;                      // where the region's strokes no structure step has taken end (a figure's, to come)
   starts: readonly number[] | null; // in a multiple-choice piece only: where its lines start
   values?: readonly number[] | null; // and where what follows each line's opening option letter starts
+  bodyStarts?: readonly number[];   // where lines of the region start (for bare margin line numbers)
   options: string;                  // the course's option letters
   fonts: readonly { family: Family }[];   // DocModel.fonts: a code face's space is no word space
 }
@@ -347,6 +349,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
         let t = "";
         for (const j of cur) if (!sp[j]) t += ch(ids[j]!);
         if (LABEL.test(t)) { cut = true; why = "chunks.label"; }
+        else if (out.length === 0 && LINE_NUM.test(t) && (ctx.bodyStarts?.filter((s) => Math.abs(a - s) <= 0.3).length ?? 0) >= 2) { cut = true; why = "chunks.lineNum"; }
         else if (option(t) && jump / sz > (med ?? space) + OPTION_JUMP) { cut = true; why = "chunks.option"; }
         else if (ctx.starts && option(t) && ((!sp[cur[cur.length - 1]!] && spaces >= 2)
             || (cur.length <= 2 && ctx.starts.some((s) => Math.abs(a - s) <= 0.3))
