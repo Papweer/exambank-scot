@@ -506,16 +506,18 @@ function keepFilters() {
   const s = choicesAddress(B, true);
   if (s !== (store.get("filters", {})[C.id] || "")) store.change("filters", {}, v => { if (s) v[C.id] = s; else delete v[C.id]; });
 }
-// (Safari refuses more than 100 changes of address in 30 seconds: a search typed fast. One at most every 400 ms, the
-// last written when its time comes; meanwhile the address is not read back, choicesFromAddress)
-let addressAt = 0, addressSoon = 0;
+// (Safari refuses more than 100 changes of address in 30 seconds: a search typed fast. 20 go in at once, so that a
+// reload finds what was just chosen, then one every 400 ms, the last written when its time comes; meanwhile the address
+// is not read back, choicesFromAddress)
+const ADDRESS_BURST = 20, ADDRESS_MS = 400;
+let addressFrom = 0, addressSoon = 0;
 function choicesToAddress() {
   clearTimeout(addressSoon); addressSoon = 0;
-  const wait = addressAt + 400 - Date.now();
+  const wait = addressFrom - Date.now();
   if (wait > 0) { addressSoon = setTimeout(choicesToAddress, wait); return; }
   const search = choicesAddress();
   if (state.page !== "browse" || location.search === search) return;
-  addressAt = Date.now();
+  addressFrom = Math.max(addressFrom, Date.now() - ADDRESS_BURST * ADDRESS_MS) + ADDRESS_MS;
   history.replaceState(null, "", location.pathname + search);
 }
 function renderBrowse(main) {                             // (no heading shown: the search box says how many questions)

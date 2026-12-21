@@ -282,8 +282,8 @@ many. The choices are in the address too, so a link or a reload shows them (`cho
 
 An address asking for choices other than those made has them in their place, the rest cleared
 (`choicesFromAddress`): a start page's topic links there. One asking none keeps what was chosen (the bar's Browse).
-As they change the address follows in place, at most every 400 ms, the last change written when its time comes
-(`choicesToAddress`: Safari refuses more than 100 changes in 30 seconds). Its names and values are kept: shared links use them.
+As they change the address follows in place: the first 20 changes at once, then one every 400 ms, the last written when
+its time comes (`choicesToAddress`: Safari refuses more than 100 changes in 30 seconds). Its names and values are kept: shared links use them.
 
 ### Filters
 
