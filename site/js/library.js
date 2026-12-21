@@ -48,7 +48,7 @@ function lbFind() {
 const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "Your questions and drawings are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them."
   : lbSafari() ? "Your questions and drawings are stored on this device, and Safari will delete them after 7 days of inactivity. Download a backup to preserve them, or to import them on another device."
   : "Your questions and drawings are stored on this device. To transfer them to another device, download a backup and import it there."}</span>
-  ${btn("Download backup (all courses)", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size || bkInked() ? "" : "disabled"}` })}</div>`;
+  ${btn("Download backup (all courses)", "download", { sm: true, attrs: `data-act="lb-backup" ${bkAnything() ? "" : "disabled"}` })}</div>`;
 
 // ---------- the page ----------
 function lbSection(kind) {

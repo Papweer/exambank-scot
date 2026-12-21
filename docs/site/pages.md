@@ -872,7 +872,7 @@ course's own.
 - **Select**, in each list: click, shift-click; Select all, Add to the paper, Download, Delete, Done.
 - **Delete** comes with Undo (`bkDelete`). Several, or a question a paper uses, asks first.
 - **Where your questions are kept.** A line says this device, with Download backup (`bkBackup`: every course's
-  questions, papers, past sets and drawings), on when you have questions or drawings. On Safari, that it deletes after
+  questions, papers, past sets and drawings), on when you have any of them. On Safari, that it deletes after
   7 days away. Where the browser keeps nothing, it says so.
 - **Import** from the head or by dropping. Questions and bank files come into My questions under new ids, one here
   already not kept twice, each to its own course. A backup's papers, past sets and drawings come too, a drawing in

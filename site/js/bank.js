@@ -153,7 +153,6 @@ function bkSetInk(key, rec, heard = true) {
   bkWrite("ink", s => rec ? s.put(rec) : s.delete(key), { key });
   if (heard) inkHeard(key);
 }
-const bkInked = () => [...BK.ink.values()].some(r => r.run == null);   // (a drawing on a question, not on a set's)
 // The browser asked to keep this site's storage only from a Save button (the whole site), a
 // question's or a paper's, and on restoring a backup: the browser asks once, later calls answered at once
 const bkKeep = () => navigator.storage?.persist?.().catch(() => false);
@@ -359,6 +358,7 @@ const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...
                           sets: [...BK.sets.values()].map(({ course, id, run }) => ({ course, id, run })),
                           ink: [...BK.ink.values()].filter(r => r.run == null).map(({ course, id, ms, strokes }) => ({ course, id, ...(ms ? { ms } : {}), strokes })),
                           assets: {} });
+const bkAnything = () => { const { questions, papers, sets, ink } = bkBackup(); return [questions, papers, sets, ink].some(l => l.length); };
 const bkDownload = (name, obj) => saveFile(name, JSON.stringify(obj), "application/json", "questions.json");
 async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: paper.js), other, courses, sets, drawings}
   let added = 0, refused = 0, other = 0, sets = 0, drawings = 0;
