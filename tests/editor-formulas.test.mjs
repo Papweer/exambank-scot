@@ -4,7 +4,7 @@
 // parts; the converter's macros in the field and a tall ∫ drawn in its text typed in; what the papers print kept
 // through an edit in the field, and the LaTeX put in as typed; and MathJax's extensions loaded each after those it needs.
 import { web, frames, idle, assert } from "./site.mjs";
-import { edit, seen, inFrame, check, until, soon } from "./ed.mjs";
+import { edit, seen, inFrame, check, until, soon, apart } from "./ed.mjs";
 
 const at = "higher-physics/browse", clock = true;
 // the first formula on the page standing alone: {fk, id, tex}
@@ -45,6 +45,7 @@ web("formulas: a double click opens one in the visual editor, what it prints as 
   assert.equal(await texOf(page, f), f.tex, "Done's change one undo step");
   await typeIn("+2");
   assert.ok(await soon(page, ([f, tex]) => edFind(edObjects(f.fk), f.id).paras[0].runs.find(x => "tex" in x).tex === tex, [f, f.tex + "+2"]) && !!(await page.$(".ed-fx")), "the question changes as the formula is typed, before Done");
+  await apart(page);                                         // (a press this soon after the double click that opened it is ignored)
   await page.mouse.click(5, 300);
   assert.ok(await closed(page) && !(await page.$(".ed-fx")) && await texOf(page, f) === f.tex + "+2", "a click outside keeps the change and ends the formula editor");
   await page.keyboard.press("Control+z");
