@@ -1,7 +1,5 @@
 /* The Practice page (practice.js): the setup, one question at a time, a paper with its clock, its marking against the
    marking instructions, the results, the marking scheme and the sheets in windows beside the questions. */
-:root { --pr-sheet-base: clamp(340px, 34vw, 540px); --pr-sheet-w: max(var(--pr-sheet-base), var(--pr-sheet-fit, 0px)); }   /* the sheets' section
-   (--pr-sheet-fit: practice.js sheetsWidth) */
 
 /* ---------- the setup: what and how side by side, centred, Start in a bar under How; the set going beside the
    heading (no row of their own: the setup fits a tablet's screen) ---------- */
@@ -73,22 +71,19 @@
 .app:has(.pr-onepage) .site-foot { display: none; }
 @container app (min-width: 1024px) { .main:has(> .pr-onepage) { padding-bottom: var(--gap); } }
 .pr-onepage > * { flex: none; }
-/* the question (or the paper) and what is beside it, in one grid: its answer's column, the marking scheme's section and
-   the sheets', each as wide as nothing until it is open (practice.js workCls), its gap its own margin. A section is its
-   head over its windows, those behind a tab under the one in front */
-.pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--c-ms, 0px) var(--c-sh, 0px);
+/* the question (or the paper) and what is beside it, in one grid: its answer's column, then the windows' sections, each as
+   wide as nothing until it is open (--pr-wins, each window's --col: practice.js winsWidths, renderWins), its gap its own
+   margin. A section is its head over its windows, those behind a tab under the one in front */
+.pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--pr-wins, 0px 0px);
            transition: grid-template-columns .3s ease; }
+.pr-work.still { transition: none; }
 .pr-work.mcq { --c-ans: calc(232px + var(--gap)); }
 .pr-work.grid { --c-ans: auto; }                           /* (marking: the answer grid's width) */
-.pr-work.ms { --c-ms: calc((100% - var(--c-sh, 0px) - var(--gap)) * .46 + var(--gap)); }
-.pr-work.sh { --c-sh: calc(var(--pr-sheet-w) + var(--gap)); }
 .pr-work > * { min-width: 0; min-height: 0; }
 .pr-work > :is(.pr-spanel, .pr-paper) { grid-area: 1 / 1 / 3 / 2; }
 .pr-answer { grid-area: 1 / 2 / 3 / 3; margin-left: var(--gap); }
-.pr-whead { grid-row: 1; margin-left: var(--gap); border-radius: var(--r-panel) var(--r-panel) 0 0; }
-.pr-win { grid-row: 2; margin-left: var(--gap); border-radius: 0 0 var(--r-panel) var(--r-panel); }
-.pr-work > [data-slot="ms"] { grid-column: 3; }
-.pr-work > [data-slot="sh"] { grid-column: 4; }
+.pr-whead { grid-area: 1 / var(--col); margin-left: var(--gap); border-radius: var(--r-panel) var(--r-panel) 0 0; }
+.pr-win { grid-area: 2 / var(--col); margin-left: var(--gap); border-radius: 0 0 var(--r-panel) var(--r-panel); }
 .pr-win.behind { visibility: hidden; }                     /* (its size, its scroll and its zoom kept) */
 .pr-whead .tabs { --tab-on: var(--base); min-width: 0; margin-left: -6px; overflow-x: auto; scrollbar-width: none; background: none; }
 .pr-whead .iconbtn { flex: none; width: var(--ctl-sm); height: var(--ctl-sm); margin-right: -6px; }
@@ -236,7 +231,7 @@
 
 /* ---------- by width ---------- */
 @container app (min-width: 1024px) {
-  .app:has(.pr-work.sh) .pr-timer { right: calc(var(--pr-sheet-w) + var(--gap) + 16px); }
+  .pr-timer { right: calc(var(--pr-wins-w, 0px) + var(--gutter) + 16px); }
 }
 @container app (max-width: 1023px) {
   .pr-setup { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
@@ -249,15 +244,15 @@
                              padding-bottom: calc(var(--gap) + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
   .pr-onepage { flex: 1 1 0; height: auto; min-height: 0; }
   .pr-work { grid-template: minmax(0, 1fr) fit-content(50%) auto auto / minmax(0, 1fr); }
-  .pr-work:is(.ms, .sh) { grid-template-rows: minmax(0, 1fr) fit-content(50%) auto minmax(0, 1fr); }
+  .pr-work.wins { grid-template-rows: minmax(0, 1fr) fit-content(50%) auto minmax(0, 1fr); }
   .pr-work > :is(.pr-spanel, .pr-paper) { grid-area: 1 / 1; }
   .pr-answer { grid-area: 2 / 1; margin: var(--gap) 0 0; }
   .pr-work > .pr-whead { grid-area: 3 / 1; margin: var(--gap) 0 0; }
   .pr-work > .pr-win { grid-area: 4 / 1; margin: 0; }
 }
 @container app (min-width: 720px) and (max-width: 1023px) {   /* (a clock in the paper's corner, over the sheets: their height known) */
-  .pr-onepage:has(#pr-timer) .pr-work.sh { grid-template-rows: minmax(0, 1fr) auto auto 36dvh; }
-  .app:has(.pr-work.sh) .pr-timer { bottom: calc(36dvh + var(--ctl-sm) + 14px + 2 * var(--gap) + 16px); }
+  .pr-onepage:has(#pr-timer) .pr-work.wins { grid-template-rows: minmax(0, 1fr) auto auto 36dvh; }
+  .app:has(.pr-work.wins) .pr-timer { bottom: calc(36dvh + var(--ctl-sm) + 14px + 2 * var(--gap) + 16px); }
 }
 @container app (max-width: 1023px) {
   .pr-answer .answer-opts { flex-direction: row; align-self: auto; }
@@ -290,8 +285,8 @@
   .pr-onefoot { position: fixed; left: 0; right: 0; bottom: var(--bottom-h, 0px); z-index: var(--z-bar); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
                 padding: 8px var(--gutter); border-top: 1px solid var(--surface1); background: var(--base); }
   .pr-onefoot > :first-child { justify-self: start; } .pr-onefoot > :last-child { grid-column: 3; justify-self: end; }
-  .pr-work:is(.ms, .sh) { grid-template-rows: auto minmax(0, 1fr); }   /* (what is open in the question's place: Close shows it again) */
-  .pr-work:is(.ms, .sh) > :is(.pr-spanel, .pr-paper, .pr-answer) { grid-area: 1 / 1 / 3 / 2; visibility: hidden; }
+  .pr-work.wins { grid-template-rows: auto minmax(0, 1fr); }   /* (what is open in the question's place: Close shows it again) */
+  .pr-work.wins > :is(.pr-spanel, .pr-paper, .pr-answer) { grid-area: 1 / 1 / 3 / 2; visibility: hidden; }
   .pr-work > .pr-whead { grid-row: 1; margin-top: 0; }
   .pr-work > .pr-win { grid-row: 2; }
   .pr-marks-panel .panel-head { flex-wrap: nowrap; gap: 4px; } .pr-marks-panel .panel-title { flex: 1; }

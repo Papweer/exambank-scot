@@ -513,17 +513,19 @@ beside the question or the paper, under the run bar.
 - **What is open.** `PR.wins` holds the open sheets' ids, in the order they were opened; the scheme (`ms`) is open where
   the question's is shown (`schemeOpen`). Each run bar button opens and closes its own sheet (`winsToggle`), the
   questions' own together; a phone's one button opens and closes them all.
-- **Sections** (`winGroups`). From 1024 px the scheme has a section and the sheets share another. Narrower, all share
-  one, under the question, or on a phone in its place. A window alone has its title at the top; several have tabs, for
-  what is open only. The one in front is the last brought there (`PR.recent`). Close closes the whole section, Esc the
-  sheets.
+- **Sections** (`winGroups`). From 1024 px the scheme and the sheets each want a section (`winWants`), and there are as
+  many as fit: the question and every window at its least width or more, the last two sections joined as tabs until they
+  are, and parted again when there is room. Narrower, all share one, under the question, or on a phone in its place. A
+  window alone has its title at the top; several have tabs, for what is open only. The one in front is the last brought
+  there (`PR.recent`). Close closes the whole section, Esc the sheets.
 - **One grid.** Every window is an item of `.pr-work`, its place set by the styles, and its element is kept while it is
   open (`winEls`), so a new question, another tab or a change of width keeps its scroll and its zoom. One behind a tab
   is hidden, not removed, and is drawn once it has been in front. A sheet is drawn again when its note or its marked
   lines change, the scheme with each question.
-- **The sheets' width.** At least `--pr-sheet-base`. From 1024 px, where the build gives the pages' own width (`w`), the
-  section takes the room the question leaves drawn at its size, up to the widest open sheet's width at that size
-  (`sheetsWidth`). It is measured with nothing else beside the question, and kept while the scheme shows.
+- **Widths** (`winsWidths`). A page's least is `WIN_LEAST` px per pt of its printed width, the question's `Q_LEAST` px
+  too; its most is the question's size. Room over the least goes to the question first beside sheets alone, and to all
+  in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
+  come from the pages' printed widths (`winPt`), not from the room they have, so a fold never undoes itself.
 - **Pages.** Most of the margin cropped, all of a sheet's pages at one size.
 - **Keys.** Away from a multiple-choice question, a number opens its sheet or brings it to the front, and closes it when
   it is there already.

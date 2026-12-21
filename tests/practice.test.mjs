@@ -63,7 +63,7 @@ web("one at a time: a written question takes the whole width; with its marking s
   await until(page, () => document.querySelector(".pr-step") && document.querySelector(".main .sheet"));
   assert.ok(await page.evaluate(() => $(".pr-one > .pr-spanel").offsetWidth === $(".pr-one").offsetWidth), "the whole width");
   await page.click('.pr-qhead [data-act="pr-scheme"]');
-  await until(page, () => document.querySelector(".pr-one.ms .pr-msdesk .sheet"), null, "the scheme shown");
+  await until(page, () => document.querySelector(".pr-one .pr-msdesk .sheet"), null, "the scheme shown");
   assert.ok(await page.evaluate(() => { const q = $(".pr-one > .pr-spanel").getBoundingClientRect(), h = $(".pr-whead").getBoundingClientRect(), a = $(".pr-win").getBoundingClientRect();
     return Math.abs(q.top - h.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }), "it fits the screen, in line");
 });
@@ -245,7 +245,7 @@ web("an either/or question is worth one alternative's marks; marking one greys t
 
 web("marking a paper: a written question has its scheme shown and a mark bar for every part", { at: "ah-biology/practice" }, async page => {
   await page.evaluate(() => { startRun([C.byId.modern_2016_p2_q11], { mode: "paper", timer: "off", name: "Bars" }); PR.run.finished = true; go("practice", "mark"); });
-  await until(page, () => document.querySelector(".pr-one.ms .pr-msdesk .sheet") && $$(".pr-marks-panel .pr-nums").length);
+  await until(page, () => document.querySelector(".pr-one .pr-msdesk .sheet") && $$(".pr-marks-panel .pr-nums").length);
   assert.equal(await page.evaluate(() => $$(".pr-marks-panel .pr-nums").length === markParts(PR.run.items[0]).length), true);
 });
 
@@ -366,7 +366,7 @@ web("a case study's booklet: shuffled, the questions sharing it go one after ano
   });
   assert.deepEqual(order, ["modern_2024_p1_q1", "modern_2024_p1_q2", "modern_2024_p1_q8", "modern_2023_p1_q1", "modern_2023_p1_q2"]);
   await page.evaluate(() => startRun([C.byId.modern_2024_p1_q1], { mode: "one", name: "Case study" }));
-  await until(page, () => PR.wins.length && document.querySelector(".pr-desk .sheet") && document.documentElement.style.getPropertyValue("--pr-sheet-fit"));
+  await until(page, () => PR.wins.length && document.querySelector(".pr-desk .sheet") && document.documentElement.style.getPropertyValue("--pr-wins"));
   const got = await page.evaluate(() => {
     const q = $(".pr-desk .sheet"), base = Math.min(540, Math.max(340, innerWidth * 0.34));
     return { wider: $(".pr-win").offsetWidth > base + 50, full: Math.abs(q.firstChild._z - state.zoom * PRINT) < 0.01 };

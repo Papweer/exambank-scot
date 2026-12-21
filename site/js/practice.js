@@ -262,7 +262,7 @@ function paintDesk(desk, q) {
   else schemeInto(desk, { ...q, source: { ...q.source, q: n } }, ps, { pad: 14, cls: "scheme-sheet" });   // (numbered as in the set)
   fit(desk);
   widthObs.observe(desk);
-  if (kind === "q") sheetsWidth();
+  winsFit();
 }
 // Draw opened or closed, or Expand answer spaces switched: the questions drawn again with their answer spaces opened or
 // closed, the part at the top of the view kept where it is on the screen (one looked into as its space closes: what is
@@ -794,17 +794,39 @@ function pastHtml() {
 
 // ---------- the windows beside the questions ----------
 // The marking scheme ("ms") and the sheets open (PR.wins: their ids). Those sharing a section are its tabs, one in front:
-// where the page is wide the scheme has a section of its own beside the sheets', else all share one, under the question or
-// on a phone over it. Every window is an item of the one grid (.pr-work), its place set by the styles, and is kept while
-// it is open, so that a new question or a new place loses neither its scroll nor its zoom
+// where the page is wide there are as many sections beside the question as fit (winGroups), else all share one, under the
+// question or on a phone over it. Every window is an item of the one grid (.pr-work), its column its section's, and is
+// kept while it is open, so that a new question or a new place loses neither its scroll nor its zoom
 const winEls = new Map();                                  // the windows drawn, by id: one behind a tab only once it has been in front
 const prWide = () => $(".app").offsetWidth >= 1024;
-let winsWide = null;                                       // (as last drawn)
 const schemeOpen = () => (marking() || state.arg === "do" && PR.run.mode === "one") && schemeShown();
-const winGroups = () => { const ms = schemeOpen() ? ["ms"] : []; return (prWide() ? [ms, PR.wins] : [[...ms, ...PR.wins]]).filter(g => g.length); };
 const winFront = g => PR.recent.find(id => g.includes(id)) ?? g[0];
-// what is open, for the styles: the answer's column (mcq, or grid as it is marked), the scheme (ms), sheets (sh)
-const workCls = () => `${PR.run.mode === "one" || marking() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}${schemeOpen() ? " ms" : ""}${PR.wins.length ? " sh" : ""}`;
+// the answer's column, for the styles (mcq, or grid as it is marked)
+const workCls = () => `${PR.run.mode === "one" || marking() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}`;
+// The sections wanted, by column, and those that fit: every window and the question at its least width or more, the last
+// two sections joined until they are. A page's least is WIN_LEAST px per pt, the question's Q_LEAST px too; its most, the
+// question's size. Worked out from the pages' printed widths (winPt), never from the room they have, so that joining two
+// sections cannot make the room that parts them again
+const WIN_LEAST = 0.75, Q_LEAST = 500;
+const winPt = { q: 528, ms: 528, sides: 48 };              // (the question's and the scheme's as last drawn, pt; px beside a page in its section)
+let winsDrawn = "";                                        // (the sections as last drawn)
+const winWants = () => [schemeOpen() ? ["ms"] : [], PR.wins];
+const winSize = (g, z, most = PAGE.w) => Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
+const winLeast = g => g[0] === "q" ? Math.max(Q_LEAST, winSize(g, WIN_LEAST)) : winSize(g, WIN_LEAST);
+const winGap = () => parseFloat(getComputedStyle($(".pr-work")).getPropertyValue("--gap"));
+function winRoom(n) {                                      // (for the question and n sections, their gaps taken off)
+  const work = $(".pr-work"), ans = $(".pr-answer", work), gap = winGap();
+  return work.clientWidth - (ans ? ans.offsetWidth + gap : 0) - n * gap;
+}
+function winGroups() {
+  const gs = [...winWants()], wide = prWide();
+  for (;;) {
+    const ks = [...gs.keys()].filter(k => gs[k].length), [a, b] = ks.slice(-2);
+    if (ks.length < 2 || wide && winLeast(["q"]) + sum(ks, k => winLeast(gs[k])) <= winRoom(ks.length)) return gs;
+    gs[b] = [...gs[a], ...gs[b]];
+    gs[a] = [];
+  }
+}
 const winIds = v => { const own = v === "sides" || v === "all" ? ctxSupps().map(s => s.id) : []; return v === "sides" ? own : v === "all" ? [...C.sheets.map(s => s.id), ...own] : [v]; };
 const winsOn = v => winIds(v).some(id => PR.wins.includes(id));
 const winToFront = id => { PR.recent = [id, ...PR.recent.filter(x => x !== id)]; };
@@ -844,16 +866,19 @@ function winEl(id) {                                       // a window, drawn un
 function renderWins() {
   const work = $(".pr-work");
   if (!work) return winEls.clear();
-  const groups = winGroups(), open = groups.flat(), wide = winsWide = prWide(), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
+  const groups = winGroups(), open = groups.flat(), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); winEls.delete(id); }
+  let moved = false;                                       // (a window on the page put in another column: no sliding)
+  winsDrawn = JSON.stringify(groups);
   keepingFocus(work, () => {
     for (const h of $$(":scope > .pr-whead", work)) h.remove();
     let at = [...work.children].findLast(el => !el.matches(".pr-win"));
-    for (const g of groups) {
-      const front = winFront(g), slot = wide && g[0] === "ms" ? "ms" : "sh";
-      const put = el => { el.dataset.slot = slot; if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
+    for (const [k, g] of groups.entries()) {
+      if (!g.length) continue;
+      const front = winFront(g), col = String(k + 3);
+      const put = el => { moved ||= el.isConnected && el.style.getPropertyValue("--col") !== col; el.style.setProperty("--col", col); if (!el.isConnected || el.matches(".pr-whead")) at.after(el); at = el; };
       put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
       for (const id of g) {
         const el = id === front ? winEl(id) : winEls.get(id);
@@ -865,27 +890,45 @@ function renderWins() {
       }
     }
   });
-  for (const c of ["ms", "sh"]) work.classList.toggle(c, c === "ms" ? open.includes("ms") : PR.wins.length > 0);
+  work.classList.toggle("wins", open.length > 0);
+  work.classList.toggle("still", moved);
   for (const b of $$('[data-act="pr-sheet"]')) b.setAttribute("aria-pressed", String(winsOn(b.dataset.v)));
   for (const b of $$('.pr-whead [aria-selected="true"]', work)) b.scrollIntoView({ block: "nearest", inline: "nearest" });
   drawDesks(work);
-  sheetsWidth();
+  winsWidths(groups);
 }
 document.addEventListener("scroll", ev => { const v = ev.target; if (v.closest?.(".pr-win")) v._at = [v.scrollLeft, v.scrollTop]; }, { capture: true, passive: true });
-addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() => { if ($(".pr-work") && prWide() !== winsWide) renderWins(); else sheetsWidth(); }); }, { passive: true });
-// The sheets' section where the page is wide: the room the question leaves drawn at its size, up to the widest sheet
-// open at that size, never under --pr-sheet-base. Measured from what the question needs, not the room it has, so the
-// section's own move changes nothing; with the scheme or an answer beside the question, kept as it was
-function sheetsWidth() {
-  const root = document.documentElement.style, work = $(".pr-work"), sized = PR.wins.map(sheetOf).filter(s => s?.pages?.every(p => p.w));
-  if (!work || !sized.length || !prWide()) return root.removeProperty("--pr-sheet-fit");
-  if (work.matches(".ms, .mcq, .grid")) return;
-  const q = $(".pr-spanel .sheet", work);
-  if (!q?._fit) return;
-  const z = q._fit.pref ?? state.zoom * PRINT, sides = $(".pr-spanel", work).offsetWidth - sheetRoom(q);   // (beside a page in its section: the question's, and a sheet's)
-  const room = work.offsetWidth - parseFloat(getComputedStyle(work).getPropertyValue("--gap")) - sides - q._fit.w * z;
-  const most = Math.max(...sized.flatMap(s => s.pages.map(sheetPt))) * z + sides;
-  root.setProperty("--pr-sheet-fit", `${Math.floor(Math.min(room, most))}px`);
+addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() => { winsFit(); }); }, { passive: true });
+// The windows for the page's width and the pages as drawn: the sections again where others now fit, else their widths
+function winsFit() {
+  const work = $(".pr-work");
+  if (!work) return;
+  const q = $(".pr-spanel .sheet", work), view = $(".pr-pages", work), ms = $(".pr-msdesk .sheet", work);
+  if (view) Object.assign(winPt, { q: PAGE.w, sides: view.offsetWidth - roomOf(view) + 8 });   // (8: bdRestZ's)
+  else if (q?._fit) Object.assign(winPt, { q: q._fit.w, sides: $(".pr-spanel", work).offsetWidth - sheetRoom(q) });
+  if (ms?._fit) winPt.ms = ms._fit.w;
+  const groups = winGroups();
+  if (JSON.stringify(groups) === winsDrawn) winsWidths(groups); else renderWins();
+}
+// Where the page is wide, each section its least width and a share of the room left, up to its pages at the question's
+// size: beside the scheme all grow together, beside sheets alone the question first. What is over is a map's, then the
+// question's
+function winsWidths(groups) {
+  const root = document.documentElement.style, on = [["q"], ...groups.filter(g => g.length)], n = on.length - 1;
+  if (!n || !prWide()) { for (const p of ["--pr-wins", "--pr-wins-w"]) root.removeProperty(p); return; }
+  const w = on.map(winLeast), gap = winGap();
+  let spare = winRoom(n) - sum(w, x => x);
+  const grow = (gs, most) => {
+    const more = gs.map((g, k) => Math.max(0, winSize(g, state.zoom * PRINT, most) - w[k])), t = Math.min(1, Math.max(0, spare) / (sum(more) || 1));
+    more.forEach((m, k) => { w[k] += m * t; spare -= m * t; });
+  };
+  if (spare < 0) w[n] += spare;
+  if (!schemeOpen()) grow([on[0]]);
+  grow(on);
+  grow(on, Infinity);
+  let k = 0;
+  root.setProperty("--pr-wins", groups.map(g => `${g.length ? Math.floor(w[++k]) + gap : 0}px`).join(" "));
+  root.setProperty("--pr-wins-w", `${sum(w.slice(1), x => Math.floor(x) + gap)}px`);
 }
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
