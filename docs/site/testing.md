@@ -69,8 +69,8 @@ When a later change breaks a test:
 - If they'd notice and it isn't meant, fix the site.
 - If they wouldn't notice, the test checks the wrong thing. Rewrite it or delete it.
 
-A test that sometimes fails has a wait missing, or has found a real fault. Don't repeat it until it passes, and don't
-lengthen its timeout.
+A test that sometimes fails checks the page before it's ready, or has found a real fault. Don't add a pause, repeat it
+until it passes or lengthen its timeout.
 
 ## What to test
 
@@ -107,8 +107,9 @@ Put a test at the size of screen where the fault would show:
    such as an address or `page.evaluate`, as long as another test does those steps by hand.
 3. Do what you're testing with real input: `page.click`, `page.mouse`, `page.keyboard`, `page.touchscreen`. Never call
    the site's own function for it. A direct call works even when the button is covered, off the screen or not connected.
-4. Wait for what the page shows, with `until` or `idle`. Never wait for a fixed time. For the site's own timers, use
-   `clock: true` and `page.clock`.
+4. Never wait for a length of time: no `waitForTimeout`, no `setTimeout`, no pause "to be safe". Where the page needs a
+   moment to load or draw, go on as soon as it shows the result, with `until` or `idle`. Where the site itself waits,
+   such as before it saves, move its clock on with `clock: true` and `page.clock`.
 5. Check what the person would notice: what's shown, where it is, how big it is, what's in the printed file, or what's
    there after a reload.
 6. Give each check a message that says what's wrong and the value seen.
