@@ -642,9 +642,11 @@ What's typed and worked out:
 - **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor. It keeps its
   size once its answer is shown, unless the answer would lie over it (`calcScroll`).
 - **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
+  The keyboard's Shift does the same for as long as it's held (`calcHold`), for clicks and for typing (`calcGold`): Shift and S is sin⁻¹.
+  A character that Shift types, such as "(", "+" or "A", stays that character.
 - **Up, down and `HISTORY`** go through the calculations done since the page opened, and back to what was being typed. `HOME`
   forgets them. The last answer, `Ans`, is kept in the browser.
-- **The keyboard** types into it while it has the focus, which a click gives it (`CALC_TYPED`). None of the page's own keys work then, except Esc and "?".
+- **The keyboard** types into it while it has the focus, which a click gives it (`CALC_TYPED`). "/" is the fraction key; ÷ has only its own key. None of the page's own keys work then, except Esc and "?".
 - **A menu** (`CALC.menu`, `calcMenuHtml`) fills the screen, over the calculation. It's worked by the arrows and `OK`, a row's number or a tap;
   `BACK`, left or Esc goes up a list, and `AC` closes it. The other keys do nothing in it.
 - **Settings** (`CALC_SETTINGS`, `calcSettingsMenu`) take effect at once, on the answer shown too. A change of Input/Output clears the history, and

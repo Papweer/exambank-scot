@@ -32,7 +32,7 @@ function calcHtml() {
   const B = CALC_BOX, it = x => `<em>${x}</em>`, cap = (label, name, cls = "") => calcKey(label, name, name.toLowerCase(), { cap: name.toUpperCase(), dy: -11, cls });
   const fn = (label, name, does, gold, o = {}) => calcKey(label, name, does, { gold, fs: 32, dy: 13.5, ...o }), n = (label, gold, name = label, does = label, o = {}) => calcKey(label, name, does, { fs: 46, dy: 3, gold, ...o });
   const letter = x => [/[A-F]/.test(x) ? x : it(x), x, x], trig = f => fn(f, f, `${f}(`, [`${f}<sup>−1</sup>`, `inverse ${f}`, `${f}⁻¹(`], { fs: 28, zoom: 1.2 });
-  return `<div class="calc${CALC.shift ? " shifted" : ""}" role="group" aria-label="Calculator" tabindex="-1">
+  return `<div class="calc${calcShifted() ? " shifted" : ""}" role="group" aria-label="Calculator" tabindex="-1">
     <button type="button" class="calc-grip" data-act="pr-calcgrip"></button>
     <button type="button" class="calc-close" data-act="pr-calcclose" aria-label="Close" title="Close">${icon("x")}</button>
     <div class="calc-screen${calcInLine() ? " line" : ""}${CALC.set.font === "Small Font" ? " small" : ""}">${calcScreen()}</div><span class="sr" aria-live="polite"></span>
@@ -77,7 +77,7 @@ const calcSettings = () => { const kept = store.get("calc-settings", {}); return
 const CALC_NONE = { x: 0, e: { p: 0, t: [] } };
 const calcMemory = () => { const { ans, vars = {} } = store.get("calc-memory", {}); return { ans: CM.kept(ans ?? CALC_NONE), vars: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, CM.kept(v)])) }; };
 const calcKeep = () => store.set("calc-memory", { ans: CM.keep(CALC.ans), vars: Object.fromEntries(Object.entries(CALC.vars).map(([k, v]) => [k, CM.keep(v)])) });
-const CALC = { ...calcNew(), set: calcSettings(), menu: [], shift: false, past: [], seen: 0, draft: null, fns: {}, fill: null, undo: null, ...calcMemory() };
+const CALC = { ...calcNew(), set: calcSettings(), menu: [], shift: false, held: false, past: [], seen: 0, draft: null, fns: {}, fill: null, undo: null, ...calcMemory() };
 const CALC_SLOTS = { frac: 2, mixed: 3, root: 1, nroot: 2, pow: 1, log: 2, e10: 1, abs: 1, rec: 1, diff: 2, int: 3, sum: 3 };
 const CALC_OF_X = new Set(["diff", "int", "sum"]);
 const CALC_IN_LINE = { frac: "⌟", mixed: "⌟", root: "√(", nroot: "ˣ√(", pow: "^(", e10: "⏨", log: "", abs: "Abs(", diff: "d/dx(", int: "∫(", sum: "Σ(" };   // what a key types in one line: log□ nothing, as on a Casio
@@ -215,9 +215,15 @@ function calcDo(does) {
   if (CALC.past === past && CALC.fill === fill && (!CALC.answer !== !answer || JSON.stringify(CALC.row) !== JSON.stringify(was.row))) CALC.undo = was;
   calcDraw();
 }
+const calcShifted = () => CALC.shift || CALC.held && !CALC.menu.length;   // (the SHIFT key's lasts for one key, the keyboard's Shift while it is held)
+function calcHold(held) {
+  const was = calcShifted();
+  CALC.held = held;
+  if (calcShifted() !== was) calcDraw();
+}
 const calcPress = k => calcDo(() => calcPressed(k));
 function calcPressed(k) {
-  const { shift, fill } = CALC;
+  const { fill } = CALC, shift = calcShifted();
   CALC.shift = k === "shift" && !shift && !CALC.menu.length;
   if (CALC.menu.length && !["home", "settings", "variable", "function", "catalog", "tools"].includes(k)) return calcMenuKey(k);
   if (k === "shift") return;
@@ -413,21 +419,21 @@ function calcRow(row, { on = false, spaced = false, before = "", dots = false } 
 const calcMarked = row => CALC.set.mark === "Comma" ? row.map(k => k === "." ? "," : k) : row;
 function calcScreen() {
   if (CALC.menu.length) return calcMenuHtml();
-  const { row, answer, as, error, past, seen, draft, shift, set, fill } = CALC, line = calcInLine(), format = set.number, title = fill && (/[fg]/.test(fill.name) ? `${fill.name}(x)=` : `${fill.name}=`);
+  const { row, answer, as, error, past, seen, draft, set, fill } = CALC, line = calcInLine(), format = set.number, title = fill && (/[fg]/.test(fill.name) ? `${fill.name}(x)=` : `${fill.name}=`);
   let shown = answer ? [CM.show(answer, { as, format, line, mixed: set.fraction === "Mixed Number" })] : [];
   if (answer?.pair) { const [all] = shown, at = all.indexOf(","); shown = [[...all.slice(0, at), set.mark === "Comma" ? ";" : ","], all.slice(at + 1)]; }   // (each on a line of its own where both are too long for one)
   shown = shown.map((r, i) => i || !answer.pair ? calcMarked(r) : [...calcMarked(r.slice(0, -1)), r.at(-1)]);
   const more = `${seen > 0 ? "▲" : ""}${seen < past.length - 1 || seen < past.length && draft ? "▼" : ""}`;
-  return `<div class="calc-status">${shift ? '<b class="calc-s">S</b>' : ""}${line ? "" : `<span>${calcRoot(CALC_BOX)}</span>`}<b>${set.angle[0]}</b>${/Fix|Sci/.test(format) ? `<span>${format.slice(0, 3).toUpperCase()}</span>` : ""}<span class="calc-more">${fill ? "" : more}</span></div>${
+  return `<div class="calc-status">${calcShifted() ? '<b class="calc-s">S</b>' : ""}${line ? "" : `<span>${calcRoot(CALC_BOX)}</span>`}<b>${set.angle[0]}</b>${/Fix|Sci/.test(format) ? `<span>${format.slice(0, 3).toUpperCase()}</span>` : ""}<span class="calc-more">${fill ? "" : more}</span></div>${
     error ? `<div class="calc-error" role="alert"><p>${error}</p>${calcIcon("warning")}<button type="button" data-key="ok">Back</button></div>` : `<div class="calc-in" role="img" aria-label="${esc((title || "") + CM.text(row))}">${calcRow(row, { on: !answer, before: title?.replace(/^[fg]|x/g, "<em>$&</em>") })}</div>
     <div class="calc-out" role="img" aria-label="${esc(shown.map(CM.text).join(""))}">${shown.map(r => calcRow(r, { spaced: set.apart === "On" })).join("")}</div>`}`;
 }
 function calcDraw() {
-  const el = $(".calc");
+  const el = $(".calc"), shift = calcShifted();
   if (!el) return;
-  if (el.classList.contains("shifted") !== CALC.shift) {
-    el.classList.toggle("shifted", CALC.shift);
-    for (const b of $$("[data-alt]", el)) b.ariaLabel = CALC.shift ? b.dataset.gold : b.dataset.name;
+  if (el.classList.contains("shifted") !== shift) {
+    el.classList.toggle("shifted", shift);
+    for (const b of $$("[data-alt]", el)) b.ariaLabel = shift ? b.dataset.gold : b.dataset.name;
   }
   const screen = $(".calc-screen", el);
   screen.innerHTML = calcScreen();
@@ -465,17 +471,26 @@ document.addEventListener("click", ev => {
   const calc = ev.target.closest?.(".calc"), b = ev.target.closest?.(".calc [data-key]"), item = ev.target.closest?.(".calc-item");
   if (!calc) return;
   if (ev.detail && !calcMover(ev)) calc.focus({ preventScroll: true });      // (a key reached with Tab keeps the focus)
+  calcHold(ev.shiftKey);
   if (item) calcDo(() => calcChoose(+item.dataset.item));
-  if (b) calcPress(CALC.shift && b.dataset.alt || b.dataset.key);
+  if (b) calcPress(calcShifted() && b.dataset.alt || b.dataset.key);
 });
 // The keyboard, while the calculator is selected: before any of the page's own keys
-const CALC_TYPED = { "-": "−", "*": "×", "/": "÷", "^": "pow", "=": "exe", Enter: "exe", Backspace: "del", Delete: "ac", ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
+const CALC_TYPED = { "-": "−", "*": "×", "/": "frac", "^": "pow", "=": "exe", Enter: "exe", Backspace: "del", Delete: "ac", ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
   Home: "pageup", End: "pagedown", PageUp: "pageup", PageDown: "pagedown", f: "frac", r: "root", p: "π", s: "sin(", c: "cos(", t: "tan(", l: "log(", n: "ln(" };
+const calcTyped = key => CALC_TYPED[key] ?? (/^[\d.+(),xyzeA-F%!]$/.test(key) ? key : null);
+function calcGold(key, code) {                             // what a key gives with Shift held, where it types nothing of its own then ("(" and "+" do)
+  const k = calcTyped(key) ?? calcTyped(key.toLowerCase()) ?? calcTyped(code.replace("Digit", ""));
+  return k && ($(`.calc [data-key="${k}"]`)?.dataset.alt ?? k);
+}
+document.addEventListener("keyup", ev => { if (ev.key === "Shift") calcHold(ev.shiftKey); });
+document.addEventListener("focusout", ev => { if (ev.target.closest?.(".calc") && !ev.relatedTarget?.closest(".calc")) calcHold(false); });
 document.addEventListener("keydown", ev => {
   if (!ev.target.closest?.(".calc") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const { key } = ev, on = ev.target.closest("button");
+  calcHold(ev.shiftKey);
   if (on && (key === "Enter" || key === " ")) return;
-  const k = key === "Escape" && (CALC.menu.length || CALC.fill) ? "back" : ev.shiftKey && key === "Enter" ? "approx" : CALC_TYPED[key] ?? (/^[\d.+(),xyzeA-F%!]$/.test(key) ? key : null);
+  const k = key === "Escape" && (CALC.menu.length || CALC.fill) ? "back" : CALC.held && !CALC.menu.length && (key.length > 1 || !calcTyped(key)) ? calcGold(key, ev.code) : calcTyped(key);
   if (!k && (key.length > 1 || key === "?")) return;
   ev.preventDefault();
   ev.stopImmediatePropagation();

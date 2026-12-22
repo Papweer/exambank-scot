@@ -149,7 +149,7 @@ const tap = async (page, keys, press = "click") => {
   for (const k of keys.split(" ")) { await page[press](`.calc [data-${shift ? "alt" : "key"}="${k}"]`); shift = k === "shift"; }
 };
 const KEYS = { "→": "ArrowRight", "←": "ArrowLeft", "↑": "ArrowUp", "↓": "ArrowDown", "⌫": "Backspace", "⏎": "Enter", "≈": "Shift+Enter", "␡": "Delete", "⇤": "Home", "⇥": "End" };
-const type = async (page, keys) => { for (const k of keys) await page.keyboard.press(KEYS[k] ?? k); };
+const type = async (page, keys) => { for (const k of keys) k === "÷" ? await tap(page, k) : await page.keyboard.press(KEYS[k] ?? k); };
 const read = page => page.evaluate(() => [".calc-in", ".calc-out"].map(s => document.querySelector(s)?.ariaLabel));   // [what is typed, its answer]
 const reads = async (page, keys, typed, answer = "") => { await type(page, keys); assert.deepEqual(await read(page), [typed, answer], keys); };
 
@@ -165,7 +165,7 @@ web("a calculation typed as it is printed can be changed anywhere in it", { at: 
   await reads(page, "⏎", "Ans+1", "11");
   await reads(page, "←⌫5⏎", "Ans+5", "16");
   await reads(page, "5", "5");
-  await reads(page, "␡6/2(1+2)⏎", "6÷(2(1+2))", "1");
+  await reads(page, "␡6÷2(1+2)⏎", "6÷(2(1+2))", "1");
   await type(page, "␡1+7f6←←");
   await tap(page, "shift ins root");
   assert.deepEqual(await read(page), ["1+√(7/6)", ""], "INS puts what follows in the root");
@@ -192,7 +192,7 @@ web("what is typed stays the same size once its answer is shown, and clear of it
 
 web("a mistake brings the calculation back with the cursor at it", { at: SET }, async page => {
   await open(page);
-  await type(page, "14/0*2⏎");
+  await type(page, "14÷0*2⏎");
   await shows(page, "Math ERROR", ".calc-screen");
   await tap(page, "ok");
   await reads(page, "←1⏎", "14÷10×2", "14/5");
@@ -204,7 +204,7 @@ web("a mistake brings the calculation back with the cursor at it", { at: SET }, 
 
 web("an answer changes to a decimal and back, and earlier ones are found again", { at: SET }, async page => {
   await open(page);
-  await reads(page, "3/2≈", "3÷2", "1.5");
+  await reads(page, "3÷2≈", "3÷2", "1.5");
   await tap(page, "format");
   await reads(page, "", "3÷2", "3/2");
   await type(page, "2+2⏎88");
@@ -249,12 +249,12 @@ web("a setting is found with the arrows, a number or a tap, and is saved", { at:
   await type(page, "x+␡");
   await reads(page, "", "sin(30");
   await reads(page, "⏎", "sin(30", "-0.9880316241");
-  await reads(page, "␡3/2⏎", "3÷2", "(1 1/2)");
+  await reads(page, "␡3÷2⏎", "3÷2", "(1 1/2)");
   await reload(page);
   await page.click(OPEN);
   await page.click(".calc-screen");
-  await reads(page, "sp/6⏎", "sin(π÷6", "1/2");
-  await reads(page, "␡3/2⏎", "3÷2", "(1 1/2)");
+  await reads(page, "sp÷6⏎", "sin(π÷6", "1/2");
+  await reads(page, "␡3÷2⏎", "3÷2", "(1 1/2)");
 });
 
 web("a menu's number, name and value stand on one line, and its row stays in view", { at: SET }, async page => {
@@ -291,7 +291,7 @@ web("the settings change what is shown", { at: SET }, async page => {
   await reads(page, "", "12345.5", "12345,50");
   await set(page, "1332");
   await set(page, "171");
-  await type(page, "␡100/2");
+  await type(page, "␡100÷2");
   await tap(page, "e10");
   await reads(page, "2⏎", "100÷2×10^2", "5000");           // (a power of 10, so not one number with the 2)
   await set(page, "112");
@@ -307,7 +307,7 @@ web("in one line, a calculation is typed with its signs in a row", { at: SET }, 
   await reads(page, "2f3+1f1f2⏎", "2⌟3+1⌟1⌟2", "13/6");
   assert.equal(await page.locator(".calc-out .calc-frac").count(), 0, "its answer is in one line too");
   await reads(page, "␡r2)*3⏎", "√(2)×3", "4.242640687");
-  await reads(page, "␡3/2⏎", "3÷2", "1.5");
+  await reads(page, "␡3÷2⏎", "3÷2", "1.5");
   await tap(page, "format");
   await reads(page, "", "3÷2", "3/2");
   await type(page, "␡4");
@@ -388,7 +388,7 @@ web("an answer is stored in a letter, changed and used, and is kept", { at: SET 
   await type(page, "3");
   await reads(page, "", "3+5", "8");
   await pick(page, "variable", "→12");                     // (typing over B: 12)
-  await reads(page, "/4", "B=12÷4", "");
+  await reads(page, "÷4", "B=12÷4", "");
   await type(page, "⏎");
   assert.deepEqual((await names(page)).slice(0, 3), ["A=8", "B=3", "C=0"]);
   assert.equal((await menu(page)).on, "B=3");
@@ -400,7 +400,7 @@ web("an answer is stored in a letter, changed and used, and is kept", { at: SET 
   await page.click(OPEN);
   await page.click(".calc-screen");
   await reads(page, "AB⏎", "AB", "24");
-  await pick(page, "variable", "4/0⏎");
+  await pick(page, "variable", "4÷0⏎");
   await shows(page, "Math ERROR", ".calc-screen");
   await reads(page, "⏎", "A=4÷0", "");
   await page.keyboard.press("Escape");
@@ -434,7 +434,7 @@ web("f(x) and g(x) are defined, and used with a number for x", { at: SET }, asyn
 
 web("an answer is written another way from FORMAT's menu", { at: SET }, async page => {
   await open(page);
-  await type(page, "3/2⏎");
+  await type(page, "3÷2⏎");
   await pick(page, "shift formats", "4");
   await reads(page, "", "3÷2", "(1 1/2)");
   await reads(page, "⏎", "3÷2", "3/2");
@@ -454,7 +454,7 @@ web("an answer is written another way from FORMAT's menu", { at: SET }, async pa
 
 web("a long recurring decimal is read with the arrows, and coordinates keep to the screen", { at: SET }, async page => {
   await open(page);
-  await type(page, "1/61⏎");
+  await type(page, "1÷61⏎");
   await pick(page, "shift formats", "3");
   const last = () => page.evaluate(() => {
     const d = [...document.querySelectorAll(".calc-out .calc-dot")].at(-1).getBoundingClientRect(), s = document.querySelector(".calc-screen").getBoundingClientRect();
