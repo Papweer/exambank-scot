@@ -25,7 +25,7 @@ Contents:
 | Command | What it does |
 |---|---|
 | `.venv/bin/python site/build.py [--full]` | Builds into `site/build/` (needs `npm install`); `--full` builds every course again |
-| `python3 site/serve.py [--port 8100] [--bind ADDR] [--dir site/build]` | Serves the build; listens on every address by default, so a tablet can reach it |
+| `python3 site/serve.py [--port 8100] [--bind ADDR] [--dir site/build] [--with-parent]` | Serves the build; listens on every address by default, so a tablet can reach it. `--with-parent` stops it when its standard input closes, as it does when the program that started it ends |
 | `npm test` | Every test ([testing.md](testing.md)) |
 | `.venv/bin/python site/publish.py [--dry-run]` | Builds into a temporary folder and deploys ([Hosting](#hosting)) |
 | `.venv/bin/python site/hide.py …` | Takes something off the site ([below](#taking-something-down)) |

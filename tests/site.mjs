@@ -1,5 +1,6 @@
 // The browser tests' helpers (docs/site/testing.md, "Running the tests").
 import { test, before, after } from "node:test";
+import { once } from "node:events";
 import assert from "node:assert/strict";
 import { chromium, firefox } from "playwright";
 import * as mupdf from "mupdf";
@@ -107,6 +108,10 @@ export async function idle(page) {
   await inTime(page, atRest, null, LOADS);
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
+
+// until a program or a connection of the test's own sends an event
+export const happens = (from, event) => once(from, event, { signal: AbortSignal.timeout(SHOWS) })
+  .catch(err => { throw err.name === "AbortError" ? new Error(`"${event}" never happened`) : err; });
 
 export async function visit(page, at) {
   await page.goto(`${(await site()).base}${at}`);

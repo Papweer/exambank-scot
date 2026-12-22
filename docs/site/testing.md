@@ -26,6 +26,7 @@ The tests need a build (`site/build.py`).
 | `node tests/page-states.mjs TAG [BASE]` | No checks: saves many pages' DOM and screenshots in `tests/out/states/`, and with `BASE` names each that differs. For a change meant to alter nothing |
 
 The build is copied and served once for the whole run (`tests/serve.mjs`), so a build made meanwhile doesn't affect it.
+The server stops when the run ends, even if the run is killed (`site/serve.py --with-parent`).
 The runner names each test over 5 seconds, and refuses a test file with a wait, a timer or a timeout in it. A failed
 browser test's screen is in `tests/out/fail/`.
 
@@ -45,6 +46,7 @@ The helpers are in `tests/site.mjs`:
 | `elsewhere()` | In a test's second argument: a page with storage of its own, as on another device |
 | `paperAt(codes, layout, title)` | A Higher Physics paper's address, as a shared link gives it |
 | `download(page, act)` | The file that `act` downloads: its `name`, and the `path` it's at |
+| `happens(from, event)` | Goes on once a program or connection that the test started sends the event |
 | `openContext(options)` | A page outside a test, for a script |
 
 A step that never shows its result fails after 4 seconds, a page that never loads after 10, and a file that's never made

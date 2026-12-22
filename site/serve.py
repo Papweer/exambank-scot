@@ -2,11 +2,13 @@
 site's page at every other address (/higher-physics/practice, which the app then draws; a missing data file too, as
 Workers' single-page mode answers), and the build's _headers with each (its Content-Security-Policy,
 noindex and caching), so what runs here runs there. A tablet on the same network opens it at this computer's address.
-    python3 site/serve.py [--port 8100] [--bind 127.0.0.1] [--dir site/build]
+    python3 site/serve.py [--port 8100] [--bind 127.0.0.1] [--dir site/build] [--with-parent]
 """
 import argparse
 import os
 import re
+import sys
+import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
@@ -77,15 +79,23 @@ class Handler(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
 
+def stop_with_parent():
+    sys.stdin.buffer.read()
+    os._exit(0)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=8100)
     ap.add_argument("--bind", default="", help="the address to listen on (default: every one, so a tablet reaches it)")
     ap.add_argument("--dir", default=BUILD, help="the build to serve (default site/build)")
+    ap.add_argument("--with-parent", action="store_true", help="stop when standard input closes, as when the program that started this ends")
     args = ap.parse_args()
     if not os.path.exists(os.path.join(args.dir, "index.html")):
         raise SystemExit(f"No build in {args.dir}: run .venv/bin/python site/build.py")
     server = ThreadingHTTPServer((args.bind, args.port), partial(Handler, directory=args.dir))
+    if args.with_parent:
+        threading.Thread(target=stop_with_parent, daemon=True).start()
     print(f"Serving {args.dir} at http://localhost:{args.port}/")
     try:
         server.serve_forever()
