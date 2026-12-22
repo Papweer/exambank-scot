@@ -390,9 +390,6 @@ web("a table's cells are typed in one after another", { ...STILL, at: edit(TRAIN
   await run(page, STEM, "friction").click();
   const table = page.locator(`${STEM} .table`);
   await table.waitFor();
-  await idle(page);
-  const t = await table.boundingBox();
-  await page.mouse.dblclick(t.x + t.width / 6, t.y + t.height / 6);
   await typing(page);
   for (const word of ["Mass", "Speed", "Time", "Ten"]) {
     await page.keyboard.type(word);
@@ -867,13 +864,19 @@ web("a question written from nothing is kept, and goes into a paper", { ...STILL
   await page.click('[data-dlg="2"]');
   await typing(page);
   await page.keyboard.type("Which of these is a vector?");
-  for (const [option, text] of [["B", "speed"], ["C", "velocity"]]) {
-    const at = page.locator(STEM).getByText(`Option ${option}`, { exact: true });
-    await press(page, at, 2);                      // into the option, then into its text
-    await press(page, at);
-    await typing(page);
-    await page.keyboard.type(text);
-  }
+  const option = k => page.locator(`${STEM} .ed-empty-text`, { hasText: `Option ${k}` });
+  await press(page, run(page, STEM, /^A$/));       // the whole option, then its text
+  assert.equal(await page.evaluate(() => document.activeElement.isContentEditable), false, "one click only selects the option");
+  await press(page, option("A"));
+  await typing(page);
+  await page.keyboard.type("mass");
+  await press(page, option("B"), 2);
+  await typing(page);
+  await page.keyboard.type("speed");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("velocity");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.type(" of light");
   await page.keyboard.press("Escape");
   await page.click('[data-ed="answer"][data-v="C"]');
   await save(page);
@@ -881,10 +884,11 @@ web("a question written from nothing is kept, and goes into a paper", { ...STILL
   await shows(page, "My questions 1");
   await page.locator('[data-lb-open^="q:"]').getByText("your own").click();
   await shows(page, "Which of these is a vector?");
+  const list = await words(page, QUESTION), y = t => list.find(w => w.text.includes(t))?.y;
+  assert.ok(y("mass") < y("speed of light") && y("speed of light") < y("velocity"), `each option has its own words (${all(list)})`);
   await page.click("[data-add]");
   await page.click('[data-go="build"]:visible');
   await shows(page, "1 question · 1 mark");
-  await shows(page, "velocity");
 });
 
 const MINE = '[data-lb-open^="q:"]';

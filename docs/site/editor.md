@@ -129,7 +129,7 @@ is and where, its main settings, then Layout ▾ (`ed-layout`), Reset to the ori
 in a field outside its limits becomes the nearest inside them (`edLimits`, `numTyped`), and one that can't be read is put
 back. The panels are drawn again only once the press that ended the typing is over (`edTyped`, `afterPress`), or what is
 pressed would be replaced under the pointer. A double click
-or Enter types in a text, opens a formula or goes into a group (`edOpenObj`).
+or Enter types in a text or an option's text, opens a formula or goes into a group (`edOpenObj`).
 
 | Picked | Fields |
 |---|---|
@@ -148,7 +148,7 @@ A picked thing inside groups shows its path ("Table › Text").
 | Action | Mouse or pen | Finger |
 |---|---|---|
 | Pick | Click: the whole thing at the current level | Tap, on lifting |
-| Pick its part | Click again on a picked group | Tap again |
+| Pick its part | Click again on a picked group (an option: types in its text) | Tap again |
 | Deepest thing | Ctrl or Cmd with a click | |
 | Several | Shift-click; a drag on the paper draws a rectangle | **Pick several** in the toolbar; a long press starts a rectangle |
 | Up a level | Esc | |
@@ -244,7 +244,7 @@ What comes after moves down, keeping its gap (`edPlace`, `compact`). The number 
 | Text | "New text", typed in at once |
 | Formula | The formula editor opens; Done places a text holding it |
 | Picture | A PNG, JPEG or SVG, at most 240 by 320 pt (`edPictureFrom`); over 2000 px is reduced (`edPictureData`). Kept as a data URL. A file dropped on the page goes where the line shows |
-| Table | Three columns by three rows, every line drawn, a text in each cell (`tbNew`, `tbFillLine`) |
+| Table | Three columns by three rows, every line drawn, a text in each cell (`tbNew`, `tbFillLine`), its first cell typed in at once |
 | Answer space | Three ruled lines, or the part's own, picked |
 
 ## Answer spaces
@@ -306,7 +306,7 @@ was takes back its stored lines (`ET.startParas`). See [rendering.md](rendering.
 | Ctrl+M | A formula at the caret |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo |
 | Esc | Closes an open menu, else stops typing |
-| Tab | In a cell: the next |
+| Tab, Shift+Tab | In a cell, the next or the one before; in an option, the next option's text or the one before (`optTab`) |
 
 **The text tools** (`edTextTools`), in the third row: B, I, U, superscript, subscript, Code (computing courses), Inline
 formula, Symbols, Aa (size and colour), Bulleted list, alignment (`txAlignHtml`), which sets the paragraphs of the
@@ -441,6 +441,8 @@ the table's top. A table in a group moves nothing round it.
 
 **Options:**
 
+- **Typing**: a click on a picked option, a double click or Enter types in its text (`optText`). An option holding a
+  picture, or several texts with none under the pointer, is gone into as a group.
 - **The right answer**: a button per letter under the question, or on a picked option.
 - **Deleting** an option empties it: its letter stays, with an empty text (`edStays`). Copy takes what it holds, without
   its letter. Duplicate is greyed out for an option (`edDups`).

@@ -798,6 +798,7 @@ function edUp() {                                           // up a level: the g
   edSelect([]);
 }
 function edOpenObj(b, at, how = "point") {                  // a double click or tap: in, or what that edits
+  b = optText(edSurfaceOf(b), b, at);
   if (b.o.t === "table") {                                  // (a table: typing in the cell under the pointer)
     const sf = edSurfaceOf(b), G = at && sf && tbGeom(sf, b), cell = G && tbCellAt(G, at.x, at.y);
     if (!cell) { const first = tbSpan(b.o, { r0: 0, c0: 0, r1: 0, c1: 0 }); return tbPickRange(b, first, first); }   // (no pointer: the first cell)

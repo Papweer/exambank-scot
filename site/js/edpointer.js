@@ -127,17 +127,17 @@ function edPointerUp(ev) {
     return dtMarksAt(mk.rect, mk.key);
   }
   if (dbl) {
-    const b = edBoxOf(p.sf, target);
+    const b = optText(p.sf, edBoxOf(p.sf, target), p.at);
     if (b?.o.t === "text" && txFormulaAt(ev.clientX, ev.clientY)) return;   // (a formula in it: the formula)
     return b && edOpenObj(b, p.at, "word");
   }
   if (p.onSel) {                                            // a click on what was already picked
-    const one = edOne(), b = one && edBoxOf(p.sf, one);
+    const one = edOne(), b = one && optText(p.sf, edBoxOf(p.sf, one), p.at);
     if (!b) return;
     if (b.o.t === "table" && tbPickCellAt(p.sf, p.at)) return;   // (a table: the cell under the pointer)
     if (b.o.t === "text") {                                  // (a text: typing, where it was clicked; a formula in it: the formula)
       if (txFormulaAt(ev.clientX, ev.clientY)) return;
-      return edKind(b.o) === "Formula" ? txFormula({ ref: one }) : txBegin(one, p.at);
+      return edOpenObj(b, p.at);
     }
     const part = edPartUnder(p.sf, p.at, b);               // (a group: its part under the pointer)
     if (part) { ED.inside = { fk: b.fk, id: b.id }; return edSelect({ fk: part.fk, id: part.id }, { keepInside: true }); }

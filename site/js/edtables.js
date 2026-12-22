@@ -473,6 +473,8 @@ function tbNew(at) {                                        // Add › Table: th
   let n = edMaxId() + 1;                                    // (the table's own id, edPlace's, first)
   const cells = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => ({ r, c, children: [tbCellText(`o${++n}`, 80, 22, at.fk)] })));
   edPlace({ t: "table", cols: [80, 80, 80], rows: [22, 22, 22], cells, rules: { h: [0, 1, 2, 3].map(e => [e, 0, 3]), v: [0, 1, 2, 3].map(e => [e, 0, 3]) } }, 66, at);
+  const ref = edOne(), first = { r0: 0, c0: 0, r1: 0, c1: 0 };
+  if (ref) { tbPickRange(ref, first, first); tbTypeIn(ref, first); }
 }
 function tbFillLine(t, q, fk, axis, k) {                    // a row or column added: a text in each of its cells (a merged cell over it stays)
   let n = edMaxId(q);
@@ -480,8 +482,25 @@ function tbFillLine(t, q, fk, axis, k) {                    // a row or column a
   for (const r of rows) for (const c of cols) if ((cover[r]?.[c] ?? -1) < 0) t.cells.push({ r, c, children: [tbCellText(`o${++n}`, t.cols[c], t.rows[r], fk)] });
 }
 
-// ---------- options: contents swapped ----------
+// ---------- options ----------
 function optGroups(q = ED.q) { return (q.pieces.stem?.objects || []).filter(o => o.t === "group" && o.role === "option"); }
+// What a click on a picked option, a double click or Enter types in: its text under the point, or the one thing it holds
+// where that's a text; else the option (b: its box, or any other's, given back)
+function optText(sf, b, at) {
+  if (b?.o.role !== "option") return b;
+  const texts = edBoxes(sf).filter(x => x.fk === b.fk && x.parent === b.id && x.o.t === "text"), under = at && edPartUnder(sf, at, b);
+  const text = texts.find(x => x.id === under?.id) || (b.o.children.filter(c => c.t !== "slot").length === 1 ? texts[0] : null);
+  if (text) ED.inside = { fk: b.fk, id: b.id };
+  return text || b;
+}
+function optTab(d) {                                        // Tab, typing in an option: the next one's text (Shift: the one before)
+  const { fk, id } = ET.ref, all = fk === "q:stem" ? optGroups() : [], i = all.findIndex(o => edFind(o.children, id));
+  if (i < 0) return;
+  const round = [...all.slice(i + 1), ...all.slice(0, i)], next = (d > 0 ? round : round.reverse()).find(o => o.children.some(c => c.t === "text"));
+  if (!next) return;
+  ED.inside = { fk, id: next.id };
+  txBegin({ fk, id: next.children.find(c => c.t === "text").id });
+}
 function optSwap(letter) {                                  // the picked option's contents and another's, swapped (the letters stay)
   const one = edOne(), o = edSelObj();
   if (!o || o.role !== "option" || o.key === letter) return;

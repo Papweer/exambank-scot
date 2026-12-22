@@ -472,7 +472,7 @@ function txKeydown(ev) {                                    // keys while typing
   if (mod && k === "y") { ev.preventDefault(); return txRedo(); }
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
   if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return $(".ed-poplayer") ? edPopClose() : txEnd(); }   // (a menu over it first; the text stays picked: not up a level too)
-  if (ev.key === "Tab") { ev.preventDefault(); if (ET.cell) { txEnd(); if (tbTab(ev.shiftKey ? -1 : 1)) tbTypeIn(ED.tbSel, ED.tbSel); } }   // (in a table: the next cell)
+  if (ev.key === "Tab") { ev.preventDefault(); if (ET.cell) { txEnd(); if (tbTab(ev.shiftKey ? -1 : 1)) tbTypeIn(ED.tbSel, ED.tbSel); } else optTab(ev.shiftKey ? -1 : 1); }   // (in a table: the next cell; in an option: the next one)
 }
 // ↑ and ↓: the line above or below, wrapped or not and across paragraphs, at the same place across (the place the first
 // press left from, kept while they are pressed again); on the first line the text's start, on the last its end, as
