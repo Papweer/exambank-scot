@@ -471,7 +471,7 @@ carries them ([My library](#my-library)).
   criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the
   question takes the higher's (`prAlt`, `prCounted`).
-- **The top bar** stays in view, with no heading above it: Previous, progress, "Question 1 of 10", Next, sheets,
+- **The top bar** stays in view, with no heading above it: Previous, progress, "1 of 10", Next, sheets,
   supplementary sheet, Share, End. On a phone a strip, with Previous, Sheets and Next at the foot (`.pr-onefoot`). Arrow
   keys move too; ↑ ↓ and Page Up and Down scroll the question's panel while nothing that scrolls or
   moves by them has the focus. The progress bar has a step per question, coloured by its mark; striped if skipped, dashed if partly

@@ -42,10 +42,10 @@
 
 /* ---------- one at a time: the answer beside the question (a written one the whole width until its scheme shows) ---------- */
 .pr-desk:empty { min-height: 160px; }                     /* (until it is drawn) */
-#pr-progress { margin-top: 4px; }
 /* the progress bar: a step per question, coloured by its mark, striped when skipped */
-.pr-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.pr-steps { flex: 1 1 240px; min-width: 0; display: flex; gap: 3px; }
+.pr-prog { display: flex; align-items: center; gap: 10px; }
+.pr-count { white-space: nowrap; }
+.pr-steps { flex: 1; min-width: 0; display: flex; gap: 3px; }
 .pr-steps.dense { gap: 1px; }
 .pr-steps.dense2 { gap: 0; }
 .pr-step { position: relative; flex: 1 1 0; min-width: 0; height: 10px; padding: 0; border: 0; border-radius: 3px; background: var(--surface1); cursor: pointer; }
@@ -124,7 +124,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-spanel { container: qpanel / inline-size; }
 @container qpanel (max-width: 560px) { [data-act="pr-scheme"].ghost .lbl { display: none; } }
 .pr-answer { display: flex; flex-direction: column; gap: var(--gap); }
-.pr-onebar #pr-progress { flex: 1; min-width: 0; margin: 0; }
+.pr-onebar #pr-progress { flex: 1; min-width: 0; }
 :is(.pr-answer, .pr-win) .panel-body { display: flex; flex-direction: column; gap: var(--gap); align-items: flex-start; }
 .pr-answer .answer-opts { flex-direction: column; align-self: stretch; gap: 6px; }
 /* the question's panel and the windows: a desk or a sheet's pages fill each, its frame the one scroller (zoomview.js), its
@@ -306,9 +306,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
   .pr-onebar [data-act="pr-end"] { order: -1; width: var(--ctl); padding: 0; background: none; }
   .pr-pname { display: none; }                           /* (a paper's name and size: the strip is the clock's and buttons') */
   .pr-onebar [data-act="pr-end"] .lbl, .pr-runbar [data-act="pr-share"] .lbl, .pr-qhead [data-act="pr-star"] .lbl, .pr-onefoot [data-dir="-1"] .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .pr-onebar .pr-prog { flex-wrap: nowrap; gap: 10px; }
-  .pr-onebar .pr-count { color: var(--text); font-weight: 600; white-space: nowrap; }
-  .pr-cword, .pr-cmore { display: none; }
+  .pr-onebar .pr-count { color: var(--text); font-weight: 600; }
   .pr-onefoot { position: fixed; left: 0; right: 0; bottom: var(--bottom-h, 0px); z-index: var(--z-bar); display: grid; grid-template-columns: minmax(auto, 1fr) minmax(0, auto) minmax(auto, 1fr); align-items: center; gap: 8px;
                 padding: 8px var(--gutter); border-top: 1px solid var(--surface1); background: var(--base); }
   .pr-onefoot > :first-child { justify-self: start; } .pr-onefoot > :last-child { grid-column: 3; justify-self: end; }

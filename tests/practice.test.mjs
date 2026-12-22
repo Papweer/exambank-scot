@@ -13,15 +13,16 @@ const wider = page => page.evaluate(() => document.documentElement.scrollWidth -
 web("a set is marked as you go, and its results are kept", { at: SET }, async page => {
   await page.click('[data-act="pr-start"]');
   await page.click('.sheet [data-act="pr-choose"][data-v="B"]');
-  await shows(page, "0 / 1 marks");
+  await shows(page, "Incorrect: 0 marks");
   await shows(page, "The answer is A");
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
   await page.keyboard.press("m");
   await mark(page, { a: 3, "b.i": 3, "b.ii": 0 });
-  await shows(page, "6 / 10 marks");
+  await shows(page, "Total 6 / 9");
   await reload(page);
-  await shows(page, "6 / 10 marks");
+  await shows(page, "Total 6 / 9");
+  await page.waitForSelector('[aria-label="Question 1: no marks"]');
   await page.click(FINISH);
   await shows(page, "6 / 10 60%");
   await shows(page, "Forces, energy and power 3 / 4");
@@ -36,13 +37,13 @@ web("a whole set can be done from the keyboard", { at: SET }, async page => {
   await page.locator('[data-act="pr-start"]').press("Enter");
   await shows(page, "A car is travelling", SHEET);
   await page.keyboard.press("a");
-  await shows(page, "1 / 1 marks");
+  await shows(page, "Correct: 1 mark");
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
   await page.keyboard.press("m");
   await shows(page, "Your marks");
   await page.keyboard.press("f");
-  await shows(page, "10 / 10 marks");
+  await shows(page, "Total 9 / 9");
   await page.keyboard.press("ArrowLeft");
   await shows(page, "A car is travelling", SHEET);
 });
@@ -164,7 +165,7 @@ web("a set is made of what you choose, and its link opens the same questions", {
     await p.click('[data-act="pr-start"]');
     const seen = [];
     for (let i = 1; i <= 5; i++) {
-      await shows(p, `Question ${i} of 5`);
+      await shows(p, `${i} of 5`, ".pr-count");
       seen.push(await p.locator('[data-act="pr-star"]').getAttribute("data-id"));
       assert.ok(await p.locator('[data-act="pr-choose"]').count() >= 4, `question ${i} is multiple choice`);
       await p.keyboard.press("ArrowRight");

@@ -474,12 +474,11 @@ function stepOf(ks) {                                     // a step of questions
   return { s: got >= of ? "full" : got > 0 ? "part" : "zero", partial: marked.length < its.length || its.some(it => markState(it).partial) };
 }
 function progressHtml() {
-  const R = PR.run, all = prSteps(), steps = all.map(stepOf), marked = R.items.filter(it => prScore(it) != null), skipped = steps.filter(x => x.s === "skipped").length;
-  const got = sum(marked, prScore), of = sum(marked, prOf), n = R.items.length, cur = all.find(ks => ks.includes(R.i));
+  const R = PR.run, all = prSteps(), steps = all.map(stepOf), cur = all.find(ks => ks.includes(R.i));
   const name = x => `${PR_STEP[x.s]}${x.partial ? ", some parts not marked" : ""}`, which = ks => ks.length > 1 ? `Questions ${ks[0] + 1} to ${ks.at(-1) + 1}` : `Question ${ks[0] + 1}`;
   return `<div class="pr-prog"><div class="pr-steps${all.length > 120 ? " dense2" : all.length > 40 ? " dense" : ""}" role="group" aria-label="Your progress">${steps.map((x, k) =>
       `<button class="pr-step${all[k].length > 1 ? " many" : ""}" data-act="pr-go" data-i="${all[k][0]}" data-s="${x.s}" data-partial="${x.partial}" aria-label="${which(all[k])}: ${name(x)}" title="${which(all[k])}: ${name(x)}"></button>`).join("")}</div>
-    <span class="dim pr-count" title="${esc(R.name)}"><span class="pr-cword">Question${cur.length > 1 ? "s" : ""} </span>${cur.length > 1 ? `${cur[0] + 1}–${cur.at(-1) + 1}` : R.i + 1} of ${n}<span class="pr-cmore"> · ${marked.length} marked${of ? ` · ${markStr(got)} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></span></div>`;
+    <span class="dim pr-count" title="${esc(R.name)}">${cur.length > 1 ? `${cur[0] + 1}–${cur.at(-1) + 1}` : R.i + 1} of ${R.items.length}</span></div>`;
 }
 function answerHtml() {                                    // multiple choice's column: its letters, or the answer grid
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id], id = it.id;
