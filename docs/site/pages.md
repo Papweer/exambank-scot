@@ -102,6 +102,7 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
 - **Pop-ups** (`openPop`, `placePop`) open under or above their button; a scroll, outside click or Escape closes them.
   Sheets on phones.
 - **Dialogs** (`dialog()`) and **toasts** (`toast()`, with optional Undo) are in ui.js. Tab stays inside an open window.
+  A change of course closes each toast that has an Undo.
   Leaving the page closes its windows.
 - **No bounce** (`overscroll-behavior-y: none`). A panel that scrolls keeps its scrollbar to the straight part of its
   edge (`.panel.scrolls`).
@@ -652,6 +653,8 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
 - **A row's ⋯** (`bdActs`): Choose parts, Start on a new page, Open, Edit a copy, Remove (with Undo), Answer space…
   (`bdSpacesHtml`).
 - **The title's ⋯** arranges each section by topic, year or marks, shuffles, or removes all.
+- **Removing a question**, here, on its page or by deleting it, takes its settings with it: its parts, stated results,
+  answer spaces and page breaks (`bdTakeOut`, `BD_ID_FIELDS`). Undo puts it back in its place with them.
 
 ### Working on the pages (`bdTools`, `bdSpaceHtml`)
 
@@ -909,7 +912,8 @@ course's own.
   - A badge marks one still lacking marks, marking or an answer (`dtWarnings`).
   - Search, type tabs and unit chips. Also New question.
 - **Select**, in each list: click, shift-click; Select all, Add to the paper, Download, Delete, Done.
-- **Delete** comes with Undo (`bkDelete`). Several, or a question a paper uses, asks first.
+- **Delete** comes with Undo (`lbDeleteNow`, `bkDelete`), which puts back only what was deleted and stays until it's
+  closed or the course changes. Several, or a question a paper uses, asks first.
 - **Where your questions are kept.** A line says this device, with Download backup (`bkBackup`: every course's
   questions, papers, past sets and drawings), on when you have any of them. On Safari, that it deletes after
   7 days away. Where the browser keeps nothing, it says so.

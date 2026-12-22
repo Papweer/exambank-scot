@@ -36,6 +36,82 @@ web("a deleted paper comes back with Undo, and stays deleted without it", { at: 
   await shows(page, "No saved papers yet");
 });
 
+const paper = (page, title) => page.locator('[data-lb-open^="paper:"]', { hasText: title });
+async function erase(page, title) {
+  await paper(page, title).locator('[data-act="lb-menu"]').click();
+  await page.click('.pop [data-act="lb-del"]');
+  await paper(page, title).waitFor({ state: "detached" });
+}
+const undo = (page, n) => page.locator(".toast button", { hasText: "Undo" }).nth(n).click();
+async function twoPapers(page) {                  // "Waves test", and "Homework" (2 questions, 2 marks) in the builder
+  await page.click('[data-act="bd-save"]');
+  await visit(page, LIBRARY);
+  await visit(page, paperAt("A0BA0C", {}, "Homework"));
+  await page.click('[data-act="bd-save"]');
+  await page.click('[data-go="library"]:visible');
+  await paper(page, "Homework").waitFor();
+}
+
+web("Undo brings back the paper it names and changes no other", { at: paperAt(FOUR) }, async page => {
+  await twoPapers(page);
+  await erase(page, "Homework");
+  await paper(page, "Waves test").click();
+  await page.click('[role="dialog"] [data-dlg="1"]');
+  await shows(page, "4 questions · 25 marks · 8 pages");
+  await undo(page, 0);
+  await page.click('[data-go="library"]:visible');
+  await paper(page, "Homework").waitFor();
+  await shows(page, "2 questions · 2 marks");
+  assert.match(await paper(page, "Waves test").innerText(), /In the builder/, "the paper opened since is still the one being built");
+  await erase(page, "Waves test");
+  await erase(page, "Homework");
+  await undo(page, 0);
+  await paper(page, "Waves test").waitFor();
+  assert.equal(await paper(page, "Homework").count(), 0, "the other stays deleted");
+  await undo(page, 0);
+  await paper(page, "Homework").waitFor();
+  await reload(page);
+  await shows(page, "4 questions · 25 marks");
+  await shows(page, "2 questions · 2 marks");
+});
+
+web("a change of course closes a deletion's Undo", { at: paperAt(FOUR) }, async page => {
+  await page.click('[data-act="bd-save"]');
+  await page.click('[data-go="library"]:visible');
+  await erase(page, "Waves test");
+  await page.click('[data-act="course-menu"]:visible');
+  await page.click('[role="dialog"] [data-act="cp-pick"][data-level="higher"][data-subject="Chemistry"]');
+  await shows(page, "Higher Chemistry", '[data-act="course-menu"]');
+  assert.equal(await page.locator(".toast button", { hasText: "Undo" }).count(), 0, "no Undo of another course's");
+});
+
+web("a deleted question of yours goes back where it was in its paper", { at: paperAt("ApCA1B") }, async page => {
+  await page.locator('[role="listitem"][data-id="modern_2020_p2_q2"]').hover();
+  await page.click('[data-act="bd-qmenu"][data-id="modern_2020_p2_q2"]');
+  await page.click('.pop [data-act="edit"]');
+  await page.click('[data-ed="save"]');
+  await shows(page, "Your copy has replaced the original", "#toasts");
+  await page.click('[data-ed="back"]');
+  const order = () => page.locator('[data-act="bd-qmenu"]').evaluateAll(l => l.map(b => b.dataset.id));
+  await shows(page, "2 questions · 23 marks");
+  await page.click('[data-act="bd-save"]');
+  const was = await order();
+  await page.click('[data-go="library"]:visible');
+  await page.click('[data-act="lb-menu"][data-v^="q:"]');
+  await page.click('.pop [data-act="lb-del"]');
+  await page.click('[role="dialog"] [data-dlg="1"]');
+  await shows(page, "1 question · 14 marks");
+  await page.click('[data-act="lb-new"]');
+  await page.click('[role="dialog"] [data-dlg="1"]');
+  await shows(page, "No questions yet");
+  await page.locator(".toast", { hasText: "Deleted" }).locator("button", { hasText: "Undo" }).click();
+  await shows(page, "No questions yet");
+  await page.click('[data-go="library"]:visible');
+  await paper(page, "Waves test").click();
+  await shows(page, "2 questions · 23 marks");
+  assert.deepEqual(await order(), was, "in its old place");
+});
+
 web("a backup brings papers and drawings to another browser", { at: paperAt(FOUR) }, async (page, { elsewhere }) => {
   await page.click('[data-act="bd-save"]');
   await visit(page, CAR);

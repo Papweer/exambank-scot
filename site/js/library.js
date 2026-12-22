@@ -140,25 +140,28 @@ function lbDelete(keys) {                                  // (papers and questi
   lbDeleteNow(keys);
 }
 function lbDeleteNow(keys) {
-  const papers = bdPaperList(), before = { papers: structuredClone(papers), current: BD.current, saved: BD.savedSig, basket: [...state.basket] };
-  const ids = [];
-  for (const k of keys) {
-    const [kind, id] = k.split(":");
-    if (kind === "paper") { const i = papers.findIndex(p => p.id === id); if (i >= 0) papers.splice(i, 1); if (BD.current === id) { BD.current = null; BD.savedSig = null; } }
-    else ids.push(id);
-    LB.picked.delete(k);
-  }
-  for (const p of papers) p.snap.basket = p.snap.basket.filter(id => !ids.includes(id));   // (a question gone: out of the papers too)
-  state.basket = state.basket.filter(id => !ids.includes(id));
-  const putBack = ids.length ? bkDelete(ids) : () => {};
-  setActiveNav();
+  const papers = bdPaperList(), ids = keys.filter(k => k.startsWith("q:")).map(k => k.slice(2)), gone = papers.filter(p => keys.includes(`paper:${p.id}`));
+  const { hist, current, savedSig } = BD, wasHand = gone.some(p => p.id === current);
+  for (const k of keys) LB.picked.delete(k);
+  papers.splice(0, papers.length, ...papers.filter(p => !gone.includes(p)));
+  if (wasHand) Object.assign(BD, { current: null, savedSig: null });
+  const backs = papers.filter(p => p.snap.basket.some(id => ids.includes(id))).map(p => {   // (a question gone: out of the papers too)
+    const [left, back] = bdWithout(p.snap, ids);
+    p.snap = left;
+    return [p.id, back];
+  });
+  const handBack = bdTakeOut(ids), putBack = bkDelete(ids);
   bdKeepNow();
   redraw();
   toast(`Deleted ${keys.length === 1 ? "it" : plural(keys.length, keys[0].startsWith("paper") ? "paper" : "question")}`, () => {
     putBack();
-    papers.splice(0, papers.length, ...before.papers); BD.current = before.current; BD.savedSig = before.saved; state.basket = before.basket;
-    setActiveNav(); bdKeepNow(); redraw();
-  }, "Undo", true);                                        // (the Undo stays until it is closed)
+    papers.push(...gone.filter(p => !papers.some(x => x.id === p.id)));
+    for (const [id, back] of backs) { const p = papers.find(x => x.id === id); if (p) p.snap = back(p.snap); }
+    handBack();
+    if (wasHand && BD.hist === hist && !BD.current) Object.assign(BD, { current, savedSig });   // (not once another paper is opened, or this one saved anew)
+    bdKeepNow();
+    redraw();
+  }, "Undo", true);                                        // (stays until it is closed or the course changes: only what was deleted goes back)
 }
 // A question of yours renamed (its ⋯'s Rename), as a paper is: in a window, empty for its
 // name as made; the editor's copy of it, if it is the one last opened there, named with it

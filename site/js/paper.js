@@ -216,21 +216,55 @@ function bdKeepShown(id) {
   const e = C.byId[id], keep = withRevealed(id, state.page === "browse" ? browseKeep(e) : state.page === "question" ? partsShown(e, null, filterOnCourse()) : null);
   if (keep) BD.keep.set(id, bdLeaves(id).map(p => p.label).filter(l => keep.includes(l))); else BD.keep.delete(id);
 }
+// A paper's fields that name its questions, each by how: an id, a question's part ("id|label"), or a pair led by either
+const BD_ID_FIELDS = { basket: "id", breaks: "id", msbreaks: "id", pbreaks: "key", keep: "id pair", given: "key pair", space: "key pair" };
+const bdIdIn = (how, v) => { const k = how.endsWith("pair") ? v[0] : v; return how.startsWith("key") ? k.slice(0, k.indexOf("|")) : k; };
+const bdFields = make => Object.fromEntries(Object.entries(BD_ID_FIELDS).map(([f, how]) => [f, make(f, how)]));
+const bdOnly = (snap, yes) => bdFields((f, how) => (snap[f] || []).filter(v => yes(bdIdIn(how, v))));   // (its questions that pass, with their settings)
+// A paper without some of its questions and their settings, and what puts them back in it as it is by then
+function bdWithout(snap, ids) {
+  const gone = bdFields((f, how) => (snap[f] || []).map((v, i) => [i, v]).filter(([, v]) => ids.includes(bdIdIn(how, v))));
+  const back = now => ({ ...now, ...bdFields((f, how) => {
+    const list = [...now[f] || []];
+    for (const [i, v] of gone[f]) if (!now.basket.includes(bdIdIn(how, v))) list.splice(i, 0, v);
+    return list;
+  }) });
+  return [{ ...snap, ...bdOnly(snap, id => !ids.includes(id)) }, back];
+}
+function bdPut(sn) {                                       // (a paper's questions and their settings into the paper in hand)
+  state.basket = sn.basket;
+  Object.assign(BD, { keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks) });
+  setActiveNav();
+}
+function bdTakeOut(ids) {                                  // -> undo: puts them back, unless another paper is in hand by then (each has its own BD.hist)
+  const { hist } = BD, [left, back] = bdWithout(bdSnap(), ids);
+  bdPut(left);
+  for (const f of ["sel", "hov"]) if (ids.includes(BD[f])) BD[f] = null;
+  return () => { if (BD.hist === hist) bdPut(back(bdSnap())); };
+}
 const bdAddedPart = id => BD.keep.has(id) ? `, ${bdMarks(id)} of ${plural(C.byId[id].marks, "mark")}` : "";
 function toggleBasket(id) {                               // (kept soon after: bdKeepSoon)
-  const had = state.basket.includes(id);
-  state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
-  if (had) BD.keep.delete(id); else bdKeepShown(id);
+  if (state.basket.includes(id)) {
+    const back = bdTakeOut([id]);
+    bdBasketShown(id);
+    return toast(`Removed ${shortLabel(C.byId[id])} from the paper`, () => { back(); bdBasketShown(id); if (state.page === "build") redraw(); });
+  }
+  state.basket = [...state.basket, id];
+  bdKeepShown(id);
+  bdBasketShown(id);
+  pulseCount();
+  toast(`Added ${shortLabel(C.byId[id])} to the paper${bdAddedPart(id)}`, () => toggleBasket(id));
+}
+function bdBasketShown(id) {                               // (its Add buttons and the counts as the paper now is)
+  const has = state.basket.includes(id), word = has ? "In paper" : "Add to paper";
   for (const b of $$(`[data-add="${id}"]`)) {
-    b.setAttribute("aria-pressed", String(!had));
-    b.title = had ? "Add to paper" : "In paper";
-    b.innerHTML = `${icon(had ? "plus" : "check")}<span class="lbl">${had ? "Add to paper" : "In paper"}</span>`;
+    b.setAttribute("aria-pressed", String(has));
+    b.title = word;
+    b.innerHTML = `${icon(has ? "check" : "plus")}<span class="lbl">${word}</span>`;
   }
   setActiveNav();
   bdAddingRefresh();
-  if (!had) pulseCount();
   bdKeepSoon();
-  toast(had ? `Removed ${shortLabel(C.byId[id])} from the paper` : `Added ${shortLabel(C.byId[id])} to the paper${bdAddedPart(id)}`, () => toggleBasket(id));
 }
 function addToPaper(ids) {                                 // (several: those not in it yet, after the others)
   const add = ids.filter(id => !state.basket.includes(id));
@@ -346,14 +380,13 @@ function bdAskToSave(then) {                               // (changes not saved
   return true;
 }
 // A paper into the builder: one of the saved papers (current, its id) as saved unless kept with changes not saved,
-// any other (new, shared) not saved yet; a question no longer on the site left out
+// any other (new, shared) not saved yet; a question no longer on the site left out, and settings of one not in it
 function bdLoad(sn, current, at, changed = false) {
-  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), msbreaks: new Set(sn.msbreaks),
+  Object.assign(BD, { title: sn.title,
                       hist: { back: [], ahead: [], sig: null, snap: null, course: null }, L: { ...BD_LAYOUT, ...structuredClone(sn.L), ...bdLined() ? { space: false } : {} }, current, loadedAt: at, sel: null, hov: null, sp: null });
-  state.basket = sn.basket.filter(id => C.byId[id]);
+  bdPut(bdOnly(sn, id => C.byId[id] && sn.basket.includes(id)));
   cvLoad(sn.cover);
   Object.assign(BD, { savedSig: !current ? null : changed ? "" : bdSig(), savedAt: at });
-  setActiveNav();
 }
 function bdOpenPaper(id) {
   const p = bdPaperList().find(x => x.id === id);
@@ -368,15 +401,9 @@ function bdNewPaper() {                                    // (this one put asid
   });
 }
 function bdSwapQuestion(from, to) {                        // a question replaced by your copy of it: its parts, space and breaks kept
-  const k = state.basket.indexOf(from);
-  if (k < 0) return;
-  state.basket[k] = to;
-  const key = x => x === from ? to : x.startsWith(`${from}|`) ? `${to}${x.slice(from.length)}` : x;
-  BD.keep = new Map([...BD.keep].map(([x, v]) => [key(x), v])); BD.given = new Map([...BD.given].map(([x, v]) => [key(x), v]));
-  BD.space = new Map([...BD.space].map(([x, v]) => [key(x), v]));
-  BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key)); BD.msbreaks = new Set([...BD.msbreaks].map(key));
+  if (!state.basket.includes(from)) return;
+  bdPut(bdRenamed(bdSnap(), id => id === from ? to : id));
   for (const f of ["sel", "hov", "inview"]) if (BD[f] === from) BD[f] = to;
-  setActiveNav();
   bdKeepSoon();
 }
 // A paper as kept, from a link or a file (anyone's): the layout's own settings only, each of its kind and
@@ -408,15 +435,12 @@ function bdCleanSnap(raw, base = BD_LAYOUT) {
 const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
                                             questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
 const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
-// A paper's fields that name its questions, each by how: an id, a question's part ("id|label"), or a pair led by either
-// (one list, so a question taken under a new id is renamed everywhere in a paper)
-const BD_ID_FIELDS = { basket: "id", breaks: "id", msbreaks: "id", pbreaks: "key", keep: "id pair", given: "key pair", space: "key pair" };
-function bdRenamed(snap, own) {
+function bdRenamed(snap, own) {                            // (a paper's questions under other ids, everywhere it names them)
   const key = k => { const i = k.indexOf("|"); return `${own(k.slice(0, i))}${k.slice(i)}`; }, one = { id: own, key };
-  return { ...snap, ...Object.fromEntries(Object.entries(BD_ID_FIELDS).map(([f, how]) => {
+  return { ...snap, ...bdFields((f, how) => {
     const [kind, pair] = how.split(" ");
-    return [f, (snap[f] || []).map(v => pair ? [one[kind](v[0]), v[1]] : one[kind](v))];
-  })) };
+    return (snap[f] || []).map(v => pair ? [one[kind](v[0]), v[1]] : one[kind](v));
+  }) };
 }
 // a paper file's paper into its course's saved papers, with the questions of your own it holds (data.known: ids already
 // renamed, a backup's) -> {title, course, id, refused (its questions left out), same (one here already as it is)} or null

@@ -11,7 +11,7 @@ const contents = page => page.locator('[data-act="bd-qmenu"]').evaluateAll(l => 
 async function fromMenu(page, id, act) {
   await row(page, id).hover();
   await page.click(`[data-act="bd-qmenu"][data-id="${id}"]`);
-  await page.click(`.pop [data-act="${act}"]`);
+  await page.click(act === "open" ? '.pop [data-go="question"]' : `.pop [data-act="${act}"]`);
 }
 // where a question's parts are on the builder's pages: each part's top, in shares of a page's width from the first's
 const tops = (page, id) => page.locator(`#main [data-item="${id}"][data-key]`).evaluateAll(l => {
@@ -203,6 +203,46 @@ web("a removed question comes back with Undo", { at: paperAt(FOUR) }, async page
   await shows(page, "3 questions · 16 marks");
   await page.keyboard.press("Control+z");
   await shows(page, "4 questions · 25 marks");
+  assert.deepEqual(await contents(page), all, "in its old place");
+});
+
+web("a question removed takes its answer space and page break with it, and Undo brings them back", { at: paperAt("A1BApC") }, async page => {
+  await fromMenu(page, TRAIN, "bd-spaces");
+  await page.click(`[data-act="bd-sp"][data-key="${TRAIN}|b.i"][data-d="1"]`);
+  await page.click('[role="dialog"] [data-dlg="0"]');
+  await fromMenu(page, TRAIN, "bd-break");
+  const set = page.locator('[data-act="bd-spaceall"]'), broken = row(page, TRAIN).locator(".bd-cflag").first();
+  await set.waitFor();
+  await broken.waitFor();
+  const all = await contents(page), undo = () => page.locator(".toast button", { hasText: "Undo" }).last().click();
+  await fromMenu(page, TRAIN, "bd-remove");
+  await shows(page, "1 question · 14 marks");
+  assert.equal(await set.count(), 0, "no answer space is left set by hand");
+  await undo();
+  await set.waitFor();
+  await broken.waitFor();
+  await page.click('[data-act="bd-cmenu"]');
+  await page.click('.pop [data-act="bd-clear"]');
+  await page.click('[role="dialog"] [data-dlg="1"]');
+  await shows(page, "No questions yet");
+  assert.equal(await set.count(), 0, "nor once every question is removed");
+  await undo();
+  await set.waitFor();
+  await broken.waitFor();
+  assert.deepEqual(await contents(page), all, "in their old places");
+});
+
+web("a question removed on its own page goes back with Undo as it was", { at: paperAt(FOUR) }, async page => {
+  const all = await contents(page);
+  await leaveOutA(page);
+  await fromMenu(page, TRAIN, "open");
+  const add = page.locator(`[data-add="${TRAIN}"]:visible`);
+  await add.click();
+  await until(page, id => document.querySelector(`[data-add="${id}"]`).getAttribute("aria-pressed") === "false", TRAIN);
+  await page.locator(".toast button", { hasText: "Undo" }).last().click();
+  await until(page, id => document.querySelector(`[data-add="${id}"]`).getAttribute("aria-pressed") === "true", TRAIN);
+  await page.click('[data-go="build"]:visible');
+  await shows(page, "4 questions · 21 marks");
   assert.deepEqual(await contents(page), all, "in its old place");
 });
 

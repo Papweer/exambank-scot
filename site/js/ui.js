@@ -739,6 +739,7 @@ function toast(msg, undo, label = "Undo", stay = false, more = null) {   // (und
   const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? btn(label) : ""}${more ? btn(more[0]) : ""}${stay ? iconbtn("x", "Close", "", "toast-x") : ""}</div>`).firstChild;
   toastsClear();
   const [b0, b1] = t.querySelectorAll(".btn");
+  if (undo && label === "Undo") t.dataset.undo = "";         // (closed by a change of course: nav.js)
   if (undo) b0.onclick = () => { undo(); t.remove(); };
   if (more) (undo ? b1 : b0).onclick = () => { more[1](); t.remove(); };
   if (stay) { t.querySelector(".toast-x").onclick = () => t.remove(); $("#toasts").appendChild(t); return; }

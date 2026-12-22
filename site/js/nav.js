@@ -189,6 +189,7 @@ function refillCourse() {                                  // (every picker show
   for (const b of $$(".cp-body")) b.innerHTML = cpBody(b.dataset.level);
   setActiveNav();
 }
+onCourse(() => { for (const t of $$(".toast[data-undo]")) t.remove(); });   // (an Undo acts on the course shown)
 async function pickCourse(level, subject) {                // (only a course with questions can be picked)
   closePop();
   const data = courseWithData(level, subject);

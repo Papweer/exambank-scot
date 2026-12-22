@@ -768,14 +768,10 @@ function bdMove(id, d) {                                   // (Alt with the arro
   $(`.bd-crow[data-id="${id}"]`)?.focus({ preventScroll: true });
 }
 function bdRemove(id) {
-  const k = state.basket.indexOf(id);
-  if (k < 0) return;
-  state.basket.splice(k, 1);
-  if (BD.sel === id) BD.sel = null;
-  if (BD.hov === id) BD.hov = null;
-  setActiveNav();
+  if (!state.basket.includes(id)) return;
+  const back = bdTakeOut([id]);
   redraw();
-  toast(`Removed ${shortLabel(C.byId[id])}`, () => { state.basket.splice(k, 0, id); setActiveNav(); redraw(); });
+  toast(`Removed ${shortLabel(C.byId[id])}`, () => { back(); redraw(); });
 }
 function bdArrange(by) {                                   // each section sorted (or shuffled) on its own
   const { groups } = paperItems(), unitOrder = C.units.map(u => u.id);
@@ -973,9 +969,9 @@ document.addEventListener("click", ev => {
     case "bd-spaces": return dialog(`Answer space, Q${bdNumbers()[d.id]}`, `<div class="bd-sprows" data-spaces="${d.id}">${bdSpacesHtml(d.id)}</div>`, [["Done", "primary", null]]);
     case "bd-arrange": return bdArrange(d.v);
     case "bd-clear": return dialog("Remove every question?", `<p>The paper keeps its title and layout.</p>`, [["Cancel", "", null], ["Remove them all", "danger", () => {
-        const before = [...state.basket];
-        state.basket = []; BD.sel = BD.hov = null; setActiveNav(); redraw();
-        toast("Removed every question", () => { state.basket = before; setActiveNav(); redraw(); });
+        const back = bdTakeOut(state.basket);
+        redraw();
+        toast("Removed every question", () => { back(); redraw(); });
       }]]);
     case "bd-break": { const set = BD.scheme ? BD.msbreaks : BD.breaks; if (set.has(d.id)) set.delete(d.id); else set.add(d.id); return redraw(); }
     case "bd-remove": return bdRemove(d.id);
