@@ -41,6 +41,14 @@ web("a question's marking principles are a switch away from its scheme", { at: "
   await same(page, before);
 });
 
+// 2026's Paper 1 Question 1, an essay of 22 marks; the marking scheme prints its grid once, before the questions
+web("an essay's marking principles are its grid", { at: "higher-history/question/modern_2026_p2_q1" }, async page => {
+  await page.click('[data-act="tab"][data-v="scheme"]');
+  await page.click('[data-act="q-rules"][data-v="principles"]');
+  await shows(page, "Candidates make a relative overall judgement", SHEET);
+  await shows(page, "Candidates provide a narrative response", SHEET);
+});
+
 for (const [on, size] of [["a laptop", {}], ["an upright iPad", { viewport: { width: 820, height: 1050 }, touch: true }], ["a phone", PHONE]]) {
   web(`the switch to marking principles is by the question's tabs and covers no button in Browse's window on ${on}`, { at: "n5-history/browse", ...size }, async page => {
     await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q4"]');
