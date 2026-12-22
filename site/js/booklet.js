@@ -28,7 +28,7 @@ function bdNumbers() {                                     // each question's nu
   }
   return out;
 }
-const bdTwo = () => !!(BD.L.booklets && !bdFormat().single && paperItems().groups.length > 1);   // (Computing Science: one booklet)
+const bdTwo = () => !!(BD.L.booklets && !bdFormat().single && severalSections());   // (Computing Science: one booklet)
 const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a course's own: Computing Science numbers throughout)
 // what a section is called: "Section 1"; in Mathematics, "Paper 1" in two booklets (each a paper), a section of one
 // a booklet's name, its recipe's ("Question paper", "Answer booklet", "Supplementary sheets"; Mathematics' "Paper 1"),
@@ -277,7 +277,7 @@ function bdAs({ ids, ...paper }, fn) {
   try { return fn(); } finally { Object.assign(BD, was); state.basket = basket; }
 }
 function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
-  const { groups, mcq, written } = paperItems(), L = BD.L, F = bdFormat(), P = BD.practice;
+  const { groups, written } = paperItems(), L = BD.L, F = bdFormat(), P = BD.practice;
   const books = [], nums = bdNumbers(), groupOf = k => groups.find(g => g.k === k);
   const held = () => sectionKeys().filter(k => !book.def.of || book.def.of.includes(k));   // (the sections its recipe holds: all, but in a paper of two)
   let book = null, page = null, y = 0, G = null;
@@ -442,11 +442,11 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const section = g => {
     if (!g) return;
     const isWritten = g.k !== "mcq", marks = isWritten ? bdMarksOf(g.ids) : g.ids.length;
-    const many = twoPapers() ? held().filter(groupOf).length > 1 : sectioned();
+    const many = held().filter(groupOf).length > 1;
     newPage(isWritten);
     const named = namedSections() && F.sectionNames !== false && ownNameOf(g.k) ? ` — ${ownNameOf(g.k).toUpperCase()}`   // (the technologies print
       : calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : "";                                  //  theirs without names)
-    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${plural(marks, "mark")}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
+    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${marks}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     g.ids.forEach(id => { place(id, isWritten); if (isWritten && L.space && book.def.answers) ownGraph.push(...bdOwnGraph(id), ...bdOwnAnswers(id)); });
   };
   // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"; a question marked as a
@@ -492,7 +492,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     mcqHow: () => { if (gridded().length && L.gridHow) own("mcqhow"); },
     grid: () => { const ids = gridded(); for (let k = 0; k < ids.length; k += BD_GRID_ROWS) own("grid", { ids: ids.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
     gridBack: () => { if (Math.ceil(gridded().length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
-    startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
+    startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: severalSections() ? "SECTION 2" : "QUESTION 1" }); },   // (a section starts on a left-hand page)
     extra: () => {                                         // (additional space only with answer space)
       ownGraphNow();
       if (!L.space) return;
@@ -550,9 +550,9 @@ const bdBand = (filled = "", crossed = "", ticked = "") => `<div class="bd-band"
   `<span><i class="bd-o${filled.includes(l) ? " on" : ""}${crossed.includes(l) ? " x" : ""}">${crossed.includes(l) ? "<i></i><i></i>" : ""}</i>${ticked.includes(l) ? "<b>✓\uFE01</b>" : ""}</span>`).join("")}</div></div>`;   // (a cross: two strokes)
 // Section 1's instructions (the answer booklet's second page), with the course's sample question
 function bdMcqHow(c) {
-  const s = C.profile.sample, keys = optionKeys(), qs = "The questions for Section 1";
-  return `<h3>SECTION 1 — ${plural(c.mcq, "mark")}</h3>
-    <p>${c.two || bdFormat().answerBooks ? `${qs} are contained in the question paper.` : `${qs} are on ${c.s1} onwards.`}</p>
+  const s = C.profile.sample, keys = optionKeys(), many = severalSections(), qs = `The questions${many ? " for Section 1" : ""}`;
+  return `<h3>${many ? `SECTION 1 — ${plural(c.mcq, "mark")}` : `Total marks — ${c.mcq}`}</h3>
+    <p>${c.two ? `${qs} are contained in the question paper.` : `${qs} are on ${c.s1} onwards.`}</p>
     <p>Read these and record your answers on the answer grid on ${c.grid}${c.gridFaces ? " opposite" : ""}.</p>
     <p>Use <b>blue</b> or <b>black</b> ink. Do NOT use gel pens or pencil.</p>
     <div class="bd-mlist"><p><span>1. </span>The answer to each question is <b>either</b> ${keys.slice(0, -1).join(", ")} or ${keys.at(-1)}. Decide what your answer is, then fill in the appropriate bubble (see sample question below).</p>
@@ -589,7 +589,7 @@ const BD_CREDITS = { top: 74, low: 482, bottom: 740, chars: 60, line: 13, gap: 5
 function bdCreditRows(ids, sheets = []) {                  // (sheets: the supplementary sheets and worksheets it printed, {s, name})
   const nums = bdNumbers(), rows = [];
   for (const id of ids) {
-    const by = new Map(), sec = bdNumbering() === "sections" && sectioned() ? `${bdSecName(bdSecOf(id))} ` : "";
+    const by = new Map(), sec = bdNumbering() === "sections" && severalSections() ? `${bdSecName(bdSecOf(id))} ` : "";
     for (const c of creditsOf(C.q[id])) {
       const parts = (c.parts || []).filter(p => bdKeeps(id, p));
       if (c.parts?.length && !parts.length) continue;
@@ -627,7 +627,7 @@ function bdOwnPage(pg) {
     case "sheet": return `<img class="bd-sheetimg" src="${pg.src}" alt="${esc(pg.alt)}" loading="lazy">`;
     case "supp": return bdSuppPage(pg);
     case "mcqhow": return `<div class="bd-mcqhow">${bdMcqHow({ mcq: bdMarksOf(mcq), two: bdTwo(), ...bdWhere(BD.pagesNow || []) })}</div>`;
-    case "grid": return `<div class="bd-grid"><h3>SECTION 1 — Answer grid</h3><div class="bd-gridh">${optionKeys().map(l => `<b>${l}</b>`).join("")}</div>
+    case "grid": return `<div class="bd-grid"><h3>${severalSections() ? "SECTION 1 — " : ""}Answer grid</h3><div class="bd-gridh">${optionKeys().map(l => `<b>${l}</b>`).join("")}</div>
       <div class="bd-grows">${pg.ids.map((id, i) => `<div class="bd-grow${i % 2 ? "" : " alt"}"><span>${nums[id]}</span>${optionKeys().map(() => `<i class="bd-o"></i>`).join("")}</div>`).join("")}</div></div>`;
     case "blank": return `<div class="bd-blank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
     case "credits": return `${pg.low ? `<div class="bd-blank bd-cblank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>` : ""}<div class="bd-credits${pg.low ? " low" : ""}">
@@ -651,7 +651,7 @@ function bdAdaptedLine(ids) {
   const nums = bdNumbers(), by = new Map();
   for (const id of new Set(ids)) {
     if (!isAdapted(C.q[id])) continue;
-    const sec = bdNumbering() === "sections" && sectioned() ? bdSecName(bdSecOf(id)) : "";
+    const sec = bdNumbering() === "sections" && severalSections() ? bdSecName(bdSecOf(id)) : "";
     by.set(sec, [...(by.get(sec) || []), nums[id]]);
   }
   const n = [...by.values()].flat().length;
@@ -751,11 +751,15 @@ const bdRowKept = (id, k) => k === "q" || bdKeeps(id, k);    // (a question's ro
 // a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
 function bdMsFrames(id) {
   const ms = C.q[id].ms, all = CORE.scheme.schemeRows(C.q[id]);
+  if (!all.length && rulesOf(C.q[id])) return { q: bdByRules(C.byId[id].marks) };
   return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), keptParts(C.byId[id], BD.keep.get(id))) : ms;
 }
+// the row of a question marked by the principles alone (an essay, a talk), its paper printing none for it
+const bdByRules = marks => ({ w: 510, h: 24, marks: String(marks), objects: [{ id: "num", t: "slot", k: "num", x: 4.2, y: 5 }, { id: "by", t: "text", x: 42, y: 5, w: 400,
+  paras: [{ runs: [{ s: "Use the general marking principles.", font: "scheme" }] }] }, { id: "marks", t: "slot", k: "marks", x: 480, y: 5 }] });
 function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
   const ms = bdMsFrames(id);
-  return CORE.scheme.schemeRows(C.q[id], k => bdRowKept(id, k)).map(k => bdMsRow(id, k, ms[k]));
+  return CORE.scheme.schemeRows({ ...C.q[id], ms }, k => bdRowKept(id, k)).map(k => bdMsRow(id, k, ms[k]));
 }
 // The marking principles the paper's questions take (a social subject's: rulesOf), as their papers print them: for each
 // set its questions use (a course revision's), in the paper's order, its general principles (their printed heading
@@ -771,12 +775,12 @@ function bdRules() {
   return [...sets.values()].flatMap(({ R, used }) => [...(R.general ? [R.general] : []),
     ...R.set.types.map(t => ({ key: `principle:${t.key}`, piece: t, style: t.ms_style ?? R.set.ms_style })).filter(r => used.has(r.key))]);
 }
-// where a rule's frame goes between its paper's upright pages and those printed across (a language's rules, then its
-// grid of marks), and whether it starts on one across
+// where a rule's frame starts across its paper's page (x), whether that page was printed across, and where the frame
+// goes on to one turned the other way or printed at another place (a language's rules, then its grid of marks)
 const bdAcross = r => (r?.rect?.[2] || 0) > PAGE.w * 1.1;    // (US Letter, 612 pt, is upright)
 function bdRuleTurn(frame) {
-  const on = (frame.source || []).filter(r => r.dy < frame.h), k = Math.max(0, on.findLastIndex(r => r.dy <= BD_CUT_TOL)), across = bdAcross(on[k]);
-  return { across, at: on.slice(k + 1).find(r => bdAcross(r) !== across)?.dy };
+  const on = (frame.source || []).filter(r => r.dy < frame.h), k = Math.max(0, on.findLastIndex(r => r.dy <= BD_CUT_TOL)), across = bdAcross(on[k]), x = on[k]?.at?.[0] ?? 0;
+  return { across, x, at: on.slice(k + 1).find(r => bdAcross(r) !== across || Math.abs((r.at?.[0] ?? 0) - x) > 0.5)?.dy };
 }
 // a rule's frame (or the part of it a page holds) as a block: its height drawn
 const bdRuleRow = (r, frame = r.piece, cut = false) => ({ frame, cut, h: parseFloat(ruleEl(r, frame)?.style.height || 0) });
@@ -835,9 +839,9 @@ function bdSchemePages() {
     newPage();
     if (rules[0].key !== "principle:general") heading(`General marking principles for ${C.name}`, 14);   // (the general ones print their own)
     for (const rule of rules) {
-      const rows = [bdRuleRow(rule)], x = rule.piece.source?.[0]?.at?.[0] ?? 0;
+      const rows = [bdRuleRow(rule)];
       while (rows.length) {
-        const r = rows[0], { across, at } = bdRuleTurn(r.frame);
+        const r = rows[0], { across, x, at } = bdRuleTurn(r.frame);
         if (at != null) { rows.splice(0, 1, ...bdCutAt(r.frame, at).map(f => bdRuleRow(rule, f, true))); continue; }
         turn(across);
         if (y + r.h > page.g.bottom + 0.5) {
@@ -846,7 +850,7 @@ function bdSchemePages() {
           if (y > BD_MSTOP + 0.5) { newPage(across); continue; }
         }
         const el = ruleEl(rule, r.frame);
-        put(el, bdShrunk({ el, h: r.h }, page.g.bottom - y).h, x, null, false, 10, true);
+        put(el, bdShrunk({ el, h: r.h }, page.g.bottom - y).h, x + Math.min(0, r.frame.x0 || 0), null, false, rows.length > 1 ? 0 : 10, true);
         rows.shift();
       }
     }
@@ -858,7 +862,7 @@ function bdSchemePages() {
     const mc = g.ids.filter(id => C.byId[id].type === "mcq"), written = g.ids.filter(id => !mc.includes(id));   // (a section may hold both: old Higher Mathematics')
     if (mc.length) {
       turn(false);
-      heading(bdSecName(g), 13);
+      if (groups.length > 1) heading(bdSecName(g), 13);
       for (let k = 0; k < mc.length;) {
         const n = Math.min(mc.length - k, Math.floor((page.g.bottom - y - BD_MCH) / BD_MCR));
         if (n < 1) { if (!onward()) newPage(); continue; }
@@ -874,7 +878,7 @@ function bdSchemePages() {
       // its parts lettered in the paper's order
       if (!units.includes(u)) units.push(u);
       const part = F.msPart && u && u !== C.byId[written[qi - 1]]?.unit ? F.msPart(units.indexOf(u), C.tax.units[u] || u) : null;
-      const sec = qi === 0 && !mc.length && sectioned() ? (F.msSection ? F.msSection(g) : bdSecName(g)) : "";   // (none where the papers name none)
+      const sec = qi === 0 && !mc.length && groups.length > 1 ? (F.msSection ? F.msSection(g) : bdSecName(g)) : "";   // (none where the papers name none)
       const heads = (sec ? 14 + 12 : 0) + (part ? 14 + 12 : 0);
       // where the last ended when the whole of it fits there, its rows joining the question's
       // above as one table (as Computing Science's print), else on a new page under its section's heading and its header

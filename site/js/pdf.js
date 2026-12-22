@@ -447,7 +447,7 @@ function pdfSvgColour(v) {                                 // "#rgb", "#rrggbb",
 }
 // A shape's outline as path operators (m: a matrix its points go through, for a clip path's shapes) -> false if not a shape
 function pdfShape(W, n, m, doc) {
-  const L = W.P.L, at = (x, y) => m ? [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]] : [x, y], num = k => parseFloat(n.getAttribute(k) || 0);
+  const L = W.P.L, at = (x, y) => m ? [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]] : [x, y], num = k => { const v = n.getAttribute(k) || "0"; return v.endsWith("%") ? n[k].baseVal.value : parseFloat(v); };   // (a share of its drawing's box)
   switch (n.localName) {
     case "path": pdfPath(W, n.getAttribute("d") || "", at); return true;
     case "rect": { const [x, y, w, h] = ["x", "y", "width", "height"].map(num), p = [at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)];

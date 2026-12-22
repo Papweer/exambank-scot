@@ -285,6 +285,7 @@ function paperItems() {
   const mcq = courseSections().some(([k]) => k === "mcq") ? ids.filter(id => C.byId[id].type === "mcq") : [];
   return { groups, mcq, written: ids.filter(id => !mcq.includes(id)), grid: mcq.filter(id => !C.byId[id].ticks), all: groups.flatMap(g => g.ids) };
 }
+const severalSections = () => paperItems().groups.length > 1;   // (a paper of one prints no section's number: only its total)
 const bdLeaves = id => leafParts(C.byId[id]);
 const bdKept = new WeakMap();                              // (a keep list -> what it draws, keptParts: its lead-ins and what its marks cover)
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); if (!k) return true; if (!bdKept.has(k)) bdKept.set(k, new Set(keptParts(C.byId[id], k))); return bdKept.get(k).has(label); };

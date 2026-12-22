@@ -717,12 +717,12 @@ for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as l
 | Setting | Values | Notes |
 |---|---|---|
 | Time allowed | Stepper in 5 min | From the marks at the exam's pace (`bdMarksTime`) until changed. Of two chosen sections, the longer |
-| Booklets | Two or One | Not for a family printed as one (`single`) |
+| Booklets | Two or One | Not for a family printed as one (`single`), nor a paper of one section |
 | Answer space | As in the exam, or None | Asks first with spaces changed by hand. Not for a course answered on lined paper |
 | Exam pages: Covers | On/off, Edit | Opens the cover editor |
 | Exam pages: Blank pages for booklet printing | On/off | Pads to a multiple of 4 |
 | Exam pages: Grey edges | On/off | On answer booklets |
-| Exam pages: Multiple choice answer grid | On/off | Only with space and questions a grid can take |
+| Exam pages: Multiple choice answer grid | On/off | Only with space and questions a grid can take. Off, the covers say to circle the answers |
 | Exam pages: Answer grid instructions | On/off | Only with the grid |
 | Exam pages: Extra answer pages | On/off, 1–6 | Only with space |
 | For the questions: each sheet printed in the paper | On/off | Off |
@@ -798,7 +798,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 |---|---|
 | `cover` | The cover, when Covers is on |
 | `sheets` | The course's sheets that are on. One issued as its own booklet (`separate`) is never in the paper: the cover names it, and the Print window offers it |
-| `section:<k>` | A section's heading and questions (`ownNameOf`) |
+| `section:<k>` | A section's heading and questions (`ownNameOf`). A paper of one section (`severalSections`) has its total in place of the section's number and name, here and on its covers, grid and marking scheme |
 | `sections` | Every section the booklet holds: `of`, or all |
 | `spaces` | A separate answer booklet's spaces, under each number in the margin, carried on over a page's foot |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions, the grid (`BD_GRID_ROWS` a page), a blank back |
@@ -816,7 +816,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `BASE` (sciences) | Two: Section 1 — Questions, and Section 1 — Answer grid and Section 2 (Section 2 without the grid), the builder calling them so (`named`, `bdBookName`). One: all together. A supplementary sheets booklet when used (`SUPPS_BOOK`) |
 | `SCIENCE_PAPERS` (`paper1` in its exam) | Paper 1 and Paper 2, each a question and answer booklet, or one |
 | `technologies` | One booklet, numbered throughout, sections by number (`sectionNames: false`) |
-| `technologies.lined` | A question paper, the cover naming its worksheets |
+| `technologies.lined` | A question paper, the cover naming its worksheets. The supplementary sheets' cover has the candidate's boxes when the paper has worksheets |
 | `computing` | One booklet: Section 1, then Database and Web |
 | `computing.lined` | A question paper |
 | `mathematics` | Paper 1 and Paper 2, answered in the paper, or one |
@@ -876,11 +876,12 @@ supplementary sheet whose acknowledgements its pages do not print. Only kept par
 - **Each written question** goes under its header row: where the last ended if the whole fits, its rows joining as one
   table; else on a new page. Rows split between pages; a row taller than a page is cut where its paper broke. Only kept
   rows, numbered as in the paper.
+- **A question with no rows of its own**, marked by the principles alone, has one naming them (`bdByRules`).
 - **No heading is left alone** at a foot (`onward`).
 - **Page numbers** count the cover. Wording and the modified line go on the last page.
 - **Marking principles** print once, before the instructions: per set the general principles, then each type taken
-  (`bdRules`, `bdRuleRow`, `ruleEl`). Each page of one is upright or turned as its paper's was (`bdRuleTurn`): a
-  language's rules are upright and its grid of marks turned.
+  (`bdRules`, `bdRuleRow`, `ruleEl`). Each page of one is upright or turned as its paper's was, and as far across
+  (`bdRuleTurn`): a language's rules are upright and its grid of marks turned.
 - **Headings as the course's papers print them.** History's (`HISTORY_MS`, `msSection`, `msPart`) and Geography's
   (`GEOGRAPHY_MS`); others "Section 1".
 - **Pages turned.** A question whose scheme printed on wide pages goes on turned pages (`bdWide`, `BD_MSGL`, `.bd-land`,
@@ -903,13 +904,19 @@ Drawn as the SQA's, without its logo, barcodes or "National Qualifications":
 - directions, or FOR OFFICIAL USE and Mark boxes, details, total marks, sections and instructions, with the paper's own
   page numbers (`cvFacts`).
 
+Where to answer and what to hand in follow the layout. Multiple choice is circled where it's printed (or its box
+ticked), or answered on the grid when that's on (`circle`, `onPage`). The rest (`apart`) goes in the spaces, or on
+separate paper with no answer space. A booklet with answers in it is handed in.
+
 Details: `booklet.fields`; class, teacher, date and candidate number can be added (`CV_FIELDS`), and custom ones. A
 too-full cover is squeezed (`CV_SQUEEZE`): spacing, then type (11 to 9.5 pt), then box height. Past that the editor says
-so in red.
+so in red. A title of more than three lines moves the date and time down, and is set smaller where they'd reach the rule.
+The print view's covers are fitted the same way. The boxes' lines are drawn in SVG (`cvBoxRules`), since Firefox leaves
+out some thin borders on a scaled page.
 
 ### Opening the editor
 
-A cover lights up with a pencil on hover (always on touch). A click, or Edit in the layout, opens one window with the
+A cover lights up with a pencil on hover (on touch, a small one is always in its top margin). A click, or Edit in the layout, opens one window with the
 covers of the booklets in view:
 
 - **The window** fills the screen: title, hint, Reset to the exam (with Undo), Done.

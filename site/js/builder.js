@@ -218,7 +218,7 @@ function bdLayout() {
   return `<div class="bd-lay">
     ${group("", `${row("Time allowed", stepper('data-act="bd-time"', `<output>${typed ? "–" : minutes(time * 60)}</output>`, ["5 minutes less", !typed && time > 5], ["5 minutes more", !typed], "stepper", 5),
                       L.time == null && !typed ? "" : `${typed ? "Set manually on the cover" : "Set manually"} · <button class="bd-link" data-act="bd-time" data-d="0" title="Work out the time from the marks, at the exam's pace">Use the marks</button>`)}
-      ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2 in separate booklets"], ["false", "One", "Both papers in one booklet"]]
+      ${bdFormat().single || !severalSections() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2 in separate booklets"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
       ${bdLined() ? "" : row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} set manually · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
@@ -351,6 +351,7 @@ function bdPrintView(docs, raw = false) {                  // (off screen: only 
   }
   for (const img of $$("img", view)) img.loading = "eager";
   document.body.appendChild(view);
+  cvFit();
   return view;
 }
 async function bdPrint(keys, docs = BD.docs.filter(d => keys.includes(d.key))) {   // (its pictures and fonts in before the browser's print)

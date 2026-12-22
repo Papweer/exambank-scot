@@ -1,6 +1,6 @@
 import * as mupdf from "mupdf";
 import fs from "node:fs";
-import { web, visit, reload, shows, gone, until, idle, download, screen, paperAt, codes, assert, PHONE } from "./site.mjs";
+import { web, visit, reload, shows, gone, until, idle, download, screen, paperAt, codes, assert, IPAD, PHONE } from "./site.mjs";
 
 // 2026 Paper 1 Questions 1 and 2 (1 mark each), 2020 Paper 2 Question 2 (9 marks), 2026 Paper 2 Question 1 (14 marks)
 const FOUR = "A0BA0CApCA1B";
@@ -282,6 +282,123 @@ web("a cover's words and boxes are kept", { at: paperAt(FOUR, { cover: true }) }
   await toSection2(page);
   await shows(page, "Friday 13 November", "#bd-book-2");
   assert.doesNotMatch(await page.locator("#bd-book-2").innerText(), /Scottish candidate number/, "the box taken off");
+});
+
+// ---------- what a paper's headings, covers and marking scheme say ----------
+async function words(page, sel) {                   // a page's, brought into view: one out of it may not be drawn
+  const at = page.locator(sel).first();
+  await at.scrollIntoViewIfNeeded();
+  await until(page, s => document.querySelector(s).innerText.trim(), sel);
+  return (await at.innerText()).replace(/\s+/g, " ");
+}
+const cover = n => `#bd-book-${n} .bd-page[data-kind="cover"]`;
+const setLayout = (page, k) => page.locator(`label:has([data-bd-set="${k}"])`).click();
+
+web("a test of one section prints its total, and no section number", { at: paperAt("ApCA1B", { cover: true }) }, async page => {
+  const read = [await words(page, cover(1)), await words(page, '#bd-book-1 .bd-page[data-kind="questions"]')];
+  for (const text of read) assert.match(text, /Total marks — 23 Attempt ALL questions/, "the total, over what to attempt");
+  assert.equal(await page.locator('[data-act="bd-set"][data-k="booklets"]').count(), 0, "no choice of one or two booklets, which would change nothing");
+  await page.click('[data-act="bd-jump"][data-v="ms"]');
+  read.push(await words(page, "#main .bd-mspage:has([data-item])"));
+  assert.match(read[2], /Marking instructions for each question/);
+  for (const text of read) assert.doesNotMatch(text, /section \d/i, "no section is numbered");
+});
+
+web("the covers say where Section 1 is answered, as the answer grid is put in and taken out", { at: paperAt(FOUR, { cover: true }) }, async page => {
+  const both = async () => [await words(page, cover(1)), await words(page, cover(2))];
+  let [first, second] = await both();
+  assert.match(first, /circle your answer/i, "without a grid, the question paper has the answers circled");
+  assert.match(first, /give this booklet and your question and answer booklet/, "and is handed in too");
+  assert.match(second, /circle your answer.* in the question paper/i, "the other cover says so");
+  assert.match(second, /answers to Section 2 clearly in the spaces/, "the spaces are Section 2's");
+  await setLayout(page, "grid");
+  await shows(page, "Record your answers on the answer grid on page 02.", "#bd-book-2");
+  [first, second] = await both();
+  assert.doesNotMatch(first + second, /circle/i, "with the grid, nothing is circled");
+  assert.match(first, /give your question and answer booklet/, "and only the booklet with the grid is handed in");
+  await setLayout(page, "gridHow");
+  await shows(page, "Instructions for completion of Section 1 are given on page 02", "#bd-book-2");
+  await setLayout(page, "grid");
+  await page.click('[data-act="bd-set"][data-k="space"][data-v="false"]');
+  await shows(page, "on separate paper", "#bd-book-2");
+  [first, second] = await both();
+  assert.match(first, /circle your answer/i, "without answer space, the multiple choice is still circled");
+  assert.match(first, /give this booklet and your answers/, "and handed in with the separate answers");
+  assert.match(second, /give the question paper and your answers/, "as the other cover says");
+});
+
+web("worksheets have boxes for the candidate's name, and are handed in", { at: paperAt("~modern_2026_p1_q2", { cover: true }, "Worksheets", "ah-engineering-science") }, async page => {
+  assert.match(await words(page, cover(2)), /Full name of centre.*Worksheet for question 1/, "the boxes, over the sheets' names");
+  assert.match(await words(page, cover(1)), /give your answer booklet and worksheets/, "the question paper asks for them");
+  await page.click('[data-act="cv-open"]');
+  await page.locator('label:has([data-act="cv-field"][data-v="scn"])').click();
+  await page.click('[data-act="cv-done"]');
+  assert.doesNotMatch(await words(page, cover(2)), /Scottish candidate number/, "a box can be taken off");
+});
+
+// Higher French (old) 2018's Writing, marked by the general principles alone: its printed grid's "Content" is 194.8 pt
+// from the turned page's edge
+web("a question marked by the general principles is in the scheme, its grid where it's printed", { at: paperAt("~old_2018_p3_q1", {}, "Writing", "higher-french") }, async page => {
+  await page.click('[data-act="bd-jump"][data-v="ms"]');
+  const across = page.locator("#main .bd-land"), heading = across.first().getByText("Content", { exact: true }).first();
+  await heading.scrollIntoViewIfNeeded();
+  const [at, sheet] = [await heading.boundingBox(), await across.first().boundingBox()], left = (at.x - sheet.x) * 842 / sheet.width;
+  assert.ok(Math.abs(left - 194.8) < 1.5, `the grid's first heading is ${left} pt across`);
+  const row = '#main .bd-mspage [data-item="old_2018_p3_q1"]';
+  await page.locator(row).scrollIntoViewIfNeeded();
+  await shows(page, "1. Use the general marking principles. 10", row);
+});
+
+const LONG = "Higher Physics Unit 1 and Unit 2 revision assessment for all classes in the fourth, fifth and sixth years, with questions on motion, forces, energy, momentum, gravitation, special relativity and the stars";
+web("a long title is clear of everything round it, on the page and in the PDF", { at: paperAt("ApC", { cover: true }, LONG) }, async page => {
+  const boxes = await page.locator("#main .cv-cover").first().evaluate(c => {
+    const top = c.getBoundingClientRect(), pt = 842 / top.height;
+    return Object.fromEntries(["title", "when", "name"].map(k => {
+      const r = document.createRange();
+      r.selectNodeContents(c.querySelector(`.cv-${k}`));
+      const b = [...r.getClientRects()];
+      return [k, { left: Math.min(...b.map(r => r.left - top.left)) * pt, right: Math.max(...b.map(r => r.right - top.left)) * pt, top: Math.min(...b.map(r => r.top - top.top)) * pt, bottom: Math.max(...b.map(r => r.bottom - top.top)) * pt }];
+    }));
+  });
+  const clear = ({ title, when, name }, where) => {
+    assert.ok(title.bottom <= when.top + 1, `${where}, the title ends at ${title.bottom}, the time starts at ${when.top}`);
+    assert.ok(when.bottom < 274, `${where}, the time ends at ${when.bottom}, over the rule at 274`);
+    assert.ok(title.right < name.left, `${where}, the title reaches ${title.right}, the booklet's name starts at ${name.left}`);
+  };
+  clear(boxes, "on the page");
+  await page.click('[data-act="bd-printwin"]');
+  await page.click('[data-act="bd-pdffiles"][data-v="one"]');
+  const [{ lines }] = readPdf((await download(page, () => page.click('[data-act="bd-pdfgo"]'))).path);
+  const last = lines.findLast(l => /relativity|stars/.test(l.text)), when = lines.find(l => /^Time allowed/.test(l.text)), name = lines.find(l => /^Question and answer/.test(l.text));
+  clear({ title: { ...last, right: Math.max(...lines.filter(l => l.top >= 157 && l.bottom <= last.bottom && l.left < 100).map(l => l.right)) }, when, name }, "in the PDF");
+});
+
+web("on a touch screen the cover's pencil covers none of its words", { at: paperAt("~modern_2026_p1_q1~modern_2026_p1_q3~modern_2026_p1_q5~modern_2026_p1_q8", { cover: true }, "Geography", "higher-geography"), ...IPAD }, async page => {
+  const over = await page.locator("#main .bd-page[data-kind=cover]").first().evaluate(cover => {
+    const p = cover.querySelector(".bd-coveredit").getBoundingClientRect(), walk = document.createTreeWalker(cover.querySelector(".cv-cover"), NodeFilter.SHOW_TEXT), out = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      if (n.data.trim() && [...r.getClientRects()].some(b => b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top)) out.push(n.data);
+    }
+    return p.width ? out : ["no pencil"];
+  });
+  assert.deepEqual(over, []);
+});
+
+// Firefox leaves out a border thinner than a pixel on some of a scaled cover's boxes
+web("every box to fill in has all its lines", { at: paperAt(FOUR, { cover: true }) }, async page => {
+  await page.click('[data-act="cv-open"]');
+  await page.locator(".cv-win .cv-answers .cv-digits").waitFor();
+  const boxes = await page.locator(".cv-win .cv-answers :is(.cv-box, .cv-cells)").evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+  const { rgb } = await screen(page), ink = pts => Math.min(...pts.map(([x, y]) => rgb(x, y)[0]));
+  const near = v => [-2, -1, 0, 1].map(d => Math.floor(v) + d);
+  assert.ok(boxes.length > 8, "the boxes are there");
+  for (const [k, [l, t, r, b]] of boxes.entries()) {
+    const x = l + 5, y = (t + b) / 2;
+    const sides = { top: near(t).map(v => [x, v]), bottom: near(b).map(v => [x, v]), left: near(l).map(v => [v, y]), right: near(r).map(v => [v, y]) };
+    for (const [side, pts] of Object.entries(sides)) assert.ok(ink(pts) < 215, `box ${k + 1} has no ${side} line (${ink(pts)})`);
+  }
 });
 
 // ---------- the page around it ----------
