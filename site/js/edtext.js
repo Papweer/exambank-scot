@@ -538,7 +538,7 @@ function txCePos(node, off) {                               // a place in the co
     return null;
   }
   const p = +line.dataset.p;
-  if (node.nodeType === 3) { const span = el.closest("[data-a]"); return { p, i: +span.dataset.a + txChars(node.data.slice(0, off)).length }; }
+  if (node.nodeType === 3) { const span = el.closest("[data-a]"); return { p, i: +(span?.dataset.a ?? line.dataset.s) + txChars(node.data.slice(0, off)).length }; }
   if (el === line) { const kids = [...line.children].filter(k => k.dataset.a != null); if (off >= line.childNodes.length || !kids.length) return { p, i: +line.dataset.e }; const k = line.childNodes[off]; return { p, i: k?.dataset?.a != null ? +k.dataset.a : +line.dataset.e }; }
   const span = el.closest("[data-a]");
   if (span) return { p, i: +span.dataset.a + (off > 0 ? (span.classList.contains("ed-cem") ? 1 : txChars(span.textContent).length) : 0) };
