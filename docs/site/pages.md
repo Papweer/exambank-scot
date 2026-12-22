@@ -817,7 +817,8 @@ supplementary sheet whose acknowledgements its pages do not print. Only kept par
 - **No heading is left alone** at a foot (`onward`).
 - **Page numbers** count the cover. Wording and the modified line go on the last page.
 - **Marking principles** print once, before the instructions: per set the general principles, then each type taken
-  (`bdRules`, `bdRuleRow`, `ruleEl`).
+  (`bdRules`, `bdRuleRow`, `ruleEl`). Each page of one is upright or turned as its paper's was (`bdRuleTurn`): a
+  language's rules are upright and its grid of marks turned.
 - **Headings as the course's papers print them.** History's (`HISTORY_MS`, `msSection`, `msPart`) and Geography's
   (`GEOGRAPHY_MS`); others "Section 1".
 - **Pages turned.** A question whose scheme printed on wide pages goes on turned pages (`bdWide`, `BD_MSGL`, `.bd-land`,

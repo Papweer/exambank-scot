@@ -1,6 +1,6 @@
 import * as mupdf from "mupdf";
 import fs from "node:fs";
-import { web, visit, reload, shows, gone, until, download, paperAt, codes, assert, PHONE } from "./site.mjs";
+import { web, visit, reload, shows, gone, until, download, screen, paperAt, codes, assert, PHONE } from "./site.mjs";
 
 // 2026 Paper 1 Questions 1 and 2 (1 mark each), 2020 Paper 2 Question 2 (9 marks), 2026 Paper 2 Question 1 (14 marks)
 const FOUR = "A0BA0CApCA1B";
@@ -71,6 +71,27 @@ web("a whole exam prints with every question, mark, picture and answer", { at: p
       assert.ok(!under, `page ${i + 1} prints "${l.text}" over "${under?.text}"`);
     }
   }
+});
+
+// Higher French 2026's Directed Writing: two upright pages of marking principles, then a grid of four columns printed
+// across three pages
+web("a marking grid printed across the page is all there, at its printed size", { at: paperAt("~modern_2026_p2_q2", {}, "Writing", "higher-french") }, async page => {
+  await page.click('[data-act="bd-jump"][data-v="ms"]');
+  const heading = page.locator("#main").getByText(/^Language resource/).first();
+  await heading.scrollIntoViewIfNeeded();
+  await until(page, () => [...document.querySelectorAll("#main img")].every(i => i.complete));
+  const { x, y, height } = await heading.boundingBox(), shade = (await screen(page)).rgb(x - 6, y + height / 2);
+  assert.ok(shade.every(v => Math.abs(v - 217) < 4), `its heading row is shaded grey (${shade})`);
+  await page.click('[data-act="bd-printwin"]');
+  await page.click('[data-act="bd-pdffiles"][data-v="one"]');
+  const pages = readPdf((await download(page, () => page.click('[data-act="bd-pdfgo"]'))).path), lines = pages.flatMap(p => p.lines);
+  for (const [i, p] of pages.entries()) for (const l of p.lines) assert.ok(l.right < p.width - 5 && l.bottom < p.height - 5, `page ${i + 1} cuts off "${l.text}"`);
+  const tall = words => { const l = lines.find(l => l.text.includes(words)); assert.ok(l, `"${words}" is printed`); return l.bottom - l.top; };
+  const rule = tall("Always use positive marking"), last = tall("The writing may contain very few");
+  assert.ok(Math.abs(rule - last) < 0.5, `the grid's words are as big as the rules' (${last}, ${rule})`);
+  const across = pages.filter(p => p.width > p.height);
+  assert.equal(across.length, 3, "the grid's three pages are turned");
+  assert.ok(across.every(p => /Content.*Accuracy.*Language resource/.test(p.text)), "each with its columns' headings");
 });
 
 // Higher Photography prints each paper's photographs for Questions 11 and 12 on a sheet each, 1 and 2

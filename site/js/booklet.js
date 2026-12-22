@@ -770,6 +770,13 @@ function bdRules() {
   return [...sets.values()].flatMap(({ R, used }) => [...(R.general ? [R.general] : []),
     ...R.set.types.map(t => ({ key: `principle:${t.key}`, piece: t, style: t.ms_style ?? R.set.ms_style })).filter(r => used.has(r.key))]);
 }
+// where a rule's frame goes between its paper's upright pages and those printed across (a language's rules, then its
+// grid of marks), and whether it starts on one across
+const bdAcross = r => (r?.rect?.[2] || 0) > PAGE.w * 1.1;    // (US Letter, 612 pt, is upright)
+function bdRuleTurn(frame) {
+  const on = (frame.source || []).filter(r => r.dy < frame.h), k = Math.max(0, on.findLastIndex(r => r.dy <= BD_CUT_TOL)), across = bdAcross(on[k]);
+  return { across, at: on.slice(k + 1).find(r => bdAcross(r) !== across)?.dy };
+}
 // a rule's frame (or the part of it a page holds) as a block: its height drawn
 const bdRuleRow = (r, frame = r.piece, cut = false) => ({ frame, cut, h: parseFloat(ruleEl(r, frame)?.style.height || 0) });
 // a scheme printed across pages turned (Higher History's: its rows' source pages wider than an upright one): its pages
@@ -820,7 +827,8 @@ function bdSchemePages() {
   };
   const heading = (text, gap) => { put(html(`<div class="bd-mshead">${esc(text)}</div>`).firstChild, 14, BD_MSX.head, null, false, gap); page.items.at(-1).head = true; };
   // the principles of the paper's types of question once, first, as the papers print them before the questions' (each
-  // at its printed place across the page; one taller than a page cut where its paper's page broke)
+  // at its printed place across the page; one taller than a page cut where its paper's page broke; on a page turned
+  // where its paper's was)
   const rules = bdRules();
   if (rules.length) {
     newPage();
@@ -828,11 +836,13 @@ function bdSchemePages() {
     for (const rule of rules) {
       const rows = [bdRuleRow(rule)], x = rule.piece.source?.[0]?.at?.[0] ?? 0;
       while (rows.length) {
-        const r = rows[0];
+        const r = rows[0], { across, at } = bdRuleTurn(r.frame);
+        if (at != null) { rows.splice(0, 1, ...bdCutAt(r.frame, at).map(f => bdRuleRow(rule, f, true))); continue; }
+        turn(across);
         if (y + r.h > page.g.bottom + 0.5) {
           const cut = bdCutsOf(r.frame, {}, rule.style).filter(c => y + c <= page.g.bottom).at(-1);
           if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdRuleRow(rule, f, true))); continue; }
-          if (y > BD_MSTOP + 0.5) { newPage(); continue; }
+          if (y > BD_MSTOP + 0.5) { newPage(across); continue; }
         }
         const el = ruleEl(rule, r.frame);
         put(el, bdShrunk({ el, h: r.h }, page.g.bottom - y).h, x, null, false, 10, true);
