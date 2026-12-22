@@ -269,7 +269,8 @@ takes is reported lost.
 
 ## Answer space and working notes
 
-**Answer runs** (`answers.ts` `runs`) are found only where `"answer_space": "ruled"`, never on a multiple-choice paper:
+**Answer runs** (`answers.ts` `runs`) are found in a question only where `"answer_space": "ruled"`, never on a
+multiple-choice paper; assembly also reads them on a question's answer pages, in any course:
 
 - **Answer lines:** level, solid, black, thin (`LINE_W`), `MIN_LINE` long, reaching `EDGE` of the page's width, or, for
   structure only, short of it but starting where a line of the text above starts, with nothing after it. Not a line

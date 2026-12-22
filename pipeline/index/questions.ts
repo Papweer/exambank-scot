@@ -36,6 +36,7 @@ export interface Question {
   either?: boolean;                                 // its bare A and B are, a rubric naming it (G14: a "named" choice phrase)
   answerPages?: number;                             // its share of the answer pages after the paper's questions, a direction
                                                     // sending it there (G17)
+  answerArea?: Region[];                            // the pages it is answered on after its paper's tasks (G17: "ANSWER SPACE")
   whole?: true;                                     // a passage translated whole, numbered by none: its parts the scheme's blocks
   unnumbered?: true;                                // a piece of writing numbered by none (its task's length)
 }
@@ -231,7 +232,23 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     }
   }
   answerPages(ix, questions);
-  return { questions, choices: choices(ix, questions, starts, heads), lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
+  const given = choices(ix, questions, starts, heads);
+  answerAreas(ix, questions, given);
+  return { questions, choices: given, lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
+}
+
+/** G17: the pages headed "ANSWER SPACE" straight after a paper's last question: the answer area of that question, or of
+ *  each task of the choice it ends (Higher languages' two scenarios, one set of pages for whichever is chosen) */
+function answerAreas(ix: IxDoc, questions: Question[], given: readonly Choice[]): void {
+  const head = new RegExp(vocabulary(ix.course).index.answerArea);
+  questions.forEach((q, i) => {
+    if (questions[i + 1]?.part === q.part) return;
+    const area: Region[] = [];
+    for (let p = q.regions.at(-1)!.page + 1; p < ix.pages && head.test(ix.furnitureText(p)); p++) { const page = ix.page(p); area.push({ page: p, rect: [24, page.top, page.w - 24, page.bottom] }); }
+    if (!area.length) return;
+    const tasks = given.find((c) => c.part === q.part && c.of.some((g) => g.includes(q.q)))?.of.flat() ?? [q.q];
+    for (const t of questions) if (t.part === q.part && tasks.includes(t.q)) t.answerArea = area;
+  });
 }
 
 /** G17: the answer pages after the paper's questions, headed "SPACE FOR ANSWERS" (not its additional space), shared by

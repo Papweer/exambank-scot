@@ -32,6 +32,7 @@ export interface QuestionSpec {
   whole?: true;                     // a passage translated whole: its scheme prints no number of its
   unnumbered?: true;                // a piece of writing: no number printed
   answerPages?: number;             // the answer pages after the paper's questions it is answered on (G17)
+  answerArea?: SpecRegion[];        // the pages it is answered on after its paper's tasks (G17)
   others: { paper: SpecRegion[]; ms: SpecRegion[] };   // the paper's other questions' regions, each side's (membership's edge
 }                                                      // never takes from them)
 
@@ -102,6 +103,7 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     ...(e.whole ? { whole: true as const } : {}),
     ...(e.unnumbered ? { unnumbered: true as const } : {}),
     ...(e.answer_pages ? { answerPages: e.answer_pages } : {}),
+    ...(e.answer_area ? { answerArea: on(paperDoc, e.answer_area) } : {}),
     others: { paper: rest.flatMap((x) => on(paperDoc, x.regions)), ms: msDoc ? rest.flatMap((x) => (x.scheme ? on(msDoc, x.scheme.regions) : [])) : [] },
   };
 }

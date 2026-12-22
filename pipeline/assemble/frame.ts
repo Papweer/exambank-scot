@@ -7,7 +7,7 @@ import { r2, type Box } from "../core/geom.ts";
 import { hasSerifChar, layout } from "../core/site.ts";
 import { rise } from "../../site/js/core/frame.js";
 import { median } from "../core/stats.ts";
-import { paperIndex } from "../index/spec.ts";
+import { paperIndex, type SpecRegion } from "../index/spec.ts";
 import { Furn } from "../measures/furn.ts";
 import { TIMES } from "../pdf/faces.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
@@ -18,7 +18,7 @@ import { WORKING, WORKING_ALONE, type Section, type Style } from "../structure/s
 import { COLUMN } from "../structure/steps.ts";
 import type { CellIR, FrameIR, ObjIR, RegionIR, SlotIR, SpaceIR, SpaceStyle, TableIR, TextIR } from "./ir.ts";
 import { RUN_ON } from "./exported.ts";
-import type { AnswerRun } from "../structure/answers.ts";
+import { runs, type AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;
@@ -195,6 +195,25 @@ function runOnTables(ctx: QuestionContext, s: Side, regions: readonly { page: nu
   }
 }
 
+/** the space of a question answered on pages of its own (index G17), ruled as they are: a writing grid's rows on every
+ *  page of them; lines, or none, the first page's (a space is a page at most). fx: the question's x origin */
+function areaSpace(ctx: QuestionContext, pages: readonly SpecRegion[], fx: number): { space: number; ruled: SpaceStyle | null } {
+  const found = pages.map((r) => {
+    const pg = ctx.page(r.doc, r.page), fu = ctx.measures(r.doc).furniture[r.page]!, kept = (n: number, why: Uint8Array) => Array.from({ length: n }, (_, i) => i).filter((i) => !why[i]);
+    const glyphs = kept(pg.glyphs.n, fu.glyph), drawings = kept(pg.drawings.n, fu.drawing), own = runs(pg, true, [r.rect[0], r.rect[1], r.rect[2], r.rect[3]], glyphs, drawings, new Set());
+    const run = own.find((u) => u.k !== "box") ?? null, over = (b: ArrayLike<number>, i: number) => b[4 * i + 3]! <= run!.top + 1 && b[4 * i + 1]! >= r.rect[1];
+    const top = run ? Math.max(r.rect[1], ...glyphs.filter((k) => over(pg.glyphs.box, k)).map((k) => pg.glyphs.box[4 * k + 3]!),   // (under what heads the page: "Scenario number" and its box)
+      ...drawings.filter((d) => !run.d.has(d) && over(pg.drawings.box, d)).map((d) => pg.drawings.box[4 * d + 3]!)) : r.rect[1];
+    return { run, top, foot: r.rect[3] };
+  });
+  const first = found.find((f) => f.run);
+  if (!first) return { space: r2(found[0]!.foot - found[0]!.top), ruled: null };
+  const run = first.run!, end = run.bottom + Math.min(Math.max(0, first.foot - run.bottom), TAIL), ruled = spaceStyle(run, first.top, end - first.top, fx);
+  if (ruled.k !== "grid") return { space: r2(end - first.top), ruled };
+  const rows = found.reduce((n, f) => n + (f.run?.k === "grid" ? f.run.ys.length : 0), 0);
+  return { space: r2(ruled.first + (rows - 1) * ruled.pitch + ruled.rowH + Math.max(0, Math.min(TAIL, ruled.pitch - ruled.rowH))), ruled };
+}
+
 export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: Style): FrameIR {
   const slots: SlotAt[] = s.slots.map((sl) => ({ ...sl, kind: "slot", slot: sl.kind }));
   const p = s.pieces[piece]!, byId = new Map<number, Placeable>([...s.objects.map((o) => [o.id, o] as const), ...slots.map((sl) => [sl.id, sl] as const)]);
@@ -314,6 +333,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   if (s.side === "paper" && s.ruled && !final && space < BLANK_MIN) space = 0;
   // answered on the answer pages after the paper's questions: no space of its own
   if (s.side === "paper" && ctx.spec().answerPages) { space = 0; ruled = null; }
+  if (s.side === "paper" && ctx.spec().answerArea) ({ space, ruled } = areaSpace(ctx, ctx.spec().answerArea!, edge));
   const column = s.side === "paper" && p.regions.every((r) => r.rect[2] - r.rect[0] < COLUMN * ctx.page(s.doc, r.page).w);
   return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), ...(column ? { column: true as const } : {}), objects,
     ...(s.side === "paper" ? { space: r2(space) } : {}), ...(ruled ? { spaceStyle: ruled } : {}), ...(spaces.length ? { spaces } : {}) };

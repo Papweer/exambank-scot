@@ -77,3 +77,13 @@ test("frames: the blank between a working note and the answer line under it is a
   assert.ok(f.spaces?.length === 1 && f.spaces[0]!.k === "blank" && f.spaces[0]!.h > 60, JSON.stringify(f.spaces));
   assert.equal(f.space, 0);                                           // (none under its answer line, the page's foot)
 });
+
+test("frames: a task's answer pages are its space, ruled as printed, nothing of them in it (Higher Cantonese 2024's scenarios, Higher and N5 French 2024)", () => {
+  const grids = ["modern_2024_p2_q1", "modern_2024_p2_q2"].map((id) => spaceOf("higher-cantonese", id, "stem"));
+  assert.ok(grids.every((f) => f.spaceStyle?.k === "grid" && f.space! > 2400), JSON.stringify(grids.map((f) => f.space)));
+  assert.equal(grids[0]!.space, grids[1]!.space, "whichever is chosen");
+  const french = spaceOf("higher-french", "modern_2024_p2_q2", "stem");
+  assert.ok(french.h < 400 && french.spaceStyle?.k === "lines" && !french.objects.some((o) => o.t === "shape"), `${french.h}`);
+  const n5 = spaceOf("n5-french", "modern_2024_p2_q1", "stem");
+  assert.ok(n5.spaceStyle?.k === "lines" && Math.abs(n5.space! - 679.87) < 0.5, `${n5.space}`);
+});

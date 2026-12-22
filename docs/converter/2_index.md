@@ -115,7 +115,7 @@ canonical order (`indexText()`). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where none |
 | `numbers` | the numbers' style and column per page parity. A record only: assembly takes each question's number edge from its own number |
 | `key` | the multiple-choice key |
-| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` (G17), `whole` (a passage translated whole), `unnumbered` (a piece of writing numbered by none) |
+| `questions[]` | `part`, `q`, `type` (`mcq` or `written`), `marks`, `page` and `box` (the number), `regions`, `text` (for search and `explain`), `section`, `title` (a heading's title), `context` (`{section, part}` titles, G15), `sources` (`{n, regions}`, G16), `lines` ([Line references](#line-references)), `removed`, `part_totals`, `marks_apart` (its mark printed only in a rubric or heading), `answer_pages` and `answer_area` (G17), `whole` (a passage translated whole), `unnumbered` (a piece of writing numbered by none) |
 | `stem`, `parts[]` | the stem's regions and each part's `label` (joined by ".": "b.ii.A"), `parent`, `regions`, `lab`, `marks` (null: marked with others or printing none). Stem and parts partition the question's area |
 | `scheme` | its area `regions`, `head` (the header row), `rows` (keyed by label), `labs` |
 | `choices[]` | `k` of the groups `of` are answered (G14); the totals and the exam check leave the rest out (`unanswered()`) |
@@ -244,8 +244,8 @@ binding its printed Paper 1 second names that cover's words in the course's voca
   `clear()`); else the content foot. A "[Turn over" or "[END OF …" inside ends it.
 - **Columns.** On a two-column page a region spans its column within its band. On a current-layout page, 24 pt to the
   "MARKS" header's right edge or the body's; on an old-layout page the whole width.
-- **Pages.** "BLANK PAGE" is skipped. A part's last question ends where a page matches `ends` or `pageEnds`, or has
-  fewer than 8 words, and never runs onto the page the next part starts on.
+- **Pages.** "BLANK PAGE" is skipped. A part's last question ends where a line of a page's furniture matches `ends` or
+  `pageEnds`, or a page has fewer than 8 words, and never runs onto the page the next part starts on.
 - **Sections and parts.** A question ends at the next section's or part's heading: what a section prints before its
   first question is no question's. A mark in the marks column on the heading's line is the question's before it, a
   region of its own (Higher History 2021 Paper 1 Q32's "22").
@@ -313,6 +313,11 @@ and 2 should be attempted on the blank pages which follow"), each named question
 `answer_pages`. Environmental Science's four pages are two each, old Higher Biology's six three each. Assembly gives
 such a question no space on its own pages. A paper printed without the pages gives none (revised Higher Human Biology
 2012's). Biology's "in the space below and on pages 26 and 27", in the question's own words, is the site's to read.
+
+Pages headed "ANSWER SPACE" (`answerArea`), straight after a paper's last question, end it too. They are the
+`answer_area` of that question, or of every task in the choice it ends (`answerAreas()`): Higher languages' two
+scenarios share one set of pages, and National 5's writing task has its own. Assembly measures the question's space and
+its ruling from them, whatever the course's `answer_space`. What heads them ("Scenario number") is in no question.
 
 **Case studies.** A case study, article or scenario several questions share (`caseStudies()`), from a rubric or section
 start to the line handing over to its questions (ignoring furniture on the same line, such as `MARKS` beside

@@ -34,6 +34,7 @@ interface IndexQuestion {
   principles?: string[];            // the scheme's marking principles by type its parts take (principles.ts)
   lines?: LineRef[];                // the lines of its passage it names, and where they are printed (lines.ts)
   alternatives?: boolean;           // its lettered parts are alternatives, one answered ("29(a) OR 29(b)": G14)
+  answer_area?: Region[];           // the pages it is answered on after its paper's tasks, headed "ANSWER SPACE" (G17)
   answer_pages?: number;            // its share of the answer pages after the paper's questions, a direction sending it there (G17)
   part_totals?: { page: number; box: Box; value: number }[];   // its part's or section's totals printed in its regions, no
                                                     // mark of its own: left to the page (facts.ts)
@@ -87,7 +88,7 @@ export function indexFile(x: Readings): IndexFile {
       ...(e.sources?.length ? { sources: e.sources.map((x) => ({ n: x.n, regions: regions(x.regions), ...(x.part ? { part: x.part } : {}) })) } : {}),
       ...(e.principles?.length ? { principles: e.principles } : {}),
       ...(x.lines?.get(k) ? { lines: x.lines.get(k)!.map((l) => ({ ...l, regions: regions(l.regions) })) } : {}), ...(e.alternatives ? { alternatives: true } : {}),
-      ...(e.answerPages ? { answer_pages: e.answerPages } : {}),
+      ...(e.answerPages ? { answer_pages: e.answerPages } : {}), ...(e.answerArea ? { answer_area: regions(e.answerArea) } : {}),
       ...(f?.partTotals?.length ? { part_totals: f.partTotals.map((t) => ({ page: t.page, box: box(t.box), value: t.value })) } : {}), ...(f?.apart ? { marks_apart: true } : {}),
       ...(e.whole ? { whole: true } : {}), ...(e.unnumbered ? { unnumbered: true } : {}) };
     if (p && p.parts.length) {
@@ -124,7 +125,7 @@ export function indexFile(x: Readings): IndexFile {
 const ORDER: Record<string, readonly string[]> = {
   "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "maps", "principles", "credits"],
   sources: ["paper", "ms", "supp", "n", "regions", "part"], numbers: ["style", "x"], style: ["face", "bold"],
-  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "lines", "alternatives", "answer_pages", "part_totals", "marks_apart", "whole", "unnumbered", "stem", "parts", "scheme", "sheets_missing", "removed", "unmapped"],
+  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "lines", "alternatives", "answer_pages", "answer_area", "part_totals", "marks_apart", "whole", "unnumbered", "stem", "parts", "scheme", "sheets_missing", "removed", "unmapped"],
   part_totals: ["page", "box", "value"], lines: ["from", "to", "part", "sheet", "regions"],
   context: ["section", "part"],
   choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"], principles: ["n", "title", "regions"],

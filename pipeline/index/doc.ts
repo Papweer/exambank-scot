@@ -53,8 +53,9 @@ export interface IxDoc {
   course: Course; doc: DocModel; measures: DocMeasures; kind: SourceKind; series: Series; pages: number;
   page(p: number): IxPage;
   text(p: number): string;          // a page's words, in row order
-  furnitureText(p: number): string; // its furniture's words, upper case (end phrases, "[BLANK PAGE]": small capitals
-                                    // read as "[EnD oF QUESTion PAPER]" match as printed)
+  furnitureText(p: number): string; // its furniture's words, upper case, a line of them to a line (end phrases, "[BLANK
+                                    // PAGE]": small capitals read as "[EnD oF QUESTion PAPER]" match as printed, and no
+                                    // phrase over two lines: AH Physics 2018 Q15's "answer" and "Space for working")
   marksEdges(): Partial<Record<0 | 1, number>>;    // the current layout's marks column's right edge, per parity (G9)
   marksCentres(): Map<number, number>;             // the old layout's, per page
   marksTops(): Map<number, number>;                // the old layout's, per page whose "Marks" heading stands part way down: its
@@ -92,7 +93,11 @@ export function ixDoc(doc: DocModel, measures: DocMeasures): IxDoc {
     },
     furnitureText(p) {
       let t = furnTexts.get(p);
-      if (t === undefined) { t = readWords(doc, measures.furniture, p).filter((w) => w.furn).map((w) => w.text).join(" ").toUpperCase(); furnTexts.set(p, t); }
+      if (t === undefined) {
+        const words = readWords(doc, measures.furniture, p).filter((w) => w.furn);
+        t = words.map((w, i) => (i ? words[i - 1]!.row === w.row ? " " : "\n" : "") + w.text).join("").toUpperCase();
+        furnTexts.set(p, t);
+      }
       return t;
     },
     marksEdges: () => columns.edges,

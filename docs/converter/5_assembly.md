@@ -107,6 +107,8 @@ calculation", "… if required", "Space for rough working"; split off as a text 
   a ruled run with nothing after it, to `TAIL` below its last line, and that run gives `space_style`. On a ruled paper,
   a blank with no lines or box under `BLANK_MIN` is no space: the part is answered inline. An old-layout paper's mark at
   the foot of its blank moves to the foot of the text above, so the blank is the part's space.
+- **Answer pages** (`areaSpace`): a question with an `answer_area` takes its space from those pages: every page's rows of
+  a writing grid, or one page of lines.
 - **A page's foot** (`pageTurn`): on a ruled paper, a blank with no lines or box running down to the page's foot (the
   index's `bottom`) is the page ending, not answer space. The part is answered in its own table, diagram, short lines,
   tick boxes or code, or on the page opposite, or goes on overleaf. It stays answer space under a working note, where
