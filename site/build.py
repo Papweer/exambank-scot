@@ -793,11 +793,11 @@ def write_app(courses, out):
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
+    typed = script_fonts(out)                                               # (before paper_fonts, which clears the cuts no font used)
     faces, files = paper_fonts(out)
     parts = {}
     for part, (stem, scripts, styles) in PARTS.items():
         js = minified("\n".join((SITE / "js" / f).read_text() for f in scripts)).encode()
-    typed = script_fonts(out)                                               # (before paper_fonts, which clears the cuts no font used)
         css = "\n".join(css_without_comments((SITE / "css" / f).read_text()) for f in styles).encode()
         parts[part] = {}
         for kind, data in (("js", js), ("css", css)):                     # (named by what they hold, as the data files are: a tab
@@ -807,11 +807,11 @@ def write_app(courses, out):
     site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "donate": DONATE, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
+            "typed": typed,                                                                  # (what is typed in Urdu or Chinese: ui.js typedFaces)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
             "faces": files,                                                                  # (sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's files)
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
-            "typed": typed,                                                                  # (what is typed in Urdu or Chinese: ui.js typedFaces)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
     js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
@@ -923,10 +923,6 @@ def ui_fonts(out):
     return fonts, faces
 
 
-def ui_line(pkg):
-    """The default font's text box as each family's @font-face overrides it to: its ascent, descent and line gap, as a
-    browser reads them (hhea's, or OS/2's typo metrics where the font says to use them), so every font's line of text is
-    as tall and sits as the default's does. Its glyphs keep their own size and width."""
 def script_fonts(out):
     """SCRIPT_FONTS into build/ui-fonts/ as their packages cut them (10 to 60 KB a file), the last cut again to what no
     font before it holds, each on a unicode-range without the paper fonts' characters, and typed.json:
@@ -962,6 +958,10 @@ def script_fonts(out):
     return {"faces": f"ui-fonts/typed.json?v={version(data)}", "fonts": fonts}
 
 
+def ui_line(pkg):
+    """The default font's text box as each family's @font-face overrides it to: its ascent, descent and line gap, as a
+    browser reads them (hhea's, or OS/2's typo metrics where the font says to use them), so every font's line of text is
+    as tall and sits as the default's does. Its glyphs keep their own size and width."""
     f = TTFont(package(f"@fontsource/{pkg}") / "files" / f"{pkg}-latin-400-normal.woff2")
     em, os2, hhea = f["head"].unitsPerEm, f["OS/2"], f["hhea"]
     asc, desc, gap = (os2.sTypoAscender, -os2.sTypoDescender, os2.sTypoLineGap) if os2.fsSelection & (1 << 7) else (hhea.ascent, -hhea.descent, hhea.lineGap)
