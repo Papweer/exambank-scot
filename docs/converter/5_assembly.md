@@ -103,10 +103,11 @@ A paper's answer space is room for writing, drawn with the part and sized by the
 `space` runs, `note` objects and texts ending in a working note (`WORKING`: "Space for working", "Space for
 calculation", "… if required", "Space for rough working"; split off as a text of their own, `workingApart`):
 
-- **The part's own space** (`space`): the blank under the region's lowest object to its foot, summed over regions. Under
-  a ruled run with nothing after it, to `TAIL` below its last line, and that run gives `space_style`. On a ruled paper,
-  a blank with no lines or box under `BLANK_MIN` is no space: the part is answered inline. An old-layout paper's mark at
-  the foot of its blank moves to the foot of the text above, so the blank is the part's space.
+- **The part's own space** (`space`): the blank under the region's lowest object to its foot, summed over regions from
+  the one holding the question's number: none is under lines shared above it. Under a ruled run with nothing after it,
+  to `TAIL` below its last line, and that run gives `space_style`. On a ruled paper, a blank with no lines or box under
+  `BLANK_MIN` is no space: the part is answered inline. An old-layout paper's mark at the foot of its blank moves to
+  the foot of the text above, so the blank is the part's space.
 - **Answer pages** (`areaSpace`): a question with an `answer_area` takes its space from those pages: every page's rows of
   a writing grid, or one page of lines.
 - **A page's foot** (`pageTurn`): on a ruled paper, a blank with no lines or box running down to the page's foot (the

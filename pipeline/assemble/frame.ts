@@ -232,7 +232,9 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
     return vs;
   });
-  const starts: number[] = [];
+  const starts: number[] = [], n = ctx.spec().number, mid = (n.box[1] + n.box[3]) / 2;
+  // the region its number starts: lines shared with other questions stand above it, and nothing is answered under them
+  const own = s.side === "paper" ? p.regions.findIndex((r) => r.page === n.page && r.rect[1] <= mid && mid <= r.rect[3]) : -1;
   p.regions.forEach((r, rno) => {
     starts.push(objects.length);
     const ds = ctx.page(s.doc, r.page).drawings, rect = r.rect;
@@ -303,7 +305,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       }
       const endMid = found.find((f) => f.atEnd), trail = found.find((f) => f.trailing);
       const turn = !trail && pageTurn(ctx, s, r.page, lowest, rect[3], marks.some((m) => !m.run && m.bottom >= lowest - 1));
-      if (!endMid && !(ruled && !placed.length) && !turn) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
+      if (rno >= own && !endMid && !(ruled && !placed.length) && !turn) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
       for (const f of found) {
         if (f.trailing) {
           if (f.run!.k === "grid") {

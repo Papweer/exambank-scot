@@ -87,3 +87,8 @@ test("frames: a task's answer pages are its space, ruled as printed, nothing of 
   const n5 = spaceOf("n5-french", "modern_2024_p2_q1", "stem");
   assert.ok(n5.spaceStyle?.k === "lines" && Math.abs(n5.space! - 679.87) < 0.5, `${n5.space}`);
 });
+
+test("frames: the blank under lines shared above a question's number is no answer space (AH French 2024's essays, one direction over the four)", () => {
+  const [third, fourth, fifth] = [3, 4, 5].map((n) => spaceOf("ah-french", `modern_2024_p2_q${n}`, "stem"));
+  assert.ok(Math.abs(fourth!.space! - third!.space!) < 1 && Math.abs(fifth!.space! - third!.space!) < 1, JSON.stringify([third, fourth, fifth].map((f) => f!.space)));
+});
