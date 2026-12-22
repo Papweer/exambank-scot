@@ -87,7 +87,7 @@
 .pr-whead { grid-area: 1 / var(--col); margin-left: var(--gap); border-radius: var(--r-panel) var(--r-panel) 0 0; }
 .pr-win { grid-area: 2 / var(--col); margin-left: var(--gap); border-radius: 0 0 var(--r-panel) var(--r-panel); }
 .left:is(.pr-whead, .pr-win) { margin: 0 var(--gap) 0 0; }
-.pr-win.behind { visibility: hidden; }                     /* (its size, its scroll and its zoom kept) */
+.pr-win.behind { visibility: hidden; width: var(--behind); justify-self: end; }   /* (its size, its scroll and its zoom kept; one wider than its section goes over its left, where it can't widen the page) */
 /* a window's tab: a card with its name and its own close button, with a grip where it can be dragged; the one in front
    raised (its shadow in the row's padding: a row that scrolls clips it) */
 .pr-tabs { display: flex; gap: 5px; min-width: 0; margin: -4px 0 -4px -8px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -104,6 +104,7 @@
 .pr-calcwin { container-type: size; padding: 4px var(--pad) var(--pad); }
 .pr-work > .pr-calcwin.floats { position: fixed; z-index: var(--z-float); margin: 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
 .floats > .calc { --edge: 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent), 0 3px 8px #0003, 0 16px 40px #0005; }
+.pr-calcwin:not(.floats) > .calc { --u: min(100cqw / 648, 100cqh / 1196, 440px / 648); margin-inline: 0; }   /* (440px: CALC_MOST. It stays put as its section slides from a wider one) */
 .pr-calcwin:not(.floats) :is(.calc-mark, .calc-corner) { display: none; }
 /* dragged by its tab (practice.js, winDrag): the tab under the pointer, and where it would go. Tabs with more
    than fit scroll sideways under a finger, and one is dragged from them up or down */
@@ -279,7 +280,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
   .pr-work > :is(.pr-spanel, .pr-paper) { grid-area: 1 / 1; }
   .pr-answer { grid-area: 2 / 1; margin: var(--gap) 0 0; }
   .pr-work > .pr-whead { grid-area: 3 / 1; margin: var(--gap) 0 0; }
-  .pr-work > .pr-win { grid-area: 4 / 1; margin: 0; }
+  .pr-work > .pr-win { grid-area: 4 / 1; margin: 0; width: auto; justify-self: stretch; }
 }
 @container app (min-width: 720px) and (max-width: 1023px) {   /* (a clock in the paper's corner, over the sheets: their height known) */
   .pr-onepage:has(#pr-timer) .pr-work.wins { grid-template-rows: minmax(0, 1fr) auto auto 36dvh; }

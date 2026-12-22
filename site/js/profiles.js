@@ -432,11 +432,12 @@ const profileOf = (own = {}) => {
     : fam.booklet || (own.exam?.paper1 ? SCIENCE_PAPERS : null);                                      // (a science of two papers)
   return { ...BASE, ...fam, ...own, booklet: { ...BASE.booklet, ...book, ...own.booklet } };
 };
-// The courses whose papers' covers say "You may use a calculator.", by level: Practice has one for them
+// The courses Practice has a calculator for, by level: those whose papers' covers say "You may use a calculator.", and the
+// sciences and engineering, whose questions need one
 const CALCULATOR = Object.fromEntries(Object.entries({
-  ah: "computing-science graphic-communication mathematics-of-mechanics mathematics statistics",
-  higher: "applications-of-mathematics biology business-management chemistry computing-science economics graphic-communication human-biology mathematics physics",
-  n5: "applications-of-mathematics business-management computing-science economics electronics graphic-communication mathematics practical-cookery",
+  ah: "biology chemistry computing-science engineering-science graphic-communication mathematics-of-mechanics mathematics physics statistics",
+  higher: "applications-of-mathematics biology business-management chemistry computing-science economics engineering-science environmental-science graphic-communication human-biology mathematics physics",
+  n5: "applications-of-mathematics biology business-management chemistry computing-science economics electronics engineering-science environmental-science graphic-communication mathematics physics practical-cookery",
 }).flatMap(([level, names]) => names.split(" ").map(n => [`${level}-${n}`, true])));
 const hasCalculator = () => !!CALCULATOR[C.id];
 // A multiple-choice question's letters, as the course's papers print them: ["A", "B", "C", "D", "E"]

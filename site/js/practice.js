@@ -854,6 +854,7 @@ const winPt = { q: 528, ms: 528, sides: 48 };              // (the question's an
 let winsDrawn = "";                                        // (the sections as last drawn)
 const winSize = (g, z, most = PAGE.w) => Math.max(g.some(isCalc) ? calcWide() : 0, pagesSize(g.filter(id => !isCalc(id)), z, most));
 const pagesSize = (g, z, most) => !g.length ? 0 : Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
+const winShown = g => g.filter(id => isCalc(id) === isCalc(winFront(g)));   // (what sets its width: the calculator only in front, and then alone)
 const winLeast = g => isQ(g) ? Math.max(Q_LEAST, winSize(g, WIN_LEAST)) : winSize(g, WIN_LEAST);
 const winGap = () => parseFloat(getComputedStyle($(".pr-work")).getPropertyValue("--gap"));
 function winRoom(n) {                                      // (for the question and n sections, their gaps taken off)
@@ -914,7 +915,7 @@ function winEl(id) {                                       // a window, drawn un
   return el;
 }
 const winTab = (id, name, on) => `<span class="pr-wtab" role="presentation" data-v="${id}"><button role="tab" data-act="pr-tab" data-v="${id}" aria-selected="${on}">${icon("grip", "icon-grip")}<span>${esc(name)}</span></button><button class="pr-tabx" data-act="pr-close" data-v="${id}" aria-label="Close ${esc(name)}" title="Close">${icon("x")}</button></span>`;
-const winScrolled = el => { for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at; };   // (taken off the page, a frame forgets its scroll)
+const winScrolled = el => { for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at; };   // (taken off the page, or as tall as its page for a moment, a frame forgets its scroll)
 function renderWins({ still, dropped } = {}) {             // (still: nothing slides)
   const work = $(".pr-work");
   if (!work) return winEls.clear();
@@ -940,10 +941,8 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
       for (const id of g) {
         const el = id === front ? winEl(id) : winEls.get(id);
         if (!el) continue;
-        const moved = at.nextElementSibling !== el;
         put(el);
         el.classList.toggle("behind", id !== front);
-        if (moved) winScrolled(el);
       }
     }
   });
@@ -957,6 +956,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   if (q) { ms.classList.add("drawn"); paintDesk(ms, q); }  // (at once: its width sets the sections')
   drawDesks(work);
   if (winsDrawn === JSON.stringify(groups)) winsWidths(groups);   // (else drawn again for the scheme's width)
+  for (const id of open) if (winEls.has(id)) winScrolled(winEls.get(id));
   work._open = open;
   if (winsFrom) winsSoon(work);
 }
@@ -993,7 +993,9 @@ function winWidths(groups) {                               // -> each section's,
 function winsWidths(groups) {
   const root = document.documentElement.style;
   if (groups.length < 2 || !prWide()) { for (const p of ["--pr-left", "--pr-wins", "--pr-wins-w"]) root.removeProperty(p); return; }
-  const w = winWidths(groups), q = groups.findIndex(isQ), right = w.slice(q + 1), cols = list => list.map(x => `${x}px`).join(" ");
+  const w = winWidths(groups.map(winShown)), pages = winWidths(groups.map(g => g.every(isCalc) ? g : g.filter(id => !isCalc(id)))), gap = winGap();
+  groups.forEach((g, k) => { for (const id of g) winEls.get(id)?.style.setProperty("--behind", `${(isCalc(id) ? w : pages)[k] - gap}px`); });   // (behind the calculator a sheet keeps its width, and so its zoom and scroll)
+  const q = groups.findIndex(isQ), right = w.slice(q + 1), cols = list => list.map(x => `${x}px`).join(" ");
   root.setProperty("--pr-left", cols(w.slice(0, q)));
   root.setProperty("--pr-wins", cols(right));
   root.setProperty("--pr-wins-w", `${sum(right)}px`);
@@ -1013,7 +1015,7 @@ function winsLook(work) {
   const at = (el, by = 0) => { const b = el.getBoundingClientRect(); return { l: b.left - by, t: b.top, w: b.width, h: b.height }; };
   const part = (ids, els) => {
     const b = at(els.at(-1)), page = $(WIN_PAGE, els.at(-1));
-    return { ids, els, l: b.l, w: b.w, boxes: els.map(el => at(el)), page: page && at(page, b.l),
+    return { ids, els, l: b.l, w: b.w, row: $(".pr-tabs", els[0])?.scrollLeft, boxes: els.map(el => at(el)), page: page && at(page, b.l),
              ends: els.flatMap(el => $$(":scope > .pr-qhead > *, .ink-anchor", el)).map(el => [el, at(el, b.l).l]) };
   };
   const heads = $$(":scope > .pr-whead", work);
@@ -1091,6 +1093,11 @@ function winsMorph(p, old, go, x) {
     if (narrows) Object.assign(el.style, { width: `${old.w}px`, justifySelf: "start" });
     winsUndo.push(() => { el.style.width = el.style.justifySelf = ""; });
     go(el, { ...x(old.l - p.l), ...edge(old.w) }, { ...x(0), ...edge(p.w) });
+  }
+  const row = $(".pr-tabs", p.els[0]);
+  if (p.row || row && old.row) {                           // (tabs with more than fit: at another width they scroll less)
+    go(row, x(row.scrollLeft - old.row), x(row.scrollLeft - p.row));
+    winsUndo.push(() => { row.scrollLeft = p.row; });
   }
   p.ends.forEach(([el, l], k) => {
     const by = l - (old.ends[old.ends.length - p.ends.length + k]?.[1] ?? l);

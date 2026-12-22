@@ -588,8 +588,9 @@ on either side of the question or the paper, under the run bar.
 
 ### The calculator (`calcEl`)
 
-A scientific calculator for the courses whose papers' covers say "You may use a calculator." (`CALCULATOR` in
-`profiles.js`), opened and closed by its own button. Its keys do nothing yet, except the handle at its top.
+A scientific calculator for the courses whose papers' covers say "You may use a calculator.", and for the sciences and
+engineering, whose questions need one (`CALCULATOR` in `profiles.js`). It's opened and closed by its own button. Its
+keys do nothing yet, except the handle at its top.
 
 - **Its face** (`calculator.js`, `calculator.css`) is drawn in units of its width (`--u`; `CALC_W` by `CALC_H`), so it has
   one shape at every size and fills what holds it. Its colours are mixed from the scheme's (`--calc-*`, themes.js).
@@ -599,8 +600,9 @@ A scientific calculator for the courses whose papers' covers say "You may use a 
   narrower than `CALC_LEAST`. It first opens clear of the Draw button (`calcFirst`), and then where it was left (`calcAt`,
   `qb-calculator`).
 - **Docked**, it's a window as the others are, of the kind `calc`, at first in a section of its own. The section is as
-  wide as the calculator's height makes it (`calcWide`), up to `CALC_MOST`. Sharing one with a sheet, it's as wide as the
-  sheet needs, with the calculator in the middle.
+  wide as the calculator's height makes it (`calcWide`), up to `CALC_MOST`. Sharing one with a sheet, the section
+  takes the width of the tab in front (`winShown`), and the question the rest. A sheet behind the calculator keeps its
+  own width (`--behind`), and so its zoom and scroll.
 - **From one to the other.** A click on the handle docks or floats it. Dragged by the handle, a docked one comes loose,
   and a floating one stops at the screen's edge: pushed on past it by `CALC_PUSH` px it docks on that side.
   The windows make room before it's let go, round a place held for it (`CALC_PLACE`), and Esc puts all back.
