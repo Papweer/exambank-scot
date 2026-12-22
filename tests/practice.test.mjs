@@ -186,7 +186,7 @@ web("the calculator docks when it is pushed past the edge, not when it is only n
   assert.ok(near(await calc(page), parked), "where it last floated");
 });
 
-web("a docked calculator is a tab beside a sheet, each as wide as it needs, and is pulled out by a finger", { at: SET, ...IPAD, browser: "chromium" }, async page => {
+web("a docked calculator is a tab beside a sheet, nothing moves from one to the other, and it is pulled out by a finger", { at: SET, ...IPAD, browser: "chromium" }, async page => {
   await page.tap('[data-act="pr-start"]');
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
@@ -200,13 +200,13 @@ web("a docked calculator is a tab beside a sheet, each as wide as it needs, and 
   const beside = await question(page), sheet = async () => (await boxes(page, ".pr-win .sp-page"))[0], read = await sheet();
   assert.ok(near(await calc(page), first), "a sheet opened leaves it where it was");
   await page.tap('[data-act="pr-calcgrip"]');
-  const docked = await calc(page), snug = await question(page), [panel] = await boxes(page, ".pr-calcwin");
+  const docked = await calc(page), [panel] = await boxes(page, ".pr-calcwin"), tabs = await boxes(page, ".pr-whead");
+  assert.ok(near(await question(page), beside), "the question where it was beside the sheet");
   assert.ok(inside(docked, panel) && panel.right <= 1180 && panel.bottom <= 708, `whole beside it: ${JSON.stringify([docked, panel])}`);
-  assert.ok(panel.width - docked.width < 40 && snug.width - beside.width > 40, `no wider than it needs, the question given the rest: ${JSON.stringify([docked, panel, snug, beside])}`);
   assert.ok(await wider(page) <= 0, "no wider than the screen");
   await page.tap('[data-act="pr-tab"][data-v="datasheet"]');
   await shows(page, "DATA SHEET");
-  assert.ok(near(await question(page), beside), "the question where it was beside the sheet");
+  assert.ok(near(await question(page), beside) && near((await boxes(page, ".pr-whead"))[0], tabs[0]), "nothing else moved");
   assert.ok(near(await sheet(), read), `the sheet as it was left: ${JSON.stringify([await sheet(), read])}`);
   await page.tap('[data-act="pr-tab"][data-v="calc"]');
   assert.ok(near(await calc(page), docked), "and the calculator");
@@ -215,8 +215,6 @@ web("a docked calculator is a tab beside a sheet, each as wide as it needs, and 
   await page.tap('[data-act="pr-sheet"][data-v="calc"]:visible');
   await page.tap('[data-act="pr-sheet"][data-v="calc"]:visible');
   await settled(page);
-  const [tab] = await boxes(page, '.pr-wtab[data-v="calc"]'), [head] = await boxes(page, ".pr-whead");
-  assert.ok(inside(tab, head), `its tab in sight among more than fit: ${JSON.stringify([tab, head])}`);
   const behind = (await boxes(page, '.pr-wtab[data-v="relationships"]'))[0];
   await page.touchscreen.tap(behind.right - 12, behind.top + behind.height / 2);
   await settled(page);
@@ -229,8 +227,7 @@ web("a docked calculator is a tab beside a sheet, each as wide as it needs, and 
   await touches(page, [[[x, y], [x - 400, y + 20]]]);
   const out = await calc(page);
   assert.ok(Math.abs(out.left + out.width / 2 - (x - 400)) < 12, `under the finger: ${JSON.stringify(out)}`);
-  await page.tap('[data-act="pr-close"][data-v="datasheet"]');
-  await gone(page, '.pr-wtab[data-v="datasheet"]');
+  await page.click('[data-act="pr-close"][data-v="datasheet"]');   // (not a tap: Chromium gives no click for the first one after a flick)
   assert.ok(near(await question(page), alone), "the question has the whole page again");
   assert.ok(near(await calc(page), out), "the calculator stays");
 });

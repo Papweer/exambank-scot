@@ -602,9 +602,8 @@ keys do nothing yet, except the handle at its top.
   narrower than `CALC_LEAST`. It first opens clear of the Draw button (`calcFirst`), and then where it was left (`calcAt`,
   `qb-calculator`).
 - **Docked**, it's a window as the others are, of the kind `calc`, at first in a section of its own. The section is as
-  wide as the calculator's height makes it (`calcWide`), up to `CALC_MOST`. Sharing one with a sheet, the section
-  takes the width of the tab in front (`winShown`), and the question the rest. A sheet behind the calculator keeps its
-  own width (`--behind`), and so its zoom and scroll.
+  wide as the calculator's height makes it (`calcWide`), up to `CALC_MOST`. Sharing one with a sheet, it's as wide as the
+  sheet needs whichever is in front, with the calculator in the middle.
 - **From one to the other.** A click on the handle docks or floats it. Dragged by the handle, a docked one comes loose,
   and a floating one stops at the screen's edge: pushed on past it by `CALC_PUSH` px it docks on that side.
   The windows make room before it's let go, round a place held for it (`CALC_PLACE`), and Esc puts all back.
