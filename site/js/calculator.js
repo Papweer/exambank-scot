@@ -1,6 +1,6 @@
 // The calculator in Practice's window (practice.js): its face, drawn in units of its width (calculator.css: --u), so that
 // it is one shape at every size; what is typed on it, changed anywhere by its cursor; and its screen. calcmaths.js works the
-// calculation out and has how a row of it is written. The keys that open a menu do nothing yet.
+// calculation out and has how a row of it is written. SETTINGS opens a menu in the screen; the other keys that open one do nothing yet.
 
 const CALC_W = 648, CALC_H = 1196;                         // units
 // Phosphor's bold icons (@phosphor-icons/core), on 256 units
@@ -35,7 +35,7 @@ function calcHtml() {
   return `<div class="calc${CALC.shift ? " shifted" : ""}" role="group" aria-label="Calculator" tabindex="-1">
     <button type="button" class="calc-grip" data-act="pr-calcgrip"></button>
     <button type="button" class="calc-close" data-act="pr-calcclose" aria-label="Close" title="Close">${icon("x")}</button>
-    <div class="calc-screen">${calcScreen()}</div><span class="sr" aria-live="polite"></span>
+    <div class="calc-screen${calcInLine() ? " line" : ""}${CALC.set.font === "Small Font" ? " small" : ""}">${calcScreen()}</div><span class="sr" aria-live="polite"></span>
     <div class="calc-nav">${cap(calcIcon("history"), "History")}${cap(calcIcon("home"), "Home")}
       <div class="calc-pad">${calcKey(calcArrow(ICONS.up), "Up", "up")}${calcKey(calcArrow(ICONS.left), "Left", "left")}${calcKey("OK", "OK", "ok")}${calcKey(calcArrow(ICONS.right), "Right", "right")}${calcKey(calcArrow(ICONS.down), "Down", "down")}</div>
       <div class="calc-pages">${calcKey(calcArrow('<path d="M7 11l5 -5l5 5"/><path d="M7 17l5 -5l5 5"/>'), "Page up", "pageup")}${calcKey(calcArrow('<path d="M7 7l5 5l5 -5"/><path d="M7 13l5 5l5 -5"/>'), "Page down", "pagedown")}</div>
@@ -57,9 +57,26 @@ function calcHtml() {
 // row: what is typed (calcmaths.js), the cursor in `in`, one of its rows, before that row's ith; answer: its value once worked
 // out, shown exactly or as a decimal; error: what is wrong with it. past: the calculations worked out, [{row, answer, decimal}],
 // `seen` the one shown (past's length: none, a new one), draft the row left to look back at them. ins: the next thing typed takes in what is after the cursor
+// set: its settings; menu: the lists open over the calculation, each from a row of the one before (calcMenuKey)
 const calcNew = () => { const row = []; return { row, in: row, i: 0, answer: null, decimal: false, error: "", ins: false }; };
-const CALC = { ...calcNew(), shift: false, past: [], seen: 0, draft: null, ans: CM.kept(store.get("calc-memory", {}).ans ?? { x: 0, e: { p: 0, t: [] } }) };
+// A setting: its name, what it can be and what it is at first, all a Casio's; only those changed are stored
+const CALC_SETTINGS = {
+  io: ["Input/Output", ["MathI/MathO", "MathI/DecimalO", "LineI/LineO", "LineI/DecimalO"], "MathI/MathO"],
+  angle: ["Angle Unit", ["Degree", "Radian", "Gradian"], "Degree"],
+  number: ["Number Format", [...Array.from({ length: 10 }, (_, n) => `Fix ${n}`), ...Array.from({ length: 10 }, (_, n) => `Sci ${n + 1}`), "Norm 1", "Norm 2"], "Norm 2"],
+  fraction: ["Fraction Result", ["Mixed Number", "Improper Fraction"], "Improper Fraction"],
+  mark: ["Decimal Mark", ["Dot", "Comma"], "Dot"],
+  apart: ["Digit Separator", ["On", "Off"], "On"],
+  ten: [`×10<sup>${CALC_BOX}</sup> Key`, ["Power", "Sci Notation"], "Sci Notation"],
+  font: ["MultiLine Font", ["Normal Font", "Small Font"], "Normal Font"],
+  numbers: ["Show Option Num", ["On", "Off"], "On"],
+};
+const calcSettings = () => { const kept = store.get("calc-settings", {}); return Object.fromEntries(Object.entries(CALC_SETTINGS).map(([k, [, of, first]]) => [k, of.includes(kept[k]) ? kept[k] : first])); };
+const CALC_NONE = { x: 0, e: { p: 0, t: [] } };
+const CALC = { ...calcNew(), set: calcSettings(), menu: [], shift: false, past: [], seen: 0, draft: null, ans: CM.kept(store.get("calc-memory", {}).ans ?? CALC_NONE) };
 const CALC_SLOTS = { frac: 2, mixed: 3, root: 1, nroot: 2, pow: 1, log: 2, e10: 1 };
+const CALC_IN_LINE = { frac: "⌟", mixed: "⌟", root: "√(", nroot: "ˣ√(", pow: "^(", e10: "⏨", log: "" };   // what a key types in one line: log□ nothing, as on a Casio
+const calcInLine = () => CALC.set.io.startsWith("LineI"), calcDecimals = () => CALC.set.io.endsWith("DecimalO");
 const CALC_GOES_ON = new Set(["+", "−", "×", "÷", "²", "⁻¹", "°", "pow", "e10", "frac"]);   // (typed after an answer: on from Ans)
 const calcCopy = row => row.map(k => typeof k === "string" ? k : { t: k.t, s: k.s.map(calcCopy) });
 function calcAbove(r, row = CALC.row) {                    // what holds a row: {row, i, k, n: its place in k}; null: the whole calculation
@@ -69,9 +86,15 @@ function calcAbove(r, row = CALC.row) {                    // what holds a row: 
 const calcTo = (row, i) => Object.assign(CALC, { in: row, i });
 const calcEmpty = k => k.s.every(s => !s.length);
 
+const calcClear = () => Object.assign(CALC, calcNew(), { past: [], seen: 0, draft: null });
+
 function calcType(k) {
-  if (CALC.answer) { const goes = CALC_GOES_ON.has(k); Object.assign(CALC, calcNew(), { seen: CALC.past.length, draft: null }); if (goes) { CALC.in.push("Ans"); CALC.i = 1; } }
+  if (k === "e10" && CALC.set.ten === "Power") return ["×", "1", "0", "pow"].forEach(calcType);
+  const line = calcInLine();
+  if (line && k === "log") return;
+  if (CALC.answer) { const goes = CALC_GOES_ON.has(k) || line && k === "nroot"; Object.assign(CALC, calcNew(), { seen: CALC.past.length, draft: null }); if (goes) { CALC.in.push("Ans"); CALC.i = 1; } }
   const { in: row, i, ins } = CALC, slots = CALC_SLOTS[k];
+  if (line) { row.splice(i, ins ? 1 : 0, CALC_IN_LINE[k] ?? k); CALC.i++; return; }   // (ins: typed over what is there)
   CALC.ins = false;
   if (!slots) { row.splice(i, 0, k); CALC.i++; return; }
   const node = { t: k, s: Array.from({ length: slots }, () => []) };
@@ -143,7 +166,8 @@ function calcWork(decimal) {
   if (!CALC.row.length) return;
   const row = calcCopy(CALC.row);
   try {
-    const { v, brackets } = CM.work(row, { ans: CALC.ans, unit: "D" });
+    const { v, brackets } = CM.work(row, { ans: CALC.ans, unit: CALC.set.angle[0] });
+    decimal ||= calcDecimals() || calcInLine() && v.typed !== "⌟";
     for (const [r, at, k] of brackets.flatMap(([r, from, to]) => [[r, to, ")"], [r, from, "("]]).sort((a, b) => b[1] - a[1])) r.splice(at, 0, k);
     if (CALC.answer) CALC.past.splice(CALC.seen, 1);       // (worked out again: once in what is past)
     CALC.past.push({ row, answer: v, decimal });
@@ -156,13 +180,15 @@ function calcWork(decimal) {
 }
 function calcPress(k) {
   const { shift } = CALC;
-  CALC.shift = k === "shift" && !shift;
+  CALC.shift = k === "shift" && !shift && !CALC.menu.length;
+  if (CALC.menu.length && k !== "home" && k !== "settings") { calcMenuKey(k); return calcDraw(); }
   if (k === "shift") return calcDraw();
   if (CALC.error) { if (["ok", "exe", "back", "ac", "left", "right"].includes(k)) CALC.error = ""; return calcDraw(); }
   const typing = !CALC.answer, out = shift && typing && (k === "left" || k === "right") && calcAbove(CALC.in);
   switch (k) {
     case "ac": Object.assign(CALC, calcNew(), { seen: CALC.past.length, draft: null }); break;
-    case "home": Object.assign(CALC, calcNew(), { past: [], seen: 0, draft: null }); break;
+    case "home": CALC.menu = []; calcClear(); break;
+    case "settings": CALC.menu = [{ name: "Settings", list: calcSettingsMenu, on: 0, top: 0 }]; break;
     case "del": if (typing) calcDelete(); break;
     case "ins": CALC.ins = typing && !CALC.ins; break;
     case "left": case "right": if (out) calcTo(out.row, out.i + (k === "right")); else if (!typing) calcEdit(k === "left"); else k === "left" ? calcLeft() : calcRight(); break;
@@ -174,11 +200,74 @@ function calcPress(k) {
     case "ok": case "exe": calcWork(false); break;
     case "approx": calcWork(true); break;
     case "format": if (!typing) CALC.past[CALC.seen].decimal = CALC.decimal = !CALC.decimal; break;
-    case "i": case "settings": case "variable": case "function": case "catalog": case "tools": case "formats": break;
+    case "i": case "variable": case "function": case "catalog": case "tools": case "formats": break;
     default: calcType(k);
   }
   calcDraw();
 }
+
+// ---------- its menus ----------
+// A menu is a list of rows, over the whole screen: {name; to: the list it opens, or does: what choosing it does; value: a
+// setting's, shown beside it; now: whether it is what is chosen, where one is; n: its number, else its place}. CALC.menu has the lists open,
+// {name, list: () => rows, on: the row the bar is on, top: how far it is scrolled, ask: a question over its rows}
+function calcSet(k, v) {
+  const { set } = CALC, line = calcInLine(), changes = k === "io" && v !== set.io;
+  set[k] = v;
+  store.change("calc-settings", {}, s => s[k] = v);
+  if (changes) line === calcInLine() && !CALC.answer ? Object.assign(CALC, { past: [], seen: 0, draft: null }) : calcClear();
+}
+const calcOptions = (k, of = CALC_SETTINGS[k][1], n) => () => of.map(v => ({ name: v, n: n?.(v), now: CALC.set[k] === v, does: () => calcSet(k, v) }));
+const calcSetting = k => ({ name: CALC_SETTINGS[k][0], value: CALC.set[k], to: calcOptions(k) });
+function calcSettingsMenu() {
+  const numbers = () => ["Fix", "Sci", "Norm"].map(f => ({ name: f, value: CALC.set.number.startsWith(f) ? CALC.set.number : "",
+    to: calcOptions("number", CALC_SETTINGS.number[1].filter(v => v.startsWith(f)), v => v.slice(-1)) }));   // (its number is its places: 0 for Sci 10)
+  const ask = (name, ask, does) => ({ name, ask, to: () => [{ name: "Yes", does: () => { does(); CALC.menu = []; } }, { name: "No", does: () => CALC.menu.pop() }] });
+  const settings = () => { store.set("calc-settings", {}); CALC.set = calcSettings(); calcClear(); };
+  const memory = () => { CALC.ans = CALC_NONE; store.set("calc-memory", {}); };
+  return [
+    { name: "Calc Settings", to: () => ["io", "angle", "number", "fraction", "mark", "apart", "ten"].map(k => k === "number" ? { ...calcSetting(k), to: numbers } : calcSetting(k)) },
+    { name: "System Settings", to: () => ["font", "numbers"].map(calcSetting) },
+    { name: "Reset", to: () => [ask("Settings & Data", "Reset the settings and clear the history?", settings), ask("Variable Memory", "Clear the last answer (Ans)?", memory),
+      ask("Initialise All", "Reset the settings and clear the history and Ans?", () => { settings(); memory(); })] },
+  ];
+}
+function calcChoose(i) {
+  const at = CALC.menu.at(-1), it = at.list()[i];
+  if (!it) return;
+  at.on = i;
+  if (it.does) return it.does();
+  CALC.menu.push({ name: it.name, list: it.to, ask: it.ask, on: Math.max(0, it.to().findIndex(o => o.now || o.value)), top: 0 });
+}
+function calcMenuKey(k) {
+  const at = CALC.menu.at(-1), list = at.list(), last = list.length - 1;
+  switch (k) {
+    case "ac": CALC.menu = []; break;
+    case "back": case "left": case "del": CALC.menu.pop(); break;
+    case "ok": case "exe": calcChoose(at.on); break;
+    case "right": if (list[at.on].to) calcChoose(at.on); break;
+    case "up": at.on = at.on ? at.on - 1 : last; break;
+    case "down": at.on = at.on < last ? at.on + 1 : 0; break;
+    case "pageup": at.on = Math.max(0, at.on - 4); break;
+    case "pagedown": at.on = Math.min(last, at.on + 4); break;
+    default: if (/^\d$/.test(k)) calcChoose(list.findIndex((it, i) => String(it.n ?? i + 1) === k));
+  }
+}
+function calcMenuHtml() {
+  const at = CALC.menu.at(-1), list = at.list();
+  return `${at.ask ? `<p class="calc-ask">${at.ask}</p>` : ""}<div class="calc-list" role="menu" aria-label="${at.name.replace(/<.*?>/g, "")}">${list.map((it, i) =>
+    `<div class="calc-item${i === at.on ? " on" : ""}" role="menuitem${it.now == null ? "" : "radio"}"${it.now == null ? "" : ` aria-checked="${it.now}"`} data-item="${i}">${CALC.set.numbers === "On" ? `<b>${it.n ?? i + 1}</b>` : ""}<span>${it.name}</span>${
+      it.value ? `<small>${it.value}</small>` : ""}${it.now ? icon("check", "now") : it.to ? icon("right") : ""}</div>`).join("")}</div>${list.length > 4 ? `<i class="calc-bar" style="--rows:${list.length}"></i>` : ""}`;
+}
+function calcMenuScroll() {                                // the list moved to where it was, then to show the row the bar is on
+  const el = $(".calc-list"), at = CALC.menu.at(-1), on = $(".calc-item.on", el);
+  el.scrollTop = Math.min(Math.max(at.top, on.offsetTop + on.offsetHeight - el.clientHeight), on.offsetTop);
+  calcScrolled(el);
+}
+function calcScrolled(el) {
+  CALC.menu.at(-1).top = el.scrollTop;
+  el.parentNode.style.setProperty("--at", el.scrollTop / el.scrollHeight);
+}
+document.addEventListener("scroll", ev => { if (ev.target.classList?.contains("calc-list")) calcScrolled(ev.target); }, true);
 
 // ---------- its screen ----------
 // A row drawn: on: it's being typed, so has the cursor; else, spaced: an answer, its thousands apart. Brackets are as tall as
@@ -186,7 +275,7 @@ function calcPress(k) {
 const calcTall1 = k => typeof k === "string" ? 1 : k.t === "frac" ? calcTallest(k.s[0]) + calcTallest(k.s[1]) : k.t === "mixed" ? calcTallest(k.s[1]) + calcTallest(k.s[2]) : k.t === "root" || k.t === "log" ? calcTallest(k.s.at(-1)) : 1;
 const calcTallest = row => Math.max(1, ...row.map(calcTall1));
 function calcRow(row, { on = false, spaced = false } = {}) {
-  const how = { on, spaced }, at = on && CALC.in === row ? CALC.i : -1, cur = `<i class="calc-cursor${CALC.ins ? " ins" : ""}"></i>`;
+  const how = { on, spaced }, line = calcInLine(), at = on && CALC.in === row ? CALC.i : -1, cur = `<i class="calc-cursor${CALC.ins ? line ? " over" : " ins" : ""}"></i>`;
   const box = s => s.length || on && CALC.in === s ? calcRow(s, how) : CALC_BOX, tall = h => h > 1 ? ` style="--h:${h}"` : "";
   const heights = row.map(calcTall1);
   for (let i = 0, opened = []; i < row.length; i++) {      // (a bracket and its pair: the tallest between them)
@@ -199,12 +288,15 @@ function calcRow(row, { on = false, spaced = false } = {}) {
   const one = (k, i) => {
     if (typeof k === "string") {
       if (k === "-") return '<span class="calc-neg">−</span>';
+      if (k === "⌟") return '<i class="calc-slash"></i>';
+      if (k === "⏨") return '<span class="calc-ten">×10</span>';
       if (/^[+−×÷=]$/.test(k)) return `<span class="calc-op">${k}</span>`;
-      if (k.endsWith("(")) return `${k.slice(0, 3).replace(/\($/, "")}${/⁻¹/.test(k) ? "<sup>−1</sup>" : ""}${bracket(i, "(")}`;
+      if (k.endsWith("(")) return `${k.slice(0, 3).replace(/\($/, "").replace("ˣ", "<sup>x</sup>")}${/⁻¹/.test(k) ? "<sup>−1</sup>" : ""}${bracket(i, "(")}`;
       if (k === ")") return bracket(i, k);
       if (k === "²" || k === "⁻¹") return up(i, k === "²" ? 2 : "−1");
       return /^[xyzeπ]$/.test(k) ? `<em>${k}</em>` : k;
     }
+    if (line && (k.t === "frac" || k.t === "mixed")) return k.s.map(r => r.map(one).join("")).join(one("⌟"));
     const [a, b, c] = k.s, base = at !== i && (k.t === "pow" || k.t === "e10") && calcBare(row, i) ? CALC_BOX : "";
     switch (k.t) {
       case "frac": return frac(a, b);
@@ -219,18 +311,20 @@ function calcRow(row, { on = false, spaced = false } = {}) {
   const apart = i => {                                     // (a gap before the ith: a digit before the point, with threes after it)
     if (!spaced || !/^\d$/.test(row[i])) return false;
     let from = i, to = i;
-    while (/^[\d.]$/.test(row[from - 1])) from--;
+    while (/^[\d.,]$/.test(row[from - 1])) from--;
     while (/^\d$/.test(row[to])) to++;
-    return i > from && !row.slice(from, i).includes(".") && (to - i) % 3 === 0;
+    return i > from && !/[.,]/.test(row.slice(from, i).join("")) && (to - i) % 3 === 0;
   };
   return `<span class="calc-row">${row.map((k, i) => (at === i ? cur : "") + (apart(i) ? '<i class="calc-gap"></i>' : "") + one(k, i)).join("")}${at === row.length ? cur : ""}</span>`;
 }
 function calcScreen() {
-  const { row, answer, decimal, error, past, seen, draft, shift } = CALC, shown = answer && CM.show(answer, decimal);
+  if (CALC.menu.length) return calcMenuHtml();
+  const { row, answer, decimal, error, past, seen, draft, shift, set } = CALC, line = calcInLine(), format = set.number;
+  const shown = answer && CM.show(answer, { decimal, format, line, mixed: set.fraction === "Mixed Number" }).map(k => k === "." && set.mark === "Comma" ? "," : k);
   const more = `${seen > 0 ? "▲" : ""}${seen < past.length - 1 || seen < past.length && draft ? "▼" : ""}`;
-  return `<div class="calc-status">${shift ? '<b class="calc-s">S</b>' : ""}<span>${calcRoot(CALC_BOX)}</span><b>D</b><span class="calc-more">${more}</span></div>${
+  return `<div class="calc-status">${shift ? '<b class="calc-s">S</b>' : ""}${line ? "" : `<span>${calcRoot(CALC_BOX)}</span>`}<b>${set.angle[0]}</b>${/Fix|Sci/.test(format) ? `<span>${format.slice(0, 3).toUpperCase()}</span>` : ""}<span class="calc-more">${more}</span></div>${
     error ? `<div class="calc-error" role="alert"><p>${error}</p>${calcIcon("warning")}<button type="button" data-key="ok">Back</button></div>` : `<div class="calc-in" role="img" aria-label="${esc(CM.text(row))}">${calcRow(row, { on: !answer })}</div>
-    <div class="calc-out" role="img" aria-label="${esc(shown ? CM.text(shown) : "")}">${shown ? calcRow(shown, { spaced: true }) : ""}</div>`}`;
+    <div class="calc-out" role="img" aria-label="${esc(shown ? CM.text(shown) : "")}">${shown ? calcRow(shown, { spaced: set.apart === "On" }) : ""}</div>`}`;
 }
 function calcDraw() {
   const el = $(".calc");
@@ -239,17 +333,22 @@ function calcDraw() {
     el.classList.toggle("shifted", CALC.shift);
     for (const b of $$("[data-alt]", el)) b.ariaLabel = CALC.shift ? b.dataset.gold : b.dataset.name;
   }
-  $(".calc-screen", el).innerHTML = calcScreen();
-  $(".sr", el).textContent = $(".calc-out", el)?.ariaLabel ?? "";
+  const screen = $(".calc-screen", el);
+  screen.innerHTML = calcScreen();
+  screen.classList.toggle("line", calcInLine());
+  screen.classList.toggle("small", CALC.set.font === "Small Font");
+  $(".sr", el).textContent = $(".calc-item.on", el)?.textContent ?? $(".calc-out", el)?.ariaLabel ?? "";
   calcScroll();
 }
 function calcScroll() {                                    // what is typed made smaller where it is tall, or its answer would lie over it, then moved to show the cursor
+  if ($(".calc-list")) return calcMenuScroll();
   const box = $(".calc-in"), row = box?.firstElementChild, cur = $(".calc-cursor"), out = $(".calc-out > .calc-row");
   if (!box?.clientHeight) return;
   const fit = () => { const tall = row.offsetHeight / box.clientHeight; box.style.fontSize = tall > 1 ? `${Math.max(.48, .97 / tall)}em` : ""; };
   Object.assign(box.style, { fontSize: "", marginBottom: "" });
-  fit();
-  if (out) {
+  const line = calcInLine();                               // (on more lines, at one size, its answer under it)
+  if (!line) fit();
+  if (out && !line) {
     const r = row.getBoundingClientRect(), o = out.getBoundingClientRect();
     if (r.right > o.left && r.bottom > o.top + 1) { Object.assign(box.style, { fontSize: "", marginBottom: `${out.offsetHeight}px` }); fit(); }
   }
@@ -267,9 +366,10 @@ function calcScroll() {                                    // what is typed made
 const calcMover = ev => ev.target.closest?.(".calc-grip, .calc-corner");
 document.addEventListener("mousedown", ev => { if (calcMover(ev)) ev.preventDefault(); });
 document.addEventListener("click", ev => {
-  const calc = ev.target.closest?.(".calc"), b = ev.target.closest?.(".calc [data-key]");
+  const calc = ev.target.closest?.(".calc"), b = ev.target.closest?.(".calc [data-key]"), item = ev.target.closest?.(".calc-item");
   if (!calc) return;
   if (ev.detail && !calcMover(ev)) calc.focus({ preventScroll: true });      // (a key reached with Tab keeps the focus)
+  if (item) { calcChoose(+item.dataset.item); calcDraw(); }
   if (b) calcPress(CALC.shift && b.dataset.alt || b.dataset.key);
 });
 // The keyboard, while the calculator is selected: before any of the page's own keys
@@ -279,7 +379,7 @@ document.addEventListener("keydown", ev => {
   if (!ev.target.closest?.(".calc") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const { key } = ev, on = ev.target.closest("button");
   if (on && (key === "Enter" || key === " ")) return;
-  const k = ev.shiftKey && key === "Enter" ? "approx" : CALC_TYPED[key] ?? (/^[\d.+(),xyzeA-F]$/.test(key) ? key : null);
+  const k = key === "Escape" && CALC.menu.length ? "back" : ev.shiftKey && key === "Enter" ? "approx" : CALC_TYPED[key] ?? (/^[\d.+(),xyzeA-F]$/.test(key) ? key : null);
   if (!k && (key.length > 1 || key === "?")) return;
   ev.preventDefault();
   ev.stopImmediatePropagation();

@@ -270,6 +270,7 @@ fetched from another site, and the tests fail if so.
 | | `windows` | Where Practice's windows go (`winAt`) |
 | | `calculator` | Whether Practice's calculator floats, and where it last did (`calcAt`) |
 | | `calc-memory` | The calculator's last answer (`Ans`) |
+| | `calc-settings` | The calculator's settings that aren't at their defaults (`CALC_SETTINGS`) |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |

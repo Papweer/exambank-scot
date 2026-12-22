@@ -601,7 +601,7 @@ on either side of the question or the paper, under the run bar.
 
 A scientific calculator for the courses whose papers' covers say "You may use a calculator.", and for the sciences and
 engineering, whose questions need one (`CALCULATOR` in `profiles.js`). It's opened and closed by its own button. It works
-as Casio's fx-991CW+ UK does in its Calculate app, with that calculator's default settings.
+as Casio's fx-991CW+ UK does in its Calculate app, with that calculator's settings and defaults.
 
 - **Its face** (`calculator.js`, `calculator.css`) is drawn in units of its width (`--u`; `CALC_W` by `CALC_H`), so it has
   one shape at every size and fills what holds it. Its colours are mixed from the scheme's (`--calc-*`, themes.js).
@@ -633,13 +633,20 @@ What's typed and worked out:
   numbers up to 10¹¹⁰, beside an ordinary number (about 15 digits). A number within rounding of a simple fraction becomes it (`near`).
 - **Shown** (`CM.show`), it's exact within the manual's limits (a fraction's ten digits, a root's 99√999), and otherwise a
   decimal of ten digits. `FORMAT` changes from one to the other, and SHIFT then `EXE` gives the decimal.
+- **In one line** (Input/Output's `LineI` settings, `calcInLine`), a row has signs only: `⌟` for a fraction, `√(`, `ˣ√(`, `^(` and `⏨`
+  for ×10□. `log□` types nothing. The calculation goes on to more lines, with its answer under it. The answer is a fraction only when
+  fractions and no decimals were typed (a value's `typed`), and never has a root or π. SHIFT then `DEL` types over what's there.
 - **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor. It keeps its
   size once its answer is shown, unless the answer would lie over it (`calcScroll`).
 - **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
 - **Up, down and `HISTORY`** go through the calculations done since the page opened, and back to what was being typed. `HOME`
   forgets them. The last answer, `Ans`, is kept in the browser.
 - **The keyboard** types into it while it has the focus, which a click gives it (`CALC_TYPED`). None of the page's own keys work then, except Esc and "?".
-- `SETTINGS`, `VARIABLE`, `FUNCTION`, `CATALOG`, `TOOLS` and SHIFT then `FORMAT` do nothing yet. The letters A to F, *x*, *y* and *z* are 0.
+- **A menu** (`CALC.menu`, `calcMenuHtml`) fills the screen, over the calculation. It's worked by the arrows and `OK`, a row's number or a tap;
+  `BACK`, left or Esc goes up a list, and `AC` closes it. The other keys do nothing in it.
+- **Settings** (`CALC_SETTINGS`, `calcSettingsMenu`) take effect at once, on the answer shown too. A change of Input/Output clears the history, and
+  what's typed if it goes to or from one line. Complex Result, FORMAT Key, contrast, power off and QR Code are left out.
+- `VARIABLE`, `FUNCTION`, `CATALOG`, `TOOLS` and SHIFT then `FORMAT` do nothing yet. The letters A to F, *x*, *y* and *z* are 0.
 
 ### Sources
 
