@@ -155,12 +155,20 @@ web("on an iPad with no room for another place, dragging a sheet out changes not
   }
 });
 
-web("a tab's own close button closes it alone, and the last one its place", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
+web("a tab's own close button shows in front or under the pointer, and closes it alone", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
   await page.click('[data-act="pr-start"]');
   await still(page);
   const alone = await question(page), pressed = () => page.evaluate(() => [...document.querySelectorAll('[data-act="pr-sheet"][aria-pressed="true"]')].filter(b => b.checkVisibility()).map(b => b.dataset.v));
   await open(page);
   const s = await sheets(page), close = name => page.click(`.pr-whead [aria-label="Close ${name}"]`);
+  const tabs = () => page.locator(".pr-wtab").evaluateAll(l => l.map(t => [t.dataset.v, t.getBoundingClientRect().left, t.getBoundingClientRect().right]));
+  const closes = () => page.locator('[data-act="pr-close"]').evaluateAll(l => l.filter(b => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(b => b.dataset.v));
+  await page.mouse.move(400, 600);
+  assert.deepEqual(await closes(), ["relationships"], "only the one in front has its button");
+  const placed = await tabs();
+  await page.hover('[data-act="pr-tab"][data-v="datasheet"]');
+  assert.deepEqual((await closes()).sort(), ["datasheet", "relationships"], "and the one under the pointer");
+  assert.deepEqual(await tabs(), placed, "no tab moves as it shows");
 
   await close("Data");
   await still(page);
@@ -174,7 +182,17 @@ web("a tab's own close button closes it alone, and the last one its place", { at
   assert.deepEqual(await pressed(), ["relationships"]);
   assert.ok((await box(page, '.pr-win[aria-label="Relationships sheet"]')).shown, "the one in front closed, the other comes forward");
 
-  await close("Relationships");
+  await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
+  await still(page);
+  await page.mouse.move(400, 600);
+  await page.keyboard.press("Tab");
+  await page.focus('[data-act="pr-tab"][data-v="relationships"]');
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await still(page);
+  assert.deepEqual(await pressed(), ["datasheet"], "one behind closed from the keyboard");
+
+  await page.click('[data-act="pr-close"]');
   await still(page);
   assert.deepEqual(await pressed(), []);
   assert.deepEqual(await question(page), alone, "the question has the page to itself again");
