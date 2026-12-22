@@ -183,6 +183,7 @@ web("a set can be done on a phone by touch", { at: SET, ...PHONE }, async page =
   await shows(page, "7 / 10");
 });
 
+const CLOSE = '[data-act="pr-calcclose"]';
 const CALC = '[data-act="pr-sheet"][data-v="calc"]:visible';
 const settled = async page => { await idle(page); await until(page, () => document.getAnimations().every(a => a.playState !== "running" && a.playState !== "paused")); };
 const calc = async page => { await settled(page); return (await boxes(page, ".calc"))[0]; };
@@ -204,6 +205,7 @@ web("the calculator floats over the question, and opens again where it was left"
   await shows(page, "A train consists", SHEET);
   const alone = await question(page);
   await page.click(CALC);
+  await gone(page, CLOSE);
   const first = await calc(page), draw = (await boxes(page, '[data-ink="open"]'))[0];
   assert.ok(first.bottom <= draw.top || first.right <= draw.left, `it leaves the Draw button clear: ${JSON.stringify([first, draw])}`);
   assert.ok(inside(first, { left: 0, top: 0, right: 1400, bottom: 900 }), `whole on the screen: ${JSON.stringify(first)}`);
@@ -307,6 +309,12 @@ for (const [width, height] of [[390, 800], [390, 664], [360, 560]]) web(`a phone
   assert.ok(c.width >= width - 10 || c.height >= height - 10, `it fills the screen one way: ${JSON.stringify(c)}`);
   for (const name of ["Execute", "History"]) await page.locator(`.calc [aria-label="${name}"]`).tap({ trial: true });   // (nothing over its first keys or its last)
   assert.ok(await wider(page) <= 0, "no wider than the screen");
+  const [x] = await boxes(page, CLOSE);
+  assert.ok(inside(x, { left: 0, top: 0, right: width, bottom: height }), `its close button whole on the screen: ${JSON.stringify(x)}`);
+  await page.tap(CLOSE);
+  await gone(page, ".calc");
+  await page.tap(CALC);
+  await calc(page);
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
   await gone(page, ".calc");

@@ -618,7 +618,8 @@ keys do nothing yet, except the handle at its top.
   ends a finger's drag.
 - **Narrower than 1024 px** it always floats. On a phone it has one place, at the screen's foot and over the bars, as
   large as the screen allows. Its handle only drags down: let go past `CALC_SHUT` px, or flicked, it slides off and closes, and otherwise it goes back
-  (`calcDropped`). A tap on the handle closes it too. Opening the sheets closes it there, as the next question does.
+  (`calcDropped`). A tap on the handle closes it too, as does the button on its top
+  right corner (`.calc-close`), which only a phone has. Opening the sheets closes it there, as the next question does.
 
 ### Sources
 

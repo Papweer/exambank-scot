@@ -328,6 +328,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
                border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
   .pr-runbar :is(.zm-full, [data-act="pr-sheet"]:not([data-v="all"], [data-v="calc"])), .pr-onetools [data-v="calc"], .calc-mark, .calc-corner { display: none; }
   .pr-work > .pr-calcwin.floats { z-index: var(--z-drawer); }   /* (over the bars) */
+  .calc-close { display: grid; }
   .calc-grip { inset: -12px 0 auto; height: calc(32 * var(--u) + 18px); }
   .pr-runbar [data-v="all"] { display: inline-flex; }
   .pr-onebar > .btn { display: none; }                   /* (Previous and Next: at the foot) */

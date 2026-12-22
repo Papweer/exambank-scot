@@ -1502,6 +1502,7 @@ document.addEventListener("click", ev => {
       winsClose([d.v]);
       return rest.length && $(`.pr-wtab[data-v="${winFront(rest)}"] > button`).focus({ preventScroll: true });
     }
+    case "pr-calcclose": return winsClose(["calc"]);
     case "pr-calcgrip":
       if (state.mode === "phone") return winsClose(["calc"]);
       if (!prWide()) return;

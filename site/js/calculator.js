@@ -29,6 +29,7 @@ function calcHtml() {
   const fn = (label, name, shift, fs = 32) => calcKey(label, name, { shift, fs, dy: 13.5 }), n = (label, shift, name = label, o = {}) => calcKey(label, name, { fs: 46, dy: 3, shift, ...o });
   return `<div class="calc" role="group" aria-label="Calculator">
     <button type="button" class="calc-grip" data-act="pr-calcgrip"></button>
+    <button type="button" class="calc-close" data-act="pr-calcclose" aria-label="Close" title="Close">${icon("x")}</button>
     <div class="calc-screen"><div class="calc-status"><span>${calcRoot(B)}</span><b>D</b></div></div>
     <div class="calc-nav">${cap(calcIcon("history"), "History")}${cap(calcIcon("home"), "Home")}
       <div class="calc-pad">${calcKey(calcArrow(ICONS.up), "Up")}${calcKey(calcArrow(ICONS.left), "Left")}${calcKey("OK", "OK")}${calcKey(calcArrow(ICONS.right), "Right")}${calcKey(calcArrow(ICONS.down), "Down")}</div>

@@ -53,6 +53,10 @@
    to a finger than it looks */
 .calc-grip { position: absolute; z-index: 1; inset: -6px 22% auto; height: calc(32 * var(--u) + 12px); padding: 0; border: 0; border-radius: 9px; background: none; cursor: grab; touch-action: none; -webkit-touch-callout: none; }
 .calc-grip::before { content: ""; position: absolute; left: calc(50% - 22px); top: calc(50% - 2px); width: 44px; height: 4px; border-radius: 9px; background: currentColor; opacity: .45; }
+/* a phone's close button, on its top right corner (practice.css shows it) */
+.calc-close { display: none; position: absolute; z-index: 2; right: -2px; top: -2px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 2px 6px #0004; color: var(--base); place-items: center; cursor: pointer; }
+.calc-close::after { content: ""; position: absolute; inset: 0 0 -8px -8px; }   /* (larger to a finger, clear of Share above it) */
+.calc-close .icon { width: 18px; height: 18px; }
 .calc-mark { position: absolute; left: 0; bottom: 0; width: calc(64 * var(--u)); height: calc(64 * var(--u)); opacity: .45; pointer-events: none; }
 .calc-corner { position: absolute; width: 26px; height: 26px; touch-action: none; }
 .calc-corner[data-corner="bl"] { left: -8px; bottom: -8px; cursor: nesw-resize; } .calc-corner[data-corner="tr"] { right: -8px; top: -8px; cursor: nesw-resize; }
