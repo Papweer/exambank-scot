@@ -520,7 +520,7 @@ function bdPutWords(p, from, to, words) {                  // (other words in th
 // Q4B", "Questions 5 and 6 refer to…" (a set and a built paper number them otherwise) ----------
 const QN_GAP = "[\\s\\ufe00-\\ufe0f]*", QN_DASH = "[-\\u2010-\\u2015\\u2212]", QN_PART = "(?:\\s*\\([a-z]+\\))";
 const QN_JOIN = `${QN_GAP}(?:,|\\band\\b|\\bor\\b|\\bto\\b|${QN_DASH})${QN_GAP}`;
-const QN_WORDS = new RegExp(`\\b(question)(s?)(\\s+)(\\d+${QN_PART}*(?:${QN_JOIN}\\d+${QN_PART}*)*)`, "gi");
+const QN_WORDS = new RegExp(`\\b(question)(s?)(\\s+)(\\d+${QN_PART}*(?:${QN_JOIN}\\d+${QN_PART}*)*)(?!\\d|\\s+marks?\\b)`, "gi");   // (not "in question 3 marks for…")
 const QN_FIGURE = /\bQ\s?(\d+)(?=[A-Z]?\b)(?!\s*=|\s+(?:19|20)\d\d)/g;
 const QN_NAMES = /\b(?:diagram|image|map|table|graph|figure|worksheet)s?\b/i;
 const QN_LEADS = /(?:\b(?:in|from|for|of|to|that|attempt|either|or|and|answer|answering)\s+)$/i;   // (what comes before another question's number: not "create question 3 for the app")
@@ -574,6 +574,19 @@ function qnRenumbered(piece, own, to) {
   const out = structuredClone(piece);
   for (const p of qnParas(out)) for (const c of qnChanges(bdParaWords(p), own, to).changes) bdPutWords(p, c.from, c.to, c.s);
   return out;
+}
+// a marking scheme's frames so numbered, without its paper's choice of questions, which a built paper or a set doesn't
+// give ("Optional question — candidates select one from questions 2, 3, 4, 5, 6")
+const QN_CHOICE = /\b(optional question)(s?\s*[-\u2010-\u2015]\s*candidates select (?:one|two) from questions [\d,\s]*\d)/i;
+function qnScheme(ms, own, to) {
+  if (!to) return ms;
+  return Object.fromEntries(Object.entries(ms || {}).map(([k, frame]) => {
+    if (qnParas(frame).some(p => QN_CHOICE.test(bdParaWords(p)))) {
+      frame = structuredClone(frame);
+      for (const p of qnParas(frame)) { const m = QN_CHOICE.exec(bdParaWords(p)); if (m) bdCutWords(p, m.index + m[1].length, m.index + m[0].length); }
+    }
+    return [k, qnRenumbered(frame, own, to)];
+  }));
 }
 const qnLeft = (q, own, to) => Object.values(q.pieces || {}).flatMap(piece => qnParas(piece)).flatMap(p => qnChanges(bdParaWords(p), own, to || (() => null)).left);
 

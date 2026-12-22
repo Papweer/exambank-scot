@@ -83,6 +83,12 @@ web("a question in a set is called by its number there, and elsewhere by its own
   await shows(page, "Study Diagram Q4", SHEET);
 });
 
+web("a marking scheme calls its question by its number in the set", { at: "higher-geography/practice#s-~modern_2016_p1_q10!!1" }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Diagram Q1C makes it clear");
+});
+
 // Four short questions, printed with an answer space between them
 web("each question of a paper stands clear of the one over it", { at: "n5-computing-science/practice#s-~modern_2025_p1_q1~modern_2025_p1_q2~modern_2025_p1_q3~modern_2025_p1_q4!!p" }, async page => {
   await page.click('[data-act="pr-start"]');

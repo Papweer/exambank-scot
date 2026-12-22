@@ -901,7 +901,9 @@ space's top, as the SQA's are measured, so the SQA's spaces fill its pages as th
 - **Numbers in a question's words** ("Diagram Q4B", "answer question 11", "Questions 5 and 6 refer to…") are the paper's
   too (`qnRenumbered`, paper.js), and in Practice the set's. A list names those of its questions that are in the paper.
   A question that isn't in the paper keeps its printed number, and the contents say to check it (`qnLeft`). A lone number
-  after an ordinary verb ("create question 3 for the app") is never changed. Marking schemes and pictures keep theirs.
+  after an ordinary verb ("create question 3 for the app") is never changed. A marking
+  scheme's words are numbered the same way (`qnScheme`), and its "Optional question — candidates select one from
+  questions 2, 3, 4, 5, 6" is cut to "Optional question". Pictures keep their numbers.
 - **Page furniture:** "page NN" at each foot; "[Turn over" on a right-hand page that goes on, "[Turn over for next
   question" where it ends 260 pt short before another question; in an answer booklet the corner marks, grey edge and
   MARKS column; a paper's MARKS over its marks. A number stands where printed; marks go in the page's column

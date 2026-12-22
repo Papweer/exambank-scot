@@ -785,7 +785,7 @@ function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}
 const bdRowKept = (id, k) => k === "q" || bdKeeps(id, k);    // (a question's rows kept: its parts')
 // a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
 function bdMsFrames(id) {
-  const ms = C.q[id].ms, all = CORE.scheme.schemeRows(C.q[id]);
+  const ms = qnScheme(C.q[id].ms, C.byId[id].source.q, qnBy(bdNumbers())(id)), all = CORE.scheme.schemeRows(C.q[id]);
   if (!all.length && rulesOf(C.q[id])) return { q: bdByRules(C.byId[id].marks) };
   return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), keptParts(C.byId[id], BD.keep.get(id))) : ms;
 }

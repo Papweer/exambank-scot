@@ -163,6 +163,13 @@ web("a question's own words call it by its number in the paper", { at: paperAt("
   assert.deepEqual([...new Set(named)].sort(), ["Diagram Q1", "Diagram Q2"], "none by its number in the exam");
 });
 
+web("a marking scheme calls its question by its number in the paper", { at: paperAt("~modern_2016_p1_q10", {}, "Roads", "higher-geography") }, async page => {
+  await page.click('[data-act="bd-jump"][data-v="ms"]');
+  await shows(page, "Diagram Q1C makes it clear");
+  const named = (await page.locator("#main .bd-page").allInnerTexts()).join(" ").match(/Diagram Q\d+/g);
+  assert.deepEqual([...new Set(named)], ["Diagram Q1"], "none by its number in the exam");
+});
+
 // ---------- changing a paper ----------
 web("a moved question stays where it's put, and can be put back", { at: paperAt(FOUR) }, async page => {
   const [first, second, ...rest] = await contents(page);

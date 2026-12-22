@@ -280,7 +280,7 @@ function paintDesk(desk, q) {
   desk.innerHTML = "";
   if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, called: prCalled(id), answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, QS_WORDS);
   else if (kind === "mp") sheetInto(desk, drawPrinciples(q), { pad: 14, cls: "scheme-sheet" });
-  else schemeInto(desk, { ...q, source: { ...q.source, q: n } }, ps, { pad: 14, cls: "scheme-sheet" });   // (numbered as in the set)
+  else schemeInto(desk, { ...q, ms: qnScheme(q.ms, q.source?.q, prCalled(id)), source: { ...q.source, q: n } }, ps, { pad: 14, cls: "scheme-sheet" });   // (numbered as in the set)
   fit(desk);
   widthObs.observe(desk);
   winsFit();
