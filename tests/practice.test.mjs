@@ -76,6 +76,16 @@ web("a paper is answered on its pages and marked at the end", { at: SET }, async
   await shows(page, "10 questions", ".pr-sum");            // (the shared set's "All" not kept)
 });
 
+web("a set's size typed and then stepped is both", { at: "higher-physics/practice" }, async page => {
+  await page.click('[data-act="pr-size"][data-v="custom"]');
+  await page.click('[data-act="pr-customby"][data-v="questions"]');
+  const field = page.locator('[data-pr-custom="mcq"]');
+  await field.fill("3");
+  await page.click('[data-act="pr-cstep"][data-k="mcq"][data-d="1"]');
+  await until(page, () => document.querySelector('[data-pr-custom="mcq"]').value !== "3");
+  assert.equal(await field.inputValue(), "4");
+});
+
 web("a question in a set is called by its number there, and elsewhere by its own", { at: "higher-geography/practice#s-~modern_2026_p1_q4!!1" }, async page => {
   await page.click('[data-act="pr-start"]');
   await shows(page, "Study Diagram Q1", SHEET);

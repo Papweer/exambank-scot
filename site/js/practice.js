@@ -1518,7 +1518,7 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {
   if (state.page !== "practice") return;
   const t = ev.target, R = PR.run;
-  if (t.dataset.prCustom) { PR.custom[PR.customBy][t.dataset.prCustom] = Math.max(0, Math.round(+t.value || 0)); return redraw(); }
+  if (t.dataset.prCustom) { PR.custom[PR.customBy][t.dataset.prCustom] = Math.max(0, Math.round(+t.value || 0)); return afterPress(redraw); }
   if ("prMcfirst" in t.dataset) { PR.mcFirst = t.checked; return redraw(); }
   if (t.dataset.prOk) { const it = R.items[+t.dataset.prOk]; R.mcOk[it.id] = t.checked; for (const x of R.items) if (C.byId[x.id].type === "mcq") noteScore(x); return answered(); }
 });
