@@ -1,4 +1,4 @@
-import { web, until, idle, assert } from "./site.mjs";
+import { web, until, idle, assert, PHONE } from "./site.mjs";
 
 // 2020 Paper 2 Question 2: a written question of one page
 const SET = "higher-physics/practice#s-ApC!!1";
@@ -77,6 +77,44 @@ web("on an iPad with no room for another place, dragging a sheet out changes not
     await drop(page);
     assert.deepEqual([await sheets(page), await question(page)], [s, q], "the sheets and the question stay where they were");
   }
+});
+
+web("a tab's own close button closes it alone, and the last one its place", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await still(page);
+  const alone = await question(page), pressed = () => page.evaluate(() => [...document.querySelectorAll('[data-act="pr-sheet"][aria-pressed="true"]')].filter(b => b.checkVisibility()).map(b => b.dataset.v));
+  await open(page);
+  const s = await sheets(page), close = name => page.click(`.pr-whead [aria-label="Close ${name}"]`);
+
+  await close("Data");
+  await still(page);
+  assert.deepEqual(await pressed(), ["relationships"], "the tab behind is closed, the one in front left open");
+  assert.deepEqual(await box(page, '.pr-win[aria-label="Relationships sheet"]'), s.rel, "and where it was");
+
+  await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
+  await still(page);
+  await close("Data");
+  await still(page);
+  assert.deepEqual(await pressed(), ["relationships"]);
+  assert.ok((await box(page, '.pr-win[aria-label="Relationships sheet"]')).shown, "the one in front closed, the other comes forward");
+
+  await close("Relationships");
+  await still(page);
+  assert.deepEqual(await pressed(), []);
+  assert.deepEqual(await question(page), alone, "the question has the page to itself again");
+});
+
+web("on a phone one Close goes back to the question from every window", { at: SET, ...PHONE }, async page => {
+  await page.tap('[data-act="pr-start"]');
+  await still(page);
+  await page.tap('[data-act="pr-scheme"]');
+  await page.tap('.pr-onefoot [data-act="pr-sheet"]');
+  await still(page);
+  assert.ok(!(await question(page)).shown, "the windows are in the question's place");
+  await page.tap('.pr-whead [aria-label="Close"]');
+  await still(page);
+  assert.ok((await question(page)).shown, "the question is back");
+  assert.equal(await page.locator(".pr-win").count(), 0, "with nothing left open");
 });
 
 // Where things are in each frame as it was painted, from now until `frames` is called

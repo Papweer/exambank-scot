@@ -518,9 +518,10 @@ beside the question or the paper, under the run bar.
   Until one is dragged the scheme has a section of its own, and a sheet not opened before joins the sheets open
   (`winPlace`).
 - **Sections** (`winGroups`). From 1024 px there are as many as fit (`winFold`): the question and every window at its
-  least width or more, the last two sections joined as tabs until they are, and parted again when there is room. Narrower, all share one, under the question, or on a phone in its place. A
-  window alone has its title at the top; several have tabs, for what is open only. The one in front is the last brought
-  there (`PR.recent`). Close closes the whole section, Esc the sheets.
+  least width or more, the last two sections joined as tabs until they are, and parted again when there is room. Narrower, all share one, under the question, or on a phone in its place.
+- **Tabs** (`winTab`). Every window has a tab, on its own or not, with its own close button. It has a grip where it can be
+  dragged. The one in front is the last brought there (`PR.recent`). Esc closes the sheets. On a phone the tabs have no
+  close buttons: one Close shuts every window and shows the question.
 - **One grid.** Every window is an item of `.pr-work`, its place set by the styles, and its element is kept while it is
   open (`winEls`), so a new question, another tab or a change of width keeps its scroll and its zoom. One behind a tab
   is hidden, not removed, and is drawn once it has been in front. A sheet is drawn again when its note or its marked
@@ -539,9 +540,9 @@ beside the question or the paper, under the run bar.
   too; its most is the question's size. Room over the least goes to the question first beside sheets alone, and to all
   in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
   come from the pages' printed widths (`winPt`), not from the room they have, so a fold never undoes itself.
-- **Dragging** (`winDrag`). Where the page is wide and two windows or more are open, a window is dragged by its tab or its
-  title. Nothing moves until it is let go; its name follows the pointer, and an outline shows where it would go.
-  - On a section's title or tabs, or the middle of its page: a tab there. On the left or right third of its page: a
+- **Dragging** (`winDrag`). Where the page is wide and two windows or more are open, a window is dragged by its tab.
+  Nothing moves until it is let go; the tab follows the pointer, and an outline shows where it would go.
+  - On a section's tabs, or the middle of its page: a tab there. On the left or right third of its page: a
     section of its own on that side. On the question: the first section.
   - With no room for another section it goes among the tabs. Where nothing would change there is no outline.
   - Sections joined for want of room when a window is let go stay joined.

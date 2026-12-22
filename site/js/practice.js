@@ -881,6 +881,7 @@ function winEl(id) {                                       // a window, drawn un
   winEls.set(id, el);
   return el;
 }
+const winTab = (id, name, on) => `<span class="pr-wtab" role="presentation" data-v="${id}"><button role="tab" data-act="pr-tab" data-v="${id}" aria-selected="${on}">${icon("grip", "icon-grip")}<span>${esc(name)}</span></button><button class="pr-tabx" data-act="pr-close" data-v="${id}" aria-label="Close ${esc(name)}" title="Close">${icon("x")}</button></span>`;
 const winScrolled = el => { for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at; };   // (taken off the page, a frame forgets its scroll)
 function renderWins({ still, dropped } = {}) {             // (still: nothing slides)
   const work = $(".pr-work");
@@ -900,7 +901,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
     for (const [k, g] of groups.entries()) {
       const front = winFront(g), col = String(k + 3), fades = !prWide() && !g.some(id => was.includes(id));   // (a new section; a tab joining one is there at once)
       const put = el => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (at.nextElementSibling !== el) at.after(el); at = el; };
-      put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title" data-v="${front}">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
+      put(html(`<div class="panel panel-head pr-whead"><div class="pr-tabs" role="tablist">${g.map(id => winTab(id, name(id, g.length > 1), id === front)).join("")}</div>${iconbtn("x", "Close", 'data-act="pr-closeall"')}</div>`).firstChild);
       for (const id of g) {
         const el = id === front ? winEl(id) : winEls.get(id);
         if (!el) continue;
@@ -914,7 +915,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   work.classList.toggle("wins", open.length > 0);
   work.classList.toggle("drags", open.length > 1 && prWide());
   for (const b of $$('[data-act="pr-sheet"]')) b.setAttribute("aria-pressed", String(winsOn(b.dataset.v)));
-  for (const b of $$('.pr-whead [aria-selected="true"]', work)) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  for (const b of $$('.pr-whead [aria-selected="true"]', work)) b.parentElement.scrollIntoView({ block: "nearest", inline: "nearest" });
   const ms = $(".pr-msdesk:not(.drawn)", work), q = ms && C.q[PR.run.items[+ms.dataset.i].id];
   if (q) { ms.classList.add("drawn"); paintDesk(ms, q); }  // (at once: its width sets the sections')
   drawDesks(work);
@@ -957,7 +958,7 @@ function winsWidths(groups) {
   const w = winWidths(groups);
   root.setProperty("--pr-wins", w.map(x => `${x}px`).join(" "));
   root.setProperty("--pr-wins-w", `${sum(w, x => x)}px`);
-  for (const t of $$(".pr-whead .tabs")) t.classList.toggle("over", t.scrollWidth > t.clientWidth);
+  for (const t of $$(".pr-tabs")) t.classList.toggle("over", t.scrollWidth > t.clientWidth);
 }
 
 // ---------- the windows' slide ----------
@@ -974,7 +975,7 @@ function winsLook(work) {
   const part = (ids, els) => {
     const b = at(els.at(-1)), page = $(WIN_PAGE, els.at(-1));
     return { ids, els, l: b.l, w: b.w, boxes: els.map(el => at(el)), page: page && at(page, b.l),
-             ends: els.flatMap(el => $$(":scope > .iconbtn, :scope > .pr-qhead > *, .ink-anchor", el)).map(el => [el, at(el, b.l).l]) };
+             ends: els.flatMap(el => $$(":scope > .pr-qhead > *, .ink-anchor", el)).map(el => [el, at(el, b.l).l]) };
   };
   return [...$$(":scope > :is(.pr-spanel, .pr-paper, .pr-answer)", work).map(el => part([el.matches(".pr-answer") ? "answer" : "q"], [el])),
     ...$$(":scope > .pr-whead", work).map((head, k) => { const ids = JSON.parse(winsDrawn)[k]; return part(ids, [head, ids.map(id => winEls.get(id)).find(el => el?.matches(":not(.behind)"))]); })];
@@ -1059,17 +1060,17 @@ function winsMorph(p, old, go, x) {
 }
 
 // ---------- dragging a window to another section ----------
-// By its tab or its title, where the page is wide and another is open. Nothing moves until it is let go: its name follows
+// By its tab, where the page is wide and another is open. Nothing moves until it is let go: its tab follows
 // the pointer, and where it would go is marked, a section of its own at the size it would have, or a place among the tabs
 let winDrag = null;
 document.addEventListener("pointerdown", ev => {
-  const head = ev.target.closest?.(".pr-work.drags > .pr-whead"), by = head && !ev.target.closest(".iconbtn") && (ev.target.closest("[data-v]") || $("h2", head));
+  const by = !ev.target.closest?.(".pr-tabx") && ev.target.closest?.(".drags .pr-wtab");
   if (by && !(ev.button > 0) && !winDrag?.on) winDrag = { by, id: by.dataset.v, pid: ev.pointerId, x: ev.clientX, y: ev.clientY };
 });
 function winDragStart(d) {
   const open = winOpen();
   Object.assign(d, { on: true, open, kind: winKind(d.id), secs: winFold(winAt, open) });
-  d.label = html(`<div class="pr-dragged">${esc(d.by.textContent)}</div>`).firstChild;
+  d.label = html(`<div class="pr-dragged">${$("button", d.by).innerHTML}</div>`).firstChild;
   d.mark = html('<div class="pr-drop" hidden></div>').firstChild;
   document.body.append(d.mark, d.label);
   d.w = d.label.offsetWidth;
@@ -1084,7 +1085,7 @@ function winOver(d, x, y) {
   if (y < work.top - 24 || y > work.bottom + 24) return null;
   const i = at.findLastIndex(r => r.left <= x);
   if (i < 0) return { i: 0, side: 0 };
-  const across = (x - at[i].left) / at[i].width, tab = $$("[data-v]:not(.iconbtn)", heads[i]).find(t => { const r = t.getBoundingClientRect(); return t.dataset.v !== d.id && x < r.left + r.width / 2; });
+  const across = (x - at[i].left) / at[i].width, tab = $$(".pr-wtab", heads[i]).find(t => { const r = t.getBoundingClientRect(); return t.dataset.v !== d.id && x < r.left + r.width / 2; });
   if (y <= at[i].bottom) return { i, tab: tab ? winKind(tab.dataset.v) : null };
   return across < 1 / 3 ? { i, side: 0 } : across > 2 / 3 ? { i, side: 1 } : { i, tab: null, body: true };
 }
@@ -1113,7 +1114,7 @@ function winDragTo(d, x, y) {
     const work = $(".pr-work").getBoundingClientRect(), w = winWidths(groups), gap = winGap();
     r = { left: work.right - sum(w.slice(g), v => v) + gap, top: work.top, width: w[g] - gap, height: work.height };
   } else {
-    const head = $$(".pr-work > .pr-whead")[over.i], ids = groups[g], n = ids.indexOf(d.id), at = id => $(`[data-v="${id}"]:not(.iconbtn)`, head).getBoundingClientRect();
+    const head = $$(".pr-work > .pr-whead")[over.i], ids = groups[g], n = ids.indexOf(d.id), at = id => $(`.pr-wtab[data-v="${id}"]`, head).getBoundingClientRect();
     r = head.getBoundingClientRect();
     d.mark.style.setProperty("--at", `${(n + 1 < ids.length ? at(ids[n + 1]).left - 2 : at(ids[n - 1]).right + 2) - r.left}px`);
   }
@@ -1292,7 +1293,12 @@ document.addEventListener("click", ev => {
       return go("practice");
     case "pr-sheet": return winsToggle(d.v);
     case "pr-tab": winToFront(d.v); return renderWins();
-    case "pr-close": return winsClose(winGroups().find(g => g.includes(d.v)));
+    case "pr-close": {
+      const rest = winGroups().find(g => g.includes(d.v)).filter(id => id !== d.v);
+      winsClose([d.v]);
+      return rest.length && $(`.pr-wtab[data-v="${winFront(rest)}"] > button`).focus({ preventScroll: true });
+    }
+    case "pr-closeall": return winsClose(winGroups().flat());
   }
 });
 document.addEventListener("change", ev => {
