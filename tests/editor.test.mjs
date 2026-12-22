@@ -605,6 +605,47 @@ web("a part moved down takes its marking with it, and a deleted one takes its ma
   assert.doesNotMatch(all(await words(page, QUESTION)), /sounds a whistle/, "the deleted part is gone");
 });
 
+const RESET = '[data-ed="reset"]';
+web("only what the original has is reset to it, wherever its part has gone", { ...STILL, at: edit(TRAIN) }, async page => {
+  const TENSION = "Determine the tension", unoffered = async what => assert.equal(await page.locator(RESET).count(), 0, `no reset for ${what}`);
+  const right = () => page.click('[data-ed="prop"][data-p="align"][data-v="r"]');
+  await page.click(`${part("a")} [data-pt="op"][data-op="down"]`);
+  await run(page, part("b"), TENSION).click();
+  await unoffered("an unchanged text of a part moved down");
+  const moved = await words(page, part("b"));
+  await right();
+  await page.click(RESET);
+  still(moved, await words(page, part("b")));
+  await unoffered("a text just reset");
+
+  await press(page, page.locator(`${part("b")} [data-pt="rowmenu"]`));
+  await page.click('.pop-item[data-op="indent"]');
+  await run(page, part("a.iii"), TENSION).click();
+  const under = await words(page, part("a.iii"));
+  assert.ok(under.find(w => w.text.includes(TENSION)).x > moved.find(w => w.text.includes(TENSION)).x + 0.02, "further in, as (iii)");
+  await right();
+  await page.click(RESET);
+  still(under, await words(page, part("a.iii")));
+
+  await page.click('[data-ed="dup"]:visible');
+  await until(page, ([s, t]) => [...document.querySelectorAll(`${s} .run`)].filter(e => e.textContent.includes(t)).length === 2, [part("a.iii"), TENSION]);
+  await unoffered("a duplicate");
+});
+
+web("a copy made after a part is deleted isn't taken for something the part had", { ...STILL, at: edit(TRAIN) }, async page => {
+  const marking = '.ed-block[data-ms="a"]';
+  await press(page, page.locator(`${part("b.ii")} [data-pt="rowmenu"]`));
+  await page.click('.pop-item[data-op="remove"]');
+  await gone(page, part("b.ii"));
+  const answer = run(page, marking, "Accept 3·1");
+  await press(page, answer);
+  await press(page, answer, 2);
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="dup"]:visible');
+  await until(page, s => [...document.querySelectorAll(`${s} .run`)].filter(e => e.textContent.includes("Accept 3·1")).length === 2, marking);
+  assert.equal(await page.locator(RESET).count(), 0, "no original to reset it to");
+});
+
 web("deleting one of an either/or question's parts and undoing it leaves its marks as they were", { ...STILL, at: "n5-history/edit/modern_2023_p1_q30" }, async page => {
   await shows(page, "Parts 5 marks");
   await press(page, page.locator(`${part("b")} [data-pt="rowmenu"]`));

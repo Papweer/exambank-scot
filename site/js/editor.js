@@ -175,13 +175,12 @@ function edFeet(t, h) {                                     // each row's: the f
 // The printed table is found by its id in whichever frame of the bank's question holds it: a row renamed, the question's
 // own made part (a)'s by Add parts, keeps its printed rows (it had been taken for one of yours, its rows cut to a new
 // one's 40 pt with room under them reckoned from that, below nothing: every row of it 40 pt, what it held over the lines)
-function edPrinted(fk, id) {
+function edPrintedIn(fk, id) {                              // -> [its frame there, it]
   if (ED.isNew || !ED.orig) return null;
-  const own = edFind(edObjects(fk, ED.orig), id);
-  if (own) return own;
-  for (const [k, f] of edFramesOf(ED.orig)) if (edSplit(k)[0] === edSplit(fk)[0]) { const o = edFind(f.objects || [], id); if (o) return o; }
+  for (const [k, f] of edFramesOf(ED.orig)) if (edSplit(k)[0] === edSplit(fk)[0]) { const o = edFind(f.objects || [], id); if (o) return [k, o]; }
   return null;
 }
+const edPrinted = (fk, id) => edPrintedIn(fk, id)?.[1] ?? null;
 const edRowKey = (fk, t) => `${fk}|${t.id}|${t.rows.length}`;   // (by its rows' count too: a section added and its Undo each keep theirs)
 const edRowIds = t => t.rows.map((_, r) => t.cells.filter(c => c.r === r).sort((a, b) => a.c - b.c).map(c => c.children?.[0]?.id).find(Boolean) || "");
 function edRowsFollow(space, ids) {                         // (each row's heights by the first thing in it: a row moved, or its Undo, takes its
@@ -415,11 +414,10 @@ function edSnippet(o) {                                     // a few words of wh
   return s.length > 28 ? `${s.slice(0, 27)}…` : s;
 }
 const edNum = v => String(Math.round(v * 10) / 10);
-function edMaxId(q = ED.q) {
+function edMaxId(q = ED.q) {                                // (the original's too: an id is never another thing's there, edOriginal)
   let n = 0;
   const walk = list => { for (const o of list || []) { const m = /^o(\d+)$/.exec(o.id || ""); if (m) n = Math.max(n, +m[1]); walk(edKids(o)); } };
-  for (const p of Object.values(q.pieces)) walk(p.objects);
-  for (const p of Object.values(q.ms || {})) walk(p.objects);
+  for (const from of [q, ED.orig]) for (const [, f] of from ? edFramesOf(from) : []) walk(f.objects);
   return n;
 }
 function edReId(o, next) {                                  // fresh ids for a pasted copy (and its children)
@@ -1231,13 +1229,19 @@ function edPlaced(fk, ids) {                                // what was placed p
   const nsf = edSurfaceOf({ fk }), bs = nsf && ids.map(i => edBoxOf(nsf, { fk, id: i })).filter(Boolean), nb = bs?.length && edUnion(bs);
   if (nb) { const y0 = nsf.el.getBoundingClientRect().top + nb.y; edShow(y0, y0 + nb.h, smooth()); }
 }
-function edResetObj() {
-  const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
-  if (!ref) return;
-  if (!theirs) return toast(ED.isNew ? "This question has no original to reset to." : "This was added in your copy, so it has no original to reset to.");
-  edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, structuredClone(theirs)); });
+// What Reset makes a thing, or null. In a part since moved, nothing that holds a letter or a number has one: they are
+// the part's own now. In one moved to another level a thing stays where that level's indent put it
+function edOriginal(ref) {
+  const a = edObj(ref), [fk, o] = (a && edPrintedIn(ref.fk, ref.id)) || [], level = k => /:(stem|q)$/.test(k) ? -1 : ptDepth(k);
+  if (!o || fk === ref.fk) return o || null;
+  if (objectsIn([o]).some(x => x.t === "slot")) return null;
+  return level(fk) === level(ref.fk) ? o : { ...o, x: a.x, y: a.y, ...(o.t === "text" && { w: a.w }) };
 }
-const edChanged = ref => { const a = edObj(ref), b = ref && edFind(edObjects(ref.fk, ED.orig), ref.id); return !!a && (!b || JSON.stringify(a) !== JSON.stringify(b)); };
+function edResetObj() {
+  const ref = edOne(), theirs = edOriginal(ref);
+  if (theirs) edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, structuredClone(theirs)); });
+}
+const edChanged = ref => { const b = edOriginal(ref); return !!b && JSON.stringify(edObj(ref)) !== JSON.stringify(b); };
 function edResetAll() {
   dialog("Reset the whole question?", `<p>Your changes will be discarded and the question reverted to the original.</p>`,
     [["Keep my changes", "", null], ["Reset the question", "danger", edBackToOrig]]);
@@ -1352,7 +1356,7 @@ function edPropsHtml() {
   } else if (o.t === "table") {
     body += tbPanelHtml(o);
   }
-  const changed = !ED.isNew && edChanged(ref);
+  const changed = edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
     <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout${icon("down", "caret")}</summary><div class="ed-props">${layout}</div></details>
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;

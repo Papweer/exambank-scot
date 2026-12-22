@@ -517,6 +517,9 @@ gives it a row in the course's columns (`ptAddMarking`, `edSchemeModel`).
 
 - **Show original** draws the bank's question until pressed again; nothing can change meanwhile. Reset my copy to this
   (`edBackToOrig`) is a change like any other.
+- **Reset to the original** (`edOriginal`, `edResetObj`) is offered on a thing that differs from the bank question's thing
+  of the same id, in whichever part that was. It isn't offered on a thing you added, or on one with a letter or number in
+  it once its part has moved. In a part moved to another level, the thing keeps its place and a text its width.
 
 ## Undo, drafts and saving
 
@@ -550,7 +553,7 @@ gives it a row in the course's columns (`ptAddMarking`, `edSchemeModel`).
   (`compact`). In a cell, what is under it moves and its row fits.
 - **The paper's chrome stays slots.**
 - **Hidden settings stay.**
-- **Ids.** New objects take the next free `oN` (`edMaxId`).
+- **Ids.** New objects take the next `oN` free in both the copy and its original (`edMaxId`).
 - **Your questions keep their own pictures and glyphs** (`bkPortable`), so a copy stays as it is.
 
 ## The code
