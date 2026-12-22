@@ -432,6 +432,13 @@ const profileOf = (own = {}) => {
     : fam.booklet || (own.exam?.paper1 ? SCIENCE_PAPERS : null);                                      // (a science of two papers)
   return { ...BASE, ...fam, ...own, booklet: { ...BASE.booklet, ...book, ...own.booklet } };
 };
+// The courses whose papers' covers say "You may use a calculator.", by level: Practice has one for them
+const CALCULATOR = Object.fromEntries(Object.entries({
+  ah: "computing-science graphic-communication mathematics-of-mechanics mathematics statistics",
+  higher: "applications-of-mathematics biology business-management chemistry computing-science economics graphic-communication human-biology mathematics physics",
+  n5: "applications-of-mathematics business-management computing-science economics electronics graphic-communication mathematics practical-cookery",
+}).flatMap(([level, names]) => names.split(" ").map(n => [`${level}-${n}`, true])));
+const hasCalculator = () => !!CALCULATOR[C.id];
 // A multiple-choice question's letters, as the course's papers print them: ["A", "B", "C", "D", "E"]
 const optionKeys = () => [...C.profile.options];
 // The cover's sheets paragraph named after the course's sheets ("Data & Relationships Sheets")

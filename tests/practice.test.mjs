@@ -1,4 +1,4 @@
-import { web, until, shows, gone, idle, reload, visit, assert, IPAD, PHONE } from "./site.mjs";
+import { web, until, shows, gone, idle, reload, visit, touches, assert, IPAD, PHONE } from "./site.mjs";
 
 // 2026 Paper 1 Question 1 (½ × 15 × 6.0 = 45 m, so A), then 2020 Paper 2 Question 2 (4, 3 and 2 marks)
 const SET = "higher-physics/practice#s-A0BApC!!1";
@@ -8,6 +8,8 @@ const mark = async (page, marks, press = "click") => {
   for (const [part, n] of Object.entries(marks)) await page[press](`[data-act="pr-pmark"][data-part="${part}"][data-v="${n}"]`);
 };
 const boxes = (page, sel) => page.locator(sel).evaluateAll(l => l.filter(e => e.offsetParent).map(e => e.getBoundingClientRect().toJSON()));
+const near = (a, b, by = 1) => ["left", "top", "width", "height"].every(k => Math.abs(a[k] - b[k]) <= by);
+const inside = (a, b, by = 1) => a.left >= b.left - by && a.right <= b.right + by && a.top >= b.top - by && a.bottom <= b.bottom + by;
 const wider = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 web("a set is marked as you go, and its results are kept", { at: SET }, async page => {
@@ -115,12 +117,135 @@ web("a set can be done on a phone by touch", { at: SET, ...PHONE }, async page =
   await shows(page, "7 / 10");
 });
 
+const CALC = '[data-act="pr-sheet"][data-v="calc"]:visible';
+const settled = async page => { await idle(page); await until(page, () => document.getAnimations().every(a => a.playState !== "running" && a.playState !== "paused")); };
+const calc = async page => { await settled(page); return (await boxes(page, ".calc"))[0]; };
+const question = async page => { await settled(page); return (await boxes(page, ".pr-spanel"))[0]; };
+const middle = b => [b.left + b.width / 2, b.top + b.height / 2];
+async function drag(page, sel, dx, dy, hold) {
+  const [x, y] = middle((await boxes(page, sel))[0]);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  if (hold) await hold();
+  await page.mouse.up();
+}
+
+web("the calculator floats over the question, and opens again where it was left", { at: SET }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "A train consists", SHEET);
+  const alone = await question(page);
+  await page.click(CALC);
+  const first = await calc(page), draw = (await boxes(page, '[data-ink="open"]'))[0];
+  assert.ok(first.bottom <= draw.top || first.right <= draw.left, `it leaves the Draw button clear: ${JSON.stringify([first, draw])}`);
+  assert.ok(inside(first, { left: 0, top: 0, right: 1400, bottom: 900 }), `whole on the screen: ${JSON.stringify(first)}`);
+  await drag(page, '[data-act="pr-calcgrip"]', -300, -40);
+  const moved = await calc(page);
+  assert.ok(near(moved, { ...first, left: first.left - 300, top: first.top - 40 }), `moved with the pointer: ${JSON.stringify([first, moved])}`);
+  await drag(page, '[data-corner="bl"]', -60, 0);
+  const large = await calc(page);
+  assert.ok(large.width > moved.width + 5 && Math.abs(large.width / large.height - moved.width / moved.height) < 0.005, `larger, its shape the same: ${JSON.stringify([moved, large])}`);
+  assert.ok(Math.abs(large.right - moved.right) <= 1 && Math.abs(large.top - moved.top) <= 1, `its other corner stays: ${JSON.stringify([moved, large])}`);
+  assert.ok(near(await question(page), alone), "the question where it was");
+  await page.keyboard.press("ArrowLeft");
+  await shows(page, "A car is travelling", SHEET);
+  assert.ok(near(await calc(page), large), "still there at another question");
+  await reload(page);
+  await page.click(CALC);
+  assert.ok(near(await calc(page), large), "as it was left");
+  await page.click(CALC);
+  await gone(page, ".calc");
+});
+
+web("the calculator docks when it is pushed past the edge, not when it is only near it", { at: SET }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "A train consists", SHEET);
+  const alone = await question(page);
+  await page.click(CALC);
+  const first = await calc(page), room = 1400 - first.right;
+  await drag(page, '[data-act="pr-calcgrip"]', room + 10, 0);
+  const parked = await calc(page);
+  assert.ok(parked.right <= 1400 && parked.right > 1385, `it stops at the edge: ${JSON.stringify(parked)}`);
+  assert.ok(near(await question(page), alone), "and floats there");
+  await drag(page, '[data-act="pr-calcgrip"]', 100, 0, async () => {
+    assert.ok((await question(page)).width < alone.width - 200, "the question makes room before it is let go");
+    await page.mouse.move(700, 400, { steps: 4 });
+    assert.ok(near(await question(page), alone), "and has it back when the calculator is brought back");
+    await page.mouse.move(1390, 400, { steps: 4 });
+  });
+  const docked = await calc(page), q = await question(page);
+  assert.ok(docked.left >= q.right && docked.right <= 1400 && docked.bottom <= 900, `beside the question: ${JSON.stringify([q, docked])}`);
+  await reload(page);
+  await page.click(CALC);
+  assert.ok(near(await calc(page), docked), "docked again after a reload");
+  await page.click('[data-act="pr-calcgrip"]');
+  assert.ok(near(await question(page), alone), "its handle floats it");
+  assert.ok(near(await calc(page), parked), "where it last floated");
+});
+
+web("a docked calculator shares the room beside a question with a sheet, and is pulled out by a finger", { at: SET, ...IPAD, browser: "chromium" }, async page => {
+  await page.tap('[data-act="pr-start"]');
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "A train consists", SHEET);
+  const alone = await question(page);
+  await page.tap(CALC);
+  const first = await calc(page), [draw] = await boxes(page, '[data-ink="open"]');
+  assert.ok(first.right <= draw.left || first.bottom <= draw.top, `it leaves the Draw button clear: ${JSON.stringify([first, draw])}`);
+  await page.tap('[data-act="pr-sheet"][data-v="datasheet"]:visible');
+  await shows(page, "DATA SHEET");
+  const beside = await question(page);
+  assert.ok(near(await calc(page), first), "a sheet opened leaves it where it was");
+  await page.tap('[data-act="pr-calcgrip"]');
+  const docked = await calc(page);
+  assert.ok(near(await question(page), beside), "the question where it was beside the sheet");
+  assert.ok(docked.left >= beside.right && docked.right <= 1180 && docked.bottom <= 708, `whole beside it: ${JSON.stringify(docked)}`);
+  await page.tap('[data-act="pr-tab"][data-v="datasheet"]');
+  await shows(page, "DATA SHEET");
+  await page.tap('[data-act="pr-tab"][data-v="calc"]');
+  const [x, y] = middle((await boxes(page, '[data-act="pr-calcgrip"]'))[0]);
+  await touches(page, [[[x, y], [x - 400, y + 20]]]);
+  const out = await calc(page);
+  assert.ok(Math.abs(out.left + out.width / 2 - (x - 400)) < 12, `under the finger: ${JSON.stringify(out)}`);
+  await page.click('[data-act="pr-close"][data-v="datasheet"]');
+  assert.ok(near(await question(page), alone), "the question has the whole page again");
+  assert.ok(near(await calc(page), out), "the calculator stays");
+});
+
+web("a phone's calculator fits over the question, and the next question opens without it", { at: SET, ...PHONE }, async page => {
+  await page.tap('[data-act="pr-start"]');
+  await shows(page, "A car is travelling", SHEET);
+  await page.tap(CALC);
+  const foot = await page.locator(".pr-onefoot").boundingBox(), c = await calc(page);
+  assert.ok(c.width > 280 && inside(c, { left: 0, top: 0, right: 390, bottom: foot.y }), `whole over the foot's buttons: ${JSON.stringify(c)}`);
+  assert.ok(await wider(page) <= 0, "no wider than the screen");
+  await page.locator('[data-act="pr-go"][data-dir="1"]').last().tap();
+  await shows(page, "A train consists", SHEET);
+  await gone(page, ".calc");
+});
+
+web("a long paper's clock and buttons fit across a narrow phone", { at: "higher-physics/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
+  await page.tap('[data-act="pr-mode"][data-v="paper"]');
+  await page.tap('[data-act="pr-timer"][data-v="exam"]');
+  await page.tap('[data-act="pr-size"][data-v="custom"]');
+  await page.tap('[data-act="pr-fullexam"]');
+  await page.tap('[data-act="pr-start"]');
+  await idle(page);
+  assert.match(await page.locator("#pr-timer").innerText(), /^\s*\d:\d\d:\d\d/, "over an hour");
+  const bar = await boxes(page, ".pr-runbar > *");
+  assert.ok(bar.length >= 5, "the bar is there");
+  for (const b of bar) assert.ok(b.left >= 0 && b.right <= 360, `on the screen: ${JSON.stringify(b)}`);
+});
+
 // Higher Geography 2026 Paper 2 Question 5 (20 marks, a map), Higher French 2026 Reading Question 1 (a long name), and
 // Higher Mathematics 2026 Paper 1 Question 1 (no calculator)
 for (const [course, set] of [["higher-geography", "A1F"], ["higher-french", "A0BA0C"], ["higher-mathematics", "A0B"]])
   web(`everything round a question is whole on a narrow phone: ${course}`, { at: `${course}/practice#s-${set}!!1`, ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
     await page.tap('[data-act="pr-start"]');
     await idle(page);
+    assert.equal(await page.locator(CALC).count(), course === "higher-mathematics" ? 1 : 0, "a calculator where the course's papers allow one");
     const bits = await page.evaluate(() => [".pr-onefoot .btn", ".pr-qhead :is(h2, .btn, .dim)"].map(sel => [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).map(e => {
       const words = document.createRange(), r = e.getBoundingClientRect();
       words.selectNodeContents(e.querySelector(".lbl") || e);

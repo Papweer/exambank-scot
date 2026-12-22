@@ -100,6 +100,11 @@
 .pr-wtab .icon-grip, .pr-dragged .icon { flex: none; width: 15px; height: 15px; margin-left: -5px; opacity: .55; }
 .pr-wtab .pr-tabx { width: 27px; --icon: 13px; }
 @media (pointer: coarse) { .pr-wtab .pr-tabx { width: 34px; } }
+/* the calculator (calculator.css) in its window, docked or, with nothing behind it, over the page */
+.pr-calcwin { container-type: size; padding: 4px var(--pad) var(--pad); }
+.pr-work > .pr-calcwin.floats { position: fixed; z-index: var(--z-float); margin: 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
+.floats > .calc { --edge: 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent), 0 3px 8px #0003, 0 16px 40px #0005; }
+.pr-calcwin:not(.floats) :is(.calc-mark, .calc-corner) { display: none; }
 /* dragged by its tab (practice.js, winDrag): the tab under the pointer, and where it would go. Tabs with more
    than fit scroll sideways under a finger, and one is dragged from them up or down */
 .drags .pr-wtab { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -300,19 +305,20 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
   .main:has(> .pr-onepage) { padding-top: 0; padding-bottom: calc(8px + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
   .pr-runbar { top: var(--under-nav); flex-wrap: nowrap; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter);
                border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
-  .pr-runbar :is(.zm-full, [data-act="pr-sheet"]:not([data-v="all"])) { display: none; }
+  .pr-runbar :is(.zm-full, [data-act="pr-sheet"]:not([data-v="all"], [data-v="calc"])), .pr-onetools [data-v="calc"], .calc-mark, .calc-corner { display: none; }
   .pr-runbar [data-v="all"] { display: inline-flex; }
   .pr-onebar > .btn { display: none; }                   /* (Previous and Next: at the foot) */
   .pr-onetools { display: contents; }
   .pr-onebar [data-act="pr-end"] { order: -1; width: var(--ctl); padding: 0; background: none; }
   .pr-pname { display: none; }                           /* (a paper's name and size: the strip is the clock's and buttons') */
-  .pr-onebar [data-act="pr-end"] .lbl, .pr-runbar [data-act="pr-share"] .lbl, .pr-qhead [data-act="pr-star"] .lbl, .pr-onefoot [data-dir="-1"] .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pr-onebar [data-act="pr-end"] .lbl, .pr-runbar [data-act="pr-share"] .lbl, .pr-qhead [data-act="pr-star"] .lbl, .pr-onefoot [data-dir="-1"] .lbl, .pr-runbar [data-act="pr-sheet"] .lbl, .pr-footmid:has([data-v="calc"]) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pr-onebar .pr-count { color: var(--text); font-weight: 600; }
   .pr-onefoot { position: fixed; left: 0; right: 0; bottom: var(--bottom-h, 0px); z-index: var(--z-bar); display: grid; grid-template-columns: minmax(auto, 1fr) minmax(0, auto) minmax(auto, 1fr); align-items: center; gap: 8px;
                 padding: 8px var(--gutter); border-top: 1px solid var(--surface1); background: var(--base); }
   .pr-onefoot > :first-child { justify-self: start; } .pr-onefoot > :last-child { grid-column: 3; justify-self: end; }
   .pr-onefoot .btn { min-width: 0; } .pr-onefoot .lbl { overflow: hidden; text-overflow: ellipsis; }
-  .pr-qhead [data-act="pr-star"], .pr-onefoot [data-dir="-1"] { flex: none; width: var(--ctl); padding: 0; }
+  .pr-qhead [data-act="pr-star"], .pr-onefoot [data-dir="-1"], .pr-runbar :is([data-act="pr-sheet"], [data-act="pr-share"]), .pr-footmid:has([data-v="calc"]) .btn { flex: none; width: var(--ctl); padding: 0; }
+  .pr-footmid { display: flex; gap: 6px; min-width: 0; }
   .pr-qtitle { gap: 2px; } .pr-qtitle .panel-title { min-width: 0; } .pr-qtitle .pr-only-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pr-qhead > :not(.pr-qtitle) { flex: none; }
   .pr-qhead:has(.pr-calc:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 8px; }   /* (Mathematics: with a calculator or without, a line under its name) */
@@ -330,6 +336,8 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
   .pr-marks-panel.folded > .panel-body { display: none; }
   .pr-runbar .pr-timer { position: static; padding: 0; border: 0; background: none; box-shadow: none; }
   .pr-runbar .pr-time { white-space: nowrap; }
+  .pr-runbar:not(.pr-onebar) { gap: 4px; }               /* (room for a long clock: "2:29:59 left") */
+  .pr-runbar :is(.pr-time, [data-act="pr-finish"]) > .icon { display: none; }
   .pr-finmore { display: none; }
   .app:has(.pr-timer) .site-foot { padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px)); }   /* (no clock in the corner) */
 }

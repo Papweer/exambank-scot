@@ -339,8 +339,9 @@ function renderPractice(main) {
 // The run bar's buttons, each opening and closing its own (data-v: a sheet, "sides" the questions' own, "all" a phone's one
 // button, for every sheet)
 const barName = s => s.title === "Relationships sheet" ? "Relationships" : s.title;
-const sheetBtn = (name, v) => btn(name, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${v}" aria-pressed="${winsOn(v)}" title="${esc(name)}"` });
+const sheetBtn = (name, v, ic = "book") => btn(name, ic, { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${v}" aria-pressed="${winsOn(v)}" title="${esc(name)}"` });
 const sheetsBtn = () => winIds("all").length ? sheetBtn(C.sheets.length ? "Sheets" : paneName(ctxSupps()), "all") : "";
+const calcBtn = () => hasCalculator() ? sheetBtn("Calculator", "calc", "calculator") : "";
 const sheetBtns = () => C.sheets.map(s => sheetBtn(barName(s), s.id)).join("") + (ctxSupps().length ? sheetBtn(sidesName(ctxSupps()), "sides") : "");
 // One at a time, a question's sources and supplementary sheets open with it (closed by hand, they stay closed for the set;
 // those that only set the scene stay closed, their button the tab), and those of the question before close. A phone shows
@@ -451,7 +452,7 @@ function renderOne(main) {
   const next = !last ? btn("Next", "right", { kind: "primary", attrs: `data-act="pr-go" data-dir="1" data-i="${steps[s + 1][0]}" title="Next question (→)"` })
     : mark ? results("primary") : btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' });
   const tools = mark ? fullBtn() + (last ? "" : results())
-    : `${sheetBtns()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}`;
+    : `${sheetBtns()}${calcBtn()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}`;
   main.innerHTML = `<div class="pr-onepage" data-zarea><h1 class="sr">${mark ? "Marking" : "Practice"}: ${esc(R.name)}</h1>
     <div class="pr-runbar pr-onebar">${prev}
       <div id="pr-progress">${progressHtml()}</div>
@@ -461,7 +462,7 @@ function renderOne(main) {
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
         <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
       ${C.byId[R.items[R.i].id].type === "mcq" ? `<div class="pr-answer" id="pr-answer">${answerHtml()}</div>` : ""}
-    </div><div class="pr-onefoot">${prev}${mark ? "" : sheetsBtn()}${next}</div></div>`;
+    </div><div class="pr-onefoot">${prev}<span class="pr-footmid">${mark ? "" : sheetsBtn() + calcBtn()}</span>${next}</div></div>`;
   winEls.delete("ms");                                     // (drawn again with its question)
   drawDesks(main);
   $(".pr-gridrow[aria-current]", main)?.scrollIntoView({ block: "nearest" });
@@ -611,7 +612,7 @@ function renderPaper(main) {
   const R = PR.run;
   main.innerHTML = `<div class="pr-onepage"><h1 class="sr">Practice: ${esc(R.name)}</h1>
     <div class="pr-runbar"><span class="pr-pname"><b>${R.name === "Your set" ? "Practice paper" : esc(R.name)}</b><span class="dim">${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}</span></span>
-      ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}${sheetBtns()}${sheetsBtn()}${fullBtn()}<span class="grow"></span>
+      ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}${sheetBtns()}${sheetsBtn()}${calcBtn()}${fullBtn()}<span class="grow"></span>
       ${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}<button class="btn primary" data-act="pr-finish" title="Finish and mark">${icon("check")}<span class="lbl">Finish<span class="pr-finmore"> and mark</span></span></button></div>
     <div class="pr-work${workCls()}"><section class="pr-paper" aria-label="The paper"><div class="zm-view pr-pages" tabindex="0"><div class="zm-extent"></div><div class="bd-doc"><div class="bd-sheets"></div></div></div></section></div></div>`;
   const view = $(".pr-pages", main);
@@ -817,7 +818,8 @@ function pastHtml() {
 }
 
 // ---------- the windows beside the questions ----------
-// The marking scheme ("ms") and the sheets open (PR.wins: their ids). Those sharing a section are its tabs, one in front:
+// The marking scheme ("ms"), the sheets open (PR.wins: their ids) and, docked, the calculator ("calc", in PR.wins too).
+// Those sharing a section are its tabs, one in front:
 // where the page is wide there are as many sections either side of the question as fit (winFold), else all share one, under the
 // question or on a phone over it. Every window is an item of the one grid (.pr-work), its column its section's, and is
 // kept while it is open, so that a new question or a new place loses neither its scroll nor its zoom
@@ -834,12 +836,12 @@ let winAt = store.get("windows", [["ms"]]);
 const isQ = g => g[0] === "q";
 if (!winAt.some(isQ)) winAt.unshift(["q"]);                // (kept without it: all to its right)
 const winKind = id => isSide(id) ? `side:${ctxSupps().findIndex(s => s.id === id)}` : id;
-const winOpen = () => new Map(["q", ...(schemeOpen() ? ["ms"] : []), ...PR.wins].map(id => [winKind(id), id]));   // (kind: id)
+const winOpen = () => new Map(["q", ...(schemeOpen() ? ["ms"] : []), ...PR.wins.filter(id => id !== "calc" || calcDocked())].map(id => [winKind(id), id === "calc" && calcDrag?.on ? CALC_PLACE : id]));   // (kind: id)
 const winIn = (secs, open) => secs.map(s => s.filter(k => open.has(k)).map(k => open.get(k))).filter(g => g.length);   // (the ids open, by section)
 function winPlace(open) {                                  // (a sheet never open before: a tab with the sheets open)
-  const sheets = seen => winAt.findLast(s => !isQ(s) && s.some(k => k !== "ms" && seen(k)));
+  const sheets = seen => winAt.findLast(s => !isQ(s) && s.some(k => k !== "ms" && k !== "calc" && seen(k)));
   for (const k of open.keys()) if (!winAt.some(s => s.includes(k))) {
-    const s = sheets(x => open.has(x)) || sheets(() => true);
+    const s = k !== "calc" && (sheets(x => open.has(x)) || sheets(() => true));
     if (s) s.push(k); else winAt.push([k]);
   }
 }
@@ -850,7 +852,8 @@ function winPlace(open) {                                  // (a sheet never ope
 const WIN_LEAST = 0.7, Q_LEAST = 500;
 const winPt = { q: 528, ms: 528, sides: 48 };              // (the question's and the scheme's as last drawn, pt; px beside a page in its section)
 let winsDrawn = "";                                        // (the sections as last drawn)
-const winSize = (g, z, most = PAGE.w) => Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
+const winSize = (g, z, most = PAGE.w) => Math.max(g.some(isCalc) ? calcWide() : 0, pagesSize(g.filter(id => !isCalc(id)), z, most));
+const pagesSize = (g, z, most) => !g.length ? 0 : Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
 const winLeast = g => isQ(g) ? Math.max(Q_LEAST, winSize(g, WIN_LEAST)) : winSize(g, WIN_LEAST);
 const winGap = () => parseFloat(getComputedStyle($(".pr-work")).getPropertyValue("--gap"));
 function winRoom(n) {                                      // (for the question and n sections, their gaps taken off)
@@ -888,6 +891,7 @@ function winsClose(ids) {
 }
 function winsToggle(v) {
   if (winsOn(v)) return winsClose(winIds(v));
+  if (state.mode === "phone" && v !== "calc") PR.wins = PR.wins.filter(id => id !== "calc");   // (it would cover them)
   winsAdd(winIds(v));
   renderWins();
 }
@@ -899,6 +903,7 @@ function showScheme(on) {                                  // (hidden, the marks
   renderWins();
 }
 function winEl(id) {                                       // a window, drawn unless it is as it was
+  if (isCalc(id)) return calcEl(id);
   const s = id === "ms" ? null : sheetOf(id), was = winEls.get(id);
   const key = s ? `${sheetNote(s)}<div class="pr-scroll">${sheetPages(s, prShown())}</div>` : `ms:${PR.run.id}:${PR.run.i}`;
   if (was?._key === key) return was;
@@ -916,10 +921,11 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   winsSettle();
   if (work._open && !still && prWide() && !matchMedia("(prefers-reduced-motion: reduce)").matches) winsFrom ??= { parts: winsLook(work), dropped };
   const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
-  const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
+  const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : isCalc(id) ? { title: "Calculator" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   const kept = prWide() ? [] : [...C.sheets, ...supps].map(s => s.id);   // (closed, a sheet keeps its scroll and zoom: a wide page's slide restyles it)
-  for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); if (!kept.includes(id)) winEls.delete(id); }
+  const floats = PR.wins.includes("calc") && (calcDrag?.on || !calcDocked());
+  for (const [id, el] of winEls) if (!open.includes(id) && !(id === "calc" && floats)) { el.remove(); if (!kept.includes(id)) winEls.delete(id); }
   const was = work._open || open;                          // (those a question comes with are there at once)
   winsDrawn = JSON.stringify(groups);
   winsWidths(groups);                                      // (first: a window in a column not there yet has no width, and loses its scroll)
@@ -941,6 +947,8 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
       }
     }
   });
+  if (floats) { const el = winEl("calc"); if (el.parentElement !== work) work.append(el); }   // (never moved while it is dragged: that ends a finger's drag)
+  calcFit();
   work.classList.toggle("wins", open.length > 0);
   work.classList.toggle("drags", open.length > 0 && prWide());
   for (const b of $$('[data-act="pr-sheet"]')) b.setAttribute("aria-pressed", String(winsOn(b.dataset.v)));
@@ -964,6 +972,7 @@ function winsFit() {
   if (ms?._fit) winPt.ms = ms._fit.w;
   const groups = winGroups();
   if (JSON.stringify(groups) === winsDrawn) winsWidths(groups); else renderWins({ still: true });
+  calcFit();
 }
 // Where the page is wide, each section its least width and a share of the room left, up to its pages at the question's
 // size: beside the scheme all grow together, beside sheets alone the question first. What is over is a map's, then the
@@ -1044,7 +1053,7 @@ function winsSlide(work) {
     if (old) winsMorph(p, old, go, x);
     else for (const el of p.els) go(el, x(away(p, now, was) - p.l), x(0), 0);
   }
-  for (const p of was) if (!like(p, now)) p.els.forEach((el, k) => {   // (closed: put back over its old place until it is gone)
+  for (const p of was) if (!like(p, now) && !p.els.some(el => el.matches(".floats"))) p.els.forEach((el, k) => {   // (closed: put back over its old place until it is gone)
     const b = p.boxes[k];
     el.inert = true;
     el.classList.remove("fades");
@@ -1164,9 +1173,12 @@ function winDragTo(d, x, y) {
   tab.classList.toggle("held", !to);
   d.mark.hidden = !to;
   if (!to) return;
-  const a = (to.own ? head : tab).getBoundingClientRect(), b = to.own ? winEls.get(d.id).getBoundingClientRect() : a;
-  d.mark.classList.toggle("tab", !to.own);
-  Object.assign(d.mark.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${b.bottom - a.top}px` });
+  winMark(d.mark, to.own ? head : tab, to.own ? winEls.get(d.id) : tab);
+}
+function winMark(mark, from, to) {                         // (an outline round a tab, or a section's head and window)
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  mark.classList.toggle("tab", from === to);
+  Object.assign(mark.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${b.bottom - a.top}px` });
 }
 function winDragEnd(keep) {
   const d = winDrag;
@@ -1189,6 +1201,119 @@ document.addEventListener("pointermove", ev => {
 });
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => { if (ev.pointerId === winDrag?.pid) winDragEnd(type === "pointerup"); });
 document.addEventListener("keydown", ev => { if (winDrag?.on) { ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.key === "Escape") winDragEnd(false); } }, true);   // (nothing else is done by a key meanwhile)
+// ---------- the calculator's window ----------
+// Docked it is a window as the others are; floating (always so where the page is narrow) the same element lies over the
+// page, moved by its handle and resized by its corners. Pushed on past the screen's edge it docks on that side: the windows make
+// room at once, round a place held for it (CALC_PLACE), as it is still being dragged. calcAt, kept in the browser:
+// {float, x, y, w}, px, where it last floated (none yet: calcFirst)
+const CALC_LEAST = 280, CALC_MOST = 440, CALC_PUSH = 24, CALC_PLACE = "calc-place";   // px: its widths, floating and docked; how far past the edge docks it
+const calcAt = store.get("calculator", { float: true });
+let calcDrag = null;                                       // {by, pid, corner, x, y, at: its box as the drag began, on, box: its box now, side: 0 or 1 where it would dock, was: what Esc brings back}
+const isCalc = id => id === "calc" || id === CALC_PLACE;
+const calcDocked = () => prWide() && (calcDrag?.on ? calcDrag.side != null : !calcAt.float);
+const calcTall = w => w * CALC_H / CALC_W, calcBroad = h => h * CALC_W / CALC_H;
+function calcWide() {                                      // its section's width, docked: what its height gives it
+  const root = getComputedStyle(document.documentElement), px = p => parseFloat(root.getPropertyValue(p)), pad = px("--pad");
+  return Math.min(CALC_MOST, Math.floor(calcBroad($(".pr-work").clientHeight - px("--ctl-sm") - 14 - pad - 4))) + 2 * pad;
+}
+function calcEl(id) {
+  if (!winEls.has(id)) winEls.set(id, html(`<section class="panel pr-win pr-calcwin" aria-label="Calculator">${id === "calc" ? calcHtml() : ""}</section>`).firstChild);
+  return winEls.get(id);
+}
+function calcRoom() {                                      // where it can float: under the site's bar to the screen's foot; a phone's, between its bars
+  const bar = $(".pr-runbar").getBoundingClientRect(), phone = state.mode === "phone";
+  return { left: 8, right: innerWidth - 8, top: phone ? bar.bottom + 8 : bar.top, foot: phone ? $(".pr-work").getBoundingClientRect().bottom : innerHeight - 8 };
+}
+function calcFirst(room) {                                 // (under the question's head and clear of the Draw button, if it can be)
+  const q = $(".pr-work > :is(.pr-spanel, .pr-paper)"), b = q.getBoundingClientRect(), ink = $(".ink-anchor", q)?.getBoundingClientRect();
+  const top = ($(":scope > .pr-qhead", q)?.getBoundingClientRect().bottom ?? b.top) + 8, right = b.right - 12, foot = room.foot;
+  const w = clamp(calcBroad(foot - top), CALC_LEAST, matchMedia("(pointer: coarse)").matches ? 300 : 316), h = calcTall(w), over = ink ? ink.top - 8 : foot;
+  return over - h >= top ? { x: right - w, y: over - h, w } : { x: (ink ? ink.left - 8 : right) - w, y: foot - h, w };
+}
+function calcBox() {
+  if (calcDrag?.on) return calcDrag.box;
+  const room = calcRoom(), tall = room.foot - room.top, most = Math.min(room.right - room.left, calcBroad(tall));
+  if (state.mode === "phone") { const w = most - 8; return { x: (innerWidth - w) / 2, y: room.top + (tall - calcTall(w)) / 2, w }; }
+  if (!calcAt.w) Object.assign(calcAt, calcFirst(room));   // (kept from then on: a sheet opened doesn't move it)
+  const w = Math.min(calcAt.w, most);
+  return { x: clamp(calcAt.x, room.left, room.right - w), y: clamp(calcAt.y, room.top, room.foot - calcTall(w)), w };
+}
+function calcFit() {                                       // (the element as it is now: docked, its place the grid's)
+  const el = PR.wins.includes("calc") && winEls.get("calc");
+  if (!el) return;
+  const floats = calcDrag?.on || !calcDocked(), b = floats && calcBox();
+  el.classList.toggle("floats", floats);
+  if (floats) el.classList.remove("behind", "fades");
+  Object.assign(el.style, floats ? { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${calcTall(b.w)}px` } : { left: "", top: "", width: "", height: "" });
+}
+function calcSide(left) {                                  // the sections with it docked on that side: of its own, or a tab where another does not fit
+  const open = winOpen();
+  winPlace(open);
+  const secs = winFold(winAt, open), places = winIn(secs, open);
+  return winDropped({ secs, open, places, kind: "calc", was: {} }, { i: left ? 0 : places.length - 1, side: left ? 0 : 1 })?.secs ?? secs;
+}
+document.addEventListener("pointerdown", ev => {
+  const by = ev.target.closest?.(".calc-grip, .calc-corner");
+  if (!by || ev.button > 0 || calcDrag || winDrag?.on) return;
+  const b = by.closest(".calc").getBoundingClientRect();
+  calcDrag = { by, pid: ev.pointerId, corner: by.dataset.corner, x: ev.clientX, y: ev.clientY, at: { x: b.left, y: b.top, w: b.width } };
+});
+function calcDragStart(d) {
+  winsSettle();
+  const docked = calcDocked(), { at } = d;
+  if (docked) {                                            // (it comes loose at the size it floats, held at the same place)
+    const w = calcAt.w || calcFirst(calcRoom()).w;
+    d.at = { x: d.x - (d.x - at.x) * w / at.w, y: at.y, w };
+  }
+  Object.assign(d, { on: true, box: d.at, side: null, was: { at: winAt, recent: PR.recent }, mark: html('<div class="pr-drop" hidden></div>').firstChild });
+  document.body.append(d.mark);
+  if (!d.corner) document.body.classList.add("pr-dragging");
+  d.by.setPointerCapture(d.pid);
+  if (docked) renderWins();
+}
+function calcDragTo(d, x, y) {
+  const room = calcRoom(), dx = x - d.x, dy = y - d.y, { at } = d, h = calcTall(at.w);
+  if (d.corner) {                                          // (the corner across from it stays)
+    const top = d.corner[0] === "t", left = d.corner[1] === "l", across = left ? -dx : dx, down = calcBroad(top ? -dy : dy);
+    const w = Math.min(Math.max(CALC_LEAST, at.w + (Math.abs(across) > Math.abs(down) ? across : down)), left ? at.x + at.w - room.left : room.right - at.x, calcBroad(top ? at.y + h - room.top : room.foot - at.y));
+    d.box = { x: left ? at.x + at.w - w : at.x, y: top ? at.y + h - calcTall(w) : at.y, w };
+    return calcFit();
+  }
+  const most = room.right - at.w, to = at.x + dx, side = !prWide() ? null : to > most + CALC_PUSH ? 1 : to < room.left - CALC_PUSH ? 0 : null;
+  d.box = { x: clamp(to, room.left, most), y: clamp(at.y + dy, room.top, state.mode === "phone" ? room.foot - 60 : room.foot - h), w: at.w };   // (a phone's: down out of the way, back once let go)
+  if (side === d.side) return calcFit();
+  Object.assign(d, { side });
+  winAt = d.was.at;
+  PR.recent = d.was.recent;
+  if (side != null) { winAt = calcSide(!side); winToFront(CALC_PLACE); }
+  renderWins();
+  d.mark.hidden = side == null;
+  if (side == null) return;
+  const head = winHead(CALC_PLACE), tabs = $$(".pr-wtab", head), tab = tabs.find(t => t.dataset.v === CALC_PLACE);
+  winMark(d.mark, tabs.length > 1 ? tab : head, tabs.length > 1 ? tab : winEls.get(CALC_PLACE));
+}
+function calcDragEnd(keep) {
+  const d = calcDrag;
+  calcDrag = null;
+  if (!d?.on) return;
+  d.mark.remove();
+  document.body.classList.remove("pr-dragging");
+  dragEnded();
+  PR.recent = d.was.recent;
+  if (!keep) winAt = d.was.at;
+  else if (d.side != null) { calcAt.float = false; winToFront("calc"); store.set("windows", winAt); }
+  else if (state.mode !== "phone") Object.assign(calcAt, d.box, prWide() ? { float: true } : {});
+  store.set("calculator", calcAt);
+  renderWins({ still: true });
+}
+document.addEventListener("pointermove", ev => {
+  const d = calcDrag;
+  if (ev.pointerId !== d?.pid) return;
+  if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) return; calcDragStart(d); }
+  calcDragTo(d, ev.clientX, ev.clientY);
+});
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => { if (ev.pointerId === calcDrag?.pid) calcDragEnd(type === "pointerup"); });
+document.addEventListener("keydown", ev => { if (calcDrag?.on) { ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.key === "Escape") calcDragEnd(false); } }, true);
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
 function sheetNote(s) {
@@ -1343,6 +1468,12 @@ document.addEventListener("click", ev => {
       winsClose([d.v]);
       return rest.length && $(`.pr-wtab[data-v="${winFront(rest)}"] > button`).focus({ preventScroll: true });
     }
+    case "pr-calcgrip":
+      if (!prWide()) return;
+      calcAt.float = !calcAt.float;
+      store.set("calculator", calcAt);
+      winToFront("calc");
+      return renderWins();
     case "pr-closeall": return winsClose(winGroups().flat());
   }
 });

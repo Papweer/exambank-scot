@@ -478,7 +478,7 @@ carries them ([My library](#my-library)).
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the
   question takes the higher's (`prAlt`, `prCounted`).
 - **The top bar** stays in view, with no heading above it: Previous, progress, "1 of 10", Next, sheets,
-  supplementary sheet, Share, End. On a phone a strip, with Previous, Sheets and Next at the foot (`.pr-onefoot`). Arrow
+  supplementary sheet, the calculator, Share, End. On a phone a strip, with Previous, Sheets, the calculator and Next at the foot (`.pr-onefoot`). Arrow
   keys move too; ↑ ↓ and Page Up and Down scroll the question's panel while nothing that scrolls or
   moves by them has the focus. The progress bar has a step per question, coloured by its mark; striped if skipped, dashed if partly
   marked.
@@ -585,6 +585,29 @@ on either side of the question or the paper, under the run bar.
 - **A sheet closed** below 1024 px keeps its element in `winEls`, so it opens again at the same place and zoom.
 - **Sources** are windows too; the button is called by what it opens (`sidesName`): a booklet titled "Case study" is
   "Case study".
+
+### The calculator (`calcEl`)
+
+A scientific calculator for the courses whose papers' covers say "You may use a calculator." (`CALCULATOR` in
+`profiles.js`), opened and closed by its own button. Its keys do nothing yet, except the handle at its top.
+
+- **Its face** (`calculator.js`, `calculator.css`) is drawn in units of its width (`--u`; `CALC_W` by `CALC_H`), so it has
+  one shape at every size and fills what holds it. Its colours are mixed from the scheme's (`--calc-*`, themes.js).
+  `CALC_ICONS` are Phosphor's bold icons.
+- **Floating**, it lies over the page with nothing behind it, and nothing on the page moves. It's moved by its handle and
+  resized by its bottom left corner, which is marked, or with a mouse by any corner. It keeps within `calcRoom`, no
+  narrower than `CALC_LEAST`. It first opens clear of the Draw button (`calcFirst`), and then where it was left (`calcAt`,
+  `qb-calculator`).
+- **Docked**, it's a window as the others are, of the kind `calc`, at first in a section of its own. The section is as
+  wide as the calculator's height makes it (`calcWide`), up to `CALC_MOST`. Sharing one with a sheet, it's as wide as the
+  sheet needs, with the calculator in the middle.
+- **From one to the other.** A click on the handle docks or floats it. Dragged by the handle, a docked one comes loose,
+  and a floating one stops at the screen's edge: pushed on past it by `CALC_PUSH` px it docks on that side.
+  The windows make room before it's let go, round a place held for it (`CALC_PLACE`), and Esc puts all back.
+- **One element.** It's the same element floating and docked, and it's never moved in the document during a drag, as that
+  ends a finger's drag.
+- **Narrower than 1024 px** it always floats. On a phone it fits between the bars, over the question; dragged down it
+  shows what is under it until it's let go. Opening the sheets closes it there, as the next question does.
 
 ### Sources
 

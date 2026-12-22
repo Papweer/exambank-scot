@@ -1,0 +1,60 @@
+/* The calculator (calculator.js), in Practice's window (practice.css): its face drawn in units of its width, --u, as
+   large as its box allows; its colours the scheme's (--calc-*: themes.js) */
+.calc { --u: min(100cqw / 648, 100cqh / 1196); --edge: inset 0 0 0 1px var(--surface1); position: relative; flex: none; width: calc(648 * var(--u)); height: calc(1196 * var(--u)); margin-inline: auto; padding: calc(32 * var(--u));
+        display: flex; flex-direction: column; gap: calc(12 * var(--u)); border-radius: calc(64 * var(--u)); background: var(--calc-body); box-shadow: var(--edge); color: var(--text);
+        font-family: var(--font); user-select: none; -webkit-user-select: none; }
+.calc em { font-family: Georgia, "Liberation Serif", serif; font-style: italic; }
+.calc :is(sup, sub) { font-size: .62em; line-height: 0; }
+.calc-screen { flex: none; height: calc(226 * var(--u)); margin-bottom: calc(6 * var(--u)); padding: calc(12 * var(--u)) calc(22 * var(--u)); border-radius: calc(32 * var(--u)); background: var(--base); font-size: calc(40 * var(--u)); }
+.calc-status { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.2; }
+.calc-status b { padding: 0 .25em; background: var(--text); color: var(--base); }
+/* the keys: five or six in a row, the arrows over two rows */
+.calc > :is(.calc-nav, .calc-menu, .calc-fn, .calc-num) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: inherit; min-height: 0; }
+.calc > .calc-fn { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.calc-nav, .calc-fn { flex: 2 1 calc(12 * var(--u)); }
+.calc-menu { flex: 1 1 0; }
+.calc-num { flex: 4.7 1 calc(36 * var(--u)); }
+.calc-pad { grid-area: 1 / 3 / 3 / 5; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); border-radius: calc(28 * var(--u)); background: var(--calc-nav); }
+.calc-pad > :nth-child(1) { grid-area: 1 / 2; } .calc-pad > :nth-child(2) { grid-area: 2 / 1; } .calc-pad > :nth-child(3) { grid-area: 2 / 2; } .calc-pad > :nth-child(4) { grid-area: 2 / 3; } .calc-pad > :nth-child(5) { grid-area: 3 / 2; }
+.calc-pages { grid-area: 1 / 5 / 3 / 6; display: grid; border-radius: calc(24 * var(--u)); background: var(--calc-nav); }
+.calc > :not(.calc-grip) button { --key: var(--calc-fn); position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: calc(24 * var(--u)); background: var(--key); color: inherit;
+        font-size: calc(var(--fs) * var(--u)); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+.calc > :not(.calc-grip) button:active { background: color-mix(in srgb, var(--text) 12%, var(--key)); }
+.calc > .calc-nav button { --key: var(--calc-nav); }
+.calc > .calc-num button { border-radius: calc(28 * var(--u)); }
+.calc > .calc-num button:not(:nth-child(5n+4), :nth-child(5n)) { --key: var(--calc-num); }
+.calc > .calc-num button:last-child { --key: var(--accent); color: var(--on-accent); }
+.calc > .calc-menu .calc-shift { --key: #e0b355; color: #3b2b05; }
+.calc button > span { display: inline-flex; align-items: center; transform: translateY(calc(var(--dy) * var(--u))); }
+.calc button > span > svg { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+.calc-num button > span > svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
+.calc-menu em { font-size: 1.12em; }
+.calc button > b { position: absolute; inset: auto 0 calc(10 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 600; text-align: center; }
+/* what SHIFT gives: gold, in the key's top left corner */
+.calc button > small { position: absolute; left: calc(12 * var(--u)); top: calc(8 * var(--u)); display: inline-flex; align-items: center; gap: .06em; color: var(--calc-gold); min-height: 1em; font-size: calc(24 * var(--u)); line-height: 1; }
+.calc-num button > small { color: var(--calc-gold-num); }
+.calc-num button:last-child > small { color: inherit; }
+.calc small > svg { width: 1.05em; height: 1.05em; }
+/* maths on the keys: superscripts, places to fill in, fractions, roots */
+.calc :is(small, button > span) > sup { margin-left: .08em; transform: translateY(-.62em); }
+.calc button > span > sub { transform: translateY(.5em); }
+.calc-box { display: inline-block; flex: none; width: .56em; height: .56em; border: max(1px, .075em) solid; border-radius: .13em; }
+.calc :is(sup, sub) .calc-box { width: .7em; height: .7em; }
+.calc-frac { display: inline-flex; flex-direction: column; align-items: center; gap: .1em; font-size: .72em; }
+.calc-frac > i:not(.calc-box) { align-self: stretch; min-width: .9em; height: max(1px, .07em); background: currentColor; }
+.calc-fraction > span > .calc-frac { gap: .14em; font-size: .64em; }
+.calc-fraction > small > .calc-frac { font-size: .62em; }
+.calc button.calc-fraction > small { top: calc(6 * var(--u)); }
+.calc-root { display: inline-flex; align-items: stretch; height: .94em; }
+.calc-root > svg { flex: none; width: auto; height: 100%; overflow: visible; }
+.calc-root > span { display: flex; align-items: center; margin-left: -.03em; padding: .1em .06em 0 .04em; border-top: max(1px, .075em) solid; }
+.calc small > .calc-index { margin: 0 -.35em 0 0; font-size: .55em; }
+/* its handle, in the body's top margin, and, floating, the corner it is resized by (practice.js, calcDrag): each larger
+   to a finger than it looks */
+.calc-grip { position: absolute; z-index: 1; inset: -6px 22% auto; height: calc(32 * var(--u) + 12px); padding: 0; border: 0; border-radius: 9px; background: none; cursor: grab; touch-action: none; -webkit-touch-callout: none; }
+.calc-grip::before { content: ""; position: absolute; left: calc(50% - 22px); top: calc(50% - 2px); width: 44px; height: 4px; border-radius: 9px; background: currentColor; opacity: .45; }
+.calc-mark { position: absolute; left: 0; bottom: 0; width: calc(64 * var(--u)); height: calc(64 * var(--u)); opacity: .45; pointer-events: none; }
+.calc-corner { position: absolute; width: 26px; height: 26px; touch-action: none; }
+.calc-corner[data-corner="bl"] { left: -8px; bottom: -8px; cursor: nesw-resize; } .calc-corner[data-corner="tr"] { right: -8px; top: -8px; cursor: nesw-resize; }
+.calc-corner[data-corner="br"] { right: -8px; bottom: -8px; cursor: nwse-resize; } .calc-corner[data-corner="tl"] { left: -8px; top: -8px; cursor: nwse-resize; }
+@media (pointer: coarse) { .calc-corner[data-corner="bl"] { left: -14px; bottom: -14px; width: 40px; height: 40px; } .calc-corner:not([data-corner="bl"]) { display: none; } }

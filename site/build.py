@@ -85,14 +85,14 @@ ROOT = SITE.parent
 OUT = SITE / "build"
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}, pages: {name: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme", "speech"]     # in dependency order
-SCRIPTS = ["ui.js", "app.js", "zoomview.js", "zoom.js", "ink.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js",
+SCRIPTS = ["ui.js", "app.js", "zoomview.js", "zoom.js", "ink.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "calculator.js", "practice.js",
            "paper.js", "library.js", "home.js"]
 BUILDER = ["booklet.js", "builder.js", "pdf.js", "cover.js"]
 EDITOR = ["editor.js", "edpointer.js", "edclip.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edspace.js", "edpage.js"]
                                                                  # (one scope: a file's top level may use only those before it;
                                                                  #  the builder's, build.js, and the editor's, edit.js, loaded
                                                                  #  after app.js when each is first opened: PARTS)
-STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "library.css", "home.css", "ink.css"]
+STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "calculator.css", "practice.css", "library.css", "home.css", "ink.css"]
 PARTS = {"builder": ("build", BUILDER, ["builder.css", "cover.css"]),      # (SITE.parts' name -> its files' name, its scripts and
          "editor": ("edit", EDITOR, ["editor.css"])}                       #  its stylesheets: each part's own classes, ed-, bd-, cv-)
 MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
@@ -769,7 +769,7 @@ def write_licences(out):
              ("pdf-lib", f"pdf-lib {pkg('pdf-lib')['version']}", "MIT License", (nm / "pdf-lib" / "LICENSE.md").read_text()),
              ("fontkit", f"@pdf-lib/fontkit {pkg('@pdf-lib/fontkit')['version']}", "MIT License",
               f"MIT License\n\nCopyright (c) Devon Govett (fontkit) and Andrew Dillon (@pdf-lib/fontkit), as the package names them\n\n{mit}"),
-             ("phosphor", f"Phosphor Icons {pkg('@phosphor-icons/core')['version']} (the drawing tools' icons)", "MIT License",
+             ("phosphor", f"Phosphor Icons {pkg('@phosphor-icons/core')['version']} (the drawing tools' and the calculator's icons)", "MIT License",
               (nm / "@phosphor-icons" / "core" / "LICENSE").read_text()),
              ("tabler", f"Tabler Icons {pkg('@tabler/icons')['version']} (the site's icons)", "MIT License",
               (nm / "@tabler" / "icons" / "LICENSE").read_text()),

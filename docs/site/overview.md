@@ -170,11 +170,12 @@ bundled as `CORE`.
 | `zoomview.js`, `zoom.js` | [Zoom and full screen](pages.md#zoom-and-full-screen-zoomjs-zoomviewjs): the frame; the gestures, the mouse and full screen |
 | `ink.js` | [Drawing on a question](pages.md#drawing-on-a-question-inkjs) |
 | `edmaths.js` | MathJax and MathLive; typesetting |
-| `profiles.js` | `BASE`, `FAMILIES`, `profileOf`, `CV_FIELDS`, kinds' names |
+| `profiles.js` | `BASE`, `FAMILIES`, `profileOf`, `CV_FIELDS`, kinds' names; the courses with a calculator (`hasCalculator`) |
 | `bank.js` | Your questions and papers in IndexedDB; bank files |
 | `nav.js` | The bar, pop-ups, settings, picker |
 | `themes.js` | Schemes, theme menu, font |
 | `browse.js` | Browse, a question's page, the filters, `partsShown` |
+| `calculator.js` | The calculator's face, which [Practice](pages.md#the-calculator-calcel) shows |
 | `practice.js`, `library.js`, `home.js` | Their pages |
 | `paper.js` | The paper in hand (`BD`, `CV`, `state.basket`), Add to paper, each course's saved papers kept, paper files; a question's lines about its paper's pages (`noMoreLines`) |
 | `booklet.js`, `builder.js`, `pdf.js`, `cover.js` (`build.js`) | The builder's pages as printed, its page, Download PDF, the covers |
@@ -184,7 +185,7 @@ Stylesheets are in `STYLES`, a part's in `PARTS` (a rule another page draws with
 
 Conventions:
 
-- Class names carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`, `hm-`, `cp-`, `th-`, `ed-`, `ea-`, `dt-`),
+- Class names carry their page's prefix (`b-`, `pr-`, `calc-`, `bd-`, `cv-`, `lb-`, `hm-`, `cp-`, `th-`, `ed-`, `ea-`, `dt-`),
   never the renderer's names (piece, text, run, maths, slot, rules, table, cell, group, figure, option, img, scheme).
 - Drawn questions are in pt (1 CSS px = 1 pt), scaled by a transform (`scaleBox`), never CSS `zoom`: WebKit draws no
   zoomed text below 9 px.
@@ -264,6 +265,7 @@ fetched from another site, and the tests fail if so.
 | | `filters` | Each course's filters, in the address's form with those on what the browser keeps (`keepFilters`) |
 | | `period` | The period whose sets Your practice counts |
 | | `windows` | Where Practice's windows go (`winAt`) |
+| | `calculator` | Whether Practice's calculator floats, and where it last did (`calcAt`) |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |

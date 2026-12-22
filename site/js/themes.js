@@ -95,7 +95,7 @@ const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .lb-kept, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
   .desk, .bd-canvas, .bd-rowpv, .hm-card, .hm-course, .hm-lib, .hm-unit, .cp-page`;
 function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
-  const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
+  const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, m = n => `color-mix(in srgb, var(--text) ${n}%, var(--base))`, sh = light ? "text" : "crust";
   // (--hover-on-mantle: what is filled Surface 0, pointed at, where that has turned Base: Mantle. --tab-on-mantle:
   // Surface 0 on Base and on Mantle: in a light scheme Mantle and Base, a chosen tab on Base track its Surface 0.
   // --raised: what stands off a panel, lighter than it in a dark scheme too)
@@ -107,6 +107,8 @@ function thRule([mode, id, , , , , , more = {}], on = `[data-scheme="${id}"]`) {
   --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle);
   --hover-on-mantle: var(--${light ? "mantle" : "surface1"});
   --tab-on-mantle: var(--${light ? "surface0" : "base"}); --raised: ${light ? "var(--base)" : a("text", 17)};
+  --calc-body: ${light ? m(24) : "color-mix(in srgb, #000 35%, var(--base))"}; --calc-nav: ${m(light ? 15 : 7)}; --calc-fn: ${m(light ? 8 : 13)}; --calc-num: ${light ? "var(--base)" : m(24)};
+  --calc-gold: ${light ? "#6a4700" : "#e8c981"}; --calc-gold-num: ${light ? "#6a4700" : "#f2dba6"};
   ${p.units.map((c, i) => `--u-${i + 1}: ${c};`).join(" ")} --u-off: ${p.off};
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
   --shadow-paper: ${light ? `0 0 0 1px ${a(sh, 8)}, 0 2px 8px ${a(sh, 10)}` : `0 0 0 1px ${a(sh, 60)}, 0 6px 20px ${a(sh, 55)}`};
