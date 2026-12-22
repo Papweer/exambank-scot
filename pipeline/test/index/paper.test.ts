@@ -35,9 +35,19 @@ test("a scheme's capitals name its alternatives, each its inner a, b, c its own 
 
 test("marking principles: tables \"Question type —\" (AH Classical Studies), roman headings (N5), and no type in a wrapped sentence (Environmental Science)", () => {
   const titles = (c: string) => indexed(c, "modern_2025").file.principles!.map((p) => p.title);
-  assert.deepEqual(titles("ah-classical-studies").slice(1), ["Source analysis", "Source evaluation", "Source comparison", "Comparison with modern source"]);
+  assert.deepEqual(titles("ah-classical-studies").slice(1), ["Source analysis", "Source evaluation", "Source comparison", "Comparison with modern source", "Essay"]);
   assert.equal(titles("n5-classical-studies").length, 11);   // (ten and the general ones)
   assert.deepEqual(indexed("n5-environmental-science", "modern_2025").file.principles ?? [], []);
+});
+
+test("an essay takes its paper's grid, the general principles beside it, and no other type runs on into the grid", () => {
+  for (const [c, paper, marks, pages] of [["higher-history", "modern_2026", 22, [46]], ["ah-history", "modern_2022", 25, [3, 4, 5, 6]], ["ah-classical-studies", "modern_2017", 25, [6, 7]]] as const) {
+    const { file } = indexed(c, paper), grid = file.principles!.at(-1)!, essays = file.questions.filter((q) => q.marks === marks);
+    assert.deepEqual(grid.regions.map((r) => r.page), pages, paper);
+    assert.ok(essays.length && essays.every((q) => q.principles!.filter((n) => n !== "general").join() === grid.n), paper);
+    assert.ok(file.questions.every((q) => q.marks === marks || !q.principles?.includes(grid.n)), paper);
+    assert.ok(file.principles!.every((t) => t === grid || t.regions.every((r) => !(pages as readonly number[]).includes(r.page))), paper);
+  }
 });
 
 test("a source no question names is the next one's (AH Classical Studies 2016 Q28's)", () => {

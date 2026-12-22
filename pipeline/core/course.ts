@@ -78,11 +78,20 @@ interface CourseConfig {
 
 /** a whole question worth marks, in series, years and sections where given, is marked one of three ways: by criteria (an
  *  essay), each its marks, a name where there are several, and the grid's mark ranges [low, high] where it prints them;
- *  from pegs, the only marks its grid gives; or in units, so many of equal marks (a translation's sense units) */
+ *  from pegs, the only marks its grid gives; or in units, so many of equal marks (a translation's sense units). grid: the
+ *  scheme's grid it is marked by, a marking principle of that title, on the page opening with one of these words */
 export interface Essay {
+  grid?: { title: string; opens: string[] };
   series?: string[]; years?: [number, number]; sections?: string[]; marks: number;
   criteria?: { name?: string; marks: number; bands?: [number, number][] }[]; pegs?: number[]; units?: number;
 }
+
+/** the entries of course.json's essays a question takes, by its paper ("modern_2024"), marks, section and whether it has parts */
+export const essaysFor = (course: Course, paper: string, q: { marks: number; parts: boolean; section?: string }): Essay[] => {
+  const s = course.series(`${paper}_paper`).id, y = Number(/(\d{4})$/.exec(paper)?.[1] ?? 0);
+  return (course.config.essays ?? []).filter((x) => x.marks === q.marks && (x.criteria || !q.parts) && (!x.series || x.series.includes(s))
+    && (!x.years || (x.years[0] <= y && y <= x.years[1])) && (!x.sections || (q.section !== undefined && x.sections.includes(q.section))));
+};
 
 interface CoursePaths {
   dir: string; papers: string; index: string; classification: string;

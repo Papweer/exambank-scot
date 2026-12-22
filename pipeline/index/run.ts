@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { strip } from "../core/chars.ts";
-import type { Course } from "../core/course.ts";
+import { essaysFor, type Course } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import { readJson } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
@@ -22,7 +22,7 @@ import { empty, ixDoc, linesOf, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readLines } from "./lines.ts";
 import { readMaps, unmapped } from "./maps.ts";
-import { GENERAL_N, readPrinciples } from "./principles.ts";
+import { GENERAL_N, readGrid, readPrinciples } from "./principles.ts";
 import { indexOverrides, keysAt, marksFixes, mergesAt, topsAt, typesAt } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
@@ -159,12 +159,26 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     from: { page: written[kept - 1]!.regions.at(-1)!.page, y: written[kept - 1]!.regions.at(-1)!.rect[3] },        //  the index file is
     to: { page: written[kept]!.regions[0]!.page, y: written[kept]!.regions[0]!.rect[1] } } : undefined;            //  being written)
   const principles = ms && !course.series(paper).mcq ? readPrinciples(ms.ix, scheme.start, questions, new Map([...parts].map(([k, v]) => [k, v.parts])), p.ix, after) : null;
-  const given = typesAt(indexOverrides(course), paper), types = [...principles?.types ?? []];
-  for (const x of scheme.shared) {                   // (a part's scheme printed once: a principle each of its questions takes)
+  const given = typesAt(indexOverrides(course), paper), types = [...principles?.types ?? []], gridless: string[] = [];
+  const addType = (title: string, regions: Region[]) => {
     let c = 65;
     while (types.some((t) => t.n === String.fromCharCode(c))) c++;
     const n = String.fromCharCode(c);
-    types.push({ n, title: x.title, regions: x.regions });
+    types.push({ n, title, regions });
+    return n;
+  };
+  for (const x of ms && principles ? course.config.essays ?? [] : []) {   // (an essay's grid, a principle each essay it marks takes)
+    if (!x.grid) continue;
+    const marked = facts.facts.filter((f) => essaysFor(course, paper, { marks: f.marks, parts: f.parts.length > 0 }).includes(x));
+    if (!marked.length) continue;
+    const regions = readGrid(ms!.ix, x.grid.opens, new Set(written.flatMap((w) => w.regions.map((r) => r.page)))), on = new Set(regions.map((r) => r.page));
+    if (!regions.length) { gridless.push(`${paper}: no page opens with the essays' grid (${x.grid.opens.join(", ")})`); continue; }
+    for (const t of types) t.regions = t.regions.filter((r) => !on.has(r.page));   // (the type before it ends there)
+    const n = addType(x.grid.title, regions);
+    for (const f of marked) { const k = `${f.part}_${f.q}`; principles!.used.set(k, [...(principles!.used.get(k) ?? []).filter((u) => u === GENERAL_N), n]); }
+  }
+  for (const x of scheme.shared) {                   // (a part's scheme printed once: a principle each of its questions takes)
+    const n = addType(x.title, x.regions);
     for (const q of questions) if (q.part === x.part && (x.section === undefined || q.section === x.section)) principles?.used.set(`${q.part}_${q.q}`, [...principles.used.get(`${q.part}_${q.q}`) ?? [], n]);
   }
   for (const q of questions) {
@@ -184,7 +198,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems, ...gridless] };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

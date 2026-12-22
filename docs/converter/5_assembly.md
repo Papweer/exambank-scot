@@ -431,7 +431,8 @@ out, and the kept one lists them (`also_in`).
   up to a page), no `space_style`; a booklet of lined paper (`"answer_booklet": "lined"`) gives none.
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
-  question gets `principles: {set, types}`. A piece holding a formula stops the export.
+  question gets `principles: {set, types}`. A paper printing no types a command names takes the set's (AH History 2022),
+  its essays their own grid. A piece holding a formula stops the export.
 - **Line references** (`lineBoxes`): the index's `lines` as boxes on the passage the site draws: on its extract
   (`source:case`, the piece's pt through its `source`) or on a page of its sheet (fractions of the page). One on neither
   stops the export.
@@ -448,7 +449,7 @@ out, and the kept one lists them (`also_in`).
 | `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships` |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format, sample, answers, formulas`, and the sheets' ids |
 | `principles.json` | `{sets: [{id, papers, ms_style, general, types}]}` ([../format.md](../format.md#the-sites-dataset)) |
-| `q/<id>.json`, `q/<id>/` | The site's question, its figure files |
+| `q/<id>.json`, `q/<id>/` | The site's question, and the figure files it or `principles.json` draws |
 | `glyphs.svg` | Every glyph the course's formulas draw, once |
 | `res/<id>.json`, `res/<id>/` | The course's sheets: `page-N.svg` and `page-N.text.json`; `edition`, `older`, `separate` where given |
 | `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets, and its maps, each one JPEG at `MAP_PPI`, `map: true`, no text layer |

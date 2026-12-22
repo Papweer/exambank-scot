@@ -30,7 +30,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as mupdf from "mupdf";
-import { headed, loadCourse, type Course, type Essay } from "../core/course.ts";
+import { essaysFor, headed, loadCourse, type Course, type Essay } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
@@ -448,20 +448,22 @@ function sources(q: Json, out: string[] = []): string[] {
  *  "general" or its type's site title as a slug ("evaluate-the-usefulness"); each set's types from its papers' index
  *  files, the newest paper's first in its printed order */
 interface Marking { setOf: (paper: string) => string; keyOf: (t: { n: string; title: string }) => string; types: Map<string, { n: string; title: string }[]>;
-  papers: Map<string, string[]>; indexes: ReadonlyMap<string, IndexFile>; unprinted: Map<string, Map<string, string[]>> }
+  papers: Map<string, string[]>; indexes: ReadonlyMap<string, IndexFile>; unprinted: Map<string, Map<string, string[]>>;
+  isGrid: (t: { title: string }) => boolean; general: Set<string> }   // (isGrid: an essay's grid, no type a command names; general: the sets with general principles)
 function principleSets(course: Course, indexes: ReadonlyMap<string, IndexFile>): Marking {
   const setOf = (paper: string) => { const s = course.series(`${paper}_paper`); return (s.principles as string | undefined) ?? s.id; };
   const keyOf = (t: { n: string; title: string }) => (t.n === GENERAL_N ? GENERAL_N : typeTitle(t.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
-  const types = new Map<string, { n: string; title: string }[]>(), papers = new Map<string, string[]>();
+  const types = new Map<string, { n: string; title: string }[]>(), papers = new Map<string, string[]>(), general = new Set<string>();
+  const grids = new Set((course.config.essays ?? []).flatMap((x) => (x.grid ? [x.grid.title] : [])));
   for (const [p, f] of [...indexes].sort((a, b) => yearOf(b[0]) - yearOf(a[0]))) {   // (newest first)
     (papers.get(setOf(p)) ?? papers.set(setOf(p), []).get(setOf(p))!).unshift(p);
     for (const t of f.principles ?? []) {
-      if (t.n === GENERAL_N) continue;
+      if (t.n === GENERAL_N) { general.add(setOf(p)); continue; }
       const l = types.get(setOf(p)) ?? types.set(setOf(p), []).get(setOf(p))!, k = keyOf(t);
       if (!l.some((x) => x.n === k)) l.push({ n: k, title: t.title });
     }
   }
-  return { setOf, keyOf, types, papers, indexes, unprinted: new Map() };
+  return { setOf, keyOf, types, papers, indexes, unprinted: new Map(), isGrid: (t) => grids.has(t.title), general };
 }
 const yearOf = (paper: string) => Number(/(\d{4})$/.exec(paper)?.[1] ?? 0);
 
@@ -483,12 +485,12 @@ function linkPrinciples(q: Json, paper: string, m: Marking, harvest: Map<string,
     if (k !== GENERAL_N) mine.push(k);
     delete q.ms[`principle:${t.n}`];
   }
-  if (!own.some((t) => t.n !== GENERAL_N)) {         // (its paper prints none of the set's types)
+  if (!mine.length && !own.some((t) => t.n !== GENERAL_N && !m.isGrid(t))) {   // (its paper prints none of the set's types)
     const linked = m.unprinted.get(paper) ?? m.unprinted.set(paper, typesUsed((file?.questions ?? [])
-      .map((y) => ({ k: `${paper}_p${y.part}_q${y.q}`, parts: [], text: y.text ?? "" })), m.types.get(set)!)).get(paper)!;
+      .map((y) => ({ k: `${paper}_p${y.part}_q${y.q}`, parts: [], text: y.text ?? "" })), m.types.get(set)!.filter((t) => !m.isGrid(t)))).get(paper)!;
     mine.push(...(linked.get(q.id) ?? []));
   }
-  q.principles = { set, types: mine };
+  if (mine.length || m.general.has(set)) q.principles = { set, types: mine };
 }
 
 /** principles.json's sets: each its papers, its general principles' piece and its types' (the newest paper's to print
@@ -518,6 +520,7 @@ export function essays(course: Course): { of: (paper: string, q: Json, section?:
     if ([x.criteria, x.pegs, x.units].filter((v) => v !== undefined).length !== 1) throw new Error(`course.json essays[${i}] needs one of criteria, pegs and units`);
     if (x.pegs && !(x.pegs[0] === 0 && x.pegs.at(-1) === x.marks && x.pegs.every((v, k) => !k || v > x.pegs![k - 1]!))) throw new Error(`course.json essays[${i}]: its pegs do not rise from 0 to ${x.marks}`);
     if (x.units !== undefined && !(Number.isInteger(x.units) && x.units > 0 && x.marks % x.units === 0)) throw new Error(`course.json essays[${i}]: its units do not share ${x.marks} marks evenly`);
+    if (x.grid && !(x.grid.title && x.grid.opens.length)) throw new Error(`course.json essays[${i}]: its grid needs a title and the words its page opens with`);
     if (!x.criteria) return;
     const sum = x.criteria.reduce((a, c) => a + c.marks, 0);
     if (sum !== x.marks) throw new Error(`course.json essays[${i}]: its criteria add up to ${sum}, not ${x.marks}`);
@@ -529,9 +532,8 @@ export function essays(course: Course): { of: (paper: string, q: Json, section?:
   });
   return {
     of(paper, q, section) {
-      const s = course.series(paper).id, y = yearOf(paper.replace(/_paper$/, "")), sec = section ?? (typeof q.section === "string" ? q.section : undefined);
-      const parts = (q.parts as Json[]).length;
-      const hits = all.flatMap((x, i) => (x.marks === q.marks && (x.criteria || !parts) && (!x.series || x.series.includes(s)) && (!x.years || (x.years[0] <= y && y <= x.years[1])) && (!x.sections || (sec !== undefined && x.sections.includes(sec))) ? [i] : []));
+      const parts = (q.parts as Json[]).length > 0, sec = section ?? (typeof q.section === "string" ? q.section : undefined);
+      const hits = essaysFor(course, paper.replace(/_paper$/, ""), { marks: q.marks, parts, ...(sec !== undefined ? { section: sec } : {}) }).map((x) => all.indexOf(x));
       if (hits.length > 1) throw new Error(`${q.id}: course.json essays ${hits.join(" and ")} both take it`);
       if (!hits.length) return undefined;
       if (parts) throw new Error(`${q.id}: course.json essays[${hits[0]}] takes it, but it has parts`);
@@ -563,6 +565,12 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   const names = () => (nameTable ??= buildNames(course));   // (the sheets' stamps and text: only a course with sheets)
   const supp = supplements(course, out, cache, kept, indexes, names);
   let figures = 0, unplaced = 0;
+  const draw = (o: Json, of: string) => {            // (the figure files it draws: a principle's are its set's alone)
+    for (const src of new Set(sources(o))) {
+      const file = path.join(exp, src);
+      if (fs.existsSync(file)) { out.write(src, fs.readFileSync(file)); figures++; } else lost.push(`${of}: ${src}`);
+    }
+  };
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
     const at = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q);
@@ -582,13 +590,12 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     if (cs?.length) q.credits = cs; else delete q.credits;
     for (const m of Object.values((q.maths ?? {}) as Record<string, { svg: string }>)) m.svg = glyphs.use(m.svg);
     out.write(`q/${e.id}.json`, canonical(q) + "\n");
-    const files = path.join(exp, "q", e.id);
-    const have = fs.existsSync(files) ? fs.readdirSync(files).sort() : [];
-    for (const f of have) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
-    for (const src of sources(q)) if (!have.includes(src.slice(`q/${e.id}/`.length))) lost.push(`${e.id}: ${src}`);
+    draw(q, e.id);
     index.push(indexEntry(e, q, section));
     found.push({ id: e.id, paper: e.paper, pieces: pieceWords(q, chinese && at ? drawnWords(course, e.paper, at, names()) : undefined) });
   }
+  const sets = principlesFile(marking, harvest);
+  draw({ sets }, "principles.json");
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   if (graded.unused().length) throw new Error(`course.json essays ${graded.unused().join(", ")} take no question`);
   if (unplaced) throw new Error(`${unplaced} line references are not on their question's extract or sheet`);
@@ -599,7 +606,6 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     const sheets = indexes.get(e.paper.slice(0, -"_paper".length))?.supplements ?? [];
     found[i]!.sheets = sheets.filter((x) => s.includes(x.n)).map((x) => ({ n: x.n, words: sheetWords(x.text) }));
   });
-  const sets = principlesFile(marking, harvest);
   if (sets.length) out.write("principles.json", JSON.stringify({ sets }, null, 1) + "\n");
   out.write("index.json", canonical(index) + "\n");
   const { words, shared } = searchWords(found);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { typesUsed } from "../../index/principles.ts";
+import { readGrid, typesUsed } from "../../index/principles.ts";
 
 const q = (k: string, text: string, parts: string[] = []) => ({ k, text, parts });
 
@@ -45,4 +45,17 @@ test("a type named by its kind takes the command printed under its heading, a sl
     q("4", "4. How fully does Source D explain the Scottish victory?"),
   ], types);
   assert.deepEqual(Object.fromEntries(got), { 1: ["A"], 3: ["C"], 4: ["C"] });
+});
+
+test("an essay's grid: the page opening with its words and those after it turned the same way, to the questions", () => {
+  const page = (text: string, across = false) => ({ w: across ? 842 : 595, h: across ? 595 : 842, top: 40, bottom: 560, rules: [],
+    words: text.split(" ").map((t, i) => ({ text: t, box: [40 + i * 30, 50, 60 + i * 30, 60] })) });
+  const doc = (...pages: object[]) => ({ pages: pages.length, page: (p: number) => pages[p] }) as never;
+  const on = (d: never, opens: string[], stops: number[] = []) => readGrid(d, opens, new Set(stops)).map((r) => r.page);
+  const ah = doc(page("The 25 mark question"), page("25 mark question — mark ranges", true), page("Mark range", true), page("Further general advice"), page("25 mark question", true));
+  assert.deepEqual(on(ah, ["25 mark question"]), [1, 2]);
+  const cs = doc(page("Question type", true), page("Part B — Essay questions", true), page("Argument", true), page("Marking instructions for each question", true));
+  assert.deepEqual(on(cs, ["Part B"]), [1, 2]);
+  assert.deepEqual(on(doc(page("KNOWLEDGE Up to 6 marks"), page("1 The candidate")), ["KNOWLEDGE"], [1]), [0]);
+  assert.deepEqual(on(cs, ["KNOWLEDGE"]), []);
 });

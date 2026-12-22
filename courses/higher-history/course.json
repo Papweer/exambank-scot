@@ -50,8 +50,8 @@
   "COLDWAR": "The Cold War"
  },
  "essays": [
-  {"series": ["current"], "marks": 22, "criteria": [{"name": "Historical context", "marks": 3}, {"name": "Conclusion", "marks": 3}, {"name": "Use of knowledge", "marks": 6}, {"name": "Analysis", "marks": 6}, {"name": "Evaluation", "marks": 4}]},
-  {"series": ["cfe"], "marks": 20, "criteria": [{"name": "Historical context", "marks": 2}, {"name": "Conclusion", "marks": 2}, {"name": "Use of knowledge", "marks": 6}, {"name": "Analysis", "marks": 6}, {"name": "Evaluation", "marks": 4}]},
-  {"series": ["old"], "marks": 20, "criteria": [{"name": "Knowledge", "marks": 6}, {"name": "Structure", "marks": 4}, {"name": "Argument", "marks": 10, "bands": [[0, 1], [2, 3], [4, 5], [6, 7], [8, 10]]}]}
+  {"series": ["current"], "marks": 22, "grid": {"title": "Essay", "opens": ["Mark 0 marks", "Mark 3 marks"]}, "criteria": [{"name": "Historical context", "marks": 3}, {"name": "Conclusion", "marks": 3}, {"name": "Use of knowledge", "marks": 6}, {"name": "Analysis", "marks": 6}, {"name": "Evaluation", "marks": 4}]},
+  {"series": ["cfe"], "marks": 20, "grid": {"title": "Essay", "opens": ["Mark 0 marks", "Marker Mark 0 marks"]}, "criteria": [{"name": "Historical context", "marks": 2}, {"name": "Conclusion", "marks": 2}, {"name": "Use of knowledge", "marks": 6}, {"name": "Analysis", "marks": 6}, {"name": "Evaluation", "marks": 4}]},
+  {"series": ["old"], "marks": 20, "grid": {"title": "Essay", "opens": ["KNOWLEDGE Up to 6 marks"]}, "criteria": [{"name": "Knowledge", "marks": 6}, {"name": "Structure", "marks": 4}, {"name": "Argument", "marks": 10, "bands": [[0, 1], [2, 3], [4, 5], [6, 7], [8, 10]]}]}
  ]
 }

@@ -671,6 +671,12 @@ printed before the schemes' questions.
 page's foot. It is one more principle, `n` `general` (`GENERAL_N`), taken by every question (`principle:general`), kept
 once for the revision ([5_assembly.md](5_assembly.md#the-site-export)), and printed once at the front of a built paper.
 
+**Essays' grids.** `readGrid()` finds the page whose first line starts with an `opens` of a `course.json` `essays`
+entry's `grid`, and takes it and the pages after it turned the same way, to the questions. It is one more principle, of
+the entry's title. Each question the entry marks (`essaysFor()`) takes it, with the general principles and in place of
+any type its command names. A type printed before it ends at its first page. A paper with such essays and no such page is
+a problem.
+
 **Types named in bold.** A scheme with the types' heading but none read is read again: a line of `BOLD_WORDS` or fewer,
 all bold, no stop, names a type. Only as a second pass, as History's types hold bold sub-headings.
 

@@ -11,6 +11,7 @@
 //   readPrinciples(ms, start, questions, parts, ix, after?) -> { types: Principle[], used: Map<"part_q", string[]> }:
 //   from the scheme's first page to its questions' start (scheme.ts: their heading, else the first question's number);
 //   where that finds none, `after`: between the left-out questions' schemes and the first kept one's (index/run.ts)
+//   readGrid(ms, opens, stops) -> Region[]: an essay's grid (course.json's essays name the words its page opens with)
 //   typesUsed(questions, types) -> Map<question, string[]>: the types each question takes (the site export links a
 //   paper printing none to its course revision's: tools/export-site.ts)
 
@@ -117,6 +118,21 @@ function tableType(head: { words: IxWord[] }, under: readonly { words: IxWord[] 
   const command = said && `${said[0]!.toUpperCase()}${said.slice(1)}`;
   if (!named) return command ? { title: command, command: undefined } : null;
   return { title: [column[0]!, ...(/^Questions\b/.test(column[1] ?? "Questions") ? [] : [column[1]!])].join(" ").trim(), command };
+}
+
+/** an essay's grid: the first page whose first line opens with one of the words given, and the pages after it turned the
+ *  same way, to the questions (their heading, or a page of theirs: stops) */
+export function readGrid(ms: Pick<IxDoc, "pages" | "page">, opens: readonly string[], stops: ReadonlySet<number>): Region[] {
+  const out: Region[] = [];
+  for (let p = 0; p < ms.pages; p++) {
+    const page = ms.page(p), ls = lines(page), first = ls[0];
+    if (!first) continue;
+    if (!out.length && !opens.some((o) => first.text.startsWith(o))) continue;
+    if (out.length && (page.w > page.h !== ms.page(p - 1).w > ms.page(p - 1).h || stops.has(p) || ls.some((l) => STOP.test(l.text)))) break;
+    const rule = rowRuleAbove(page, first.y, 30, first.words[0]!.box[0]);   // (its table's top)
+    out.push({ page: p, rect: [0, Math.min(page.top, rule !== null ? rule - 1 : first.y - 2), page.w, page.bottom] });
+  }
+  return out;
 }
 
 export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc,

@@ -66,7 +66,7 @@
   "COMEDY": "Comedy and satire"
  },
  "essays": [
-  {"years": [2016, 2019], "marks": 25, "criteria": [{"name": "Analysis", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Evaluation", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Line of argument and conclusion", "marks": 9, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 9]]}]},
-  {"years": [2021, 2026], "marks": 25, "criteria": [{"name": "Analysis", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Evaluation", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Argument and conclusion", "marks": 9, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 9]]}]}
+  {"years": [2016, 2019], "marks": 25, "grid": {"title": "25 mark essay", "opens": ["Section 2"]}, "criteria": [{"name": "Analysis", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Evaluation", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Line of argument and conclusion", "marks": 9, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 9]]}]},
+  {"years": [2021, 2026], "marks": 25, "grid": {"title": "Essay", "opens": ["Part B"]}, "criteria": [{"name": "Analysis", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Evaluation", "marks": 8, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 8]]}, {"name": "Argument and conclusion", "marks": 9, "bands": [[0, 0], [1, 2], [3, 4], [5, 6], [7, 9]]}]}
  ]
 }
