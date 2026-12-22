@@ -30,6 +30,7 @@ const GUTTER = 6;                    // pt: a gap down a region at least this wi
 const SAME_ROW = 2;                  // pt: lines whose baselines lie this close are one row
 const BAND = 0.8;                    // of a region's lines' median height: a gap across it this tall parts it into bands
 const BARCODE = /^\*[A-Z0-9]{6,}\*$/;  // (a paper's barcode, printed as its code between stars: it names a real paper, so never on a sheet shown or printed here)
+const NUMBER = /^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/i;   // (a printed page's)
 const STAMP = { site: vocabulary().stamp.site, first: vocabulary().stamp.start.split(" ")[0]! };   // (a supplementary sheet's copy
                                      // stamp: a word naming its site, or its first word)
 export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}/${BARCODE.source}/${OVER_BARCODE}/holes${HOLE}`;   // (the cache key)
@@ -70,9 +71,10 @@ export function textLength(page: mupdf.Page): number {
  *  cited by number) keeps its printed "page NN" (61 pages had lost them) */
 interface Shown { box: Box; holes: Box[] }
 function shown(page: mupdf.Page, how: "sheet" | "book" | "supp", pg?: PageModel): Shown {
-  const [, , pw, ph] = page.getBounds(), ws = words(page), pages = ws.filter((w) => w.y0 > ph * FOOT && w.text === "page");
-  // (its number too: the word of digits after it on its row, within its height, "page 02" of N5 Mathematics' formulae list)
-  const numbered = (w: Word) => /^\d+$/.test(w.text) && pages.some((p) => Math.abs(p.y0 - w.y0) < SAME_ROW && w.x0 >= p.x1 && w.x0 - p.x1 < p.y1 - p.y0);
+  const [, , pw, ph] = page.getBounds(), ws = words(page), pages = ws.filter((w) => w.y0 > ph * FOOT && /^page$/i.test(w.text));
+  // (its number too: the digits or number word after it on its row, within its height, "page 02" of N5 Mathematics' formulae list,
+  //  "Page two" of Higher English 2015's passages)
+  const numbered = (w: Word) => NUMBER.test(w.text) && pages.some((p) => Math.abs(p.y0 - w.y0) < SAME_ROW && w.x0 >= p.x1 && w.x0 - p.x1 < p.y1 - p.y0);
   // (a copy's stamp: every word on its row, its own page number too, as a drawing to the page's edge keeps the cut below it)
   const stamps = how === "supp" ? ws.filter((w) => w.y0 > ph * FOOT && (w.text.includes(STAMP.site) || w.text === STAMP.first)) : [];
   const stamped = (w: Word) => stamps.some((s) => Math.abs(s.y0 - w.y0) < SAME_ROW);

@@ -58,3 +58,12 @@ test("a sheet shown to its foot loses its footer's \"page\" and the number after
   assert.ok(got.h > 827.6, String(got.h));                                       // (down to its foot: its corner marks, the footer at 814 to 827.6)
   assert.ok(!runs.some((s) => /\bpage\b|^02$/.test(s)), runs.slice(-4).join(" | "));   // (its powers' 2s are runs of their own)
 });
+
+for (const [paper, footer] of [["modern_2015_supp", "Page two"], ["modern_2016_supp", "Page 02"]] as const)
+  test(`a supplementary sheet loses a footer with a capital, its number in words or digits: "${footer}" (Higher English)`, () => {
+    const english = loadCourse("higher-english"), doc = mupdf.Document.openDocument(fs.readFileSync(english.pdf(paper)), "application/pdf"), page = doc.loadPage(1);
+    const model = loadDoc(english, paper, buildNames(english)), got = sheetPage(page, model.page(1), model.dirs, "supp");
+    const runs = (JSON.parse(new TextDecoder().decode(got.text)) as { runs: { s: string; y: number }[] }).runs;
+    assert.ok(runs.length > 20, String(runs.length));
+    assert.deepEqual(runs.filter((r) => r.y > 810).map((r) => r.s), []);
+  });
