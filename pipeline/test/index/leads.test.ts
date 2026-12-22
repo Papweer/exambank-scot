@@ -6,6 +6,7 @@ import { loadCourse } from "../../core/course.ts";
 import { ixDoc } from "../../index/doc.ts";
 import { readOverrides, readParts } from "../../index/parts.ts";
 import { findQuestions } from "../../index/questions.ts";
+import { indexPaper } from "../../index/run.ts";
 import { readScheme } from "../../index/scheme.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
@@ -26,6 +27,26 @@ test("the coherence line is the lead of the question it names (old Higher Biolog
   const qs = questions("higher-biology", "old_higher_2010"), part = qs.find((x) => x.text.includes("available for coherence"))!.part;   // (its
   assert.ok(!textOf(qs, 1, part).includes("available for coherence"));                                                                 //  essays, a part of their own)
   assert.ok(textOf(qs, 2, part).includes("In question 2, ONE mark is available for coherence"));
+});
+
+test("a line sending the reader to the passage is the lead of the question under it (Higher French 2026, Higher Latin 2015)", () => {
+  const c = loadCourse("higher-french"), { file } = indexPaper(c, "modern_2026", buildNames(c));
+  const reading = file.questions.filter((q) => q.part === 1), at = (q: number) => reading.find((x) => x.q === q)!;
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((q) => (at(q).lines ?? []).map((l) => [l.from, l.to])),
+    [[[1, 3]], [[4, 7]], [[8, 11]], [[12, 18]], [[19, 32]], [[33, 37]], []]);
+  assert.ok(!at(6).text!.includes("as a whole") && at(7).text!.startsWith("Now consider the article as a whole."));
+  const latin = questions("higher-latin", "modern_2015");
+  assert.ok(!textOf(latin, 8).includes("Turn to PAGE TEN") && textOf(latin, 9).startsWith("Turn to PAGE TEN of the Prescribed Text."));
+  assert.ok(textOf(latin, 11).endsWith("as a whole."), "a question's own last words stay in it");
+  assert.ok(!textOf(latin, 4).includes("Turn to PAGES") && textOf(latin, 5).startsWith("Turn to PAGES SEVEN and EIGHT of the Prescribed Text."));
+  assert.ok(textOf(latin, 8).startsWith("Turn to PAGE NINE of the Prescribed Text."), "a section's first question keeps its own");
+  assert.deepEqual(latin.find((q) => q.q === 7)!.regions.map((r) => r.page), [1], "the question before keeps no empty strip over it");
+});
+
+test("a lead-in is read apart from the page's heading beside it, and from its question's own raised line (AH German 2016 Q3, Higher German 2024 Q10)", () => {
+  assert.ok(textOf(questions("ah-german", "modern_2016"), 3).startsWith("Re-read lines 23–34."));
+  const higher = questions("higher-german", "modern_2024");
+  assert.ok(!textOf(higher, 9).includes("lines 44") && textOf(higher, 10).startsWith("Re-read lines 44 – 46."));
 });
 
 test("material its title numbers stays with that question, past its last mark (Higher Geography 2016)", () => {

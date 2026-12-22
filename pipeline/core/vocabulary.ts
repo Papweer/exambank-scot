@@ -46,7 +46,7 @@ interface VocabularyFile {
     schemeCover: string;                          // a word of Paper 2's scheme cover, beside paperTwo (scheme.ts)
     translate: string;                            // a rubric whose passage is one question, translated whole (questions.ts)
     writeTask: string;                            // a piece of writing's length, "120–150 words": the end of a task numbered by none (questions.ts)
-    leadIn: string;                               // a line over a question's number leading into it, its material's pages named (questionregions.ts)
+    leadIn: string;                               // a line over a question's number sending the reader to its material (questionregions.ts)
   };                                              // (docs/converter/2_index.md, "Questions")
   stamp: { start: string; site: string; end: string };   // the copy's stamp in a page's margin (scotpapers.com's): its
                                                   // first words, the site it names, its last word

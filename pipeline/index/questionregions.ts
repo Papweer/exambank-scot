@@ -186,13 +186,17 @@ export function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void
   for (const q of questions) {                     //  it, the question before ending above: AH Latin's "Consider Letter 6 by
     const s = q.regions[0];                        //  Cicero (Prescribed Text, page 05).")
     if (!s || s.page !== q.page) continue;
-    const above = linesOf(ix.page(s.page)).filter((l) => l.y < q.box[1] - 1 && q.box[1] - l.y < LEAD_REACH && l.words[0]!.box[0] >= s.rect[0] - 2).slice(-2);
-    const at = above.length && lead.test(above.at(-1)!.text.trim()) ? above.at(-1)
-      : above.length === 2 && above[1]!.y - above[0]!.y < LEAD_GAP && lead.test(`${above[0]!.text.trim()} ${above[1]!.text.trim()}`) ? above[0]
+    const above = linesOf(ix.page(s.page)).flatMap((l) => {   // (furniture on its line is none of it: "MARKS" at a page's top)
+      const ws = l.words.filter((w) => !w.furn);
+      return ws.length ? [{ y: roundEven(Math.min(...ws.map((w) => w.box[1]))), text: ws.map((w) => w.text).join(" ").trim(), first: ws[0]!.box }] : [];
+    }).filter((l) => (l.first[1] + l.first[3]) / 2 < q.box[1] && q.box[1] - l.y < LEAD_REACH && l.first[0] >= s.rect[0] - 2).slice(-2);
+    const at = above.length && lead.test(above.at(-1)!.text) ? above.at(-1)
+      : above.length === 2 && above[1]!.y - above[0]!.y < LEAD_GAP && lead.test(`${above[0]!.text} ${above[1]!.text}`) ? above[0]
       : undefined;
     if (!at) continue;
     const y = at.y;
-    for (const o of questions) if (o !== q) o.regions = o.regions.map((r): Region => (r.page === s.page && r.rect[1] < y && y < r.rect[3] ? { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y - 4] } : r));
+    for (const o of questions) if (o !== q) o.regions = o.regions.map((r): Region => (r.page === s.page && r.rect[1] < y && y < r.rect[3] ? { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y - 4] } : r))
+      .filter((r, k) => k === 0 || r.page !== s.page || !empty(ix, r.page, r.rect));   // (a page's strip over the lead, nothing printed there: Higher Latin 2015 Q7's)
     s.rect[1] = Math.min(s.rect[1], y - 3);
   }
 }

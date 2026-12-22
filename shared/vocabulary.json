@@ -650,7 +650,7 @@
   "schemeCover": "Marking",
   "translate": "^Read the following passage carefully\\b.*\\btranslate\\b",
   "writeTask": "\\b\\d{2,3}\\s*[–−-]\\s*\\d{2,3}\\s*(?:words|characters|mots|Wörter|palabras|parole)\\b",
-  "leadIn": "^(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–−-]|and)\\s*\\d+)?\\)(?:\\s+by\\s+[A-Z][a-z]+)?\\.?$"
+  "leadIn": "^(?:(?:Consider|Refer to)\\b.*\\bpages?\\s+\\d+(?:\\s*(?:[–−-]|and)\\s*\\d+)?\\)(?:\\s+by\\s+[A-Z][a-z]+)?|Re[-‑]?read\\s+lines?\\s+\\d+(?:\\s*[–—−‑-]\\s*\\d+)?|Now\\s+consider\\s+the\\s+(?:article|text)\\s+as\\s+a\\s+whole|Turn\\s+to\\s+(?:PAGE|[Pp]age)[Ss]?\\s+[A-Z][A-Z-]+(?:(?:,|\\s+(?:and|AND|to|TO))\\s+(?:PAGE\\s+)?[A-Z][A-Z-]+)*\\s+of\\s+the\\s+Prescribed\\s+Text)\\s*\\.?$"
  },
  "stamp": {
   "about": "The copy's stamp in a page's bottom margin (scotpapers.com's, on the papers taken from it): its first words, the site it names and its last word; furniture, never a sheet's words, cut from what the site shows of a sheet",
