@@ -256,8 +256,8 @@ binding its printed Paper 1 second names that cover's words in the course's voca
 **Set-up lines (G8).** "Questions 24 and 25 refer …" (`setupHead`, numbers joined by "and", "to", a dash or commas, then
 a `setupVerbs` word, a colon, or the first named numbered on the next line: ESOL's "Questions 5–7: Choose …") above the
 first named question goes with it; the others named take a first region from there to its number line, and the question
-before ends above the line. On a two-column page a block running over the gutter (`overGutter()`) spans the page. A line
-above a part's question 1 matching `ahead` starts that question. A lead-in (`leadIn`) on the line over a question's
+before ends above the line, keeping no empty strip of a page it runs on to. On a two-column page a block running over the
+gutter (`overGutter()`) spans the page. A line above a part's question 1 matching `ahead` starts that question. A lead-in (`leadIn`) on the line over a question's
 number, or wrapped over the two, starts that question, and the question before ends above it, keeping no empty strip of
 a page. It is a line sending the reader to the material: "Consider Letter 6 by Cicero (Prescribed Text, page 05).",
 "Re-read lines 12–18.", "Now consider the article as a whole." or "Turn to PAGE SIX of the Prescribed Text."

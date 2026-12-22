@@ -43,6 +43,13 @@ test("a line sending the reader to the passage is the lead of the question under
   assert.deepEqual(latin.find((q) => q.q === 7)!.regions.map((r) => r.page), [1], "the question before keeps no empty strip over it");
 });
 
+test("a question keeps no empty strip over the next ones' set-up at a page's top (AH Biology 2016 Q3, N5 Chemistry 2024 Q15)", () => {
+  for (const [course, q, page] of [["ah-biology", 3, 2], ["n5-chemistry", 15, 6]] as const) {
+    const paper = course === "ah-biology" ? "modern_2016" : "modern_2024", found = questions(course, paper).find((x) => x.q === q && x.part === 1)!;
+    assert.deepEqual(found.regions.map((r) => r.page), [page]);
+  }
+});
+
 test("a lead-in is read apart from the page's heading beside it, and from its question's own raised line (AH German 2016 Q3, Higher German 2024 Q10)", () => {
   assert.ok(textOf(questions("ah-german", "modern_2016"), 3).startsWith("Re-read lines 23–34."));
   const higher = questions("higher-german", "modern_2024");

@@ -166,7 +166,7 @@ export function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void
       for (const q of questions) {                 // (the question before ends above them; a region of it starting at
         if (q === first) continue;                 //  them, a column's top, is none: old AH Chemistry 2010 Q19)
         q.regions = q.regions.map((s): Region => (s.page === p && (across || (s.rect[0] - 2 <= x && x <= s.rect[2])) && s.rect[1] < y + 2 && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
-          .filter((s) => s.rect[3] - s.rect[1] > 6);
+          .filter((s, i) => s.rect[3] - s.rect[1] > 6 && (i === 0 || s.page !== p || !empty(ix, p, s.rect)));   // (nor is a page's strip over them, nothing printed there: AH Biology 2016 Q3's)
       }
       const block = (): Region => ({ page: p, rect: across ? [0, y - 4, ix.page(p).w, foot] : [x0, y - 4, x1, top] });
       if (across) first.regions.unshift(block()); else first.regions[0]!.rect[1] = y - 4;
