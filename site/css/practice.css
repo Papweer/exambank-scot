@@ -156,8 +156,13 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-scroll > :is(.desk, .sp-frame, .src-stack) { flex: 1 1 auto; min-height: 0; }   /* (the panel's height: room for a zoom) */
 .pr-scroll .desk { --dpt: 8px; --dpx: var(--pad); }
 .pr-scroll .sp-scroll { margin: 0; padding: 8px var(--pad); }
-.pr-marks-panel { flex: none; max-height: 45%; border-radius: 0; box-shadow: 0 -1px var(--surface1); overflow-y: auto; overscroll-behavior-y: none; }
-.pr-marks-panel .pr-pmark:first-child { padding-top: 0; border-top: 0; }
+.pr-marks-panel { flex: none; display: flex; flex-direction: column; max-height: 45%; border-radius: 0; box-shadow: 0 -1px var(--surface1); }
+.pr-marks-panel > .panel-head { flex: none; }
+.pr-marks-panel > .panel-body { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }
+.pr-marks-panel .pr-mfold { margin-right: -6px; }
+.pr-mtotal { display: none; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.pr-marks-panel.folded .pr-mtotal { display: inline; }
+.pr-marks-panel.folded > .panel-body { display: none; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
 /* marking: the answer grid, a row of letters for each question, its number lit for the one shown */
 .pr-gridpanel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }
@@ -177,7 +182,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-nums[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--base); }
 .pr-nums[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--base); }
 .pr-nums[data-off="true"] { opacity: .5; filter: grayscale(1); }   /* (an either/or's alternative not counted: still there to mark) */
-.pr-num { flex: 1 1 auto; min-width: 22px; width: calc(var(--ctl-sm) + 4px); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--surface0); border-radius: 0;
+.pr-num { flex: 1 1 auto; min-width: 22px; width: var(--num); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--surface0); border-radius: 0;
           background: var(--base); color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s, border-color .12s; }
 .pr-num:first-child { margin-left: 0; border-radius: var(--r-btn) 0 0 var(--r-btn); }
 .pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
@@ -189,14 +194,16 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-band { display: inline-flex; }
 .pr-nums.banded .pr-num { flex: none; }
 .pr-mark-label { font-weight: 600; }
-.pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
-.pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 6px; border-top: 1px solid var(--surface1); }
-.pr-pmarks.named { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: end; }   /* (criteria: names in a column, the bars' 0s lined up) */
-.pr-pmarks.named .pr-pmark:not(.pr-total) { display: contents; }
-.pr-pmarks.named .pr-plabel { padding-bottom: 5px; }
-.pr-pmarks.named .pr-nums { justify-self: start; }
-.pr-pmarks.named .pr-total { grid-column: 1 / -1; }
-.pr-plabel { min-width: 58px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* down columns as wide as the longest bar (--nums: its numbers; --chars: the longest name's letters), the total under them */
+.pr-pmarks { --num: calc(var(--ctl-sm) + 4px); --name: calc(var(--chars) * 1ch); flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
+.pr-parts { columns: calc(var(--name) + 10px + var(--nums) * var(--num)); column-gap: 20px; margin-block: -3px; }
+.pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pr-parts > .pr-pmark { break-inside: avoid; padding-block: 3px; }
+.named > .pr-parts { columns: auto; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: end; margin: 0; }   /* (criteria: names in a column, the bars' 0s lined up) */
+.named > .pr-parts > .pr-pmark { display: contents; }
+.named .pr-plabel { min-width: 0; padding-bottom: 5px; }
+.named .pr-nums { justify-self: start; }
+.pr-plabel { min-width: var(--name); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-total { font-variant-numeric: tabular-nums; }
 
 /* ---------- a paper: its bar, the clock in the corner ---------- */
@@ -312,7 +319,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
    one Sheets button for them all (their tabs choose) and no full screen. One at a time: End, the progress ("3 of 5")
    and Share at the top, Previous, Sheets and Next at the foot over the phone's tabs, in reach of a thumb; the marks
    one line at the foot (their total and Full marks) until opened. A paper's clock in its strip, its Finish so named */
-.pr-onefoot, .pr-runbar [data-v="all"], .pr-mfold, .pr-mtotal { display: none; }
+.pr-onefoot, .pr-runbar [data-v="all"] { display: none; }
 @container app (max-width: 719px) {
   .app:has(.pr-onefoot) .main { --pr-foot: calc(var(--ctl) + 17px); }   /* (the foot's height: what is held over it moves up) */
   .main:has(> .pr-onepage) { padding-top: 0; padding-bottom: calc(8px + var(--bottom-h, 0px) + var(--pr-foot, 0px)); }
@@ -344,9 +351,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
   .pr-whead .iconbtn { display: inline-grid; } .pr-wtab .pr-tabx { display: none; } .pr-wtab [role="tab"] { padding-right: 11px; }   /* (one Close for all: back to the question) */
   .pr-work > .pr-win { grid-row: 2; }
   .pr-marks-panel .panel-head { flex-wrap: nowrap; gap: 4px; } .pr-marks-panel .panel-title { flex: 1; }
-  .pr-marks-panel .pr-opt { display: none; } .pr-marks-panel .pr-mtotal { display: inline; margin-left: 6px; font-variant-numeric: tabular-nums; }
-  .pr-mfold { display: inline-grid; margin-right: -6px; }
-  .pr-marks-panel.folded > .panel-body { display: none; }
+  .pr-marks-panel .pr-opt { display: none; } .pr-marks-panel .pr-mtotal { display: inline; }
   .pr-runbar .pr-timer { position: static; padding: 0; border: 0; background: none; box-shadow: none; }
   .pr-runbar .pr-time { white-space: nowrap; }
   .pr-runbar:not(.pr-onebar) { gap: 4px; }               /* (room for a long clock: "2:29:59 left") */

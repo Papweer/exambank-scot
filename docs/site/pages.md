@@ -471,9 +471,11 @@ carries them ([My library](#my-library)).
   - a tick-box question (`ticks`) keeps its printed boxes: each option a button, drawing a ✓ in the box (`at`,
     `.q-tick`), marked as a letter is. Several ticks in one part stay self-marked.
   - a written question takes the whole width, with Show the marking scheme in its head (M shows and hides it): a window
-    beside it ([The windows](#the-windows-beside-the-questions-renderwins)), with Your marks at its foot, on a phone one
-    line (`PR.marksOpen`).
-- **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). A series' `halves` goes in halves.
+    beside it ([The windows](#the-windows-beside-the-questions-renderwins)), with Your marks at its foot. A button folds
+    them to one line, their total and Full marks, on a phone folded to start with (`marksOpen`).
+- **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). The
+  parts go down as many columns as fit, each as wide as the question's longest bar, with the total under them
+  (`partsMarkHtml`). A series' `halves` goes in halves.
 - **An essay** with `criteria` has a bar per criterion, named, the names in a column (`markParts`: parts `c1`…; one
   criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the

@@ -23,7 +23,7 @@ const PR = {
   wins: [], recent: [],                                    // the sheets open as windows, in their tabs' order; the windows last brought to the front, the latest first
   resultsY: 0,                                             // the results' scroll
   z: 1,                                                    // a paper's pages' size at rest, px per pt (prFit)
-  marksOpen: false,                                        // a phone's marks panel opened from its one line (answerHtml)
+  marksOpen: null,                                         // Your marks open or folded to its one line (null: not chosen, marksOpen)
   allTopics: false, allSets: false,                        // Your practice: every topic shown, every past set listed
 };
 // The filters' choices are Browse's (browse.js: B.sel, kept for each course there), so a filter chosen on either page is
@@ -510,12 +510,13 @@ function answerHtml() {                                    // multiple choice's 
     }).join("")}</div>`}
     ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Incorrect: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The correct box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div></section>`;
 }
-// The marking scheme's window: the scheme scrolls on its own, the marks in view under it (a phone's one line, its total
-// and Full marks, until opened)
+// The marking scheme's window: the scheme scrolls on its own, the marks in view under it, or folded to one line, its
+// total and Full marks (a phone's, until opened)
+const marksOpen = () => PR.marksOpen ?? state.mode !== "phone";
 function schemeHtml() {
   const i = PR.run.i;
   return `<div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${i}"></div></div>
-    <section class="panel pr-marks-panel scrolls${PR.marksOpen ? "" : " folded"}"><div class="panel-head"><h2 class="panel-title">Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(i)}</span></h2>${
+    <section class="panel pr-marks-panel scrolls${marksOpen() ? "" : " folded"}"><div class="panel-head"><h2 class="panel-title">Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(i)}</span></h2>${
       btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${i}"` })}${marksFold()}</div><div class="panel-body">${partsMarkHtml(i)}</div></section>`;
 }
 // Marking, a step of multiple choice as the answer grid: a row of letters for each question, your answer red where it is
@@ -533,7 +534,7 @@ function mcGridHtml(ks) {
     <div class="panel-body"><div class="pr-grid">${ks.map(row).join("")}</div></div></section>`;
 }
 const marksSum = i => { const it = PR.run.items[i], got = prScore(it); return `${got == null ? "–" : markStr(got)} / ${itemMarks(it)}`; };
-const marksFold = () => iconbtn(PR.marksOpen ? "down" : "up", PR.marksOpen ? "Hide the marks" : "Show the marks", `data-act="pr-mfold" aria-expanded="${PR.marksOpen}"`, "pr-mfold");
+const marksFold = () => iconbtn(marksOpen() ? "down" : "up", marksOpen() ? "Hide the marks" : "Show the marks", `data-act="pr-mfold" aria-expanded="${marksOpen()}"`, "pr-mfold");
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
 // mark, in its colour (green full marks, amber some, red none), a thin light line between the marks; in halves where
 // its scheme gives half marks (0, ½, 1, 1½…); an essay's in its scheme's bands, a short bar each
@@ -550,8 +551,8 @@ function totalHtml(i) {
   return `<span class="pr-mark-label">Total</span> ${got == null ? `<span class="dim">– / ${itemMarks(it)}</span>` : `<b>${markStr(got)}</b> <span class="dim">/ ${itemMarks(it)}${open ? ` · ${plural(open, "part")} not marked` : ""}</span>`}`;
 }
 function partsMarkHtml(i) {                                // one at a time: each part's mark, in a panel under the scheme
-  const ps = markParts(PR.run.items[i]);
-  return `<div class="pr-pmarks${ps.some(p => p.name) ? " named" : ""}">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${esc(markName(p))}</span>${numsHtml(i, p)}</div>`).join("")}
+  const ps = markParts(PR.run.items[i]), most = of => Math.max(...ps.map(of));
+  return `<div class="pr-pmarks${ps.some(p => p.name) ? " named" : ""}" style="--nums:${most(p => markSteps(i, p.marks).length)};--chars:${most(p => markName(p).length)}"><div class="pr-parts">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${esc(markName(p))}</span>${numsHtml(i, p)}</div>`).join("")}</div>
     ${ps.length > 1 ? `<div class="pr-pmark pr-total" id="pr-total-${i}">${totalHtml(i)}</div>` : ""}</div>`;
 }
 function setPartMark(i, part, v) {
@@ -1415,8 +1416,8 @@ document.addEventListener("click", ev => {
     case "pr-scheme": return showScheme(!schemeShown());
     case "pr-star": toggleStar(d.id); for (const b of $$(`[data-act="pr-star"][data-id="${d.id}"]`)) b.outerHTML = prStar(d.id); return;
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);
-    case "pr-mfold": {                                     // (a phone's marks: their one line, or the bars)
-      PR.marksOpen = !PR.marksOpen;
+    case "pr-mfold": {                                     // (the marks: their one line, or the bars)
+      PR.marksOpen = !marksOpen();
       $(".pr-marks-panel").classList.toggle("folded", !PR.marksOpen);
       t.outerHTML = marksFold();
       return $(".pr-mfold")?.focus();

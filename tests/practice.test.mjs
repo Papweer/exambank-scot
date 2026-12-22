@@ -100,6 +100,48 @@ web("opening the scheme and a sheet covers nothing and leaves the question as it
   assert.ok(await wider(page) <= 0, "no wider than the screen");
 });
 
+// 2026 Paper 2 Question 1: 25 comprehension questions of 2 marks each
+web("a question of many parts leaves its scheme most of the window, with every part's marks in reach", { at: "higher-latin/practice#s-~modern_2026_p2_q1!!1", ...IPAD }, async page => {
+  await page.tap('[data-act="pr-start"]');
+  await page.tap('[data-act="pr-scheme"]');
+  await page.waitForSelector(".pr-win .sheet");
+  await settled(page);
+  const [win] = await boxes(page, ".pr-win"), [scheme] = await boxes(page, ".pr-win .pr-scroll"), full = (await boxes(page, '[data-act="pr-full"]'))[0];
+  assert.ok(scheme.height > win.height * 0.5, `the scheme has ${scheme.height} of ${win.height} px`);
+  const bars = await boxes(page, ".pr-nums");
+  assert.equal(bars.length, 25, "a bar for every part");
+  assert.ok(bars.filter(b => Math.abs(b.top - bars[0].top) <= 1).length > 1, "bars side by side");
+  assert.ok(Math.abs(bars[1].left - bars[0].left) <= 1 && bars[1].top >= bars[0].bottom, "the parts go down a column, then on to the next");
+  const [total] = await boxes(page, ".pr-total");
+  assert.ok(bars.every(b => b.bottom <= total.top), "the total under every column");
+  assert.ok(bars.every(b => b.left >= win.left && b.right <= win.right), "none past the window's edges");
+  assert.ok(bars.every((a, i) => bars.every((b, k) => i === k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)), "none over another");
+  await mark(page, { 1: 2, 25: 1 }, "tap");                // (the last scrolled to)
+  await shows(page, "Total 3 / 50");
+  assert.ok(near((await boxes(page, '[data-act="pr-full"]'))[0], full), "Full marks stays where it was");
+});
+
+// 2026 Paper 2 Questions 1 and 2
+web("the marks fold away to leave the scheme the window, and stay as they were", { at: "higher-physics/practice#s-A1BA1C!!1" }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await page.waitForSelector(".pr-win .sheet");
+  await settled(page);
+  await mark(page, { "a.ii": 1 });
+  const [before] = await boxes(page, ".pr-win .pr-scroll"), [win] = await boxes(page, ".pr-win");
+  await page.click('[data-act="pr-mfold"]');
+  await gone(page, ".pr-nums");
+  await shows(page, "1 / ", ".pr-marks-panel");
+  const [after] = await boxes(page, ".pr-win .pr-scroll");
+  assert.ok(after.height > before.height + 40 && after.height > win.height - 70, `the scheme has ${after.height} of ${win.height} px, from ${before.height}`);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector('[data-act="pr-star"][data-id="modern_2026_p2_q2"]');
+  await gone(page, ".pr-nums");
+  await page.keyboard.press("ArrowLeft");
+  await page.click('[data-act="pr-mfold"]');
+  await page.waitForSelector('[data-act="pr-pmark"][data-part="a.ii"][data-v="1"][aria-pressed="true"]');
+});
+
 web("a set can be done on a phone by touch", { at: SET, ...PHONE }, async page => {
   await page.tap('[data-act="pr-start"]');
   await page.locator('[data-act="pr-choose"][data-v="A"]').last().tap();
