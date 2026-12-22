@@ -75,7 +75,8 @@
    wide as nothing until it is open (--pr-wins, each window's --col: practice.js winsWidths, renderWins), its gap its own
    margin. A section is its head over its windows, those behind a tab under the one in front */
 .pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--pr-wins,); }
-.pr-work > .fades { animation: win-in .12s ease-out; }     /* (a section just opened: what is on the page already takes its place at once) */
+.pr-work > .fades { animation: win-in .12s ease-out; }     /* (a section just opened on a narrow page; a wide one's slide: practice.js, winsSlide) */
+.app:has(.pr-onepage) { overflow-x: clip; }                /* (a window sliding in from past the screen's edge) */
 @keyframes win-in { from { opacity: 0; } }
 .pr-work.mcq { --c-ans: calc(232px + var(--gap)); }
 .pr-work.grid { --c-ans: auto; }                           /* (marking: the answer grid's width) */

@@ -881,9 +881,12 @@ function winEl(id) {                                       // a window, drawn un
   winEls.set(id, el);
   return el;
 }
-function renderWins() {
+const winScrolled = el => { for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at; };   // (taken off the page, a frame forgets its scroll)
+function renderWins({ still, dropped } = {}) {             // (still: nothing slides)
   const work = $(".pr-work");
   if (!work) return winEls.clear();
+  winsSettle();
+  if (work._open && !still && prWide() && !matchMedia("(prefers-reduced-motion: reduce)").matches) winsFrom ??= { parts: winsLook(work), dropped };
   const groups = winGroups(), open = groups.flat(), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
@@ -895,7 +898,7 @@ function renderWins() {
     for (const h of $$(":scope > .pr-whead", work)) h.remove();
     let at = [...work.children].findLast(el => !el.matches(".pr-win"));
     for (const [k, g] of groups.entries()) {
-      const front = winFront(g), col = String(k + 3), fades = !g.some(id => was.includes(id));   // (a new section; a tab joining one is there at once)
+      const front = winFront(g), col = String(k + 3), fades = !prWide() && !g.some(id => was.includes(id));   // (a new section; a tab joining one is there at once)
       const put = el => { el.classList.toggle("fades", fades); el.style.setProperty("--col", col); if (at.nextElementSibling !== el) at.after(el); at = el; };
       put(html(`<div class="panel panel-head pr-whead">${g.length > 1 ? tabs(g.map(id => [id, esc(name(id, true))]), front, "pr-tab", "choice") : `<h2 class="panel-title" data-v="${front}">${esc(name(front))}</h2>`}${iconbtn("x", "Close", `data-act="pr-close" data-v="${front}"`)}</div>`).firstChild);
       for (const id of g) {
@@ -904,7 +907,7 @@ function renderWins() {
         const moved = at.nextElementSibling !== el;
         put(el);
         el.classList.toggle("behind", id !== front);
-        if (moved) for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at;   // (taken off the page, a frame forgets its scroll)
+        if (moved) winScrolled(el);
       }
     }
   });
@@ -917,6 +920,7 @@ function renderWins() {
   drawDesks(work);
   if (winsDrawn === JSON.stringify(groups)) winsWidths(groups);   // (else drawn again for the scheme's width)
   work._open = open;
+  if (winsFrom) winsSoon(work);
 }
 document.addEventListener("scroll", ev => { const v = ev.target; if (v.closest?.(".pr-win")) v._at = [v.scrollLeft, v.scrollTop]; }, { capture: true, passive: true });
 addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() => { winsFit(); }); }, { passive: true });
@@ -929,7 +933,7 @@ function winsFit() {
   else if (q?._fit) Object.assign(winPt, { q: q._fit.w, sides: $(".pr-spanel", work).offsetWidth - sheetRoom(q) });
   if (ms?._fit) winPt.ms = ms._fit.w;
   const groups = winGroups();
-  if (JSON.stringify(groups) === winsDrawn) winsWidths(groups); else renderWins();
+  if (JSON.stringify(groups) === winsDrawn) winsWidths(groups); else renderWins({ still: true });
 }
 // Where the page is wide, each section its least width and a share of the room left, up to its pages at the question's
 // size: beside the scheme all grow together, beside sheets alone the question first. What is over is a map's, then the
@@ -954,6 +958,104 @@ function winsWidths(groups) {
   root.setProperty("--pr-wins", w.map(x => `${x}px`).join(" "));
   root.setProperty("--pr-wins-w", `${sum(w, x => x)}px`);
   for (const t of $$(".pr-whead .tabs")) t.classList.toggle("over", t.scrollWidth > t.clientWidth);
+}
+
+// ---------- the windows' slide ----------
+// Where the page is wide, a window opened slides in from the screen's right edge, or from behind the next one, one closed
+// slides out, and the question and the others go with them from their old places and widths to their new. The new layout
+// is made at once; only what is drawn moves
+const WINS_MS = 120, WINS_FRAME = 34;                     // (ms: the slide, and the most of it in one frame)
+const WIN_PAGE = ".sheet:not(.pr-qsheet), .sp-page, .bd-page";
+let winsFrom = null, winsRuns = [], winsUndo = [];         // the places before a change not slid yet; the slide under way, what ends it
+// the question, its answer and each section: {ids, els, l, w, boxes, page, ends}, its page and what keeps to its right edge
+// (its buttons) from its own left
+function winsLook(work) {
+  const at = (el, by = 0) => { const b = el.getBoundingClientRect(); return { l: b.left - by, t: b.top, w: b.width, h: b.height }; };
+  const part = (ids, els) => {
+    const b = at(els.at(-1)), page = $(WIN_PAGE, els.at(-1));
+    return { ids, els, l: b.l, w: b.w, boxes: els.map(el => at(el)), page: page && at(page, b.l),
+             ends: els.flatMap(el => $$(":scope > .iconbtn, :scope > .pr-qhead > *, .ink-anchor", el)).map(el => [el, at(el, b.l).l]) };
+  };
+  return [...$$(":scope > :is(.pr-spanel, .pr-paper, .pr-answer)", work).map(el => part([el.matches(".pr-answer") ? "answer" : "q"], [el])),
+    ...$$(":scope > .pr-whead", work).map((head, k) => { const ids = JSON.parse(winsDrawn)[k]; return part(ids, [head, ids.map(id => winEls.get(id)).find(el => el?.matches(":not(.behind)"))]); })];
+}
+function winsSettle() {
+  const runs = winsRuns, undo = winsUndo;
+  winsRuns = [];
+  winsUndo = [];
+  for (const a of runs) a.cancel();
+  for (const f of undo) f();
+}
+function winsSoon(work) {                                  // (once the pages are fitted to the new widths, before they are painted)
+  requestAnimationFrame(() => {
+    const obs = new ResizeObserver(() => { obs.disconnect(); winsSlide(work); });
+    if (winsFrom) obs.observe(work);
+  });
+}
+function winsSlide(work) {
+  const from = winsFrom;
+  winsFrom = null;
+  if (!from || !work.isConnected) return;
+  winsSettle();
+  const was = from.parts, now = winsLook(work), runs = winsRuns;
+  const go = (el, a, b) => { const run = el.animate([{ ...a, zIndex: 1 }, { ...b, zIndex: 1 }], { duration: WINS_MS, easing: "cubic-bezier(.4,0,.2,1)" }); run.pause(); runs.push(run); };
+  const like = (p, list) => list.find(x => x.ids.some(id => p.ids.includes(id)));
+  const next = (p, list, others) => { for (const x of list.slice(list.indexOf(p) + 1)) { const o = like(x, others); if (o) return o.l; } return innerWidth + 8; };   // (where a section comes from or goes)
+  const x = px => ({ transform: `translateX(${px}px)` });
+  for (const p of now) {
+    const old = like({ ids: p.ids.filter(id => id !== from.dropped) }, was);
+    if (p.ids.length === 1 && p.ids[0] === from.dropped) continue;   // (its place was marked before it was let go)
+    if (old) winsMorph(p, old, go, x);
+    else for (const el of p.els) go(el, x(next(p, now, was) - p.l), x(0));
+  }
+  for (const p of was) if (!like(p, now)) p.els.forEach((el, k) => {   // (closed: put back over its old place until it is gone)
+    const b = p.boxes[k];
+    el.inert = true;
+    el.classList.remove("fades");
+    el.style.cssText = `position: fixed; left: 0; top: 0; width: ${b.w}px; height: ${b.h}px; margin: 0; box-sizing: border-box;`;
+    work.before(el);
+    winsUndo.push(() => el.remove());
+    const o = el.getBoundingClientRect();
+    Object.assign(el.style, { left: `${b.l - o.left}px`, top: `${b.t - o.top}px` });
+    winScrolled(el);
+    go(el, x(0), x(next(p, was, now) - p.l));
+  });
+  if (!runs.length) return winsSettle();
+  // One clock for all, set frame by frame: a browser left to run them moves the clips and the rest on two threads, and the
+  // edges drift apart. A slow frame, such as the first of the new layout, holds the slide back and skips none of it
+  let at = -2 * WINS_FRAME, t = performance.now();
+  const frame = () => {
+    if (winsRuns !== runs) return;
+    const n = performance.now();
+    at += Math.min(n - t, WINS_FRAME);
+    t = n;
+    if (at >= WINS_MS) return winsSettle();
+    for (const a of runs) a.currentTime = Math.max(0, at);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+// A panel from its old place and width to its new: laid out at the wider of the two and its right edge moved by a clip, so
+// that nothing in it is cut off or laid out again on the way
+function winsMorph(p, old, go, x) {
+  const narrows = old.w > p.w, most = Math.max(old.w, p.w), page = $(".zm-doc, .sp-doc, .bd-doc", p.els.at(-1));
+  if (Math.abs(old.w - p.w) <= 1 && Math.abs(old.l - p.l) <= 1) return;
+  const way = (el, a, b) => narrows ? go(el, a, b) : go(el, b, a);   // (from the layout it has, or to it)
+  for (const el of p.els) {
+    const round = getComputedStyle(el).borderRadius, edge = w => ({ clipPath: `inset(0px ${most - w}px 0px 0px round ${round})` });
+    if (narrows) Object.assign(el.style, { width: `${old.w}px`, justifySelf: "start" });
+    winsUndo.push(() => { el.style.width = el.style.justifySelf = ""; });
+    go(el, { ...x(old.l - p.l), ...edge(old.w) }, { ...x(0), ...edge(p.w) });
+  }
+  p.ends.forEach(([el, l], k) => {
+    const by = l - (old.ends[old.ends.length - p.ends.length + k]?.[1] ?? l);
+    if (Math.abs(by) > 1) way(el, x(0), x(narrows ? by : -by));
+  });
+  if (!page || !old.page?.w || !p.page?.w) return;
+  const [a, b] = narrows ? [old.page, p.page] : [p.page, old.page], d = page.getBoundingClientRect(), o = $(WIN_PAGE, page).getBoundingClientRect();
+  page.style.transformOrigin = `${o.left - d.left}px ${o.top - d.top}px`;
+  winsUndo.push(() => { page.style.transformOrigin = ""; });
+  way(page, { transform: "translate(0px, 0px) scale(1)" }, { transform: `translate(${b.l - a.l}px, ${b.t - a.t}px) scale(${b.w / a.w})` });
 }
 
 // ---------- dragging a window to another section ----------
@@ -1031,7 +1133,7 @@ function winDragEnd(keep) {
   winAt = d.to;
   store.set("windows", winAt);
   winToFront(d.id);
-  renderWins();
+  renderWins({ dropped: d.id });
 }
 document.addEventListener("pointermove", ev => {
   const d = winDrag;

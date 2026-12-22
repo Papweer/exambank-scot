@@ -523,9 +523,18 @@ beside the question or the paper, under the run bar.
   there (`PR.recent`). Close closes the whole section, Esc the sheets.
 - **One grid.** Every window is an item of `.pr-work`, its place set by the styles, and its element is kept while it is
   open (`winEls`), so a new question, another tab or a change of width keeps its scroll and its zoom. One behind a tab
-  is hidden, not removed, and is drawn once it has been in front. A new section fades in (`fades`); a tab joining one,
-  and what is on the page already, is in place at once. A sheet is drawn again when its note or its marked lines change,
-  the scheme with each question.
+  is hidden, not removed, and is drawn once it has been in front. A sheet is drawn again when its note or its marked
+  lines change, the scheme with each question.
+- **The slide** (`winsSlide`, `WINS_MS`). From 1024 px a new section slides in from the screen's right edge, or from
+  behind the section after it, and a closed one slides out the same way, its elements put back over the page until it is
+  gone. The question and the other sections go with them, from their old places and widths to their new (`winsMorph`).
+  - The new layout is made at once and only what is drawn moves: a panel is laid out at the wider of its two widths, with
+    its right edge moved by a clip.
+  - Its animations stay paused and are set to one time in each frame, at most `WINS_FRAME` ms on, so a slow frame holds
+    the slide back and skips none of it.
+  - A tab joining a section, a window dropped, a change of the page's width and a new question are in place at once, as is
+    everything where the device asks for less motion.
+  - Narrower than 1024 px a new section fades in (`fades`).
 - **Widths** (`winsWidths`). A page's least is `WIN_LEAST` px per pt of its printed width, the question's `Q_LEAST` px
   too; its most is the question's size. Room over the least goes to the question first beside sheets alone, and to all
   in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
