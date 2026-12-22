@@ -137,6 +137,23 @@ for (const [course, set] of [["higher-geography", "A1F"], ["higher-french", "A0B
     }
   });
 
+web("the words under a question are the size of its own on a phone, and stay small on a laptop", { at: SET, ...PHONE }, async page => {
+  await page.tap('[data-act="pr-start"]');
+  await shows(page, "A car is travelling", SHEET);
+  const sizes = () => page.evaluate(() => [[...document.querySelectorAll(".pr-spanel .sheet *")].find(e => e.childElementCount === 0 && /travelling/.test(e.textContent)), [...document.querySelectorAll(".pr-spanel p")].find(e => /Copyright ©/.test(e.textContent))].map(e => {
+    let box = e;
+    while (!box.offsetWidth) box = box.parentElement;
+    return parseFloat(getComputedStyle(e).fontSize) * box.getBoundingClientRect().width / box.offsetWidth;
+  }));
+  const phone = await sizes();
+  assert.ok(Math.abs(phone[0] - phone[1]) < 0.3, `on a phone: ${phone}`);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await until(page, was => document.querySelector(".pr-spanel .sheet").getBoundingClientRect().width > was, 390);
+  await idle(page);
+  const laptop = await sizes();
+  assert.ok(laptop[0] > 14 && laptop[1] > phone[1] && laptop[1] < 12, `on a laptop: ${laptop}, from ${phone}`);
+});
+
 web("a set is made of what you choose, and its link opens the same questions", { at: "higher-physics/practice" }, async (page, { newPage }) => {
   await page.click('[data-act="f-chip"][data-f="type"][data-v="mcq"]');
   await page.click('[data-act="pr-count"][data-v="5"]');

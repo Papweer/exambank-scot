@@ -181,7 +181,8 @@ chosen is kept (`qb-scheme`), so a new default reaches everyone else.
   to six times printed; a large picture until one of its pixels is two CSS pixels (`data-px`). A page is the PDF's own
   vectors.
 - **Under the sheets**, in the frame and zooming with it (`.zm-doc`): a question's credits, and Practice's
-  Qualifications Scotland wording. `fit` sizes the sheets to the frame's room (`sheetRoom`).
+  Qualifications Scotland wording, at the size of the question's words (`--qz`, set by `fit`), 11.5 px at most. `fit`
+  sizes the sheets to the frame's room (`sheetRoom`).
 - **A large picture** (maps) is drawn from a 2,048 px copy (`view_copy`), the full picture fetched only once drawn wider
   (`fullCheck`).
 - **A sheet's text** (`fillText`): the words over each page, unseen, for selecting, Find and reading aloud, laid out

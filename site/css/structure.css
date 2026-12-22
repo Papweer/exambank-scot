@@ -254,6 +254,7 @@ kbd { font: inherit; font-size: .9em; font-weight: 600; padding: 1px 6px; border
 .q-dated .icon { flex: none; margin-top: 1px; color: var(--warn); }
 :is(.q-credits, .q-words) { align-self: stretch; max-width: 640px; margin: 0 auto; color: var(--faint); font-size: 11.5px; line-height: 1.45; text-align: center;
              overflow-wrap: anywhere; }   /* (a question's acknowledgements, and Practice's wording, under its sheet in its frame, off the paper: ui.js's sheetInto) */
+.zm-doc > :is(.q-credits, .q-words) { font-size: min(11.5px, 11px * var(--qz, 1)); }   /* (no larger than the question's words, 11 pt; --qz: px per pt, app.js's fit) */
 .q-credits b { display: block; font-weight: 600; color: var(--subtext0); }
 .q-credits p { margin: 0; }
 .q-credits i { font-style: normal; font-weight: 600; color: var(--subtext0); }   /* (a reference, its credits after it: ui.js's creditsHtml) */
@@ -444,6 +445,7 @@ body.sheet-open { overflow: hidden; }
   .zm-extent { display: none !important; }
   .zm-doc > .sheet { max-width: none; overflow: visible; border-radius: 0; box-shadow: none; filter: none; transform: none !important; }
   :is(.sp-doc, .zm-doc) { transform: none !important; }
+  .zm-doc > :is(.q-credits, .q-words) { font-size: 11.5px; }
   .zm-doc > .sheet > .sheet-inner { transform: none !important; margin: 0 !important; zoom: min(calc(4 / 3), calc(703 / var(--sw, 703))); }
   :is(.qdraw, .scheme) > .piece:not(.pv-tall) { break-inside: avoid; }   /* (one taller than a page: ui.js) */
   .scheme { height: auto !important; }

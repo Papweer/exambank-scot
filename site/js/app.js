@@ -525,7 +525,10 @@ function fit(root = document) {
     f.h ??= s.firstChild.offsetHeight;
     todo.push([s, clamp(avail / f.w, 0.2, f.pref ?? state.zoom * PRINT)]);
   }
-  for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
+  for (const [s, z] of todo) {
+    scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
+    s.closest(".zm-doc")?.style.setProperty("--qz", z);    // (the lines under it at its words' size: structure.css)
+  }
   for (const v of new Set(todo.map(([s]) => s.closest(".zm-view")))) frFit(v);
 }
 // the largest question size the page can draw (of the printed size): its widest room for a sheet drawn at the size
