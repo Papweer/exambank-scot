@@ -269,7 +269,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "context",
+    "fixed": [
+     "material"
+    ]
    }
   ],
   "q": 12,
