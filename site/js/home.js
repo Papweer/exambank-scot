@@ -55,7 +55,7 @@ function renderHome(main) {
 // questions come from, the contact for mistakes and takedowns, what the browser keeps (docs/site/overview.md, "What the
 // browser keeps"), the pages' fonts and their licences. Classes start ab- ----------
 function renderAbout(main) {
-  const fonts = SITE.fonts.map(([family, licence]) => `${esc(family)} (<a href="${licence}" target="_blank" rel="noopener">licence</a>)`);
+  const [fonts, typed] = [SITE.fonts, SITE.typed.fonts].map(l => l.map(([family, licence]) => `${esc(family)} (<a href="${licence}" target="_blank" rel="noopener">licence</a>)`));
   main.innerHTML = `<div class="ab">${pagehead(`About ${SITE.name}`, "")}
     <section class="ab-sec"><h2>What it is</h2>
       <p>${esc(SITE.name)} is a bank of past paper exam questions for National 5, Higher and Advanced Higher courses. Questions are labelled by
@@ -76,7 +76,8 @@ function renderAbout(main) {
       <p>This site is hosted on Cloudflare, which receives your browser's requests. Everything the site uses, including fonts, is hosted here, and no
         other sites are contacted.</p></section>
     <section class="ab-sec"><h2>Fonts</h2>
-      <p>This site uses the fonts ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, ${fonts.length > 2 ? "all" : "both"} under the SIL Open Font License.</p></section>
+      <p>This site uses the fonts ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, ${fonts.length > 2 ? "all" : "both"} under the SIL Open Font License.
+        Urdu and Chinese typed in the question editor use ${typed.slice(0, -1).join(", ")} and ${typed.at(-1)}, under the same licence.</p></section>
     <section class="ab-sec"><h2>Software</h2>
       <p>Formulas, PDFs and QR codes are made using ${SITE.software.map(([what, licence, file]) => `${esc(what)} (<a href="${file}" target="_blank" rel="noopener">${esc(licence)}</a>)`).join("; ")}.</p></section></div>`;
 }

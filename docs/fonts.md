@@ -5,6 +5,7 @@ The site uses four font families: `sqa-font`, `sqa-scheme`, `sqa-code`, and `sqa
 Contents:
 
 - [The families](#the-families)
+- [Typed Urdu and Chinese](#typed-urdu-and-chinese)
 - [What is traced](#what-is-traced)
 - [Paper fonts in the project](#paper-fonts-in-the-project)
 - [Font sources](#font-sources)
@@ -29,6 +30,18 @@ Contents:
 Each family provides Regular, Bold, Italic, and BoldItalic styles with identical character sets, exported as TrueType and WOFF2. All four families share a 2048-unit em and identical vertical metrics so mixed styles align on a single baseline.
 
 When a figure uses a typeface other than its document body that none of these families cover, the pipeline draws that text directly into the figure (`DRAWN_TEXT`). MathJax renders formulas using glyph data built by `tools/mathjax_glyphs.py` in `shared/mathjax/glyphs.json`.
+
+## Typed Urdu and Chinese
+
+The papers' Urdu and Chinese are stored as drawings, so no family above holds either script. What a person types in them uses three published fonts, all under the SIL Open Font License, which `script_fonts` in `site/build.py` copies from their packages:
+
+| Font | Draws |
+|---|---|
+| Noto Nastaliq Urdu | Arabic letters |
+| LXGW WenKai | Chinese, and Japanese kana |
+| LXGW WenKai TC | The Traditional characters LXGW WenKai lacks |
+
+`SCRIPT_FONTS` lists them in the order a character is looked for, and `SCRIPTS_HELD` the characters taken from them. No italic is slanted.
 
 ## What is traced
 

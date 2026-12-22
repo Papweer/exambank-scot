@@ -712,7 +712,8 @@ page starts a question's marking on its own page (`BD.msbreaks`). Switching keep
   **Download PDF** writes the ticked documents (`bdDownloadPdf`, `pdf.js`'s `pdfOf`): a file each, or one
   (`BD.pdfFiles`). With a file each, Print offers each its own job (`bdPrintName`). Each page is written from the print
   view as laid out, each glyph where the browser set it (a Range round each character), in the sqa fonts embedded whole
-  from TTFs (pdf-lib's subsets lost glyphs); figures and formulas as vector paths, one with a mask or pattern as a picture
+  from TTFs (pdf-lib's subsets lost glyphs), or, where they lack a character (typed Urdu and Chinese), as the browser
+  draws it, a picture at `PDF_WORDS` (`pdfWords`); figures and formulas as vector paths, one with a mask or pattern as a picture
   at `PDF_RASTER`. What the writer cannot draw is named (`missing`), and the builder's test fails on it.
 - **Keeping.** Save keeps the paper. The panel says "Saved" and when, or "Unsaved" by a red dot (`bdLoad`, `bdDirty`).
   Leaving with an unsaved paper asks (`beforeunload`); opening another too (`bdAskToSave`). A question no longer on the

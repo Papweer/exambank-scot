@@ -9,10 +9,32 @@ const { renderPiece } = CORE.piece;
 const { closeSpaces } = CORE.frame;
 const { renderScheme } = CORE.scheme;
 CORE.piece.setSpeech(CORE.speech.speech);                  // (what a screen reader is told of formulas and figures: core/speech.js)
-const otherPen = document.createElement("canvas").getContext("2d"), otherWidths = new Map();
+// What a person types in a script the papers' fonts lack is in the site's own Urdu and Chinese fonts (SITE.typed), each
+// cut a face of every family of the papers', on its unicode-range: listed the first time such text is met, after which
+// the browser fetches the cuts it draws from
+const TYPED = /[\p{Script=Arabic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}]/u;
+const typedFaces = () => once(fileLoads, "typed", async () => {
+  const cuts = await (await fetch(SITE.typed.faces)).json();
+  for (const [unicodeRange, ...files] of cuts) for (const [i, url] of files.entries()) for (const family of ["font", "scheme", "code", "serif"]) for (const style of ["normal", "italic"])
+    document.fonts.add(new FontFace(`sqa-${family}`, `url("${url}") format("woff2")`, { weight: i ? "bold" : "normal", style, unicodeRange }));
+});
+const typedIn = async el => { if (TYPED.test(el.textContent)) await typedFaces().then(() => el.offsetHeight, () => {}); };   // (laid out: the browser asks for its cuts)
+const otherPen = document.createElement("canvas").getContext("2d"), otherWidths = new Map(), otherAsked = new Set();
+let otherWaiting = 0, otherAgain = () => {};               // (the editor's: its texts laid out again once their font is in)
+function otherLoad(font, s) {
+  const fresh = [...s].filter(c => TYPED.test(c) && !otherAsked.has(font + c));
+  if (!fresh.length) return;
+  for (const c of fresh) otherAsked.add(font + c);
+  otherWaiting++;
+  typedFaces().then(() => document.fonts.load(font, s)).then(() => true, () => false).then(ok => {   // (not in: the device's own font stays)
+    if (--otherWaiting || !ok) return;
+    otherWidths.clear();
+    otherAgain();
+  });
+}
 CORE.layout.setOtherWidth((s, face, sz) => {               // (at 100 px: a small size's widths are rounded in some browsers)
   const font = `${/Italic/.test(face) ? "italic " : ""}${/Bold/.test(face) ? "bold " : ""}100px sqa-${/^(?:Code|Serif|Scheme)/.exec(face)?.[0].toLowerCase() || "font"}`, key = `${font}|${s}`;
-  if (!otherWidths.has(key)) { otherPen.font = font; otherWidths.set(key, otherPen.measureText(s).width / 100); }
+  if (!otherWidths.has(key)) { otherLoad(font, s); otherPen.font = font; otherWidths.set(key, otherPen.measureText(s).width / 100); }
   return otherWidths.get(key) * sz;
 });
 

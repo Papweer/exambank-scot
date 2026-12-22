@@ -21,6 +21,7 @@
 
 - Words under the highlighter turn brown: `.ink-hl`'s `mix-blend-mode: multiply` does nothing inside `.ink`'s own layer.
 - A downloaded PDF and Chromium's print differ in hairlines Chromium draws and the screen does not.
-- **Download PDF** leaves out typed Urdu and Chinese, with only a console warning: the PDF embeds the site's own fonts,
-  which don't hold them (`pdf.js`).
+- Typed Urdu and Chinese can't be selected or searched in a downloaded PDF: they're pictures (`pdfWords`).
+- Rare Chinese characters, such as 觼 and 鑤, are in neither of the site's Chinese fonts, so they draw in the device's
+  own. About 40 of them are in the standard sets (GB 2312 and Big5's first level).
 - Characters no face holds draw in a browser's fallback font: [reading.md](reading.md#characters-and-fonts).

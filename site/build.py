@@ -22,7 +22,8 @@ site/publish.py):
     build/build.<v>.js, build.<v>.css      the paper builder's (BUILDER: its page, booklets, covers and PDFs), likewise
     build/app.<v>.css, app.css, fonts/     the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
-                                           licences (the SIL Open Font License), linked from About
+                                           licences (the SIL Open Font License), linked from About; and the fonts of
+                                           typed Urdu and Chinese (SCRIPT_FONTS), listed in typed.json
     build/favicon.svg, favicon-32.png      the logo (settings.py's LOGO) as the tab's icon, and as a phone's home-screen icon
     build/og/<course>.png, og/start.png    the cards a shared link shows (og:image): a course's, and the start page's
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
@@ -103,6 +104,13 @@ PDFLIB = [("pdf-lib/dist/pdf-lib.min.js", "pdf-lib.min.js"), ("@pdf-lib/fontkit/
 UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat Text": "red-hat-text", "Literata": "literata",
             "Comic Neue": "comic-neue", "IBM Plex Mono": "ibm-plex-mono"}   # (Comic Neue for Comic Sans, which is Microsoft's)
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
+# The fonts of what a person types in a script the paper fonts lack (script_fonts), in the order a character is looked for:
+# (family, package, its stylesheet for each weight, its licence)
+SCRIPT_FONTS = [("Noto Nastaliq Urdu", "@fontsource/noto-nastaliq-urdu", {400: "400.css", 700: "700.css"}, "LICENSE"),
+                ("LXGW WenKai", "lxgw-wenkai-webfont", {400: "lxgwwenkai-regular.css", 700: "lxgwwenkai-bold.css"}, "OFL.txt"),
+                ("LXGW WenKai TC", "@fontsource/lxgw-wenkai-tc", {400: "400.css", 700: "700.css"}, "LICENSE")]
+SCRIPTS_HELD = {*range(0x600, 0x700), *range(0x750, 0x780), *range(0x870, 0x900), *range(0x200C, 0x2010), *range(0xFB50, 0xFE00), *range(0xFE70, 0xFEFF),
+                *range(0x2E80, 0xA000), *range(0xF900, 0xFB00), *range(0xFE30, 0xFE50), *range(0xFF00, 0xFFF0), *range(0x20000, 0x32000)}
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.*.js", "edit.*", "build.*", "app.*.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches by its hash: kept a year (_headers)
@@ -785,6 +793,7 @@ def write_app(courses, out):
     parts = {}
     for part, (stem, scripts, styles) in PARTS.items():
         js = minified("\n".join((SITE / "js" / f).read_text() for f in scripts)).encode()
+    typed = script_fonts(out)                                               # (before paper_fonts, which clears the cuts no font used)
         css = "\n".join(css_without_comments((SITE / "css" / f).read_text()) for f in styles).encode()
         parts[part] = {}
         for kind, data in (("js", js), ("css", css)):                     # (named by what they hold, as the data files are: a tab
@@ -798,6 +807,7 @@ def write_app(courses, out):
             "faces": files,                                                                  # (sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's files)
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
+            "typed": typed,                                                                  # (what is typed in Urdu or Chinese: ui.js typedFaces)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
     js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
@@ -913,6 +923,41 @@ def ui_line(pkg):
     """The default font's text box as each family's @font-face overrides it to: its ascent, descent and line gap, as a
     browser reads them (hhea's, or OS/2's typo metrics where the font says to use them), so every font's line of text is
     as tall and sits as the default's does. Its glyphs keep their own size and width."""
+def script_fonts(out):
+    """SCRIPT_FONTS into build/ui-fonts/ as their packages cut them (10 to 60 KB a file), the last cut again to what no
+    font before it holds, each on a unicode-range without the paper fonts' characters, and typed.json:
+    [[unicode-range, the regular's file, the bold's]…], from which ui.js makes them faces of the paper fonts' families.
+    Apart from app.css, as few pages need it. Returns {"faces": its address, "fonts": [[family, its licence's
+    address]]}."""
+    held = {u for f in (SITE / "fonts").glob("sqa-*.woff2") for u in TTFont(f, lazy=True).getBestCmap()}
+    faces, fonts = [], []
+    for family, pkg, sheets, licence in SCRIPT_FONTS:
+        src, cuts, new = package(pkg), {}, set()
+        for weight, sheet in sheets.items():
+            for file, ranges in re.findall(r"""url\(['"]?\./(files/[^'")]+\.woff2)['"]?\).*?unicode-range: ([^;}]+)""", (src / sheet).read_text(), re.S):
+                chars = {u for a, b in re.findall(r"U\+([0-9a-f]+)(?:-([0-9a-f]+))?", ranges, re.I) for u in range(int(a, 16), int(b or a, 16) + 1)}
+                if chars := (chars & SCRIPTS_HELD) - held:
+                    cuts.setdefault(frozenset(chars), {})[weight] = src / file
+        for chars, files in cuts.items():
+            if set(files) != {400, 700}:
+                raise SystemExit(f"{family}: its regular and bold are cut differently")
+            names = []
+            for weight, file in files.items():
+                data = font_part(file.read_bytes(), set(chars)) if family == SCRIPT_FONTS[-1][0] else file.read_bytes()
+                (out / "ui-fonts" / file.name).write_bytes(data)
+                names.append(f"ui-fonts/{file.name}?v={version(data)}")
+            faces.append([unicode_range(chars), *names])
+            new |= chars
+        held |= new
+        said = TTFont(file)["name"].getDebugName(0) if licence == "OFL.txt" else ""   # (this one's file names no copyright holder)
+        words = f"{said}\n\n{(src / licence).read_text()}".strip().encode()
+        (out / "ui-fonts" / f"{pkg.split('/')[-1]}-LICENSE.txt").write_bytes(words)
+        fonts.append([family, f"ui-fonts/{pkg.split('/')[-1]}-LICENSE.txt?v={version(words)}"])
+    data = json.dumps(faces, separators=(",", ":")).encode()
+    (out / "ui-fonts" / "typed.json").write_bytes(data)
+    return {"faces": f"ui-fonts/typed.json?v={version(data)}", "fonts": fonts}
+
+
     f = TTFont(package(f"@fontsource/{pkg}") / "files" / f"{pkg}-latin-400-normal.woff2")
     em, os2, hhea = f["head"].unitsPerEm, f["OS/2"], f["hhea"]
     asc, desc, gap = (os2.sTypoAscender, -os2.sTypoDescender, os2.sTypoLineGap) if os2.fsSelection & (1 << 7) else (hhea.ascent, -hhea.descent, hhea.lineGap)

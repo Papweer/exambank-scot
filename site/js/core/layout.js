@@ -13,7 +13,7 @@
 //   runWidth(run, style)        its text's width (kerned unless its paragraph's kern is 0) and tracking, times its
 //                               horizontal scale `sx`
 //   lineSize(runs, style)       the size a line is led by (a script at its size before scaling)
-//   step / first                lf x that size; a section's top to its first baseline (half-leading + ascent)
+//   step / first                lf x that size (more for a line of Urdu); a section's top to its first baseline (half-leading + ascent)
 //   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing, rtl?}], rtl?}] for each line; measure(run,
 //                               style) a run's width in place of the house fonts' (the converter's layout check passes the
 //                               printed fonts')
@@ -116,8 +116,11 @@ export function lineSize(runs, style) {
   return best ?? style.size;
 }
 
+// (Urdu's Nastaliq rises and falls about twice as far as Latin letters: a line of it is led by as much more, near the
+// papers' own spacing)
+const ARABIC = /\p{Script=Arabic}/u, ARABIC_LF = 1.5;
 export function step(runs, style) {
-  return style.lf * lineSize(runs, style);
+  return style.lf * lineSize(runs, style) * (runs.some(r => ARABIC.test(r.s || "")) ? ARABIC_LF : 1);
 }
 
 export function first(runs, style) {

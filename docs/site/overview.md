@@ -69,6 +69,7 @@ characters, `font_part`'s code and fontTools' version.
 | `app.<v>.css`, `app.css` | `@font-face` rules, then `STYLES`; twice, as `app.js` | `write_app` |
 | `fonts/*.woff2` | sqa-font, sqa-scheme, sqa-code and sqa-serif ([../fonts.md](../fonts.md)), each face two files on their `unicode-range`: `FONT_CORE`'s characters (Latin, punctuation, the two-width signs and the commonest others) and `-more`, the rest, fetched only for text that draws one. No kerning pair may span the two (the build stops) | `paper_fonts`, `font_part` |
 | `ui-fonts/` | The pages' fonts (`UI_FONTS`) from `@fontsource`, `UI_FACES`, `UI_SUBSETS`, with licences | `ui_fonts` |
+| `ui-fonts/typed.json` | The fonts of typed Urdu and Chinese (`SCRIPT_FONTS`, beside it): each file's `unicode-range`, regular and bold | `script_fonts` |
 | `licences/` | Each library's and font's licence (`write_licences`), listed in About | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `logo-512.png` | The logo; `logo-512.png` is the start page's `Organization` logo | `write_icons` |
 | `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's for its pages and questions, the start's for every address without a page (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`); a name too long for two lines stops the build | `write_cards` |
@@ -98,7 +99,7 @@ On the way:
 - **Hidden things** are left out or replaced.
 - **Course notes** (`spec_notes`) are left out of the questions' pages (`write_questions`).
 - **`SITE`** holds `name` (`NAME`), `contact` (`CONTACT`), `logo`, `courses` (each with its questions and years, the
-  site's start page's figures), `start` (that page's words, `ROOT_HEADING` and `ROOT_TEXT`), `fonts`, `software`,
+  site's start page's figures), `start` (that page's words, `ROOT_HEADING` and `ROOT_TEXT`), `fonts`, `typed`, `software`,
   sqa-font's `metrics` and the MathJax tuning.
 
 Pitfalls:
@@ -240,6 +241,7 @@ upright, spreads side by side.
 | `qrcode/qrcode.js` | The first QR code | `qrInto`, `loadScript` |
 | `pdf-lib/…`, the sqa TTFs (`SITE.faces`) | Download PDF | `pdfLoad`, `pdfFont` |
 | `ui-fonts/` | When the theme menu opens | `fontsHtml` |
+| `ui-fonts/typed.json`, then the files its text needs | The first typed Urdu or Chinese | `typedFaces` |
 
 Thumbnails draw within 400 px of the screen (`thumbObserver`); the last 120 are kept (`THUMBS`, `keepThumb`). Nothing is
 fetched from another site, and the tests fail if so.

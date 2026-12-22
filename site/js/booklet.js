@@ -737,6 +737,7 @@ function bdPage(pg, k, last, book, later = null) {          // (later: its quest
     const top = pg.kind === "grid" ? 790 : Math.min(g.bottom + 4, foot + 16);
     a4.appendChild(html(`<div class="bd-turn" style="top:${top}px;right:${PAGE.w - g.right}px">[Turn over${next ? " for next question" : ""}</div>`));
   }
+  typedIn(a4);
   return a4;
 }
 

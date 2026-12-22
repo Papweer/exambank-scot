@@ -60,7 +60,13 @@ from the stored breaks with the fonts' metrics.
 
 Kerning applies only within a run, as the browser shapes each span alone. A sign's variant takes its own advance and is
 kerned with nothing. A missing character takes "?"'s advance. On the site, text with Chinese, Japanese, Korean, Arabic
-or Hebrew letters takes the browser's own width (`setOtherWidth`, set in `ui.js`), since a browser's font draws it.
+or Hebrew letters takes the browser's own width (`setOtherWidth`, set in `ui.js`), since the house fonts don't hold it.
+
+**Typed Urdu and Chinese** are drawn in fonts of the site's own, made faces of all four house families on their
+`unicode-range` ([../fonts.md](../fonts.md#typed-urdu-and-chinese)), so nothing names them. `typedFaces` (`ui.js`) lists
+them the first time such text is drawn or measured, and the browser fetches the files it needs. Text measured before its
+font is in is broken again once it is (`otherLoad`, `otherAgain`). A line of Urdu is led by `ARABIC_LF` times a line of
+English (`step`).
 
 **Alignment** (`place`): left; `c`, `r` in `w`; `j` stretches all but the last, unless it would run over; `ja` every
 line. Lines after the first start at `hang`; a `tab` jumps to it.

@@ -1,6 +1,6 @@
 import * as mupdf from "mupdf";
 import fs from "node:fs";
-import { web, visit, reload, shows, gone, until, download, screen, paperAt, codes, assert, PHONE } from "./site.mjs";
+import { web, visit, reload, shows, gone, until, idle, download, screen, paperAt, codes, assert, PHONE } from "./site.mjs";
 
 // 2026 Paper 1 Questions 1 and 2 (1 mark each), 2020 Paper 2 Question 2 (9 marks), 2026 Paper 2 Question 1 (14 marks)
 const FOUR = "A0BA0CApCA1B";
@@ -92,6 +92,46 @@ web("a marking grid printed across the page is all there, at its printed size", 
   const across = pages.filter(p => p.width > p.height);
   assert.equal(across.length, 3, "the grid's three pages are turned");
   assert.ok(across.every(p => /Content.*Accuracy.*Language resource/.test(p.text)), "each with its columns' headings");
+});
+
+// Where the ink is in a box of a picture: its left, top, right and bottom, in shares of the picture's width
+function inkIn(shot, { x, y, right, foot }) {
+  const w = shot.getWidth(), data = shot.getPixels(), stride = shot.getStride(), n = shot.getNumberOfComponents();
+  let [l, t, r, b] = [Infinity, Infinity, -1, -1];
+  for (let v = Math.floor(y * w); v < foot * w; v++) for (let u = Math.floor(x * w); u < right * w; u++)
+    if (data[v * stride + u * n] < 128) { l = Math.min(l, u); r = Math.max(r, u); t = Math.min(t, v); b = Math.max(b, v); }
+  return [l, t, r, b].map(k => k / w);
+}
+web("typed Urdu and Chinese are in the PDF, where the page has them", { at: "higher-urdu/library", viewport: { width: 1400, height: 1500 }, context: { deviceScaleFactor: 2 } }, async page => {
+  await page.click('[data-act="new-question"]');
+  await until(page, () => document.activeElement.isContentEditable);
+  await page.keyboard.insertText("یہ میرا سکول ہے");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.insertText("Translate 我的学校很大。");
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="save"]');
+  await until(page, () => /\/edit\/local-/.test(location.pathname));
+  const id = page.url().match(/local-[^/?#]+/)[0];
+  await visit(page, paperAt(`~${id}`, {}, "Urdu", "higher-urdu"));
+  const sheet = page.locator(".bd-page", { hasText: "میرا" }).first();
+  await sheet.scrollIntoViewIfNeeded();
+  await idle(page);
+  const lines = await sheet.evaluate(p => { const s = p.getBoundingClientRect(); return [...p.querySelectorAll(".run")].filter(e => /میرا|学校/.test(e.textContent)).map(e => {
+    const r = e.getBoundingClientRect(), up = r.height * 0.7;
+    return { text: e.textContent, x: (r.left - s.left - 3) / s.width, right: (r.right - s.left + 3) / s.width, y: (r.top - s.top - up) / s.width, foot: (r.bottom - s.top + up) / s.width }; }); });
+  assert.equal(lines.length, 2, `both are on the page (${JSON.stringify(lines)})`);
+  const shown = new mupdf.Image(await sheet.screenshot()).toPixmap();
+  await page.click('[data-act="bd-printwin"]');
+  const file = await download(page, () => page.click('[data-act="bd-pdfgo"]'));
+  const doc = mupdf.Document.openDocument(fs.readFileSync(file.path), "application/pdf"), text = readPdf(file.path);
+  const at = text.findIndex(p => /Translate/.test(p.text));
+  assert.ok(at >= 0, "the English beside them is still text");
+  const printed = doc.loadPage(at).toPixmap(mupdf.Matrix.scale(3, 3), mupdf.ColorSpace.DeviceRGB, false, true);
+  for (const l of lines) {
+    const page = inkIn(shown, l), pdf = inkIn(printed, l), off = Math.max(...page.map((v, i) => Math.abs(v - pdf[i]))) * text[at].width;
+    assert.ok(off < 1.2, `"${l.text}" is as the page has it (${off.toFixed(2)} pt off: ${page.map(v => v.toFixed(3))}, in the PDF ${pdf.map(v => v.toFixed(3))})`);
+  }
 });
 
 // Higher Photography prints each paper's photographs for Questions 11 and 12 on a sheet each, 1 and 2

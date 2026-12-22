@@ -216,6 +216,11 @@ function bkFaces(q) {
     }
     for (const [k, v] of Object.entries(o)) if (k === "runs" && Array.isArray(v)) for (const r of v) add(r.font || "font", r.b, r.i, r.s || ""); else walk(v);
   })(q.pieces || {});
+  (function walk(o) {                                        // (its scheme's words in Urdu or Chinese: their fonts listed, ui.js typedFaces)
+    if (!o || typeof o !== "object") return;
+    if (typeof o.s === "string" && TYPED.test(o.s)) add(o.font || "font", o.b, o.i, o.s);
+    for (const v of Object.values(o)) walk(v);
+  })(q.ms);
   return Object.fromEntries(Object.entries(found).map(([k, s]) => [k, [...new Set(s)].sort().join("")]));
 }
 function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs): what its pages need

@@ -334,7 +334,7 @@ async function bdMapPdf(x) {
   catch (err) { console.error(err); toast("Failed to create the PDF"); }
 }
 const bdPrintName = d => { if (/\d/.test(d.name)) return d.name; const n = d.name[0].toLowerCase() + d.name.slice(1); return n.startsWith("the ") ? n : `the ${n}`; };   // ("the marking scheme"; "Paper 1", "Section 1 — Questions" as named)
-const bdDrawn = view => Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);   // (fonts and pictures in)
+const bdDrawn = view => typedIn(view).then(() => Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]));   // (fonts and pictures in)
 function bdPrintView(docs, raw = false) {                  // (off screen: only print shows it; raw: a point a pixel, for the PDF)
   const old = $("#printview");
   for (const url of old?._urls || []) URL.revokeObjectURL(url);

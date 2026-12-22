@@ -134,6 +134,7 @@ function cvRefresh(keep) {                                 // (the covers drawn 
   for (const el of $$(".cv-cover")) if (el !== keep) el.outerHTML = cvCover({ cover: el.dataset.cover }, !!el.closest(".cv-win"));
   const name = $(".bd-pname b");
   if (name) name.textContent = BD.title;
+  for (const el of $$(".cv-cover")) typedIn(el);
   cvFit();
 }
 

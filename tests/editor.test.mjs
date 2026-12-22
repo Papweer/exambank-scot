@@ -169,6 +169,48 @@ web("Urdu starts on the right, in order, and is typed in where it's clicked", { 
   assert.ok(Math.max(...lines.map(l => l.right)) < edge && start > (await page.locator(`${STEM} .slot-num`).boundingBox()).x + 10, "inside its column");
 });
 
+// the fonts a line is drawn in, as the browser names them: one the site serves (true) or the device's own (false)
+async function fontsOf(page, words) {
+  const cdp = await page.context().newCDPSession(page), sel = `${STEM} .text .run`;
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument"), { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: sel });
+  const at = (await page.locator(sel).allTextContents()).findIndex(t => t.includes(words));
+  assert.ok(at >= 0, `"${words}" is on the page`);
+  return (await cdp.send("CSS.getPlatformFontsForNode", { nodeId: nodeIds[at] })).fonts.map(f => [f.familyName, f.isCustomFont]);
+}
+web("typed Urdu and Chinese are in the site's fonts, on any device and after a reload", { ...STILL, at: "higher-urdu/library", browser: "chromium" }, async page => {
+  await writeNew(page);
+  await page.keyboard.insertText("یہ میرا سکول ہے");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Control+b");
+  await page.keyboard.insertText("我的学校，騾");           // (騾: only in the Traditional edition)
+  await page.keyboard.press("Escape");
+  await idle(page);
+  const both = async when => {
+    for (const [words, font] of [["میرا", /Nastaliq/], ["学校", /WenKai/]]) {
+      const fonts = (await fontsOf(page, words)).filter(([name]) => !/sqa/i.test(name));
+      assert.ok(fonts.length && fonts.every(([name, ours]) => ours && font.test(name)), `"${words}" ${when}: ${JSON.stringify(fonts)}`);
+    }
+  };
+  await both("as typed");
+  await save(page);
+  await reload(page);
+  await both("after a reload");
+});
+
+web("a paragraph of Urdu fills its lines, clear of each other, though its font loads as it's typed", { ...STILL, at: "higher-urdu/library" }, async page => {
+  await writeNew(page);
+  await page.keyboard.insertText("یہ میرا سکول ہے۔ ہمارے استاد بہت اچھے ہیں اور ہم ہر روز نئی چیزیں سیکھتے ہیں۔ میرا پسندیدہ مضمون سائنس ہے کیونکہ یہ بہت دلچسپ ہے اور ہم پاکستان کے لوگوں کے بارے میں پڑھتے ہیں۔ کیا آپ کو سکول پسند ہے؟");
+  await page.keyboard.press("Escape");
+  await idle(page);
+  const lines = await drawnAt(page), edge = await marksAt(page), num = await page.locator(`${STEM} .slot-num`).boundingBox();
+  assert.ok(lines.length > 1, "it's on several lines");
+  for (const l of lines) assert.ok(l.right < edge && l.left > num.x + num.width, `"${l.text}" is inside its column (${l.left} to ${l.right})`);
+  for (const l of lines.slice(0, -1)) assert.ok(l.right - l.left > 0.8 * (edge - num.x - num.width), `"${l.text}" fills its line (${l.right - l.left})`);
+  for (const [i, l] of lines.slice(1).entries()) assert.ok(l.y - lines[i].y > 1.5 * num.height, `line ${i + 2} is ${l.y - lines[i].y} below the one before, for letters ${num.height} tall`);
+});
+
 // ---------- things on the page ----------
 const box = (page, id) => page.locator(`${STEM} [data-id="${id}"]`).boundingBox();
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1.5, `${what}: ${a}, not ${b}`);

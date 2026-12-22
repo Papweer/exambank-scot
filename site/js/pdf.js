@@ -3,12 +3,13 @@
 // in the order it is painted: backgrounds and borders (the grid's bubbles round) from computed style; pictures (a
 // figure file's SVG as vector paths, pdfSvg; one with a mask or a pattern as a picture at PDF_RASTER px a point);
 // inline SVG (formulas, rules); and text, each glyph where the browser set it (a Range round each character: its font's
-// own advances and kerning, tracking, justified spacing), in the site's own fonts (SITE.faces) embedded whole. A JPEG
+// own advances and kerning, tracking, justified spacing), in the site's own fonts (SITE.faces) embedded whole, or as a
+// picture at PDF_WORDS px a point where they lack a character of it (typed Urdu, Chinese: pdfWords). A JPEG
 // goes in as it is, any other picture as its pixels; pages and pixels are compressed by the browser (pdfStream). A
 // CSS transform (a turned text, a run's scale, a cross's strokes) is taken off its element while the page is measured
 // and put back as a matrix. The PDF's y runs down the page, as the page lays out. What it cannot draw (an element, a
 // font or a CSS feature it does not know) is named on the console (pdfOf's missing), and the tests fail on it.
-const PDF_RASTER = 4, SVG_NS = "http://www.w3.org/2000/svg";
+const PDF_RASTER = 4, PDF_WORDS = 600 / 72, SVG_NS = "http://www.w3.org/2000/svg";
 const pdfLoad = () => Promise.all(["pdf-lib/pdf-lib.min.js", "pdf-lib/fontkit.umd.min.js"].map(src => loadScript(src))).then(() => ({ ...window.PDFLib, fontkit: window.fontkit }));
 const pdfSave = (name, bytes) => saveFile(name, bytes, "application/pdf", "paper.pdf");
 // the documents (bdDocs') as one PDF -> {bytes, missing: what was not drawn}; step, after each page: false stops it (-> null)
@@ -184,16 +185,16 @@ function pdfVariants(font, face) {
   glyphs.sort((a, b) => a.id - b.id);
   return font;
 }
-function pdfBaseline(W, cs, face) {                        // how far below a character's box its baseline is (measured once a face and size)
-  const k = `${face}|${cs.fontSize}`;
+function pdfBaseline(W, cs, face, ch = "x") {              // how far below a character's box its baseline is (measured once a face and size;
+  const k = `${face}|${cs.fontSize}|${ch}`;                //  ch: one of another font, whose box Firefox makes that font's)
   if (!W.P.base.has(k)) {
     const probe = document.createElement("span"), mark = document.createElement("span");
     Object.assign(probe.style, { position: "absolute", left: "0", top: "0", font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, whiteSpace: "pre", textRendering: "geometricPrecision" });
     Object.assign(mark.style, { display: "inline-block", width: "0", height: "0", verticalAlign: "baseline" });
-    probe.append("x", mark);
+    probe.append(ch, mark);
     W.P.view.appendChild(probe);
     const rg = document.createRange();
-    rg.setStart(probe.firstChild, 0); rg.setEnd(probe.firstChild, 1);
+    rg.setStart(probe.firstChild, 0); rg.setEnd(probe.firstChild, ch.length);
     W.P.base.set(k, mark.getBoundingClientRect().bottom - rg.getBoundingClientRect().top);
     probe.remove();
   }
@@ -206,10 +207,11 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
   const f = await pdfFont(W, cs);
   if (!f) return;
   const L = W.P.L, size = parseFloat(cs.fontSize), base = pdfBaseline(W, cs, f.face), s = node.data, rg = document.createRange(), lines = [];
+  const has = ch => f.font.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0));
   const glyph = ch => {                                    // (its code and its advance at 1000, once a face and character:
     const k = `${f.face}|${ch}`;                           //  fontkit shapes each call)
     if (!W.P.glyphs.has(k)) {
-      if (!f.font.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0))) W.P.missing.add(`"${ch}" (not in ${f.face.split("|")[0]})`);
+      if (!has(ch)) W.P.missing.add(`"${ch}" (not in ${f.face.split("|")[0]})`);
       W.P.glyphs.set(k, { hex: f.font.encodeText(ch), w: f.font.widthOfTextAtSize(ch, 1000) });
     }
     return W.P.glyphs.get(k);
@@ -223,16 +225,26 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
     i = j;
     if (!rect.width && !rect.height || !ch.trim()) continue;
     const at = pdfAt(W, rect), [x, y, w] = vert ? [at.y, at.x, at.w] : [at.x, at.y, at.h];   // (x along the line, y and w across)
-    const line = lines.find(l => Math.abs(l.y - y) < 0.5);
-    (line || (lines.push({ y, w, chars: [] }), lines.at(-1))).chars.push({ ch: pdfCase(ch, cs.textTransform), x });
+    const top = vert || has(ch) ? y : y + pdfBaseline(W, cs, f.face, ch) - base, line = lines.find(l => Math.abs(l.y - top) < 0.5);
+    (line || (lines.push({ y: top, w, chars: [] }), lines.at(-1))).chars.push({ ch: pdfCase(ch, cs.textTransform), x, end: x + (vert ? at.h : at.w), i: i - ch.length });
   }
   if (!lines.length) return;
   const c = pdfColour(cs.color) || [0, 0, 0, 1];
+  const under = lines.map(({ y, chars }) => { const last = chars.at(-1); return { y, x: Math.min(...chars.map(k => k.x)), end: has(last.ch) ? last.x + glyph(last.ch).w * size / 1000 : Math.max(...chars.map(k => k.end)) }; });
+  if (!vert) for (const ln of lines) {                     // (what no font here draws, as pictures: each stretch of it, or all of a line of Urdu)
+    const all = CORE.layout.RTL.test(ln.chars.map(k => k.ch).join("")), rest = [];
+    let some = [];
+    const put = async () => { if (some.length) await pdfWords(W, cs, s.slice(some[0].i, some.at(-1).i + some.at(-1).ch.length), Math.min(...some.map(k => k.x)), Math.max(...some.map(k => k.end)), ln.y + base, size, c); some = []; };
+    for (const k of ln.chars) if (all || !has(k.ch)) some.push(k); else { await put(); rest.push(k); }
+    await put();
+    ln.chars = rest;
+  }
   W.ops.push(L.pushGraphicsState());
   pdfFill(W, c);
   W.ops.push(L.beginText(), L.setFontAndSize(f.key, size));
   for (const ln of lines) {                                // (a line: its first glyph placed, each after it moved by what the
     const items = [];                                      //  font's advance does not give)
+    if (!ln.chars.length) continue;
     let pen = ln.chars[0].x;
     for (const { ch, x } of ln.chars) {
       if (items.length) items.push(L.PDFNumber.of(+(-(x - pen) / size * 1000).toFixed(3)));
@@ -246,9 +258,25 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
   if (vert && cs.textDecorationLine !== "none") W.P.missing.add("a vertical text's line");
   else if (cs.textDecorationLine.includes("underline")) {      // (sqa-font gives no underline: the browser's own, a tenth of the size
     const th = Math.max(1, size / 10), gap = Math.max(1, Math.ceil(th / 2));   //  thick, half that below the baseline, as Chromium sets it)
-    for (const ln of lines) { const last = ln.chars.at(-1); W.ops.push(L.rectangle(ln.chars[0].x, ln.y + base + gap, last.x + glyph(last.ch).w * size / 1000 - ln.chars[0].x, th), L.fill()); }
+    for (const { x, end, y } of under) W.ops.push(L.rectangle(x, y + base + gap, end - x, th), L.fill());
   }
   W.ops.push(L.popGraphicsState());
+}
+
+// Words the PDF's fonts cannot draw, from x to end on the baseline y, as a picture by the browser, which joins and orders
+// Urdu's letters: fitted between its ends (a justified line's), with room for Nastaliq's height
+async function pdfWords(W, cs, words, x, end, y, size, [r, g, b, a]) {
+  const k = PDF_WORDS, up = 2.4 * size, side = size, w = Math.ceil((end - x + 2 * side) * k), h = Math.ceil((up + 1.4 * size) * k);
+  const font = `${cs.fontStyle} ${cs.fontWeight} ${size * k}px ${cs.fontFamily}`;
+  const key = await pdfRaster(W, `words:${[font, cs.color, cs.direction, w, words].join("|")}`, () => {
+    const cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), pen = cv.getContext("2d", { willReadFrequently: true });
+    Object.assign(pen, { font, direction: cs.direction, textAlign: "left", fillStyle: `rgba(${r * 255}, ${g * 255}, ${b * 255}, ${a})` });
+    pen.translate(side * k, up * k);
+    pen.scale((end - x) * k / pen.measureText(words).width, 1);
+    pen.fillText(words, 0, 0);
+    return pdfPixels(W, cv);
+  });
+  pdfPlace(W, key, x - side, y - up, w / k, h / k);
 }
 
 // ---------- pictures ----------

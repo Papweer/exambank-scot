@@ -28,6 +28,27 @@ function txWrite(o, p, atoms, soft, from, st) {             // a paragraph's ato
 }
 
 // ---------- positions: {p, i} (a paragraph, an atom before which the caret stands) ----------
+// A font for typed Urdu or Chinese just in (ui.js otherLoad): the paragraphs in it broken again by its widths, no step to
+// undo; while an input method composes, once it is done
+otherAgain = () => {
+  if (state.page !== "edit" || !ED.q) return;
+  if (ET?.composing) return ET.ce.addEventListener("compositionend", () => setTimeout(otherAgain, 0), { once: true });
+  txCeReconcile();                                         // (words just composed and not yet ours, which drawing again would lose)
+  const feet = edFeetNow(), own = txObj();
+  for (const [fk, f] of edFramesOf(ED.q)) for (const [o] of CORE.frame.walk(f.objects)) {
+    if (o.t !== "text" || !TYPED.test(JSON.stringify(o.paras))) continue;
+    const base = edStyle(fk, ED.q), h0 = textBox(o, base);
+    o.paras.forEach((para, p) => {
+      if (!para.runs.some(r => TYPED.test(r.s || ""))) return;
+      if (isRtl(para)) return txReflow({ ...o, paras: [para] }, base);
+      const { atoms, soft } = txAtoms(para);
+      txWrite(o, p, atoms, soft, 0, txStyleOf(o, base));
+    });
+    if (o === own) txGrowCell(o, h0);
+  }
+  edKeepRoom(feet);
+  edRefresh();
+};
 const txCmp = (a, b) => a.p - b.p || a.i - b.i;
 const txMin = (a, b) => txCmp(a, b) <= 0 ? a : b, txMax = (a, b) => txCmp(a, b) <= 0 ? b : a;
 const txRange = () => [txMin(ET.a, ET.f), txMax(ET.a, ET.f)];

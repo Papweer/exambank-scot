@@ -292,7 +292,7 @@ const facesIn = new Map(), facesHere = new Set();
 let facesSaid = false;
 const faces = want => Promise.all(Object.entries(want).map(([k, more]) => {
   const key = `${k}|${more}`, [family, ...style] = k.split(" ");
-  if (!facesIn.has(key)) facesIn.set(key, document.fonts.load(`${style.includes("i") ? "italic" : "normal"} ${style.includes("b") ? "bold" : "normal"} 11px "sqa-${family}"`, ` ${more}`)
+  if (!facesIn.has(key)) facesIn.set(key, Promise.resolve(TYPED.test(more) && typedFaces()).then(() => document.fonts.load(`${style.includes("i") ? "italic" : "normal"} ${style.includes("b") ? "bold" : "normal"} 11px "sqa-${family}"`, ` ${more}`))
     .catch(() => { if (!facesSaid) { facesSaid = true; toast("The question's font failed to load. Reload to try again."); } })
     .then(() => { facesHere.add(key); }));
   return facesIn.get(key);
