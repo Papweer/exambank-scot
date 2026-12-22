@@ -52,5 +52,12 @@
   "index": {
    "questionWord": "Text"
   }
- }
+ },
+ "essays": [
+  {
+   "sections": ["writing"],
+   "marks": 20,
+   "pegs": [0, 4, 8, 12, 16, 20]
+  }
+ ]
 }

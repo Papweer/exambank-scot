@@ -74,5 +74,22 @@
    "marks": 20,
    "minutes": 48
   }
- }
+ },
+ "essays": [
+  {
+   "sections": ["directed"],
+   "marks": 20,
+   "pegs": [0, 4, 8, 12, 16, 20]
+  },
+  {
+   "sections": ["directed"],
+   "marks": 10,
+   "pegs": [0, 2, 4, 6, 8, 10]
+  },
+  {
+   "sections": ["reading"],
+   "marks": 10,
+   "units": 5
+  }
+ ]
 }

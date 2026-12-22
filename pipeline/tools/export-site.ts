@@ -507,12 +507,18 @@ function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<str
   });
 }
 
-/** course.json's essays: of(paper, q) the criteria its entry marks a whole question by; unused() the entries no question
- *  took. Criteria not adding up to their entry's marks, bands not running from 0 to their criterion's marks without a
- *  gap, a question two entries take, or one an entry's marks take that has parts, stops the export */
-export function essays(course: Course): { of: (paper: string, q: Json, section?: string) => Essay["criteria"] | undefined; unused: () => number[] } {
+/** course.json's essays: of(paper, q) the entry a whole question is marked by; unused() the entries no question took. An
+ *  entry without one of criteria, pegs and units, criteria not adding up to its marks, bands not running from 0 to their
+ *  criterion's marks without a gap, pegs not rising from 0 to its marks, units not sharing its marks evenly, a question
+ *  two entries take, or one of an essay's marks that has parts, stops the export (one of pegs' or units' marks that has
+ *  parts is marked part by part) */
+export function essays(course: Course): { of: (paper: string, q: Json, section?: string) => Essay | undefined; unused: () => number[] } {
   const all = course.config.essays ?? [], used = new Set<number>();
   all.forEach((x, i) => {
+    if ([x.criteria, x.pegs, x.units].filter((v) => v !== undefined).length !== 1) throw new Error(`course.json essays[${i}] needs one of criteria, pegs and units`);
+    if (x.pegs && !(x.pegs[0] === 0 && x.pegs.at(-1) === x.marks && x.pegs.every((v, k) => !k || v > x.pegs![k - 1]!))) throw new Error(`course.json essays[${i}]: its pegs do not rise from 0 to ${x.marks}`);
+    if (x.units !== undefined && !(Number.isInteger(x.units) && x.units > 0 && x.marks % x.units === 0)) throw new Error(`course.json essays[${i}]: its units do not share ${x.marks} marks evenly`);
+    if (!x.criteria) return;
     const sum = x.criteria.reduce((a, c) => a + c.marks, 0);
     if (sum !== x.marks) throw new Error(`course.json essays[${i}]: its criteria add up to ${sum}, not ${x.marks}`);
     for (const c of x.criteria) {
@@ -524,12 +530,13 @@ export function essays(course: Course): { of: (paper: string, q: Json, section?:
   return {
     of(paper, q, section) {
       const s = course.series(paper).id, y = yearOf(paper.replace(/_paper$/, "")), sec = section ?? (typeof q.section === "string" ? q.section : undefined);
-      const hits = all.flatMap((x, i) => (x.marks === q.marks && (!x.series || x.series.includes(s)) && (!x.years || (x.years[0] <= y && y <= x.years[1])) && (!x.sections || (sec !== undefined && x.sections.includes(sec))) ? [i] : []));
+      const parts = (q.parts as Json[]).length;
+      const hits = all.flatMap((x, i) => (x.marks === q.marks && (x.criteria || !parts) && (!x.series || x.series.includes(s)) && (!x.years || (x.years[0] <= y && y <= x.years[1])) && (!x.sections || (sec !== undefined && x.sections.includes(sec))) ? [i] : []));
       if (hits.length > 1) throw new Error(`${q.id}: course.json essays ${hits.join(" and ")} both take it`);
       if (!hits.length) return undefined;
-      if ((q.parts as Json[]).length) throw new Error(`${q.id}: course.json essays[${hits[0]}] takes it, but it has parts`);
+      if (parts) throw new Error(`${q.id}: course.json essays[${hits[0]}] takes it, but it has parts`);
       used.add(hits[0]!);
-      return all[hits[0]!]!.criteria;
+      return all[hits[0]!];
     },
     unused: () => all.map((_, i) => i).filter((i) => !used.has(i)),
   };
@@ -568,8 +575,8 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course
                                                     // revision's set, kept once in principles.json)
     const section = sectionOf(course, e, labels.unit, at);
-    const criteria = graded.of(e.paper, q, section);
-    if (criteria) q.criteria = criteria;
+    const { criteria, pegs, units } = graded.of(e.paper, q, section) ?? {};
+    Object.assign(q, criteria && { criteria }, pegs && { pegs }, units && { units });
     await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;

@@ -181,7 +181,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
 
 export function indexEntry(e: Entry, q: Json, section: string): Json {
   return { id: e.id, source: q.source, also_in: e.also_in, type: q.type, section, marks: q.marks, ...q.meta, answer: q.answer ?? null,
-    ...(q.alternatives ? { alternatives: q.alternatives } : {}), ...(q.criteria ? { criteria: q.criteria } : {}),
+    ...(q.alternatives ? { alternatives: q.alternatives } : {}), ...(q.criteria ? { criteria: q.criteria } : {}), ...(q.pegs ? { pegs: q.pegs } : {}), ...(q.units ? { units: q.units } : {}),
     parts:(q.parts as Json[]).map((p) => ({ label: p.label, parent: p.parent ?? null, marks: p.marks, space: p.space ?? null, ...p.meta,
       depends_on: p.depends_on ?? [], given: p.given ?? null })) };
 }
