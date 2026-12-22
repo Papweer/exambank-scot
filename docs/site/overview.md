@@ -96,6 +96,7 @@ On the way:
   sheet share one width. A spread keeps its edge at the fold. A printed heading is `head`. A picture over a MiB gets a
   2,048 px view (`view_copy`), and `px`; a map `size` and `map`.
 - **Hidden things** are left out or replaced.
+- **Course notes** (`spec_notes`) are left out of the questions' pages (`write_questions`).
 - **`SITE`** holds `name` (`NAME`), `contact` (`CONTACT`), `logo`, `courses` (each with its questions and years, the
   site's start page's figures), `start` (that page's words, `ROOT_HEADING` and `ROOT_TEXT`), `fonts`, `software`,
   sqa-font's `metrics` and the MathJax tuning.

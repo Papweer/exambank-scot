@@ -52,3 +52,12 @@ test("a question can be found by a search engine: listed, with its words in its 
   assert.match(page, /<title>[^<]*Higher Physics 2026 Paper 1 Question 1/);
   assert.match(page, /The brakes are applied and the car comes to rest/);
 });
+
+test("a question's page holds no note on why it is or isn't on the course", () => {
+  const at = "higher-computing-science", id = "modern_2015_p1_q12";
+  const note = JSON.parse(fs.readFileSync(path.join(ROOT, "site/data", at, "q", `${id}.json`), "utf8")).meta.spec_notes;
+  assert.ok(note, "the question has a note");
+  const page = fs.readFileSync(path.join(BUILD, at, "question", `${id}.html`), "utf8");
+  assert.ok(page.includes(`"id":"${id}"`), "the page holds the question");
+  assert.ok(!page.includes("spec_notes") && !page.includes(note), "and not its note");
+});

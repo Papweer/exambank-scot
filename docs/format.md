@@ -118,7 +118,7 @@ The export script (`pipeline/tools/sitequestion.ts`) computes question-level `me
 | `topics` | All main topics, secondary topics and skills across parts. |
 | `kind` | Task kind with the most marks. |
 | `routine`, `challenging`, `material` | Present only on single-part questions, mirroring the single part's values; on multi-part questions, these live on the marked parts. |
-| `in_spec`, `spec_notes` | Copied from the classification's `on_course` and `course_note` fields. |
+| `in_spec`, `spec_notes` | Copied from the classification's `on_course` and `course_note` fields. The site build leaves `spec_notes` out. |
 | `formulas` | All relationships used across parts (the classification's `relationships`). |
 | `commands` | Command words used across the question, ordered by the course family's list. |
 | `dated_note` | Short single-sentence note displayed on questions whose answers depend on outdated law, guidance, or current affairs. |
