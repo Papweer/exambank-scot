@@ -823,7 +823,7 @@ function winPlace(open) {                                  // (a sheet never ope
 // they are, on the left where the question is between them. A page's least is WIN_LEAST px per pt, the question's
 // Q_LEAST px too; its most, the question's size. Worked out from the pages' printed widths (winPt), never from the room
 // they have, so that joining two sections cannot make the room that parts them again
-const WIN_LEAST = 0.75, Q_LEAST = 500;
+const WIN_LEAST = 0.7, Q_LEAST = 500;
 const winPt = { q: 528, ms: 528, sides: 48 };              // (the question's and the scheme's as last drawn, pt; px beside a page in its section)
 let winsDrawn = "";                                        // (the sections as last drawn)
 const winSize = (g, z, most = PAGE.w) => Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
