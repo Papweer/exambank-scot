@@ -49,15 +49,16 @@ gigabyte) names none, so a deploy uploads only those whose question changed: it 
 file by their fixed names, checked again on every visit.
 Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py [--full]
-A course's part (its data folder and its questions' pages) is linked from its last build (cache/site/courses/) where
-nothing it is made from changed (course_key); --full builds every course again. The site's own settings (its name,
-addresses and words) are in site/settings.py.
+A course's part (its data folder and its questions' pages) is linked from its last build (cache/site/courses/, here or
+in another worktree) where nothing it is made from changed (course_key); --full builds every course again. The site's
+own settings (its name, addresses and words) are in site/settings.py.
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
 Questions, pictures and sheet pages taken off the site at their owners' request (site/hidden.json, kept by site/hide.py)
 are left out: a question as if it had never been in the data (and a supplementary sheet or map only hidden questions
 use with it), a picture or a sheet's page as a grey box its size saying it was removed.
 """
 import base64
+import functools
 import hashlib
 import html
 import inspect
@@ -678,10 +679,22 @@ def build_course(course, out, template):
 BUILT = ROOT / "cache" / "site" / "courses"                # (each course's part of the last build: course_built)
 
 
-def course_key(course, template):
+def git(*args):
+    """git's NUL-separated answer (nothing outside a repository)"""
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.split("\0")
+
+
+def blobs(data="site/data"):
+    """{path: git's hash of its contents} of the files course_key asks for, but for those changed since git read them"""
+    at = ["-z", "--", data, "site/fonts/metrics.json", ":(glob)courses/*/additional.json"]
+    changed = set(git("diff-files", "--name-only", *at))
+    return {path: info.split()[1] for info, _, path in (line.partition("\t") for line in git("ls-files", "-s", *at)) if path and path not in changed}
+
+
+def course_key(course, template, known):
     """A hash of all a course's part of the build is made from: build.py, the course's entry and what is hidden of it,
-    its data's files and its additional diagrams (by size and time written: a file written again counts as changed),
-    the glyphs' metrics, and what its questions' pages show of the site (template, NAME and DOMAIN)"""
+    its data's files and its additional diagrams (by their contents, so every worktree has the same key: known is
+    blobs'), the glyphs' metrics, and what its questions' pages show of the site (template, NAME and DOMAIN)"""
     cid = course["id"]
     hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
     h = hashlib.sha256(Path(__file__).read_bytes())
@@ -689,8 +702,11 @@ def course_key(course, template):
     paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(SITE / "data" / cid) for f in fs)   # (strings: Paths are slow
     for path in [*paths, str(ROOT / "courses" / cid / "additional.json"), str(SITE / "fonts" / "metrics.json")]:   #  for 50,000)
         if os.path.exists(path):
-            st = os.stat(path)
-            h.update(f"{os.path.relpath(path, ROOT)}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+            name = os.path.relpath(path, ROOT)
+            if not (blob := known.get(name)):
+                text = Path(path).read_bytes()
+                blob = hashlib.sha1(b"blob %d\0" % len(text) + text).hexdigest()   # (as git hashes it)
+            h.update(f"{name}\0{blob}\n".encode())
     return h.hexdigest()
 
 
@@ -701,18 +717,51 @@ def link(src, dst):
         shutil.copy2(src, dst)
 
 
-def course_built(course, out, template, fresh):
-    """build_course's part of out, linked from the course's last build (BUILT/<course>/) where course_key is the one it
-    was made with, else built there first (fresh: built whatever the key) -> (build_course's, whether it was built)"""
-    cid, key = course["id"], course_key(course, template)
-    at, made = BUILT / cid, False
-    kept = json.loads((at / "built.json").read_text()) if (at / "built.json").exists() and not fresh else {}
+def last_built(at):
+    """built.json of a course's last build: {key, meta, info}, or {}"""
+    try:
+        return json.loads((at / "built.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+@functools.cache
+def elsewhere(folder):
+    """A folder of this worktree (BUILT, FONT_PARTS') in each of the repository's others that has it"""
+    trees = [Path(line.removeprefix("worktree ")) for line in git("worktree", "list", "--porcelain", "-z") if line.startswith("worktree ")]
+    return [tree / folder.relative_to(ROOT) for tree in trees if tree != ROOT.resolve() and (tree / folder.relative_to(ROOT)).exists()]
+
+
+def taken(cid, key, new):
+    """A course's part linked into new from another worktree that built it with the same key -> its last_built, or {}"""
+    for at in elsewhere(BUILT):
+        if last_built(at / cid).get("key") == key:
+            try:
+                shutil.copytree(at / cid, new, copy_function=link)
+                if last_built(at / cid).get("key") == key:
+                    return last_built(new)
+            except OSError:                                # (built again there meanwhile)
+                pass
+            shutil.rmtree(new, ignore_errors=True)
+    return {}
+
+
+def course_built(course, out, template, fresh, known):
+    """build_course's part of out, linked from the course's last build (BUILT/<course>/), here or in another worktree,
+    where course_key is the one it was made with, else built there first (fresh: built whatever the key)
+    -> (build_course's, whether it was built)"""
+    cid, key = course["id"], course_key(course, template, known)
+    at, new, made = BUILT / cid, BUILT / f"{cid}.new", False
+    kept = {} if fresh else last_built(at)
     if kept.get("key") != key:
-        new = BUILT / f"{cid}.new"
         shutil.rmtree(new, ignore_errors=True)
-        meta, info = build_course(course, new, template)
-        kept, made = {"key": key, "meta": meta, "info": info}, True
-        (new / "built.json").write_text(json.dumps(kept, ensure_ascii=False))
+        kept = {} if fresh else taken(cid, key, new)
+        if not kept:
+            meta, info = build_course(course, new, template)
+            if course_key(course, template, blobs(f"site/data/{cid}")) != key:   # (its data written meanwhile: built again next time)
+                key = None
+            kept, made = {"key": key, "meta": meta, "info": info}, True
+            (new / "built.json").write_text(json.dumps(kept, ensure_ascii=False))
         shutil.rmtree(at, ignore_errors=True)
         new.rename(at)
     for part in (Path("data") / cid, Path(cid)):
@@ -852,7 +901,7 @@ def paper_fonts(out):
         ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
         (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
         files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
-    for old in set(FONT_PARTS["dir"].glob("*.woff2")) - FONT_PARTS["used"]:
+    for old in set(FONT_PARTS["dir"].glob(f"*-{fontTools.version}.woff2")) - FONT_PARTS["used"]:   # (.venv's Python and the system's may differ in it)
         old.unlink()
     return faces, files
 
@@ -862,10 +911,15 @@ FONT_PARTS = {"dir": ROOT / "cache" / "site" / "fonts", "used": set()}   # (font
 
 def font_part(woff2, unicodes):
     """a WOFF2 font cut to unicodes (its kerning and variation sequences among them kept) -> WOFF2, kept in
-    FONT_PARTS by the font, the characters, this function and fontTools' version"""
-    key = hashlib.sha256(woff2 + json.dumps([sorted(unicodes), inspect.getsource(font_part), fontTools.version]).encode()).hexdigest()[:16]
-    cached = FONT_PARTS["dir"] / f"{key}.woff2"
+    FONT_PARTS by the font, the characters, this function and fontTools' version, or taken from another worktree's"""
+    key = hashlib.sha256(woff2 + json.dumps([sorted(unicodes), inspect.getsource(font_part)]).encode()).hexdigest()[:16]
+    cached = FONT_PARTS["dir"] / f"{key}-{fontTools.version}.woff2"
     FONT_PARTS["used"].add(cached)
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    for at in [] if cached.exists() else elsewhere(cached.parent):
+        if (at / cached.name).exists():
+            link(at / cached.name, cached)
+            break
     if cached.exists():
         return cached.read_bytes()
     font = TTFont(io.BytesIO(woff2), recalcTimestamp=False)   # (else each build stamps the time, so the same font is new each deploy)
@@ -877,7 +931,6 @@ def font_part(woff2, unicodes):
     buf = io.BytesIO()
     font.flavor = "woff2"
     font.save(buf)
-    cached.parent.mkdir(parents=True, exist_ok=True)
     cached.write_bytes(buf.getvalue())
     return buf.getvalue()
 
@@ -1386,8 +1439,10 @@ def main(out=OUT, fresh=False):
     question_template, question_hashes = page_template()
     data = [c for c in json.loads((SITE / "data" / "courses.json").read_text()) if (SITE / "data" / c["id"] / "index.json").exists()]
     listed = [c for c in data if classified(c["id"])]
-    built, made = zip(*[course_built(c, out, question_template, fresh) for c in listed]) if listed else ((), ())
-    for gone in set(BUILT.iterdir()) - {BUILT / c["id"] for c in listed} if BUILT.exists() else ():
+    BUILT.mkdir(parents=True, exist_ok=True)
+    known = blobs()
+    built, made = zip(*[course_built(c, out, question_template, fresh, known) for c in listed]) if listed else ((), ())
+    for gone in set(BUILT.iterdir()) - {BUILT / c["id"] for c in listed}:
         shutil.rmtree(gone)
     if kept := len(made) - sum(made):
         print(f"  {plural(kept, 'course')} as last built (nothing it is made from changed: course_key)")

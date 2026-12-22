@@ -45,12 +45,14 @@ no topic is left out as a hidden one is.
 
 A course's part (`data/<course>/`, `<course>/question/`, `<course>/course.json`: `build_course`) is kept in
 `cache/site/courses/<course>/` with a hash of what it was made from (`course_key`): `build.py` itself, the course's entry
-in `courses.json` and in `hidden.json`, its `site/data/<course>/` files and `courses/<course>/additional.json` (by size
-and time written), `fonts/metrics.json`, the question pages' template, and `NAME` and `DOMAIN`. Where the hash is
-unchanged, the build hard-links the kept part into its output (a copy on another disk) instead of building it again
-(`course_built`), so a change to the app's scripts, styles or `settings.py` builds no course again. `--full` builds every
-course again; `publish.py` always does. The paper fonts' cut files are kept in `cache/site/fonts/` by the font, its
-characters, `font_part`'s code and fontTools' version.
+in `courses.json` and in `hidden.json`, its `site/data/<course>/` files and `courses/<course>/additional.json` (by their
+contents, which git already has hashed: `blobs`), `fonts/metrics.json`, the question pages' template, and `NAME` and
+`DOMAIN`. Where the hash is unchanged, the build hard-links the kept part into its output (a copy on another disk)
+instead of building it again (`course_built`), so a change to the app's scripts, styles or `settings.py` builds no course
+again. A part that another of the repository's worktrees built with the same hash is linked from there (`taken`), so a
+new worktree's first build builds no course that the main folder has. `--full` builds every course again; `publish.py`
+always does. The fonts' cut files are kept in `cache/site/fonts/` by the font, its characters, `font_part`'s code and
+fontTools' version, and taken from another worktree in the same way.
 
 `site/settings.py` holds the site's own settings: its name, addresses, start page words, logo, the foot's links
 (`CONTACT`, `ISSUES`, `MAKER`), `LAUNCHED`, `APP_ONLY` and the security headers.
