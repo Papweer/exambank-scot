@@ -60,6 +60,8 @@ web("a paper is answered on its pages and marked at the end", { at: SET }, async
   await mark(page, { a: 4, "b.i": 1, "b.ii": 2 });
   await page.click('[data-go="practice"][data-arg="results"]');
   await shows(page, "8 / 10 80%");
+  await page.click('[data-act="pr-new"]');
+  await shows(page, "10 questions", ".pr-sum");            // (the shared set's "All" not kept)
 });
 
 web("a paper at exam pace is timed, and pausing stops the clock", { at: SET, clock: true }, async page => {

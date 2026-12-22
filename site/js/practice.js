@@ -171,6 +171,7 @@ function prSource(src) {
   PR.size = src.from === "link" || src.ids.length <= 20 ? "0" : prSizes().all.at(-1);   // (a shared set: all of it)
   PR.order = "listed"; PR.mcFirst = false;                 // (as sent, whatever sent it)
 }
+function prUnsource() { Object.assign(PR, { src: null, size: prSizes().usual, order: "shuffle", mcFirst: false }); }   // (back to the filters)
 // Marks are entered part by part (a question without parts as one, "q"; an essay its scheme's criteria, "c1"…, or one
 // "q" with its bands); a question's mark is its marked parts', out of what those parts are worth
 const markParts = it => {
@@ -1263,7 +1264,7 @@ document.addEventListener("click", ev => {
     case "pr-opts": PR.opts = !PR.opts; return redraw();
     case "pr-mode": PR.mode = d.v; return redraw();
     case "pr-timer": PR.timer = d.v; return redraw();
-    case "pr-unsrc": PR.src = null; PR.size = prSizes().usual; PR.order = "shuffle"; PR.mcFirst = false; return redraw();
+    case "pr-unsrc": prUnsource(); return redraw();
     case "pr-start": { const list = prChosen(); PR.seed++; return startRun(list, { match: prMatch(), name: PR.src ? PR.src.name : "Your set" }); }
     case "pr-share-setup": return share(prChosen().map(e => e.id), prMatch(), PR.mode);
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
@@ -1331,7 +1332,7 @@ document.addEventListener("click", ev => {
     case "pr-period": prPeriod = d.v; store.set("period", d.v); return redraw();
     case "pr-alltopics": PR.allTopics = !PR.allTopics; return redraw();
     case "pr-allsets": PR.allSets = !PR.allSets; return redraw();
-    case "pr-new": PR.src = null; return go("practice");
+    case "pr-new": if (PR.src) prUnsource(); return go("practice");
     case "pr-similar":                                     // (the setup's own filters: the topics marks were lost on, not tried; as many as asked for)
       Object.assign(PR, { src: null, similar: state.arg || "setup", sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), size: prSizes().usual, order: "shuffle", mcFirst: false, seed: newSeed() });
       return go("practice");
