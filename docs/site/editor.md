@@ -53,11 +53,11 @@ A copy shows a small faint line in the sheet's lower corner saying it is modifie
 Scotland (`isAdapted`, `ADAPTED`). A question made from scratch has none.
 
 **A new question** (`edBlank`, edpage.js) is kept at once and opened with its first text typed in, with the course's
-newest written question's `style`. Its stem holds the number slot and a text. Multiple choice has an option group per letter
-(`optionKeys()`) and `marks: 1`. Written has no parts: a marks slot, `space: 150` and a marking row (`ms.q`) ruled from
-one of the six newest questions' schemes (`ptModelRow`, `ED_WORDS_COL`), keeping its `ms_head` and `ms_grid`. Where none
-has a header and a place for the marks, as in Higher History, it's a plain table (`edPlainScheme`). **Add parts** makes (a)
-and (b) (`PT_OPS.addParts`).
+newest written question's `style`. Its stem holds the number slot and a text. Multiple choice has an option group per
+letter (`optionKeys()`) and `marks: 1`. Written has no parts: a marks slot, `space: 150` (none in a lined booklet's
+course) and a marking row (`ms.q`) ruled from one of the six newest questions' schemes (`ptModelRow`, `ED_WORDS_COL`),
+keeping its `ms_head` and `ms_grid`. Where none has a header and a place for the marks, as in Higher History, it's a
+plain table (`edPlainScheme`). **Add parts** makes (a) and (b) (`PT_OPS.addParts`).
 
 **Devices.** Desktops, laptops and tablets, in current browsers. Narrower than 720 px there is no way in: Edit, Edit a
 copy, the ⋯ menu's Edit and New question are hidden (structure.css, by the app's width, so they return as it widens),
@@ -254,7 +254,12 @@ on the page (`edspace.js`). A part's own is under the frame, the sheet made tall
 
 **Trim Answer Space** shows a part's own space over 98 pt trimmed to about 68 (`spPaint`, `spKeeps`): top and foot with
 a torn fold between, "Answer space · 6 lines" on it. A click on the fold shows it whole (`ED.spOpen`). Spaces inside a
-piece stay whole, as what is under them would move.
+piece stay whole, as what is under them would move. The button shows only where the question or a part has its own
+space.
+
+**A course answered in a lined booklet** (`bdLined`) has no Answer space tool, its new questions and parts have no
+space, and a part without one shows no strip to give it one. A space that a question does have, such as a character
+grid, is edited as in any course.
 
 - **Where it is**: light stripes in a dashed outline, always, starting 8 px under its top so nothing touches the text
   over it (`.ed-sp`).

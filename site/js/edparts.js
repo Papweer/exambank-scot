@@ -316,7 +316,7 @@ function ptMoveCell(dr, dc) {                                // ↑ ↓: its row
 function ptFresh(q, ids = null) {                            // a new part object, with its piece and marking row to come (ids: another's, made with it)
   let n = edMaxId(q);
   const next = ids || (() => `o${++n}`), w = Math.max(...Object.entries(q.pieces).filter(([k]) => k !== "stem").map(([, p]) => p.w), q.pieces.stem?.w || 0) || 457.9;
-  const p = { label: "+", marks: 0, space: 150, meta: {} };   // (0, shown: its marks to give, one of the things to finish)
+  const p = { label: "+", marks: 0, ...(bdLined() ? {} : { space: 150 }), meta: {} };   // (0, shown: its marks to give, one of the things to finish)
   p._piece = ptNewPiece(next, w); p._ms = ptNewRow(q, next);
   p._next = next;
   return p;

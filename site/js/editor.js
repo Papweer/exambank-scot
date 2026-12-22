@@ -1412,6 +1412,7 @@ function edRefreshChrome() {
     el.querySelector(".icon").outerHTML = icon(shown ? "eye" : "eyeoff");
   }
   for (const el of $$('[data-ed="trimsp"]')) {               // (off: struck through and dimmed, as Marking off)
+    el.hidden = ![edShown(), ...(edShown().parts || [])].some(o => o.space > 0);
     el.setAttribute("aria-pressed", String(ED.trimSp));
     el.querySelector(".icon").outerHTML = icon(ED.trimSp ? "spacefold" : "spacefoldoff");
   }

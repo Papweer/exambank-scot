@@ -354,6 +354,7 @@ body.ed-dragging .ed-tag { display: none; }
   box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
 .ed-floatms .ed-msbtn[aria-pressed="false"] { color: var(--subtext0); }
 .ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone) */
+.ed-floatms .ed-trimbtn[hidden] { display: none; }
 .ea-drawers { display: none; align-self: center; gap: 6px; }
 /* what is picked: its settings, the bars' third row (Layout ▾, Reset, Duplicate, Delete at its right) */
 /* its room one line, kept picked or not: the page under the bars never moves as something is picked, so a click again,

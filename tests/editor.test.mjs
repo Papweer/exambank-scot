@@ -636,6 +636,38 @@ for (const [course, header] of [["higher-history", /Question\s*Expected response
     assert.ok(Math.abs(two.x + two.width / 2 - max.x - max.width / 2) < 12, `its marks are under "Max mark" (${two.x}, ${max.x})`);
   });
 
+// what can be picked as an answer space, each with its height
+const answerSpaces = page => page.locator(".ed-sp").evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().height)));
+const TRIM = '[data-ed="trimsp"]';
+web("a course answered in a lined booklet has no answer spaces to edit, in its questions or a new one's parts", { ...STILL, at: "higher-geography/edit/modern_2026_p1_q1" }, async page => {
+  await page.locator(`${STEM} .run`).first().waitFor();
+  assert.deepEqual(await answerSpaces(page), [], "none on the paper's question");
+  assert.ok(await page.locator(TRIM).isHidden(), "nothing to trim");
+  await visit(page, "higher-history/library");
+  await writeNew(page);
+  await page.keyboard.type("Explain the reasons.");
+  await page.keyboard.press("Escape");
+  await page.click('[data-pt="op"][data-op="parts"]');
+  assert.deepEqual(await parts(page), ["(a) 0 marks", "(b) 0 marks"]);
+  assert.deepEqual(await answerSpaces(page), [], "none under the new parts");
+  assert.ok(await page.locator(TRIM).isHidden(), "nothing to trim in the new question");
+});
+
+web("a character grid is an answer space, made blank and deleted, in a course answered in a lined booklet", { ...STILL, at: "higher-mandarin-simplified/edit/modern_2026_p2_q2" }, async page => {
+  const grid = page.locator(".ed-sp");
+  await grid.waitFor();
+  assert.ok(await page.locator(TRIM).isVisible(), "a long one can be trimmed");
+  await grid.click({ position: { x: 40, y: 12 } });   // (its middle is the fold, which shows it whole)
+  await page.click('[data-ed="spkind"][data-v="blank"]');
+  assert.ok((await answerSpaces(page))[0] > 20, "still there when blank");
+  await page.click('[data-ed="spdel"]');
+  await gone(page, ".ed-sp");
+  assert.ok(await page.locator(TRIM).isHidden(), "nothing left to trim");
+  await page.click('[data-ed="undo"]');
+  await grid.waitFor();
+  assert.ok((await answerSpaces(page))[0] > 20, "back with Undo");
+});
+
 web("another right answer is the one marked", { ...STILL, at: edit(CAR) }, async page => {
   await page.click('[data-ed="answer"][data-v="C"]');
   await savedPage(page);

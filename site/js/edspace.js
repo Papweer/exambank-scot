@@ -164,7 +164,7 @@ function spPropsHtml() {
 // ---------- drawn on the sheet (edPieceSheet): a part's own under the piece's frame, the paper made as much taller,
 // its ink in the sheet's pt; over every space, unscaled, what picks it (its outline, name and grip shown when picked) ----------
 function spSheet(el, q, key, left) {
-  const holder = spHolder(key, q), inner = bdInner(q.pieces[key]);
+  const own = spHolder(key, q), holder = own?.space || !bdLined() ? own : null, inner = bdInner(q.pieces[key]);   // (a lined booklet: none to give one to)
   if (!holder && !inner.length) return el;
   const box = el.querySelector(":scope > .ed-sheet-inner"), frame = box.firstElementChild, piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0);
   el._sp = { key, left, base: parseFloat(box.style.height), top: ED_PAD + parseFloat(frame.style.height), x: ED_PAD + x0 - left, w: piece.w - x0 };
