@@ -109,8 +109,8 @@
 .pr-dragged { position: fixed; left: 0; top: 0; z-index: var(--z-tools); display: flex; align-items: center; gap: 3px; padding: 6px 12px; rotate: -2deg; border-radius: var(--r-btn); background: linear-gradient(var(--raised), var(--raised)), var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop);
               color: var(--text); font: 600 14px/1.4 var(--font); white-space: nowrap; pointer-events: none; }
 .pr-drop { position: fixed; z-index: var(--z-float); border: 2px solid var(--accent); border-radius: var(--r-panel); background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
-.pr-drop.tab { border-radius: var(--r-panel) var(--r-panel) 0 0; }
-.pr-drop.tab::after { content: ""; position: absolute; left: calc(var(--at) - 3px); top: 5px; bottom: 5px; width: 3px; border-radius: 2px; background: var(--accent); }
+.pr-drop.tab { border-radius: calc(var(--r-btn) - 1px); }
+.pr-held { display: none; }
 body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-whead .iconbtn { display: none; flex: none; width: var(--ctl-sm); height: var(--ctl-sm); margin-right: -6px; }
 /* the run bar is the page's top: the sheets, Share and End after Next (their icons only where the bar is short of room);

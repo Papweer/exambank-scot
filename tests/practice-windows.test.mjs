@@ -26,6 +26,8 @@ async function take(page, [x, y], name = "Relationships") {
   await page.mouse.down();
   await page.mouse.move(x, y, { steps: 6 });
 }
+const win = (page, name) => box(page, `.pr-win[aria-label="${name}"]`);
+const inOrder = (...boxes) => boxes.every((b, i) => b.shown && (!i || boxes[i - 1].right <= b.left));
 const inside = (r, across, down = 0.5) => [r.left + (r.right - r.left) * across, r.top + (r.bottom - r.top) * down];
 
 web("a sheet can be dragged to a place of its own and back to a tab, and opens there again", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
@@ -35,6 +37,9 @@ web("a sheet can be dragged to a place of its own and back to a tab, and opens t
   assert.ok(s.rel.shown && !s.data.shown, "the two sheets open as tabs, the last in front");
 
   await take(page, inside(s.rel, 0.9));
+  await still(page);
+  const held = await sheets(page), asked = await question(page);
+  assert.ok(inOrder(asked, held.data, held.rel), `held over a place, the rest has made room for it: ${JSON.stringify([asked, held])}`);
   await page.keyboard.press("Escape");
   await drop(page);
   assert.deepEqual(await sheets(page), s, "Esc leaves the sheets as they were");
@@ -43,12 +48,10 @@ web("a sheet can be dragged to a place of its own and back to a tab, and opens t
   await page.mouse.wheel(0, 200);
   await until(page, () => [...document.querySelectorAll('.pr-win[aria-label="Relationships sheet"] *')].some(el => el.scrollTop === 200));
   await take(page, inside(s.rel, 0.9));
-  assert.deepEqual(await sheets(page), s, "nothing moves until the sheet is let go");
   await drop(page);
   await until(page, () => [...document.querySelectorAll('.pr-win[aria-label="Relationships sheet"] *')].some(el => el.scrollTop === 200));   // (still scrolled as it was)
   s = await sheets(page);
-  assert.ok(s.rel.shown && s.data.shown && s.rel.left >= s.data.right, `side by side, Relationships on the right: ${JSON.stringify(s)}`);
-  assert.ok((await question(page)).right <= s.data.left, "the question is not covered");
+  assert.deepEqual([s, await question(page)], [held, asked], "let go, everything is where it was shown");
 
   await page.reload();
   await idle(page);
@@ -61,15 +64,18 @@ web("a sheet can be dragged to a place of its own and back to a tab, and opens t
   s = await sheets(page);
   assert.ok(s.rel.shown && s.data.shown && s.rel.right <= s.data.left, `dropped on the question's right half, it goes next to it: ${JSON.stringify(s)}`);
 
-  await take(page, [s.data.left + 60, s.data.top - 12]);
+  await take(page, inside(s.data, 0.5));
+  await still(page);
+  assert.ok((await sheets(page)).rel.shown && !(await sheets(page)).data.shown, "held over the middle of the other, it is a tab in front of it");
+  await page.mouse.move(...inside(s.rel, 0.5));
+  await still(page);
+  assert.deepEqual(await sheets(page), s, "taken back over its own place, all is as it was");
+  await page.mouse.move(s.data.left + 60, s.data.top - 12, { steps: 3 });
   await drop(page);
   s = await sheets(page);
   assert.ok(s.rel.shown && !s.data.shown, "dropped on the other's title they are tabs, the one dropped in front");
   assert.deepEqual([s.rel.left, s.rel.right], [s.data.left, s.data.right], "in one place");
 });
-
-const win = (page, name) => box(page, `.pr-win[aria-label="${name}"]`);
-const inOrder = (...boxes) => boxes.every((b, i) => b.shown && (!i || boxes[i - 1].right <= b.left));
 
 web("a sheet and the marking scheme can go to the left of the question, and open there again", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
   const all = async () => [await win(page, "Data sheet"), await win(page, "Marking scheme"), await question(page)];
@@ -187,12 +193,6 @@ web("on a phone one Close goes back to the question from every window", { at: SE
   assert.equal(await page.locator(".pr-win").count(), 0, "with nothing left open");
 });
 
-// Where things are in each frame as it was painted, from now until `frames` is called
-const film = page => page.evaluate(() => {
-  const shot = [], { port1, port2 } = new MessageChannel(), left = el => el ? el.getBoundingClientRect().left : null, sheet = () => document.querySelector('.pr-win[aria-label="Data sheet"]');
-  port1.onmessage = () => {
-    shot.push({ page: left(document.querySelector(".pr-spanel .sheet")), win: left(sheet()), winWide: sheet()?.offsetWidth, wide: innerWidth });
-    if (window.filming) requestAnimationFrame(() => port2.postMessage(0));
 // Higher French 2026 Reading Questions 1 and 2, on one passage
 web("on a phone a question opens on itself, and its passage a tap away keeps its place", { at: "higher-french/practice#s-A0BA0C!!1", ...PHONE }, async page => {
   const next = dir => page.locator(`.pr-onefoot [data-act="pr-go"][data-dir="${dir}"]`).tap(), flip = () => page.tap('.pr-onefoot [data-act="pr-sheet"]');
@@ -226,6 +226,12 @@ web("on a phone a question opens on itself, and its passage a tap away keeps its
   assert.ok((await question(page)).shown, "and so does one whose marking scheme was seen");
 });
 
+// Where things are in each frame as it was painted, from now until `frames` is called
+const film = page => page.evaluate(() => {
+  const shot = [], { port1, port2 } = new MessageChannel(), left = el => el ? el.getBoundingClientRect().left : null, sheet = () => document.querySelector('.pr-win[aria-label="Data sheet"]');
+  port1.onmessage = () => {
+    shot.push({ page: left(document.querySelector(".pr-spanel .sheet")), win: left(sheet()), winWide: sheet()?.offsetWidth, wide: innerWidth });
+    if (window.filming) requestAnimationFrame(() => port2.postMessage(0));
   };
   window.filming = true;
   window.frames = () => { window.filming = false; return shot; };

@@ -906,7 +906,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   winsDrawn = JSON.stringify(groups);
   winsWidths(groups);                                      // (first: a window in a column not there yet has no width, and loses its scroll)
   keepingFocus(work, () => {
-    for (const h of $$(":scope > .pr-whead", work)) h.remove();
+    for (const h of $$(":scope > .pr-whead", work)) if (h.contains(winDrag?.by)) h.className = "pr-held"; else h.remove();   // (what a finger went down on, taken off the page, can end its drag)
     let at = [...work.children].findLast(el => !el.matches(".pr-win"));   // (the question first, whatever is on its left: the arrows, a pinch and Draw take the page's first)
     for (const [k, g] of groups.entries()) {
       if (k === qAt) continue;
@@ -1077,16 +1077,22 @@ function winsMorph(p, old, go, x) {
 }
 
 // ---------- dragging a window to another section ----------
-// By its tab, where the page is wide. Nothing moves until it is let go: its tab follows
-// the pointer, and where it would go is marked, a section of its own at the size it would have, or a place among the tabs
+// By its tab, where the page is wide. Its tab follows the pointer, and the windows are at once as they would be with it let
+// go there, its section or its tab marked
 let winDrag = null;
 document.addEventListener("pointerdown", ev => {
   const by = !ev.target.closest?.(".pr-tabx") && ev.target.closest?.(".drags .pr-wtab");
   if (by && !(ev.button > 0) && !winDrag?.on) winDrag = { by, id: by.dataset.v, pid: ev.pointerId, x: ev.clientX, y: ev.clientY };
 });
+const winHead = id => $(`.pr-whead:has([data-v="${id}"])`);
 function winDragStart(d) {
-  const open = winOpen();
-  Object.assign(d, { on: true, open, kind: winKind(d.id), secs: winFold(winAt, open) });
+  winsSettle();
+  const open = winOpen(), rect = el => el.getBoundingClientRect();
+  const places = JSON.parse(winsDrawn).map(g => {
+    const els = isQ(g) ? $$(".pr-work > :is(.pr-spanel, .pr-paper, .pr-answer)") : [winHead(g[0])];
+    return { q: isQ(g), left: rect(els[0]).left, right: rect(els.at(-1)).right, foot: rect(els[0]).bottom, tabs: $$(".pr-wtab", els[0]).map(t => ({ id: t.dataset.v, mid: rect(t).left + rect(t).width / 2 })) };
+  });
+  Object.assign(d, { on: true, open, places, kind: winKind(d.id), secs: winFold(winAt, open), was: { at: winAt, recent: PR.recent, drawn: winsDrawn }, to: null });
   d.label = html(`<div class="pr-dragged">${$("button", d.by).innerHTML}</div>`).firstChild;
   d.mark = html('<div class="pr-drop" hidden></div>').firstChild;
   document.body.append(d.mark, d.label);
@@ -1095,17 +1101,15 @@ function winDragStart(d) {
   d.by.classList.add("held");
   $(".pr-work").setPointerCapture(d.pid);
 }
-const winHead = id => $(`.pr-whead:has([data-v="${id}"])`);
-// What a point is over: {i, tab: the kind it would go before, or null for the end} or {i, side: 0 before, 1 after}, i a
-// section as drawn, the question's with its answer
+// What a point was over as the drag began: {i, tab: the kind it would go before, or null for the end} or {i, side: 0
+// before, 1 after}, i a section, the question's with its answer. Never what is there now, which moves as the pointer does:
+// a place would come and go under it
 function winOver(d, x, y) {
-  const work = $(".pr-work").getBoundingClientRect(), groups = JSON.parse(winsDrawn);
+  const work = $(".pr-work").getBoundingClientRect();
   if (y < work.top - 24 || y > work.bottom + 24) return null;
-  const at = groups.map(g => (isQ(g) ? $(".pr-work > :is(.pr-spanel, .pr-paper)") : winHead(g[0])).getBoundingClientRect());
-  const i = Math.max(0, at.findLastIndex(r => r.left <= x));
-  if (isQ(groups[i])) return { i, side: x < at[i].left + (($(".pr-work > .pr-answer")?.getBoundingClientRect() ?? at[i]).right - at[i].left) / 2 ? 0 : 1 };
-  const across = (x - at[i].left) / at[i].width, tab = $$(".pr-wtab", winHead(groups[i][0])).find(t => { const r = t.getBoundingClientRect(); return t.dataset.v !== d.id && x < r.left + r.width / 2; });
-  if (y <= at[i].bottom) return { i, tab: tab ? winKind(tab.dataset.v) : null };
+  const i = Math.max(0, d.places.findLastIndex(p => p.left <= x)), p = d.places[i], across = (x - p.left) / (p.right - p.left);
+  if (p.q) return { i, side: across < 1 / 2 ? 0 : 1 };
+  if (y <= p.foot) { const tab = p.tabs.find(t => t.id !== d.id && x < t.mid); return { i, tab: tab ? winKind(tab.id) : null }; }
   return across < 1 / 3 ? { i, side: 0 } : across > 2 / 3 ? { i, side: 1 } : { i, tab: null, body: true };
 }
 // The sections with the window let go there, and whether it is then in one of its own: null where that changes nothing or
@@ -1116,36 +1120,35 @@ function winDropped(d, { i, side, tab, body }) {
   else if (body && d.secs[k].includes(d.kind)) return null;
   else secs[k].splice(tab ? secs[k].indexOf(tab) : secs[k].length, 0, d.kind);
   const to = secs.filter(s => s.length), gs = JSON.stringify(winIn(to, d.open));
-  if (gs === winsDrawn) return null;
+  if (gs === d.was.drawn) return null;
   if (gs === JSON.stringify(winIn(winFold(to, d.open), d.open))) return { secs: to, own: side != null };
   // No room for another section: a tab, and beside the question one of those on that side, or its own section goes there whole
   if (side == null) return null;
   const by = isQ(d.secs[k]) ? i + (side ? 1 : -1) : i;
-  if (JSON.parse(winsDrawn)[by]) return winDropped(d, { i: by, tab: null, body: true });
+  if (d.places[by]) return winDropped(d, { i: by, tab: null, body: true });
   const all = d.secs.find(s => s.includes(d.kind)), rest = d.secs.filter(s => s !== all);
   rest.splice(rest.findIndex(isQ) + side, 0, all);
   return { secs: rest, own: true };
 }
+function winDragShow(d, to) {                              // (the windows as they would be, or as they were)
+  d.to = to;
+  winAt = to ? to.secs : d.was.at;
+  PR.recent = d.was.recent;
+  if (to) winToFront(d.id);
+  renderWins({ dropped: d.id });
+}
 function winDragTo(d, x, y) {
   d.label.style.translate = `${clamp(x - d.w / 2, 8, innerWidth - d.w - 8)}px ${y + 16}px`;   // (under the pointer, off the mark among the tabs)
-  const over = winOver(d, x, y), key = JSON.stringify(over);
-  if (key === d.over) return;
-  d.over = key;
-  d.to = over && winDropped(d, over);
-  d.mark.hidden = !d.to;
-  if (!d.to) return;
-  const groups = winIn(d.to.secs, d.open), g = groups.findIndex(ids => ids.includes(d.id));
-  let r;
-  if (d.to.own) {
-    const work = $(".pr-work").getBoundingClientRect(), w = winWidths(groups), gap = winGap();
-    r = { left: g < groups.findIndex(isQ) ? work.left + sum(w.slice(0, g)) : work.right - sum(w.slice(g)) + gap, top: work.top, width: w[g] - gap, height: work.height };
-  } else {
-    const ids = groups[g], head = winHead(ids.find(id => id !== d.id)), n = ids.indexOf(d.id), at = id => $(`.pr-wtab[data-v="${id}"]`, head).getBoundingClientRect();
-    r = head.getBoundingClientRect();
-    d.mark.style.setProperty("--at", `${(n + 1 < ids.length ? at(ids[n + 1]).left - 2 : at(ids[n - 1]).right + 2) - r.left}px`);
-  }
-  d.mark.classList.toggle("tab", !d.to.own);
-  Object.assign(d.mark.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  const over = winOver(d, x, y), to = over && winDropped(d, over);
+  if (JSON.stringify(to) === JSON.stringify(d.to)) return;
+  winDragShow(d, to);
+  const head = winHead(d.id), tab = $(`.pr-wtab[data-v="${d.id}"]`, head);
+  tab.classList.toggle("held", !to);
+  d.mark.hidden = !to;
+  if (!to) return;
+  const a = (to.own ? head : tab).getBoundingClientRect(), b = to.own ? winEls.get(d.id).getBoundingClientRect() : a;
+  d.mark.classList.toggle("tab", !to.own);
+  Object.assign(d.mark.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${b.bottom - a.top}px` });
 }
 function winDragEnd(keep) {
   const d = winDrag;
@@ -1153,14 +1156,12 @@ function winDragEnd(keep) {
   if (!d?.on) return;
   d.label.remove();
   d.mark.remove();
-  d.by.classList.remove("held");
+  $(".pr-whead .held")?.classList.remove("held");
+  d.by.closest(".pr-held")?.remove();
   document.body.classList.remove("pr-dragging");
   dragEnded();
-  if (!keep || !d.to) return;
-  winAt = d.to.secs;
-  store.set("windows", winAt);
-  winToFront(d.id);
-  renderWins({ dropped: d.id });
+  if (!d.to) return;
+  if (keep) store.set("windows", winAt); else winDragShow(d, null);
 }
 document.addEventListener("pointermove", ev => {
   const d = winDrag;

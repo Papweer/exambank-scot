@@ -550,15 +550,18 @@ on either side of the question or the paper, under the run bar.
     its right edge moved by a clip.
   - Its animations stay paused and are set to one time in each frame, at most `WINS_FRAME` ms on, so a slow frame holds
     the slide back and skips none of it.
-  - A tab joining a section, a window dropped, a change of the page's width and a new question are in place at once, as is
-    everything where the device asks for less motion.
+  - A tab joining a section, the window dragged, a change of the page's width and a new question are in place at once, as
+    is everything where the device asks for less motion.
   - Narrower than 1024 px a new section fades in (`fades`).
 - **Widths** (`winsWidths`). A page's least is `WIN_LEAST` px per pt of its printed width, the question's `Q_LEAST` px
   too; its most is the question's size. Room over the least goes to the question first beside sheets alone, and to all
   in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
   come from the pages' printed widths (`winPt`), not from the room they have, so a fold never undoes itself.
 - **Dragging** (`winDrag`). Where the page is wide, a window is dragged by its tab.
-  Nothing moves until it is let go; the tab follows the pointer, and an outline shows where it would go.
+  The tab follows the pointer, and the windows and the question slide at once to where they would be with it let go
+  there, with an outline round its section or its tab. Letting go changes nothing more; elsewhere, all goes back.
+  - Where the pointer is counts against the places as the drag began (`places`), not as shown, so that a place moving
+    under the pointer never flickers.
   - On a section's tabs, or the middle of its page: a tab there. On the left or right third of its page: a
     section of its own on that side. On the left or right half of the question (with its answer's column): a section of
     its own next to it.
@@ -571,7 +574,9 @@ on either side of the question or the paper, under the run bar.
 - **Keys.** Away from a multiple-choice question, a number opens its sheet or brings it to the front, and closes it when
   it is there already.
 - **A question's own sheets** open with it, one at a time (`suppFollow`); closed by hand they stay closed for the set.
+  On a phone, where a window takes the question's place, each question opens with every window closed.
   Their names are "Sheet 1", or the sheet's own. The windows close on leaving the set's pages.
+- **A sheet closed** below 1024 px keeps its element in `winEls`, so it opens again at the same place and zoom.
 - **Sources** are windows too; the button is called by what it opens (`sidesName`): a booklet titled "Case study" is
   "Case study".
 
@@ -582,8 +587,6 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
 - **Beside the question.** Wherever sheets go, sources go first (`sidesOf`). Sources together no taller than `SRC_STACK`
   are one tab, "Sources B and C". A question's drawing leaves them out.
 - **Their names.** "Source A" as printed (`sourcesName`); `n: "case"` is "Case study". Practice's panel, as a paper,
-  On a phone, where a window takes the question's place, each question opens with every window closed.
-- **A sheet closed** below 1024 px keeps its element in `winEls`, so it opens again at the same place and zoom.
   shows a shared one once (`ctxSupps`).
 - **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
   `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none
