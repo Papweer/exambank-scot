@@ -173,12 +173,11 @@ function tbLines(t, sel, how) {                             // the picked cells'
   tbSetGrids(t, g);
 }
 function tbToggle(t, axis, e, k) { const g = tbGrids(t), G = axis === "h" ? g.H : g.V; G[e][k] = !G[e][k]; tbSetGrids(t, g); }
-function tbResize(t, axis, e, d, s0, pos0) {                // edge e of the columns ("c") or rows ("r") moved by d pt, from the sizes at the start
+function tbResize(t, axis, e, d) {                          // edge e of the columns ("c") or rows ("r") moved by d pt
   const sizes = axis === "c" ? t.cols : t.rows, MIN = 6;
-  for (let k = 0; k < s0.length; k++) sizes[k] = s0[k];
-  if (e > 0 && e < s0.length) { const dd = clamp(d, MIN - s0[e - 1], s0[e] - MIN); sizes[e - 1] = s0[e - 1] + dd; sizes[e] = s0[e] - dd; }
-  else if (e === s0.length) sizes[e - 1] = Math.max(MIN, s0[e - 1] + d);
-  else { const dd = Math.min(d, s0[0] - MIN); sizes[0] = s0[0] - dd; t[axis === "c" ? "x" : "y"] = pos0 + dd; }
+  if (e > 0 && e < sizes.length) { const dd = clamp(d, MIN - sizes[e - 1], sizes[e] - MIN); sizes[e - 1] += dd; sizes[e] -= dd; }
+  else if (e) sizes[e - 1] = Math.max(MIN, sizes[e - 1] + d);
+  else { const dd = Math.min(d, sizes[0] - MIN), at = axis === "c" ? "x" : "y"; sizes[0] -= dd; t[at] = round2((t[at] || 0) + dd); }
   for (let k = 0; k < sizes.length; k++) sizes[k] = round2(sizes[k]);
 }
 function tbEven(t, axis, sel) {                             // the picked columns (or rows) shared out evenly (one picked: all of them)
@@ -187,6 +186,14 @@ function tbEven(t, axis, sel) {                             // the picked column
   if (a === b) [a, b] = [0, sizes.length - 1];
   const total = sum(sizes.slice(a, b + 1)), n = b - a + 1;
   for (let k = a; k <= b; k++) sizes[k] = round2(total / n);
+}
+
+// A table's rows changed (fn: the table, and its rows' heights before, a row put in 0 there), what its piece holds under
+// them moved with them, unless the table is in a group
+function tbRows(q, ref, fn) {
+  const f = edHolder(ref.fk, q), t = edFind(f.objects, ref.id), was = t.rows.slice();
+  fn(t, was);
+  if (f.objects.includes(t)) edFollowRows(f, t, was);
 }
 
 // ---------- the picked table on the screen ----------
@@ -221,8 +228,8 @@ function tbOverlay(sf) {                                    // (edOverlay, after
   }));
   // (bars along its top and left: a tap picks the column or the row, and on it picked, opens its menu)
   const whole = (a, k) => sel && (a === "c" ? sel.c0 === k && sel.c1 === k && sel.r0 === 0 && sel.r1 === G.t.rows.length - 1 : sel.r0 === k && sel.r1 === k && sel.c0 === 0 && sel.c1 === G.t.cols.length - 1);
-  G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${whole("c", c) ? "The column's menu" : "Select this column"} (drag to move)">${whole("c", c) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
-  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${whole("r", r) ? "The row's menu" : "Select this row"} (drag to move)">${whole("r", r) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
+  G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${whole("c", c) ? "The column's menu" : "Select this column"}">${whole("c", c) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
+  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${whole("r", r) ? "The row's menu" : "Select this row"}">${whole("r", r) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
   parts.push(`<div class="ed-tbcorner" style="left:${G.cx[0] - 26}px;top:${G.cy[0] - 26}px" title="Drag to move the table"></div>`);
   const right = G.cx[G.cx.length - 1], bottom = G.cy[G.cy.length - 1];   // (along its right side and its bottom: a column or a row added at the end)
   parts.push(`<button class="ed-tbadd col" data-tb="addcol" style="left:${right + 6}px;top:${G.cy[0]}px;height:${bottom - G.cy[0]}px" title="Add a column" aria-label="Add a column">${icon("plus")}</button>`,
@@ -263,11 +270,13 @@ function tbPointerMove(ev) {
   if (!p.moved) {
     p.moved = true;
     edScrolled(p);
-    if (p.tb === "line") { edBegin(); const t = edFind(edObjects(p.ref.fk, ED.q), p.ref.id); p.s0 = [...(p.axis === "v" ? t.cols : t.rows)]; p.pos0 = p.axis === "v" ? t.x : t.y; }
+    if (p.tb === "line") { edBegin(); p.f0 = structuredClone(edHolder(p.ref.fk)); }
   }
   if (p.tb === "line") {                                    // (a line dragged: its column's width, or its row's height)
-    const t = edFind(edObjects(p.ref.fk, ED.q), p.ref.id), sc = edScrolled(p), d = (p.axis === "v" ? dx + sc.x : dy + sc.y) / p.sf.s;
-    tbResize(t, p.axis === "v" ? "c" : "r", p.e, d, p.s0, p.pos0);
+    const sc = edScrolled(p), d = (p.axis === "v" ? dx + sc.x : dy + sc.y) / p.sf.s;
+    Object.assign(edHolder(p.ref.fk), structuredClone(p.f0));   // (each move from the start, or a row made small and tall again takes what stood in it along)
+    const t = edObj(p.ref);
+    if (p.axis === "h" && p.e) tbRows(ED.q, p.ref, () => tbResize(t, "r", p.e, d)); else tbResize(t, p.axis === "v" ? "c" : "r", p.e, d);   // (the top line: the table's foot stays)
     p.sf = edRebuild(p.sf);
     edOverlay();
     const G = tbGeom(p.sf, p.ref), k = p.axis === "v" ? clamp(p.e - 1, 0, t.cols.length - 1) : clamp(p.e - 1, 0, t.rows.length - 1);
@@ -358,7 +367,7 @@ function tbAction(v) {
                 addrow: ["r", P.t.rows.length], addcol: ["c", P.t.cols.length] }[v];
   const T = q => edFind(edObjects(ref.fk, q), ref.id);
   if (at) {
-    edChange(q => { tbInsert(T(q), at[0], at[1]); tbFillLine(T(q), q, ref.fk, ...at); });
+    edChange(q => tbRows(q, ref, (t, was) => { tbInsert(t, ...at); if (at[0] === "r") was.splice(at[1], 0, 0); tbFillLine(t, q, ref.fk, ...at); }));
     const n = at[1];
     const sel = at[0] === "r" ? { r0: n, r1: n, c0: 0, c1: edObj(ref).cols.length - 1 } : { c0: n, c1: n, r0: 0, r1: edObj(ref).rows.length - 1 };
     return tbPickRange(ref, sel, sel);
@@ -368,12 +377,12 @@ function tbAction(v) {
     if (!s) return toast(`Select a cell in the ${axis === "r" ? "row" : "column"} first`);
     if ((axis === "r" ? P.t.rows.length : P.t.cols.length) - (b - a + 1) < 1) return toast(`A table must have at least one ${axis === "r" ? "row" : "column"}. Delete the table instead.`);
     ED.tbSel = null;
-    return edChange(q => { for (let k = b; k >= a; k--) tbDelete(T(q), axis, k); });
+    return edChange(q => { if (axis === "r") tbRows(q, ref, t => t.rows.fill(0, a, b + 1)); for (let k = b; k >= a; k--) tbDelete(T(q), axis, k); });
   }
   if (v === "merge") { if (!s || (s.r0 === s.r1 && s.c0 === s.c1)) return toast("Select two or more cells to merge."); edChange(q => tbMerge(T(q), s)); return tbPickRange(ref, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }); }
   if (v === "split") return edChange(q => tbSplit(T(q), s || tbWhole(P.t)));
   if (v.startsWith("lines-")) return edChange(q => tbLines(T(q), s, v.slice(6)));
-  if (v === "evencols" || v === "evenrows") return edChange(q => tbEven(T(q), v === "evencols" ? "c" : "r", s));
+  if (v === "evencols" || v === "evenrows") return edChange(q => tbRows(q, ref, t => tbEven(t, v === "evencols" ? "c" : "r", s)));
 }
 function tbMenu(r, axis) {                                  // a bar's menu (r: where, a rect): insert, delete, share out evenly
   if (!tbPicked()) return;
@@ -447,7 +456,7 @@ document.addEventListener("change", ev => {                 // a picked column's
   const P = tbPicked(), col = t.dataset.tbsize === "c", k = +t.dataset.k;
   if (!P) return;
   const v = numTyped(t, 6, Math.max(col ? edHolder(P.ref.fk).w : ED_PAGE, (col ? P.t.cols : P.t.rows)[k]));
-  if (v != null) edTyped(() => edChange(q => { const tt = edFind(edObjects(P.ref.fk, q), P.ref.id); (col ? tt.cols : tt.rows)[k] = v; }));
+  if (v != null) edTyped(() => edChange(q => tbRows(q, P.ref, t => { (col ? t.cols : t.rows)[k] = v; })));
 });
 // An empty text for a cell of w by h, set as a table's cells are: at the top as a scheme's answers in a marking row, else
 // centred

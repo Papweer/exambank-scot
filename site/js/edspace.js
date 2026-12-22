@@ -72,11 +72,7 @@ const spFields = st => st ? Object.fromEntries(SP_RULING.filter(f => st[f] != nu
 // whose foot `from` is, made taller or shorter, which never moves itself (at no lines its top is its foot)
 function spShift(piece, from, d, own = null) {
   if (!d) return;
-  const under = y => y >= from - 0.5, by = y => round2(y + d);
-  for (const o of piece.objects) if (under(o.y || 0)) o.y = by(o.y || 0);
-  for (const s of piece.spaces || []) { if (s === own) continue; if (under(s.y)) s.y = by(s.y); if (s.note != null && under(s.note)) s.note = by(s.note); }
-  for (const r of piece.source || []) if (r.dy > 0 && under(r.dy)) r.dy = by(r.dy);
-  for (const t of piece.ticks || []) for (const b of [t.at, t.box]) if (b && under(b[1])) b[1] = by(b[1]);
+  edMoveBy(piece, y => y >= from - 0.5 ? d : 0, o => o === own);
   piece.h = round2(Math.max(0, (piece.h || 0) + d));
 }
 // a space taken out of q: {h, st, notes (its note's objects, y from its top), noteH}; one inside closed up, as

@@ -4,6 +4,10 @@
 
 - The editor has no drawing of shapes, no editing of a drawing's paths, no Edit on Practice's views, and no way to save
   a bank question's fixes into the course's content.
+- A question's table row made taller by hand shrinks to its text when a cell in it is typed in, such as Higher Physics
+  2026 P2 Q6 (a)(ii)'s first row: its least height is the printed one (`edRowSpace`).
+- Words typed on the end of a short printed text wrap in a narrow column, such as option B of Higher Physics 2026 P1 Q1:
+  the text is only as wide as its printed words.
 - In the editor, untried: tapping a table's lines on a real tablet (12 px targets in short rows).
 
 ## Zoom

@@ -433,13 +433,15 @@ the cell under the pointer (`edSecLight`, `edSecName`). A table in a question's 
 | Merge, split, lines | The panel or menu |
 
 A deleted row's line between its neighbours stays drawn if either had one (`tbDelete`); an inserted one copies its
-neighbour (`tbInsert`). One row and column stay.
+neighbour (`tbInsert`). One row and column stay. What the piece holds under a table, its answer spaces too, moves with
+the table's rows as they are added, deleted or sized (`tbRows`, `edFollowRows`), and the piece's height with them. A
+number or letter beside the first row stays at the start when a row is put in over it. Dragging the top line moves only
+the table's top. A table in a group moves nothing round it.
 
 **Options:**
 
 - **The right answer**: a button per letter under the question, or on a picked option.
 - **Reordering** swaps what two options hold (`optSwap`): letters stay, the right answer goes with its contents.
-- **A "which row" table** (`rowkeys`): a row moved keeps its letters in place (`tbMoveRow`).
 
 ## Parts
 

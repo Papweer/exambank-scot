@@ -212,7 +212,7 @@ web("a paragraph of Urdu fills its lines, clear of each other, though its font l
 });
 
 // ---------- things on the page ----------
-const box = (page, id) => page.locator(`${STEM} [data-id="${id}"]`).boundingBox();
+const box = (page, id, block = STEM) => page.locator(`${block} [data-id="${id}"]`).boundingBox();
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1.5, `${what}: ${a}, not ${b}`);
 const FIGURE = "o3";                              // the drawing of the train
 async function drag(page, from, by, keys = []) {
@@ -315,6 +315,47 @@ web("a table's cells are typed in one after another", { ...STILL, at: edit(TRAIN
   const list = await words(page, QUESTION), at = t => list.find(w => w.text.trim() === t);
   assert.ok(at("Mass").x < at("Speed").x && at("Speed").x < at("Time").x, "across the first row");
   assert.ok(Math.abs(at("Mass").y - at("Time").y) < 0.01 && at("Ten").y > at("Mass").foot, "then the second");
+});
+
+web("what's under a table keeps its distance as the table's rows are added, sized and deleted", { ...STILL, at: edit("modern_2026_p2_q6") }, async page => {
+  const block = part("a.ii"), table = page.locator(`${block} .table`), under = () => run(page, block, "Calculate the mass").boundingBox();
+  const line = e => page.locator(`.ed-tbl.h[data-e="${e}"][data-k="0"]`).boundingBox();
+  await press(page, run(page, block, "Mass (kg)"));
+  const places = async () => { const t = await table.boundingBox(), u = await under(), m = await box(page, "o18", block); return { height: t.height, foot: t.y + t.height, gap: u.y - t.y - t.height, mark: m.y - u.y, top: u.y - t.y }; };
+  const was = await places();
+  const kept = async what => {
+    const now = await places();
+    near(now.gap, was.gap, `the sentence's distance from the table, ${what}`);
+    near(now.mark, was.mark, `its mark beside it, ${what}`);
+    return now;
+  };
+  await page.click('[data-tb="addrow"]');
+  assert.ok((await kept("a row added")).height > was.height + 15, "a row taller");
+  await page.click('[data-bar="r"][data-k="1"]');
+  await page.click('[data-bar="r"][data-k="1"]');
+  await page.click('.pop [data-tb="delrow"]');
+  await page.click('[data-bar="r"][data-k="1"]');
+  await page.click('[data-bar="r"][data-k="1"]');
+  await page.click('.pop [data-tb="delrow"]');
+  const short = await kept("two deleted");
+  assert.ok(short.height < was.height - 15, "a row shorter");
+  await drag(page, await line(2), [0, 50]);
+  const tall = await kept("the last one dragged taller");
+  near(tall.height, short.height + 50, "the table's height");
+  await drag(page, await line(1), [0, 15]);
+  near((await kept("the line between two dragged")).top, tall.top, "nothing under the table moved");
+  await drag(page, await line(0), [0, -20]);
+  near((await under()).y - (await table.boundingBox()).y, tall.top + 20, "only the table's top moved");
+});
+
+web("an answer space under a table moves down with it", { ...STILL, at: "n5-computing-science/edit/modern_2023_p1_q20" }, async page => {
+  const block = part("c"), table = page.locator(`${block} .table`).first(), space = page.locator(`${block} .ed-sp[data-i="0"]`);
+  await press(page, page.locator(`${block} .table .run`).first());
+  const gap = async () => { const t = await table.boundingBox(), s = await space.boundingBox(); return s.y - t.y - t.height; };
+  const was = await gap(), { height } = await table.boundingBox();
+  await page.click('[data-tb="addrow"]');
+  assert.ok((await table.boundingBox()).height > height + 10, "a row taller");
+  near(await gap(), was, "the space's distance from the table");
 });
 
 web("a formula is typed as it looks, and printed", { ...STILL, at: edit(TRAIN) }, async page => {

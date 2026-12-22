@@ -233,6 +233,14 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
   }
 }
 const edLineRow = st => st.size * (st.lf || 1.2) + 2 * ED_CELL_FOOT;   // (a row of one line: a text's, with a cell's room over and under it)
+// What a frame places by its height moved by what `by` gives for where it is, but what `not` takes
+function edMoveBy(f, by, not = () => false) {
+  const move = (o, k) => { const y = o[k] || 0, d = by(y); if (d) o[k] = round2(y + d); };
+  for (const o of f.objects) if (!not(o)) move(o, "y");
+  for (const s of f.spaces || []) if (!not(s)) { move(s, "y"); if (s.note != null) move(s, "note"); }
+  for (const r of f.source || []) if (r.dy > 0) move(r, "dy");
+  for (const t of f.ticks || []) for (const b of [t.at, t.box]) if (b) move(b, 1);
+}
 // A frame's table's rows grown or shrunk: what else the frame holds goes with the line it stands on or under (the rules
 // the papers print as lines of their own, a box's foot) and the frame with its foot, so the marking always holds what it
 // shows (its own rules had stayed where they were printed, over what had grown)
@@ -242,12 +250,9 @@ function edFollowRows(f, t, was) {
   t.rows.forEach((h, i) => b1.push(b1[i] + h));
   if (b1.every((v, i) => Math.abs(v - b0[i]) < 0.005)) return;
   const by = y => { for (let i = b0.length - 1; i >= 0; i--) if (y >= b0[i] - 0.5) return b1[i] - b0[i]; return 0; };   // (above the table: none)
-  for (const o of f.objects) {
-    if (o === t) continue;
-    const y = o.y || 0, d = by(y);
-    if (o.t === "shape" && o.h > 0) { const foot = by(y + o.h); if (foot !== d) o.h = round2(o.h + foot - d); }   // (one standing over rows: its foot with theirs)
-    if (d) o.y = round2(y + d);
-  }
+  const start = was[0] ? -Infinity : b0.find(v => v > ty);  // (a row put in at the top: the number or letter beside the first stays at the start)
+  for (const o of f.objects) if (o.t === "shape" && o.h > 0) { const d = by((o.y || 0) + o.h) - by(o.y || 0); if (d) o.h = round2(o.h + d); }   // (one standing over rows: its foot with theirs)
+  edMoveBy(f, by, o => o === t || (edPinned(o) && (o.y || 0) < start));
   f.h = round2(Math.max(0, (f.h || 0) + b1.at(-1) - b0.at(-1)));
 }
 // A marking row's sections: its table's cells, the main row's columns and the full-width rows under it (Notes, Commonly
