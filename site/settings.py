@@ -1,5 +1,5 @@
 """The site's own settings, which site/build.py reads: its name, addresses and words, and how it is served. A change
-here builds the courses again only for NAME, DOMAIN and SHARED_NAMES, which questions' pages show (build.py course_key)."""
+here builds the courses again only for NAME, DOMAIN, SHARED_NAMES and SECTION_NAMES_ONLY, which questions' pages show (build.py course_key)."""
 
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
@@ -24,6 +24,13 @@ SHARED_NAMES = {
     "drama": {"devising": "Stimuli", "": "Instructions"},
     "biology": "Instructions", "environmental-science": "Instructions", "media": "Instructions", "modern-studies": "Instructions", "rmps": "Instructions",
     "": "Case study",
+}
+# The courses whose sections go by name alone, since their papers number them otherwise than in order (English's Paper 2 has
+# its own Section 1 and Section 2, Higher History's Paper 2 comes first), and what their questions' labels call each part of
+# a paper, where not as course.json's part_names, which the converter reads too
+SECTION_NAMES_ONLY = {
+    "n5-english": ["1", "Scottish text", "Critical essay"], "higher-english": ["1", "Scottish text", "Critical essay"],
+    "higher-history": None,
 }
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
 # the site's own scripts runs whatever a page holds (inline styles, the themes' and the drawings', and data

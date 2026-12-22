@@ -102,7 +102,8 @@ const markStr = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);   // a mark
 function partOf(e, long) {                                 // " P1", " Paper 1" (" S2", " Section 2": as the series names its parts, " SC
   const s = seriesOf(e), n = (e.source.section || "").replace(/^p/, ""), kind = s.part_name || "Paper";   //  Biotechnology" by its
   const name = Array.isArray(kind) ? kind[n - 1] || kind.at(-1) : kind;   // (one for all its parts, or each part's: old Higher History's "Paper 1")
-  return n && s.parts >= 2 ? ` ${long ? `${name} ` : name[0]}${s.part_names?.[n - 1] || n}` : "";       //  part_names; one part: "")
+  const own = s.part_names?.[n - 1] || n;                  //  part_names, a name that is a word alone, " Reading"; one part: "")
+  return n && s.parts >= 2 ? ` ${/^[A-Z][a-z]/.test(own) ? "" : long ? `${name} ` : name[0]}${own}` : "";
 }
 function shortLabel(e) {                                   // "2026 P1 Q20", "CfE 2018 S2 Q3", "Old 2010 Q4" (yours: bank.js)
   if (e.local) return bkLabel(e, false);
@@ -144,6 +145,10 @@ const nameOfSection = k => C.profile.exam?.[k]?.name || SECTION_NAMES[k] || k;  
 const shortOfSection = k => C.profile.exam?.[k]?.short || C.profile.exam?.[k]?.name || SECTION_SHORT[k] || k;
 const sectionName = e => nameOfSection(sectionOf(e));
 const ownNameOf = k => /^Section \d+$/.test(nameOfSection(k)) ? "" : nameOfSection(k);   // (none where a course's go by number: Higher Fashion and Textile Technology's)
+// a section's title in a set or a paper, its nth there: "Section 2 · Database design and development"; its name alone where
+// the course's own papers number it otherwise (site/settings.py, SECTION_NAMES_ONLY)
+const numberedSections = () => C.profile.section_numbers !== false;
+const sectionTitle = (k, n, sep = " · ") => [numberedSections() && `Section ${n}`, ownNameOf(k)].filter(Boolean).join(sep);
 const courseSections = () => {                              // the sections of the course's exam, in its order (Advanced
   const own = Object.keys(C.profile.exam || {}).filter(k => SECTION_NAMES[k] || C.profile.exam[k].name);   // Higher Physics
   return (own.length ? own : ["mcq", "written"]).map(k => [k, nameOfSection(k)]);                        // has no multiple choice)
@@ -445,10 +450,11 @@ function sidesName(list) {
   if (kinds.length === 1) return list.length > 1 || list[0].keys?.length > 1 ? manyOf(kinds[0]) : kinds[0];
   return kinds.every(k => /^(Passages?|Text)$/.test(k)) ? "Passages" : list.every(s => s.key) ? "Sources" : "Sources and sheets";
 }
-// a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
+// a sheet's name where space is short: "Sheet 1", "Map A", "Source B"
 // (a sheet's name where it has one of its own, as its questions call it: Higher Applications of Mathematics' "Honeybees")
-const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : !/^\d*$/.test(s.n || "") ? s.n
-  : /^(supplementary sheet|image for use with)/i.test(s.title) ? `Sheet${s.n ? ` ${s.n}` : ""}` : s.title.replace(/^\d+\.\s*/, "")}`;
+const suppShort = s => s.key ? s.title : !/^\d*$/.test(s.n || "") ? s.n
+  : /^(supplementary sheet|image for use with)/i.test(s.title) ? `Sheet${s.n ? ` ${s.n}` : ""}` : s.title.replace(/^\d+\.\s*/, "");
+const suppShorter = s => suppShort(s).replace(/^Supplementary (\w)/, (_, c) => c.toUpperCase());   // ("Source booklet")
 
 // A sheet's pages as images (Practice's panel, a question's page): each page with most of its margin cut away (its crop,
 // from build.py), the image moved and scaled inside a box of the crop's shape.

@@ -270,7 +270,7 @@ const techSections = c => c.many ? Object.keys(c.marks).map((k, i) => `<b>SECTIO
 // the choices a paper gives
 // (EITHER Question 1 OR Question 2, any TWO of six) are not modelled: a built paper's sections are attempted in full.
 // Each family's commands and kinds are its own (pipeline/tools/sitequestion.ts, shared/classification/kinds/)
-const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1}${ownNameOf(k) ? ` — ${ownNameOf(k).toUpperCase()}` : ""} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
+const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>${sectionTitle(k, i + 1, " — ").toUpperCase()} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
 const SOCIAL_PAPER = { ...PAPER_BOOK, pages: ["cover", "sections", "end:paper", "pad"] };
 const SOCIAL_SECTIONS = ["sections", "The sections", c => c.many ? socialSections(c) : "Attempt ALL questions."];
 // The social subjects' marking instructions as their papers print them (booklet.js
@@ -279,7 +279,7 @@ const SOCIAL_SECTIONS = ["sections", "The sections", c => c.many ? socialSection
 // over its questions ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields its sections, "Section 2
 // — Scotland: independence and kingship, 1249–1334"), lettered in the paper's order
 const titled = s => s.replace(/\b[a-z]/g, (c, i) => i && /^(and|of|the|to)\b/.test(s.slice(i)) ? c : c.toUpperCase());
-const msNamed = g => `Section ${g.n} — ${titled(nameOfSection(g.k))}`;
+const msNamed = g => titled(sectionTitle(g.k, g.n, " — "));
 const GEOGRAPHY_MS = { msSection: g => C.levelId === "n5" ? "" : msNamed(g) };
 const HISTORY_MS = {
   msSection: msNamed,

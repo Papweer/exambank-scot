@@ -1,4 +1,4 @@
-import { web, until, shows, gone, idle, assert, PHONE } from "./site.mjs";
+import { web, visit, until, shows, gone, idle, assert, PHONE } from "./site.mjs";
 
 // 2020 Paper 2 Question 2: a written question of one page
 const SET = "higher-physics/practice#s-ApC!!1";
@@ -321,4 +321,27 @@ web("a question marked by its grid alone has it in the marking scheme's tab", { 
   await page.click('[data-act="pr-scheme"]');
   await shows(page, "Candidates must address each of the six related bullet points", ".pr-win");
   assert.equal(await page.locator('[data-act="pr-tab"]').count(), 1, "one tab");
+});
+
+// 2026 Questions 2, 3, 7 and 8: two parts of Section 1, each with its Sources A and B, then its Source C
+web("a paper's sources are told apart by the questions they are for", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3~modern_2026_p1_q7~modern_2026_p1_q8!!p" }, async page => {
+  const names = () => page.locator('.pr-whead [role="tab"]').allInnerTexts();
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-sheet"][data-v="sides"]');
+  await shows(page, "Q4 Source C", ".pr-whead");
+  assert.deepEqual(await names(), ["Q1 Sources A and B", "Q2 Source C", "Q3 Sources A and B", "Q4 Source C"]);
+  await visit(page, "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2~modern_2026_p1_q3~modern_2025_p1_q1!!p");
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-sheet"][data-v="sides"]');
+  await shows(page, "Q4 Passage", ".pr-whead");
+  assert.deepEqual(await names(), ["Q1–3 Passage", "Q4 Passage"], "a passage several questions share");
+});
+
+web("a question's heading is on one line beside its marking scheme", { at: "higher-french/practice#s-~modern_2026_p2_q1!!1", viewport: { width: 1366, height: 768 } }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Candidates must address each of the six related bullet points", ".pr-win");
+  await still(page);
+  const lines = await page.locator(".pr-qtitle h2").evaluate(h => { const r = document.createRange(); r.selectNodeContents(h); return new Set([...r.getClientRects()].filter(b => b.width).map(b => Math.round(b.top))).size; });
+  assert.equal(lines, 1, `the heading is on ${lines} lines`);
 });

@@ -79,7 +79,7 @@ from fontTools import subset
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-from settings import NAME, CONTACT, MAKER, ISSUES, DONATE, DOMAIN, WORKERS_HOST, APP_ONLY, LAUNCHED, SECURITY, ROOT_HEADING, ROOT_TEXT, DESCRIPTION, LOGO, SHARED_NAMES
+from settings import NAME, CONTACT, MAKER, ISSUES, DONATE, DOMAIN, WORKERS_HOST, APP_ONLY, LAUNCHED, SECURITY, ROOT_HEADING, ROOT_TEXT, DESCRIPTION, LOGO, SHARED_NAMES, SECTION_NAMES_ONLY
 
 SITE = Path(__file__).parent
 ROOT = SITE.parent
@@ -497,6 +497,16 @@ def shared_names(cid, family):
     return found if isinstance(found, dict) else {"": found}
 
 
+def site_profile(cid, profile):
+    """A course's profile as the site reads it: without its notes, and its sections by name where settings.py says so"""
+    profile = without_notes(profile)
+    if cid in SECTION_NAMES_ONLY:
+        profile["section_numbers"] = False
+        for s in profile["series"] if SECTION_NAMES_ONLY[cid] else []:
+            s["part_names"] = SECTION_NAMES_ONLY[cid]
+    return profile
+
+
 def case_at(piece):
     """Where a question's case study or extract is printed ("13:216": its paper's page, its top's y), the same for every
     question sharing it, or None"""
@@ -638,7 +648,7 @@ def build_course(course, out, template):
     index = [e for e in full if e["id"] not in off]
     uses = lambda es: {(e["source"]["paper"], n) for e in es for n in e.get("supp", [])}   # (the sheets questions use)
     taxonomy = json.loads((data / "taxonomy.json").read_text())
-    profile = without_notes(json.loads((data / "profile.json").read_text()))
+    profile = site_profile(cid, json.loads((data / "profile.json").read_text()))
     missing = {}
     sheet = dict(GLYPH.findall((data / "glyphs.svg").read_text())) if (data / "glyphs.svg").exists() else {}   # (export-site's)
     page = question_page(template, course, taxonomy, profile, index)
@@ -702,11 +712,11 @@ def course_key(course, template, known):
     """A hash of all a course's part of the build is made from: build.py, the course's entry and what is hidden of it,
     its data's files and its additional diagrams (by their contents, so every worktree has the same key: known is
     blobs'), the glyphs' metrics, and what its questions' pages show of the site (template, NAME and DOMAIN) and its
-    shared texts' names (SHARED_NAMES)"""
+    shared texts' and sections' names (SHARED_NAMES, SECTION_NAMES_ONLY)"""
     cid = course["id"]
     hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
     h = hashlib.sha256(Path(__file__).read_bytes())
-    h.update(json.dumps([course, hidden, template, NAME, DOMAIN, SHARED_NAMES], sort_keys=True).encode())
+    h.update(json.dumps([course, hidden, template, NAME, DOMAIN, SHARED_NAMES, SECTION_NAMES_ONLY], sort_keys=True).encode())
     paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(SITE / "data" / cid) for f in fs)   # (strings: Paths are slow
     for path in [*paths, str(ROOT / "courses" / cid / "additional.json"), str(SITE / "fonts" / "metrics.json")]:   #  for 50,000)
         if os.path.exists(path):
@@ -1205,11 +1215,11 @@ def question_name(e, series):
     s = next((x for x in series if e["source"]["paper"].startswith(f"{x['folder']}_") and x.get("from", 0) <= y <= x.get("to", 9999)),
              series[0] if series else {})
     n = (e["source"].get("section") or "").removeprefix("p")
-    names = s.get("part_names") or []                      # (a part named, "Section C Biotechnology"; else numbered)
+    names = s.get("part_names") or []                      # (a part named, "Section C Biotechnology", "Reading"; else numbered)
     own = names[int(n) - 1] if n.isdigit() and 0 < int(n) <= len(names) else n
     kind = s.get("part_name") or "Paper"                   # (one for all its parts, or each part's: old Higher History's
     kind = (kind[int(n) - 1] if n.isdigit() and 0 < int(n) <= len(kind) else kind[-1]) if isinstance(kind, list) else kind   #  "Paper 1")
-    part = f" {kind} {own}" if n and (s.get("parts") or 1) >= 2 else ""
+    part = "" if not n or (s.get("parts") or 1) < 2 else f" {own}" if re.match("[A-Z][a-z]", own) else f" {kind} {own}"
     return f"{y}{part} Question {e['source']['q']}" + (f" ({s.get('long') or s['tag']})" if s.get("tag") else "")
 
 

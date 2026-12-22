@@ -75,11 +75,13 @@ const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : id?.startsWith("s
 // the sources and supplementary sheets of the questions on the screen: the one shown (one at a time), or the set's
 // (as a paper)
 const prShown = () => { const R = PR.run; return !R || state.arg !== "do" ? [] : (R.mode === "one" ? [R.items[R.i]] : R.items).filter(Boolean).map(it => ({ id: it.id, keep: withRevealed(it.id, it.parts) })); };
-function ctxSupps() {
-  const seen = new Set();                                  // (a case study several share, one's copy: the
+function ctxSupps() {                                      // (nums: the numbers, in the set shown, of the questions each is for)
+  const seen = new Map();                                  // (a case study several share, one's copy: the
   const same = s => s.n === "case" ? `${s.paper}:${caseOf(C.byId[s.q])}` : s.id;   //  paper's, each question holding it)
-  return prShown().flatMap(it => sidesOf(it.id, it.keep)).filter(s => !seen.has(same(s)) && seen.add(same(s)));
+  prShown().forEach((it, i) => { for (const s of sidesOf(it.id, it.keep)) (seen.get(same(s)) || seen.set(same(s), { ...s, nums: [] }).get(same(s))).nums.push(i + 1); });
+  return [...seen.values()];
 }
+const numRanges = ns => ns.filter((n, i) => n !== ns[i - 1] + 1).map(a => { let b = a; while (ns.includes(b + 1)) b++; return a === b ? a : `${a}–${b}`; }).join(", ");   // "1–3, 5"
 
 const caseOf = e => e.case_at ?? e.sources_h;              // (a case study's: where it is printed, else how tall it is)
 const sharedOf = e => e.sources?.includes("case") ? `case:${e.source?.paper}:${caseOf(e)}` : e.supp?.length ? `supp:${e.source?.paper}:${e.supp[0]}` : null;
@@ -473,8 +475,8 @@ function renderOne(main) {
 }
 const schemeShown = () => { const R = PR.run, id = R.items[R.i].id; return C.byId[id].type === "written" && (!!R.done[id] || marking()) && !R.hid[id]; };   // (shown once done, until hidden again)
 function qHeadHtml() {                                     // where the question is from, Star, its marks; a written one's marking scheme shown and hidden
-  const R = PR.run, it = R.items[R.i], e = C.byId[it.id];
-  return `<div class="pr-qtitle"><h2 class="panel-title"><span class="pr-hide-s">${esc(longLabel(e))}</span><span class="pr-only-s">${esc(shortLabel(e))}</span></h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}<span class="pr-calc">${calcNote(e)}</span></span>${e.type !== "written" ? "" : schemeShown()
+  const R = PR.run, it = R.items[R.i], e = C.byId[it.id], named = !e.local && /^ [A-Z][a-z]/.test(partOf(e));   // (" Directed writing": the long label takes two lines)
+  return `<div class="pr-qtitle"><h2 class="panel-title"><span class="pr-hide-s">${esc(named ? shortLabel(e) : longLabel(e))}</span><span class="pr-only-s">${esc(shortLabel(e))}</span></h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}<span class="pr-calc">${calcNote(e)}</span></span>${e.type !== "written" ? "" : schemeShown()
     ? btn("Hide the marking scheme", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-scheme" title="Hide the marking scheme"' })
     : `<button class="btn primary sm" data-act="pr-scheme" aria-label="Show the marking scheme">${icon("eye")}<span class="lbl pr-hide-s">Show the marking scheme</span><span class="lbl pr-only-s">Marking</span></button>`}`;
 }
@@ -582,7 +584,7 @@ function runSections() {
   R.items.forEach((it, i) => out[Math.max(0, keys.indexOf(sectionOf(C.byId[it.id])))].items.push([it, i]));
   const own = out.filter(g => g.items.length);
   return own.map((g, i) => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
-    : paperCourse() ? nameOfSection(g.k) : namedSections() ? [`Section ${i + 1}`, ownNameOf(g.k)].filter(Boolean).join(" · ") : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
+    : paperCourse() ? nameOfSection(g.k) : namedSections() ? sectionTitle(g.k, i + 1) : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
 }
 // As a paper: the set laid out on pages as the builder lays out a paper (booklet.js, bdAs), one booklet, its questions
 // numbered throughout as the marking numbers them, in one frame (the page never scrolls). A multiple-choice question is
@@ -929,9 +931,9 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   if (!work) return winEls.clear();
   winsSettle();
   if (work._open && !still && prWide() && !matchMedia("(prefers-reduced-motion: reduce)").matches) winsFrom ??= { parts: winsLook(work), dropped };
-  const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
+  const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), paper = PR.run?.mode === "paper";
   const name = (id, tab) => { const s = SCHEME_WINS[id] ? { title: SCHEME_WINS[id] } : isCalc(id) ? { title: "Calculator" } : supps.find(x => x.id === id) || sheetOf(id);
-    return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
+    return isSide(id) ? (paper && s.nums ? `Q${numRanges(s.nums)} ${suppShorter(s)}` : suppShort(s)) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   const kept = prWide() ? [] : [...C.sheets, ...supps].map(s => s.id);   // (closed, a sheet keeps its scroll and zoom: a wide page's slide restyles it)
   const floats = PR.wins.includes("calc") && (calcDrag?.on || !calcDocked());
   for (const [id, el] of winEls) if (!open.includes(id) && !(id === "calc" && floats)) { el.remove(); if (!kept.includes(id)) winEls.delete(id); }
@@ -972,7 +974,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   work._open = open;
   if (winsFrom) winsSoon(work);
 }
-document.addEventListener("scroll", ev => { const v = ev.target; if (v.closest?.(".pr-win")) v._at = [v.scrollLeft, v.scrollTop]; }, { capture: true, passive: true });
+document.addEventListener("scroll", ev => { const v = ev.target; if (v.closest?.(".pr-win")) v._at = [v.scrollLeft, v.scrollTop]; else if (v.matches?.(".pr-tabs")) fadeEnds(v); }, { capture: true, passive: true });
 addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() => { winsFit(); }); }, { passive: true });
 // The windows for the page's width and the pages as drawn: the sections again where others now fit, else their widths
 function winsFit() {
@@ -1010,7 +1012,7 @@ function winsWidths(groups) {
   root.setProperty("--pr-left", cols(w.slice(0, q)));
   root.setProperty("--pr-wins", cols(right));
   root.setProperty("--pr-wins-w", `${sum(right)}px`);
-  for (const t of $$(".pr-tabs")) t.classList.toggle("over", t.scrollWidth > t.clientWidth);
+  for (const t of $$(".pr-tabs")) { t.classList.toggle("over", t.scrollWidth > t.clientWidth); fadeEnds(t); }
 }
 
 // ---------- the windows' slide ----------

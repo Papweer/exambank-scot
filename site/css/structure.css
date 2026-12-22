@@ -113,6 +113,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tabs.icons-only .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tabs.icons-only button { width: max(24px, calc(var(--ctl-sm) - 4px)); height: max(24px, calc(var(--ctl-sm) - 4px)); padding: 0; }   /* (a target 24 px at least: WCAG 2.5.8) */
 
+/* a row that scrolls sideways fades at an end with more past it (ui.js, fadeEnds), over --fade */
+.before:is(.calc-in, .pr-tabs) { mask: linear-gradient(to right, transparent, #000 var(--fade)); }
+.after:is(.calc-in, .pr-tabs) { mask: linear-gradient(to left, transparent, #000 var(--fade)); }
+.before.after:is(.calc-in, .pr-tabs) { mask: linear-gradient(to right, transparent, #000 var(--fade) calc(100% - var(--fade)), transparent); }
 /* ---------- inputs: filled ---------- */
 .field { position: relative; display: flex; align-items: center; gap: 8px; height: var(--ctl); padding: 0 calc(var(--ctl) * .3); border: 1px solid transparent;
          border-radius: var(--r-input); background: var(--surface0); color: var(--overlay1); min-width: 0; }
@@ -175,8 +179,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .panel.scrolls > .panel-head { min-height: var(--ctl-sm); padding-top: 0; }
 .panel.scrolls > .panel-body { padding-bottom: 0; }
 .fgroup-title { margin-bottom: 6px; font-size: .86em; font-weight: 600; color: var(--subtext0); }
-.fgroup-title.split { display: flex; justify-content: space-between; margin: 10px 0 2px; }
-.fgroup-title.split span { font-weight: 500; font-variant-numeric: tabular-nums; }
+.fgroup-title.split { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 2px; }
+.fgroup-title.split span { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .dtable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .dtable :is(th, td) { padding: 8px var(--pad); text-align: left; border-bottom: 1px solid var(--surface1); }
 .dtable th { font-size: .86em; font-weight: 600; color: var(--subtext0); }

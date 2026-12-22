@@ -264,6 +264,10 @@ function dayWord(t, time) {
     : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
   return time && ago < 2 ? `${day} at ${d.toTimeString().slice(0, 5)}` : day;
 }
+const fadeEnds = el => {                                   // (an end with more past it fades: structure.css)
+  el.classList.toggle("before", el.scrollLeft > 1);
+  el.classList.toggle("after", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+};
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // (lo when hi is under it)
 // an undo history's two lists: a change keeps the state before it (at most `most` kept; what was undone dropped, unless
 // kept), and a step moves the state now onto one list and returns the other's last (null: nothing there)

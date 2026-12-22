@@ -349,6 +349,10 @@ const topicTag = t => `<span class="tag topic" title="${esc(topicName(t))}">${es
 const tagRow = (tags, names = []) => `<div class="b-tagrow"${names.length ? ` title="${esc(names.join(", "))}"` : ""}>${tags.join("")}</div>`;
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}`;
 
+const cardSection = e => {                                 // (none where the label beside it is the section's name already)
+  const name = namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e);
+  return !e.local && partOf(e).trim() === name ? "" : `<span>${name}</span>`;
+};
 // a result as a card: the marks and the star on the picture, the units and the topics a line each (every card the same
 // height)
 function browseCard(e) {
@@ -356,7 +360,7 @@ function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${sectioned() ? `<span>${namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
+      <div class="card-ref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${sectioned() ? cardSection(e) : ""}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
       <div class="card-tags">${tagRow(units.map(u => unitTag(u)), units.map(u => C.unit[u]?.name || u))}${topics.length ? tagRow(topics.map(topicTag), topics.map(topicName)) : ""}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
@@ -448,7 +452,7 @@ const questionTabs = (e, cur, act, cls, panes = []) => tabs([["question", "Quest
 // phone, its details on its page below 1100 px. Chosen, it covers the question's place in place, with no redraw, the
 // question kept as it was under it; at a width with room for it, the question's tab again
 const PANE_W = { sheet: 720, details: 1100 };
-const paneName = supps => (supps.length > 1 ? sidesName(supps) : suppShort(supps[0])).replace(/^Supplementary (\w)/, (_, c) => c.toUpperCase());   // ("Source booklet", "Sheets")
+const paneName = supps => (supps.length > 1 ? sidesName(supps) : suppShorter(supps[0]));   // ("Source booklet", "Sheets")
 function showPane(box, pane, tab) {                       // (the pane kept, or null where it has no tab or no room)
   const tabsEl = box && $('[role="tablist"]:has(> [data-v="question"])', box);
   if (!tabsEl) return null;

@@ -55,7 +55,9 @@ always does. The fonts' cut files are kept in `cache/site/fonts/` by the font, i
 fontTools' version, and taken from another worktree in the same way.
 
 `site/settings.py` holds the site's own settings: its name, addresses, start page words, logo, the foot's links
-(`CONTACT`, `ISSUES`, `MAKER`), `LAUNCHED`, `APP_ONLY` and the security headers.
+(`CONTACT`, `ISSUES`, `MAKER`), `LAUNCHED`, `APP_ONLY` and the security headers. It also holds two settings by course:
+`SHARED_NAMES`, and `SECTION_NAMES_ONLY`, the courses whose sections go by name with no number, and their labels'
+`part_names` in place of `course.json`'s (`site_profile`).
 
 | Output | What it is | Made by |
 |---|---|---|
@@ -218,6 +220,7 @@ Conventions:
 | `courseSections()` | The exam's sections; without `exam`, multiple choice then written |
 | `sectioned()` | One written section: no type to choose, "Total marks" and no "SECTION 1" |
 | `namedSections()` | Sections with their own names |
+| `numberedSections()`, `sectionTitle(k, n)` | A section's title: "Section 2 · Database design and development", or its name alone (`SECTION_NAMES_ONLY`) |
 | `calcCourse()` | Paper 1 without a calculator, Paper 2 with |
 | `paperCourse()` | Two papers of the course's naming (`paper1`, `paper2`) |
 | `twoPapers()` | Either: a built paper prints each section as a paper |

@@ -51,6 +51,7 @@ test("a question can be found by a search engine: listed, with its words in its 
   const page = read("higher-physics/question/modern_2026_p1_q1.html").replace(/<script[\s\S]*?<\/script>/g, "");
   assert.match(page, /<title>[^<]*Higher Physics 2026 Paper 1 Question 1/);
   assert.match(page, /The brakes are applied and the car comes to rest/);
+  assert.match(read("higher-french/question/modern_2026_p1_q1.html"), /<title>[^<]*Higher French 2026 Reading Question 1/, "a paper with a name goes by it");
 });
 
 test("a question's page holds no note on why it is or isn't on the course", () => {

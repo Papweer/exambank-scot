@@ -454,8 +454,7 @@ function calcScroll() {                                    // what is typed made
     box.scrollLeft += c.right > b.right - room ? c.right - b.right + room : c.left < b.left + room ? c.left - b.left - room : 0;
     box.scrollTop += c.bottom > b.bottom ? c.bottom - b.bottom : c.top < b.top ? c.top - b.top : 0;
   }
-  box.classList.toggle("before", box.scrollLeft > 1);
-  box.classList.toggle("after", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+  fadeEnds(box);
 }
 
 // ---------- pressed, and typed ----------

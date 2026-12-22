@@ -667,7 +667,7 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
 - **Their names.** "Source A" as printed (`sourcesName`). A text several questions share (`n: "case"`) is called what
   the course's exam has there (`sharedName`): "Passage", "Text", "Case study", "Scenario", "Instructions"…, from
   `SHARED_NAMES` in `site/settings.py`, by course, subject or family and exam section. Practice's panel, as a paper,
-  shows a shared one once (`ctxSupps`).
+  shows a shared one once (`ctxSupps`), and each tab starts with its questions' numbers: "Q1–3 Passage", "Q4 Source C".
 - **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
   `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none
   of whose parts has `material` has it open.
@@ -846,7 +846,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 |---|---|
 | `cover` | The cover, when Covers is on |
 | `sheets` | The course's sheets that are on. One issued as its own booklet (`separate`) is never in the paper: the cover names it, and the Print window offers it |
-| `section:<k>` | A section's heading and questions (`ownNameOf`). A paper of one section (`severalSections`) has its total in place of the section's number and name, here and on its covers, grid and marking scheme |
+| `section:<k>` | A section's heading and questions (`sectionTitle`). A paper of one section (`severalSections`) has its total in place of the section's number and name, here and on its covers, grid and marking scheme |
 | `sections` | Every section the booklet holds: `of`, or all |
 | `spaces` | A separate answer booklet's spaces, under each number in the margin, carried on over a page's foot |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions, the grid (`BD_GRID_ROWS` a page), a blank back |
@@ -944,7 +944,7 @@ supplementary sheet whose acknowledgements its pages do not print. Only kept par
   (`bdRules`, `bdRuleRow`, `ruleEl`). Each page of one is upright or turned as its paper's was, and as far across
   (`bdRuleTurn`): a language's rules are upright and its grid of marks turned.
 - **Headings as the course's papers print them.** History's (`HISTORY_MS`, `msSection`, `msPart`) and Geography's
-  (`GEOGRAPHY_MS`); others "Section 1".
+  (`GEOGRAPHY_MS`); others "Section 1", or the section's name (`SECTION_NAMES_ONLY`).
 - **Pages turned.** A question whose scheme printed on wide pages goes on turned pages (`bdWide`, `BD_MSGL`, `.bd-land`,
   `@page land`, `pdfPage`).
 

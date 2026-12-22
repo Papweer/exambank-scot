@@ -1,7 +1,7 @@
 // Courses whose papers work differently from Higher Physics', each against its own printed 2026 paper.
 import * as mupdf from "mupdf";
 import fs from "node:fs";
-import { web, shows, download, paperAt, codes, assert } from "./site.mjs";
+import { web, visit, shows, download, paperAt, codes, assert } from "./site.mjs";
 
 const at = (course, q) => ({ at: paperAt(q, { cover: true }, "Exam", course) });
 
@@ -26,4 +26,32 @@ web("a map is printed at its own size", { at: "higher-geography/question/modern_
   const doc = mupdf.Document.openDocument(fs.readFileSync(path), "application/pdf"), [, , width, height] = doc.loadPage(0).getBounds();
   const cm = pt => pt / 72 * 2.54;
   assert.ok(doc.countPages() === 1 && Math.abs(cm(width) - 67) < 1 && Math.abs(cm(height) - 43) < 1, `one page of ${cm(width).toFixed(1)} × ${cm(height).toFixed(1)} cm`);
+});
+
+// Its Paper 1 is British, European and world history, and its Paper 2 Scottish history, which the site puts first
+web("Higher History's sections go by name, since their numbers aren't its papers'", at("higher-history", "~modern_2026_p2_q1~modern_2026_p1_q1"), async page => {
+  const numbered = async where => assert.doesNotMatch(await page.locator("#main").innerText(), /section \d/i, `no section's number ${where}`);
+  await shows(page, "SCOTTISH HISTORY —");
+  await shows(page, "BRITISH HISTORY —");
+  await numbered("in a built paper");
+  await visit(page, "higher-history/practice#s-~modern_2026_p2_q1~modern_2026_p1_q1!!p");
+  await page.click('[data-act="pr-start"]');
+  await shows(page, "BRITISH HISTORY —");
+  await numbered("in a practice paper");
+  await visit(page, "higher-history");
+  await shows(page, "European and world");
+  await numbered("on the start page");
+});
+
+web("a paper's sections keep the numbers the exam gives them", at("n5-history", "~modern_2026_p1_q1~modern_2026_p1_q26"), async page => {
+  await shows(page, "SECTION 1 — SCOTTISH CONTEXTS —");
+  await shows(page, "SECTION 2 — BRITISH CONTEXTS —");
+});
+
+web("a question from a paper with a name is called by it", { at: "higher-french/question/modern_2026_p1_q1" }, async page => {
+  await shows(page, "2026 Reading · Question 1");
+  assert.match(await page.title(), /2026 Reading Question 1\b/);
+  await visit(page, "higher-french/browse");
+  await page.fill("#b-q", "2026 directed writing");
+  await shows(page, "2026 Directed writing Q1");
 });

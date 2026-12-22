@@ -54,7 +54,7 @@ const bdBookName = def => def.named ? bdNameOf(def).replace(/\n/g, " ") : def.ta
 // name where its recipe has one
 const bdNameOf = def => def.plain && !(paperItems().grid.length && BD.L.space && BD.L.grid) ? def.plain : typeof def.name === "function" ? def.name() : def.name;   // (a function of the course for some)
 const bdBookOf = k => bdFormat().two?.find(d => d.pages.includes(`section:${k}`));
-const bdSecName = (g, two = bdTwo()) => twoPapers() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
+const bdSecName = (g, two = bdTwo()) => twoPapers() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : numberedSections() ? `Section ${g.n}` : ownNameOf(g.k);
 // what a paper of written questions and multiple choice calls the second (old Higher Mathematics), else its section
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
 // A part whose answer goes in the question itself: the exam gives it no space, or too little for a line, so it has none
@@ -474,9 +474,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const isWritten = g.k !== "mcq", marks = isWritten ? bdMarksOf(g.ids) : g.ids.length;
     const many = held().filter(groupOf).length > 1;
     newPage(isWritten);
-    const named = namedSections() && F.sectionNames !== false && ownNameOf(g.k) ? ` — ${ownNameOf(g.k).toUpperCase()}`   // (the technologies print
-      : calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : "";                                  //  theirs without names)
-    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${marks}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
+    const title = namedSections() && F.sectionNames !== false ? sectionTitle(g.k, g.n, " — ").toUpperCase()   // (the technologies print
+      : `SECTION ${g.n}${calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : ""}`;                      //  theirs without names)
+    put(html(`<div class="bd-section"><b>${many ? `${title} — ${plural(marks, "mark")}` : `Total marks — ${marks}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     g.ids.forEach(id => { place(id, isWritten); if (isWritten && L.space && book.def.answers) ownGraph.push(...bdOwnGraph(id), ...bdOwnAnswers(id)); });
   };
   // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"; a question marked as a

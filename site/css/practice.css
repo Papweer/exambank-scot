@@ -90,7 +90,7 @@
 .pr-win.behind { visibility: hidden; }                     /* (its size, its scroll and its zoom kept) */
 /* a window's tab: a card with its name and its own close button, with a grip where it can be dragged; the one in front
    raised (its shadow in the row's padding: a row that scrolls clips it) */
-.pr-tabs { display: flex; gap: 5px; min-width: 0; margin: -4px 0 -4px -8px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.pr-tabs { --fade: 28px; display: flex; gap: 5px; min-width: 0; margin: -4px 0 -4px -8px; padding: 4px; overflow-x: auto; scroll-padding-inline: var(--fade); scrollbar-width: none; }
 .pr-wtab { display: flex; flex: none; height: calc(var(--ctl-sm) + 2px); border-radius: calc(var(--r-btn) - 1px); background: color-mix(in srgb, var(--text) 7%, transparent); color: color-mix(in srgb, var(--subtext0) 85%, var(--text)); }
 .pr-wtab:has(> [aria-selected="true"]) { background: var(--raised); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent), 0 1px 3px rgba(16, 18, 22, .16); color: var(--text); }
 .pr-wtab button { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; cursor: pointer; }
