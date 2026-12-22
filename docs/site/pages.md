@@ -632,10 +632,13 @@ What's typed and worked out:
 - **An answer** is kept exactly while it's a fraction, a sum of up to four roots, or one of these times a power of π, in whole
   numbers up to 10¹¹⁰, beside an ordinary number (about 15 digits). A number within rounding of a simple fraction becomes it (`near`).
 - **Shown** (`CM.show`), it's exact within the manual's limits (a fraction's ten digits, a root's 99√999), and otherwise a
-  decimal of ten digits. `FORMAT` changes from one to the other, and SHIFT then `EXE` gives the decimal.
+  decimal of ten digits. `FORMAT` changes from one to the other, and SHIFT then `EXE` gives the decimal. SHIFT then `FORMAT` lists
+  the ways it can be written (`CM.ways`), prime factors and recurring decimals among them; FORMAT Key swaps the two.
+- **Of x** (`OF_X`): differentiation (Ridders' method), integration (Gauss-Kronrod, halving the worst part) and sums work a stretch of
+  the row out again for each *x* (`along`). The first two are right to about 11 digits. Past `MOST` goes, or 300 halvings, it's "Time Out".
 - **In one line** (Input/Output's `LineI` settings, `calcInLine`), a row has signs only: `⌟` for a fraction, `√(`, `ˣ√(`, `^(` and `⏨`
   for ×10□. `log□` types nothing. The calculation goes on to more lines, with its answer under it. The answer is a fraction only when
-  fractions and no decimals were typed (a value's `typed`), and never has a root or π. SHIFT then `DEL` types over what's there.
+  fractions and no decimals were typed (a value's `typed`), and never has a root or π. The catalog leaves out what can only be drawn. SHIFT then `DEL` types over what's there.
 - **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor. It keeps its
   size once its answer is shown, unless the answer would lie over it (`calcScroll`).
 - **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
@@ -645,8 +648,15 @@ What's typed and worked out:
 - **A menu** (`CALC.menu`, `calcMenuHtml`) fills the screen, over the calculation. It's worked by the arrows and `OK`, a row's number or a tap;
   `BACK`, left or Esc goes up a list, and `AC` closes it. The other keys do nothing in it.
 - **Settings** (`CALC_SETTINGS`, `calcSettingsMenu`) take effect at once, on the answer shown too. A change of Input/Output clears the history, and
-  what's typed if it goes to or from one line. Complex Result, FORMAT Key, contrast, power off and QR Code are left out.
-- `VARIABLE`, `FUNCTION`, `CATALOG`, `TOOLS` and SHIFT then `FORMAT` do nothing yet. The letters A to F, *x*, *y* and *z* are 0.
+  what's typed if it goes to or from one line. Complex Result, contrast, power off and QR Code are left out.
+- **Catalog** (`CALC_CATALOG`) types what's chosen. Its constants are CODATA 2022's and its conversions NIST SP 811's (`CONSTANTS` and `UNITS`
+  in `calcmaths.js`). A list in two columns (`two`) is worked by all four arrows.
+- **Letters** (`calcLetters`): `VARIABLE` lists what A to F, *x*, *y* and *z* are, 0 at first. One is recalled, edited or given the answer shown;
+  typing a number changes the one the bar is on. They're kept in the browser with `Ans`. `Pol(` and `Rec(` put their two answers in *x* and *y*.
+- **_f(x)_ and _g(x)_** (`CALC.fns`) are kept until the page closes, the settings are reset or the typing goes to or from one line.
+- **Typing a letter's value or a function** (`calcFill`) sets the calculation aside; `EXE` or `BACK` brings it back.
+- **Undo**, in `TOOLS`, puts back what the last key changed (`calcDo` keeps it), and again undoes that. `HOME` forgets it.
+- `i` does nothing: complex numbers aren't built.
 
 ### Sources
 

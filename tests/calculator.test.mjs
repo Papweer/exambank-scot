@@ -7,15 +7,15 @@ import { web, shows, reload, assert, PHONE } from "./site.mjs";
 // ---------- the working-out, which needs no page ----------
 const CM = new Function(`${fs.readFileSync(new URL("../site/js/calcmaths.js", import.meta.url), "utf8")}; return CM;`)();
 // A calculation as it's typed: text, and what has places to fill in
-const row = (...of) => of.flatMap(k => typeof k === "string" ? k.match(/(?:sin|cos|tan)(?:⁻¹)?\(|log\(|ln\(|ˣ?√\(|\^\(|Ans|⁻¹|./gu) ?? [] : [k]);
+const row = (...of) => of.flatMap(k => typeof k === "string" ? k.match(/#\w+|[^\d▸]+▸[^\d+×)]+|(?:sin|cos|tan)h?(?:⁻¹)?\(|(?:log|ln|Pol|Rec|GCD|LCM|Abs|Rnd|RanInt#|d\/dx|ˣ?√|[\^∫Σfg])\(|Ran#|Ans|nPr|nCr|deg|rad|gra|⁻¹|./gu) ?? [] : [k]);
 const slots = t => (...s) => ({ t, s: s.map(r => Array.isArray(r) ? row(...r) : row(r)) });
-const [frac, mixed, root, nroot, pow, log, e10] = ["frac", "mixed", "root", "nroot", "pow", "log", "e10"].map(slots);
+const [frac, mixed, root, nroot, pow, log, e10, abs, rec, diff, int, sum] = ["frac", "mixed", "root", "nroot", "pow", "log", "e10", "abs", "rec", "diff", "int", "sum"].map(slots);
 const none = { x: 0, e: null };
-const works = (list, { unit = "D", ...how } = {}) => {
+const works = (list, { unit = "D", vars, fns, ...how } = {}) => {
   for (const [want, ...of] of list) {
-    const sum = row(...of), typed = CM.text(sum);
+    const typing = row(...of), typed = CM.text(typing);
     let got;
-    try { got = CM.text(CM.show(CM.work(sum, { ans: none, unit }).v, how)); } catch (err) { got = err.error ?? err; }
+    try { got = CM.text(CM.show(CM.work(typing, { ans: none, unit, vars, fns, format: how.format }).v, how)); } catch (err) { got = err.error ?? err; }
     assert.equal(got, want, typed);
   }
 };
@@ -47,7 +47,7 @@ test("angles, logarithms, π and e are as on a Casio", () => {
     ["2°30′0″", "2°20°30°+0°9°30°"],
   ]);
   works([["1/2", "sin(π÷6"], ["0", "sin(π"], ["(1/6)π", "sin⁻¹(0.5"], ["0.8414709848", "sin(1"]], { unit: "R" });
-  works([["0.5235987756", "π÷6"], ["0.005", "1÷200"], ["1.414213562", root("2")]], { decimal: true });
+  works([["0.5235987756", "π÷6"], ["0.005", "1÷200"], ["1.414213562", root("2")]], { as: "decimal" });
 });
 
 test("a mistake in a calculation is named", () => {
@@ -56,7 +56,7 @@ test("a mistake in a calculation is named", () => {
 });
 
 test("the number format, mixed numbers and the angle unit change an answer as on a Casio", () => {
-  const as = (format, list) => works(list, { decimal: true, format });
+  const as = (format, list) => works(list, { as: "decimal", format });
   as("Norm 1", [["5×10^-3", "1÷200"], ["0.01", "1÷100"], ["0", "0"]]);
   as("Fix 3", [["0.167", "1÷6"], ["2.000", "1+1"], ["-0.500", "−1÷2"], ["1.000", "0.9996"], ["0.000", "−0.0004"], ["0.001", "0.0005"], ["1.235×10^10", "12345678901"]]);
   as("Fix 0", [["1", "0.5"], ["0", "0.4"], ["17", "16.7"]]);
@@ -76,6 +76,62 @@ test("a calculation in one line is worked out as the same one written as maths",
   works([["Syntax ERROR", "1⌟"], ["Syntax ERROR", "1⌟2⌟3⌟4"], ["Syntax ERROR", "2⏨"], ["Math ERROR", "1⌟0"], ["Math ERROR", "2⏨100"]], { line: true });
   const sum = row("4⏨7⌟3⏨8");
   assert.deepEqual(CM.work(sum, { ans: none, unit: "D" }).brackets.map(([, from, to]) => [from, to]), [[0, 3], [4, 7]], "brackets go round each ×10");
+});
+
+test("the catalog's functions give the answers in a Casio's manual", () => {
+  works([
+    ["30", "150×20%"], ["75", "660÷880%"], ["2625", "3500−3500×25%"], ["40320", "(5+3)!"], ["5040", "10nPr4"], ["210", "10nCr4"], ["420", "2×10nCr4"], ["1.711224524×10^98", "69!"],
+    ["7", "GCD(28,35)"], ["45", "LCM(9,15)"], ["5", abs("2−7")], ["5", "Abs(2−7)"], ["√2", abs(["−", root("2")])],
+    ["90", frac("π", "2"), "rad"], ["1/2", "sin(", frac("π", "6"), "rad)"], ["45", "50gra"], ["1.175201194", "sinh(1)"], ["1", "sinh⁻¹(sinh(1))"], ["1", "cosh(0)"], ["0.5493061443", "tanh⁻¹(0.5"],
+    ["r=2,θ=45", "Pol(", root("2"), ",", root("2"), ")"], ["x=1,y=1", "Rec(", root("2"), ",45)"], ["r=1,θ=-90", "Pol(0,−1)"], ["r=1,θ=180", "Pol(−1,0)"], ["7", "Pol(3,4)+2"],
+    ["10/3", "3.", rec("021"), "+0.", rec("312")], ["1/6", "0.1", rec("6")], ["1", "0.", rec("9")],
+    ["299792458", "#c"], ["1.602176634×10^-19", "#e"], ["9.80665", "#g_n"], ["2.718281828", "e"],
+  ]);
+  works([["1.968503937", "5cm▸in"], ["-40", "−40°C▸°F"], ["37", "98.6°F▸°C"], ["20", "72km/h▸m/s"], ["8.04672", "2+3mile▸km×2−3.609344"]], { as: "decimal" });
+  works([["9.999", "Rnd(10÷3)×3"], ["10.000", "10÷3×3"]], { as: "decimal", format: "Fix 3" });
+  works([["(1/2)π", "90deg"]], { unit: "R" });
+  works([["Math ERROR", "70!"], ["Math ERROR", "2.5!"], ["Math ERROR", "3nCr4"], ["Math ERROR", "GCD(1.5,3)"], ["Math ERROR", "RanInt#(6,1)"], ["Syntax ERROR", "GCD(5)"], ["Syntax ERROR", "3", rec("1")], ["Syntax ERROR", "3.", rec("1+1")]]);
+  assert.equal(CM.UNITS.flatMap(([, of]) => of).length, 40, "each of the manual's conversions");
+  assert.equal(CM.CONSTANTS.flatMap(([, of]) => of).length, 47, "and constants");
+  const seen = new Set(Array.from({ length: 200 }, () => CM.text(CM.show(CM.work(row("RanInt#(1,6)"), { ans: none, unit: "D" }).v))));
+  assert.deepEqual([...seen].sort(), ["1", "2", "3", "4", "5", "6"]);
+  assert.match(CM.text(CM.show(CM.work(row("1000Ran#"), { ans: none, unit: "D" }).v)), /^\d{1,3}$/);
+});
+
+test("differentiation, integration and sums give the answers in a Casio's manual", () => {
+  works([["0", diff("sin(x)", [frac("π", "2")])], ["0", "d/dx(sin(x),π⌟2)"], ["12", diff(["x", pow("3")], "2")], ["2", "d/dx(ln(x),0.5"], ["100", diff("sin(100x)", "0")]], { unit: "R", as: "decimal" });
+  works([
+    ["1", int("ln(x)", "1", "e")], ["1", "∫(ln(x),1,e)"], ["1", "∫(ln(x),1,e,1⏨-5)"], ["1/3", int("x²", "0", "1")], ["-1/3", int("x²", "1", "0")], ["2", int([frac("1", [root("x")])], "0", "1")], ["1.570796327", int([root("1−x²")], "-1", "1")],
+    ["20", sum("x+1", "1", "5")], ["20", "Σ(x+1,1,5)"], ["137/60", sum([frac("1", "x")], "1", "5")], ["9", "4+", sum("x", "2", "3")], ["6", int("Ax", "0", "2")],
+  ], { vars: { A: CM.work(row("3"), {}).v } });
+  works([["Math ERROR", int([frac("1", "x")], "-1", "1")], ["Time Out", int([frac("1", "x")], "0", "1")], ["Time Out", sum("x", "1", "9999999999")], ["Math ERROR", sum("x", "3", "1")], ["Math ERROR", diff([frac("1", "x")], "0")], ["Syntax ERROR", int("", "0", "1")], ["Syntax ERROR", "Σ(x,1)"]]);
+  const wrong = row(int(["1+(ln(", frac("1", "0"), "))"], "0", "1"));
+  assert.throws(() => CM.work(wrong, { ans: none, unit: "D" }), err => err.row === wrong[0].s[0], "the cursor goes to the mistake");
+});
+
+test("letters and f(x) stand for what they were given", () => {
+  const fns = { f: row("x²+1"), g: row("f(x)×2−x") };
+  works([["10", "f(3)"], ["17", "g(3"], ["26", "f(f(2))"], ["3", "f(", root("2"), ")"], ["7", sum("f(x)", "1", "2")], ["80", "A×10"], ["0", "B"]], { fns, vars: { A: CM.work(row("3+5"), {}).v } });
+  works([["Not Defined", "f(3)"]]);
+  works([["Circular ERROR", "f(3)"]], { fns: { f: row("g(x)"), g: row("f(x)") } });
+  works([["Math ERROR", "f(0)"]], { fns: { f: row("1÷x") } });
+});
+
+test("an answer is written in each of FORMAT's ways, and only those it can be", () => {
+  const as = (as, list, how) => works(list, { as, ...how });
+  as("primes", [["2×3×13^2", "1014"], ["2×(1018081)", "2036162"], ["7", "7"], ["2^10", "1024"], ["999983", "999983"]]);
+  as("recurring", [["3.(3)", "10÷3"], ["0.1(6)", "1÷6"], ["-0.(142857)", "−1÷7"]]);
+  as("mixed", [["(3 1/4)", "13÷4"]]);
+  as("improper", [["13/4", "3.25"]], { mixed: true });
+  as("form", [["1.23456×10^5", "123456"], ["5×10^-1", "0.5"], ["0×10^0", "0"]]);
+  as("sexagesimal", [["1°15′0″", "1.25"]]);
+  as("decimal", [["2.5", "2°30°"]]);
+  const ways = (...of) => CM.ways(CM.work(row(...of), { ans: none, unit: "D" }).v).join(" ");
+  assert.equal(ways("13÷4"), "standard decimal improper mixed form sexagesimal");
+  assert.equal(ways("π÷6"), "standard decimal form sexagesimal");
+  assert.equal(ways("1÷3"), "standard decimal recurring improper form sexagesimal");
+  assert.equal(ways("1014"), "standard decimal primes form sexagesimal");
+  assert.equal(ways("Pol(1,1)"), "");
 });
 
 // ---------- the calculator itself ----------
@@ -187,7 +243,7 @@ web("a setting is found with the arrows, a number or a tap, and is saved", { at:
   await page.click('.calc-list >> text="Mixed Number"');
   assert.equal((await menu(page)).now, "Mixed Number");
   await type(page, "←↑↑↑↑");                               // (round from the first to the last)
-  assert.equal((await menu(page)).on, "×10 Key");
+  assert.equal((await menu(page)).on, "FORMAT Key");
   await page.keyboard.press("Escape");
   assert.equal((await menu(page)).name, "Settings", "Esc goes back, and leaves the calculator open");
   await type(page, "x+␡");
@@ -269,6 +325,166 @@ web("in one line, a calculation is typed with its signs in a row", { at: SET }, 
   await type(page, "␡123456789+123456789+123456789+123456789+123456789⏎");
   const [typed, out, screen] = await page.evaluate(() => [".calc-in", ".calc-out", ".calc-screen"].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
   assert.ok(typed.bottom <= out.top + 1 && out.bottom <= screen.bottom, "a long one goes on to more lines, its answer under them");
+});
+
+// A menu by its key and the numbers of its rows
+const pick = async (page, key, numbers) => { await tap(page, key); await type(page, numbers); };
+const names = page => page.locator(".calc-item > span").allInnerTexts();
+
+web("the catalog types what is chosen from it", { at: SET }, async page => {
+  await open(page);
+  await type(page, "30*20");
+  await pick(page, "catalog", "21");
+  await reads(page, "⏎", "30×20%", "6");
+  await type(page, "␡");
+  await pick(page, "catalog", "12");
+  await reads(page, "nx)↓1↑e⏎", "∫(ln(x),1,e)", "1");
+  await type(page, "␡");
+  await pick(page, "catalog", "13");
+  await reads(page, "x+1↓1↑5→*2⏎", "Σ(x+1,1,5)×2", "40");
+  await reads(page, "←←←⌫3⏎", "Σ(x+1,1,3)×2", "18");
+  await type(page, "␡");
+  await pick(page, "catalog", "11");
+  await reads(page, "xx→2⏎", "d/dx(xx,2)", "4");
+  await type(page, "␡3.");
+  await pick(page, "catalog", "34");
+  await reads(page, "021→+1⏎", "3.(021)+1", "1339/333");
+  await type(page, "␡5");
+  await pick(page, "catalog", "712");
+  await reads(page, "≈", "5cm▸in", "1.968503937");
+  await type(page, "␡");
+  await pick(page, "catalog", "61→↓⏎");                    // (in two columns: h, ħ; c, ε₀)
+  await reads(page, "⌫⌫", "");
+  await pick(page, "catalog", "61↓⏎");
+  await reads(page, "⏎", "c", "299792458");
+  await type(page, "␡5");
+  await pick(page, "catalog", "24");
+  await reads(page, "2⏎", "5C2", "10");
+  await pick(page, "catalog", "22");
+  await reads(page, "⏎", "Ans!", "3628800");
+  await type(page, "␡");
+  await pick(page, "catalog", "11");
+  await reads(page, "x⌫⌫7", "7");                          // (its own places go with it)
+});
+
+web("the catalog in one line leaves out what can only be drawn", { at: SET }, async page => {
+  await open(page);
+  await set(page, "113");
+  await tap(page, "catalog");
+  await type(page, "1");
+  assert.equal((await names(page)).length, 5);             // (no log to a base in a place of its own)
+  await type(page, "2");
+  await reads(page, "x,0,3)⏎", "∫(x,0,3)", "4.5");
+  await tap(page, "catalog");
+  await type(page, "3");
+  assert.ok(!(await names(page)).includes("Recurring Decimal"));
+});
+
+web("an answer is stored in a letter, changed and used, and is kept", { at: SET }, async page => {
+  await open(page);
+  await reads(page, "3+5⏎", "3+5", "8");
+  await pick(page, "variable", "⏎");
+  assert.deepEqual(await names(page), ["Recall", "Edit", "Store"]);
+  await type(page, "3");
+  await reads(page, "", "3+5", "8");
+  await pick(page, "variable", "→12");                     // (typing over B: 12)
+  await reads(page, "/4", "B=12÷4", "");
+  await type(page, "⏎");
+  assert.deepEqual((await names(page)).slice(0, 3), ["A=8", "B=3", "C=0"]);
+  assert.equal((await menu(page)).on, "B=3");
+  await type(page, "␡");
+  await reads(page, "", "3+5", "8");                       // (as it was before)
+  await pick(page, "variable", "⏎1");
+  await reads(page, "*10+B⏎", "A×10+B", "83");
+  await reload(page);
+  await page.click(OPEN);
+  await page.click(".calc-screen");
+  await reads(page, "AB⏎", "AB", "24");
+  await pick(page, "variable", "4/0⏎");
+  await shows(page, "Math ERROR", ".calc-screen");
+  await reads(page, "⏎", "A=4÷0", "");
+  await page.keyboard.press("Escape");
+  await reads(page, "", "AB", "24");
+  await pick(page, "settings", "321␡");
+  await reads(page, "␡A⏎", "A", "0");
+});
+
+web("f(x) and g(x) are defined, and used with a number for x", { at: SET }, async page => {
+  await open(page);
+  await type(page, "7");
+  await pick(page, "function", "3");
+  await tap(page, "x ²");
+  await reads(page, "+1", "f(x)=x²+1", "");
+  await reads(page, "⏎", "7", "");
+  await pick(page, "function", "4");
+  await tap(page, "function");
+  assert.deepEqual(await names(page), ["f(x)"]);
+  await reads(page, "1x)*2-x", "g(x)=f(x)×2-x", "");
+  await type(page, "⏎␡");
+  await pick(page, "function", "2");
+  await reads(page, "3⏎", "g(3", "17");
+  await type(page, "␡");
+  await pick(page, "function", "3");
+  await pick(page, "function", "1");
+  await type(page, "x⏎␡");
+  await pick(page, "function", "1");
+  await type(page, "3⏎");
+  await shows(page, "Circular ERROR", ".calc-screen");
+});
+
+web("an answer is written another way from FORMAT's menu", { at: SET }, async page => {
+  await open(page);
+  await type(page, "3/2⏎");
+  await pick(page, "shift formats", "4");
+  await reads(page, "", "3÷2", "(1 1/2)");
+  await reads(page, "⏎", "3÷2", "3/2");
+  await type(page, "␡1014⏎");
+  await pick(page, "shift formats", "3");
+  await reads(page, "", "1014", "2×3×13^2");
+  await set(page, "182");
+  await pick(page, "format", "4");
+  await reads(page, "", "1014", "1.014×10^3");
+  await tap(page, "shift formats");
+  await reads(page, "", "1014", "1014");
+  await tap(page, "shift formats");
+  await reads(page, "␡5", "5");
+  await tap(page, "format");
+  assert.equal(await menu(page), null, "nothing to write another way");
+});
+
+web("a long recurring decimal is read with the arrows, and coordinates keep to the screen", { at: SET }, async page => {
+  await open(page);
+  await type(page, "1/61⏎");
+  await pick(page, "shift formats", "3");
+  const last = () => page.evaluate(() => {
+    const d = [...document.querySelectorAll(".calc-out .calc-dot")].at(-1).getBoundingClientRect(), s = document.querySelector(".calc-screen").getBoundingClientRect();
+    return d.right <= s.right;
+  });
+  assert.equal(await last(), false, "it starts at its first digit");
+  await type(page, "→→→→→→→→→→→→→→");
+  assert.equal(await last(), true);
+  await type(page, "␡");
+  await pick(page, "catalog", "44");
+  await reads(page, "1234567,-7654321)⏎", "Pol(1234567,-7654321)", "r=7753243.557,θ=-80.83765954");
+  const [out, screen] = await page.evaluate(() => [".calc-out", ".calc-screen"].map(s => { const e = document.querySelector(s); return { ...e.getBoundingClientRect().toJSON(), wide: e.scrollWidth - e.clientWidth }; }));
+  assert.ok(out.wide <= 1 && out.top >= screen.top && out.bottom <= screen.bottom, "both on the screen");
+  assert.equal(await page.locator(".calc-dot").count(), 0);
+  await tap(page, "variable");
+  assert.deepEqual((await names(page)).slice(6, 8), ["x=7753243.557", "y=−80.83765954"]);
+});
+
+web("Undo brings back what the last key changed, and again puts it back", { at: SET }, async page => {
+  await open(page);
+  await type(page, "1f2→+3␡");
+  await pick(page, "tools", "⏎");
+  await reads(page, "", "(1/2)+3", "");
+  await pick(page, "tools", "⏎");
+  await reads(page, "", "", "");
+  await pick(page, "tools", "⏎");
+  await type(page, "4⏎");
+  await reads(page, "", "(1/2)+34", "69/2");
+  await pick(page, "tools", "⏎");
+  await reads(page, "5⏎", "(1/2)+345", "691/2");
 });
 
 web("a reset asks first, then puts the settings back or forgets the last answer", { at: SET }, async page => {

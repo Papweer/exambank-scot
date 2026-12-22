@@ -1,18 +1,20 @@
 // What the calculator works out (calculator.js draws it): a calculation as it was typed, in a Casio's order of working, to
 // an answer kept exactly while it can be. A row is a list of what was typed: a sign, a digit or a function's name as a
 // string ("7", "+", "sin("), or what is written in two dimensions, {t, s: [its rows]}: frac [over, under], mixed [whole,
-// over, under], root [x], nroot [n, x], pow [n], log [base, x], e10 [n]. Typed in one line, these are signs instead: "⌟"
-// between a fraction's parts, "√(", "ˣ√(" after n, "^(", and "⏨" for ×10 with its power after it.
-//   CM.work(row, {ans, vars, unit: "D" | "R" | "G"}) -> {v, brackets}; throws {error, row, i}: its name, and where the cursor goes
-//   CM.show(v, {decimal, format: "Fix 3", "Sci 3", "Norm 1" or "Norm 2", mixed, line: no roots or π}) -> the answer as a row; CM.text(row) -> it in one line; CM.open(row, i), CM.termEnd(row, i): where a term starts and ends
-//   CM.keep(v), CM.kept(o): a value as JSON
+// over, under], root [x], nroot [n, x], pow [n], log [base, x], e10 [n], abs [x], rec [a decimal's recurring digits], and of x: diff
+// [f, where], int [f, from, to], sum [f, from, to]. Typed in one line, these are signs instead: "⌟" between a fraction's parts,
+// "√(", "ˣ√(" after n, "^(", "⏨" for ×10 with its power after it, "Abs(", "d/dx(", "∫(" and "Σ(". "deg", "rad" and "gra" are an
+// angle's unit after it, "#c" is the constant c (CM.CONSTANTS), "cm▸in" a conversion of what is before it (CM.UNITS).
+//   CM.work(row, {ans, vars: {A: a value}, fns: {f: a row}, unit: "D" | "R" | "G", format}) -> {v, brackets}; throws {error, row, i}: its name, and where the cursor goes
+//   CM.show(v, {as: one of CM.ways(v), else as it best is, format: "Fix 3", "Sci 3", "Norm 1" or "Norm 2", mixed, line: no roots or π}) -> the answer as a row
+//   CM.text(row) -> it in one line; CM.open(row, i), CM.termEnd(row, i): where a term starts and ends; CM.keep(v), CM.kept(o): a value as JSON
 // A value is {x: its number, e: exactly, or null, dms: in degrees, minutes and seconds, typed: "." if a decimal went into it,
-// else "⌟" if a fraction did}. Exactly is {p, t}: π to the power p
+// else "⌟" if a fraction did, pair: [its name, the other's, the other], for coordinates}. Exactly is {p, t}: π to the power p
 // times the sum of t's terms, each [n, a, b] for (a/b)√n, all BigInt.
 
 const CM = (() => {
   const fail = (error, row, i) => { throw { error, row, i }; };
-  const MATHS = "Math ERROR", SYNTAX = "Syntax ERROR";
+  const MATHS = "Math ERROR", SYNTAX = "Syntax ERROR", LATE = "Time Out";
   const abs = n => n < 0n ? -n : n, gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return abs(a); };
   const LONG = 10n ** 110n;                                // an exact value's largest part: past it, its number alone is kept
 
@@ -69,11 +71,11 @@ const CM = (() => {
   // ---------- values ----------
   // A number that isn't known exactly, made exact where it is a whole number or a simple fraction but for rounding (log 8 ÷
   // log 2). π: a simple part of π too (an angle in radians)
-  function near(x) {
+  function near(x, off = 2e-15) {
     const size = Math.abs(x);
     if (!size || size >= 1e10) return null;
     for (let b = 1, h0 = 1, h1 = Math.floor(size), k0 = 0, k1 = 1, r = size - h1; ; ) {   // (its continued fraction)
-      if (h1 && Math.abs(h1 / k1 - size) <= 2e-15 * size) return ratio(BigInt(x < 0 ? -h1 : h1), BigInt(k1));
+      if (h1 && Math.abs(h1 / k1 - size) <= off * size) return ratio(BigInt(x < 0 ? -h1 : h1), BigInt(k1));
       if (r < 1e-12) return null;
       b = Math.floor(1 / r); r = 1 / r - b;
       [h0, h1, k0, k1] = [h1, b * h1 + h0, k1, b * k1 + k0];
@@ -88,7 +90,7 @@ const CM = (() => {
   }
   const angle = x => { const e = near(x / Math.PI); return e ? val(0, { ...e, p: 1 }) : val(x); };
   const int = n => val(0, ratio(BigInt(n)));
-  const neg = v => ({ ...v, x: -v.x, e: v.e && { p: v.e.p, t: v.e.t.map(([n, a, b]) => [n, -a, b]) } });
+  const neg = v => ({ ...v, pair: undefined, x: -v.x, e: v.e && { p: v.e.p, t: v.e.t.map(([n, a, b]) => [n, -a, b]) } });
   function add(u, v) {
     const e = u.e && v.e && plus(u.e, v.e), x = u.x + v.x;
     const r = e ? val(0, e) : Math.abs(x) < 4e-15 * Math.max(Math.abs(u.x), Math.abs(v.x)) ? int(0) : val(x);   // (rounding alone left)
@@ -164,25 +166,135 @@ const CM = (() => {
     if (Number.isNaN(x)) throw MATHS;
     return unit === "R" ? angle(x) : val(x * FULL[unit] / Math.PI);
   };
+  const HALF = { D: ratio(180n), R: { p: 1, t: [R(1n)] }, G: ratio(200n) };   // (half a turn)
+  const turned = (v, of, unit) => mul(v, div(val(0, HALF[unit]), val(0, HALF[of])));
+  function polar(x, y, unit) {
+    const a = Math.atan2(y.x || 0, x.x);                   // (never -0, which is -180°)
+    return { ...sqrt(add(pow(x, int(2)), pow(y, int(2)))), pair: ["r", "θ", unit === "R" ? angle(a) : val(a * FULL[unit] / Math.PI)] };
+  }
   const ln = v => { if (v.x <= 0) throw MATHS; return Math.log(v.x); };
   function log(v, base) {
     if (!base) return ln(v), val(Math.log10(v.x));
     if (base.x === 1) throw MATHS;
     return base.x === 2 ? (ln(v), val(Math.log2(v.x))) : val(ln(v) / ln(base));
   }
-  const FNS = { "sin(": sine, "cos(": (v, unit) => sine(v, unit, 90n), "tan(": tangent, "sin⁻¹(": back(Math.asin), "cos⁻¹(": back(Math.acos), "tan⁻¹(": back(Math.atan),
-    "ln(": v => val(ln(v)), "log(": log, "√(": sqrt };
+  // ---------- whole numbers, and by chance ----------
+  const wholes = (...of) => of.map(v => { const n = whole(v); if (n == null || abs(n) >= 10n ** 10n) throw MATHS; return n; });
+  const exactly = (a, b) => val(0, ratio(a, b));
+  function factorial(v) {
+    const [n] = wholes(v);
+    if (n < 0n || n > 69n) throw MATHS;
+    let of = 1n;
+    for (let i = 2n; i <= n; i++) of *= i;
+    return exactly(of);
+  }
+  function chosen(k, u, v) {                               // nPr, nCr
+    const [n, r] = wholes(u, v), most = k === "nCr" && n - r < r ? n - r : r;
+    if (r < 0n || r > n) throw MATHS;
+    let top = 1n, under = 1n;
+    for (let i = 0n; i < most; i++) { top *= n - i; if (k === "nCr") under *= i + 1n; if (top >= 10n ** 100n) throw MATHS; }
+    return exactly(top, under);
+  }
+  function lcm(u, v) {
+    const [a, b] = wholes(u, v);
+    if (a < 0n || b < 0n) throw MATHS;
+    return exactly(a && b ? a * b / gcd(a, b) : 0n);
+  }
+  function chance(u, v) {
+    const [a, b] = wholes(u, v), n = Number(b - a);
+    if (n <= 0 || n >= 1e10) throw MATHS;
+    return exactly(a + BigInt(Math.floor(Math.random() * (n + 1))));
+  }
+
+  // ---------- of x ----------
+  // f: (a value of x) -> a value. Found with numbers, so right to about 11 digits: a simple fraction that close is taken for it
+  const about = x => val(x, near(x, 1e-11));
+  function slope(f, a) {                                   // Ridders' method: over smaller and smaller steps, carried on to none
+    let step = Math.max(Math.abs(a.x), 1) * .05, best = 0, off = Infinity, most = Math.abs(f(a).x), last = [];
+    const first = step, of = x => { const y = f({ x, e: null }).x; most = Math.max(most, Math.abs(y)); return y; };
+    for (let n = 0, tries = 0; n < 14 && tries < 60; tries++, step /= 2) {
+      const from = a.x - step, to = a.x + step, row = [];
+      try { row.push((of(to) - of(from)) / (to - from)); } catch (err) { if (n || err.error !== MATHS) throw err; continue; }   // (off the end of the function)
+      for (let i = 0; i < n; i++) {
+        row.push(row[i] + (row[i] - last[i]) / (4 ** (i + 1) - 1));
+        const e = Math.max(Math.abs(row[i + 1] - row[i]), Math.abs(row[i + 1] - last[i]));
+        if (e <= off) [off, best] = [e, row[i + 1]];
+      }
+      if (n && Math.abs(row[n] - last[n - 1]) >= 2 * off && off < 1e-9 * Math.abs(best)) break;
+      last = row; n++;
+    }
+    const least = 1e-12 * most / first;
+    if (off > Math.max(1e-6 * Math.abs(best), least)) throw off === Infinity ? MATHS : LATE;
+    return Math.abs(best) <= least ? int(0) : about(best);
+  }
+  // Gauss and Kronrod's 7 and 15 points: [how far from the middle, its weight of the 15, of the 7]
+  const POINTS = [[0, .209482141084727828, .417959183673469388], [.207784955007898468, .204432940075298892], [.405845151377397167, .190350578064785410, .381830050505118945], [.586087235467691130, .169004726639267903],
+    [.741531185599394440, .140653259715525919, .279705391489276668], [.864864423359769073, .104790010322250184], [.949107912342758525, .063092092629978553, .129484966168869693], [.991455371120812640, .022935322010529225]];
+  function area(f, a, b, off = 1e-10) {                    // the part furthest out halved until the whole is near enough
+    const part = (from, to) => {
+      const mid = (from + to) / 2, half = (to - from) / 2;
+      let v = 0, rough = 0, size = 0;
+      for (const [x, w, g = 0] of POINTS) for (const at of x ? [mid - half * x, mid + half * x] : [mid]) { const y = f({ x: at, e: null }).x; v += w * y; rough += g * y; size += w * Math.abs(y); }
+      return { from, mid, to, v: v * half, size: Math.abs(size * half), off: Math.abs((v - rough) * half) };
+    };
+    const all = [part(a.x, b.x)], of = k => all.reduce((s, p) => s + p[k], 0);
+    while (of("off") > off * of("size")) {
+      if (all.length > 300) throw LATE;
+      const worst = all.reduce((i, p, j) => p.off > all[i].off ? j : i, 0), { from, mid, to } = all[worst];
+      all.splice(worst, 1, part(from, mid), part(mid, to));
+    }
+    return Math.abs(of("v")) <= 1e-12 * of("size") ? int(0) : about(of("v"));
+  }
+  function series(f, a, b) {
+    const [from, to] = wholes(a, b);
+    if (from > to) throw MATHS;
+    let v = int(0);
+    for (let n = from; n <= to; n++) v = add(v, f(int(n)));
+    return v;
+  }
+  const OF_X = { diff: [slope, 1], int: [area, 2], sum: [series, 2], "d/dx(": [slope, 1, 2], "∫(": [area, 2, 3], "Σ(": [series, 2] };   // how many follow f, at least and at most
+
+  // ---------- functions, constants and conversions ----------
+  // (its values, {unit, format}); how many it takes, where that isn't one
+  const angled = fn => ([v], { unit }) => fn(v, unit), of = fn => ([v]) => val(fn(v.x)), two = fn => Object.assign(fn, { takes: [2, 2] });
+  const FNS = { "sin(": angled(sine), "cos(": angled((v, unit) => sine(v, unit, 90n)), "tan(": angled(tangent), "sin⁻¹(": angled(back(Math.asin)), "cos⁻¹(": angled(back(Math.acos)), "tan⁻¹(": angled(back(Math.atan)),
+    "sinh(": of(Math.sinh), "cosh(": of(Math.cosh), "tanh(": of(Math.tanh), "sinh⁻¹(": of(Math.asinh), "cosh⁻¹(": of(Math.acosh), "tanh⁻¹(": of(Math.atanh),
+    "ln(": ([v]) => val(ln(v)), "log(": Object.assign(([a, b]) => b ? log(b, a) : log(a), { takes: [1, 2] }), "√(": ([v]) => sqrt(v),
+    "Abs(": ([v]) => v.x < 0 ? neg(v) : v, "Rnd(": ([v], { format }) => work(decimal(v.x, format), {}).v, "GCD(": two(of => exactly(gcd(...wholes(...of)))), "LCM(": two(of => lcm(...of)), "RanInt#(": two(of => chance(...of)),
+    "Pol(": two(([x, y], { unit }) => polar(x, y, unit)), "Rec(": two(([r, a], { unit }) => ({ ...mul(r, sine(a, unit, 90n)), pair: ["x", "y", mul(r, sine(a, unit))] })) };
+  // CODATA 2022's. A name's subscript follows its _
+  const CONSTANTS = [
+    ["Universal", { h: 6.62607015e-34, ħ: 1.0545718176461565e-34, c: 299792458, ε_0: 8.8541878188e-12, μ_0: 1.25663706127e-6, Z_0: 376.730313412, G: 6.6743e-11, l_P: 1.616255e-35, t_P: 5.391247e-44 }],
+    ["Electromagnetic", { μ_N: 5.0507837393e-27, μ_B: 9.2740100657e-24, e: 1.602176634e-19, Φ_0: 2.0678338484619295e-15, G_0: 7.748091729863649e-5, K_J: 483597848416983.6, R_K: 25812.80745930451 }],
+    ["Atomic & Nuclear", { m_p: 1.67262192595e-27, m_n: 1.67492750056e-27, m_e: 9.1093837139e-31, m_μ: 1.883531627e-28, a_0: 5.29177210544e-11, α: 7.2973525643e-3, r_e: 2.8179403205e-15, λ_C: 2.42631023538e-12, γ_p: 2.6752218708e8,
+      λ_Cp: 1.3214098536e-15, λ_Cn: 1.31959090382e-15, "R_∞": 10973731.568157, μ_p: 1.41060679545e-26, μ_e: -9.2847646917e-24, μ_n: -9.6623653e-27, μ_μ: -4.4904483e-26, m_τ: 3.16754e-27 }],
+    ["Physico-Chemical", { m_u: 1.66053906892e-27, F: 96485.33212331001, N_A: 6.02214076e23, k: 1.380649e-23, V_m: .02271095464148557, R: 8.31446261815324, c_1: 3.7417718521927573e-16, c_2: .014387768775039337, σ: 5.6703744191844314e-8 }],
+    ["Adopted Values", { g_n: 9.80665, atm: 101325, "R_K-90": 25812.807, "K_J-90": 483597.9e9 }],
+    ["Other", { t: 273.15 }]].map(([name, of]) => [name, Object.keys(of).map(k => `#${k}`), of]);
+  const CONSTANT = Object.fromEntries(CONSTANTS.flatMap(([, , of]) => Object.entries(of).map(([k, x]) => [`#${k}`, { x, e: Number.isInteger(x) && x < 1e10 ? ratio(BigInt(x)) : null }])));
+  // NIST's Special Publication 811: how many of the second one of the first is
+  const CONVERT = {}, UNITS = [
+    ["Length", ["in", "cm", "2.54"], ["ft", "m", "0.3048"], ["yd", "m", "0.9144"], ["mile", "km", "1.609344"], ["n mile", "m", "1852"], ["pc", "km", "3.085678⏨13"]], ["Area", ["acre", "m²", "4046.873"]],
+    ["Volume", ["gal(US)", "L", "3.785412"], ["gal(UK)", "L", "4.54609"]], ["Mass", ["oz", "g", "28.34952"], ["lb", "kg", "0.4535924"]], ["Velocity", ["km/h", "m/s", "5⌟18"]],
+    ["Pressure", ["atm", "Pa", "101325"], ["mmHg", "Pa", "133.3224"], ["kgf/cm²", "Pa", "98066.5"], ["lbf/in²", "kPa", "6.894757"]], ["Energy", ["kgf·m", "J", "9.80665"], ["J", "cal₁₅", "1⌟4.1858"]],
+    ["Power", ["hp", "kW", "0.7456999"]], ["Temperature", ["°F", "°C", "5⌟9"]]].map(([name, ...of]) => [name, of.flatMap(([a, b, by]) => {
+    const from = v => name === "Temperature" ? add(v, int(-32)) : v, back = v => name === "Temperature" ? add(v, int(32)) : v, n = () => work([...by], {}).v;
+    CONVERT[`${a}▸${b}`] = v => mul(from(v), n()); CONVERT[`${b}▸${a}`] = v => back(div(v, n()));
+    return [`${a}▸${b}`, `${b}▸${a}`];
+  })]);
 
   // ---------- a row, worked out ----------
-  // Its order: what is in brackets, a function; then what comes after a value (², a power, ×10□, °); a minus sign; a
-  // multiplication whose sign is left out; × and ÷; + and −
-  const DIGIT = /^[\d.]$/, SIGNS = new Set(["+", "−", "×", "÷", "-", ")", ",", "=", "²", "⁻¹", "°", "⌟", "^(", "ˣ√(", "⏨"]);
-  const starts = k => k != null && (typeof k === "string" ? !SIGNS.has(k) : k.t !== "pow" && k.t !== "e10");
+  // Its order: what is in brackets, a function; then what comes after a value (², a power, ×10□, °, !, %); a minus sign; a
+  // conversion; a multiplication whose sign is left out; nPr and nCr; × and ÷; + and −
+  const DIGIT = /^[\d.]$/, SIGNS = new Set(["+", "−", "×", "÷", "-", ")", ",", "=", "²", "⁻¹", "°", "⌟", "^(", "ˣ√(", "⏨", "%", "!", "nPr", "nCr", "deg", "rad", "gra", ...Object.keys(CONVERT)]);
+  const starts = k => k != null && (typeof k === "string" ? !SIGNS.has(k) : !["pow", "e10", "rec"].includes(k.t));
+  const MOST = 1e5;                                        // how often what is of x is worked out before it is given up
   function work(row, given) {
-    let typed;
+    let typed, runs = 0;
+    const vars = { ...given.vars }, inside = new Set();    // (f and g, while they are worked out)
     const uses = k => { if (k && typed !== ".") typed = k; };
     const brackets = [];                                   // [row, from, to]: what a Casio puts brackets round as it works it out
-    const at = (row, i, fn) => { try { return fn(); } catch (err) { if (err === MATHS || err === SYNTAX) fail(err, row, i); throw err; } };
+    const at = (row, i, fn) => { try { return fn(); } catch (err) { if (typeof err === "string") fail(err, row, i); throw err; } };
     const slot = r => {
       if (!r.length) fail(SYNTAX, r, 0);
       const s = { row: r, i: 0 }, v = total(s);
@@ -190,6 +302,25 @@ const CM = (() => {
       return v;
     };
     const slots = k => k.s.map(slot);
+    function along(r, from = 0, to = r.length) {           // from there to there in a row, as a function of x
+      let had;
+      return x => {
+        if (++runs > MOST) throw LATE;
+        const was = vars.x, s = { row: r, i: from };
+        vars.x = x;
+        try {
+          const v = to > from ? total(s) : fail(SYNTAX, r, from);
+          return s.i === to ? v : fail(SYNTAX, r, s.i + 1);
+        } finally { vars.x = was; brackets.length = had ??= brackets.length; }   // (the same each time: taken once)
+      };
+    }
+    function given1(name, x) {                             // f(x), g(x)
+      const { [name]: row } = given.fns ?? {}, had = brackets.length;
+      if (!row) throw "Not Defined";
+      if (inside.has(name)) throw "Circular ERROR";
+      inside.add(name);
+      try { return along(row)(x); } catch (err) { throw err.error ?? err; } finally { inside.delete(name); brackets.length = had; }
+    }
     const closed = (s, v) => { if (s.row[s.i] === ")") s.i++; else if (s.i < s.row.length) fail(SYNTAX, s.row, s.i + 1); return v; };
     function total(s) {
       const mark = { tens: [], signs: 0 };
@@ -203,18 +334,27 @@ const CM = (() => {
       return v;
     }
     function product(s, mark) {
-      let v = joined(s, mark);
+      let v = choice(s, mark);
       for (let k; (k = s.row[s.i]) === "×" || k === "÷"; ) {
         s.i++; mark.signs++;
-        const from = s.i, n = { count: 0 }, u = joined(s, mark, n);
+        const from = s.i, n = { count: 0 }, u = choice(s, mark, n);
         if (k === "÷" && n.count > 1) brackets.push([s.row, from, s.i]);
         v = at(s.row, s.i, () => k === "×" ? mul(v, u) : div(v, u));
       }
       return v;
     }
+    function choice(s, mark, n) {
+      let v = joined(s, mark, n);
+      for (let k; (k = s.row[s.i]) === "nPr" || k === "nCr"; ) { s.i++; const u = joined(s, mark); v = at(s.row, s.i, () => chosen(k, v, u)); }
+      return v;
+    }
     function joined(s, mark, n = { count: 0 }) {           // 2π, 3sin(…): the sign left out
-      let v = signed(s, mark);
-      for (n.count = 1; starts(s.row[s.i]); n.count++) { const u = inLine(s, mark); v = at(s.row, s.i, () => mul(v, u)); }
+      let v = converted(s, signed(s, mark));
+      for (n.count = 1; starts(s.row[s.i]); n.count++) { const u = converted(s, inLine(s, mark)); v = at(s.row, s.i, () => mul(v, u)); }
+      return v;
+    }
+    function converted(s, v) {
+      for (let to; (to = CONVERT[s.row[s.i]]); ) { s.i++; v = at(s.row, s.i, () => to(v)); }
       return v;
     }
     function signed(s, mark, of = inLine) {
@@ -235,6 +375,9 @@ const CM = (() => {
         const k = s.row[s.i];
         if (k === "²") s.i++, v = at(s.row, s.i, () => pow(v, int(2)));
         else if (k === "⁻¹") s.i++, v = at(s.row, s.i, () => div(int(1), v));
+        else if (k === "%") s.i++, v = at(s.row, s.i, () => div(v, int(100)));
+        else if (k === "!") s.i++, v = at(s.row, s.i, () => factorial(v));
+        else if (k === "deg" || k === "rad" || k === "gra") s.i++, v = at(s.row, s.i, () => turned(v, k[0].toUpperCase(), given.unit));
         else if (k?.t === "pow") { const n = slot(k.s[0]); s.i++; v = at(s.row, s.i, () => pow(v, n)); }
         else if (k === "^(") { s.i++; const n = closed(s, total(s)); v = at(s.row, s.i, () => pow(v, n)); }
         else if (k === "ˣ√(") { s.i++; const u = closed(s, total(s)); v = at(s.row, s.i, () => pow(u, div(int(1), v))); }
@@ -265,23 +408,49 @@ const CM = (() => {
         const [, a, b = ""] = /^(\d*)\.?(\d*)$/.exec(n) || fail(SYNTAX, row, s.i);
         if (!a && !b) fail(SYNTAX, row, s.i);
         if (n.includes(".")) uses(".");
-        return at(row, s.i, () => val(+n, ratio(BigInt(a + b), 10n ** BigInt(b.length))));
+        const v = at(row, s.i, () => val(+n, ratio(BigInt(a + b), 10n ** BigInt(b.length))));
+        if (row[s.i]?.t !== "rec") return v;
+        const [again] = row[s.i].s;                        // (0.1666…: 6 ninths of the last place)
+        if (!n.includes(".") || !again.length || !again.every(d => /^\d$/.test(d))) fail(SYNTAX, again, again.length);
+        s.i++;
+        return at(row, s.i, () => add(v, exactly(BigInt(again.join("")), 10n ** BigInt(b.length) * (10n ** BigInt(again.length) - 1n))));
       }
       if (k === "π") return val(0, { p: 1, t: [R(1n)] });
       if (k === "e") return { x: Math.E, e: null };
       if (k === "Ans") return uses(given.ans.typed), given.ans;
-      if (/^[A-Fxyz]$/.test(k)) return given.vars?.[k] || int(0);
-      if (k === "(" || FNS[k]) {
-        let u = null, v = total(s);
-        if (k === "log(" && row[s.i] === ",") { s.i++; u = v; v = total(s); }
-        closed(s);
-        return k === "(" ? v : at(row, s.i, () => k === "log(" ? log(v, u) : FNS[k](v, given.unit));
+      if (/^[A-Fxyz]$/.test(k)) return vars[k] || int(0);
+      if (k === "Ran#") return uses("."), exactly(BigInt(Math.floor(Math.random() * 1000)), 1000n);
+      if (CONSTANT[k]) return CONSTANT[k];
+      const of = OF_X[k?.t ?? k];
+      if (of) {
+        const [does, least, most = least] = of;
+        let f, more = [];
+        if (k.t) [f, more] = [along(k.s[0]), k.s.slice(1).map(slot)];
+        else {
+          const from = s.i;
+          for (let deep = 0; s.i < row.length && (deep || row[s.i] !== "," && row[s.i] !== ")"); s.i++) deep += opens(row[s.i]) ? 1 : row[s.i] === ")" ? -1 : 0;
+          f = along(row, from, s.i);
+          while (row[s.i] === ",") { s.i++; more.push(total(s)); }
+          closed(s);
+        }
+        if (more.length < least || more.length > most) fail(SYNTAX, row, s.i);
+        return at(row, s.i, () => does(f, ...more.slice(0, 2), more[2]?.x));
       }
-      if (k?.t === "log" || k?.t === "nroot" || k?.t === "frac" || k?.t === "mixed" || k?.t === "root") {
+      if (k === "(") { const v = total(s); return closed(s, v); }
+      if (k === "f(" || k === "g(") { const x = closed(s, total(s)); return at(row, s.i, () => given1(k[0], x)); }
+      if (FNS[k]) {
+        const values = [total(s)], [least, most] = FNS[k].takes ?? [1, 1];
+        while (row[s.i] === "," && values.length < most) { s.i++; values.push(total(s)); }
+        closed(s);
+        if (values.length < least) fail(SYNTAX, row, s.i);
+        return at(row, s.i, () => FNS[k](values, given));
+      }
+      if (k?.t === "log" || k?.t === "nroot" || k?.t === "frac" || k?.t === "mixed" || k?.t === "root" || k?.t === "abs") {
         const [a, b, c] = slots(k);
         if (k.t === "frac" || k.t === "mixed") uses("⌟");
         return at(row, s.i, () => {
           if (k.t === "root") return sqrt(a);
+          if (k.t === "abs") return a.x < 0 ? neg(a) : a;
           if (k.t === "frac") return div(a, b);
           if (k.t === "log") return log(b, a);
           if (k.t === "nroot") return pow(b, div(int(1), a));
@@ -297,16 +466,16 @@ const CM = (() => {
   // ---------- an answer, written ----------
   const sign = (neg, row) => neg ? ["-", ...row] : row;
   function decimal(x, format = "Norm 2") {                 // to ten digits at most, a half rounded up
-    const [kind, places] = format.split(" "), n = +places, norm = kind === "Norm";
-    if (!x && norm) return ["0"];
+    const [kind, places] = format.split(" "), n = +places, form = kind === "Form", norm = kind === "Norm" || form;   // ("Form": as Norm, but always ×10)
+    if (!x && norm && !form) return ["0"];
     let [m, e] = Math.abs(x).toExponential(14).split("e");
     e = +e;
     const long = e >= 10, most = kind === "Sci" ? n : norm ? 10 : Math.min(10, (long ? 0 : e) + 1 + n), cut = 10n ** BigInt(15 - Math.max(0, most)), after = most < 0 ? n : most - 1 - e;
     let d = most < 0 ? "0" : String((BigInt(m.replace(".", "")) + cut / 2n) / cut).padEnd(kind === "Sci" ? n : 0, "0");
     if (d.length > Math.max(0, most)) e++;                 // (rounded up to the next power of ten: 9.99 to 10.0)
-    if (norm) d = d.replace(/0+$/, "");
+    if (norm) d = d.replace(/0+$/, "") || "0";
     const point = (d, at) => d.length > at ? `${d.slice(0, at)}.${d.slice(at)}` : d;
-    if (kind === "Sci" || e >= 10 || norm && e < (n === 1 ? -2 : -9))
+    if (kind === "Sci" || form || e >= 10 || norm && e < (n === 1 ? -2 : -9))
       return sign(x < 0, [...point(d.slice(0, Math.max(1, most)), 1), { t: "e10", s: [sign(e < 0, [...String(Math.abs(e))])] }]);
     if (kind === "Fix") { d = d.padStart(after + 1, "0"); return sign(x < 0 && +d > 0, [...point(d, d.length - after)]); }
     return sign(x < 0, [...(e < 0 ? `0.${"0".repeat(-e - 1)}${d}` : point(d.padEnd(e + 1, "0"), e + 1))]);
@@ -340,12 +509,41 @@ const CM = (() => {
     });
     return b === 1n ? top : sign(minus, [{ t: "frac", s: [top, digits(b)] }]);
   }
-  const show = (v, how = {}) => (how.decimal ? null : v.dms ? sixtieths(v.x) : exact(v, how)) || decimal(v.x, how.format);
+  function primes(v) {                                     // as a Casio does: by the primes under 1009, what is left in brackets unless it is surely one
+    const n = v.e && !v.pair && whole(v), row = [];
+    if (!n || n < 2n || n >= 10n ** 10n) return null;
+    let m = Number(n);
+    for (let p = 2, times; m > 1 && p < 1009; p++) {
+      for (times = 0; m % p === 0; times++) m /= p;
+      if (times) row.push("×", ...String(p), ...(times > 1 ? [{ t: "pow", s: [[...String(times)]] }] : []));
+    }
+    if (m > 1) row.push("×", ...(m < 1018081 ? String(m) : `(${m})`));
+    return row.slice(1);
+  }
+  function recurring(v) {
+    if (!isRatio(v.e) || !fraction(...parts(v.e), true)) return null;
+    const [a, b] = parts(v.e), seen = new Map(), after = [];
+    let left = abs(a) % b;
+    for (; left && !seen.has(left); left = left * 10n % b) { if (after.length > 95) return null; seen.set(left, after.length); after.push(String(left * 10n / b)); }
+    const from = seen.get(left), before = digits(abs(a) / b);
+    return left && before.length + after.length <= 95 ? sign(a < 0n, [...before, ".", ...after.slice(0, from), { t: "rec", s: [after.slice(from)] }]) : null;
+  }
+  // What an answer can be written as, in the order of the manual's list
+  const parted = v => isRatio(v.e) && parts(v.e)[1] > 1n && !!fraction(...parts(v.e), true);
+  const WAYS = { standard: () => true, decimal: () => true, primes: v => !!primes(v), recurring: v => !!recurring(v), improper: parted, mixed: v => parted(v) && Math.abs(v.x) > 1, form: () => true, sexagesimal: v => Math.abs(v.x) < 1e7 };
+  const ways = v => v.pair ? [] : Object.keys(WAYS).filter(k => WAYS[k](v));
+  function show(v, how = {}) {
+    if (v.pair) { const [a, b, u] = v.pair; return [a, "=", ...show({ ...v, pair: null }, how), ",", b, "=", ...show(u, how)]; }
+    const { as } = how;
+    return (as === "primes" ? primes(v) : as === "recurring" ? recurring(v) : as === "form" ? decimal(v.x, "Form") : as === "sexagesimal" ? sixtieths(v.x) : as === "improper" || as === "mixed" ? exact(v, { ...how, mixed: as === "mixed" }) : null)
+      || (as === "decimal" ? null : v.dms ? sixtieths(v.x) : exact(v, how)) || decimal(v.x, how.format);
+  }
   const text = row => row.map((k, i) => {
-    if (typeof k === "string") return { "−": "-", "⏨": "×10^" }[k] ?? k;
+    if (typeof k === "string") return { "−": "-", "⏨": "×10^", nPr: "P", nCr: "C", deg: "°", rad: "ʳ", gra: "ᵍ" }[k] ?? k.replace(/^#/, "").replace("_", "");
     const [a, b, c] = k.s.map(r => { const t = text(r); return /^(-?[\d.]+|√[\d.]+|[a-zA-Zπ])$/.test(t) ? t : `(${t})`; });
     if (k.t === "frac") return row.length > 1 && (i || row.length > i + 1) && !(i === 1 && row.length === 2 && row[0] === "-") ? `(${a}/${b})` : `${a}/${b}`;
-    return { mixed: () => `(${a} ${b}/${c})`, root: () => `√${a}`, nroot: () => `${a}√${b}`, pow: () => `^${a}`, log: () => `log${a}(${text(k.s[1])})`, e10: () => `×10^${a}` }[k.t]();
+    return { mixed: () => `(${a} ${b}/${c})`, root: () => `√${a}`, nroot: () => `${a}√${b}`, pow: () => `^${a}`, log: () => `log${a}(${text(k.s[1])})`, e10: () => `×10^${a}`,
+      abs: () => `|${text(k.s[0])}|`, rec: () => `(${text(k.s[0])})`, diff: () => `d/dx(${text(k.s[0])},${text(k.s[1])})`, int: () => `∫(${k.s.map(text)})`, sum: () => `Σ(${k.s.map(text)})` }[k.t]();
   }).join("");
 
   // ---------- the terms of a row ----------
@@ -355,7 +553,7 @@ const CM = (() => {
       const k = row[i - 1];
       if (k === ")") deep++;
       else if (opens(k)) { if (!deep) break; deep--; }
-      else if (!deep && ["+", "−", "×", "÷", "-", ",", "="].includes(k)) break;
+      else if (!deep && ["+", "−", "×", "÷", "-", ",", "=", "nPr", "nCr"].includes(k)) break;
     }
     return i;
   }
@@ -364,10 +562,10 @@ const CM = (() => {
     if (opens(row[i])) for (let deep = 0; i < row.length; ) { const k = row[i++]; if (opens(k)) deep++; else if (k === ")" && !--deep) break; }
     else if (DIGIT.test(row[i])) while (DIGIT.test(row[i])) i++;
     else if (starts(row[i])) i++;
-    while (i > from && ["²", "⁻¹", "°"].includes(row[i]) || i > from && row[i]?.t === "pow") i++;
+    while (i > from && ["²", "⁻¹", "°", "%", "!", "deg", "rad", "gra"].includes(row[i]) || i > from && row[i]?.t === "pow") i++;
     return i;
   }
   const keep = ({ x, e, dms, typed }) => ({ x, dms, typed, e: e && { p: e.p, t: e.t.map(t => t.map(String)) } });
   const kept = o => { try { return { x: +o.x, dms: o.dms, typed: o.typed, e: o.e && { p: o.e.p, t: o.e.t.map(t => t.map(BigInt)) } }; } catch { return int(0); } };
-  return { work, show, text, open, termEnd, keep, kept };
+  return { work, show, ways, text, open, termEnd, keep, kept, CONSTANTS, UNITS };
 })();

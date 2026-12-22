@@ -269,7 +269,7 @@ fetched from another site, and the tests fail if so.
 | | `period` | The period whose sets Your practice counts |
 | | `windows` | Where Practice's windows go (`winAt`) |
 | | `calculator` | Whether Practice's calculator floats, and where it last did (`calcAt`) |
-| | `calc-memory` | The calculator's last answer (`Ans`) |
+| | `calc-memory` | The calculator's last answer (`Ans`) and stored letters |
 | | `calc-settings` | The calculator's settings that aren't at their defaults (`CALC_SETTINGS`) |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam`, `bdbalance` | The builder's view; Exam pages, and the marks breakdown, open or folded |
