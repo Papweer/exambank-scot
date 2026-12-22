@@ -729,7 +729,7 @@ function ptToParts(q, roots) {                               // the first part o
   const p = roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r]; })[0]?.p, m = q.meta || {};
   if (!p) return;
   if (q.ms?.q) { p._ms = q.ms.q; delete q.ms.q; }
-  p.marks = q.marks || null;
+  p.marks = q.marks ?? 0;
   if (q.space != null) { p.space = q.space; delete q.space; }
   const content = (m.topics || []).filter(t => !dtIsSkill(t));
   p.meta = { topic: content[0] ?? null, ...(content.length > 1 ? { secondary_topics: content.slice(1) } : {}), skills: (m.topics || []).filter(dtIsSkill), ...Object.fromEntries(["kind", "formulas", "routine", "challenging"].filter(f => m[f] != null).map(f => [f, m[f]])) };
