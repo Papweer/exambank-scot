@@ -157,10 +157,8 @@ web("the words under a question are the size of its own on a phone, and stay sma
 
 web("a set is made of what you choose, and its link opens the same questions", { at: "higher-physics/practice" }, async (page, { newPage }) => {
   await page.click('[data-act="f-chip"][data-f="type"][data-v="mcq"]');
-  await page.click('[data-act="pr-size"][data-v="custom"]');
-  await page.click('[data-act="pr-customby"][data-v="questions"]');
-  await page.fill('[data-pr-custom="mcq"]', "5");
-  await page.keyboard.press("Enter");
+  await shows(page, "10 questions · 10 marks");
+  await page.click('[data-act="pr-size"][data-v="5"]');
   await shows(page, "5 questions · 5 marks");
   await page.click('[data-act="pr-share-setup"]');
   const link = await page.locator('[role="dialog"] input').inputValue();
@@ -200,8 +198,9 @@ const inOrder = qs => qs.every(([paper, q], i) => !i || (paper === qs[i - 1][0] 
 
 web("a set asks one passage's questions in printed order", { at: "higher-french/practice" }, async page => {
   await page.click('[data-act="f-chip"][data-f="type"][data-v="reading"]');
-  const hour = await setOf(page);                          // (a passage is 30 marks, 72 minutes: an hour holds most of one)
-  assert.ok(hour.length >= 4 && hour[0][1] === 1 && inOrder(hour), `an hour's: ${hour.join(" ")}`);
+  await page.click('[data-act="pr-size"][data-v="5"]');
+  const five = await setOf(page);                          // (a passage has seven or eight)
+  assert.ok(five.length === 5 && five[0][1] === 1 && inOrder(five), `five: ${five.join(" ")}`);
   await visit(page, "higher-french/practice");
   await page.click('[data-act="f-chip"][data-f="type"][data-v="reading"]');   // (kept from before: every section again)
   await custom(page);
@@ -211,14 +210,14 @@ web("a set asks one passage's questions in printed order", { at: "higher-french/
   assert.ok(exam.length >= 6 && exam[0][1] === 1 && inOrder(exam), `a full exam's passage: ${exam.join(" ")}`);
 });
 
-web("a set of essays fits its time, and a full exam adds up to the exam's marks", { at: "higher-history/practice" }, async page => {
+web("a set of essays starts at an hour or less, and a full exam adds up to the exam's marks", { at: "higher-history/practice" }, async page => {
   const minutes = async () => {
     const [, h, m] = (await page.locator(".pr-time-sum").textContent()).match(/about (?:(\d+) h)? ?(?:(\d+) min)?/);
     return (+h || 0) * 60 + (+m || 0);
   };
-  assert.ok(await minutes() > 30 && await minutes() <= 60, `an hour's set: ${await minutes()} minutes`);
-  await page.click('[data-act="pr-size"][data-v="120"]');
-  assert.ok(await minutes() > 90 && await minutes() <= 120, `two hours' set: ${await minutes()} minutes`);
+  assert.ok(await minutes() >= 10 && await minutes() <= 60, `the first set offered: ${await minutes()} minutes`);
+  await page.click('[data-act="pr-size"][data-v="2"]');
+  await shows(page, "2 questions", ".pr-sum");
   await custom(page);
   await until(page, () => /\(\d+ \+ \d+ \+ \d+\)/.test(document.querySelector(".pr-sum").textContent));   // (every section starts with a question)
   await page.fill('[data-pr-custom="british"]', "10");     // (its essays are 20 or 22 marks)
@@ -228,7 +227,7 @@ web("a set of essays fits its time, and a full exam adds up to the exam's marks"
   await shows(page, "80 marks (36 + 22 + 22)", ".pr-sum");
 });
 
-web("every length can be chosen on a narrow phone", { at: "higher-history/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
+web("every number of questions can be chosen on a narrow phone", { at: "higher-history/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
   const row = await page.locator('[data-act="pr-size"]').evaluateAll(l => l.map(e => e.getBoundingClientRect().right - e.closest(".pr-how").getBoundingClientRect().right));
   assert.ok(row.length === 5 && Math.max(...row) <= -8, `inside its panel: ${row}`);
 });

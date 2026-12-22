@@ -415,10 +415,11 @@ the setup's, as does a past set not kept.
 - **Two columns.** What: unit and topic, type, difficulty, your practice and starred (`PR_MAIN`), with All filters; questions sent here take their place, with Back and
   "Choose with filters instead". How: the rest. A paper is practised with the parts it keeps (`BD.keep`, `prParts`).
 - **Mode:** One at a time, or As a paper.
-- **Length:** 30 min, 1 h (default) or 2 h at the exam's pace (`runsToTime`), All N, or Custom, by each section's
-  questions or marks (`prCustom`, `runsToMarks`), with "A full exam" chips. A shared set is practised whole. The
-  questions that share a case study or booklet are chosen whole and in printed order (`runsOf`), cut only where they're
-  longer than the length asked for: a case study by where it is printed (the index entry's `case_at`, build.py).
+- **How many:** three or four numbers of questions, the course's own (`prSizes`: the default takes about an hour or less
+  at the exam's pace, 10 in Higher Physics and 1 in Higher History), All N, or Custom, by each section's questions or
+  marks (`prCustom`, `runsToMarks`), with "A full exam" chips. A shared set is practised whole. The questions that share
+  a case study or booklet are chosen together and in printed order (`runsOf`), cut where the number asked for ends: a
+  case study by where it is printed (the index entry's `case_at`, build.py).
 - **The timer**, as a paper: No timer (default), Less time (−20 %), Exam pace, Extra time (+25 %), from the exam's
   minutes per mark.
 - **The order**, behind More options: As sent, Shuffled (`hashOf`, `newSeed`) or Newest paper first (`newestFirst`).
