@@ -159,6 +159,7 @@ function edCommit() {
 // The margin is the papers' one: the space a row its text fills leaves under it (4.2 to 4.6 pt in nine of ten of
 // Higher Physics' recent rows; the tightest row of a question, in the lower quarter of questions, 4.1 to 4.5 pt in
 // each of Higher and N5 Physics, AH Chemistry, Higher Computing Science and AH Mathematics)
+const ED_OPTION_X = 28.43;                                // where an option's text starts, from its letter
 const ED_CELL_FOOT = 4.3, ED_ROW = 40;                      // (ED_ROW: a new marking row's height, ptNewRow's)
 const edTall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? sum(m.rows) : m.h ?? 0;
 function edFeet(t, h) {                                     // each row's: the foot of what its cells ending there hold, from its top
@@ -1011,9 +1012,37 @@ function edDelete() {
     spTakeAll(spaces, q);
     for (const [k, secs] of heads) ptFoldSections(q, k, secs);
   });
-  toast(objs.length > 1 ? `${objs.length} items deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
+  toast(objs.length > 1 ? `${objs.length} items deleted` : `${edKind(objs[0])} ${objs[0].role === "option" ? "emptied" : "deleted"}`, edUndoThis());
 }
-const edTakeAway = (q, refs) => refs.map(r => { const list = edListOf(edObjects(r.fk, q), r.id); return list.splice(list.findIndex(o => o.id === r.id), 1)[0]; });   // (things taken out -> them)
+const edTakeAway = (q, refs) => refs.map(r => {              // things taken out -> them, without what stays
+  const list = edListOf(edObjects(r.fk, q), r.id), i = list.findIndex(o => o.id === r.id), o = list[i];
+  list.splice(i, 1, ...edStays(o));
+  return edLoose([o])[0];
+});
+const edShifted = (o, x, y) => ({ ...o, x: round2((o.x || 0) + x), y: round2((o.y || 0) + y) });
+// What stays of a thing taken out: the paper's slots in it, where they stood, and an option with its letter and an empty
+// text (the letters of a table's rows go with it)
+function edStays(o, x = 0, y = 0) {
+  if (o.t === "slot") return [edShifted(o, x, y)];
+  if (o.role === "option") {
+    const slots = o.children.filter(c => c.t === "slot"), held = o.children.filter(c => c.t !== "slot"), at = held.length ? Math.min(...held.map(c => c.x || 0)) : ED_OPTION_X;
+    return [edShifted({ ...o, children: [...slots, { id: held.find(c => c.t === "text")?.id ?? `o${edMaxId() + 1}`, t: "text", x: at, y: slots[0]?.y || 0, w: Math.max(120, round2(o.w - at)), paras: [{ runs: [] }] }] }, x, y)];
+  }
+  const { x: ox = 0, y: oy = 0 } = o;
+  if (o.t === "group") return o.children.flatMap(c => edStays(c, x + ox, y + oy));
+  if (o.t === "table") return o.cells.flatMap(c => { const [cx, cy] = edCellBox(o, c); return (c.children || []).filter(k => k.k !== "key").flatMap(k => edStays(k, x + cx, y + cy)); });
+  return [];
+}
+// Things as a copy holds them: without the paper's slots, an option as what it holds
+const edLoose = list => list.flatMap(({ rowkeys, ...o }) => {
+  if (o.t === "slot") return [];
+  if (o.role === "option") return edLoose(o.children).map(c => edShifted(c, o.x || 0, o.y || 0));
+  if (o.children) o.children = edLoose(o.children);
+  if (o.cells) o.cells = o.cells.map(c => ({ ...c, children: edLoose(c.children || []) }));
+  return [o];
+});
+const edCanDup = () => ED.spaces.length > 0 || ED.sels.some(edDups);
+const edDups = r => { const o = edObj(r); return !!o && o.t !== "slot" && o.role !== "option"; };   // (an option is one of the paper's letters: no second)
 // Why the things picked cannot be grouped, or "" when they can: Group's tooltip while greyed, and said when pressed anyway
 function edNoGroup() {
   if (ED.sels.length < 2) return "Select two or more items to group.";
@@ -1330,7 +1359,7 @@ function edPropsHtml() {
     return `<div class="ed-props"><div class="ed-phead"><b>${n} items</b><span class="dim">in ${esc(edFrameName(ED.sels[0].fk))}</span></div>
       <div class="ed-fld"><span>Align</span><div class="ed-align">${[["l", "alignl", "Left edges"], ["c", "alignc", "Centres (horizontal)"], ["r", "alignr", "Right edges"], ["t", "alignt", "Tops"], ["m", "alignm", "Centres (vertical)"], ["b", "alignb", "Bottoms"]]
         .map(([v, ic, t]) => iconbtn(ic, t, `data-ed="align" data-v="${v}"`)).join("")}</div></div>${edNudgePad()}
-      <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: `data-ed="group" ${edNoGroup() ? `disabled title="${esc(edNoGroup())}"` : ""}` })}${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
+      <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: `data-ed="group" ${edNoGroup() ? `disabled title="${esc(edNoGroup())}"` : ""}` })}${btn("Duplicate", "dup", { sm: true, attrs: `data-ed="dup" ${edCanDup() ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
   }
   const o = edSelObj(), ref = edOne();
   if (!o) return "";
@@ -1364,7 +1393,7 @@ function edPropsHtml() {
   const changed = edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
     <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout${icon("down", "caret")}</summary><div class="ed-props">${layout}</div></details>
-    <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
+    <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: `data-ed="dup" ${edCanDup() ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
 // The panels: the question's line at the right panel's top (its details' window: eddetails.js); under it the details
 // of the part worked on: the part picked by its name, or the part of what is
@@ -1408,7 +1437,7 @@ function edRefreshChrome() {
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj(), noGroup = edNoGroup();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: !!noGroup, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n && !ED.spaces.length, leave: !edDirty() };   // (Discard changes: only with some)
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n && !ED.spaces.length && !ED.cellSel, group: !!noGroup, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !edCanDup(), leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="group"]:not(.pop-item)')) el.title = ED.showOrig ? "" : noGroup;   // (why it is greyed)
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));

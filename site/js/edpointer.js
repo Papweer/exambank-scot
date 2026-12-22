@@ -424,7 +424,7 @@ function edMenu(sf, at, cx, cy) {
   }
   const n = ED.sels.length, one = edSelObj(), noGroup = n > 1 && edNoGroup();
   ED.menuAt = { x: cx, y: cy };
-  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste")}${item("dup", "dup", "Duplicate", "", !n)}
+  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste")}${item("dup", "dup", "Duplicate", "", !edCanDup())}
     <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group", noGroup ? `title="${esc(noGroup)}"` : "", !!noGroup) : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Select inside") : ""}
     ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }

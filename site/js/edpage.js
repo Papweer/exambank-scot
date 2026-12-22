@@ -68,7 +68,7 @@ async function edBlank(type) {                              // a new question, i
               pieces: { stem }, ms: {}, maths: {} };
   if (type === "mcq") {                                    // (an option for each of the course's letters, each its letter and what it holds)
     optionKeys().forEach((key, k) => stem.objects.push({ id: next(), t: "group", role: "option", key, x: 24.76, y: 40 + 18.87 * k, w: 150, h: 12.99,
-                                                              children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
+                                                              children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(ED_OPTION_X, 120)] }));
   } else {                                                 // (no parts: its text, its marks and its marking row in the course's columns; Add parts makes (a) and (b))
     q.ms_style = structuredClone(base.ms_style);
     const { from } = await edSchemeModel();                  // (the scheme it is ruled from)

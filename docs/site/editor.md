@@ -217,7 +217,8 @@ Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and S
   (a paste's push-down, a row's fitting, an answer space's) is left as it set it. A mark or a letter at the foot is a
   thing there too. What lies under a thing that moved stays where it is.
 - **Slots** move but are never typed, deleted or copied ([../format.md](../format.md#slot)). Picked with other things,
-  Delete, Cut, Copy and Duplicate take the others and leave them.
+  Delete, Cut, Copy and Duplicate take the others and leave them. A slot in a group or a table that is deleted, cut or
+  dragged to another part stays where it stood (`edStays`); a copy has none (`edLoose`).
 
 Constants: `ED_SLOP`, `ED_DRAG`, `ED_NUDGE`, `ED_SNAP`, `ED_PULL`, `ED_LONG`, `ED_DBL`.
 
@@ -441,6 +442,9 @@ the table's top. A table in a group moves nothing round it.
 **Options:**
 
 - **The right answer**: a button per letter under the question, or on a picked option.
+- **Deleting** an option empties it: its letter stays, with an empty text (`edStays`). Copy takes what it holds, without
+  its letter. Duplicate is greyed out for an option (`edDups`).
+- **A "which row" table** (`rowkeys`): deleting the right answer's row clears the right answer.
 - **Reordering** swaps what two options hold (`optSwap`): letters stay, the right answer goes with its contents.
 
 ## Parts

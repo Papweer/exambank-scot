@@ -377,7 +377,11 @@ function tbAction(v) {
     if (!s) return toast(`Select a cell in the ${axis === "r" ? "row" : "column"} first`);
     if ((axis === "r" ? P.t.rows.length : P.t.cols.length) - (b - a + 1) < 1) return toast(`A table must have at least one ${axis === "r" ? "row" : "column"}. Delete the table instead.`);
     ED.tbSel = null;
-    return edChange(q => { if (axis === "r") tbRows(q, ref, t => t.rows.fill(0, a, b + 1)); for (let k = b; k >= a; k--) tbDelete(T(q), axis, k); });
+    return edChange(q => {
+      if (axis === "r") tbRows(q, ref, t => t.rows.fill(0, a, b + 1));
+      if (axis === "r" && T(q).rowkeys?.slice(a, b + 1).includes(q.answer)) q.answer = null;
+      for (let k = b; k >= a; k--) tbDelete(T(q), axis, k);
+    });
   }
   if (v === "merge") { if (!s || (s.r0 === s.r1 && s.c0 === s.c1)) return toast("Select two or more cells to merge."); edChange(q => tbMerge(T(q), s)); return tbPickRange(ref, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }, { r0: s.r0, c0: s.c0, r1: s.r0, c1: s.c0 }); }
   if (v === "split") return edChange(q => tbSplit(T(q), s || tbWhole(P.t)));

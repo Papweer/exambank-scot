@@ -289,6 +289,65 @@ web("a text copied from one part is pasted in another", { ...STILL, at: edit(TRA
   assert.equal(all(await words(page, ".main .sheet:visible")).match(/A train consists of a steam engine/g).length, 2, "in both places");
 });
 
+web("a group deleted, copied or dragged to another part leaves its mark where it was", { ...STILL, at: edit(TRAIN) }, async page => {
+  const place = async () => { const m = await box(page, "o12", part("a")), sheet = await page.locator(`${part("a")} .ed-sheet`).boundingBox(); return { ...m, left: m.x - sheet.x, top: m.y - sheet.y }; };
+  const mark = await place(), marks = b => page.locator(`${part(b)} .ed-sheet [data-id]`).filter({ hasText: /^\s*4\s*$/ }).count();
+  const there = async what => {
+    const now = await place();
+    near(now.left, mark.left, `the mark, ${what}, across`);
+    near(now.top, mark.top, `the mark, ${what}, down`);
+    assert.equal(await marks("a"), 1, `one mark, ${what}`);
+  };
+  const sentence = b => words(page, part(b)).then(all);
+  await press(page, run(page, part("a"), "Determine the tension"));
+  await page.keyboard.down("Shift");
+  const { x, y, width, height } = await place();
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.keyboard.up("Shift");
+  await page.keyboard.press("Control+g");
+  await page.keyboard.press("Control+d");
+  await until(page, s => document.querySelector(s).innerText.match(/Determine the tension/g)?.length === 2, part("a"));
+  await there("duplicated");
+  await page.keyboard.press("Control+z");
+  await press(page, run(page, part("a"), "Determine the tension"));
+  await page.keyboard.press("Control+x");
+  assert.doesNotMatch(await sentence("a"), /Determine the tension/, "the sentence is cut");
+  await there("cut");
+  await page.keyboard.press("Control+z");
+  const from = await run(page, part("a"), "Determine the tension").boundingBox(), to = await run(page, STEM, "friction").boundingBox();
+  await drag(page, from, [0, to.y + to.height - from.y]);
+  assert.match(await sentence("stem"), /Determine the tension/, "the sentence is in the question's text");
+  await there("dragged out");
+  assert.equal(await marks("stem"), 0, "no mark in the question's text");
+});
+
+web("an option deleted is emptied to type in again, and copied without its letter", { ...STILL, at: edit(CAR) }, async page => {
+  await run(page, STEM, "83 m").waitFor();
+  const before = await words(page, STEM), letters = async () => (await words(page, STEM)).filter(w => /^[A-E]$/.test(w.text.trim())).map(w => w.text.trim()).join("");
+  await press(page, run(page, STEM, "83 m"));
+  await page.keyboard.press("Control+c");
+  await page.keyboard.press("Delete");
+  still(before, await words(page, STEM), /83/);
+  assert.doesNotMatch(all(await words(page, STEM)), /83 m/, "what it held is gone");
+  const at = page.locator(STEM).getByText("Option B", { exact: true });
+  await press(page, at);
+  await page.keyboard.press("Control+d");
+  assert.equal(await letters(), "ABCDE", "each letter once, after Duplicate");
+  await press(page, run(page, STEM, "The distance travelled"));
+  await page.keyboard.press("Control+v");
+  await until(page, s => /83 m/.test(document.querySelector(s).innerText), STEM);
+  assert.equal(await letters(), "ABCDE", "each letter once, after a paste");
+});
+
+web("deleting the right answer's row asks for the answer again", { ...STILL, at: edit("modern_2015_p1_q3") }, async page => {
+  await press(page, page.locator(`${STEM} .table .run`).first());
+  await page.click('[data-bar="r"][data-k="1"]');
+  await page.click('[data-bar="r"][data-k="1"]');
+  await page.click('.pop [data-tb="delrow"]');
+  await page.click('[data-dt-act="top"]');
+  await shows(page, "No correct answer selected", ".dt-win");
+});
+
 web("zooming the editor moves nothing on its sheets", { ...STILL, at: edit(TRAIN) }, async page => {
   await run(page, STEM, "friction").waitFor();
   const before = await words(page, STEM), { width } = await page.locator(`${STEM} .ed-sheet`).boundingBox();

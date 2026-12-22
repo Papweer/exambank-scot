@@ -11,13 +11,13 @@ function edClipOut(dt = null) {                             // (dt: a copy event
   try { navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([c.text], { type: "text/plain" }), "text/html": new Blob([html], { type: "text/html" }) })]).catch(() => {}); } catch {}
 }
 const edClipFor = dt => !dt ? ED.clip : ED.clip && dt.getData("text/html").includes(`data-ed-clip="${ED.clip.id}"`) ? ED.clip : null;
-function edCopy() {                                        // (the paper's slots picked with them: left out)
-  const refs = ED.sels.filter(r => edObj(r) && edObj(r).t !== "slot"), objs = refs.map(edObj);
+function edCopy() {
+  const refs = ED.sels.filter(r => edObj(r) && edObj(r).t !== "slot"), picked = refs.map(edObj), objs = structuredClone(edLoose(picked).filter(o => o.t !== "group" || o.children.length));
   if (!objs.length) return ED.spaces.length ? spCopy() : false;
   const texts = [], walk = list => { for (const o of list) if (o.t === "text") texts.push(o); else walk(edKids(o) || []); };
   walk(objs.slice().sort((a, b) => (a.y || 0) - (b.y || 0)));
-  ED.clip = edClipWords(texts.flatMap(o => txRich(o)), structuredClone(objs), refs[0].fk);
-  toast(objs.length > 1 ? `${objs.length} items copied` : `${edKind(objs[0])} copied`);
+  ED.clip = edClipWords(texts.flatMap(o => txRich(o)), objs, refs[0].fk);
+  toast(picked.length > 1 ? `${picked.length} items copied` : `${edKind(picked[0])} copied`);
   return true;
 }
 const edCut = () => edCopy() && (edDelete(), true);
@@ -77,9 +77,9 @@ async function edPasteMenu() {                              // the menu's: where
   edPasteFrom({ files, getData: t => t === "text/plain" ? text : "" }, ED.menuAt);
 }
 function edDuplicate() {                                    // (a copy beside it, at its level; the clipboard as it was)
-  const refs = ED.sels.filter(r => edObj(r)?.t !== "slot"), fk = refs[0]?.fk;
+  const refs = ED.sels.filter(edDups), fk = refs[0]?.fk;
   if (!refs.length) return ED.spaces.length && spDuplicate();
-  const next = { n: edMaxId() + 1 }, objs = refs.map(r => { const c = edReId(structuredClone(edObj(r)), next); c.x += 8; c.y += 8; return c; });
+  const next = { n: edMaxId() + 1 }, objs = edLoose(refs.map(edObj)).map(o => edShifted(edReId(structuredClone(o), next), 8, 8));
   edChange(q => edListOf(edObjects(fk, q), refs[0].id).push(...structuredClone(objs)));
   edSelect(objs.map(o => ({ fk, id: o.id })), { keepInside: true });
 }
