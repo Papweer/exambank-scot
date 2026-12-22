@@ -483,9 +483,10 @@ function calcGold(key, code) {                             // what a key gives w
   const k = calcTyped(key) ?? calcTyped(key.toLowerCase()) ?? calcTyped(code.replace("Digit", ""));
   return k && ($(`.calc [data-key="${k}"]`)?.dataset.alt ?? k);
 }
-// Shift, selected or not, unless it's for a text box. On some systems Shift's own events have the shiftKey of the moment before
-document.addEventListener("keydown", ev => { if (ev.key === "Shift" && !ev.target.closest?.("input, textarea, select, [contenteditable]")) calcHold(true); }, true);
-document.addEventListener("keyup", ev => { if (ev.key === "Shift" || !ev.shiftKey) calcHold(false); }, true);
+// Shift, selected or not, unless it's for a text box. Known by its place: where both Shifts change the keyboard's layout, letting go of one is another `key`, with shiftKey still on
+const calcShiftKey = ev => ev.key === "Shift" || /^Shift/.test(ev.code);
+document.addEventListener("keydown", ev => { if (calcShiftKey(ev) && !ev.target.closest?.("input, textarea, select, [contenteditable]")) calcHold(true); }, true);
+document.addEventListener("keyup", ev => { if (calcShiftKey(ev) || !ev.shiftKey) calcHold(false); }, true);
 window.addEventListener("blur", () => calcHold(false));
 document.addEventListener("keydown", ev => {
   if (!ev.target.closest?.(".calc") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
