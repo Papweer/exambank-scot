@@ -31,7 +31,7 @@ site/publish.py):
     build/data/<course>/search.<v>.json    its questions' search text, fetched when Browse's search is first used
     build/data/<course>/glyphs.<v>.json    its relationships' glyphs (of that sheet, {id: path}): the page holds them
                                            before drawing one (Browse's filters, a question's Formulas)
-    build/data/<course>/principles.json    its marking principles, a set a course revision (the social subjects'):
+    build/data/<course>/principles.json    its marking principles, a set a course revision (the social subjects'), and their drawings:
                                            fetched with its first question
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'
                                            supplementary sheets (<paper>-supp-<sheet>-<n>.png|jpg)
@@ -160,6 +160,11 @@ def drawing(path):
     """A drawing for a paper file: the SVG's text, or a PNG's data URI (the converter decides by payload: a figure as a
     PNG where its SVG would be heavy, its photographs at the site's density: pipeline/render/svg.ts, pictures.ts)."""
     return path.read_text() if path.suffix == ".svg" else data_uri(path.read_bytes(), "image/png")
+
+
+def figs_of(data, srcs, gone):
+    """The drawings srcs names, for a paper file: {src: drawing}, a picture in gone removed"""
+    return {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}
 
 
 def without_notes(v):
@@ -325,7 +330,7 @@ def write_questions(data, index, out, sheet, page, gone=(), missing=None):
         drawings_of(q, srcs)
         if missing is not None:
             unglyphed(q, missing)
-        figs = {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}
+        figs = figs_of(data, srcs, gone)
         body = json.dumps({"q": q, "figs": figs, **glyphs_of(raw.decode(), sheet, qid)}, ensure_ascii=False, separators=(",", ":"))
         files[qid] = version(body.encode())              # (what the app asks for it by, and finds in it: a tab opened before
         text = page(e, q, body, files[qid]).encode()     #  a deploy never takes the next build's question for its own)
@@ -623,9 +628,12 @@ def build_course(course, out, template):
         glyphs = json.dumps(rels["glyphs"], separators=(",", ":")).encode()   # (the relationships': a file of their own,
         (out / f"glyphs.{version(glyphs)}.json").write_bytes(glyphs)          #  fetched when one is first drawn, not with
                                                                               #  the course, whose every page it would hold up)
-    rules = (data / "principles.json").read_bytes() if (data / "principles.json").exists() else None
-    if rules:                                             # (its marking principles, a set a course revision: fetched with
-        (out / "principles.json").write_bytes(rules)      #  its first question, app.js loadPrinciples)
+    rules = None
+    if (data / "principles.json").exists():               # (its marking principles, a set a course revision, and their
+        sets, srcs = json.loads((data / "principles.json").read_text()), set()   #  drawings: fetched with its first
+        drawings_of(sets, srcs)                           #  question, app.js loadPrinciples)
+        rules = json.dumps({**sets, "figs": figs_of(data, srcs, hidden.get("pictures", {}))}, ensure_ascii=False, separators=(",", ":")).encode()
+        (out / "principles.json").write_bytes(rules)
     body = {
         "id": cid,
         "profile": profile,

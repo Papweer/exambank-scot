@@ -203,17 +203,14 @@ const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) =
   if (v.includes("<mask")) MASKED.add(url);
   return [src, url];
 }));
-function pointAt(q, urls) {                                 // each of a question's drawings at its object URL
-  const point = o => {
-    if (Array.isArray(o)) o.forEach(point);
-    else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") point(o[k]); }
-  };
-  point(q.pieces); point(q.ms); point(q.ms_head);
+function pointAt(o, urls) {                                 // each drawing in frames at its object URL
+  if (Array.isArray(o)) for (const v of o) pointAt(v, urls);
+  else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") pointAt(o[k], urls); }
 }
 // a course's marking principles (the social subjects': principles.json, a set a course revision, each question naming its
 // set and its types, q.principles), fetched once with its first question -> course.rules {set id: set}
 const loadPrinciples = course => course.principles && once(course.loads, "principles", () => getJson(`data/${course.id}/principles.json?v=${course.principles}`, "principles")
-  .then(d => { course.rules = Object.fromEntries(d.sets.map(s => [s.id, s])); }));
+  .then(d => { pointAt(d.sets, figUrls(d.figs)); course.rules = Object.fromEntries(d.sets.map(s => [s.id, s])); }));
 // the course's search text, a file of its own (build.py): fetched when Browse's search is first used, not with the
 // course, whose pages it held up (three quarters of its file); yours are in C.search already (bank.js)
 const loadSearch = (course = C) => !course.searchV ? Promise.resolve() : once(course.loads, "search", () =>
@@ -275,7 +272,7 @@ function questionData(course, id, v, at) {
 function loadQuestion(id) {
   const course = C, v = course.files[id], at = arriving;
   return once(course.loads, id, () => Promise.all([questionData(course, id, v, at), loadPrinciples(course)])
-    .then(([{ q, figs, glyphs }]) => { addGlyphs(glyphs); pointAt(q, figUrls(figs)); course.q[id] = q; }));
+    .then(([{ q, figs, glyphs }]) => { addGlyphs(glyphs); pointAt([q.pieces, q.ms, q.ms_head], figUrls(figs)); course.q[id] = q; }));
 }
 const need = ids => Promise.all([faces(facesOf(ids)), ...[...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion)]);
 // The faces a page draws its questions in, fetched when it first draws one, not before (a page with none draws at once;

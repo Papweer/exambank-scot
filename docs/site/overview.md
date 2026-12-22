@@ -76,7 +76,7 @@ characters, `font_part`'s code and fontTools' version.
 | `<course>/course.json` | The same by a fixed name, checked each visit (`data/*` is kept a year): what a question page preloads | `build_course` |
 | `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`) | `write_search` |
 | `data/<course>/glyphs.<v>.json` | The glyphs the relationships draw, of the dataset's sheet: `{id: path}` | `build_course`, `glyphs_of` |
-| `data/<course>/principles.json` | Copied from the dataset | `build_course` |
+| `data/<course>/principles.json` | The dataset's, with its drawings: `{sets, figs: {src: drawing}}` | `build_course` |
 | `data/<course>/res/*` | Sheet and supplementary pages, with text layers | `write_sheets`, `write_supps`, `copy_text` |
 | `mathjax/`, `mathlive/`, `qrcode/`, `pdf-lib/` | From `node_modules/` | `copy_scripts`, `write_app` |
 
