@@ -373,7 +373,7 @@ function howHtml() {
       ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
       ${by === "marks" && full.length ? (choiceSections().length ? choiceSections() : [""]).map(pick => {   // (one a choice: Computing Science's with Database, with Web)
         const ks = examSections(pick || null).filter(k => exam[k]);
-        return `<button class="chip" data-act="pr-fullexam" data-pick="${pick}" ${C.profile.exam_format ? `title="${C.profile.exam_format} exam format"` : ""} aria-pressed=""${full.every(([k]) => c[k] === (ks.includes(k) ? exam[k].marks : 0))}">A full exam${pick ? ` with ${shortOfSection(pick)}` : ""}: ${ks.map(k => exam[k].marks).join(" + ")}${ks.length > 1 ? "" : " marks"}</button>`;
+        return `<button class="chip" data-act="pr-fullexam" data-pick="${pick}" ${C.profile.exam_format ? `title="${C.profile.exam_format} exam format"` : ""} aria-pressed="${full.every(([k]) => c[k] === (ks.includes(k) ? exam[k].marks : 0))}">A full exam${pick ? ` with ${shortOfSection(pick)}` : ""}: ${ks.map(k => exam[k].marks).join(" + ")}${ks.length > 1 ? "" : " marks"}</button>`;
       }).join("") : ""}</div>` : "";
   return `<section class="panel pr-how"><div class="panel-head"><h2 class="panel-title">How</h2></div><div class="panel-body">
       ${modeHtml()}
