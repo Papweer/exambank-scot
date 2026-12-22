@@ -331,6 +331,13 @@ body.sheet-open { overflow: hidden; }
 .stepper { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .stepper output { min-width: 22px; text-align: center; font-weight: 600; }
 .stepper .iconbtn { background: var(--surface0); }
+.stepper .field { width: 44px; height: var(--ctl-sm); gap: 3px; padding: 0 6px; }
+.stepper .field input { width: 100%; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper:has(.field i) { gap: 4px; }
+.stepper .field:has(i) { width: auto; padding: 0 5px; }
+.stepper .field:has(i) input { flex: none; width: 2.2ch; text-align: right; }
+.stepper .field i { font-style: normal; font-size: .86em; color: var(--subtext0); }
+@media (pointer: coarse) { .stepper .field input { font-size: 16px; } }   /* (iOS zooms into smaller fields) */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap); margin-bottom: var(--gap-lg); }
 .stat { display: flex; flex-direction: column; gap: 2px; }
 .stat-label { font-size: .86em; font-weight: 600; color: var(--subtext0); }

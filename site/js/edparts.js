@@ -658,6 +658,21 @@ function ptAddStem() {                                       // a text for the q
   edPanels(); edRefreshChrome();
   txBegin({ fk: "q:stem", id }, null);
 }
+// A marking row for a question that has none of its own, in the course's columns; typed in at once
+async function ptAddMarking() {
+  const id = ED.id, { from, style } = await edSchemeModel();
+  if (ED.id !== id || !ED.q || ED.q.ms?.q || !ptWhole(ED.q)) return;
+  if (ET) txEnd({ quiet: true });
+  edChange(q => {
+    let n = edMaxId(q);
+    q.ms_style ??= structuredClone(style ?? q.style);
+    q.ms_head ??= structuredClone(from.ms_head);
+    q.ms = { ...q.ms, q: edOwnRow(from, () => `o${++n}`) };
+  });
+  edPanels(); edRefreshChrome();
+  const text = objectsIn(ED.q.ms.q.objects).find(o => o.t === "text");
+  if (text) txBegin({ fk: "ms:q", id: text.id }, null);
+}
 // A lead-in's text, over the parts under it: its label moved to it from the first of them; typed in at once. Left empty it
 // is folded away, the label back on that part's line (ptFoldLead)
 function ptAddLead(k) {
@@ -883,6 +898,7 @@ document.addEventListener("click", ev => {
     case "place": ED.placing = false; return ptDo(d.op, d.k || null);
     case "rowmenu": return edPop(t, ptRowMenu(d.k), "dt-popw");
     case "stem": return ptAddStem();
+    case "marking": return ptAddMarking();
     case "leadtext": return ptAddLead(d.k);
     case "section": return ptAddSection(d.k, d.sec);
   }

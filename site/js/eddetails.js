@@ -60,9 +60,12 @@ function dtDerive(q) {                                      // the question's ow
   if (r.length) m.routine = r.every(Boolean); else delete m.routine;
   m.challenging = leaves.some(p => p.meta?.challenging);
 }
-function dtSetMarks(q, key, d) {                            // a part's marks (a question of no parts: its own), its marking piece's with them
+const DT_MAX = 100;                                         // (the most marks a part, or a criterion, can have)
+const dtMarksOf = (q, key, c = null) => (c != null ? q.criteria[c] : key === "q" ? q : dtPart(q, key))?.marks || 0;
+function dtSetMarks(q, key, n, c = null) {                  // a part's marks (a question of no parts: its own, or its criterion c's), its marking piece's with them
   const p = key === "q" ? q : dtPart(q, key);
-  p.marks = Math.max(0, (p.marks || 0) + d);               // (0 shown as 0, as a new part's)
+  if (c != null) { q.criteria[c].marks = n; n = sum(q.criteria, x => x.marks); }
+  p.marks = n;                                              // (0 shown as 0, as a new part's)
   if (q.ms?.[key]) q.ms[key].marks = String(p.marks);
   dtDerive(q);
 }
@@ -79,9 +82,21 @@ const dtKindOpts = cur => `<option value="">No type</option>${(C.tax.kinds || []
 const dtSelect = (f, key, opts, aria) => `<span class="field select"><select data-dt="${f}" data-k="${key}" aria-label="${esc(aria)}">${opts}</select>${icon("down", "caret")}</span>`;
 const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Uncertainties", "Experimental", "Open-ended")
 const dtWhose = key => key === "q" ? "the question" : label(key);
-function dtMarksHtml(key) {                                 // (the number alone: what it counts is named beside it)
-  const p = key === "q" ? ED.q : dtPart(ED.q, key), n = p.marks || 0;   
-  return stepper(`data-dt-act="marks" data-k="${key}"`, `<output aria-label="${plural(n, "mark")}">${n}</output>`, ["Remove a mark", n], ["Add a mark"]);
+const dtMarksStep = (key, c, whose) => numStepper(`data-dt-act="marks" data-k="${key}"${c == null ? "" : ` data-c="${c}"`}`, dtMarksOf(ED.q, key, c), 0, DT_MAX, `Marks for ${whose}`, "Remove a mark", "Add a mark");
+function dtMarksHtml(key) {                                 // (the number alone: what it counts is named beside it; an essay's criteria one under another)
+  const cs = key === "q" && dtCriteria(ED.q);
+  if (!cs) return dtMarksStep(key, null, dtWhose(key));
+  return `<div class="dt-crits">${cs.map((c, k) => `<span>${esc(c.name)}</span>${dtMarksStep(key, k, c.name)}`).join("")}<span>Total</span><output>${ED.q.marks}</output></div>`;
+}
+function dtMarksNote() {                                    // (its grid's marks no longer the question's: Practice marks it on a plain bar, markParts)
+  const q = ED.q, of = q.parts?.length ? 0 : q.criteria ? sum(q.criteria, c => c.marks) : q.pegs?.at(-1) ?? (q.units || 0) * 2;
+  return of && q.marks && of !== q.marks ? `<p class="hint">The marking grid is for ${plural(of, "mark")}, so Practice offers every mark from 0 to ${q.marks}.</p>` : "";
+}
+// a − or + pressed, or a number typed, in dtMarksHtml's; edit: what makes the change
+function dtMarksFrom(t, edit) {
+  const { k, d } = t.dataset, c = t.dataset.c == null ? null : +t.dataset.c;
+  const n = d ? clamp(dtMarksOf(ED.q, k, c) + +d, 0, DT_MAX) : numTyped(t, 0, DT_MAX, true);
+  if (n != null) edit(q => dtSetMarks(q, k, n, c), { merge: `marks:${k}:${c}` });
 }
 // the skills it tests besides its topic: those chosen, and Add or Change for a menu of the course's, as Relationships
 // (AH Chemistry's ten as chips ran long)
@@ -145,7 +160,8 @@ function dtFieldsHtml(key, panel = false) {
   const rare = `${others ? fld("Other topics", dtOtherTopicsHtml(key)) : ""}${skills ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}${rels ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
   const set = [others && dtGet(q, key, "secondary_topics").length && "Other topics", skills && dtGet(q, key, "skills").length && "Skills", rels && dtGet(q, key, "formulas").length && C.profile.rels.group,
                key !== "q" && dtPart(q, key).depends_on?.length && "Depends on"].filter(Boolean);
-  return `${panel || (key === "q" && !ptWhole(q) && !dtMarkedWhole(q)) ? "" : fld("Marks", dtMarksHtml(key))}
+  const marks = key === "q" && dtCriteria(q) ? dtMarksHtml(key) : panel || (key === "q" && !ptWhole(q) && !dtMarkedWhole(q)) ? "" : fld("Marks", dtMarksHtml(key));
+  return `${marks}${key === "q" ? dtMarksNote() : ""}
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
     ${fld("Type", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Type of ${dtWhose(key)}`))}
     ${labelled("routine") || labelled("challenging") ? dtFlagsHtml(key) : ""}
@@ -223,7 +239,7 @@ onRoute(to => { if (to.page !== "edit") DT.top = false; });
 
 // ---------- in the panel: a picked part's details (a lead-in: its sub-parts); a question of no parts' own ----------
 // (its name as the site's panels name theirs, its marks at its right)
-const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The question</b>${dtMarksHtml("q")}</div><div class="dt-fields">${dtFieldsHtml("q", true)}</div></div>`;
+const dtWholeHtml = () => `<div class="ed-details"><div class="ed-phead"><b>The question</b>${dtCriteria(ED.q) ? "" : dtMarksHtml("q")}</div><div class="dt-fields">${dtFieldsHtml("q", true)}</div></div>`;
 function dtPartHtml(key) {
   const q = ED.q, p = dtPart(q, key);
   if (!p) return "";
@@ -234,21 +250,32 @@ function dtPartHtml(key) {
 }
 const dtDepth = key => key.split(".").length - 1;
 
-// ---------- a part's marks changed where they print: a click or a tap on its printed marks opens − n + over them, each
-// step its marks (its marking row's max mark following: dtSetMarks), the whole one undo step; Enter or a click elsewhere
-// keeps them, Esc puts them back, the arrow keys step ----------
+// ---------- a part's marks changed where they print: a click or a tap on its printed marks opens − n + over them (an
+// essay's criteria each theirs), each step or number typed its marks (its marking row's max mark following: dtSetMarks),
+// the whole one undo step; Enter or a click elsewhere keeps them, Esc puts them back, the arrow keys step ----------
 function dtMarksAt(rect, key) {
-  const now = () => (key === "q" ? ED.q : dtPart(ED.q, key))?.marks || 0;
   edBegin();
-  const pop = edPop({ getBoundingClientRect: () => rect }, `<span class="stepper dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${stepper("data-mk", '<output aria-live="polite"></output>', ["Remove a mark"], ["Add a mark"], null)}</span>`, "dt-markpop ed-ownkeys");
-  const out = $("output", pop), less = $('[data-mk][data-d="-1"]', pop);
-  const show = () => { out.textContent = plural(now(), "mark"); less.disabled = !now(); };
-  const step = d => { if (d < 0 && !now()) return; dtSetMarks(ED.q, key, d); edFitRows(); edRefresh(); show(); };
+  const pop = edPopAt(0, 0, `<div class="dt-markstep" role="group" aria-label="Marks for ${esc(dtWhose(key))}">${dtMarksHtml(key)}</div>`, "dt-markpop ed-ownkeys", true);   // (kept through the scroll a touch keyboard makes)
+  popBy(pop, rect, true);
+  const show = but => {
+    for (const el of $$("[data-dt-act]", pop)) {
+      const n = dtMarksOf(ED.q, key, el.dataset.c ?? null), d = +el.dataset.d;
+      if (d) el.disabled = d < 0 ? !n : n >= DT_MAX; else if (el !== but) el.value = el.defaultValue = String(n);
+    }
+    const total = $("output", pop);
+    if (total) total.textContent = ED.q.marks;
+  };
+  const edit = fn => { fn(ED.q); edFitRows(); edRefresh(); show(); };
   pop.onClose = edCommit;
-  pop.addEventListener("click", ev => { const b = ev.target.closest("[data-mk]"); if (b && !b.disabled) step(+b.dataset.d); });
+  pop.addEventListener("click", ev => { const b = ev.target.closest("[data-d]"); if (!b) return; ev.stopPropagation(); if (!b.disabled) dtMarksFrom(b, edit); });
+  pop.addEventListener("input", ev => {                     // (as it's typed: a click elsewhere closes this before the field's change)
+    const t = ev.target, c = t.dataset.c ?? null, n = parseInt(t.value);
+    if (n >= 0) { dtSetMarks(ED.q, key, Math.min(n, DT_MAX), c); edFitRows(); edRefresh(); show(t); }
+  });
+  pop.addEventListener("change", ev => { ev.stopPropagation(); show(); });
   pop.addEventListener("keydown", ev => {
-    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
-    if (d) { ev.preventDefault(); step(d); }
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key], field = ev.target.matches("input");
+    if (d && !(field && /Left|Right/.test(ev.key))) { ev.preventDefault(); ev.target.closest(".stepper")?.querySelector(`[data-d="${d}"]`)?.click(); }
     else if (ev.key === "Enter") { ev.preventDefault(); edPopClose(); }
     else if (ev.key === "Escape") {                          // (back as they were: no step)
       ev.preventDefault(); ev.stopPropagation();
@@ -258,8 +285,9 @@ function dtMarksAt(rect, key) {
       if (before) edRestore(before);
     }
   });
-  show();
-  $('[data-mk][data-d="1"]', pop).focus();
+  const touch = matchMedia("(pointer: coarse)").matches, first = $(touch ? '[data-d="1"]' : "input", pop);   // (a finger's: no keyboard until the field is tapped)
+  first.focus();
+  first.select?.();
 }
 
 // ---------- the controls ----------
@@ -272,7 +300,7 @@ document.addEventListener("click", ev => {
   if (a === "close") return edPopClose();
   if (a === "top") { DT.top = !DT.top; return edPanels(); }
   if (a === "more") { DT.more = DT.more === k ? null : k; return edPanels(); }
-  if (a === "marks") return edChange(q => dtSetMarks(q, k, +d), { merge: `marks:${k}` });
+  if (a === "marks") return d && dtMarksFrom(t, edChange);
   if (a === "dep") return edChange(q => { const p = dtPart(q, k), s = p.depends_on || []; p.depends_on = s.includes(v) ? s.filter(x => x !== v) : [...s, v].sort((x, y) => dtKeys(q).indexOf(x) - dtKeys(q).indexOf(y));
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; } });
   if (a === "rels") return dtPopAt(t, dtRelsPop(k));
@@ -282,6 +310,7 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("change", ev => {
   const t = ev.target, f = t.dataset?.dt, k = t.dataset?.k;
+  if (t.dataset?.dtAct === "marks") return edTyped(() => dtMarksFrom(t, edChange));
   if (!f) return;
   if (f === "topic" || f === "kind") return edChange(q => dtSet(q, k, f, t.value || null));
   if (f === "nonroutine") return edChange(q => dtSet(q, k, "routine", !t.checked));

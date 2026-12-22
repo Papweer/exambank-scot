@@ -311,6 +311,27 @@ web("a cover's words and boxes are kept", { at: paperAt(FOUR, { cover: true }) }
   assert.doesNotMatch(await page.locator("#bd-book-2").innerText(), /Scottish candidate number/, "the box taken off");
 });
 
+web("the time is typed in hours and minutes, printed on the cover and kept", { at: paperAt("ApCA1B", { cover: true }) }, async page => {
+  const hours = '[data-bd-time="h"]', mins = '[data-bd-time="m"]';
+  await page.locator(hours).fill("1");
+  await page.locator(mins).click();                          // from one straight to the other
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("52");
+  await page.keyboard.press("Enter");
+  await shows(page, "1 hour 52 minutes", ".bd-page");
+  await page.click('[data-act="bd-time"][data-d="5"]');
+  await shows(page, "1 hour 57 minutes", ".bd-page");
+  await page.locator(mins).fill("soon");
+  await page.locator(mins).press("Enter");
+  assert.equal(await page.locator(mins).inputValue(), "57", "words are no time");
+  await page.locator(hours).fill("0");
+  await page.locator(hours).press("Tab");
+  await shows(page, "57 minutes", ".bd-page");
+  await reload(page);
+  await shows(page, "57 minutes", ".bd-page");
+  assert.deepEqual([await page.locator(hours).inputValue(), await page.locator(mins).inputValue()], ["0", "57"]);
+});
+
 // ---------- what a paper's headings, covers and marking scheme say ----------
 async function words(page, sel) {                   // a page's, brought into view: one out of it may not be drawn
   const at = page.locator(sel).first();

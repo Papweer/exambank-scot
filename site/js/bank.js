@@ -235,7 +235,8 @@ function bkEntry(q) {                                       // an index entry, a
            unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
            in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], ...(m.dated_note ? { dated_note: m.dated_note } : {}),
            ...(m.material ? { material: m.material } : {}), ...(q.alternatives ? { alternatives: q.alternatives } : {}),
-           ...(q.criteria && !q.parts?.length && sum(q.criteria, c => c.marks) === q.marks ? { criteria: q.criteria } : {}),   // (an essay's, while its marks are the scheme's)
+           ...(q.criteria && !q.parts?.length && sum(q.criteria, c => c.marks) === q.marks   // (an essay's, while its marks are the scheme's; a criterion's bands while its own are)
+             ? { criteria: q.criteria.filter(c => c.marks).map(({ bands, ...c }) => bands?.at(-1)[1] === c.marks ? { ...c, bands } : c) } : {}),
            ...(q.pegs && !q.parts?.length && q.pegs.at(-1) === q.marks ? { pegs: q.pegs } : {}),
            ...(q.units && !q.parts?.length && q.units * 2 === q.marks ? { units: q.units } : {}),   // (a translation's, 2 marks each)
            ...(bank?.supp ? { supp: bank.supp } : {}),          // (a copy's supplementary sheets, its paper's: the bank question's)
@@ -289,6 +290,8 @@ const dtLeaves = (q = ED.q) => {
   const parts = q.parts || [], covered = new Set(keptParts(q, parts.filter(p => p.marks != null).map(p => p.label)));
   return parts.filter(p => p.marks != null || (!covered.has(p.label) && !parts.some(c => c.parent === p.label)));
 };
+// an essay's criteria, each with marks of its own, while they add up to the question's; null where it has one mark
+const dtCriteria = q => !q.parts?.length && q.criteria?.length > 1 && sum(q.criteria, c => c.marks) === q.marks ? q.criteria : null;
 // whether objects hold something to read: a text, a picture or a figure, in a table's cells too (its lines, slots and
 // empty cells are no marking: a new part's row)
 const dtHolds = list => list.some(o => (o.t === "text" && o.paras?.some(p => p.runs.some(r => r.s?.trim() || "tex" in r))) || o.t === "img" || o.t === "group" ||   // (an empty text, a new row's, is nothing yet)
@@ -298,7 +301,8 @@ function dtWarnings(q = ED.q) {
   if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No correct answer selected" }); return out; }
   if (!(q.parts || []).length || dtMarkedWhole(q)) {        // (a question of no parts, or marked as a whole: its own marks and marking)
     if (!q.marks) out.push({ key: "q", text: "The question has no marks" });
-    if (!(dtMarkedWhole(q) ? Object.values(q.ms || {}) : [q.ms?.q]).some(r => r && dtHolds(r.objects || []))) out.push({ key: "q", text: "The question's marking is empty" });   // (marked whole: any of its rows)
+    const rows = (dtMarkedWhole(q) ? Object.values(q.ms || {}) : [q.ms?.q]).filter(Boolean);   // (marked whole: any of its rows)
+    if (!rows.some(r => dtHolds(r.objects || [])) && (rows.length || !q.principles?.types?.length)) out.push({ key: "q", text: "The question's marking is empty" });   // (no row: its marking principles mark it)
     return out;
   }
   for (const p of dtLeaves(q)) {
@@ -310,7 +314,7 @@ function dtWarnings(q = ED.q) {
 }
 
 // ---------- keeping one: a copy made the first time ----------
-const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks, alternatives: q.alternatives ?? null, space: q.space ?? null, space_style: q.space_style ?? null });
+const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks, alternatives: q.alternatives ?? null, space: q.space ?? null, space_style: q.space_style ?? null, ...(q.criteria && { criteria: q.criteria }) });
 // The formulas a question draws, each by the key its drawing is kept under in the question's `maths` (core/maths.js's
 // mathsKey: its size, as the layout sizes it, its own settings and its LaTeX)
 function bkFormulaKeys(q) {

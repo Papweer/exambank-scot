@@ -572,6 +572,10 @@ function edCanvas(box) {
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
     if (keys.length) marking(keys);
   }
+  if (ptWhole(q) && !q.ms?.q && msShown && !ED.showOrig) {   // (an essay its marking principles mark: a line to add a row of its own, ptAddMarking)
+    const h = `<button class="ed-addstem" data-pt="marking" style="width: ${edScaled(qW)}">${icon("plus")}<span>Add marking</span>${q.principles?.types?.length ? "<small>marked by the marking principles</small>" : ""}</button>`;
+    blocks.push({ id: "addmarking", sig: [h], make: () => html(h).firstChild });
+  }
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
@@ -1249,23 +1253,49 @@ function edSetTextSize(t, v, st) {
   for (const p of t.paras) for (const r of p.runs) if (r.size) r.size = round2(r.size * f);
   txReflow(t, st);
 }
-function edSetProp(prop, raw) {
+// What a thing's number can be, [least, most]: placed as a drag places it (edRoom), down to a page under its frame's
+// foot, and no wider than its frame, unless it is now
+const ED_PAGE = 842, ED_LIMITS = { size: [4, 100], lf: [0.5, 5], ps: [0, 100] };
+function edLimits(prop, ref, o) {
+  const sf = edSurfaceOf(ref), s = sf.s, fr = edHolder(ref.fk), wide = Math.max(fr.w, o.w || 0), tall = Math.max(ED_PAGE, o.h || 0);
+  if (prop === "x" || prop === "y") {
+    const r = edRoom(sf, [ref]);
+    return prop === "x" ? [round2(o.x - r.left / s), round2(o.x + r.right / s)] : [round2(o.y - r.up / s), round2(Math.max(o.y, (fr.h || 0) + ED_PAGE))];
+  }
+  if (prop === "w") return [8, wide];
+  const tied = o.t === "group" || ED.lock, ratio = o.h / o.w;   // (its width and height in proportion: both within theirs)
+  if (prop === "imgw") return [6, tied ? round2(Math.min(wide, tall / ratio)) : wide];
+  if (prop === "imgh") return [6, tied ? round2(Math.min(tall, wide * ratio)) : tall];
+  return ED_LIMITS[prop];
+}
+function edTypedProp(el) {
+  const p = el.dataset.edProp, ref = edOne(), o = edSelObj();
+  if (!o) return;
+  const v = numTyped(el, ...(p === "rot" ? [-Infinity, Infinity] : edLimits(p, ref, o)));
+  if (v == null) return;
+  if (p === "imgw" || p === "imgh") return edSetSize(p === "imgw" ? "w" : "h", v);
+  if (p !== "rot") return edSetProp(p, v);
+  const turn = round2(v - 360 * Math.round(v / 360));       // (within half a turn either way)
+  el.value = el.defaultValue = String(turn);
+  edSetProp(p, turn);
+}
+// A field's change made at once, the panels drawn again only after the press that ended it: what is pressed may be in one
+let edPanelsWait = false;
+function edTyped(fn) { edPanelsWait = true; try { fn(); } finally { edPanelsWait = false; } }
+function edSetProp(prop, v) {                               // v: a number in its limits, or an alignment
   const ref = edOne(), o = edSelObj();
   if (!o) return;
-  const v = parseFloat(String(raw).replace(",", "."));
   const set = fn => edChange(q => fn(edFind(edObjects(ref.fk, q), ref.id)), { merge: `${prop}:${ref.id}` });
   switch (prop) {
-    case "x": case "y": case "lf": case "ps": if (Number.isFinite(v)) set(t => { t[prop] = v; }); return;
-    case "size": if (Number.isFinite(v) && v > 0) set(t => edSetTextSize(t, v, edStyle(ref.fk))); return;
-    case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;
-    case "rot": return set(t => { if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
-    case "align": return set(t => { for (const p of t.paras) CORE.layout.setAlign(p, raw); });
+    case "x": case "y": case "lf": case "ps": return set(t => { t[prop] = v; });
+    case "size": return set(t => edSetTextSize(t, v, edStyle(ref.fk)));
+    case "w": return set(t => { t.w = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); });
+    case "rot": return set(t => { if (v) t.rot = v; else delete t.rot; });
+    case "align": return set(t => { for (const p of t.paras) CORE.layout.setAlign(p, v); });
   }
 }
-function edSetSize(dim, raw) {                              // a picture's or a group's size (a group scales what it holds)
-  const ref = edOne(), o = edSelObj(), v = parseFloat(String(raw).replace(",", "."));
-  if (!o || !Number.isFinite(v) || v <= 0) return;
-  const style = edStyle(ref.fk);
+function edSetSize(dim, v) {                                // a picture's or a group's size (a group scales what it holds)
+  const ref = edOne(), style = edStyle(ref.fk);
   edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id), s0 = structuredClone(t), r = t.h / t.w;
     if (t.t === "group") return edScaleBody(t, s0, dim === "w" ? v / s0.w : v / s0.h, style);
     if (dim === "w") { t.w = v; if (ED.lock) t.h = round2(v * r); } else { t.h = v; if (ED.lock) t.w = round2(v / r); } }, { merge: `size:${ref.id}` });
@@ -1299,7 +1329,7 @@ function edPropsHtml() {
   // or folded as last left: ed-layout)
   let body = "", layout = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
-    body += `<p class="hint">Filled in when the question is added to a paper. It can be moved, not edited.</p>`;
+    if (o.k !== "marks") body += `<p class="hint">Filled in when the question is added to a paper. It can be moved, not edited.</p>`;
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0];
     body += `<div class="ed-grid2">${edField("Size", "size", edNum(edTextSize(o, st)))}</div>
@@ -1346,17 +1376,19 @@ function edPanelHtml(kind) {
 }
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.edFold) store.set(`ed-${ev.target.dataset.edFold}`, ev.target.open); }, true);   // (a fold left open or folded)
 let edPanelsBusy = false, edPanelsAgain = false;
-function edPanels() {                                       // every panel shown, filled again (the focused field kept)
+function edPanels() {                                       // every panel shown, filled again (the focused field, or stepper, kept)
+  if (edPanelsWait) return afterPress(edPanels);
   if (edPanelsBusy) { edPanelsAgain = true; return; }       // (a field's change fired by its own removal: drawn once more after)
   edPanelsBusy = true;
   try {
-    const f = document.activeElement?.dataset?.edProp;
+    const at = document.activeElement, field = at?.matches?.("[data-ed-panel] input[inputmode], .dt-win input[inputmode]"), f = field || at?.matches?.(".stepper button") ? focusSelector(at) : null;
+    const typing = field && at.value !== at.defaultValue ? at.value : null;   // (typed since, this draw having waited)
     for (const el of $$("[data-ed-panel]")) {               // (a panel whose HTML is the same: left as it is)
       const h = edPanelHtml(el.dataset.edPanel);
       if (el._html !== h || !el.firstChild) { el.innerHTML = h; el._html = h; }
     }
-    if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
     dtWindow();                                             // (the question's details' window: eddetails.js)
+    if (f && !at.isConnected) { const i = $(`.dt-win ${f}`) || $(`[data-ed-panel] ${f}`); if (i) { i.focus(); if (typing != null) i.value = typing; else i.select?.(); } }
     dtGivens();
     ptMark();
   } finally { edPanelsBusy = false; }
@@ -1519,9 +1551,9 @@ function edAction(t) {
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ed]"); if (t && !t.disabled) { ev.preventDefault(); edAction(t); } });
 document.addEventListener("change", ev => {
   const t = ev.target;
-  if (t.dataset.edProp) { const p = t.dataset.edProp; return p === "imgw" ? edSetSize("w", t.value) : p === "imgh" ? edSetSize("h", t.value) : edSetProp(p, t.value); }
+  if (t.dataset.edProp) return edTyped(() => edTypedProp(t));
   if (t.dataset.edCheck === "keep") { ED.lock = t.checked; return; }
   if (t.dataset.edCheck === "answer") return edChange(q => { if (t.checked) q.answer = t.dataset.v; });
 });
-document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.dataset?.edProp) { ev.target.dispatchEvent(new Event("change", { bubbles: true })); ev.target.select(); } }, true);
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches?.('[data-ed-prop], input[data-dt-act="marks"]') && !ev.target.closest(".ed-ownkeys")) { ev.target.dispatchEvent(new Event("change", { bubbles: true })); ev.target.select(); } }, true);
 document.addEventListener("keydown", edKey, true);

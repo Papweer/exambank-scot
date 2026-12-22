@@ -407,12 +407,13 @@ function bdSwapQuestion(from, to) {                        // a question replace
   for (const f of ["sel", "hov", "inview"]) if (BD[f] === from) BD[f] = to;
   bdKeepSoon();
 }
+const BD_TIMES = [5, 1440];                                 // (the least and most minutes a paper can be given)
 // A paper as kept, from a link or a file (anyone's): the layout's own settings only, each of its kind and
 // in its range (from base where missing), ids and part labels of the format's kind, stated results text, the cover
 // cleaned (cvFromFile) -> the paper, or null
 function bdCleanLayout(raw, base = BD_LAYOUT) {
   const L = isObj(raw) ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
-  return { time: Number.isFinite(L.time) ? clamp(Math.round(L.time / 5) * 5, 5, 600) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
+  return { time: Number.isFinite(L.time) ? clamp(Math.round(L.time), ...BD_TIMES) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
            numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
            sheets: Object.fromEntries(Object.entries(isObj(L.sheets) ? L.sheets : base.sheets).filter(([k, v]) => BK_KEY.test(k) && typeof v === "boolean")),
            extra: Number.isInteger(L.extra) ? clamp(L.extra, 0, 6) : base.extra, back: bool("back"), pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),

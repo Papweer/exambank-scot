@@ -221,6 +221,24 @@ const stepper = (attrs, shown, [less, lessOk = true], [more, moreOk = true], cls
   const inner = `${b("minus", less, -step, lessOk)}${shown}${b("plus", more, step, moreOk)}`;
   return cls ? `<span class="${cls}">${inner}</span>` : inner;
 };
+// a stepper whose number is typed too: its field has the buttons' attributes, without a step
+const numStepper = (attrs, n, lo, hi, aria, less, more) => stepper(attrs,
+  `<span class="field"><input inputmode="numeric" autocomplete="off" ${attrs} value="${n}" aria-label="${esc(aria)}"></span>`, [less, n > lo], [more, n < hi]);
+// the number typed in a field, the nearest from lo to hi, which the field then shows; null, the field put back, where it
+// is no number or no other than it was
+function numTyped(el, lo, hi, whole = false) {
+  const v = parseFloat(el.value.replace(",", ".").replace("−", "-"));
+  if (!Number.isFinite(v) || el.value === el.defaultValue) { el.value = el.defaultValue; return null; }
+  const n = clamp(whole ? Math.round(v) : round2(v), lo, hi);
+  el.value = el.defaultValue = String(n);
+  return n;
+}
+// A field's change can come in the middle of a press on something else, which a redraw then would take from under the
+// pointer: fn is run once the press is over
+let pressing = false;
+document.addEventListener("pointerdown", () => { pressing = true; }, true);
+for (const end of ["pointerup", "pointercancel"]) document.addEventListener(end, () => { pressing = false; }, true);
+const afterPress = fn => requestAnimationFrame(() => pressing ? afterPress(fn) : fn());
 // an item of a pop-up's list (a ⋯ menu): its icon and words, greyed where not allowed, red where it destroys
 const popItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
   `<button class="pop-item${danger ? " danger" : ""}" ${attrs} ${ok ? "" : "disabled"}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
@@ -742,11 +760,11 @@ function toast(msg, undo, label = "Undo", stay = false, more = null) {   // (und
 }
 // ---------- the keyboard's focus kept: a control redrawn is found again by what it does (its id, or its
 // data-act, data-v, data-id…) and focused again; a window gives the focus back to what opened it ----------
-const FOCUS_KEYS = ["act", "go", "arg", "v", "id", "d", "i", "k", "f", "key", "part", "add", "tb", "ed", "pt", "dt", "dlg"];
+const FOCUS_KEYS = ["act", "go", "arg", "v", "id", "d", "i", "k", "c", "f", "key", "part", "add", "tb", "ed", "pt", "dt", "dlg", "dt-act", "ed-prop", "tbsize", "axis", "bd-time", "pr-custom"];
 function focusSelector(el) {
   if (!el || el === document.body || !el.tagName) return null;
   if (el.id) return `#${CSS.escape(el.id)}`;
-  const keys = FOCUS_KEYS.filter(k => el.dataset?.[k] != null).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
+  const keys = FOCUS_KEYS.filter(k => el.hasAttribute(`data-${k}`)).map(k => `[data-${k}="${CSS.escape(el.getAttribute(`data-${k}`))}"]`);
   return keys.length ? el.tagName.toLowerCase() + keys.join("") : null;
 }
 function keepingFocus(root, draw) {                          // (draw replaces what root holds)

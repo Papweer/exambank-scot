@@ -754,7 +754,7 @@ for (`bdExamPieces`, `bdExamAll`, `BD_EXAM`). Its name and count fold them, as l
 
 | Setting | Values | Notes |
 |---|---|---|
-| Time allowed | Stepper in 5 min | From the marks at the exam's pace (`bdMarksTime`) until changed. Of two chosen sections, the longer |
+| Time allowed | Hours and minutes typed, or stepped by 5 min, from 5 min to 24 h (`BD_TIMES`) | From the marks at the exam's pace (`bdMarksTime`) until changed. Of two chosen sections, the longer |
 | Booklets | Two or One | Not for a family printed as one (`single`), nor a paper of one section |
 | Answer space | As in the exam, or None | Asks first with spaces changed by hand. Not for a course answered on lined paper |
 | Exam pages: Covers | On/off, Edit | Opens the cover editor |

@@ -491,7 +491,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-dt tr.on th .ed-cname b { color: var(--accent); }
 .ed-dt .field.select { width: 100%; min-width: 0; height: var(--ctl-sm); }
 .ed-dt .stepper { display: flex; align-items: center; width: 100%; }
-.ed-dt .stepper output { flex: 1; min-width: 0; text-align: center; white-space: nowrap; font-size: .92em; }
+.ed-dt .stepper .field { flex: 1; width: auto; min-width: 0; padding: 0 2px; }
 .ed-dt .stepper .iconbtn { flex: none; width: 24px; }
 .ed-dt .dt-more td { border-top: 0; padding-top: 0; }
 .dt-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 18px; padding: 4px 0 8px; }
@@ -514,6 +514,9 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
 .dt-givenp { display: block; padding: 4px 8px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: #fff; color: #000; }   /* (on paper: dtGivens) */
 .dt-popw { width: min(340px, calc(100vw - 16px)); }
+.dt-crits { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; max-width: 320px; }
+.dt-markpop .dt-crits { padding: 6px; }
+.dt-crits > output { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pop.dt-markpop { min-width: 0; }                        /* (a part's marks over where they print) */
 .dt-pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .ed-poph { font-weight: 600; }

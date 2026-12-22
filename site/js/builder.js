@@ -216,6 +216,12 @@ function bdExamHtml() {
 }
 const bdExamOpen = () => store.get("bdexam") !== "folded";
 function bdExamAll(on) { bdApply(on ? { ...BD_EXAM, extra: Math.max(1, BD.L.extra) } : Object.fromEntries(Object.keys(BD_EXAM).map(k => [k, k === "extra" ? 0 : false]))); }
+const bdTimeFields = t => [["h", "Hours", Math.floor(t / 60)], ["m", "Minutes", t % 60]].map(([k, name, n]) =>
+  `<span class="field"><input inputmode="numeric" autocomplete="off" data-bd-time="${k}" value="${n}" aria-label="${name}"><i>${k === "h" ? "h" : "min"}</i></span>`).join("");
+function bdSetTime(t) {                                     // (at the marks' time: from the marks again)
+  t = clamp(t, ...BD_TIMES);
+  BD.L.time = t === bdMarksTime() ? null : t;
+}
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
 // right), then Exam pages, what the questions use (each sheet and the graph paper), Questions
 function bdLayout() {
@@ -223,7 +229,7 @@ function bdLayout() {
   const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
   const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
-    ${group("", `${row("Time allowed", stepper('data-act="bd-time"', `<output>${typed ? "–" : minutes(time * 60)}</output>`, ["5 minutes less", !typed && time > 5], ["5 minutes more", !typed], "stepper", 5),
+    ${group("", `${row("Time allowed", stepper('data-act="bd-time"', typed ? "<output>–</output>" : bdTimeFields(time), ["5 minutes less", !typed && time > BD_TIMES[0]], ["5 minutes more", !typed && time < BD_TIMES[1]], "stepper", 5),
                       L.time == null && !typed ? "" : `${typed ? "Set manually on the cover" : "Set manually"} · <button class="bd-link" data-act="bd-time" data-d="0" title="Work out the time from the marks, at the exam's pace">Use the marks</button>`)}
       ${bdFormat().single || !severalSections() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2 in separate booklets"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
@@ -940,7 +946,7 @@ document.addEventListener("click", ev => {
       if (v === BD.L[d.k]) return d.k === "space" && v && BD.space.size ? bdApply({}, true) : undefined;   // (the exam's again: the spaces reset, after asking)
       return bdApply({ [d.k]: v });
     }
-    case "bd-time": { const t = Math.max(5, bdTime() + +d.d); BD.L.time = +d.d && t !== bdMarksTime() ? t : null; if (!+d.d) CV.words.time = ""; return redraw(); }   // (back at the marks' time: from the marks again)
+    case "bd-time": if (+d.d) bdSetTime(bdTime() + +d.d); else { BD.L.time = null; CV.words.time = ""; } return redraw();
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space reset to the exam's", () => { BD.space = before; redraw(); }); }
     case "bd-extra": BD.L.extra = clamp(BD.L.extra + +d.d, 1, 6); return redraw();   // (none: its tick box)
     case "bd-examfold": store.set("bdexam", bdExamOpen() ? "folded" : "open"); return redraw();
@@ -1010,6 +1016,12 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("change", ev => {
   const d = ev.target.dataset || {};
+  if (d.bdTime) {
+    if (numTyped(ev.target, 0, BD_TIMES[1], true) == null) return;
+    const [h, m] = $$("[data-bd-time]").map(el => +el.value || 0);
+    bdSetTime(h * 60 + m);
+    return afterPress(redraw);
+  }
   if (d.bdSet) return bdApply({ [d.bdSet]: ev.target.checked });
   if ("bdExam" in d) return bdExamAll(ev.target.checked);
   if ("bdExtra" in d) return bdApply({ extra: ev.target.checked ? Math.max(1, BD.L.extra) : 0 });

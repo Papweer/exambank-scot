@@ -499,6 +499,99 @@ web("a part put in between others is lettered, marked and counted with them", { 
   await shows(page, "3·0759");
 });
 
+// a part's marks, or an essay's criterion's (c: its place in the list, from 0), typed
+const marksField = (k, c) => `input[data-dt-act="marks"][data-k="${k}"]${c == null ? "" : `[data-c="${c}"]`}`;
+const more = k => `[data-dt-act="marks"][data-k="${k}"][data-d="1"]`;
+const printedMarks = (page, block, n) => page.locator(`${block} .run`, { hasText: new RegExp(`^${n}$`) }).last();
+
+web("marks are typed, in the panel or where they print, and each is one Undo", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, part("a"), "Determine the tension").click();
+  const field = page.locator(marksField("a")).first();
+  await field.fill("20");
+  await field.press("Enter");
+  await shows(page, "Parts 25 marks", ".ea-side");
+  await page.locator(marksField("a")).first().fill("12");
+  await page.locator(more("a")).first().click();             // straight from the field: what's typed counts first
+  await shows(page, "Parts 18 marks", ".ea-side");
+  await page.locator(marksField("a")).first().fill("lots");
+  await page.locator(marksField("a")).first().press("Enter");
+  assert.equal(await page.locator(marksField("a")).first().inputValue(), "13", "words are no marks");
+  await press(page, printedMarks(page, part("a"), 13));
+  await page.locator(`.pop ${marksField("a")}`).waitFor();
+  await page.keyboard.type("10");
+  await page.keyboard.press("Enter");
+  await gone(page, ".pop");
+  await shows(page, "Parts 15 marks", ".ea-side");
+  assert.equal(await printedMarks(page, part("a"), 10).count(), 1, "printed on the question");
+  await page.click('[data-ed="undo"]');
+  await shows(page, "Parts 18 marks", ".ea-side");
+});
+
+web("an essay's criteria each have marks, kept in its copy and marked by in Practice", { ...STILL, at: "higher-history/edit/modern_2026_p2_q1" }, async page => {
+  await press(page, printedMarks(page, STEM, 22));           // 3, 3, 6, 6 and 4 in the printed grid
+  await shows(page, "Analysis", ".pop");
+  await page.locator(`.pop ${marksField("q", 3)}`).fill("4");
+  await page.keyboard.press("Enter");
+  await gone(page, ".pop");
+  assert.equal(await printedMarks(page, STEM, 20).count(), 1, "the question's marks are their sum");
+  await page.click('[data-ed="undo"]');
+  await printedMarks(page, STEM, 22).waitFor();
+  await page.click('[data-ed="redo"]');
+  await printedMarks(page, STEM, 20).waitFor();
+  await save(page);
+  await reload(page);
+  const id = page.url().match(/local-\w+/)[0];
+  await press(page, printedMarks(page, STEM, 20));
+  await shows(page, "Analysis", ".pop");
+  assert.equal(await page.locator(`.pop ${marksField("q", 3)}`).inputValue(), "4", "kept over a reload");
+  await visit(page, `higher-history/practice#s-~${id}!!1`);
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await page.waitForSelector('[data-act="pr-pmark"]');
+  assert.deepEqual(await page.locator(".pr-nums").evaluateAll(l => l.map(n => n.querySelectorAll("button").length - 1)), [3, 3, 6, 4, 4]);
+});
+
+web("a writing task its grid marks is finished as it is, and takes marking of its own", { ...STILL, at: "higher-french/edit/modern_2026_p2_q1" }, async page => {
+  await shows(page, "20 marks", ".dt-topline");
+  assert.doesNotMatch(await page.locator(".dt-topline").innerText(), /to finish/);
+  await page.click('[data-pt="marking"]');
+  await typing(page);
+  await page.keyboard.type("Says what the work was.");
+  await page.keyboard.press("Escape");
+  await save(page);
+  await reload(page);
+  await shows(page, "Says what the work was.", ".ed-msblock");
+  assert.doesNotMatch(await page.locator(".dt-topline").innerText(), /to finish/);
+});
+
+web("a number typed out of range keeps the text on its page and readable", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "A train consists").click();
+  if (!await page.locator('[data-ed-prop="x"]').isVisible()) await page.click('[data-ed-fold="layout"] summary');
+  const field = k => page.locator(`[data-ed-prop="${k}"]`);
+  const type = async (k, v) => { await field(k).fill(v); await field(k).press("Enter"); await idle(page); };
+  const lines = async () => (await words(page, STEM)).filter(w => /A train consists|accelerating along/.test(w.text));
+  const before = await lines(), size = await field("size").inputValue();
+  await type("x", "9999");
+  assert.ok((await lines())[0].x < 1, "its start is on the page");
+  assert.ok(Number(await field("x").inputValue()) < 1000, `X says where it is (${await field("x").inputValue()})`);
+  await type("lf", "-3");
+  const [one, two] = await lines();
+  assert.ok(two.y > one.y, "its lines are in order");
+  await type("x", "-9999");
+  assert.ok(Math.max(...(await lines()).map(w => w.right)) > 0, "its end is on the page");
+  await type("size", "abc");
+  assert.equal(await field("size").inputValue(), size, "words are no size");
+  for (let i = 0; i < 3; i++) await page.click('[data-ed="undo"]');
+  still(before, await lines());
+  await field("x").fill("60");                               // from one field straight to another: both are taken
+  await field("y").click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("5");
+  await page.keyboard.press("Enter");
+  await idle(page);
+  assert.deepEqual([await field("x").inputValue(), await field("y").inputValue()], ["60", "5"]);
+});
+
 web("a part moved down takes its marking with it, and a deleted one takes its marks", { ...STILL, at: edit(TRAIN) }, async page => {
   await page.click(`${part("a")} [data-pt="op"][data-op="down"]`);
   await until(page, s => /Determine the tension/.test(document.querySelector(s)?.innerText), part("b"));

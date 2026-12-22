@@ -436,18 +436,18 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {                 // a picked block's wall drawn or not, or its thickness typed
   const t = ev.target, side = t.dataset.tbwall || t.dataset.tbwallw, P = tbPicked(), s = P && ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null;
   if (!side || !s) return;
-  const w = parseFloat(String(t.value).replace(",", "."));
-  if (t.dataset.tbwallw && !(Number.isFinite(w) && w > 0 && w <= 12)) return;
-  const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : round2(w);
+  const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : numTyped(t, 0.1, 12);
+  if (value === null) return;
   edChange(q => tbSetWall(edFind(edObjects(P.ref.fk, q), P.ref.id), s, side, value));
   tbWallsSync(t);
 });
 document.addEventListener("change", ev => {                 // a picked column's width, or row's height, typed
   const t = ev.target;
   if (!t.dataset.tbsize) return;
-  const v = parseFloat(String(t.value).replace(",", ".")), P = tbPicked();
-  if (!P || !Number.isFinite(v) || v < 6) return;
-  edChange(q => { const tt = edFind(edObjects(P.ref.fk, q), P.ref.id); (t.dataset.tbsize === "c" ? tt.cols : tt.rows)[+t.dataset.k] = v; });
+  const P = tbPicked(), col = t.dataset.tbsize === "c", k = +t.dataset.k;
+  if (!P) return;
+  const v = numTyped(t, 6, Math.max(col ? edHolder(P.ref.fk).w : ED_PAGE, (col ? P.t.cols : P.t.rows)[k]));
+  if (v != null) edTyped(() => edChange(q => { const tt = edFind(edObjects(P.ref.fk, q), P.ref.id); (col ? tt.cols : tt.rows)[k] = v; }));
 });
 // An empty text for a cell of w by h, set as a table's cells are: at the top as a scheme's answers in a marking row, else
 // centred

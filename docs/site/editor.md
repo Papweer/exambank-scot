@@ -125,7 +125,10 @@ parts, scale). A sheet changed on screen (a drag, a resize, a text typed in: `sf
 ### What is picked
 
 Its settings (`edPropsHtml`), the room kept whether or not something is picked, so nothing moves under a click. What it
-is and where, its main settings, then Layout ▾ (`ed-layout`), Reset to the original, Duplicate, Delete. A double click
+is and where, its main settings, then Layout ▾ (`ed-layout`), Reset to the original, Duplicate, Delete. A number typed
+in a field outside its limits becomes the nearest inside them (`edLimits`, `numTyped`), and one that can't be read is put
+back. The panels are drawn again only once the press that ended the typing is over (`edTyped`, `afterPress`), or what is
+pressed would be replaced under the pointer. A double click
 or Enter types in a text, opens a formula or goes into a group (`edOpenObj`).
 
 | Picked | Fields |
@@ -494,9 +497,16 @@ naming those set: other topics, skills, relationships, the parts it uses and wha
 the content unit with most marks; kind the kind with most; relationships all; routine when every part is; challenging when
 any is. A part's marks set its row's max mark (`dtSetMarks`).
 
-**Marks where they print** (`dtMarksAt`): a click on printed marks opens − n + over them; one undo step.
+**Marks** are stepped or typed (`numStepper`, `dtMarksFrom`), up to `DT_MAX`. An essay of several `criteria`
+(`dtCriteria`) has a row for each, and its marks are their sum. A criterion's `bands`, or a whole question's `bands`,
+`pegs` or `units`, stay in the question but aren't used while they don't fit its marks (`bkEntry`); for a whole question
+a line says so (`dtMarksNote`).
 
-**What is missing** (`dtWarnings`): no right answer; a marked part with no marks, or whose row holds nothing to read.
+**Marks where they print** (`dtMarksAt`): a click on printed marks opens the same over them; one undo step.
+
+**What is missing** (`dtWarnings`): no right answer; a marked part with no marks, or whose row holds nothing to read. A
+question with no row of its own is marked by its marking principles, so nothing is missing. A dashed "Add marking" line
+gives it a row in the course's columns (`ptAddMarking`, `edSchemeModel`).
 
 ## The original
 

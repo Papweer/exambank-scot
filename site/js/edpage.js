@@ -39,6 +39,21 @@ function edPlainScheme() {
                                           { id: "h5", ...table(head, 35, [title(0, 10.5, "Question"), title(1, 10.5, "Expected response"), title(2, 4.12, "Max", "mark"), title(3, 10.5, "Additional guidance")]) }] },
            ms: { q: { w, objects: [table(cols, 40, [[slot("num", 8.4)], [slot("label", 4.2, "a")], [slot("label", 8.64, "a.i")], [], [slot("marks", 16.56)], []])] } } };
 }
+// The scheme of the course's newest written questions a new row is ruled from, one with a header row and a place for the
+// marks, and what their schemes are set in: {from, style}
+async function edSchemeModel() {
+  const ids = C.entries.filter(e => !e.local && e.type === "written").sort((a, b) => year(b) - year(a)).slice(0, 6).map(e => e.id);
+  await need(ids);
+  const near = ids.map(id => C.q[id]), from = near.filter(x => x.ms_head && ptModelRow(x) && ptSlotIn(ptModelRow(x), "marks").length)
+    .reduce((a, b) => a && ptRowScore(ptModelRow(a)) >= ptRowScore(ptModelRow(b)) ? a : b, null) || edPlainScheme();
+  return { from, style: near.find(x => x.ms_style)?.ms_style };
+}
+function edOwnRow(from, next) {                             // a question of no parts' own marking row, its number and its marks in it
+  const row = ptNewRow(from, next), at = ptRowGrid(ptModelRow(from)).num, cell = at?.c != null && row.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
+  for (const o of objectsIn(row.objects)) if (o.t === "slot" && o.part === "+") o.part = null;
+  if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
+  return row;
+}
 async function edBlank(type) {                              // a new question, in the course's newest style, kept at once -> its id
   const byYear = [...C.entries].filter(e => !e.local).sort((a, b) => year(b) - year(a));
   const written = byYear.filter(e => e.type === "written"), newest = written[0] || byYear[0];   // (its style: a written one's has the scheme's too)
@@ -56,18 +71,13 @@ async function edBlank(type) {                              // a new question, i
                                                               children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
   } else {                                                 // (no parts: its text, its marks and its marking row in the course's columns; Add parts makes (a) and (b))
     q.ms_style = structuredClone(base.ms_style);
-    const from = near.filter(x => x.ms_head && ptModelRow(x) && ptSlotIn(ptModelRow(x), "marks").length)   // (the scheme it is ruled from)
-      .reduce((a, b) => a && ptRowScore(ptModelRow(a)) >= ptRowScore(ptModelRow(b)) ? a : b, null) || edPlainScheme();
+    const { from } = await edSchemeModel();                  // (the scheme it is ruled from)
     q.ms_head = structuredClone(from.ms_head);              // (its table's header row, as the papers' schemes print it)
-    const grid = ptRowGrid(ptModelRow(from));               // (where a row prints its number and labels, its parts' to come)
-    q.ms_grid = grid;
+    q.ms_grid = ptRowGrid(ptModelRow(from));                // (where a row prints its number and labels, its parts' to come)
     stem.w = 457.9;
     stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: 0 });
     if (!bdLined()) q.space = 150;
-    q.ms.q = ptNewRow(from, next);
-    for (const o of objectsIn(q.ms.q.objects)) if (o.t === "slot" && o.part === "+") o.part = null;
-    const at = grid.num, cell = at?.c != null && q.ms.q.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
-    if (cell) cell.children.push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
+    q.ms.q = edOwnRow(from, next);
   }
   await bkPutRec({ q });                                   // (the browser not asked yet: at its first Save)
   return id;

@@ -746,11 +746,11 @@ function txSymbols() {                                      // the rows a course
 // A character's size, colour and scale (sx and sy as one), on the selection or what is typed next, and the indent of the
 // paragraphs it is in (`hang`: where the lines after the first start): the text controls the hidden-data decision keeps
 // (docs/site/editor.md, Decisions). A value as the text's own (its size, black, 100%) is no setting.
-function txSetChar(k, raw) {
+function txSetChar(k, el) {
   const o = txObj();
   if (!o) return;
-  const v = k === "color" ? raw : parseFloat(String(raw).replace(",", "."));
-  if (k !== "color" && !(Number.isFinite(v) && v >= 0)) return;
+  const v = k === "color" ? el.value : numTyped(el, ...{ size: ED_LIMITS.size, scale: [10, 500], hang: [0, Math.max(0, round2(o.w - 20))] }[k]);
+  if (v === null) return;
   if (k === "hang") return txEdit((o2, s2) => {
     const [A, B] = txRange();
     for (let p = A.p; p <= B.p; p++) {
@@ -777,7 +777,7 @@ function txCharPop(anchor) {                                // (its values: the 
       <label class="ed-fld"><span>Colour</span><input type="color" data-txset="color" value="${/^#[0-9a-f]{6}$/i.test(st.color || "") ? st.color : "#000000"}"></label></div>
     ${fld("Hanging indent", "hang", edNum(para.hang || 0), "pt")}</div>`, "ed-charpop");
 }
-document.addEventListener("change", ev => { const k = ev.target.dataset?.txset; if (k && ET) txSetChar(k, ev.target.value); });
+document.addEventListener("change", ev => { const k = ev.target.dataset?.txset; if (k && ET) txSetChar(k, ev.target); });
 function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("[data-tx]") && ev.pointerType === "mouse") ev.preventDefault(); });   // (the caret keeps the keys)
 document.addEventListener("click", ev => {
