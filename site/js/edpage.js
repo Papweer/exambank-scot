@@ -272,11 +272,11 @@ function edDocking() {
 }
 onRoute(to => {                                             // (leaving the page by any way: typing ends; what is not saved stays a draft)
   if (to.page === "edit") return;
+  if (state.page === "edit") for (const t of $$(".toast[data-undo]")) t.remove();   // (an Undo acts on the question open)
   edViewport(false);
   edCanvasObs.disconnect();
   if (!ED.q) return;
-  const asMade = () => { const s = { ...JSON.parse(ED.saved), type: ED.q.type }; ptFoldStem(s); return bkSnapOf(s) === edSnap(); };   // (its text left empty
-  const untouched = edMadeNow === ED.id && (!edDirty() || asMade());                                                                 //  and folded away: as made)
+  const untouched = edUntouched();
   if (ET) txEnd({ quiet: true });
   if (FX) txFxEnd(true);
   edPopClose();
@@ -284,12 +284,32 @@ onRoute(to => {                                             // (leaving the page
     bkDelete([ED.id]);
     Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null });
   }
-  if (!ED.q) { edMadeNow = null; return; }
+  if (ED.q) edMadeNow === ED.id ? edKeepMade() : edDraftFlush();
   edMadeNow = null;
-  edDraftFlush();
 });
+function edUntouched() {                                    // whether it is New question's, as it was made
+  const asMade = () => { const s = { ...JSON.parse(ED.saved), type: ED.q.type }; ptFoldStem(s); return bkSnapOf(s) === edSnap(); };   // (its text left empty
+  return edMadeNow === ED.id && (!edDirty() || asMade());                                                                            //  and folded away)
+}
+async function edKeepMade(leaving = false) {                // New question's, left before a Save: saved (leaving: the tab closing)
+  edFoldStem();
+  const { id, course, q } = ED, snap = edSnap(), rec = BK.recs.get(id), saving = bkSave(q, null, leaving).catch(() => null);
+  if (BK.recs.get(id) !== rec) ED.saved = snap;             // (else a picture is still to fetch: a draft meanwhile)
+  edDraftFlush(leaving);
+  const res = await saving;
+  if (leaving) return;
+  if (!res?.ok) edNotKept();
+  if (!res || (!res.ok && BK.db)) return;
+  if (ED.q === q) ED.saved = snap;
+  edDraftSeq++;
+  bkDropDraft(id, course);
+}
 
-addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftFlush(true); });   // (the tab closed: the draft written now)
+addEventListener("pagehide", () => {                        // (the tab closed: what is not saved written now)
+  if (state.page !== "edit" || !ED.q) return;
+  if (edUntouched()) return bkLeave("questions", ED.id, null);   // (still here if the browser brings the page back)
+  edMadeNow === ED.id ? edKeepMade(true) : edDraftFlush(true);
+});
 
 // ---------- keeping it: saving, the draft, Cancel ----------
 // Unsaved till a Save: changes, or a question New question made never saved (its record kept at once);
@@ -326,14 +346,19 @@ function edDraftBack() {                                    // (edOpen: a draft 
   edFromSnap(ED.q, { ...was, maths: { ...ED.q.maths, ...was.maths } });
   ED.draftAt = d.at;
 }
+function edFoldStem() {                                     // (a save: its text left empty, or one the editor made, folded away)
+  const asPrinted = JSON.stringify(ED.q.pieces?.stem ?? null) === JSON.stringify(ED.orig?.pieces?.stem ?? null);   // (a stem as it opened: as printed, "Question 2" on its own line)
+  if (!asPrinted && ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));
+}
+const edNotKept = () => toast(BK.db ? "Saving failed. The browser could not save the question (its storage may be full). Download the question from My library before you close the tab to save changes."
+  : "Your questions are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them.");
 async function edSave() {                                   // Save (Ctrl+S): your copy made the first time
   if (ED.showOrig) return toast("Return to your copy to save.");
   if (ET) txEnd({ quiet: true });
   if (ED.saving || !ED.q) return;
   const field = document.activeElement;                     // (a panel's field typed in and not yet let go: kept first)
   if (field?.matches?.("input, textarea, select") && field.closest(".ea, .dt-win, .ed-poplayer")) field.dispatchEvent(new Event("change", { bubbles: true }));
-  const asPrinted = JSON.stringify(ED.q.pieces?.stem ?? null) === JSON.stringify(ED.orig?.pieces?.stem ?? null);   // (a stem as it opened: as printed, "Question 2" on its own line)
-  if (!asPrinted && ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));   // (its text left empty, or one the editor made: folded away)
+  edFoldStem();
   const was = ED.id, course = ED.course, first = !C.byId[was].local, from = ED.from, snap = edSnap(), q = ED.q;
   ED.saving = true;
   clearTimeout(edDraftTimer);
@@ -358,8 +383,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   edRefreshChrome();
   edPanels();
   const w = dtWarnings();
-  if (!ok) return toast(BK.db ? "Saving failed. The browser could not save the question (its storage may be full). Download the question from My library before you close the tab to save changes."
-    : "Your questions are not being saved because this browser is blocking site data. Download them from My library before you leave to keep them.");
+  if (!ok) return edNotKept();
   toast(`${first ? "Saved in My questions" : "Saved"}${w.length ? ` · ${w.length === 1 ? "one thing" : `${w.length} things`} to finish` : ""}`);
   if (first && state.basket.includes(from)) edIntoPaper(from, id);
 }
@@ -374,9 +398,10 @@ function edBack() {                                         // the way back: as 
   go(back.page, back.arg);
 }
 function edLeave() {                                        // Discard changes: what is not saved thrown away, after asking
+  const made = edMadeNow === ED.id;                         // (New question's, never saved: it goes too)
   const go_ = () => {
     clearTimeout(edDraftTimer);
-    if (ED.id) bkDropDraft(ED.id, ED.course);
+    if (made) { bkDelete([ED.id]); edMadeNow = null; } else if (ED.id) bkDropDraft(ED.id, ED.course);
     const back = ED.back || { page: "browse" };
     Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null, showOrig: false });
     if (back.mine) LB.toMine = true;
@@ -384,7 +409,7 @@ function edLeave() {                                        // Discard changes: 
   };
   if (ET) txEnd({ quiet: true });
   if (!ED.q || !edDirty()) return go_();
-  dialog("Discard your changes?", `<p>Your unsaved changes will be discarded${C.byId[ED.id].local ? "" : ", and no copy will be made"}.</p>`,
+  dialog("Discard your changes?", `<p>Your unsaved changes will be discarded${made ? ", and the question will be deleted" : C.byId[ED.id].local ? "" : ", and no copy will be made"}.</p>`,
     [["Keep editing", "", null], ["Discard changes", "danger", go_]]);
 }
 

@@ -535,8 +535,10 @@ gives it a row in the course's columns (`ptAddMarking`, `edSchemeModel`).
 - **The saved state**: "No changes yet", "Unsaved", "Saving…", "Saved". Leaving unsaved asks (`beforeunload`). A Save
   asks to keep storage (`bkKeep`).
 - **The way back** leaves as any link does: unsaved work stays a draft.
-- **Discard changes** asks, then drops changes and draft. An unchanged new question is not kept.
-- **A toast's Undo** takes back its step while last (`edUndoThis`).
+- **A new question never saved** (`edMadeNow`) is saved when it's left or its tab closes (`edKeepMade`), and deleted if it's
+  as it was made (`edUntouched`).
+- **Discard changes** asks, then drops changes and draft, and deletes a new question never saved.
+- **A toast's Undo** takes back its step while last (`edUndoThis`), and closes when the editor is left.
 - **Save** ends typing, writes (`bkSave`) and drops the draft. A failure says "Not saved" and keeps both.
 - **Formulas kept with it** (`bkMathsOf`, `bkFormulaKeys`): each drawing the question needs, in `maths`.
   One with none is typeset when opened (`edTypesetMissing`), a marked box meanwhile (`mathsStandIn`). A changed formula

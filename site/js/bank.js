@@ -50,7 +50,7 @@ async function bkLoadBank() {
     for (const rec of papers) BK.papers.set(rec.course, rec);
   } catch { BK.db = null; }
   if (BK.db) for (const [store, key, value] of Object.values(bkLeft())) {   // (what was kept as a page was left: bkLeave)
-    const map = store === "papers" ? BK.papers : BK.drafts;
+    const map = { questions: BK.recs, papers: BK.papers, drafts: BK.drafts }[store];
     if (value == null) map.delete(key); else map.set(key, value);
     bkWriteLeft(store, key, value, true);
   }
@@ -138,7 +138,7 @@ addEventListener("focus", async () => {
   }
   if (["library", "build"].includes(state.page) || (state.page === "practice" && (!state.arg || state.arg.startsWith("past-")))) redraw();
 });
-const bkPutRec = (rec, quiet = false) => { BK.recs.set(rec.q.id, rec); bkSync(rec.q.id); return bkWrite("questions", s => s.put(rec), { key: rec.q.id, quiet }); };
+const bkPutRec = (rec, quiet = false, leaving = false) => { BK.recs.set(rec.q.id, rec); bkSync(rec.q.id); return leaving ? bkLeave("questions", rec.q.id, rec) : bkWrite("questions", s => s.put(rec), { key: rec.q.id, quiet }); };
 const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questions", s => s.delete(id), { key: id }); };
 // A question known by its course and its id: a bank question's id is only its course's own (modern_2026_p1_q2 in each),
 // so by the id alone one course's draft came back in another's question. A draft's course is always given, never C's:
@@ -333,17 +333,20 @@ function bkMathsOf(q, from = []) {
   }
   return out;
 }
-async function bkSave(q, from) {                           // q: the editor's (object URLs); from: the bank question a new copy is of. -> {id, ok: kept}
+// q: the editor's (object URLs); from: the bank question a new copy is of; leaving: the tab closing (kept at once, bkLeave,
+// or null with a picture's data not fetched yet). -> {id, ok: kept}. Yours are the new ones at once, before the write ends
+async function bkSave(q, from, leaving = false) {
   const was = BK.recs.get(q.id), copy = structuredClone(q);
   copy.maths = bkMathsOf(copy, [was?.q.maths]);
-  const kept = await bkPortable(copy), now = new Date().toISOString();
+  const kept = bkPortableNow(copy) || (leaving ? null : await bkPortable(copy)), now = new Date().toISOString();
+  if (!kept) return null;
   if (!BK.recs.has(kept.id)) {                             // (the first save of a copy: a question of yours)
     const id = `local-${Date.now().toString(36)}`;
     Object.assign(kept, { id, origin: "local", created: now, derived_from: { id: from } });
   }
-  bkKeep();                                                 // (every save: a question New question made asks at its first)
+  if (!leaving) bkKeep();                                   // (every save: a question New question made asks at its first)
   kept.modified = now;
-  const ok = await bkPutRec({ q: kept }, true);
+  const ok = await bkPutRec({ q: kept }, true, leaving);
   return { id: kept.id, ok };
 }
 async function bkDuplicate(id) {

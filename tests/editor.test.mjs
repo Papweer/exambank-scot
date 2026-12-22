@@ -758,6 +758,50 @@ web("a question written from nothing is kept, and goes into a paper", { ...STILL
   await shows(page, "velocity");
 });
 
+const MINE = '[data-lb-open^="q:"]';
+web("a new question left without saving is in My library as it was typed, and one discarded isn't", { ...STILL, at: "higher-history/library" }, async page => {
+  await writeNew(page);
+  await page.keyboard.type("Explain the reasons.");
+  await page.keyboard.press("Escape");
+  await page.click('[data-pt="op"][data-op="parts"]');
+  await shows(page, "Undo", ".toast");
+  await page.click('[data-ed="back"]');
+  await shows(page, "My questions 1");
+  await shows(page, "Explain the reasons.", MINE);
+  assert.equal(await page.locator(".toast", { hasText: "Undo" }).count(), 0, "the editor's Undo went with it");
+  await reload(page);
+  await page.locator(MINE).getByText("your own").click();
+  await page.click('[data-act="edit"]:visible');
+  await shows(page, "Saved", "[data-ed-status]");
+  assert.deepEqual(await parts(page), ["(a) 0 marks", "(b) 0 marks"], "its parts too");
+  await visit(page, "higher-history/library");
+  await shows(page, "My questions 1");
+
+  await writeNew(page);
+  await page.keyboard.type("Not this one.");
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="more"]');
+  await page.click('[data-ed="leave"]');
+  await page.click('[data-dlg="1"]');
+  await shows(page, "My questions 1");
+  await reload(page);
+  await shows(page, "My questions 1");
+  assert.equal(await page.locator(MINE).count(), 1, "only the first");
+});
+
+web("a new question is kept when its tab closes, if anything was typed", { ...STILL, at: "higher-history/library" }, async page => {
+  await writeNew(page);
+  await page.keyboard.type("Explain the reasons.");
+  await page.keyboard.press("Escape");
+  await visit(page, "higher-history/library");
+  await shows(page, "My questions 1");
+  await shows(page, "Explain the reasons.", MINE);
+  await writeNew(page);
+  await visit(page, "higher-history/library");
+  await shows(page, "My questions 1");
+  assert.equal(await page.locator(MINE).count(), 1, "nothing for the one left blank");
+});
+
 web("a question edited from a paper takes the original's place in it", { ...STILL, at: paperAt("ApCA1B") }, async page => {
   await page.locator(`[role="listitem"][data-id="${TRAIN}"]`).hover();
   await page.click(`[data-act="bd-qmenu"][data-id="${TRAIN}"]`);
