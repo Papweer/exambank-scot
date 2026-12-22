@@ -611,8 +611,9 @@ keys do nothing yet, except the handle at its top.
   The windows make room before it's let go, round a place held for it (`CALC_PLACE`), and Esc puts all back.
 - **One element.** It's the same element floating and docked, and it's never moved in the document during a drag, as that
   ends a finger's drag.
-- **Narrower than 1024 px** it always floats. On a phone it fits between the bars, over the question; dragged down it
-  shows what is under it until it's let go. Opening the sheets closes it there, as the next question does.
+- **Narrower than 1024 px** it always floats. On a phone it has one place, between the bars and over the question. Its
+  handle only drags down: let go past `CALC_SHUT` px, or flicked, it slides off and closes, and otherwise it goes back
+  (`calcDropped`). A tap on the handle closes it too. Opening the sheets closes it there, as the next question does.
 
 ### Sources
 

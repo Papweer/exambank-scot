@@ -1210,10 +1210,10 @@ document.addEventListener("keydown", ev => { if (winDrag?.on) { ev.preventDefaul
 // Docked it is a window as the others are; floating (always so where the page is narrow) the same element lies over the
 // page, moved by its handle and resized by its corners. Pushed on past the screen's edge it docks on that side: the windows make
 // room at once, round a place held for it (CALC_PLACE), as it is still being dragged. calcAt, kept in the browser:
-// {float, x, y, w}, px, where it last floated (none yet: calcFirst)
-const CALC_LEAST = 280, CALC_MOST = 440, CALC_PUSH = 24, CALC_PLACE = "calc-place";   // px: its widths, floating and docked; how far past the edge docks it
+// {float, x, y, w}, px, where it last floated (none yet: calcFirst). A phone's has one place, and is only dragged down, to close it
+const CALC_LEAST = 280, CALC_MOST = 440, CALC_PUSH = 24, CALC_SHUT = 80, CALC_PLACE = "calc-place";   // px: its widths, floating and docked; how far past the edge docks it; how far down closes a phone's
 const calcAt = store.get("calculator", { float: true });
-let calcDrag = null;                                       // {by, pid, corner, x, y, at: its box as the drag began, on, box: its box now, side: 0 or 1 where it would dock, was: what Esc brings back}
+let calcDrag = null;                                       // {by, pid, corner, x, y, at: its box as the drag began, on, box: its box now, side: 0 or 1 where it would dock, v: px/ms down and t: when, at its last move, was: what Esc brings back}
 const isCalc = id => id === "calc" || id === CALC_PLACE;
 const calcDocked = () => prWide() && (calcDrag?.on ? calcDrag.side != null : !calcAt.float);
 const calcTall = w => w * CALC_H / CALC_W, calcBroad = h => h * CALC_W / CALC_H;
@@ -1248,6 +1248,8 @@ function calcFit() {                                       // (the element as it
   if (!el) return;
   const floats = calcDrag?.on || !calcDocked(), b = floats && calcBox();
   el.classList.toggle("floats", floats);
+  const grip = $(".calc-grip", el);
+  grip.title = grip.ariaLabel = state.mode === "phone" ? "Close" : prWide() ? "Dock or float" : "Move";
   if (floats) el.classList.remove("behind", "fades");
   Object.assign(el.style, floats ? { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${calcTall(b.w)}px` } : { left: "", top: "", width: "", height: "" });
 }
@@ -1284,8 +1286,9 @@ function calcDragTo(d, x, y) {
     d.box = { x: left ? at.x + at.w - w : at.x, y: top ? at.y + h - calcTall(w) : at.y, w };
     return calcFit();
   }
+  if (state.mode === "phone") { d.box = { ...at, y: at.y + Math.max(0, dy) }; return calcFit(); }
   const most = room.right - at.w, to = at.x + dx, side = !prWide() ? null : to > most + CALC_PUSH ? 1 : to < room.left - CALC_PUSH ? 0 : null;
-  d.box = { x: clamp(to, room.left, most), y: clamp(at.y + dy, room.top, state.mode === "phone" ? room.foot - 60 : room.foot - h), w: at.w };   // (a phone's: down out of the way, back once let go)
+  d.box = { x: clamp(to, room.left, most), y: clamp(at.y + dy, room.top, room.foot - h), w: at.w };
   if (side === d.side) return calcFit();
   Object.assign(d, { side });
   winAt = d.was.at;
@@ -1297,17 +1300,30 @@ function calcDragTo(d, x, y) {
   const head = winHead(CALC_PLACE), tabs = $$(".pr-wtab", head), tab = tabs.find(t => t.dataset.v === CALC_PLACE);
   winMark(d.mark, tabs.length > 1 ? tab : head, tabs.length > 1 ? tab : winEls.get(CALC_PLACE));
 }
-function calcDragEnd(keep) {
+function calcDropped(d, shut) {                             // a phone's, let go: down off the screen and closed, or back
+  const el = winEls.get("calc"), y = d.box.y - d.at.y;
+  calcFit();
+  if (!el) return;
+  if (!shut) return y && frEase(el, `translateY(${y}px)`);
+  const close = () => { if (el.isConnected) winsClose(["calc"]); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return close();
+  el.animate([{ transform: `translateY(${y}px)` }, { transform: `translateY(${innerHeight - d.at.y}px)` }], { duration: 150, easing: "ease-in", fill: "forwards" }).onfinish = close;
+}
+function calcDragEnd(keep, t) {
   const d = calcDrag;
   calcDrag = null;
   if (!d?.on) return;
   d.mark.remove();
   document.body.classList.remove("pr-dragging");
   dragEnded();
+  if (state.mode === "phone") {
+    const v = t - d.t < 80 ? d.v : 0, y = d.box.y - d.at.y;   // (held still before it was let go: no flick)
+    return calcDropped(d, keep && y > 0 && (v > .5 || y > CALC_SHUT && v > -.5));
+  }
   PR.recent = d.was.recent;
   if (!keep) winAt = d.was.at;
   else if (d.side != null) { calcAt.float = false; winToFront("calc"); store.set("windows", winAt); }
-  else if (state.mode !== "phone") Object.assign(calcAt, d.box, prWide() ? { float: true } : {});
+  else Object.assign(calcAt, d.box, prWide() ? { float: true } : {});
   store.set("calculator", calcAt);
   renderWins({ still: true });
 }
@@ -1315,9 +1331,10 @@ document.addEventListener("pointermove", ev => {
   const d = calcDrag;
   if (ev.pointerId !== d?.pid) return;
   if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) return; calcDragStart(d); }
+  Object.assign(d, { v: (ev.clientY - (d.py ?? d.y)) / Math.max(1, ev.timeStamp - (d.t ?? 0)), py: ev.clientY, t: ev.timeStamp });
   calcDragTo(d, ev.clientX, ev.clientY);
 });
-for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => { if (ev.pointerId === calcDrag?.pid) calcDragEnd(type === "pointerup"); });
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => { if (ev.pointerId === calcDrag?.pid) calcDragEnd(type === "pointerup", ev.timeStamp); });
 document.addEventListener("keydown", ev => { if (calcDrag?.on) { ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.key === "Escape") calcDragEnd(false); } }, true);
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
@@ -1474,6 +1491,7 @@ document.addEventListener("click", ev => {
       return rest.length && $(`.pr-wtab[data-v="${winFront(rest)}"] > button`).focus({ preventScroll: true });
     }
     case "pr-calcgrip":
+      if (state.mode === "phone") return winsClose(["calc"]);
       if (!prWide()) return;
       calcAt.float = !calcAt.float;
       store.set("calculator", calcAt);

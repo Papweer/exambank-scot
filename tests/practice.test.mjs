@@ -286,6 +286,33 @@ web("a phone's calculator fits over the question, and the next question opens wi
   await gone(page, ".calc");
 });
 
+web("a phone's calculator is dragged down to close it, and no other way", { at: SET, ...PHONE, browser: "chromium" }, async page => {
+  const GRIP = '[data-act="pr-calcgrip"]';
+  await page.tap('[data-act="pr-start"]');
+  await shows(page, "A car is travelling", SHEET);
+  await page.tap(CALC);
+  const first = await calc(page), [x, y] = middle((await boxes(page, GRIP))[0]);
+  for (const [dx, dy] of [[-120, 0], [120, -60]]) {
+    await drag(page, GRIP, dx, dy, async () => assert.ok(near(await calc(page), first), `not moved by ${[dx, dy]}`));
+    assert.ok(near(await calc(page), first), "nor once let go");
+  }
+  await drag(page, GRIP, 50, 40, async () => {
+    const held = await calc(page);
+    assert.ok(near(held, { ...first, top: first.top + 40 }), `straight down: ${JSON.stringify([first, held])}`);
+    await page.mouse.move(x + 50, y + 39);
+  });
+  assert.ok(near(await calc(page), first), "back after a short way");
+  await drag(page, GRIP, 0, 250);
+  await gone(page, ".calc");
+  await page.click(CALC);
+  assert.ok(near(await calc(page), first), "opened again in its place");
+  await touches(page, [[[x, y], [x, y + 70]]], 2);
+  await gone(page, ".calc");
+  await page.click(CALC);
+  await page.click(GRIP);
+  await gone(page, ".calc");
+});
+
 web("a long paper's clock and buttons fit across a narrow phone", { at: "higher-physics/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
   await page.tap('[data-act="pr-mode"][data-v="paper"]');
   await page.tap('[data-act="pr-timer"][data-v="exam"]');
