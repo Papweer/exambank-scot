@@ -483,14 +483,15 @@ function calcGold(key, code) {                             // what a key gives w
   const k = calcTyped(key) ?? calcTyped(key.toLowerCase()) ?? calcTyped(code.replace("Digit", ""));
   return k && ($(`.calc [data-key="${k}"]`)?.dataset.alt ?? k);
 }
-document.addEventListener("keyup", ev => { if (ev.key === "Shift") calcHold(ev.shiftKey); });
-document.addEventListener("focusout", ev => { if (ev.target.closest?.(".calc") && !ev.relatedTarget?.closest(".calc")) calcHold(false); });
+// Shift, selected or not, unless it's for a text box. On some systems Shift's own events have the shiftKey of the moment before
+document.addEventListener("keydown", ev => { if (ev.key === "Shift" && !ev.target.closest?.("input, textarea, select, [contenteditable]")) calcHold(true); }, true);
+document.addEventListener("keyup", ev => { if (ev.key === "Shift" || !ev.shiftKey) calcHold(false); }, true);
+window.addEventListener("blur", () => calcHold(false));
 document.addEventListener("keydown", ev => {
   if (!ev.target.closest?.(".calc") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const { key } = ev, on = ev.target.closest("button");
-  calcHold(ev.shiftKey);
   if (on && (key === "Enter" || key === " ")) return;
-  const k = key === "Escape" && (CALC.menu.length || CALC.fill) ? "back" : CALC.held && !CALC.menu.length && (key.length > 1 || !calcTyped(key)) ? calcGold(key, ev.code) : calcTyped(key);
+  const k = key === "Escape" && (CALC.menu.length || CALC.fill) ? "back" : ev.shiftKey && !CALC.menu.length && (key.length > 1 || !calcTyped(key)) ? calcGold(key, ev.code) : calcTyped(key);
   if (!k && (key.length > 1 || key === "?")) return;
   ev.preventDefault();
   ev.stopImmediatePropagation();

@@ -642,7 +642,7 @@ What's typed and worked out:
 - **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor. It keeps its
   size once its answer is shown, unless the answer would lie over it (`calcScroll`).
 - **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
-  The keyboard's Shift does the same for as long as it's held (`calcHold`), for clicks and for typing (`calcGold`): Shift and S is sin⁻¹.
+  The keyboard's Shift does the same for as long as it's held (`calcHold`), whether or not the calculator is selected, for clicks and for typing (`calcGold`): Shift and S is sin⁻¹.
   A character that Shift types, such as "(", "+" or "A", stays that character.
 - **Up, down and `HISTORY`** go through the calculations done since the page opened, and back to what was being typed. `HOME`
   forgets them. The last answer, `Ans`, is kept in the browser.
