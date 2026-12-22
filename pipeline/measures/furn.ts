@@ -84,6 +84,24 @@ export function crossed(pg: PageModel, d: number): boolean {
 }
 
 export const drawKey = (pg: PageModel, d: number) => { const b = pg.drawings.box; return `${roundEven(b[4 * d]!)},${roundEven(b[4 * d + 1]!)},${roundEven(b[4 * d + 2]!)},${roundEven(b[4 * d + 3]!)}`; };
+const STRIP = 0.5;                  // of the page's width: a header's strip is at least this wide
+/** a scheme page's header printed again without its words: shading across the page over everything printed on it, no
+ *  glyph in it -> its top and foot. Its sides are its table's, a few points apart from page to page (Higher History
+ *  2026 MS's, 35 to 44 pt from the left) */
+export function emptyHead(pg: PageModel): [number, number] | null {
+  const ds = pg.drawings, g = pg.glyphs;
+  let ink = Infinity;
+  for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) ink = Math.min(ink, g.box[4 * k + 1]!);
+  let y0 = Infinity, y1 = -Infinity;
+  for (let d = 0; d < ds.n; d++) {
+    const b = ds.box.subarray(4 * d, 4 * d + 4);
+    if (ds.kind[d] !== DrawKind.SHAPE || ds.fill[d] === -1 || ds.fill[d] === 0xFFFFFF || b[2]! - b[0]! < STRIP * pg.w || b[1]! > BANDS[0] * pg.h || b[3]! > ink) continue;
+    y0 = Math.min(y0, b[1]!); y1 = Math.max(y1, b[3]!);
+  }
+  return y1 > y0 ? [y0, y1] : null;
+}
+/** a drawing of that strip: its shading and rules, but not the rule under it (the table's top) */
+export const inHead = (b: ArrayLike<number>, head: [number, number]) => b[1]! >= head[0] - JOIN && b[3]! <= head[1] + RULE_EDGE;
 export const count = <K>(m: Map<K, number>, keys: Iterable<K>) => { for (const k of keys) m.set(k, (m.get(k) ?? 0) + 1); };
 export const seenAt = <K>(m: Map<K, number>, k: K | null) => (k === null ? 0 : m.get(k) ?? 0);
 
@@ -93,7 +111,7 @@ export const stem = (name: string): string => name.toLowerCase().replace(/[-,].*
 
 export interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean; labels: boolean }   // (labels: one title over
                                                          //  every column of its row, a grid's band labels, no header)
-export interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[] }
+export interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[]; head: [number, number] | null }   // (head: emptyHead)
 export type Band = [number, number, number, number, number, number];   // (a header band: top, bottom, left, right, its foot:
                                                          //  the rule under its titles, or their shading's or their own foot, and
                                                          //  that rule's foot, Infinity with none: what starts under the rule closing
@@ -111,6 +129,7 @@ export interface DocCtx {
 export interface Counts {
   seenRows: Map<string, number>; seenDraw: Map<string, number>; seenTop: Map<string, number>; seenBody: Map<string, number>;
   seenMargin: Map<string, number>; seenColumn: Map<number, number>; info: PageInfo[]; known: Set<string>;
+  heads: number;                    // the pages of a scheme with an empty header strip
 }
 
 const COLUMN = 1.0;                 // pt: a line stands at the column of the line above it, left edges or centres, this near

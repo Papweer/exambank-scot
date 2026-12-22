@@ -20,7 +20,7 @@ import { compact, vocabulary } from "../core/vocabulary.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { APART, textOf, wordsOf } from "../text/rows.ts";
-import { BANDS, count, crossed, drawKey, footerLine, Furn, inBands, REPEATS, stem, titled, type Counts, type DocCtx, type FurniturePage, type Row, type Seg, type Total } from "./furn.ts";
+import { BANDS, count, crossed, drawKey, emptyHead, footerLine, Furn, inBands, REPEATS, stem, titled, type Counts, type DocCtx, type FurniturePage, type Row, type Seg, type Total } from "./furn.ts";
 import { boxSide, continuedRules, drawingsOf, revisionBars } from "./furndrawings.ts";
 import { drawnFaces, glyphReasons, hidden, struckMarks } from "./furnglyphs.ts";
 import { headerBands, headingsOver, keepRubricHeaders, THIN, underHeads, underTitles } from "./furnheaders.ts";
@@ -138,7 +138,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     }
     if (!paper) repeatedMarks(pg, mark, page.segs, continued);
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
-    drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content, footer[p]!, marginHead);
+    drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.heads >= REPEATS ? page.head : null, n.seenMargin, n.seenColumn, content, footer[p]!, marginHead);
     const lines = continued.map((row) => continuedRules(pg, mark, dmark, row)).filter((b): b is [number, number] => b !== null);
     if (!paper) revisionBars(pg, dmark);
     pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])), continued: Float64Array.from(lines.flat()) });
@@ -193,7 +193,7 @@ function repeatedMarks(pg: PageModel, mark: Uint8Array, segs: readonly Seg[], co
  *  top rows, body rows and drawings (a margin's and a column's rules on a paper) counted page by page */
 function counted(f: DocCtx): Counts {
   const { doc, paper, v } = f;
-  const n: Counts = { seenRows: new Map(), seenDraw: new Map(), seenTop: new Map(), seenBody: new Map(), seenMargin: new Map(), seenColumn: new Map(), info: [], known: new Set() };
+  const n: Counts = { seenRows: new Map(), seenDraw: new Map(), seenTop: new Map(), seenBody: new Map(), seenMargin: new Map(), seenColumn: new Map(), info: [], known: new Set(), heads: 0 };
   let minW = Infinity, maxW = 0, minH = Infinity, maxH = 0;   // (a drawing's key is asked for only in the bands; a box
   for (let p = 0; p < doc.pages; p++) {                       // with the same key lies within a point of it, so only
     const pg = doc.page(p);                                   // drawings within a point of any page size's bands count)
@@ -227,6 +227,8 @@ function counted(f: DocCtx): Counts {
     }
     count(n.seenRows, rowKeys); count(n.seenTop, tops); count(n.seenBody, body);
     const ds = pg.drawings, draw: string[] = [], mk: (string | null)[] = [], ck: (number | null)[] = [];
+    const head = paper ? null : emptyHead(pg);
+    if (head) n.heads++;
     for (let d = 0; d < ds.n; d++) {
       draw.push(anyBands(ds.box.subarray(4 * d, 4 * d + 4)) ? drawKey(pg, d) : "");
       if (paper) { mk.push(marginKey(pg, d)); ck.push(columnKey(pg, d)); }
@@ -236,7 +238,7 @@ function counted(f: DocCtx): Counts {
       count(n.seenMargin, new Set(mk.filter((k) => k !== null)));   // (a question paper's: a scheme's table borders are content)
       count(n.seenColumn, new Set(ck.filter((k) => k !== null)));
     }
-    n.info.push({ rows: rs, segs, draw, margin: mk, column: ck });
+    n.info.push({ rows: rs, segs, draw, margin: mk, column: ck, head });
   }
   return n;
 }

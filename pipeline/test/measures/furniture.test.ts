@@ -401,3 +401,14 @@ test("a page's number printed alone at its foot, counting up with the pages, is 
   }
 });
 
+
+test("an empty shaded strip atop a scheme's page is the repeated header's however far its table stands across the page (Higher History 2026 MS, pages 6, 41 and 56)", () => {
+  const c = loadCourse("higher-history"), n = buildNames(c), doc = loadDoc(c, "modern_2026_ms", n), { pages } = furniture(doc, profile(doc));
+  const shaded = (p: number) => { const ds = doc.page(p).drawings; return Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.fill[d] === 0xBFBFBF && ds.box[4 * d + 3]! < 60 && ds.box[4 * d + 2]! - ds.box[4 * d]! > 400); };
+  for (const p of [19, 5, 40, 55]) {
+    assert.equal(shaded(p).length, 2, `page ${p}`);
+    assert.ok(shaded(p).every((d) => pages[p]!.drawing[d] === Furn.REPEATED), `page ${p}`);
+  }
+  const ds = doc.page(5).drawings, foot = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.kind[d] === DrawKind.H && Math.abs(ds.box[4 * d + 1]! - 57.7) < 0.3 && ds.box[4 * d + 2]! - ds.box[4 * d]! > 20);
+  assert.ok(foot.length > 0 && foot.every((d) => pages[5]!.drawing[d] === Furn.NONE), "the rule under it is the table's top");
+});

@@ -702,7 +702,8 @@ Then:
   more non-title columns than title columns (`keepRubricHeaders()`) keeps its repeated and title rows as content so the
   band does not strip its neighbouring columns.
 - **Drawings**: inside a band and across the header → header, but a small bar centred in a content line, or anything
-  starting under the header's closing rule, stays content. Repeated in the bands → repeated, unless a rule's piece, a
+  starting under the header's closing rule, stays content. Repeated in the bands → repeated (a scheme's header strip
+  printed without its words counts as one place wherever its table stands across the page: `emptyHead()`), unless a rule's piece, a
   box's side (a rule with a rule from the page's body ending on each of its ends: `boxSide()`), or on a scheme the
   table under the header. A paper's margin rule (never a box's side: `boxSide()`) → repeated, with an upright at its place
   running down from part way, or just under the page's own margin heading (`underMargin`). On an old series, a thin upright in the

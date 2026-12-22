@@ -5,7 +5,7 @@ import { isSpace } from "../core/chars.ts";
 import { roundEven, type Box } from "../core/geom.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { DrawKind, RULE } from "../pdf/paths.ts";
-import { BANDS, crossed, Furn, inBands, JOIN, MARGIN_FOOT, MARGIN_X, PITCH, REPEATS, RULE_EDGE, seenAt, TABLE_MAX, type Band, type PageInfo } from "./furn.ts";
+import { BANDS, crossed, Furn, inBands, inHead, JOIN, MARGIN_FOOT, MARGIN_X, PITCH, REPEATS, RULE_EDGE, seenAt, TABLE_MAX, type Band, type PageInfo } from "./furn.ts";
 import { LONG } from "./furnheaders.ts";
 
 /** an upright in the side band at a margin rule's place (within MARGIN_X) of 3 pages or more, run down to the bottom
@@ -134,7 +134,7 @@ export function boxSide(pg: PageModel, d: number): boolean {
 }
 const CORNER = 1;                   // pt: a box's rules meet this close
 
-export function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
+export function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>, head: [number, number] | null,
   seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[], footer: number, marginHead: MarginHead | null = null): void {
   const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>();
   const heads = paper ? [] : bands.filter((b) => b[0] < pg.h * BANDS[0]);
@@ -161,7 +161,8 @@ export function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Ban
                                                     //  starting under the rule closing the header: the first row's, old Higher
                                                     //  Mathematics 2013 MS Q23's √3 bar, N5 Chemistry 2014 MS Q11's arrow)
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
-    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d) && !inTable(d) && !boxSide(pg, d)) dmark[d] = Furn.REPEATED;
+    const at = ds.box.subarray(4 * d, 4 * d + 4), repeated = (head !== null && inHead(at, head)) || ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(at, pg));
+    if (repeated && !tables(d) && !inTable(d) && !boxSide(pg, d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
     else if (paper && marginBelow(pg, d, seenMargin) && !boxSide(pg, d)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
     else if (paper && underMargin(pg, d, marginHead)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one under the page's margin
