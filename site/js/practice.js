@@ -1115,7 +1115,7 @@ function winsMorph(p, old, go, x) {
 // go there, its section or its tab marked
 let winDrag = null;
 document.addEventListener("pointerdown", ev => {
-  const by = !ev.target.closest?.(".pr-tabx") && ev.target.closest?.(".drags .pr-wtab");
+  const by = ev.target.closest?.(".drags .pr-wtab");
   if (by && !(ev.button > 0) && !winDrag?.on) winDrag = { by, id: by.dataset.v, pid: ev.pointerId, x: ev.clientX, y: ev.clientY };
 });
 const winHead = id => $(`.pr-whead:has([data-v="${id}"])`);

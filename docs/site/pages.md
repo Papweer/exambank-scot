@@ -539,10 +539,10 @@ on either side of the question or the paper, under the run bar.
   least width or more, the last two sections joined as tabs until they are, and parted again when there is room. With one
   on each side of the question, they join on its left. Narrower, all share one, under the question, or on a phone in its
   place.
-- **Tabs** (`winTab`). Every window has a tab, on its own or not, with its own close button, shown on the one in front and
-  the one under the pointer or focused. Where nothing hovers, the others are narrower without it. A tab has a grip where
-  it can be dragged. The one in front is the last brought there (`PR.recent`). Esc closes the sheets. On a phone the tabs
-  have no close buttons: one Close shuts every window and shows the question.
+- **Tabs** (`winTab`). Every window has a tab, on its own or not, with its own close button. Only the one in front has
+  room for it; on another it shows over the end of the name, under the pointer or focused. A tab has a grip where it can
+  be dragged. The one in front is the last brought there (`PR.recent`). Esc closes the sheets. On a phone the tabs have
+  no close buttons: one Close shuts every window and shows the question.
 - **One grid.** Every window is an item of `.pr-work`, its place set by the styles (`--col`; the columns are `--pr-left`,
   the question's, its answer's, then `--pr-wins`). The question stays first in the document, whatever is on its left, as
   the arrow keys, a pinch and the Draw button go to the first question they find. A window's element is kept while

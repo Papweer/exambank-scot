@@ -165,6 +165,8 @@ web("a tab's own close button shows in front or under the pointer, and closes it
   const closes = () => page.locator('[data-act="pr-close"]').evaluateAll(l => l.filter(b => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(b => b.dataset.v));
   await page.mouse.move(400, 600);
   assert.deepEqual(await closes(), ["relationships"], "only the one in front has its button");
+  const spare = await page.locator('[data-act="pr-tab"][data-v="datasheet"] > span').evaluate(n => n.closest(".pr-wtab").getBoundingClientRect().right - n.getBoundingClientRect().right);
+  assert.ok(spare < 14, `no room left for it on the other: ${spare}px after its name`);
   const placed = await tabs();
   await page.hover('[data-act="pr-tab"][data-v="datasheet"]');
   assert.deepEqual((await closes()).sort(), ["datasheet", "relationships"], "and the one under the pointer");

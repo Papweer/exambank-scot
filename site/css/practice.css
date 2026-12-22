@@ -100,9 +100,19 @@
 .pr-wtab .icon-grip, .pr-dragged .icon { flex: none; width: 15px; height: 15px; margin-left: -5px; opacity: .55; }
 .pr-wtab .pr-tabx { width: 27px; --icon: 13px; }
 @media (pointer: coarse) { .pr-wtab .pr-tabx { width: 34px; } }
-/* on the tab in front, or under the pointer (its room kept, so no tab moves). Not display or visibility: Tab goes on to it */
-.pr-wtab:not(:hover, :has(> [aria-selected="true"], > :focus-visible)) .pr-tabx { opacity: 0; pointer-events: none; }
-@media (hover: none) { .pr-wtab:not(:has(> [aria-selected="true"], > :focus-visible)) { .pr-tabx { width: 0; opacity: 0; pointer-events: none; } [role="tab"] { padding-right: 11px; } } }
+/* only the tab in front has room for it: on another it comes over the end of the name, under the pointer or as the
+   keyboard goes on to it (so not display or visibility), and no tab changes width */
+.pr-wtab:not(:has(> [aria-selected="true"])) {
+  position: relative;
+  [role="tab"] { padding-right: 11px; }
+  .pr-tabx { position: absolute; inset: 0 0 0 auto; width: 24px; }
+  .pr-tabx:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  &:has(> .pr-tabx:focus-visible) [role="tab"] { mask: linear-gradient(to left, transparent 19px, #000 30px); }
+  @media (hover: hover) {
+    &:hover .pr-tabx { opacity: 1; pointer-events: auto; }
+    &:hover [role="tab"] { mask: linear-gradient(to left, transparent 19px, #000 30px); }
+  }
+}
 /* the calculator (calculator.css) in its window, docked or, with nothing behind it, over the page */
 .pr-calcwin { container-type: size; padding: 4px var(--pad) var(--pad); }
 .pr-work > .pr-calcwin.floats { position: fixed; z-index: var(--z-float); margin: 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
