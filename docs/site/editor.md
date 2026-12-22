@@ -243,7 +243,7 @@ What comes after moves down, keeping its gap (`edPlace`, `compact`). The number 
 |---|---|
 | Text | "New text", typed in at once |
 | Formula | The formula editor opens; Done places a text holding it |
-| Picture | A PNG, JPEG or SVG, at most 240 pt wide; over 2000 px is reduced (`edPictureData`). Kept as a data URL |
+| Picture | A PNG, JPEG or SVG, at most 240 by 320 pt (`edPictureFrom`); over 2000 px is reduced (`edPictureData`). Kept as a data URL. A file dropped on the page goes where the line shows |
 | Table | Three columns by three rows, every line drawn, a text in each cell (`tbNew`, `tbFillLine`) |
 | Answer space | Three ruled lines, or the part's own, picked |
 

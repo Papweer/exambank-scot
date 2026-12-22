@@ -24,7 +24,7 @@ const edCut = () => edCopy() && (edDelete(), true);
 // A paste (dt: its clipboard; none, Copy's), where it goes (point: the menu's, on the screen)
 function edPasteFrom(dt, point = null) {
   if (ED.showOrig) return toast("Return to your copy to paste.");
-  const own = edClipFor(dt), file = !own && [...(dt?.files || [])].find(f => /^image\/(png|jpeg|svg\+xml)$/.test(f.type)), text = !own && !file && dt?.getData("text/plain");
+  const own = edClipFor(dt), file = !own && [...(dt?.files || [])].find(f => ED_PICTURES.includes(f.type)), text = !own && !file && dt?.getData("text/plain");
   if (!own && !file && !text) return toast("Nothing copied yet");
   const at = edPasteAt(point);
   if (!at) return;
@@ -92,3 +92,14 @@ for (const cut of [false, true]) document.addEventListener(cut ? "cut" : "copy",
   edClipOut(ev.clipboardData);
 });
 document.addEventListener("paste", ev => { if (edClipHere(ev)) { ev.preventDefault(); edPasteFrom(ev.clipboardData); } });
+// A file dragged over the editor: the line an add shows, and let go, a picture placed there. One let go anywhere else
+// on the page is stopped too, or the browser would open it in the editor's place
+for (const type of ["dragover", "drop"]) document.addEventListener(type, ev => {
+  if (state.page !== "edit" || !ED.q || !lbFiles(ev)) return;
+  ev.preventDefault();
+  const at = !ED.showOrig && !$("#layer .scrim-layer") && ev.target.closest?.(".ed-desk") ? edPasteAt({ x: ev.clientX, y: ev.clientY }) : null;
+  if (type === "drop") { edAddGhost(null); if (at) edPictureFrom(ev.dataTransfer.files[0], at); return; }
+  edAddGhost(edSurfaceOf(at), at);
+  if (!at) ev.dataTransfer.dropEffect = "none";
+});
+document.addEventListener("dragleave", ev => { if (!ev.relatedTarget && state.page === "edit" && ED.q && lbFiles(ev)) edAddGhost(null); });

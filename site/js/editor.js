@@ -1100,19 +1100,25 @@ function edAdd(kind, at = null) {                           // at: where it goes
   if (kind === "space") return spAdd(at);
   if (kind === "picture") {
     const input = document.createElement("input");
-    input.type = "file"; input.accept = "image/png,image/jpeg,image/svg+xml";
+    input.type = "file"; input.accept = ED_PICTURES.join(",");
     input.onchange = () => { if (input.files?.[0]) edPictureFrom(input.files[0], at); };
     return input.click();
   }
   const st = edStyle(at.fk);
   edPlace({ t: "text", w: Math.round(at.room), paras: [{ runs: [{ s: "New text" }] }] }, st.size * (st.lf || 1.2), at, { type: true });   // (a line high)
 }
-function edPictureFrom(f, at) {                             // a picture file (chosen, or pasted) placed
-  const r = new FileReader();
-  r.onload = () => { const img = new Image(); img.onload = () => {
-    const w = Math.min(240, at.room, img.naturalWidth * 0.75), h = w * img.naturalHeight / img.naturalWidth;
-    edPlace({ t: "img", src: bkUrlOf(edPictureData(img, f.type, r.result)), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10 }, h, at);
-  }; img.src = r.result; };
+const ED_PICTURES = ["image/png", "image/jpeg", "image/svg+xml"], ED_PICTURE_W = 240, ED_PICTURE_H = 320;   // (the most a new one takes, pt)
+function edPictureFrom(f, at) {                             // a picture file (chosen, pasted or dropped) placed
+  if (!ED_PICTURES.includes(f.type)) return toast("Only PNG, JPEG and SVG pictures can be added.");
+  const r = new FileReader(), img = new Image();
+  r.onerror = img.onerror = () => toast("The picture failed to load. The file may be damaged.");
+  r.onload = () => { img.src = r.result; };
+  img.onload = () => {
+    const { naturalWidth: pw, naturalHeight: ph } = img;
+    if (!pw || !ph) return img.onerror();                   // (an SVG with no size of its own, in some browsers)
+    const w = Math.min(ED_PICTURE_W, at.room, pw * 0.75, ED_PICTURE_H * pw / ph), h = w * ph / pw;
+    edPlace({ t: "img", src: bkUrlOf(edPictureData(img, f.type, r.result)), w: round2(w), h: round2(h) }, h, at);
+  };
   r.readAsDataURL(f);
 }
 function edArm(kind) {                                      // the next click or tap on the page places it

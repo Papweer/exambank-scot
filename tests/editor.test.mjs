@@ -292,6 +292,32 @@ web("a text copied from one part is pasted in others, by the keys and by the men
   assert.equal(all(await words(page, ".main .sheet:visible")).match(/A train consists of a steam engine/g).length, 3, "in all three places");
 });
 
+web("a picture goes where its file is dropped, whole on the page, and a damaged one is said to be", { ...STILL, at: edit(TRAIN) }, async page => {
+  await run(page, STEM, "friction").waitFor();
+  const before = await words(page, STEM), above = await run(page, STEM, "accelerating along").boundingBox(), scale = (await box(page, FIGURE)).width / 383.17;
+  const at = { clientX: above.x + 40, clientY: above.y + above.height + 6 };
+  const dataTransfer = await page.evaluateHandle(() => {
+    const d = new DataTransfer();
+    d.items.add(new File([`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="1000"><rect width="200" height="1000" fill="teal"/></svg>`], "tall.svg", { type: "image/svg+xml" }));
+    return d;
+  });
+  const sheet = page.locator(`${STEM} .ed-sheet`);
+  await sheet.dispatchEvent("dragover", { ...at, dataTransfer });
+  const line = await page.locator(".ed-addghost").boundingBox();
+  assert.ok(line.y > above.y && line.y < above.y + above.height + 20, "a line shows the place, under the first text");
+  await sheet.dispatchEvent("drop", { ...at, dataTransfer });
+  await until(page, s => [...document.querySelectorAll(`${s} img`)].some(i => i.naturalHeight === 1000), STEM);
+  await gone(page, ".ed-addghost");
+  const p = await page.locator(`${STEM} img`).evaluateAll(l => { const { width, height } = l.find(i => i.naturalHeight === 1000).getBoundingClientRect(); return { width, height }; }), under = (await words(page, STEM)).find(w => w.text.includes("coupling"));
+  near(p.height / p.width, 5, "in proportion");
+  assert.ok(p.height / scale <= 321, `it fits on a page (${p.height / scale} pt tall)`);
+  assert.ok(under.y > before.find(w => w.text.includes("coupling")).y + 0.1, "the figure is lower");
+  await page.click('[data-ed="add"][data-v="picture"]');
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), press(page, run(page, STEM, "friction"))]);
+  await chooser.setFiles({ name: "torn.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
+  await shows(page, "The picture failed to load.", ".toast");
+});
+
 web("a group deleted, copied or dragged to another part leaves its mark where it was", { ...STILL, at: edit(TRAIN) }, async page => {
   const place = async () => { const m = await box(page, "o12", part("a")), sheet = await page.locator(`${part("a")} .ed-sheet`).boundingBox(); return { ...m, left: m.x - sheet.x, top: m.y - sheet.y }; };
   const mark = await place(), marks = b => page.locator(`${part(b)} .ed-sheet [data-id]`).filter({ hasText: /^\s*4\s*$/ }).count();
