@@ -203,7 +203,7 @@ function edPageHtml() {
         <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click between parts to place the part · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click items to select or deselect them · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
-        <div class="desk ed-desk zm-view"><div id="ed-canvas" class="ed-canvas"></div></div>
+        <div class="desk ed-desk zm-view"><div id="ed-canvas" class="ed-canvas" tabindex="0" role="group" aria-label="Question"></div></div>
         ${mcq ? "" : `<div class="ed-floatms"><button class="btn ed-msbtn" data-ed="marking" aria-pressed="${!ED.hideMs}" title="Show or hide the marking under each part">${icon(ED.hideMs ? "eyeoff" : "eye")}<span class="lbl">Marking</span></button><button class="btn ed-msbtn ed-trimbtn" data-ed="trimsp" aria-pressed="${ED.trimSp}" aria-label="Trim answer space" title="Trim answer space">${icon(ED.trimSp ? "spacefold" : "spacefoldoff")}</button></div>`}</div>
       <aside class="ea-side" aria-label="Details"><div class="ea-dhead"><b>Details</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <section class="panel ea-dpanel"><div class="dt-top" data-ed-panel="top"></div><div data-ed-panel="item"></div></section>

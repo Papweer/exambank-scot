@@ -940,7 +940,7 @@ function edKey(ev) {                                        // (in the capture p
     return;
   }
   const typing = ev.target.closest?.("input, select, textarea");
-  const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
+  const at = document.activeElement, onPage = !at || at === document.body || !!at.closest("#ed-canvas") && !at.closest("button, a");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
   if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.arming) return edArm(null);
@@ -951,7 +951,7 @@ function edKey(ev) {                                        // (in the capture p
   if (mod && k === "d") { ev.preventDefault(); return edDuplicate(); }
   if (mod && k === "g") { ev.preventDefault(); return ev.shiftKey ? edUngroup() : edGroup(); }
   if (mod && k === "a") { ev.preventDefault(); return edSelectAll(); }
-  if (ev.key === "Tab" && onPage && (ED.sels.length || ED.tbSel)) { ev.preventDefault(); if (ED.tbSel && tbTab(ev.shiftKey ? -1 : 1)) return; return edTab(ev.shiftKey ? -1 : 1); }   // (nothing picked: Tab leaves the page)
+  if (ev.key === "Tab" && onPage && (ED.sels.length || ED.tbSel)) { const d = ev.shiftKey ? -1 : 1; if (ED.tbSel && tbTab(d) || edTab(d)) ev.preventDefault(); return; }   // (nothing picked: Tab leaves the page)
   if (ED.tbSel && onPage && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); return tbClear(); }   // (a table's cells: what they hold)
   if (ED.tbSel && onPage && ev.key === "Enter") { ev.preventDefault(); return tbTypeIn(ED.tbSel, ED.tbSel, null, null); }
   if (ED.spaces.length && onPage) {                         // (answer spaces picked: one alone ↑ and ↓ a place; Delete them, and what else is)
@@ -964,7 +964,7 @@ function edKey(ev) {                                        // (in the capture p
     if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return edDelete(); }
     if (ev.key === "Enter") { ev.preventDefault(); return ptTypeInCell(); }
   }
-  if (!ED.sels.length) return;
+  if (!ED.sels.length) { if (ev.key === "Enter" && at?.id === "ed-canvas" && edTab(1)) ev.preventDefault(); return; }
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   if (arrows[ev.key]) { ev.preventDefault(); return edNudge(...arrows[ev.key], ED_NUDGE[ev.shiftKey ? 1 : 0]); }
   if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return edDelete(); }
@@ -989,12 +989,25 @@ function edNudge(ax, ay, step) {
   edChange(q => { for (const r of refs) { const t = edFind(edObjects(r.fk, q), r.id); t.x = round2(t.x + ax * step); t.y = round2(t.y + ay * step); } },
            { merge: `nudge:${refs.map(r => r.id).join(",")}` });
 }
-function edTab(d) {                                         // the next thing at the level (Tab), or the one before
-  const one = ED.sels[ED.sels.length - 1] || null, fk = one?.fk || ED.lastFk;
-  const list = (one ? edListOf(edObjects(fk), one.id) : null) || (ED.inside ? edKids(edObj(ED.inside)) : edObjects(fk));
-  if (!list?.length) return;
-  const i = one ? list.findIndex(o => o.id === one.id) : -1;
-  edSelect({ fk, id: list[(i + d + list.length) % list.length].id }, { keepInside: true });
+// Tab: the next thing, or the one before: round a group or a cell gone into, else through every sheet (none picked: the
+// first); past either end -> false, the focus put where the browser's own Tab leaves the sheets from
+function edTab(d) {
+  const one = ED.sels.at(-1), b = one && edBoxOf(edSurfaceOf(one), one);
+  if (b?.parent != null) {
+    const list = edListOf(edObjects(one.fk), one.id), i = list.findIndex(o => o.id === one.id);
+    edSelect({ fk: one.fk, id: list[(i + d + list.length) % list.length].id }, { keepInside: true });
+    return true;
+  }
+  const all = ED.surfaces.flatMap(sf => edBoxes(sf).filter(x => x.parent == null).map(x => ({ sf, x })));
+  const next = all[b ? all.findIndex(({ x }) => edSame(x, one)) + d : 0], canvas = $("#ed-canvas");
+  if (!next) {
+    (d < 0 ? canvas : [...canvas.querySelectorAll("button:enabled, a[href]")].at(-1) || canvas).focus({ preventScroll: true });
+    return false;
+  }
+  edSelect({ fk: next.x.fk, id: next.x.id });
+  const y = next.sf.el.getBoundingClientRect().top + next.x.y;
+  edShow(y, y + next.x.h);
+  return true;
 }
 function edSelectAll() {
   const fk = ED.sels[0]?.fk || ED.lastFk, list = ED.sels[0] ? edListOf(edObjects(fk), ED.sels[0].id) : edObjects(fk);
@@ -1547,14 +1560,14 @@ function edPopClose() {                                    // (the formula edito
 }
 
 // ---------- clicks on the editor's controls ----------
-function edAction(t) {
+function edAction(t, ev) {
   const d = t.dataset;
   if (t.closest(".ed-poplayer") && !["step"].includes(d.ed)) edPopClose();
   switch (d.ed) {
     case "undo": return edUndo();
     case "redo": return edRedo();
     case "save": return edSave();
-    case "add": return edAdd(d.v);
+    case "add": return edAdd(d.v, ev.detail ? null : edPasteAt(null, null));   // (pressed by a key: placed at once)
     case "rename": return edRename();
     case "spkind": return spKind(d.v);
     case "spstep": return spStep(Number(d.d));
@@ -1594,7 +1607,7 @@ function edAction(t) {
     case "drawer": return edDrawer(d.v && ED.drawer !== d.v ? d.v : null);
   }
 }
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-ed]"); if (t && !t.disabled) { ev.preventDefault(); edAction(t); } });
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-ed]"); if (t && !t.disabled) { ev.preventDefault(); edAction(t, ev); } });
 document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.dataset.edProp) return edTyped(() => edTypedProp(t));

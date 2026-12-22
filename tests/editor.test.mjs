@@ -279,6 +279,51 @@ web("a text added between two others moves down only what's under it", { ...STIL
   assert.ok(Math.abs((at("friction").y - at("coupling").y) - (was("friction").y - was("coupling").y)) < 0.002, "what follows keeps its spacing");
 });
 
+web("the keyboard alone adds a text, under what's selected or in the middle of the view", { ...STILL, at: edit(TRAIN) }, async page => {
+  const add = async text => {
+    await page.locator('[data-ed="add"][data-v="text"]').press("Enter");
+    await typing(page);
+    await page.keyboard.type(text);
+    await page.keyboard.press("Escape");
+  };
+  await press(page, run(page, STEM, "A train consists"));
+  await add("It leaves at noon.");
+  const at = (list, t) => list.find(w => w.text.includes(t)), stem = await words(page, STEM);
+  assert.ok(at(stem, "noon").y >= at(stem, "accelerating along").foot - 0.01 && at(stem, "noon").foot <= at(stem, "friction").y + 0.01, "under the text selected");
+  await page.keyboard.press("Escape");
+  await add("It arrives at one.");
+  const text = await page.locator(".ed-block .run", { hasText: "arrives at one" }).boundingBox(), view = await page.locator(".ed-desk").boundingBox();
+  const share = (text.y - view.y) / view.height;
+  assert.ok(share > 0.25 && share < 0.75, `in the middle of the view, wherever the pointer is (${share.toFixed(2)} down it)`);
+});
+
+web("Tab reaches everything on the question's sheets, and leaves at either end", { ...STILL, at: edit(TRAIN) }, async page => {
+  const onSheets = () => page.evaluate(() => !!document.activeElement.closest("#ed-canvas"));
+  await run(page, STEM, "friction").waitFor();
+  await page.locator('[data-ed="zoom"][data-d="1"]').press("Tab");
+  await page.keyboard.press("Enter");              // the question's number, then its text
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await typing(page);
+  await page.keyboard.type(" It is red.");
+  await page.keyboard.press("Escape");
+  assert.match(all(await words(page, STEM)), /track\. It is red\./);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await onSheets(), false, "back from the first thing is the toolbar");
+  await press(page, run(page, STEM, "friction"));
+  await page.keyboard.press("Tab");                // the next sheet: its letter, then its text
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await typing(page);
+  await page.keyboard.type(" Show your working.");
+  await page.keyboard.press("Escape");
+  assert.match(all(await words(page, part("a"))), /Show your working\./);
+  await press(page, page.locator("#ed-canvas .ed-sheet [data-id]").last());
+  await page.keyboard.press("Tab");
+  assert.equal(await onSheets(), false, "on from the last thing is out of the sheets");
+});
+
 web("a text copied from one part is pasted in others, by the keys and by the menu", { ...STILL, at: edit(TRAIN) }, async page => {
   await run(page, STEM, "A train consists").click();
   await page.keyboard.press("Control+c");

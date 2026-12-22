@@ -161,6 +161,10 @@ A picked thing inside groups shows its path ("Table › Text").
 
 Keys (`edKey`): Ctrl+S; Ctrl+C, X, V, D; Ctrl+G, Ctrl+Shift+G; Ctrl+A; Tab and Shift+Tab; Delete; Enter (open); Esc.
 
+**By keyboard alone.** The sheets (`#ed-canvas`) take the focus as one stop. Enter there picks the first thing. Tab and
+Shift+Tab then go through every sheet's things and leave past either end, or go round the group or cell gone into
+(`edTab`).
+
 - **A picked thing's box** is what it draws (`edBoxes`). A run of words counts as its layout line box (`edRect`,
   `_low`), not the browser's, which differs by browser. A marking row's table has no box.
 - **Never wholly off its page**: 8 pt stays on (`edRoom`, `ED_ON`); down it goes freely, the page growing.
@@ -238,6 +242,9 @@ point:
 
 What comes after moves down, keeping its gap (`edPlace`, `compact`). The number and a part's label stay at the start
 (`edPinned`); a marks slot rides its line (`edAnchors`).
+
+An Add button pressed by a key places at once: under what is picked while it is in view, else in the middle of the view
+(`edPasteAt`).
 
 | Added | What it is |
 |---|---|
