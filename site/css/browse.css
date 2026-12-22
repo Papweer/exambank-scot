@@ -316,6 +316,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
     .main:has(> .layout > .qmain) > .pagehead .ph-actions .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .qbar :is(.zm-full, [data-act="side-tab"]) { display: none; }   /* (no full screen on a phone; the sheets' tab opens them) */
     .qbar .tabs { overflow-x: auto; scrollbar-width: none; }
+    .qbar .tabs button { padding-inline: calc(var(--ctl) * .24); }
     .layout.side-right.with-sheets:has(> .qmain) { grid-template-rows: auto minmax(0, 1fr); }
     .q-sheets { grid-area: 2 / 1; margin: 0 calc(var(--gutter) * -1); border-radius: 0; }
     .layout:not([data-pane="sheet"]) .q-sheets, .layout[data-pane="sheet"] > .qmain > .desk { visibility: hidden; }

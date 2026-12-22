@@ -446,7 +446,9 @@ carries them ([My library](#my-library)).
 ### One at a time (`renderOne`)
 
 - **The question**, only the parts that match, with Show for the rest, and credits.
-- **Its head**: where it is from, Star (`prStar`: Browse's stars, `toggleStar`; S too) and its marks (`qHeadHtml`).
+- **Its head**: where it is from, Star (`prStar`: Browse's stars, `toggleStar`; S too) and its marks (`qHeadHtml`). On a
+  phone it's one line, with the short label and Marking for Show the marking scheme; in Mathematics the marks and
+  Calculator or Non-calculator (`calcNote`) go under the label.
 - **The answer:**
   - multiple choice: a column of letters, and each option a button where printed (`optionBoxes`, `.q-opt`). A click or
     letter or number key marks it (1 is A), and the answer is boxed in green, a wrong choice in red. An option whose box runs into
@@ -511,7 +513,8 @@ on either side of the question or the paper, under the run bar.
 
 - **What is open.** `PR.wins` holds the open sheets' ids, in the order they were opened; the scheme (`ms`) is open where
   the question's is shown (`schemeOpen`). Each run bar button opens and closes its own sheet (`winsToggle`), the
-  questions' own together; a phone's one button opens and closes them all.
+  questions' own together; a phone's one button opens and closes them all, named after the question's own (`paneName`)
+  where the course has no sheets.
 - **Where each goes** (`winAt`, kept in the browser for every course, `qb-windows`): the sections in order, each its tabs
   in order, by kind of window (`winKind`): the scheme, a sheet of the course by its id, a question's sheets by their
   number (`side:0`), so that the next question's open where the last one's were put. A closed window keeps its place.
@@ -571,6 +574,8 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
 - **Beside the question.** Wherever sheets go, sources go first (`sidesOf`). Sources together no taller than `SRC_STACK`
   are one tab, "Sources B and C". A question's drawing leaves them out.
 - **Their names.** "Source A" as printed (`sourcesName`); `n: "case"` is "Case study". Practice's panel, as a paper,
+  On a phone, where a window takes the question's place, each question opens with every window closed.
+- **A sheet closed** below 1024 px keeps its element in `winEls`, so it opens again at the same place and zoom.
   shows a shared one once (`ctxSupps`).
 - **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
   `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none

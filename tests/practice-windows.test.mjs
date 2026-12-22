@@ -193,6 +193,39 @@ const film = page => page.evaluate(() => {
   port1.onmessage = () => {
     shot.push({ page: left(document.querySelector(".pr-spanel .sheet")), win: left(sheet()), winWide: sheet()?.offsetWidth, wide: innerWidth });
     if (window.filming) requestAnimationFrame(() => port2.postMessage(0));
+// Higher French 2026 Reading Questions 1 and 2, on one passage
+web("on a phone a question opens on itself, and its passage a tap away keeps its place", { at: "higher-french/practice#s-A0BA0C!!1", ...PHONE }, async page => {
+  const next = dir => page.locator(`.pr-onefoot [data-act="pr-go"][data-dir="${dir}"]`).tap(), flip = () => page.tap('.pr-onefoot [data-act="pr-sheet"]');
+  const read = () => page.locator(".pr-win .zm-view").evaluate(el => el.scrollTop);
+  await page.tap('[data-act="pr-start"]');
+  await still(page);
+  assert.ok((await question(page)).shown, "the set starts on the question, not its passage");
+  await flip();
+  await until(page, () => (v => v && v.scrollHeight > v.clientHeight + 40)(document.querySelector(".pr-win .zm-view")));
+  await still(page);
+  assert.ok(!(await question(page)).shown, "the passage is in the question's place");
+  await page.mouse.move(195, 400);
+  await page.mouse.wheel(0, 40);
+  await until(page, () => document.querySelector(".pr-win .zm-view").scrollTop === 40);
+  await flip();
+  await still(page);
+  assert.ok((await question(page)).shown, "the same button goes back to the question");
+  await flip();
+  await still(page);
+  assert.equal(await read(), 40, "the passage is where it was left");
+  await next(1);
+  await still(page);
+  assert.ok((await question(page)).shown, "the next question opens on itself too");
+  await page.tap('[data-act="pr-scheme"]');
+  await still(page);
+  assert.ok(!(await question(page)).shown, "the marking scheme is in the question's place");
+  await next(-1);
+  await still(page);
+  await next(1);
+  await still(page);
+  assert.ok((await question(page)).shown, "and so does one whose marking scheme was seen");
+});
+
   };
   window.filming = true;
   window.frames = () => { window.filming = false; return shot; };

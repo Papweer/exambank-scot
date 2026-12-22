@@ -439,7 +439,7 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
   for (const f of n.matches(".sp-frame[data-shown]") ? [n] : n.querySelectorAll(".sp-frame[data-shown]")) fillLines(f);
 } }).observe(document.body, { childList: true, subtree: true });
 // what is drawn in a box fitted again as the box's width changes (only then: a new scale changes its height)
-const widthFitter = () => new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
+const widthFitter = () => new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (d.isConnected && Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
 const loadFailed = (box, what = "question") => { box.innerHTML = `<p class="hint">This ${what} failed to load.</p>`; };
 const srcObs = widthFitter();
 // a source's extracts (sheetPages'), one under another in one desk and one frame, drawn once their question is in, at

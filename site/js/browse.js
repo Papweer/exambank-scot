@@ -378,7 +378,7 @@ function modalHtml() {                                     // a question opened 
 }
 // (where sheets are beside the question, its actions are theirs, at the right of their frame's foot; one column, the
 //  question's again: browse.css shows the one in place)
-const questionTabs = (e, cur, act, cls, panes = []) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"], ...panes], cur, act, cls);
+const questionTabs = (e, cur, act, cls, panes = []) => tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : `Marking<span class="pr-hide-s"> scheme</span>`], ...panes], cur, act, cls);
 // What is beside a question, as a tab where there is no room for it beside or under it (browse.css): its sheets on a
 // phone, its details on its page below 1100 px. Chosen, it covers the question's place in place, with no redraw, the
 // question kept as it was under it; at a width with room for it, the question's tab again

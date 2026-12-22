@@ -322,13 +322,19 @@ function renderPractice(main) {
 // button, for every sheet)
 const barName = s => s.title === "Relationships sheet" ? "Relationships" : s.title;
 const sheetBtn = (name, v) => btn(name, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${v}" aria-pressed="${winsOn(v)}" title="${esc(name)}"` });
-const sheetsBtn = () => winIds("all").length ? sheetBtn(C.sheets.length ? "Sheets" : sidesName(ctxSupps()), "all") : "";
+const sheetsBtn = () => winIds("all").length ? sheetBtn(C.sheets.length ? "Sheets" : paneName(ctxSupps()), "all") : "";
 const sheetBtns = () => C.sheets.map(s => sheetBtn(barName(s), s.id)).join("") + (ctxSupps().length ? sheetBtn(sidesName(ctxSupps()), "sides") : "");
 // One at a time, a question's sources and supplementary sheets open with it (closed by hand, they stay closed for the set;
-// those that only set the scene stay closed, their button the tab), and those of the question before close
+// those that only set the scene stay closed, their button the tab), and those of the question before close. A phone shows
+// what is open in the question's place, so there each question opens with everything closed, its marking scheme too
 function suppFollow() {                                   // (open only on a set's own pages, where its buttons are: never over the
   const R = PR.run, mine = ctxSupps();                     //  setup's, the results' or the marking's)
   if (!R || R.finished || state.arg !== "do") { PR.wins = []; return; }
+  if (R.mode === "one" && state.mode === "phone") {
+    PR.wins = [];
+    if (schemeShown()) R.hid[R.items[R.i].id] = true;
+    return;
+  }
   PR.wins = PR.wins.filter(id => !isSide(id) || mine.some(s => s.id === id));
   if (R.mode === "one" && mine.length && !PR.wins.some(isSide) && !R.suppClosed && !mine[0].closed) winsAdd(winIds("sides"));
 }
@@ -445,9 +451,9 @@ function renderOne(main) {
 const schemeShown = () => { const R = PR.run, id = R.items[R.i].id; return C.byId[id].type === "written" && (!!R.done[id] || marking()) && !R.hid[id]; };   // (shown once done, until hidden again)
 function qHeadHtml() {                                     // where the question is from, Star, its marks; a written one's marking scheme shown and hidden
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id];
-  return `<div class="pr-qtitle"><h2 class="panel-title">${esc(longLabel(e))}</h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type !== "written" ? "" : schemeShown()
+  return `<div class="pr-qtitle"><h2 class="panel-title"><span class="pr-hide-s">${esc(longLabel(e))}</span><span class="pr-only-s">${esc(shortLabel(e))}</span></h2>${prStar(e.id)}</div><span class="dim">${plural(itemMarks(it), "mark")}<span class="pr-calc">${calcNote(e)}</span></span>${e.type !== "written" ? "" : schemeShown()
     ? btn("Hide the marking scheme", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-scheme" title="Hide the marking scheme"' })
-    : btn("Show the marking scheme", "eye", { kind: "primary", sm: true, attrs: 'data-act="pr-scheme"' })}`;
+    : `<button class="btn primary sm" data-act="pr-scheme" aria-label="Show the marking scheme">${icon("eye")}<span class="lbl pr-hide-s">Show the marking scheme</span><span class="lbl pr-only-s">Marking</span></button>`}`;
 }
 // a question starred while it is practised, as on Browse's cards (toggleStar), its button after its title (.pr-qtitle: a
 // button's baseline is its icon's foot, so the two are centred together, the title's text keeping the head's baseline)
@@ -894,7 +900,8 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
-  for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); winEls.delete(id); }
+  const kept = prWide() ? [] : [...C.sheets, ...supps].map(s => s.id);   // (closed, a sheet keeps its scroll and zoom: a wide page's slide restyles it)
+  for (const [id, el] of winEls) if (!open.includes(id)) { el.remove(); if (!kept.includes(id)) winEls.delete(id); }
   const was = work._open || open;                          // (those a question comes with are there at once)
   winsDrawn = JSON.stringify(groups);
   winsWidths(groups);                                      // (first: a window in a column not there yet has no width, and loses its scroll)

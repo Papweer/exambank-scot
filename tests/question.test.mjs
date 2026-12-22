@@ -78,6 +78,12 @@ web("a question and its scheme fit a phone", { at: "higher-physics/question/mode
   await shows(page, "Our Dynamic Universe");
 });
 
+web("every tab of a question with two sources is on a phone's screen", { at: "higher-history/question/modern_2026_p1_q1", ...PHONE }, async page => {
+  const tabs = await page.locator('[data-act="tab"]').evaluateAll(l => l.filter(e => e.checkVisibility()).map(e => [e.dataset.v, e.getBoundingClientRect().right, e.closest('[role="tablist"]').getBoundingClientRect().right]));
+  assert.deepEqual(tabs.map(([v]) => v), ["question", "scheme", "sheet", "details"]);
+  for (const [v, right, end] of tabs) assert.ok(right <= end + 1 && right <= 390, `${v} ends at ${right}, the tabs at ${end}`);
+});
+
 web("a printed question is whole, on one A4 page", { at: "higher-physics/question/modern_2026_p2_q1", browser: "chromium" }, async page => {
   const pdf = mupdf.Document.openDocument(await page.pdf({ preferCSSPageSize: true }), "application/pdf");
   assert.equal(pdf.countPages(), 1, "one page");

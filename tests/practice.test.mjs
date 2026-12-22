@@ -112,6 +112,31 @@ web("a set can be done on a phone by touch", { at: SET, ...PHONE }, async page =
   await shows(page, "7 / 10");
 });
 
+// Higher Geography 2026 Paper 2 Question 5 (20 marks, a map), Higher French 2026 Reading Question 1 (a long name), and
+// Higher Mathematics 2026 Paper 1 Question 1 (no calculator)
+for (const [course, set] of [["higher-geography", "A1F"], ["higher-french", "A0BA0C"], ["higher-mathematics", "A0B"]])
+  web(`everything round a question is whole on a narrow phone: ${course}`, { at: `${course}/practice#s-${set}!!1`, ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
+    await page.tap('[data-act="pr-start"]');
+    await idle(page);
+    const bits = await page.evaluate(() => [".pr-onefoot .btn", ".pr-qhead :is(h2, .btn, .dim)"].map(sel => [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).map(e => {
+      const words = document.createRange(), r = e.getBoundingClientRect();
+      words.selectNodeContents(e.querySelector(".lbl") || e);
+      const w = words.getBoundingClientRect();
+      const cut = e.matches("h2") && [e, ...e.children].some(x => x.scrollWidth > x.clientWidth + 1 && x.checkVisibility() && getComputedStyle(x).display !== "inline");
+      return { what: e.textContent.trim(), cut, left: r.left, right: Math.max(r.right, e.matches("h2, .dim") ? w.right : 0), top: r.top, bottom: r.bottom, lines: Math.round(w.height / parseFloat(getComputedStyle(e).fontSize) / 1.5) };
+    })));
+    if (course === "higher-mathematics") await shows(page, "Non-calculator", ".pr-qhead");
+    for (const row of bits) {
+      assert.ok(row.length >= 3, "the row is there");
+      for (const [i, a] of row.entries()) {
+        assert.ok(a.left >= 0 && a.right <= 360, `on the screen: ${JSON.stringify(a)}`);
+        assert.ok(!a.cut, `not cut short: ${JSON.stringify(a)}`);
+        assert.ok(a.lines <= 1, `on one line: ${JSON.stringify(a)}`);
+        for (const b of row.slice(i + 1)) assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, `not over each other: ${JSON.stringify([a, b])}`);
+      }
+    }
+  });
+
 web("a set is made of what you choose, and its link opens the same questions", { at: "higher-physics/practice" }, async (page, { newPage }) => {
   await page.click('[data-act="f-chip"][data-f="type"][data-v="mcq"]');
   await page.click('[data-act="pr-count"][data-v="5"]');
