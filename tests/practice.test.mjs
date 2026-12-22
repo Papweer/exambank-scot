@@ -50,6 +50,16 @@ web("a whole set can be done from the keyboard", { at: SET }, async page => {
   await shows(page, "A car is travelling", SHEET);
 });
 
+web("the list of shortcuts has multiple choice only where the course has it", { at: SET }, async page => {
+  await page.keyboard.press("?");
+  await shows(page, "Star the question", '[role="dialog"]');
+  await shows(page, "multiple choice", '[role="dialog"]');
+  await visit(page, "higher-french/practice");
+  await page.keyboard.press("?");
+  await shows(page, "Star the question", '[role="dialog"]');
+  assert.doesNotMatch(await page.locator('[role="dialog"]').innerText(), /multiple choice/i);
+});
+
 web("a paper is answered on its pages and marked at the end", { at: SET }, async page => {
   await page.click('[data-act="pr-mode"][data-v="paper"]');
   await page.click('[data-act="pr-start"]');
@@ -64,6 +74,21 @@ web("a paper is answered on its pages and marked at the end", { at: SET }, async
   await shows(page, "8 / 10 80%");
   await page.click('[data-act="pr-new"]');
   await shows(page, "10 questions", ".pr-sum");            // (the shared set's "All" not kept)
+});
+
+// Four short questions, printed with an answer space between them
+web("each question of a paper stands clear of the one over it", { at: "n5-computing-science/practice#s-~modern_2025_p1_q1~modern_2025_p1_q2~modern_2025_p1_q3~modern_2025_p1_q4!!p" }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await shows(page, "Describe a situation", ".pr-pages");
+  await idle(page);
+  const gaps = await page.locator(".bd-page").first().evaluate(paper => {
+    const words = [...paper.querySelectorAll(".sheet[data-q] .run")].filter(r => r.textContent.trim()).map(r => r.getBoundingClientRect());
+    return [...paper.querySelectorAll(".bd-src")].slice(1).map(s => s.getBoundingClientRect())
+      .map(s => (s.top - Math.max(...words.filter(w => w.top < s.top).map(w => w.bottom))) / s.height);
+  });
+  assert.ok(gaps.length > 1, `${gaps.length + 1} questions on the first page`);
+  assert.ok(Math.min(...gaps) > 0.5, `the space over each question's source, in heights of that line: ${gaps}`);
+  assert.equal(await page.getByText("DO NOT WRITE IN THIS MARGIN").filter({ visible: true }).count(), 0, "no margin kept for an examiner");
 });
 
 web("a paper at exam pace is timed, and pausing stops the clock", { at: SET, clock: true }, async page => {

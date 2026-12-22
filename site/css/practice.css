@@ -231,6 +231,8 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-pages .bd-givenblock::before { content: none; }
 .pr-pages .bd-givenblock .bd-given .text { background: none; box-shadow: none; }
 .pr-pages .bd-space { outline: none; }
+.pr-pages .bd-margin { border: 0; }
+.pr-pages .bd-margin span { display: none; }
 @container app (min-width: 720px) { .pr-onepage:has(#pr-timer) .pr-paper > .ink-anchor[data-corner="br"] { bottom: 64px; } }   /* (over the clock) */
 
 /* a tick-box question's mark in the answer grid */

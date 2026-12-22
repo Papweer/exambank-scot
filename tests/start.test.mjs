@@ -19,6 +19,19 @@ web("a subject chosen on the first visit is there on the next", { at: "" }, asyn
   await gone(page, '[role="dialog"]');
 });
 
+web("a long course name is in full where the bar has room, and never over the page links", { at: "ah-design-and-manufacture/browse" }, async page => {
+  const course = page.locator('[data-act="course-menu"]'), browse = page.locator('[data-go="browse"]:visible').first();
+  const clear = async width => {
+    const a = await course.boundingBox(), b = await browse.boundingBox(), cut = await course.locator(".cname").evaluate(n => n.scrollWidth - n.clientWidth);
+    assert.ok(a.x + a.width < b.x && cut <= 0, `at ${width} px, the course ends at ${a.x + a.width}, the links start at ${b.x}, and ${cut} px of the name is cut`);
+  };
+  await shows(page, "Advanced Higher Design and Manufacture", '[data-act="course-menu"]');
+  await clear(1400);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await shows(page, "AH D&M", '[data-act="course-menu"]');
+  await clear(1100);
+});
+
 web("Back returns through the pages you came by", { at: "higher-physics" }, async page => {
   await page.click('[data-go="browse"]:visible');
   await shows(page, "2026 P1 Q1");

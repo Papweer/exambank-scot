@@ -61,7 +61,7 @@ link as the browser does.
   box with no menu open and no window but the one they act in (`keysOn`): Practice's letters, M, F, S and numbers;
   Browse's / for the search; M and S on a question opened from Browse and on its page; P, H, T and R for drawing
   wherever a question can be drawn on; ? anywhere, over a menu too (closing it), listing them all in a window
-  (`shortcutsHtml`).
+  (`shortcutsHtml`), without multiple choice in a course that has none.
 - **Clear my practice record**, with Undo (`clearRecord`).
 - **About and privacy.**
 
@@ -503,6 +503,7 @@ carries them ([My library](#my-library)).
   the builder's are, those in view first (`BD.later`, `bdDrawLater`).
 - **Multiple choice** is answered on the question's options (`prDrew`, `optionsOn`, `pr-pick`), a click again clearing
   it, and marked at the end.
+- **The margin** printed beside the marks, "DO NOT WRITE IN THIS MARGIN", is hidden.
 - **Answer spaces** are closed (except ruled one-line spaces, `bdAlwaysSpace`, capped to `bdAlwaysH`): the paper is
   answered on paper. While drawing is open each opens as printed
   (`prSpace`, `BD.practice`), or with Expand answer spaces off only one drawn in; a course answered on lined paper gets

@@ -902,8 +902,8 @@ const TYPED_IN = 'input:not([type="checkbox"], [type="radio"]), select, textarea
 const keysOn = (ev, scope) => { const win = $$('[aria-modal="true"]').at(-1);
   return state.keys && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest?.(TYPED_IN)
     && !$(".pop-layer") && (!win || !!scope?.contains(win)); };
-const shortcuts = (o = C ? optionKeys() : [..."ABCDE"]) => [["Practice", [[`${o[0]}–${o.at(-1)}, 1–${o.length}`, "Answer multiple choice"], ["M", "Show or hide the marking scheme"], ["F", "Give full marks, while the marking scheme is shown"],
-                                   ["S", "Star the question"], ["1, 2, 3…", "Open or close a sheet, on a question that is not multiple choice"], ["← →", "Previous or next question"], ["↑ ↓", "Scroll the question"]]],
+const shortcuts = (o = C ? optionKeys() : [..."ABCDE"], mc = !C || C.entries.some(e => e.type === "mcq")) => [["Practice", [...(mc ? [[`${o[0]}–${o.at(-1)}, 1–${o.length}`, "Answer multiple choice"]] : []), ["M", "Show or hide the marking scheme"], ["F", "Give full marks, while the marking scheme is shown"],
+                                   ["S", "Star the question"], ["1, 2, 3…", `Open or close a sheet${mc ? ", on a question that is not multiple choice" : ""}`], ["← →", "Previous or next question"], ["↑ ↓", "Scroll the question"]]],
                    ["Browse", [["/", "Search"], ["M", "Switch between the question and its marking scheme"], ["S", "Star the question"], ["← →", "Previous or next result"]]],
                    ["Drawing", [["P", "Pen"], ["H", "Highlighter"], ["T", "Text"], ["R", "Rubber"], ["Esc", "Stop drawing"], ["Ctrl+Z", "Undo"], ["Ctrl+Shift+Z, Ctrl+Y", "Redo"]]],
                    ["Everywhere", [["?", "Show this list"], ["Esc", "Close"]]]];

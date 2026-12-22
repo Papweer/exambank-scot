@@ -435,7 +435,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       if (u.brk && i < units.length - 1) breakPage(isWritten);
     });
     if (trail.length) (page.out ||= []).push({ y, id, parts: trail });
-    if (!isWritten || !book.def.answers) y += 14;
+    if (!isWritten || !book.def.answers || !L.space) y += 14;
   };
   // A section's heading: its number and marks where its booklet holds more than one (Mathematics: whether a calculator
   // is allowed; Statistics' papers in one booklet: only the number), else the booklet's total
