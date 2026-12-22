@@ -99,6 +99,7 @@
 .pr-wtab [aria-selected="true"] { font-weight: 600; }
 .pr-wtab .icon-grip, .pr-dragged .icon { flex: none; width: 15px; height: 15px; margin-left: -5px; opacity: .55; }
 .pr-wtab .pr-tabx { width: 27px; --icon: 13px; }
+.pr-wtab:not(:has(> .pr-tabx)) [role="tab"] { padding-right: 11px; }
 @media (pointer: coarse) { .pr-wtab .pr-tabx { width: 34px; } }
 /* only the tab in front has room for it: on another it comes over the end of the name, under the pointer or as the
    keyboard goes on to it (so not display or visibility), and no tab changes width */

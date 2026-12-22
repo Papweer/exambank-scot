@@ -25,6 +25,22 @@ web("zooming a question moves nothing on it", { at: "higher-physics/question/mod
   await same(page, before);
 });
 
+// 2024's Question 76, "Describe", 4 marks
+web("a question's marking principles are a switch away from its scheme", { at: "n5-history/question/modern_2024_p1_q76" }, async page => {
+  const own = "Candidates can be credited in a number of ways", rule = "The points do not need to be in any particular order";
+  await page.click('[data-act="tab"][data-v="scheme"]');
+  await shows(page, own, SHEET);
+  await idle(page);
+  const before = await layout(page);
+  await page.click('[data-act="q-rules"][data-v="principles"]');
+  await shows(page, rule, SHEET);
+  assert.ok(!(await page.locator(SHEET).first().innerText()).replace(/\s+/g, " ").includes(own), "the principles alone");
+  await page.click('[data-act="q-rules"][data-v="scheme"]');
+  await shows(page, own, SHEET);
+  await idle(page);
+  await same(page, before);
+});
+
 web("the answer to a multiple-choice question is boxed", { at: "higher-physics/question/modern_2026_p1_q1" }, async page => {
   const green = async option => {
     const b = await page.locator(`${SHEET}:visible`).getByText(option, { exact: true }).locator("visible=true").first().boundingBox();

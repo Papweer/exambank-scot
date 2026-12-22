@@ -258,8 +258,8 @@ function tick() {
 }
 
 // ---------- drawing: a question with the parts shown, or its scheme ----------
-// desks drawn as they come near the screen (their question loaded first): data-draw q (the question) or ms (its marking
-// scheme); data-i: the item
+// desks drawn as they come near the screen (their question loaded first): data-draw q (the question), ms (its marking
+// scheme) or mp (its marking principles); data-i: the item
 const deskObs = new IntersectionObserver(entries => {
   for (const en of entries) if (en.isIntersecting && en.target.isConnected) { deskObs.unobserve(en.target); drawDesk(en.target); }   // (its page may have gone meanwhile)
 }, { rootMargin: "800px" });
@@ -278,6 +278,7 @@ function paintDesk(desk, q) {
   const spaces = (frame, h) => INK.open && INK.spaces || inkBelow(id, frame, h);   // (open as you draw; else those drawn in)
   desk.innerHTML = "";
   if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, QS_WORDS);
+  else if (kind === "mp") sheetInto(desk, drawPrinciples(q), { pad: 14, cls: "scheme-sheet" });
   else schemeInto(desk, { ...q, source: { ...q.source, q: n } }, ps, { pad: 14, cls: "scheme-sheet" });   // (numbered as in the set)
   fit(desk);
   widthObs.observe(desk);
@@ -464,7 +465,7 @@ function renderOne(main) {
         <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
       ${C.byId[R.items[R.i].id].type === "mcq" ? `<div class="pr-answer" id="pr-answer">${answerHtml()}</div>` : ""}
     </div><div class="pr-onefoot">${prev}<span class="pr-footmid">${mark ? "" : sheetsBtn() + calcBtn()}</span>${next}</div></div>`;
-  winEls.delete("ms");                                     // (drawn again with its question)
+  winEls.delete("ms"); winEls.delete("mp");                // (drawn again with its question)
   drawDesks(main);
   $(".pr-gridrow[aria-current]", main)?.scrollIntoView({ block: "nearest" });
   for (const x of [steps[s + 1], steps[s - 1]]) if (x) need([R.items[x[0]].id]).catch(() => {});   // (the next question ready before it is asked for)
@@ -520,6 +521,7 @@ function schemeHtml() {
     <section class="panel pr-marks-panel scrolls${marksOpen() ? "" : " folded"}"><div class="panel-head"><h2 class="panel-title">Your marks <span class="dim pr-opt">(optional)</span><span class="dim pr-mtotal" id="pr-mtotal">${marksSum(i)}</span></h2>${
       btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${i}"` })}${marksFold()}</div><div class="panel-body">${partsMarkHtml(i)}</div></section>`;
 }
+const rulesHtml = () => `<div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The marking principles"><div class="desk pr-desk pr-mpdesk" data-draw="mp" data-i="${PR.run.i}"></div></div>`;
 // Marking, a step of multiple choice as the answer grid: a row of letters for each question, your answer red where it is
 // wrong and the answer green; one not answered on screen has its letters to give the answer written, a tick-box
 // question its line (markedState). A click anywhere on its row shows the question (its number, for the keyboard)
@@ -821,7 +823,7 @@ function pastHtml() {
 }
 
 // ---------- the windows beside the questions ----------
-// The marking scheme ("ms"), the sheets open (PR.wins: their ids) and, docked, the calculator ("calc", in PR.wins too).
+// The marking scheme ("ms"), its marking principles where it has both ("mp", opened and closed with it), the sheets open (PR.wins: their ids) and, docked, the calculator ("calc", in PR.wins too).
 // Those sharing a section are its tabs, one in front:
 // where the page is wide there are as many sections either side of the question as fit (winFold), else all share one, under the
 // question or on a phone over it. Every window is an item of the one grid (.pr-work), its column its section's, and is
@@ -829,6 +831,7 @@ function pastHtml() {
 const winEls = new Map();                                  // the windows drawn, by id: one behind a tab only once it has been in front
 const prWide = () => $(".app").offsetWidth >= 1024;
 const schemeOpen = () => (marking() || state.arg === "do" && PR.run.mode === "one") && schemeShown();
+const rulesOpen = () => schemeOpen() && ownRules(C.q[PR.run.items[PR.run.i].id] || {});
 const winFront = g => PR.recent.find(id => g.includes(id)) ?? g[0];
 // the answer's column, for the styles (mcq, or grid as it is marked)
 const workCls = () => `${PR.run.mode === "one" || marking() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}`;
@@ -839,11 +842,12 @@ let winAt = store.get("windows", [["ms"]]);
 const isQ = g => g[0] === "q";
 if (!winAt.some(isQ)) winAt.unshift(["q"]);                // (kept without it: all to its right)
 const winKind = id => isSide(id) ? `side:${ctxSupps().findIndex(s => s.id === id)}` : id;
-const winOpen = () => new Map(["q", ...(schemeOpen() ? ["ms"] : []), ...PR.wins.filter(id => id !== "calc" || calcDocked())].map(id => [winKind(id), id === "calc" && calcDrag?.on ? CALC_PLACE : id]));   // (kind: id)
+const winOpen = () => new Map(["q", ...(schemeOpen() ? ["ms"] : []), ...(rulesOpen() ? ["mp"] : []), ...PR.wins.filter(id => id !== "calc" || calcDocked())].map(id => [winKind(id), id === "calc" && calcDrag?.on ? CALC_PLACE : id]));   // (kind: id)
 const winIn = (secs, open) => secs.map(s => s.filter(k => open.has(k)).map(k => open.get(k))).filter(g => g.length);   // (the ids open, by section)
-function winPlace(open) {                                  // (a sheet never open before: a tab with the sheets open)
-  const sheets = seen => winAt.findLast(s => !isQ(s) && s.some(k => k !== "ms" && k !== "calc" && seen(k)));
+function winPlace(open) {                                  // (a sheet never open before: a tab with the sheets open; the principles, after the scheme)
+  const sheets = seen => winAt.findLast(s => !isQ(s) && s.some(k => !["ms", "mp", "calc"].includes(k) && seen(k)));
   for (const k of open.keys()) if (!winAt.some(s => s.includes(k))) {
+    if (k === "mp") { const s = winAt.find(x => x.includes("ms")); s.splice(s.indexOf("ms") + 1, 0, k); continue; }
     const s = k !== "calc" && (sheets(x => open.has(x)) || sheets(() => true));
     if (s) s.push(k); else winAt.push([k]);
   }
@@ -856,7 +860,7 @@ const WIN_LEAST = 0.7, Q_LEAST = 500;
 const winPt = { q: 528, ms: 528, sides: 48 };              // (the question's and the scheme's as last drawn, pt; px beside a page in its section)
 let winsDrawn = "";                                        // (the sections as last drawn)
 const winSize = (g, z, most = PAGE.w) => Math.max(g.some(isCalc) ? calcWide() : 0, pagesSize(g.filter(id => !isCalc(id)), z, most));
-const pagesSize = (g, z, most) => !g.length ? 0 : Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
+const pagesSize = (g, z, most) => g.length > 1 && g.includes("mp") ? pagesSize(g.filter(id => id !== "mp"), z, most) : !g.length ? 0 : Math.ceil(Math.max(...g.map(id => winPt[id] || Math.min(most, Math.max(0, ...(sheetOf(id)?.pages || []).map(sheetPt))) || winPt.q)) * z + winPt.sides);   // (a larger sheet, a map: as A4)
 const winLeast = g => isQ(g) ? Math.max(Q_LEAST, winSize(g, WIN_LEAST)) : winSize(g, WIN_LEAST);
 const winGap = () => parseFloat(getComputedStyle($(".pr-work")).getPropertyValue("--gap"));
 function winRoom(n) {                                      // (for the question and n sections, their gaps taken off)
@@ -905,18 +909,19 @@ function showScheme(on) {                                  // (hidden, the marks
   $("#pr-progress").innerHTML = progressHtml();
   renderWins();
 }
+const SCHEME_WINS = { ms: "Marking scheme", mp: "Marking principles" };
 function winEl(id) {                                       // a window, drawn unless it is as it was
   if (isCalc(id)) return calcEl(id);
-  const s = id === "ms" ? null : sheetOf(id), was = winEls.get(id);
-  const key = s ? `${sheetNote(s)}<div class="pr-scroll">${sheetPages(s, prShown())}</div>` : `ms:${PR.run.id}:${PR.run.i}`;
+  const s = SCHEME_WINS[id] ? null : sheetOf(id), was = winEls.get(id);
+  const key = s ? `${sheetNote(s)}<div class="pr-scroll">${sheetPages(s, prShown())}</div>` : `${id}:${PR.run.id}:${PR.run.i}`;
   if (was?._key === key) return was;
   was?.remove();
-  const el = html(`<section class="panel pr-win" aria-label="${s ? esc(s.title) : "Marking scheme"}">${s ? key : schemeHtml()}</section>`).firstChild;
+  const el = html(`<section class="panel pr-win" aria-label="${s ? esc(s.title) : SCHEME_WINS[id]}">${s ? key : id === "ms" ? schemeHtml() : rulesHtml()}</section>`).firstChild;
   el._key = key;
   winEls.set(id, el);
   return el;
 }
-const winTab = (id, name, on) => `<span class="pr-wtab" role="presentation" data-v="${id}"><button role="tab" data-act="pr-tab" data-v="${id}" aria-selected="${on}">${icon("grip", "icon-grip")}<span>${esc(name)}</span></button><button class="pr-tabx" data-act="pr-close" data-v="${id}" aria-label="Close ${esc(name)}" title="Close">${icon("x")}</button></span>`;
+const winTab = (id, name, on) => `<span class="pr-wtab" role="presentation" data-v="${id}"><button role="tab" data-act="pr-tab" data-v="${id}" aria-selected="${on}">${icon("grip", "icon-grip")}<span>${esc(name)}</span></button>${id === "mp" ? "" : `<button class="pr-tabx" data-act="pr-close" data-v="${id}" aria-label="Close ${esc(name)}" title="Close">${icon("x")}</button>`}</span>`;
 const winScrolled = el => { for (const v of $$(".zm-view", el)) if (v._at) [v.scrollLeft, v.scrollTop] = v._at; };   // (taken off the page, or as tall as its page for a moment, a frame forgets its scroll)
 function renderWins({ still, dropped } = {}) {             // (still: nothing slides)
   const work = $(".pr-work");
@@ -924,7 +929,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   winsSettle();
   if (work._open && !still && prWide() && !matchMedia("(prefers-reduced-motion: reduce)").matches) winsFrom ??= { parts: winsLook(work), dropped };
   const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
-  const name = (id, tab) => { const s = id === "ms" ? { title: "Marking scheme" } : isCalc(id) ? { title: "Calculator" } : supps.find(x => x.id === id) || sheetOf(id);
+  const name = (id, tab) => { const s = SCHEME_WINS[id] ? { title: SCHEME_WINS[id] } : isCalc(id) ? { title: "Calculator" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? suppShort(s, years) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   const kept = prWide() ? [] : [...C.sheets, ...supps].map(s => s.id);   // (closed, a sheet keeps its scroll and zoom: a wide page's slide restyles it)
   const floats = PR.wins.includes("calc") && (calcDrag?.on || !calcDocked());
@@ -941,10 +946,14 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
       const put = el => { el.classList.toggle("fades", fades); el.classList.toggle("left", k < qAt); el.style.setProperty("--col", col); if (at.nextElementSibling !== el) at.after(el); at = el; };
       put(html(`<div class="panel panel-head pr-whead"><div class="pr-tabs" role="tablist">${g.map(id => winTab(id, name(id, g.length > 1), id === front)).join("")}</div>${iconbtn("x", "Close", 'data-act="pr-closeall"')}</div>`).firstChild);
       for (const id of g) {
-        const el = id === front ? winEl(id) : winEls.get(id);
+        const el = id === front || SCHEME_WINS[id] ? winEl(id) : winEls.get(id);
         if (!el) continue;
         put(el);
         el.classList.toggle("behind", id !== front);
+      }
+      if (g.includes("ms")) {                              // (Your marks under the principles too, in the scheme's section)
+        const marks = $(".pr-marks-panel", work), home = winEls.get(front === "mp" ? "mp" : "ms");
+        if (marks.parentElement !== home) home.append(marks);
       }
     }
   });
@@ -968,10 +977,11 @@ addEventListener("resize", () => { if ($(".pr-work")) requestAnimationFrame(() =
 function winsFit() {
   const work = $(".pr-work");
   if (!work) return;
-  const q = $(".pr-spanel .sheet", work), view = $(".pr-pages", work), ms = $(".pr-msdesk .sheet", work);
+  const q = $(".pr-spanel .sheet", work), view = $(".pr-pages", work), ms = $(".pr-msdesk .sheet", work), mp = $(".pr-mpdesk .sheet", work);
   if (view) Object.assign(winPt, { q: PAGE.w, sides: view.offsetWidth - roomOf(view) + 8 });   // (8: bdRestZ's)
   else if (q?._fit) Object.assign(winPt, { q: q._fit.w, sides: $(".pr-spanel", work).offsetWidth - sheetRoom(q) });
   if (ms?._fit) winPt.ms = ms._fit.w;
+  if (mp?._fit) winPt.mp = mp._fit.w;
   const groups = winGroups();
   if (JSON.stringify(groups) === winsDrawn) winsWidths(groups); else renderWins({ still: true });
   calcFit();

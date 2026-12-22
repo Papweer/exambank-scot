@@ -635,7 +635,7 @@ function fillDesks(root) {                                 // question and schem
       desk.innerHTML = "";
       const e = C.byId[id], base = browseKeep(e);
       if (scheme && q.type === "mcq") answeredInto(desk, q, e.answer, { pad: 20 });   // (the question, its answer boxed)
-      else if (scheme) schemeInto(desk, q, base, { pad: 14 });
+      else if (scheme) schemeOrRules(desk, q, base, { pad: 14 });
       else sheetInto(desk, drawQuestion(q, cutsOf(id, base)), { pad: 20 });
       if (desk.closest(".b-modal-box:not(.with-sheets)")) pvGrows(desk);
       fit(desk.parentElement);
@@ -739,7 +739,7 @@ function renderQuestion(main, id) {
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse());   // (its parts off the current course cut)
   if (tab === "question") sheetInto(desk, drawQuestion(q, cutsOf(id, base)));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
-  else schemeInto(desk, q, base, { pad: 14, cls: "scheme-sheet" });
+  else schemeOrRules(desk, q, base, { pad: 14, cls: "scheme-sheet" });
   qPaneShow();
 }
 
@@ -809,6 +809,20 @@ function schemeInto(desk, q, base, opts) {
   const { keep, ...how } = cutsOf(q.id, base), d = drawScheme(q, keep, how);
   if (d) sheetInto(desk, d, opts);
 }
+// in Browse's window and on a question's page, a switch over the scheme to its marking principles where it has both
+let rulesShown = null;                                     // (the question showing its principles: another opens on its scheme)
+function schemeOrRules(desk, q, base, opts) {
+  if (!ownRules(q)) return schemeInto(desk, q, base, opts);
+  const on = rulesShown === q.id;
+  desk.append(html(`<div class="q-rules" data-id="${esc(q.id)}">${tabs([["scheme", "Marking scheme"], ["principles", "Marking principles"]], on ? "principles" : "scheme", "q-rules", "choice")}</div>`));
+  if (on) sheetInto(desk, drawPrinciples(q), opts); else schemeInto(desk, q, base, opts);
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest('[data-act="q-rules"]');
+  if (!t) return;
+  rulesShown = t.dataset.v === "principles" ? t.closest(".q-rules").dataset.id : null;
+  redraw();
+});
 const filterOnCourse = (st = B) => !offChosen(st);   // (off-course parts hidden unless a topic off the course is chosen)
 const browseKeep = e => partsShown(e, filterMatch(), filterOnCourse());
 const partTags = p => `${p.routine === false ? ` <span class="tag demand" data-g="non">Non-routine</span>` : ""}${p.challenging ? ` <span class="tag">Challenging</span>` : ""}`;

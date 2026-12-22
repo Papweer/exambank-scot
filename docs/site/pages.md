@@ -373,10 +373,12 @@ lead-ins it sits under, and every unmarked part its mark covers. A question with
 Practice and the builder show the same parts.
 
 **Marking principles.** `principles.json` holds a social subject's general principles and question types once per
-revision; each question names its set and types (`q.principles`, `loadPrinciples`, `rulesOf`). Wherever a scheme is
-shown its types fold into a dashed line with Show (`drawScheme`, `principlesShown`); a question with no rows of its own
-(an essay marked by its grid alone, Higher English's) shows them open, with no line. The general principles are the
-builder's alone.
+revision; each question names its set and types (`q.principles`, `loadPrinciples`, `rulesOf`). Its types are a sheet of
+their own (`ownRules`, `drawPrinciples`): in Practice a tab beside the marking scheme
+([The windows](#the-windows-beside-the-questions-renderwins)), in Browse's window and on a question's page a switch over
+the scheme (`schemeOrRules`), each question opening on its scheme. A question with no rows of its own (an essay marked by
+its grid alone, Higher English's) has them as its scheme, with no tab or switch. The general principles are the builder's
+alone.
 
 ## A question's page
 
@@ -531,7 +533,8 @@ The marking scheme and the sheets (the course's, a question's supplementary shee
 on either side of the question or the paper, under the run bar.
 
 - **What is open.** `PR.wins` holds the open sheets' ids, in the order they were opened; the scheme (`ms`) is open where
-  the question's is shown (`schemeOpen`). Each run bar button opens and closes its own sheet (`winsToggle`), the
+  the question's is shown (`schemeOpen`), and its marking principles (`mp`) with it where it has both (`rulesOpen`). Your
+  marks is at the foot of the scheme, or of the principles while they're in front of it. Each run bar button opens and closes its own sheet (`winsToggle`), the
   questions' own together; a phone's one button opens and closes them all, named after the question's own (`paneName`)
   where the course has no sheets.
 - **Where each goes** (`winAt`, kept in the browser for every course, `qb-windows`): the sections in order, each its tabs
@@ -539,12 +542,12 @@ on either side of the question or the paper, under the run bar.
   number (`side:0`), so that the next question's open where the last one's were put. A closed window keeps its place.
   The question (`q`) is a section among them, never shared: those before it are on its left. An order kept without it has
   it first. Until one is dragged, all are on its right, the scheme has a section of its own, and a sheet not opened before
-  joins the sheets open (`winPlace`).
+  joins the sheets open, the principles the scheme (`winPlace`). The principles don't widen a section they share.
 - **Sections** (`winGroups`). From 1024 px there are as many as fit (`winFold`): the question and every window at its
   least width or more, the last two sections joined as tabs until they are, and parted again when there is room. With one
   on each side of the question, they join on its left. Narrower, all share one, under the question, or on a phone in its
   place.
-- **Tabs** (`winTab`). Every window has a tab, on its own or not, with its own close button. Only the one in front has
+- **Tabs** (`winTab`). Every window has a tab, on its own or not, with its own close button (the principles close with the scheme). Only the one in front has
   room for it; on another it shows over the end of the name, under the pointer or focused. A tab has a grip where it can
   be dragged. The one in front is the last brought there (`PR.recent`). Esc closes the sheets. On a phone the tabs have
   no close buttons: one Close shuts every window and shows the question.

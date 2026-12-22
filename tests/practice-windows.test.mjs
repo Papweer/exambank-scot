@@ -1,4 +1,4 @@
-import { web, until, idle, assert, PHONE } from "./site.mjs";
+import { web, until, shows, gone, idle, assert, PHONE } from "./site.mjs";
 
 // 2020 Paper 2 Question 2: a written question of one page
 const SET = "higher-physics/practice#s-ApC!!1";
@@ -287,3 +287,38 @@ for (const side of ["right", "left"])
       assert.ok(name === "opened" ? b.win >= 0 && b.win < a.wide : b.win === null, `${name}: the sheet ends ${b.win}`);
     }
   });
+
+// 2025 Paper 1 Questions 18 ("How fully", 10 marks) and 17 ("Explain the reasons", 8 marks), each marked by its type's
+// principles as well as its own scheme
+web("the marking principles are a tab beside the marking scheme, the marks under both", { at: "higher-history/practice#s-~modern_2025_p1_q18~modern_2025_p1_q17!!1" }, async page => {
+  const front = ".pr-win:not(.behind)", tab = v => `[data-act="pr-tab"][data-v="${v}"]`, bar = '[data-act="pr-pmark"][data-v="7"]';
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Candidates can gain marks in a number of ways", front);
+  await still(page);
+  const scheme = await box(page, `${front} .sheet`);
+  await page.click(tab("mp"));
+  await shows(page, "make a judgement about the extent", front);
+  await page.click(bar);
+  await page.click(tab("ms"));
+  await shows(page, "Candidates can gain marks in a number of ways", front);
+  await page.waitForSelector(`${bar}[aria-pressed="true"]`);
+  await still(page);
+  assert.deepEqual(await box(page, `${front} .sheet`), scheme, "the scheme is as it was");
+  await page.click(tab("mp"));
+  await page.keyboard.press("ArrowRight");
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Award", front);
+  await page.click(tab("mp"));
+  await shows(page, "make a number of points that make the issue plain", front);
+  await page.click('[data-act="pr-scheme"]');
+  await gone(page, ".pr-win");
+});
+
+// 2026 Directed writing, whose grid is all its scheme
+web("a question marked by its grid alone has it in the marking scheme's tab", { at: "higher-french/practice#s-~modern_2026_p2_q1!!1" }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Candidates must address each of the six related bullet points", ".pr-win");
+  assert.equal(await page.locator('[data-act="pr-tab"]').count(), 1, "one tab");
+});
