@@ -35,7 +35,7 @@ function edPasteFrom(dt, point = null) {
   edPlace({ t: "group", w, h, children: objs }, h, at, { unwrap: true });   // (one block: what comes after moved under it all)
 }
 function edPasteWords(paras, at) {                          // words pasted: a new text, as wide as the room
-  const style = edStyle(at.fk), o = { t: "text", w: Math.round(at.room), paras: paras.map(atoms => ({ runs: txRuns(atoms.map(a => ({ ...a })), new Set()) })) };
+  const style = edStyle(at.fk), o = { t: "text", w: Math.round(at.room), paras: paras.map(atoms => ({ ...(atoms.some(a => a.tab) && { hang: TX_HANG }), runs: txRuns(atoms.map(a => ({ ...a })), new Set()) })) };
   txReflow(o, style);
   edPlace(o, textBox(o, style), at);
 }

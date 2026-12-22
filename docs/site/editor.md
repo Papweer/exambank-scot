@@ -286,32 +286,41 @@ was takes back its stored lines (`ET.startParas`). See [rendering.md](rendering.
 
 | Key | Does |
 |---|---|
-| Enter | A new paragraph |
+| Enter | A new paragraph; in a list, its next bullet or number; in an empty bullet, the list's end |
 | Shift+Enter | A forced break |
 | Backspace at a paragraph's start | Joins it to the one before |
+| Backspace at the start of a bullet's words | Removes the bullet |
 | ↑ and ↓ | The line above or below at the same place (`txVertical`) |
 | ← and →, with Shift to select | A formula counts as one character (`txOverFormula`), and is lit when selected (`txCeMarks`) |
 | Ctrl+B, I, U | Bold, italic, underline |
 | Ctrl+. and Ctrl+, | Superscript and subscript |
 | Ctrl+M | A formula at the caret |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo |
-| Esc | Stop typing |
+| Esc | Closes an open menu, else stops typing |
 | Tab | In a cell: the next |
 
 **The text tools** (`edTextTools`), in the third row: B, I, U, superscript, subscript, Code (computing courses), Inline
-formula, Symbols, Aa (size and colour), alignment (`txAlignHtml`). No Done: a click away or Esc ends typing. Highlighted
+formula, Symbols, Aa (size and colour), Bulleted list, alignment (`txAlignHtml`), which sets the paragraphs of the
+selection (the panel's Alignment sets the whole text). No Done: a click away or Esc ends typing. Highlighted
 words bring a compact bar of B, I, U, superscript, subscript and Code (`txSelBar`). A style toggled with nothing highlighted applies to what is typed next.
 
 - **Code** sets words in sqa-code (`font: "code"`). On `font: "serif"` words it sets plain text. `font: "scheme"` is
   plain text to the editor (`txFaced`).
-- **Typing aids**, always on: "." between digits becomes "·" where the question prints points so; "^" starts a superscript and "_" a
-  subscript until a space (twice gives the character); "-" in a superscript run is "−"; "3x10^" becomes "3 × 10" with a power to
-  come. Ctrl+Z undoes an aid.
-- **Symbols** (`TX_SYMBOLS`): signs and units; reaction arrows, as text; step numbers ① to ⑳.
+- **Lists.** A list's paragraph starts with a mark ("•", "–", "1.") and a tab to its `hang` (`txMark`). The button puts
+  a bullet on the selection's paragraphs or removes it (`txToggleList`). A tab brings a hanging indent with it, the
+  question's other lists' or `TX_HANG`, and takes it away when removed (`txWrite`). Later numbers aren't changed.
+- **Typing aids**, off in Code: "." between digits becomes "·" where the question prints points so; "^" starts a
+  superscript until a space (twice gives the character), and so "_" a subscript in a course with formulas
+  (`hasFormulas`), where twice gives "__" and a row of them stays; "-" in a superscript run is "−"; "3x10^" becomes
+  "3 × 10" with a power to come. Ctrl+Z undoes an aid.
+- **Symbols** (`txSymbols`): a common row, then rows by the course's family: a language's letters (`TX_LETTERS`), signs,
+  Greek, Chemistry's reaction arrows as text, and step numbers ① to ⑳.
 - **Size and colour**: size, scale (`sx`, `sy`), colour, `hang` (`txSetChar`, `txCharPop`). A value as the text's own is
   no setting.
 - **Copy and paste in a text** (`txRich`, `txPaste`): Copy's words paste as copied, styles and formulas kept; words from
-  elsewhere come in the style at the caret, a paragraph a line, a `$…$` a formula (`txParse`; "$5 and $6" stays words).
+  elsewhere come in the style at the caret, a paragraph a line, a `$…$` a formula ("$5 and $6" stays words), a bullet
+  or a number and a tab a list's mark (`txParse`). Lines with no marks go on with the list they're pasted in. A paste is
+  one undo step.
 
 **The hidden settings stay.** A typed character takes the style before the caret, carried by each atom (`TX_STYLE`). A
 paragraph's tracking and `kern: 0` stay through any edit. A sign's variant is one character with its sign (`txChars`).

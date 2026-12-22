@@ -202,6 +202,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-ce { position: absolute; z-index: 3; outline: none; caret-color: var(--accent, #3050ff); color: #000; font-family: sqa-font; font-kerning: normal; font-variant-ligatures: none; text-rendering: geometricPrecision;
          -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; white-space: pre; }
 .ed-cel { position: absolute; white-space: pre; }
+.ed-cet { display: inline-block; }                         /* (a list's tab) */
 .ed-selbar { position: fixed; z-index: var(--z-tools); }                /* (words highlighted: the compact text tools by them) */
 .ed-selbar .ed-tb { width: var(--ctl); height: var(--ctl); font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
 .ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }

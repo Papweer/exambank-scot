@@ -195,6 +195,8 @@ breaks (`txAtoms`). `txRuns` writes them back, ending a run where its letters ch
   too-long word has a line to itself.
 - **Tolerance.** A line may run `TX_OVER` past, so a changed digit moves nothing. Re-setting passes the width less 1 pt.
 - `txReflow(o, style)` breaks all lines at a new width, forced breaks staying.
+- **Tabs.** `txMeasure` and `txFurthest` count a tab's gap only when given `hang`, as the editor does. Re-setting
+  (`reset/fit.ts`) doesn't pass it.
 
 ## Compaction (compact.js)
 

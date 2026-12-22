@@ -925,7 +925,7 @@ function edKey(ev) {                                        // (in the capture p
     return;
   }
   if (ET) {                                                 // (typing: the text's own keys; the focus off it, undo and redo still go)
-    if (esc) txEnd();
+    if (esc) { if ($(".ed-poplayer")) edPopClose(); else txEnd(); }
     const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
     if (mod && (k === "z" || k === "y") && !ev.target.closest?.(".ed-ce, input, select, textarea")) { ev.preventDefault(); return k === "y" || ev.shiftKey ? txRedo() : txUndo(); }
     return;

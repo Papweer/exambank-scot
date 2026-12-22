@@ -7,8 +7,8 @@
 // where the printed one is, so the browser's caret, selection handles, magnifier, spelling, autocorrect and dictation
 // work; the editor still makes every change (it re-breaks the lines and draws the copy again). The text's tools are in
 // the toolbar's row; words highlighted bring a compact bar of them. Formulas open in a visual editor (MathLive), what
-// they print as drawn by MathJax (edmaths.js), LaTeX on the side. Typing aids, always on (no switch since 2026-11-03):
-// "." between digits is the papers' decimal point "·"; ^ and _ start a superscript or subscript run (to a space);
+// they print as drawn by MathJax (edmaths.js), LaTeX on the side. Typing aids, off in Code:
+// "." between digits is the papers' decimal point "·"; ^ and _ (where the course has formulas) start a script's run (to a space);
 // "-" in a superscript run is the papers' minus; "x10^" is "× 10" with a superscript power. Ctrl+Z undoes one.
 
 const { textWidth, size: txSize, paraStyle, isRtl, alignOf, setAlign } = CORE.layout;
@@ -20,11 +20,46 @@ const { txChars, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txL
 const txShift = (soft, at, n) => new Set([...soft].filter(i => n >= 0 || i <= at || i > at - n).map(i => i > at ? i + n : i));
 // A paragraph's content (its characters with their styles, a formula, a break by force): typed back to what it was
 // when the typing began, it takes back its lines as they were.
-const txContent = atoms => atoms.map(a => a.c === " " ? " " : a.c != null ? `${a.c}\u0001${txKey(a.st)}` : JSON.stringify(a)).join("\u0002");   // (a space's style is not seen)
+const txContent = (atoms, hang = 0) => `${hang}\u0003` + atoms.map(a => a.c === " " ? " " : a.c != null ? `${a.c}\u0001${txKey(a.st)}` : JSON.stringify(a)).join("\u0002");   // (a space's style is not seen)
+// (soft null: every line broken again, as its indent changed)
 function txWrite(o, p, atoms, soft, from, st) {             // a paragraph's atoms back into its runs, re-broken
-  const para = o.paras[p], bare = txBareBreaks(o), was = ET?.startParas?.get(txContent(atoms));
-  para.runs = was ? JSON.parse(was) : txRuns(atoms, txRebreak(atoms, soft, from, o.w, para.hang || 0, paraStyle(st, para)), bare);
+  const para = o.paras[p], bare = txBareBreaks(o), tabbed = atoms.some(a => a.tab);
+  if (para.hang && !tabbed && para.runs.some(r => r.tab)) { delete para.hang; soft = null; }   // (a list's indent goes with its tab,
+  else if (tabbed && !para.hang) { para.hang = txListHang(o); soft = null; }                   //  and comes with one)
+  const was = ET?.startParas?.get(txContent(atoms, para.hang));
+  para.runs = was ? JSON.parse(was) : txRuns(atoms, soft ? txRebreak(atoms, soft, from, o.w, para.hang || 0, paraStyle(st, para)) : new Set(), bare);
+  if (!was && !soft) txReflow({ ...o, paras: [para] }, st, bare);
   return para;
+}
+
+// ---------- lists: a paragraph that starts with a mark ("•", "–", "1.") and a tab to its hanging indent ----------
+const TX_HANG = 18;                                         // pt: most lists' in the papers
+const txListHang = o => [o, ...(ET ? objectsIn(edObjects(ET.ref.fk, ED.q)) : [])].flatMap(t => t.paras || []).find(p => p.hang && p.runs.some(r => r.tab))?.hang || TX_HANG;
+function txMark(atoms) {                                    // {n: its atoms, the tab with them; s: the mark}, or null
+  const t = atoms.findIndex(a => a.tab), s = t > 0 && atoms.slice(0, t).map(a => a.c ?? "\ufffc").join("").trim();
+  return s && /^([^\p{L}\p{N}\s\ufffc]|\d{1,2}[.)])$/u.test(s) ? { n: t + 1, s } : null;
+}
+const txBulleted = atoms => { const m = txMark(atoms); return !!m && !/\d/.test(m.s); };
+function txNextMark(atoms, m) {                             // the mark after it: the same bullet, or the next number
+  const n = /^(\d+)(.)$/.exec(m.s);
+  return n ? [...txChars(`${+n[1] + 1}${n[2]}`).map(c => ({ c, st: { ...atoms[0].st } })), { tab: 1 }] : atoms.slice(0, m.n).map(a => ({ ...a }));
+}
+function txToggleList() {                                   // the paragraphs of the selection bulleted, or no longer
+  txEdit((o, st) => {
+    const [A, B] = txRange(), at = {};
+    const some = o.paras.map((para, p) => ({ p, atoms: txAtoms(para).atoms })).slice(A.p, B.p + 1).filter(x => A.p === B.p || x.atoms.length);
+    const off = some.every(x => txBulleted(x.atoms));
+    for (const { p, atoms } of some) {
+      const cut = txMark(atoms)?.n || 0, { b, i, u, sup, sub, ...st1 } = atoms[cut]?.st || (cut ? atoms[0].st : txStyleAt(o, { p, i: 0 }));
+      if (sup || sub) delete st1.size;
+      if (st1.font === "code") delete st1.font;
+      const mark = off ? [] : [{ c: "•", st: st1 }, { tab: 1 }];
+      atoms.splice(0, cut, ...mark);
+      txWrite(o, p, atoms, null, 0, st);
+      at[p] = i => Math.max(mark.length, i - cut + mark.length);
+    }
+    for (const end of ["a", "f"]) if (at[ET[end].p]) ET[end] = { p: ET[end].p, i: at[ET[end].p](ET[end].i) };
+  });
 }
 
 // ---------- positions: {p, i} (a paragraph, an atom before which the caret stands) ----------
@@ -59,7 +94,7 @@ const txCollapsed = () => !txCmp(ET.a, ET.f);
 function txStyleAt(o, pos) {                                // what typing at a place takes: the character before it, or after
   if (ET.style) return ET.style;
   const { atoms } = txAtoms(o.paras[pos.p]);
-  const near = (pos.i > 0 && "c" in (atoms[pos.i - 1] || {})) ? atoms[pos.i - 1] : "c" in (atoms[pos.i] || {}) ? atoms[pos.i] : null;
+  const near = [atoms[pos.i - 1], atoms[pos.i], atoms[pos.i - 1]?.tab && atoms[pos.i - 2]].find(a => a && "c" in a);   // (after a list's tab: its mark's)
   return near ? { ...near.st } : {};
 }
 // The words between two places, rich: each paragraph's atoms, their styles and formulas (o's whole: no places given);
@@ -70,9 +105,15 @@ function txRich(o, A = { p: 0, i: 0 }, B = { p: o.paras.length - 1, i: txLen(o, 
   return out;
 }
 const txPlain = paras => paras.map(atoms => atoms.map(x => x.c ?? (x.tex != null ? `$${x.tex}$` : x.br ? "\n" : x.tab ? "\t" : "")).join("")).join("\n");
-// Plain text as paragraphs of atoms in a style, a $…$ in it a formula (as Copy writes one; "$5 and $6" is words)
-const txParse = (str, st) => str.replace(/\r\n?/g, "\n").split("\n")
-  .map(line => line.split(/\$([^$\s](?:[^$\n]*[^$\s])?)\$/).flatMap((s, k) => k % 2 ? [{ tex: s }] : txChars(s).map(c => ({ c, st }))));
+// Plain text as paragraphs of atoms in a style, a $…$ in it a formula (as Copy writes one; "$5 and $6" is words), a bullet
+// or a number and a tab a list's mark (Word's bullets are "•", "o" and characters of its own); any other tab is spaces,
+// as a text has one tab stop
+const txParse = (str, st) => str.replace(/\r\n?/g, "\n").split("\n").map(line => {
+  const m = /^\s*(?:([•●◦▪\uf0b7\uf0a7])\s+|([·o])\t\s*|([-–]|\d{1,2}[.)])\t\s*)/.exec(line);
+  const mark = m ? [...txChars(m[3] || (m[1] === "▪" ? "▪" : "•")).map(c => ({ c, st })), { tab: 1 }] : [];
+  const words = (m ? line.slice(m[0].length) : line.replace(/^\t+/, t => "    ".repeat(t.length))).replace(/\t/g, " ");
+  return [...mark, ...words.split(/\$([^$\s](?:[^$\n]*[^$\s])?)\$/).flatMap((s, k) => k % 2 ? [{ tex: s }] : txChars(s).map(c => ({ c, st })))];
+});
 
 // ---------- changes to the text (each one step of undo, a run of typing one) ----------
 function txEdit(fn, merge = null) {                         // (the question copied for undo once a run of typing, not each key)
@@ -109,9 +150,10 @@ function txDelete(o, st, A, B) {                            // the text between 
     txWrite(o, A.p, pa.atoms, txShift(pa.soft, A.i, -(B.i - A.i)), A.i, st);
     return A;
   }
-  const pb = txAtoms(o.paras[B.p]);
-  const atoms = [...pa.atoms.slice(0, A.i), ...pb.atoms.slice(B.i)];
-  const soft = new Set([...[...pa.soft].filter(i => i < A.i), ...[...pb.soft].filter(i => i > B.i).map(i => A.i + i - B.i)]);
+  const pb = txAtoms(o.paras[B.p]), from = A.i ? Math.max(B.i, txMark(pb.atoms)?.n || 0) : B.i;   // (a list's mark stays only where it still starts a paragraph)
+  const atoms = [...pa.atoms.slice(0, A.i), ...pb.atoms.slice(from)];
+  const soft = new Set([...[...pa.soft].filter(i => i < A.i), ...[...pb.soft].filter(i => i > from).map(i => A.i + i - from)]);
+  if (!A.i) { const { hang } = o.paras[B.p], tab = a => a.tab; if (hang && (atoms.some(tab) || !pb.atoms.some(tab))) o.paras[A.p].hang = hang; else delete o.paras[A.p].hang; }   // (what is left is the second's)
   o.paras.splice(A.p + 1, B.p - A.p);
   txWrite(o, A.p, atoms, soft, A.i, st);
   return A;
@@ -126,7 +168,20 @@ function txInsertAtoms(list, merge = "type") {
   }, merge);
 }
 function txInsertParas(paras) {                             // (pasted: the first paragraph at the caret, each after it a new one)
-  paras.forEach((atoms, k) => { if (k) txSplit(); if (atoms.length) txInsertAtoms(atoms.map(a => ({ ...a })), "paste"); });
+  txEdit((o, st) => {
+    let at = txDelete(o, st, ...txRange());
+    const marked = paras.some(txMark);                      // (with no list of its own, it goes on with the one it's put in)
+    paras.forEach((list, k) => {
+      const own = txMark(list);
+      if (k) at = txSplitAt(o, st, at, list.length > 0 && !marked);
+      if (own && at.i) list = list.slice(own.n);            // (a list's mark only at a paragraph's start)
+      const { atoms, soft } = txAtoms(o.paras[at.p]);
+      atoms.splice(at.i, 0, ...list.map(a => ({ ...a })));
+      txWrite(o, at.p, atoms, txShift(soft, at.i, list.length), at.i, st);
+      at = { p: at.p, i: at.i + list.length };
+    });
+    ET.a = ET.f = at;
+  });
 }
 // Pasted or dropped in: Copy's words as copied, their styles and formulas (edClipFor), else the clipboard's text in the
 // style at the caret
@@ -139,27 +194,32 @@ function txPaste(dt) {
 function txInsertText(str) {
   const o = txObj();
   if (!o || !str) return;
-  str = str.replace(/\r\n?/g, "\n");
-  if (str.includes("\n")) {                                 // (pasted lines: paragraphs)
-    str.split("\n").forEach((line, k) => { if (k) txSplit(); if (line) txInsertText(line); });
-    return;
-  }
   if (str.length === 1 && txAid(o, str)) return;
   const A = txMin(ET.a, ET.f), first = !txCollapsed() && txAtoms(o.paras[A.p]).atoms[A.i];   // (over a selection: its first character's style)
   const st = first && "c" in first && !ET.style ? { ...first.st } : txStyleAt(o, A);
-  txInsertAtoms(txChars(str).map(c => ({ c, st })));
+  const lines = str.split(/\r\n?|\n/).map(line => txChars(line).map(c => ({ c, st })));
+  if (lines.length > 1) txInsertParas(lines); else txInsertAtoms(lines[0]);
 }
 function txAid(o, c) {                                      // the typing aids (each its own undo step after the plain key)
   const at = txMin(ET.a, ET.f), { atoms } = txAtoms(o.paras[at.p]), prev = atoms[at.i - 1];
   const st = txStyleAt(o, at);
+  if (st.font === "code") return false;
   if (c === "." && prev?.c && /\d/.test(prev.c) && txUsesMiddleDot()) {
     txInsertAtoms([{ c: ".", st }]);
     txEdit((o2, s2) => { const x = txAtoms(o2.paras[at.p]); x.atoms[at.i] = { c: "·", st }; txWrite(o2, at.p, x.atoms, x.soft, at.i, s2); });
     ET.hint = "· the papers' decimal point (Ctrl+Z for a full stop)";
     return true;
   }
-  if (c === "^" || c === "_") {
-    if (ET.aidScript) { ET.style = null; ET.aidScript = false; ET.hint = ""; return false; }   // (typed twice: the character itself)
+  const aided = ET.aidScript && ET.style, over = () => { ET.style = null; ET.aidScript = null; ET.hint = ""; };   // (aided: a run an aid started, the caret still in it)
+  if (c === "^" || (c === "_" && hasFormulas())) {
+    if (aided) {                                            // (typed twice: the character itself; "_" twice is a gap's start, both kept)
+      const twice = c === "_" && ET.aidScript.c === c && !txCmp(ET.aidScript.at, at) && ET.style.sub, { sup, sub, ...rest } = ET.style;
+      over();
+      if (!twice) return false;
+      txInsertAtoms([{ c, st: rest }, { c, st: rest }]);
+      return true;
+    }
+    if (c === "_" && prev?.c === "_") return false;
     const tail = atoms.slice(Math.max(0, at.i - 7), at.i).map(a => a.c ?? "").join("");
     const m = c === "^" && /\d ?[x*] ?10$/.exec(tail);
     if (m) {                                                // "x10^": "× 10" and a superscript power
@@ -169,12 +229,12 @@ function txAid(o, c) {                                      // the typing aids (
     }
     const { sup, sub, ...rest } = st;
     ET.style = { ...rest, ...(c === "^" ? { sup: 1 } : { sub: 1 }) };
-    ET.aidScript = true;
-    ET.hint = c === "^" ? "Superscript (Space to end it, or ^ again to type ^)" : "Subscript (Space to end it, or _ again to type _)";
+    ET.aidScript = { c, at: txMin(ET.a, ET.f) };
+    ET.hint = c === "^" ? "Superscript (Space to end it, or ^ again to type ^)" : "Subscript (Space to end it, or _ again to type __)";
     txDraw();
     return true;
   }
-  if (c === " " && ET.aidScript) { const { sup, sub, ...rest } = ET.style || {}; ET.style = null; ET.aidScript = false; ET.hint = ""; txInsertAtoms([{ c: " ", st: rest }]); return true; }
+  if (c === " " && aided) { const { sup, sub, ...rest } = ET.style; over(); txInsertAtoms([{ c: " ", st: rest }]); return true; }
   if (c === "-" && (st.sup || st.sub)) { txInsertAtoms([{ c: "−", st }]); return true; }   // (the papers' minus)
   return false;
 }
@@ -188,23 +248,30 @@ function txUsesMiddleDot() {                                // does this questio
   txDotCache.set(ED.id, dot || stop ? dot > stop : year <= 2020);
   return txDotCache.get(ED.id);
 }
-function txSplit() {                                        // Enter: a new paragraph
+// A paragraph parted in two at a place; listed: the second takes the list's next mark. The place it starts at
+function txSplitAt(o, st, at, listed) {
+  const para = o.paras[at.p], { atoms, soft } = txAtoms(para), m = txMark(atoms), i = m && at.i < m.n ? 0 : at.i;   // (in its mark: before it)
+  const mark = listed && m && i ? txNextMark(atoms, m) : [];
+  o.paras.splice(at.p + 1, 0, { ...para });                 // (its runs with it: txWrite sees a list's tab gone)
+  if (atoms.some(a => a.tab) && !atoms.slice(0, i).some(a => a.tab)) delete para.hang;
+  para.runs = txRuns(atoms.slice(0, i), new Set([...soft].filter(k => k < i)));
+  txWrite(o, at.p + 1, [...mark, ...atoms.slice(i)], new Set([...soft].filter(k => k > i).map(k => k - i + mark.length)), 0, st);
+  return { p: at.p + 1, i: mark.length };
+}
+function txSplit() {                                        // Enter: a new paragraph, a list's next; in a list's empty one, its end
   txEdit((o, st) => {
-    const at = txDelete(o, st, ...txRange());
-    const para = o.paras[at.p], { atoms, soft } = txAtoms(para);
-    const second = { ...para, runs: [] };
-    o.paras.splice(at.p + 1, 0, second);
-    para.runs = txRuns(atoms.slice(0, at.i), new Set([...soft].filter(i => i < at.i)));
-    txWrite(o, at.p + 1, atoms.slice(at.i), new Set([...soft].filter(i => i > at.i).map(i => i - at.i)), 0, st);
-    ET.a = ET.f = { p: at.p + 1, i: 0 };
+    const at = txDelete(o, st, ...txRange()), { atoms } = txAtoms(o.paras[at.p]);
+    if (txMark(atoms)?.n === atoms.length) { txWrite(o, at.p, [], null, 0, st); ET.a = ET.f = { p: at.p, i: 0 }; }
+    else ET.a = ET.f = txSplitAt(o, st, at, true);
   });
 }
 function txBreak() { txInsertAtoms([{ br: 1 }], null); }    // Shift+Enter: a forced line break
 function txBackspace(word = false) {
   const o = txObj();
   if (!txCollapsed()) return txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, ...txRange()); }, "type");
-  const at = ET.f;
+  const at = ET.f, mark = at.i && txMark(txAtoms(o.paras[at.p]).atoms);
   if (at.i === 0 && at.p === 0) return;
+  if (mark && at.i <= mark.n) return txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, { p: at.p, i: 0 }, { p: at.p, i: mark.n }); });   // (a list's mark goes whole)
   const from = at.i === 0 ? { p: at.p - 1, i: txLen(o, at.p - 1) } : { p: at.p, i: word ? txWordStart(o, at) : at.i - 1 };
   txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, from, at); }, "type");
 }
@@ -321,7 +388,7 @@ function txBegin(ref, at = null, how = "point") {
   if (how === "all") { ET.a = { p: 0, i: 0 }; ET.f = last; }
   else if (at) { const F = txFrame(), l = txLocal(F, at.x, at.y), G = txGeom(); ET.a = ET.f = txPosAt(G, l.x, l.y); if (how === "word") txSelectWord(); }
   else ET.a = ET.f = last;
-  ET.startParas = new Map(o.paras.map(p => [txContent(txAtoms(p).atoms), JSON.stringify(p.runs)]));
+  ET.startParas = new Map(o.paras.map(p => [txContent(txAtoms(p).atoms, p.hang), JSON.stringify(p.runs)]));
   edPageSelected();
   txCeMount();
   txDraw();
@@ -404,7 +471,7 @@ function txKeydown(ev) {                                    // keys while typing
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? txRedo() : txUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return txRedo(); }
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
-  if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return txEnd(); }   // (the text stays picked: not up a level too)
+  if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return $(".ed-poplayer") ? edPopClose() : txEnd(); }   // (a menu over it first; the text stays picked: not up a level too)
   if (ev.key === "Tab") { ev.preventDefault(); if (ET.cell) { txEnd(); if (tbTab(ev.shiftKey ? -1 : 1)) tbTypeIn(ED.tbSel, ED.tbSel); } }   // (in a table: the next cell)
 }
 // ↑ and ↓: the line above or below, wrapped or not and across paragraphs, at the same place across (the place the first
@@ -509,23 +576,27 @@ function txCeRender() {                                     // the lines as the 
   const m = getMetrics().Regular, a = m.ascent / m.upem, d = -m.descent / m.upem;
   ce.innerHTML = G.lines.map(L => {
     const { soft } = txAtoms(o.paras[L.p]);
+    let edge = L.rtl ? L.x + L.width : L.x;                 // (where the last run drawn ends: a tab is as wide as from there to what comes next)
+    const tabTo = (i, x) => { const w = Math.max(0, L.rtl ? edge - x : x - edge); return L.atoms[i]?.tab && i >= L.s && i < L.e ? `<span class="ed-cet" data-a="${i}" style="width:${w}px;tab-size:${w}px">\t</span>` : ""; };
     let wordsBefore = false;                                // (a run of words just drawn: a caret has a text to stand in before what comes next)
     const spans = L.runs.map(pr => {
       const r = pr.run, s0 = L.starts.get(r), sz = txSize(r, st), guard = wordsBefore ? "" : txCeGuard(s0);
+      const tab = tabTo(s0 - 1, L.rtl ? pr.x + pr.width : pr.x);
       wordsBefore = "s" in r;
+      edge = L.rtl ? pr.x : pr.x + pr.width;
       if ("tex" in r) {                                     // (a formula: its box no height on the line, its drawing hung from the baseline
         const mb = mathsBox(r, sz);                         //  as the page draws it: one taller than the line moved its words down as
                                                             //  typing began)
         const place = `height:${mb ? mb.h + mb.d : sz}px;bottom:${-(mb?.d || 0)}px`, [before, after] = txFormulaFree(L.atoms, soft, s0);
-        const edge = (side, free) => free ? `<b class="ed-cemb ${side}" style="${place}"></b>` : "";   // (where a click puts the caret: txCeEdge)
-        return `${guard}<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px"><i style="${place}">${mb?.svg || ""}</i>${edge("l", before)}${edge("r", after)}</span>`;
+        const side = (side, free) => free ? `<b class="ed-cemb ${side}" style="${place}"></b>` : "";   // (where a click puts the caret: txCeEdge)
+        return `${tab}${guard}<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px"><i style="${place}">${mb?.svg || ""}</i>${side("l", before)}${side("r", after)}</span>`;
       }
       if (!("s" in r)) return "";
       const shift = CORE.layout.scriptShift(r, st), sx = r.sx ?? 1, sy = r.sy ?? 1, scaled = sx !== 1 || sy !== 1;
       // (an underline where the page draws it, the font's: piece.js; not sqa-code's, which has none)
       const scale = scaled ? `display:inline-block;transform:scale(${sx},${sy});transform-origin:0 ${txBaselineIn(r, sz)}px;margin-right:${pr.width - pr.width / sx}px;` : "";   // (as the page draws it, about its baseline)
-      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? `text-decoration:underline;${r.font !== "code" ? "text-underline-position:from-font;text-decoration-thickness:from-font;" : ""}` : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
-    }).join("") + (L.runs.at(-1) && "tex" in L.runs.at(-1).run ? txCeGuard(L.starts.get(L.runs.at(-1).run) + 1) : "");
+      return `${tab}<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? `text-decoration:underline;${r.font !== "code" ? "text-underline-position:from-font;text-decoration-thickness:from-font;" : ""}` : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
+    }).join("") + (L.runs.at(-1) && "tex" in L.runs.at(-1).run ? txCeGuard(L.starts.get(L.runs.at(-1).run) + 1) : "") + tabTo(L.e - 1, L.rtl ? L.x : L.x + L.width);
     const top = L.baseline - txBaselineIn({}, st.size), unkerned = o.paras[L.p]?.kern === 0;   // (a paragraph printed unkerned, as the page sets it)
     return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="${L.rtl ? `direction:rtl;right:${o.w - L.x - L.width}px` : `left:${L.x}px`};top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
   }).join("");
@@ -575,7 +646,7 @@ function txCeDom(pos) {                                     // ours to a place i
     const a = +sp.dataset.a;
     if (sp.classList.contains("ed-cez")) { if (pos.i === a) return { node: sp.firstChild, off: sp.nextSibling ? 0 : 1 }; continue; }   // (the side the browser's keys go on from)
     const len = sp.classList.contains("ed-cem") ? 1 : txChars(sp.textContent).length;
-    if (pos.i < a || pos.i > a + len) continue;
+    if (pos.i < a || pos.i > a + len || (sp.classList.contains("ed-cet") && pos.i > a && sp.nextSibling)) continue;   // (after a tab: in the words after it)
     if (sp.classList.contains("ed-cem")) { const k = [...line.childNodes].indexOf(sp); return { node: line, off: k + (pos.i > a ? 1 : 0) }; }
     const t = sp.firstChild;
     return { node: t || sp, off: t ? txChars(t.data).slice(0, pos.i - a).join("").length : 0 };
@@ -640,7 +711,7 @@ function txCeReconcile() {                                  // an input method's
   for (const line of ET.ce.querySelectorAll(".ed-cel")) {
     const p = +line.dataset.p, s = +line.dataset.s, e = +line.dataset.e, { atoms } = txAtoms(o.paras[p]);
     const now = [...line.childNodes].map(n => n.nodeType === 3 ? n.data : n.classList?.contains("ed-cem") ? "\ufffc" : n.nodeName === "BR" ? "" : n.textContent).join("").replace(/\u200b/g, "");
-    const was = atoms.slice(s, e).filter(a => !a.v).map(a => a.c ?? (a.br ? "" : "\ufffc")).join("");   // (a virtual space is not drawn)
+    const was = atoms.slice(s, e).filter(a => !a.v).map(a => a.c ?? (a.br ? "" : a.tab ? "\t" : "\ufffc")).join("");   // (a virtual space is not drawn)
     if (now === was) continue;
     const A = txChars(was), B = txChars(now);
     let k = 0; while (k < A.length && k < B.length && A[k] === B[k]) k++;
@@ -655,11 +726,23 @@ function txCeReconcile() {                                  // an input method's
 }
 
 // ---------- the text tools (edpage.js shows them in the toolbar's row while a text is typed in) ----------
-const TX_SYMBOLS = [                                        // (rows: signs and units, a reaction's arrows, a step's number)
-  ["Signs", ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "⁻¹", "²", "³"]],
-  ["Reactions", ["⇌", "→", "←", "↔"]],                       // (chemistry's equations are text: sqa-font's arrows, as printed)
-  ["Steps", Array.from({ length: 20 }, (_, i) => String.fromCodePoint(0x2460 + i))],   // (① to ⑳: sqa-font draws them)
-];
+const TX_LETTERS = {                                        // (by a course's language, as its id ends)
+  french: "éèêëàâçîïôùûüœæÉÈÊÀÇÔŒ«»", german: "äöüßÄÖÜ„“", spanish: "áéíóúüñÁÉÍÓÚÑ¿¡", italian: "àèéìòùÀÈÉÌÒÙ",
+  "gaelic-learners": "àèìòùÀÈÌÒÙ", latin: "āēīōūĀĒĪŌŪ",
+};
+function txSymbols() {                                      // the rows a course's symbols are in: [name, symbols]
+  const fam = C.profile.family, letters = Object.entries(TX_LETTERS).find(([k]) => C.id.endsWith(`-${k}`))?.[1], science = hasFormulas() && fam !== "mathematics";
+  return [
+    ["Common", [..."£€•–—…½°×÷"]],
+    letters && ["Letters", [...letters]],
+    fam === "mathematics" && ["Mathematics", [..."−±·≤≥≠≈√∞∴⇒→∠∫∑", "⁻¹", "²", "³"]],
+    fam === "mathematics" && ["Greek", [..."αβγδθλμπρσφωΔΣΩ"]],
+    fam === "computing" && ["Signs", [..."≤≥≠→←"]],
+    science && ["Signs", [..."·−±≈→ΩμλθΔπρ", "⁻¹", "²", "³"]],
+    C.id.endsWith("-chemistry") && ["Reactions", [..."⇌→←↔"]],   // (its equations are text: sqa-font's arrows, as printed)
+    science && ["Steps", Array.from({ length: 20 }, (_, i) => String.fromCodePoint(0x2460 + i))],   // (① to ⑳: sqa-font draws them)
+  ].filter(Boolean);
+}
 // A character's size, colour and scale (sx and sy as one), on the selection or what is typed next, and the indent of the
 // paragraphs it is in (`hang`: where the lines after the first start): the text controls the hidden-data decision keeps
 // (docs/site/editor.md, Decisions). A value as the text's own (its size, black, 100%) is no setting.
@@ -672,8 +755,7 @@ function txSetChar(k, raw) {
     const [A, B] = txRange();
     for (let p = A.p; p <= B.p; p++) {
       if (v > 0) o2.paras[p].hang = v; else delete o2.paras[p].hang;
-      const { atoms, soft } = txAtoms(o2.paras[p]);
-      txWrite(o2, p, atoms, soft, 0, s2);
+      txWrite(o2, p, txAtoms(o2.paras[p]).atoms, null, 0, s2);
     }
   });
   const own = txStyleOf(o, edStyle(ET.ref.fk));
@@ -711,9 +793,10 @@ document.addEventListener("click", ev => {
     case "maths": return txFormula(null);
     case "undo": return txUndo();
     case "redo": return txRedo();
-    case "align": if (t.closest(".ed-poplayer")) edPopClose(); return txEdit(o => { for (const p of o.paras) setAlign(p, d.v); });
+    case "align": if (t.closest(".ed-poplayer")) edPopClose(); return txEdit(o => { const [A, B] = txRange(); for (const p of o.paras.slice(A.p, B.p + 1)) setAlign(p, d.v); });
+    case "list": return txToggleList();
     case "alignmenu": return edPop(t, txAlignHtml(), "ed-alignpop");   // (the four, the one set lit: edpage.js)
-    case "sym": return edPop(t, `<div class="pop-pad">${TX_SYMBOLS.map(([name, row]) => `<div class="ed-symhead">${name}</div><div class="ed-syms">${row
+    case "sym": return edPop(t, `<div class="pop-pad">${txSymbols().map(([name, row]) => `<div class="ed-symhead">${name}</div><div class="ed-syms">${row
       .map(s => `<button class="ed-sym" data-tx="ins" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("")}</div>`, "ed-sympop");
     case "ins": {
       edPopClose(); txRefocus();
@@ -761,7 +844,8 @@ function txToolsState() {                                   // what the text too
   if (!o) return null;
   txFix(o);
   const st = txCollapsed() ? txStyleAt(o, ET.f) : (() => { const A = txMin(ET.a, ET.f), { atoms } = txAtoms(o.paras[A.p]); return atoms[A.i]?.st || {}; })();
-  return { st, align: alignOf(o.paras[0]), note: ET.hint || "" };
+  const para = o.paras[txMin(ET.a, ET.f).p];
+  return { st, align: alignOf(para), list: txBulleted(txAtoms(para).atoms), note: ET.hint || "" };
 }
 
 // ---------- formulas: edited as they look (MathLive), what they print as beside it (MathJax), LaTeX on the side ----------

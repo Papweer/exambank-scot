@@ -160,6 +160,7 @@ const edTextTools = () => `${txStyleBtns("data-tx")}
   ${txCoded() ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="${TX_CODE_TITLE}"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
   ${edInsBtn("maths", icon("maths"), "Inline formula", "Inline formula (Ctrl+M)")}${edInsBtn("sym", `<span class="ed-omega">Ω</span>`, "Symbols", "Symbols")}${edSep()}
   <button class="iconbtn ed-tb ed-charbtn" data-tx="char" aria-label="Text style" title="Text style">Aa</button>
+  ${iconbtn("list", "Bulleted list", 'data-tx="list" aria-pressed="false"', "ed-tb")}
   <button class="btn ghost ed-alignbtn" data-tx="alignmenu" aria-haspopup="true" aria-label="Alignment" title="Alignment">${icon("alignl")}${icon("down", "caret")}</button>`;
 const txAlignHtml = () => `<div class="pop-pad"><div class="tabs ed-talign" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, t]) =>
   `<button role="radio" data-tx="align" data-v="${v}" aria-selected="${(txToolsState()?.align || "l") === v}" title="${t}" aria-label="${t}">${icon(ic)}</button>`).join("")}</div></div>`;
@@ -225,6 +226,7 @@ function edPageChrome() {                                   // (the title; typin
     for (const b of $$("[data-tx]")) {
       const k = b.dataset.tx;
       if (["b", "i", "u", "sup", "sub", "font"].includes(k)) b.setAttribute("aria-pressed", String(k === "font" ? txFaced(t.st) : !!t.st[k]));
+      if (k === "list") b.setAttribute("aria-pressed", String(t.list));
       if (k === "align") b.setAttribute("aria-selected", String(b.dataset.v === t.align));
     }
     $("[data-ed-tnote]").textContent = t.note;              // (a typing aid's word: "Superscript (a space ends it…)")

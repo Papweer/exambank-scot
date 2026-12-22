@@ -3,7 +3,7 @@
 // an edit re-breaks the lines from the one edited, at the section's width, until the breaks meet the stored ones
 // again, never across a forced break (docs/format.md, "The rules the format serves": "Lines are data"). Moved from
 // edtext.js unchanged in rule.
-import { width, paraStyle, isRtl, RTL } from "./layout.js";
+import { lineWidth, paraStyle, isRtl, RTL } from "./layout.js";
 
 export const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy"];   // (a run's own tracking and scales: hidden
                                                                        //  data, kept through edits as InDesign keeps it)
@@ -72,10 +72,10 @@ export function txRuns(atoms, soft, bare = false) {
 }
 export const txIsSpace = a => a && a.c === " ";
 export function txStyleOf(o, base) { return { ...base, ...(o.size != null ? { size: o.size } : {}), ...(o.lf != null ? { lf: o.lf } : {}), ...(o.ps != null ? { ps: o.ps } : {}) }; }
-export function txMeasure(atoms, st) {                      // a line's width without its trailing spaces
+export function txMeasure(atoms, st, hang = 0) {            // a line's width without its trailing spaces, a tab in it reaching to hang
   let e = atoms.length;
   while (e > 0 && txIsSpace(atoms[e - 1])) e--;
-  return width(txRuns(atoms.slice(0, e), new Set()).filter(r => "s" in r || "tex" in r), st);
+  return lineWidth(txRuns(atoms.slice(0, e), new Set()).filter(r => "s" in r || "tex" in r || r.tab), hang, st);
 }
 export function txLineRanges(atoms, soft) {                 // the lines: [{s, e, br}] (e: where the next begins, or its br)
   const out = [];
@@ -95,11 +95,11 @@ export function txLineRanges(atoms, soft) {                 // the lines: [{s, e
 // while it fits, and only a line that no longer fits pushes words on: a small change moves no other line.
 export const TX_OVER = 1;                                   // pt a line may run past its width (as stored: the browser's widths
                                                             //  and the PDF's differ by a fraction; a digit changed moves nothing)
-export function txFurthest(atoms, pos, limit, avail, st) {  // the last break that fits a line from pos (or the first, if none)
+export function txFurthest(atoms, pos, limit, avail, st, hang = 0) {  // the last break that fits a line from pos (or the first, if none)
   let best = null;
   for (let j = pos + 1; j <= limit; j++) {
     if (j < limit && !(txIsSpace(atoms[j - 1]) && !txIsSpace(atoms[j])) && !parts(atoms[j - 1].c, atoms[j].c)) continue;   // (after a space, before a word)
-    const fits = txMeasure(atoms.slice(pos, j), st) <= avail + 0.01;
+    const fits = txMeasure(atoms.slice(pos, j), st, hang) <= avail + 0.01;
     if (fits || best === null) best = j;
     if (!fits) break;
   }
@@ -111,7 +111,7 @@ export function txRebreak(atoms, soft, from, W, hang, st) {
   const lines = txLineRanges(atoms, soft);
   let k = lines.findIndex(l => from >= l.s && (from < l.e || (from === l.e && (l.br || l === lines[lines.length - 1]))));
   if (k < 0) k = lines.length - 1;
-  const furthest = (pos, limit, avail) => txFurthest(atoms, pos, limit, avail, st), brAfter = pos => txBrAfter(atoms, pos);
+  const furthest = (pos, limit, avail) => txFurthest(atoms, pos, limit, avail, st, hang), brAfter = pos => txBrAfter(atoms, pos);
   const filled = lines.every((l, idx) => idx === k || l.br || idx === lines.length - 1 || furthest(l.s, brAfter(l.s), W - (idx > 0 ? hang : 0)) === l.e);
   const out = new Set([...soft].filter(i => i <= lines[k].s));
   let pos = lines[k].s, n = k;
@@ -120,7 +120,7 @@ export function txRebreak(atoms, soft, from, W, hang, st) {
     let best = furthest(pos, limit, avail);
     if (!filled) {                                          // (a printed break kept while its line fits)
       const kept = [...soft].filter(i => i > pos && i < limit).sort((a, b) => a - b)[0] ?? limit;
-      if (txMeasure(atoms.slice(pos, kept), st) <= avail + 0.01) best = kept;
+      if (txMeasure(atoms.slice(pos, kept), st, hang) <= avail + 0.01) best = kept;
     }
     if (best === null || best >= limit) {                  // (the rest of the line fits: what follows stays)
       for (const i of soft) if (i > limit) out.add(i);
@@ -134,13 +134,13 @@ export function txRebreak(atoms, soft, from, W, hang, st) {
 }
 // A text's lines all broken again at its width (the width changed): each line takes the words that fit; a forced break
 // stays where it is.
-export function txReflow(o, base) {
-  const st = txStyleOf(o, base), bare = txBareBreaks(o), W = o.w + TX_OVER;
+export function txReflow(o, base, bare = txBareBreaks(o)) {
+  const st = txStyleOf(o, base), W = o.w + TX_OVER;
   for (const para of o.paras) {
     const { atoms } = txAtoms(para), soft = new Set(), hang = para.hang || 0;
     for (let pos = 0, n = 0; pos < atoms.length; pos++, n++) {   // (each stretch to a forced break, or the end)
       const limit = txBrAfter(atoms, pos);
-      for (let best; (best = txFurthest(atoms, pos, limit, W - (n > 0 ? hang : 0), paraStyle(st, para))) !== null && best < limit; pos = best, n++) soft.add(best);
+      for (let best; (best = txFurthest(atoms, pos, limit, W - (n > 0 ? hang : 0), paraStyle(st, para), hang)) !== null && best < limit; pos = best, n++) soft.add(best);
       pos = limit;
     }
     para.runs = txRuns(atoms, soft, bare);

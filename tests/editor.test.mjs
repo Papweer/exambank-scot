@@ -331,6 +331,157 @@ web("a formula is typed as it looks, and printed", { ...STILL, at: edit(TRAIN) }
   assert.ok(f.height > 6 && f.y >= above.y + above.height - 2 && Math.abs(f.x - above.x) < 6, `drawn under the line about friction (${JSON.stringify(f)})`);
 });
 
+// ---------- bullets ----------
+const SOURCE = "higher-history/edit/modern_2026_p1_q8";   // two sentences, then a list with bullets
+const typedAt = page => page.locator(".ed-ce [data-a]").evaluateAll(l => l.filter(e => e.textContent.trim()).map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent, left: r.left, right: r.right, y: r.top }; }));
+const boxesOf = (page, sel) => page.locator(`${sel} .run`).evaluateAll(l => l.filter(e => e.textContent.trim()).map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent, left: r.left, right: r.right, y: r.top }; }));
+const holding = (list, text) => list.find(l => l.text.includes(text));
+const dots = list => list.filter(l => l.text.trim() === "•");
+async function typeAfter(page, at) {              // the caret put at the end of a line
+  await press(page, at, 2);
+  await typing(page);
+  await page.keyboard.press("End");
+}
+async function pasteText(page, text) {            // copied from a field, as from another app, and pasted where the caret was
+  await page.evaluate(t => { const f = document.createElement("textarea"); f.id = "from"; f.value = t; document.body.append(f); }, text);
+  await page.evaluate(() => { const s = getSelection(), n = s.focusNode, o = s.focusOffset; window.back = () => { document.querySelector(".ed-ce").focus(); s.collapse(n, o); }; document.querySelector("#from").select(); });
+  await page.keyboard.press("Control+c");
+  await page.evaluate(() => { document.querySelector("#from").remove(); window.back(); });
+  await page.keyboard.press("Control+v");
+}
+
+web("a list is made with its button, goes on with Enter and ends with an empty bullet", { ...STILL, at: edit(TRAIN) }, async page => {
+  await typeAfter(page, run(page, STEM, "friction"));
+  await page.keyboard.press("Enter");
+  await page.click('[data-tx="list"]');
+  await page.keyboard.type("Red");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Green is a colour that takes so many words to describe that it goes on to a second line of its own here");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Afterwards");
+  await page.keyboard.press("Escape");
+  const check = (list, when) => {
+    const [plain, red, green, after] = ["friction", "Red", "Green", "Afterwards"].map(t => holding(list, t)), wrapped = list[list.indexOf(green) + 1];
+    assert.equal(dots(list).length, 2, `two bullets ${when}`);
+    for (const d of dots(list)) near(d.left, plain.left, `a bullet is at the edge ${when}`);
+    assert.ok(red.left > plain.left + 12, `the words are clear of the bullet ${when} (${red.left}, ${plain.left})`);
+    near(green.left, red.left, `the bullets' words line up ${when}`);
+    near(wrapped.left, red.left, `a second line is under the words ${when}`);
+    near(after.left, plain.left, `the words after the list are at the edge ${when}`);
+  };
+  check(await boxesOf(page, STEM), "as typed");
+  await save(page);
+  await reload(page);
+  await run(page, STEM, "Afterwards").waitFor();
+  check(await boxesOf(page, STEM), "after a reload");
+});
+
+web("a printed list stays where it is as it's typed in, and takes another bullet", { ...STILL, at: SOURCE }, async page => {
+  await run(page, STEM, "the content of the source").waitFor();
+  const before = await boxesOf(page, STEM);
+  await typeAfter(page, run(page, STEM, "the content of the source"));
+  const list = await typedAt(page);
+  for (const w of list) near(w.left, before.find(b => b.text === w.text && Math.abs(b.y - w.y) < 8)?.left, `"${w.text}" as typing starts`);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Extra");
+  await page.keyboard.press("Escape");
+  const after = await boxesOf(page, STEM), content = holding(after, "the content of the source");
+  assert.equal(dots(after).length, dots(before).length + 1, "one more bullet");
+  near(holding(after, "Extra").left, content.left, "its words are under the others'");
+  await typeAfter(page, run(page, STEM, "Extra"));
+  await page.keyboard.press("Control+Backspace");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("Plain");
+  await page.keyboard.press("Escape");
+  const plain = await boxesOf(page, STEM);
+  assert.equal(dots(plain).length, dots(before).length, "Backspace took the bullet away");
+  near(holding(plain, "Plain").left, dots(plain)[0].left, "and its line is at the edge");
+});
+
+web("a bullet's first line fits its column", { ...STILL, at: SOURCE }, async page => {
+  await typeAfter(page, run(page, STEM, "the content of the source"));
+  const { x, width } = await page.locator(".ed-ce").boundingBox();
+  await page.keyboard.insertText(" i".repeat(120));
+  await page.keyboard.press("Escape");
+  const list = await boxesOf(page, STEM), right = Math.max(...list.filter(w => /i i i/.test(w.text)).map(w => w.right));
+  assert.ok(right > x + width - 20 && right < x + width + 2, `the line ends at ${right}, the column at ${x + width}`);
+});
+
+web("an accent composed in a bullet leaves the bullet as it was", { ...STILL, at: SOURCE, browser: "chromium" }, async page => {
+  await run(page, STEM, "the content of the source").waitFor();
+  const before = await boxesOf(page, STEM);
+  await typeAfter(page, run(page, STEM, "the content of the source"));
+  await compose(page, "é");
+  await page.keyboard.press("Escape");
+  const after = await boxesOf(page, STEM);
+  assert.equal(after.map(w => w.text).join("").replace("é", ""), before.map(w => w.text).join(""), "only the accent is new");
+  assert.ok(holding(after, "sourceé"), "at the end of its line");
+  for (const [i, w] of after.entries()) near(w.left, before[i].left, `"${w.text}" is where it was`);
+});
+
+web("a long paste is one Undo, and its bullets are a list", { ...STILL, at: edit(TRAIN) }, async page => {
+  await typeAfter(page, run(page, STEM, "friction"));
+  await page.keyboard.type(" Kept.");
+  const before = await typedAt(page);
+  await page.keyboard.press("Enter");
+  await pasteText(page, ["Shopping", "•\tMilk", "•\tBread", ...Array.from({ length: 37 }, (_, i) => `Line ${i + 1} pasted`)].join("\n"));
+  const list = await typedAt(page), milk = holding(list, "Milk"), edge = holding(list, "Shopping").left;
+  assert.ok(holding(list, "Line 37 pasted"), "it's all there");
+  assert.equal(dots(list).length, 2, "two bullets");
+  assert.ok(milk.left > edge + 12, `a bullet's words are clear of it (${milk.left}, ${edge})`);
+  near(holding(list, "Line 1 pasted").left, edge, "the lines after the list are at the edge");
+  await page.keyboard.press("Control+z");
+  assert.ok(!holding(await typedAt(page), "Shopping") && !holding(await typedAt(page), "Milk"), "Undo took all of it away");
+  await page.keyboard.press("Control+z");
+  assert.deepEqual((await typedAt(page)).map(w => w.text), before.map(w => w.text), "and then only the Enter before it");
+});
+
+// ---------- the text tools ----------
+web("one paragraph is centred, and the others stay", { ...STILL, at: edit(TRAIN) }, async page => {
+  await typeAfter(page, run(page, STEM, "friction"));
+  for (const word of ["Heading", "Under"]) { await page.keyboard.press("Enter"); await page.keyboard.type(word); }
+  await page.keyboard.press("ArrowUp");
+  const before = await typedAt(page);
+  await page.click('[data-tx="alignmenu"]');
+  await page.click('[data-tx="align"][data-v="c"]');
+  const after = await typedAt(page);
+  assert.ok(holding(after, "Heading").left > holding(before, "Heading").left + 60, "the heading moved to the middle");
+  assert.equal(after.length, before.length, "the same words");
+  for (const [i, w] of after.entries()) if (!/Heading/.test(w.text)) near(w.left, before[i].left, `"${w.text}" stayed`);
+});
+
+web("Escape closes a text menu first, and then ends the typing", { ...STILL, at: edit(TRAIN) }, async page => {
+  await typeAfter(page, run(page, STEM, "friction"));
+  for (const menu of ["sym", "char", "alignmenu"]) {
+    await page.click(`[data-tx="${menu}"]`);
+    await page.locator(".pop").waitFor();
+    await page.keyboard.press("Escape");
+    await gone(page, ".pop");
+    await page.keyboard.type("!");
+  }
+  await shows(page, "ignored.!!!", ".ed-ce");
+  await page.keyboard.press("Escape");
+  await gone(page, ".ed-ce");
+});
+
+web("an underscore is typed as it is in Computing Science, in code or not", { ...STILL, at: "n5-computing-science/library" }, async page => {
+  await writeNew(page);
+  await page.keyboard.type("SET total_marks TO ____ in ");
+  await page.click('[data-tx="font"]');
+  await page.keyboard.type("def __init__ x^2");
+  await page.keyboard.press("Escape");
+  assert.equal((await drawnAt(page)).map(l => l.text).join(""), "SET total_marks TO ____ in def __init__ x^2", "every character as typed");
+});
+
+web("in Physics an underscore starts a subscript, and a row of them is a gap", { ...STILL, at: edit(TRAIN) }, async page => {
+  await type(page, run(page, STEM, "friction"), " R_A is ____ ohms");
+  await page.keyboard.press("Escape");
+  const list = await boxesOf(page, STEM), heights = await page.locator(`${STEM} .run`).evaluateAll(l => Object.fromEntries(l.map(e => [e.textContent.trim(), e.getBoundingClientRect().height])));
+  assert.match(list.map(w => w.text).join(""), /RA is ____ ohms/, "the gap is whole");
+  assert.ok(heights.A < heights["The effects of friction can be ignored. R"] * 0.8, `the A is small (${JSON.stringify(heights)})`);
+});
+
 // ---------- parts, marks and answers ----------
 web("a part put in between others is lettered, marked and counted with them", { ...STILL, at: edit(TRAIN) }, async page => {
   await page.click(`${part("a")} [data-pt="op"][data-op="after"]`);
