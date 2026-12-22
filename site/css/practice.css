@@ -30,6 +30,7 @@
 .pr-cstep .field { width: 64px; }
 .pr-cfield input { text-align: center; font-variant-numeric: tabular-nums; }
 .pr-custom .chip { align-self: flex-start; }
+.pr-custom .hint { margin: 0; }
 .pr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); }
 .pr-sum { margin: 0; }
 .pr-time-sum { font-weight: 600; }

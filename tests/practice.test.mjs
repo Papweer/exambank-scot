@@ -157,7 +157,10 @@ web("the words under a question are the size of its own on a phone, and stay sma
 
 web("a set is made of what you choose, and its link opens the same questions", { at: "higher-physics/practice" }, async (page, { newPage }) => {
   await page.click('[data-act="f-chip"][data-f="type"][data-v="mcq"]');
-  await page.click('[data-act="pr-count"][data-v="5"]');
+  await page.click('[data-act="pr-size"][data-v="custom"]');
+  await page.click('[data-act="pr-customby"][data-v="questions"]');
+  await page.fill('[data-pr-custom="mcq"]', "5");
+  await page.keyboard.press("Enter");
   await shows(page, "5 questions · 5 marks");
   await page.click('[data-act="pr-share-setup"]');
   const link = await page.locator('[role="dialog"] input').inputValue();
@@ -178,4 +181,62 @@ web("a set is made of what you choose, and its link opens the same questions", {
   assert.equal(new Set(mine).size, 5, "five different questions");
   await visit(other, link.replace(/^https?:\/\/[^/]+\//, ""));
   assert.deepEqual((await starts(other)).sort(), mine.sort(), "the link's questions");
+});
+
+const FULL_EXAM = '[data-act="pr-fullexam"]';
+const custom = page => page.click('[data-act="pr-size"][data-v="custom"]');
+const setOf = async page => {                              // the questions of the set started, in order: [paper, number]
+  const ids = [];
+  await page.click('[data-act="pr-start"]');
+  const n = +(await page.locator(".pr-count").textContent()).match(/of (\d+)/)[1];
+  for (let i = 1; i <= n; i++) {
+    await shows(page, `${i} of ${n}`, ".pr-count");
+    ids.push(await page.locator('[data-act="pr-star"]').getAttribute("data-id"));
+    await page.keyboard.press("ArrowRight");
+  }
+  return ids.map(id => id.match(/^(.+_p1)_q(\d+)/)).filter(Boolean).map(m => [m[1], +m[2]]);
+};
+const inOrder = qs => qs.every(([paper, q], i) => !i || (paper === qs[i - 1][0] && q > qs[i - 1][1]));
+
+web("a set asks one passage's questions in printed order", { at: "higher-french/practice" }, async page => {
+  await page.click('[data-act="f-chip"][data-f="type"][data-v="reading"]');
+  const hour = await setOf(page);                          // (a passage is 30 marks, 72 minutes: an hour holds most of one)
+  assert.ok(hour.length >= 4 && hour[0][1] === 1 && inOrder(hour), `an hour's: ${hour.join(" ")}`);
+  await visit(page, "higher-french/practice");
+  await page.click('[data-act="f-chip"][data-f="type"][data-v="reading"]');   // (kept from before: every section again)
+  await custom(page);
+  await page.click(FULL_EXAM);
+  await shows(page, "50 marks (30 + 20)", ".pr-sum");
+  const exam = await setOf(page);
+  assert.ok(exam.length >= 6 && exam[0][1] === 1 && inOrder(exam), `a full exam's passage: ${exam.join(" ")}`);
+});
+
+web("a set of essays fits its time, and a full exam adds up to the exam's marks", { at: "higher-history/practice" }, async page => {
+  const minutes = async () => {
+    const [, h, m] = (await page.locator(".pr-time-sum").textContent()).match(/about (?:(\d+) h)? ?(?:(\d+) min)?/);
+    return (+h || 0) * 60 + (+m || 0);
+  };
+  assert.ok(await minutes() > 30 && await minutes() <= 60, `an hour's set: ${await minutes()} minutes`);
+  await page.click('[data-act="pr-size"][data-v="120"]');
+  assert.ok(await minutes() > 90 && await minutes() <= 120, `two hours' set: ${await minutes()} minutes`);
+  await custom(page);
+  await until(page, () => /\(\d+ \+ \d+ \+ \d+\)/.test(document.querySelector(".pr-sum").textContent));   // (every section starts with a question)
+  await page.fill('[data-pr-custom="british"]', "10");     // (its essays are 20 or 22 marks)
+  await page.keyboard.press("Enter");
+  await shows(page, "No question is worth 10 marks or less");
+  await page.click(FULL_EXAM);
+  await shows(page, "80 marks (36 + 22 + 22)", ".pr-sum");
+});
+
+web("every length can be chosen on a narrow phone", { at: "higher-history/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
+  const row = await page.locator('[data-act="pr-size"]').evaluateAll(l => l.map(e => e.getBoundingClientRect().right - e.closest(".pr-how").getBoundingClientRect().right));
+  assert.ok(row.length === 5 && Math.max(...row) <= -8, `inside its panel: ${row}`);
+});
+
+web("a full exam leaves out the option not taken", { at: "n5-computing-science/practice" }, async page => {
+  await custom(page);
+  await page.click(`${FULL_EXAM} >> nth=0`);
+  await page.waitForSelector(`${FULL_EXAM}[aria-pressed="true"]`);
+  const sum = await page.locator(".pr-sum").textContent();
+  assert.ok(/\(\d+ \+ \d+\)/.test(sum), `two sections: ${sum}`);
 });

@@ -23,7 +23,7 @@ web("Back returns through the pages you came by", { at: "higher-physics" }, asyn
   await page.click('[data-go="browse"]:visible');
   await shows(page, "2026 P1 Q1");
   await page.click('[data-go="practice"]:visible');
-  await shows(page, "How many");
+  await shows(page, "30 min");
   await page.goBack();
   await shows(page, "2026 P1 Q1");
   await page.goBack();
@@ -81,7 +81,7 @@ web("an address with no question says so where it can be read", { at: "higher-ph
 });
 
 web("every page fits a phone, and the bar at the foot reaches it", { at: "higher-physics", ...PHONE }, async page => {
-  for (const [to, words] of [["browse", "664 questions"], ["practice", "How many"], ["build", "No questions yet"], ["library", "Saved papers"]]) {
+  for (const [to, words] of [["browse", "664 questions"], ["practice", "30 min"], ["build", "No questions yet"], ["library", "Saved papers"]]) {
     const tab = page.locator(`[data-go="${to}"]:visible`).last();
     const b = await tab.boundingBox();
     assert.ok(b.y > 700 && b.y + b.height <= 800, `${to} is at the foot of the screen (${b.y})`);

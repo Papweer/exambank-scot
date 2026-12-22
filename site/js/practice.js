@@ -16,7 +16,7 @@ const PR = {
   similar: null,                                           // the filters set by Practise similar, until a set starts: where from ("results", a past set's "past-<id>", "setup")
   units: new Set(), relQ: "", more: false,           // the units opened, the relationships' find box, All filters open
   opts: false,                                             // More options open (the order)
-  count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
+  size: "60", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // size: minutes at the exam's pace, "0" (all) or "custom" (so much of each section)
   mcFirst: false,                                          // order: listed (as sent), shuffle or paper (newest paper first); mcFirst: multiple choice first
   custom: null,                                            // a custom set's sizes (prCustom), the course's own
   run: null,                                               // the set being done (startRun)
@@ -30,13 +30,16 @@ const PR = {
 // chosen on both; Browse's search and order stay its own
 Object.defineProperty(PR, "sel", { get: () => B.sel, set: v => { B.sel = v; }, enumerable: true });
 perCourse(PR, () => ({ src: null, similar: null, units: new Set(), relQ: "", run: prKept(), wins: [], recent: [], resultsY: 0, custom: prCustom(), allTopics: false, allSets: false }));
-// A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
-// section's in the exam (a written section's in fives), by questions ten multiple choice and four of a written section
+// A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the section's in the
+// exam (a written section's in fives), or its commonest question's if more (Higher History's essays are 22); by
+// questions ten multiple choice and four of a written section
 function prCustom() {
   const marks = {}, questions = {};
   for (const [k] of courseSections()) {
-    const m = (C.profile.exam?.[k]?.marks ?? 50) * 0.4;
-    marks[k] = k === "mcq" ? Math.round(m) : Math.max(5, Math.round(m / 5) * 5);
+    const m = (C.profile.exam?.[k]?.marks ?? 50) * 0.4, worth = {};
+    for (const e of C.entries) if (e.in_spec !== "no" && sectionOf(e) === k) worth[e.marks] = (worth[e.marks] || 0) + 1;
+    const common = +Object.entries(worth).sort((a, b) => b[1] - a[1])[0]?.[0] || 0;
+    marks[k] = Math.max(common, k === "mcq" ? Math.round(m) : Math.max(5, Math.round(m / 5) * 5));
     questions[k] = k === "mcq" ? 10 : 4;
   }
   return { marks, questions };
@@ -70,17 +73,34 @@ function ctxSupps() {
   return prShown().flatMap(it => sidesOf(it.id, it.keep)).filter(s => !seen.has(same(s)) && seen.add(same(s)));
 }
 
-const prShuffled = (list, seed) => [...list].sort(shuffledBy(seed));
-// a set's questions sharing a case study or booklet one after another, where the first of them falls: its pages read once
 const caseOf = e => e.case_at ?? e.sources_h;              // (a case study's: where it is printed, else how tall it is)
 const sharedOf = e => e.sources?.includes("case") ? `case:${e.source?.paper}:${caseOf(e)}` : e.supp?.length ? `supp:${e.source?.paper}:${e.supp[0]}` : null;
-function together(list) {
-  const groups = new Map(), out = [];
-  for (const e of list) {
-    const k = sharedOf(e), g = k != null && groups.get(k);
-    if (g) g.push(e); else { const fresh = [e]; out.push(fresh); if (k != null) groups.set(k, fresh); }
+// A list as runs: the questions sharing a case study or booklet, in printed order, so its pages are read once; any
+// other question alone
+function runsOf(list) {
+  const runs = new Map();
+  for (const e of list) { const k = sharedOf(e) ?? e.id; if (runs.has(k)) runs.get(k).push(e); else runs.set(k, [e]); }
+  return [...runs.values()].map(run => run.sort(inPaper));
+}
+// Whole runs are chosen, in the order given, and one is cut to what fits only where a set would otherwise be empty or
+// never have it (a passage longer than the time)
+const cutTo = (run, most, size) => run.filter(e => size(e) <= most && ((most -= size(e)), true));
+function runsToMarks(runs, most, marks) {                  // as near that many marks as they can come
+  const sets = new Map([[0, []]]);                         // (marks -> the first runs found that add up to them)
+  for (const run of runs) {
+    if (sets.has(most)) break;
+    const m = sum(run, marks);
+    for (const [at, set] of [...sets]) if (at + m <= most && !sets.has(at + m)) sets.set(at + m, [...set, run]);
   }
-  return out.flat();
+  if (sets.size > 1) return sets.get(Math.max(...sets.keys())).flat();
+  return runs.map(run => cutTo(run, most, marks)).find(run => run.length) || [];
+}
+function runsToTime(runs, most, secs) {                    // the first run, cut if long, then each that still fits
+  if (!runs.length) return [];
+  const cut = cutTo(runs[0], most, secs), out = cut.length ? cut : [runs[0][0]];
+  let left = most - sum(out, secs);
+  for (const run of runs.slice(1)) { const s = sum(run, secs); if (s <= left) { out.push(...run); left -= s; } }
+  return out;
 }
 
 const prPool = () => pool(PR).filter(e => passes(e, null, PR));   // what the setup's filters give (Browse's filters, Practice's own choices)
@@ -90,20 +110,20 @@ const prCandidates = () => PR.src ? PR.src.ids.map(id => C.byId[id]).filter(Bool
 // As sent and the set holds both types
 const prMcOffered = () => PR.mode === "one" && PR.order !== "listed" && new Set(prCandidates().map(e => e.type)).size > 1;
 function prChosen() {                                      // the setup's questions in order, as many as asked for
+  const match = prMatch(), marks = e => shownMarks(e, match), first = shuffledBy(PR.seed);
+  const ordered = l => PR.order === "shuffle" ? runsOf(l).sort((a, b) => first(a[0], b[0])) : runsOf(l);
   let list = prCandidates();
-  if (PR.order === "shuffle") list = prShuffled(list, PR.seed);
+  if (PR.order === "shuffle") list = ordered(list).flat();
   else if (PR.order === "paper") list = [...list].sort(newestFirst);
-  if (PR.count === "custom") {                             // so many of each section: questions, or marks (a written
-    const c = PR.custom[PR.customBy], keep = new Set(), match = prMatch();   // section's questions up to that many)
-    for (const [k] of courseSections()) {
-      const of = list.filter(e => sectionOf(e) === k);
-      if (PR.customBy === "questions" || k === "mcq") { of.slice(0, c[k] ?? 0).forEach(e => keep.add(e)); continue; }
-      let left = c[k] ?? 0;
-      for (const e of of) if (left > 0) { const m = shownMarks(e, match); if (m <= left) { keep.add(e); left -= m; } }
-    }
+  if (PR.size !== "0") {
+    const c = PR.custom[PR.customBy], keep = new Set(PR.size !== "custom"
+      ? runsToTime(ordered(list), PR.size * 60, e => Math.round(marks(e) * pace(sectionOf(e))))
+      : courseSections().flatMap(([k]) => {
+        const own = list.filter(e => sectionOf(e) === k);
+        return PR.customBy === "questions" ? own.slice(0, c[k] ?? 0) : runsToMarks(ordered(own), c[k] ?? 0, marks);
+      }));
     list = list.filter(e => keep.has(e));
-  } else if (+PR.count) list = list.slice(0, +PR.count);
-  if (PR.order === "shuffle") list = together(list);
+  }
   if (PR.mode === "paper") list = bySection(list);
   else if (PR.mcFirst && prMcOffered()) list = [...list.filter(e => e.type === "mcq"), ...list.filter(e => e.type !== "mcq")];   // (after choosing: the same mix)
   return list;
@@ -151,7 +171,7 @@ function practiseFrom(src) {                               // questions sent fro
 }
 function prSource(src) {
   PR.src = src;
-  PR.count = src.from === "link" || src.ids.length <= 20 ? "0" : "20";   // (a shared set: all of it)
+  PR.size = src.from === "link" || src.ids.length <= 20 ? "0" : "60";   // (a shared set: all of it)
   PR.order = "listed"; PR.mcFirst = false;                 // (as sent, whatever sent it)
 }
 // Marks are entered part by part (a question without parts as one, "q"; an essay its scheme's criteria, "c1"…, or one
@@ -359,17 +379,18 @@ function startHtml(list, match) {                          // the set in a line 
   const time = PR.mode === "one" ? `about ${minutes(secs)}` : PR.timer === "off" ? "no timer"
     : `${minutes(secs * PR_FACTOR[PR.timer])} timer${{ exam: "", extra: ", extra time", reduced: ", less time" }[PR.timer]}`;
   return `<div class="pr-start">
-      <p class="pr-sum"><b>${plural(list.length, "question")}</b> · ${plural(marks, "mark")}${split.filter(Boolean).length > 1 ? ` <span class="dim">(${split.join(" + ")})</span>` : ""}${list.length ? ` · <span class="pr-time-sum">${time}</span>` : ""}</p>
+      <p class="pr-sum"><b>${plural(list.length, "question")}</b> · ${plural(marks, "mark")}${split.filter(Boolean).length > 1 ? ` <span class="dim">(${split.filter(Boolean).join(" + ")})</span>` : ""}${list.length ? ` · <span class="pr-time-sum">${time}</span>` : ""}</p>
       <div class="pr-start-actions">${btn("Share", "share", { kind: "ghost", attrs: `data-act="pr-share-setup" ${list.length ? "" : "disabled"}` })}
         ${btn(PR.mode === "one" ? "Start" : "Start the paper", "right", { kind: "primary", attrs: `data-act="pr-start" ${list.length ? "" : "disabled"}` })}</div></div>`;
 }
 function howHtml() {
-  const total = PR.src ? PR.src.ids.length : prPool().length, exam = C.profile.exam;
-  const counts = [...(PR.src && total <= 20 ? [] : [["5", "5"], ["10", "10"], ["20", "20"]]), ["0", `All ${total}`], ["custom", "Custom"]];
+  const all = prCandidates(), total = all.length, match = prMatch(), exam = C.profile.exam;
+  const sizes = [...(PR.src && total <= 20 ? [] : [["30", "30 min"], ["60", "1 h"], ["120", "2 h"]]), ["0", `All ${total}`], ["custom", "Custom"]];
   const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseSections().filter(([k]) => exam?.[k]);
+  const tooFew = k => { const own = by === "marks" && c[k] ? all.filter(e => sectionOf(e) === k) : []; return own.length && own.every(e => shownMarks(e, match) > c[k]); };
   const field = (k, name) => `<div class="pr-cfield"><span>${name}</span>${stepper(`data-act="pr-cstep" data-k="${k}"`,
-      `<span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>`, ["Fewer", c[k]], ["More"], "pr-cstep")}<span class="dim">${unit}</span></div>`;
-  const custom = PR.count === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
+      `<span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>`, ["Fewer", c[k]], ["More"], "pr-cstep")}<span class="dim">${unit}</span></div>${tooFew(k) ? `<p class="hint">No question is worth ${plural(c[k], "mark")} or less.</p>` : ""}`;
+  const custom = PR.size === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
       ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
       ${by === "marks" && full.length ? (choiceSections().length ? choiceSections() : [""]).map(pick => {   // (one a choice: Computing Science's with Database, with Web)
         const ks = examSections(pick || null).filter(k => exam[k]);
@@ -377,8 +398,8 @@ function howHtml() {
       }).join("") : ""}</div>` : "";
   return `<section class="panel pr-how"><div class="panel-head"><h2 class="panel-title">How</h2></div><div class="panel-body">
       ${modeHtml()}
-      <div class="fgroup"><h3 class="fgroup-title">How many</h3>${PR.src?.from === "link" ? `<p class="hint">All ${plural(total, "question")}, as shared</p>`   // (a shared set: practised whole)
-        : `${tabs(counts, String(PR.count), "pr-count", "choice")}${custom}`}</div>
+      <div class="fgroup"><h3 class="fgroup-title">Length</h3>${PR.src?.from === "link" ? `<p class="hint">All ${plural(total, "question")}, as shared</p>`   // (a shared set: practised whole)
+        : `${tabs(sizes, PR.size, "pr-size", "choice")}${custom}`}</div>
       ${PR.mode === "paper" ? `<div class="fgroup"><h3 class="fgroup-title">Timer</h3><div class="chips">${PR_TIMERS.map(([v, l]) =>
         `<button class="chip" data-act="pr-timer" data-v="${v}" aria-pressed="${PR.timer === v}">${l}</button>`).join("")}</div></div>` : ""}
       ${PR.opts ? `<div class="fgroup"><h3 class="fgroup-title b-ftitle">Order${infoTip("The order in which questions are shown.")}</h3>
@@ -1229,7 +1250,7 @@ document.addEventListener("click", ev => {
   if (d.act === "pr-paper") return practiseFrom({ from: "paper", ids: paperItems().all, name: "Your paper", parts: Object.fromEntries(BD.keep) });
   if (state.page !== "practice") return;
   switch (d.act) {
-    case "pr-count": PR.count = d.v; return redraw();
+    case "pr-size": PR.size = d.v; return redraw();
     case "pr-fullexam": {
       const ks = examSections(d.pick || null);
       for (const [k] of courseSections()) PR.custom.marks[k] = ks.includes(k) ? C.profile.exam[k]?.marks ?? 0 : 0;
@@ -1245,7 +1266,7 @@ document.addEventListener("click", ev => {
     case "pr-opts": PR.opts = !PR.opts; return redraw();
     case "pr-mode": PR.mode = d.v; return redraw();
     case "pr-timer": PR.timer = d.v; return redraw();
-    case "pr-unsrc": PR.src = null; PR.count = "10"; PR.order = "shuffle"; PR.mcFirst = false; return redraw();
+    case "pr-unsrc": PR.src = null; PR.size = "60"; PR.order = "shuffle"; PR.mcFirst = false; return redraw();
     case "pr-start": { const list = prChosen(); PR.seed++; return startRun(list, { match: prMatch(), name: PR.src ? PR.src.name : "Your set" }); }
     case "pr-share-setup": return share(prChosen().map(e => e.id), prMatch(), PR.mode);
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
@@ -1315,7 +1336,7 @@ document.addEventListener("click", ev => {
     case "pr-allsets": PR.allSets = !PR.allSets; return redraw();
     case "pr-new": PR.src = null; return go("practice");
     case "pr-similar":                                     // (the setup's own filters: the topics marks were lost on, not tried; as many as asked for)
-      Object.assign(PR, { src: null, similar: state.arg || "setup", sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), count: "10", order: "shuffle", mcFirst: false, seed: newSeed() });
+      Object.assign(PR, { src: null, similar: state.arg || "setup", sel: { topic: new Set(d.topics.split(" ")), practice: new Set(["new"]) }, units: new Set(), size: "60", order: "shuffle", mcFirst: false, seed: newSeed() });
       return go("practice");
     case "pr-sheet": return winsToggle(d.v);
     case "pr-tab": winToFront(d.v); return renderWins();
