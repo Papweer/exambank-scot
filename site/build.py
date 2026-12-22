@@ -86,7 +86,7 @@ ROOT = SITE.parent
 OUT = SITE / "build"
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}, pages: {name: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme", "speech"]     # in dependency order
-SCRIPTS = ["ui.js", "app.js", "zoomview.js", "zoom.js", "ink.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "calculator.js", "practice.js",
+SCRIPTS = ["ui.js", "app.js", "zoomview.js", "zoom.js", "ink.js", "edmaths.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "calcmaths.js", "calculator.js", "practice.js",
            "paper.js", "library.js", "home.js"]
 BUILDER = ["booklet.js", "builder.js", "pdf.js", "cover.js"]
 EDITOR = ["editor.js", "edpointer.js", "edclip.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edspace.js", "edpage.js"]

@@ -5,9 +5,40 @@
         font-family: var(--font); user-select: none; -webkit-user-select: none; }
 .calc em { font-family: Georgia, "Liberation Serif", serif; font-style: italic; }
 .calc :is(sup, sub) { font-size: .62em; line-height: 0; }
-.calc-screen { flex: none; height: calc(226 * var(--u)); margin-bottom: calc(6 * var(--u)); padding: calc(12 * var(--u)) calc(22 * var(--u)); border-radius: calc(32 * var(--u)); background: var(--base); font-size: calc(40 * var(--u)); }
-.calc-status { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.2; }
+.calc-screen { flex: none; height: calc(226 * var(--u)); margin-bottom: calc(6 * var(--u)); padding: calc(12 * var(--u)) calc(22 * var(--u)); border-radius: calc(32 * var(--u)); background: var(--base); font-size: calc(40 * var(--u));
+        display: flex; flex-direction: column; overflow: hidden; }
+.calc:focus { outline: none; }
+.calc-status { display: flex; align-items: center; gap: calc(10 * var(--u)); flex: none; font-size: calc(20 * var(--u)); line-height: 1.2; }
 .calc-status b { padding: 0 .25em; background: var(--text); color: var(--base); }
+.calc-status .calc-s { border-radius: .15em; background: #e0b355; color: #3b2b05; }
+.calc-more { margin-left: auto; font-size: .8em; }
+/* what is typed, the cursor in it, and the answer (calcRow): --h is how many lines tall a bracket or a power's base is */
+.calc-in { flex: 1 1 0; min-height: 0; overflow: hidden; line-height: 1.15; }
+.calc-in.before { mask: linear-gradient(to right, transparent, #000 10%); } .calc-in.after { mask: linear-gradient(to left, transparent, #000 10%); } .calc-in.before.after { mask: linear-gradient(to right, transparent, #000 10% 90%, transparent); }
+.calc-out { flex: none; align-self: flex-end; line-height: 1.15; }
+.calc-row { display: inline-block; min-width: .1em; white-space: nowrap; vertical-align: baseline; }
+.calc-row em { padding-right: .04em; }
+.calc-row .calc-frac { display: inline-flex; margin: 0 .12em; gap: 0; font-size: 1em; vertical-align: middle; text-align: center; }
+.calc-row .calc-frac > i { margin: .02em 0; }
+.calc-row .calc-row :is(.calc-frac) { font-size: .86em; }
+.calc-row .calc-root { position: relative; display: inline-block; height: auto; margin: 0 .02em; padding: 0 0 0 .5em; }
+.calc-row .calc-root > svg { position: absolute; left: 0; top: .04em; width: .52em; height: calc(100% - .08em); stroke-width: calc(2.6 * var(--u)); }
+.calc-row .calc-root > span { display: inline-block; margin: 0; padding: .05em .08em 0 .06em; border-top: calc(2.6 * var(--u)) solid; }
+.calc-row .calc-index { margin: 0 -.45em 0 0; font-size: .55em; vertical-align: .75em; }
+.calc-row .calc-up { margin-left: .06em; font-size: .62em; vertical-align: calc((var(--h, 1) - 1) * .9em + .62em); }
+.calc-row sup:not([class]) { vertical-align: .62em; } .calc-row sub { vertical-align: -.35em; }
+.calc-bracket { display: inline-block; transform: scaleY(var(--h, 1)); transform-origin: 50% 56%; }
+.calc-op { padding: 0 .06em; } .calc-neg { display: inline-block; transform: scaleX(.75); }
+.calc-ten { font-size: .74em; } .calc-gap { display: inline-block; width: .2em; }
+.calc-cursor { display: inline-block; width: 0; height: 1.05em; margin: 0 calc(-1.5 * var(--u)); border-left: calc(3 * var(--u)) solid; vertical-align: -.2em; opacity: .3; }
+.calc-cursor.ins { border: solid transparent; border-width: .3em 0 .3em .4em; border-left-color: currentColor; margin: 0 .04em 0 0; height: 0; vertical-align: .02em; }
+.calc:focus-within .calc-cursor { opacity: 1; animation: calc-blink 1.1s steps(1) infinite; }
+@keyframes calc-blink { 60% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .calc:focus-within .calc-cursor { animation: none; } }
+.calc-error { flex: 1; display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--u)); min-height: 0; margin-top: calc(6 * var(--u)); font-size: calc(34 * var(--u)); line-height: 1.2; }
+.calc-error p { align-self: flex-start; margin: 0; }
+.calc-error > svg { width: calc(50 * var(--u)); height: calc(50 * var(--u)); }
+.calc > .calc-screen .calc-error button { --key: var(--text); align-self: stretch; margin-top: auto; padding: calc(5 * var(--u)) calc(12 * var(--u)); border-radius: calc(12 * var(--u)); color: var(--base); font-size: calc(26 * var(--u)); text-align: left; place-items: center start; }
 /* the keys: five or six in a row, the arrows over two rows */
 .calc > :is(.calc-nav, .calc-menu, .calc-fn, .calc-num) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: inherit; min-height: 0; }
 .calc > .calc-fn { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -18,7 +49,7 @@
 .calc-pad > :nth-child(1) { grid-area: 1 / 2; } .calc-pad > :nth-child(2) { grid-area: 2 / 1; } .calc-pad > :nth-child(3) { grid-area: 2 / 2; } .calc-pad > :nth-child(4) { grid-area: 2 / 3; } .calc-pad > :nth-child(5) { grid-area: 3 / 2; }
 .calc-pages { grid-area: 1 / 5 / 3 / 6; display: grid; border-radius: calc(24 * var(--u)); background: var(--calc-nav); }
 .calc > :not(.calc-grip) button { --key: var(--calc-fn); position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: calc(24 * var(--u)); background: var(--key); color: inherit;
-        font-size: calc(var(--fs) * var(--u)); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+        font-size: calc(var(--fs) * var(--u)); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .calc > :not(.calc-grip) button:active { background: color-mix(in srgb, var(--text) 12%, var(--key)); }
 .calc > .calc-nav button { --key: var(--calc-nav); }
 .calc > .calc-num button { border-radius: calc(28 * var(--u)); }
@@ -35,6 +66,14 @@
 .calc-num button > small { color: var(--calc-gold-num); }
 .calc-num button:last-child > small { color: inherit; }
 .calc small > svg { width: 1.05em; height: 1.05em; }
+/* SHIFT on: each key's two labels change places, and the keys with nothing under SHIFT fade */
+.calc.shifted .calc-shift { background: #f5c25e; box-shadow: 0 0 0 calc(3 * var(--u)) var(--calc-body), 0 0 0 calc(7 * var(--u)) #e0b355; }
+.calc.shifted :is(.calc-menu button:not(.calc-shift), :is(.calc-fn, .calc-num) button:not([data-alt])) > * { opacity: .45; }
+.calc.shifted button[data-alt] > small { left: 50%; top: 57%; min-height: 0; transform: translate(-50%, -50%); font-size: calc(24 * var(--zoom, 1.4) * var(--u)); }
+.calc.shifted .calc-num button > small { font-size: calc(24 * var(--zoom, 1.75) * var(--u)); }
+.calc.shifted button[data-alt] > span { position: absolute; left: calc(12 * var(--u)); top: calc(8 * var(--u)); transform: none; font-size: calc(var(--fs) * var(--small, .6) * var(--u)); opacity: .6; }
+.calc.shifted .calc-num button[data-alt] > span { font-size: calc(var(--fs) * var(--small, .46) * var(--u)); }
+.calc.shifted .calc-num button[data-alt] > span > svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
 /* maths on the keys: superscripts, places to fill in, fractions, roots */
 .calc :is(small, button > span) > sup { margin-left: .08em; transform: translateY(-.62em); }
 .calc button > span > sub { transform: translateY(.5em); }

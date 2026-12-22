@@ -600,8 +600,8 @@ on either side of the question or the paper, under the run bar.
 ### The calculator (`calcEl`)
 
 A scientific calculator for the courses whose papers' covers say "You may use a calculator.", and for the sciences and
-engineering, whose questions need one (`CALCULATOR` in `profiles.js`). It's opened and closed by its own button. Its
-keys do nothing yet, except the handle at its top.
+engineering, whose questions need one (`CALCULATOR` in `profiles.js`). It's opened and closed by its own button. It works
+as Casio's fx-991CW+ UK does in its Calculate app, with that calculator's default settings.
 
 - **Its face** (`calculator.js`, `calculator.css`) is drawn in units of its width (`--u`; `CALC_W` by `CALC_H`), so it has
   one shape at every size and fills what holds it. Its colours are mixed from the scheme's (`--calc-*`, themes.js).
@@ -622,6 +622,23 @@ keys do nothing yet, except the handle at its top.
   large as the screen allows. Its handle only drags down: let go past `CALC_SHUT` px, or flicked, it slides off and closes, and otherwise it goes back
   (`calcDropped`). A tap on the handle closes it too, as does the button on its top
   right corner (`.calc-close`), which only a phone has. Opening the sheets closes it there, as the next question does.
+
+What's typed and worked out:
+
+- **A calculation** is a row: a list of digits, signs and functions' names as strings, and of what has places to fill in as
+  `{t, s: [its rows]}` (`calcmaths.js`, at its top). `CALC` holds the row, the cursor in it and its answer.
+- **The working-out** (`CM.work`) follows the manual's order: 6 ÷ 2π is 6 ÷ (2π), and ×10□ holds its number together. It puts
+  in the brackets those two take. A mistake is thrown with the row and place it's at, and the cursor goes there.
+- **An answer** is kept exactly while it's a fraction, a sum of up to four roots, or one of these times a power of π, in whole
+  numbers up to 10¹¹⁰, beside an ordinary number (about 15 digits). A number within rounding of a simple fraction becomes it (`near`).
+- **Shown** (`CM.show`), it's exact within the manual's limits (a fraction's ten digits, a root's 99√999), and otherwise a
+  decimal of ten digits. `FORMAT` changes from one to the other, and SHIFT then `EXE` gives the decimal.
+- **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor (`calcScroll`).
+- **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
+- **Up, down and `HISTORY`** go through the calculations done since the page opened, and back to what was being typed. `HOME`
+  forgets them. The last answer, `Ans`, is kept in the browser.
+- **The keyboard** types into it while it has the focus, which a click gives it (`CALC_TYPED`). None of the page's own keys work then, except Esc and "?".
+- `SETTINGS`, `VARIABLE`, `FUNCTION`, `CATALOG`, `TOOLS` and SHIFT then `FORMAT` do nothing yet. The letters A to F, *x*, *y* and *z* are 0.
 
 ### Sources
 

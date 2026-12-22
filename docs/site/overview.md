@@ -177,7 +177,8 @@ bundled as `CORE`.
 | `nav.js` | The bar, pop-ups, settings, picker |
 | `themes.js` | Schemes, theme menu, font |
 | `browse.js` | Browse, a question's page, the filters, `partsShown` |
-| `calculator.js` | The calculator's face, which [Practice](pages.md#the-calculator-calcel) shows |
+| `calcmaths.js` | What the calculator works out (`CM`) |
+| `calculator.js` | The calculator's keys, typing and screen, which [Practice](pages.md#the-calculator-calcel) shows |
 | `practice.js`, `library.js`, `home.js` | Their pages |
 | `paper.js` | The paper in hand (`BD`, `CV`, `state.basket`), Add to paper, each course's saved papers kept, paper files; a question's lines about its paper's pages (`noMoreLines`) |
 | `booklet.js`, `builder.js`, `pdf.js`, `cover.js` (`build.js`) | The builder's pages as printed, its page, Download PDF, the covers |
@@ -268,6 +269,7 @@ fetched from another site, and the tests fail if so.
 | | `period` | The period whose sets Your practice counts |
 | | `windows` | Where Practice's windows go (`winAt`) |
 | | `calculator` | Whether Practice's calculator floats, and where it last did (`calcAt`) |
+| | `calc-memory` | The calculator's last answer (`Ans`) |
 | | `scheme` | Theme mode, schemes, font |
 | | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
 | | `ed-*` | The editor's settings |

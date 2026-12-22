@@ -104,7 +104,8 @@ Put a test at the size of screen where the fault would show:
 
 - **A copy of the code.** A test that works out its answer the way the site does passes when both are wrong.
 - **An internal function or variable.** It breaks when the code is tidied and passes when the page is broken. The
-  exceptions are the rendering core and the build's files, which have exact outputs and need no page.
+  exceptions are the rendering core, the calculator's working-out (`calcmaths.js`) and the build's files, which have
+  exact outputs and need no page.
 - **The site's wording, or that a button or class exists.** Use the button and check what it does.
 - **Every paper or course.** Choose one question or paper that has the case. Print one exam at most in the whole suite.
 - **A stored screenshot.** It fails on every deliberate change of look. Compare the page with itself, before and after.

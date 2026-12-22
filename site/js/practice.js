@@ -1264,6 +1264,7 @@ function calcFit() {                                       // (the element as it
   grip.title = grip.ariaLabel = state.mode === "phone" ? "Close" : prWide() ? "Dock or float" : "Move";
   if (floats) el.classList.remove("behind", "fades");
   Object.assign(el.style, floats ? { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${calcTall(b.w)}px` } : { left: "", top: "", width: "", height: "" });
+  if (!calcDrag?.on) calcScroll();
 }
 function calcSide(left) {                                  // the sections with it docked on that side: of its own, or a tab where another does not fit
   const open = winOpen();

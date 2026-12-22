@@ -904,6 +904,7 @@ const keysOn = (ev, scope) => { const win = $$('[aria-modal="true"]').at(-1);
     && !$(".pop-layer") && (!win || !!scope?.contains(win)); };
 const shortcuts = (o = C ? optionKeys() : [..."ABCDE"], mc = !C || C.entries.some(e => e.type === "mcq")) => [["Practice", [...(mc ? [[`${o[0]}–${o.at(-1)}, 1–${o.length}`, "Answer multiple choice"]] : []), ["M", "Show or hide the marking scheme"], ["F", "Give full marks, while the marking scheme is shown"],
                                    ["S", "Star the question"], ["1, 2, 3…", `Open or close a sheet${mc ? ", on a question that is not multiple choice" : ""}`], ["← →", "Previous or next question"], ["↑ ↓", "Scroll the question"]]],
+                   ...(!C || hasCalculator() ? [["Calculator, once clicked", [["0–9 + - * / ^ ( )", "Type a calculation"], ["F, R, P, E", "Fraction, square root, π and e"], ["S, C, T, L, N", "sin, cos, tan, log and ln"], ["Enter", "Work it out"], ["Shift+Enter", "Work it out as a decimal"], ["Delete", "Clear"]]]] : []),
                    ["Browse", [["/", "Search"], ["M", "Switch between the question and its marking scheme"], ["S", "Star the question"], ["← →", "Previous or next result"]]],
                    ["Drawing", [["P", "Pen"], ["H", "Highlighter"], ["T", "Text"], ["R", "Rubber"], ["Esc", "Stop drawing"], ["Ctrl+Z", "Undo"], ["Ctrl+Shift+Z, Ctrl+Y", "Redo"]]],
                    ["Everywhere", [["?", "Show this list"], ["Esc", "Close"]]]];

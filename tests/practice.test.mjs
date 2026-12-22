@@ -210,7 +210,7 @@ web("a set can be done on a phone by touch", { at: SET, ...PHONE }, async page =
 
 const CLOSE = '[data-act="pr-calcclose"]';
 const CALC = '[data-act="pr-sheet"][data-v="calc"]:visible';
-const settled = async page => { await idle(page); await until(page, () => document.getAnimations().every(a => a.playState !== "running" && a.playState !== "paused")); };
+const settled = async page => { await idle(page); await until(page, () => document.getAnimations().every(a => a.effect.getComputedTiming().endTime === Infinity || a.playState !== "running" && a.playState !== "paused")); };   // (the calculator's cursor blinks for ever)
 const calc = async page => { await settled(page); return (await boxes(page, ".calc"))[0]; };
 const question = async page => { await settled(page); return (await boxes(page, ".pr-spanel"))[0]; };
 const middle = b => [b.left + b.width / 2, b.top + b.height / 2];
