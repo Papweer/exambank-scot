@@ -326,6 +326,7 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
   .pr-runbar { top: var(--under-nav); flex-wrap: nowrap; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter);
                border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
   .pr-runbar :is(.zm-full, [data-act="pr-sheet"]:not([data-v="all"], [data-v="calc"])), .pr-onetools [data-v="calc"], .calc-mark, .calc-corner { display: none; }
+  .pr-work > .pr-calcwin.floats { z-index: var(--z-drawer); }   /* (over the bars) */
   .calc-grip { inset: -12px 0 auto; height: calc(32 * var(--u) + 18px); }
   .pr-runbar [data-v="all"] { display: inline-flex; }
   .pr-onebar > .btn { display: none; }                   /* (Previous and Next: at the foot) */

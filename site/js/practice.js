@@ -1225,9 +1225,9 @@ function calcEl(id) {
   if (!winEls.has(id)) winEls.set(id, html(`<section class="panel pr-win pr-calcwin" aria-label="Calculator">${id === "calc" ? calcHtml() : ""}</section>`).firstChild);
   return winEls.get(id);
 }
-function calcRoom() {                                      // where it can float: under the site's bar to the screen's foot; a phone's, between its bars
-  const bar = $(".pr-runbar").getBoundingClientRect(), phone = state.mode === "phone";
-  return { left: 8, right: innerWidth - 8, top: phone ? bar.bottom + 8 : bar.top, foot: phone ? $(".pr-work").getBoundingClientRect().bottom : innerHeight - 8 };
+function calcRoom() {                                      // where it can float: under the site's bar to the screen's foot; a phone's, the whole screen
+  if (state.mode === "phone") return { left: 4, right: innerWidth - 4, top: 4, foot: innerHeight - 4 };
+  return { left: 8, right: innerWidth - 8, top: $(".pr-runbar").getBoundingClientRect().top, foot: innerHeight - 8 };
 }
 function calcFirst(room) {                                 // (under the question's head and clear of the Draw button, if it can be)
   const q = $(".pr-work > :is(.pr-spanel, .pr-paper)"), b = q.getBoundingClientRect(), ink = $(".ink-anchor", q)?.getBoundingClientRect();
@@ -1238,7 +1238,7 @@ function calcFirst(room) {                                 // (under the questio
 function calcBox() {
   if (calcDrag?.on) return calcDrag.box;
   const room = calcRoom(), tall = room.foot - room.top, most = Math.min(room.right - room.left, calcBroad(tall));
-  if (state.mode === "phone") { const w = most - 8; return { x: (innerWidth - w) / 2, y: room.top + (tall - calcTall(w)) / 2, w }; }
+  if (state.mode === "phone") return { x: (innerWidth - most) / 2, y: room.foot - calcTall(most), w: most };   // (at the foot, in reach of a thumb)
   if (!calcAt.w) Object.assign(calcAt, calcFirst(room));   // (kept from then on: a sheet opened doesn't move it)
   const w = Math.min(calcAt.w, most);
   return { x: clamp(calcAt.x, room.left, room.right - w), y: clamp(calcAt.y, room.top, room.foot - calcTall(w)), w };

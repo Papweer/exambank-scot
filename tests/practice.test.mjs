@@ -274,14 +274,16 @@ web("a docked calculator is a tab beside a sheet, nothing moves from one to the 
   assert.ok(near(await calc(page), out), "the calculator stays");
 });
 
-web("a phone's calculator fits over the question, and the next question opens without it", { at: SET, ...PHONE }, async page => {
+for (const [width, height] of [[390, 800], [390, 664], [360, 560]]) web(`a phone's calculator is as large as the screen allows, over the bars: ${width} by ${height}`, { at: SET, ...PHONE, viewport: { width, height } }, async page => {
   await page.tap('[data-act="pr-start"]');
   await shows(page, "A car is travelling", SHEET);
   await page.tap(CALC);
-  const foot = await page.locator(".pr-onefoot").boundingBox(), c = await calc(page);
-  assert.ok(c.width > 280 && inside(c, { left: 0, top: 0, right: 390, bottom: foot.y }), `whole over the foot's buttons: ${JSON.stringify(c)}`);
+  const c = await calc(page);
+  assert.ok(inside(c, { left: 0, top: 0, right: width, bottom: height }), `whole on the screen: ${JSON.stringify(c)}`);
+  assert.ok(c.width >= width - 10 || c.height >= height - 10, `it fills the screen one way: ${JSON.stringify(c)}`);
+  for (const name of ["Execute", "History"]) await page.locator(`.calc [aria-label="${name}"]`).tap({ trial: true });   // (nothing over its first keys or its last)
   assert.ok(await wider(page) <= 0, "no wider than the screen");
-  await page.locator('[data-act="pr-go"][data-dir="1"]').last().tap();
+  await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
   await gone(page, ".calc");
 });
