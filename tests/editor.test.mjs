@@ -25,11 +25,11 @@ function still(before, after, but = /^$/) {
   }
 }
 const run = (page, block, text) => page.locator(`${block} .run`, { hasText: text }).first();
-async function press(page, at, clicks = 1) {      // by its place: what's picked has its outline over it
+async function press(page, at, clicks = 1, button = "left") {      // by its place: what's picked has its outline over it
   await at.scrollIntoViewIfNeeded();
   await idle(page);
   const { x, y, width, height } = await at.boundingBox();
-  await page.mouse.click(x + width / 2, y + height / 2, { clickCount: clicks });
+  await page.mouse.click(x + width / 2, y + height / 2, { clickCount: clicks, button });
 }
 const typing = page => until(page, () => document.activeElement.isContentEditable);
 async function type(page, at, text) {             // double-clicked, and added to its end
@@ -279,14 +279,17 @@ web("a text added between two others moves down only what's under it", { ...STIL
   assert.ok(Math.abs((at("friction").y - at("coupling").y) - (was("friction").y - was("coupling").y)) < 0.002, "what follows keeps its spacing");
 });
 
-web("a text copied from one part is pasted in another", { ...STILL, at: edit(TRAIN) }, async page => {
+web("a text copied from one part is pasted in others, by the keys and by the menu", { ...STILL, at: edit(TRAIN) }, async page => {
   await run(page, STEM, "A train consists").click();
   await page.keyboard.press("Control+c");
   await run(page, part("a"), "Determine the tension").click();
   await page.keyboard.press("Control+v");
   await until(page, s => /accelerating along a straight level track/.test(document.querySelector(s).innerText), part("a"));
+  await press(page, run(page, part("b.i"), "Calculate the speed"), 1, "right");
+  await page.click('.pop [data-ed="paste"]');
+  await until(page, s => /accelerating along a straight level track/.test(document.querySelector(s).innerText), part("b.i"));
   await savedPage(page);
-  assert.equal(all(await words(page, ".main .sheet:visible")).match(/A train consists of a steam engine/g).length, 2, "in both places");
+  assert.equal(all(await words(page, ".main .sheet:visible")).match(/A train consists of a steam engine/g).length, 3, "in all three places");
 });
 
 web("a group deleted, copied or dragged to another part leaves its mark where it was", { ...STILL, at: edit(TRAIN) }, async page => {

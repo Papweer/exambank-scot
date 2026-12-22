@@ -49,7 +49,7 @@ function edFitTo(o, room, style, was) {
 // Where a paste goes: under what is picked, while it is in view (in its table's cell, if in one; under its group, if in
 // one); else at the point (the menu's, or the pointer over a sheet), else the middle of the screen; as edAddAt says
 function edPasteAt(point) {
-  const { d, top, foot } = edSeen(), one = !point && ED.sels.at(-1), sf = one && edSurfaceOf(one);
+  const { d, top, foot } = edSeen(), one = point ? null : ED.sels.at(-1), sf = edSurfaceOf(one);
   let b = sf && edBoxOf(sf, one);
   for (let up; b?.parent != null && (up = edBoxOf(sf, { fk: b.fk, id: b.parent }))?.o.t !== "table";) b = up;
   const r = sf?.el.getBoundingClientRect();
