@@ -50,7 +50,7 @@ async function readCourse(meta) {                         // (a question's page 
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
-                   tax: data.taxonomy, search: {}, searchTexts: [], textsOf: {}, searchV: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
+                   tax: data.taxonomy, search: {}, searchTexts: [], textsOf: {}, searchV: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, sharedNames: data.shared_names, files: data.files,
                    glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], asked: new Set(entries.flatMap(e => e.topics)) };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
@@ -373,15 +373,16 @@ const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[pape
 // sources_h: History's two to four short extracts) are one, "Sources B and C", shown one after another, each under its
 // own printed name
 const SRC_STACK = 700;
-const sourcesName = ns => {                                // "Source A", "Sources 1, 2 and 3", "Case study"
+const sharedName = e => C.sharedNames[e?.section] ?? C.sharedNames[""];   // "Passage", "Case study" (site/settings.py)
+const sourcesName = (ns, e) => {                           // "Source A", "Sources 1, 2 and 3", "Passage"
   const named = ns.filter(n => n !== "case"), more = named.length > 1 ? `Sources ${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named.length ? `Source ${named[0]}` : "";
-  return ns.includes("case") ? (more ? `Case study, ${more}` : "Case study") : more;
+  return ns.includes("case") ? (more ? `${sharedName(e)}, ${more}` : sharedName(e)) : more;
 };
 const sourcesOf = id => {
   const e = C.byId[id], ns = e?.sources || [], paper = e?.source?.paper;
   if (ns.length > 1 && e.sources_h <= SRC_STACK)
-    return [{ n: ns.join(""), title: sourcesName(ns), key: "sources", keys: ns.map(n => `source:${n}`), q: id, id: `src:${id}:${ns.join("")}`, paper }];
-  return ns.map(n => ({ n, title: sourcesName([n]), key: `source:${n}`, keys: [`source:${n}`], q: id, id: `src:${id}:${n}`, paper }));
+    return [{ n: ns.join(""), title: sourcesName(ns, e), key: "sources", keys: ns.map(n => `source:${n}`), q: id, id: `src:${id}:${ns.join("")}`, paper }];
+  return ns.map(n => ({ n, title: sourcesName([n], e), key: `source:${n}`, keys: [`source:${n}`], q: id, id: `src:${id}:${n}`, paper }));
 };
 const sourceById = sid => sourcesOf(sid.split(":")[1]).find(s => s.id === sid) || null;
 // How open a question's material is for the parts drawn (keep; null: all), by what each does with it (the index's
@@ -435,10 +436,15 @@ function toLines(root) {
   for (const t of moves) box.addEventListener(t, free, { passive: true });
   put();
 }
-// what they are called together: "Sources", "Case study", "Supplementary sheet", "Sources and sheets"
-const sidesName = list => { const src = list.filter(s => s.key).flatMap(s => s.keys), sheets = list.filter(s => !s.key), n = sheets.length;
-  return src.length && n ? "Sources and sheets" : src.length ? (src.length > 1 ? "Sources" : src[0] === "source:case" ? "Case study" : "Source")
-    : n > 1 ? "Supplementary sheets" : sheets[0].title === "Case study" ? "Case study" : "Supplementary sheet"; };   // (a case study's booklet: AH Business Management's)
+// what one of them is, and what they are called together: "Passage", "Sources", "Maps", "Sources and sheets"
+const sideKind = s => s.key ? (s.keys.includes("source:case") ? sharedName(C.byId[s.q]) : "Source") : s.map ? "Map" : isWorksheet(s) ? "Worksheet"
+  : C.id.endsWith("-latin") ? "Prescribed text" : /source booklet/i.test(s.title) ? "Source booklet" : /^(Passages|Case study)$/.test(s.title) ? s.title : "Supplementary sheet";
+const manyOf = kind => /(s|Stimuli)$/.test(kind) ? kind : kind.endsWith("y") ? `${kind.slice(0, -1)}ies` : `${kind}s`;
+function sidesName(list) {
+  const all = [...new Set(list.map(sideKind))], kinds = all.length > 1 ? all.filter(k => k !== "Instructions") : all;
+  if (kinds.length === 1) return list.length > 1 || list[0].keys?.length > 1 ? manyOf(kinds[0]) : kinds[0];
+  return kinds.every(k => /^(Passages?|Text)$/.test(k)) ? "Passages" : list.every(s => s.key) ? "Sources" : "Sources and sheets";
+}
 // a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
 // (a sheet's name where it has one of its own, as its questions call it: Higher Applications of Mathematics' "Honeybees")
 const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : !/^\d*$/.test(s.n || "") ? s.n
@@ -494,7 +500,7 @@ function fillSource(stack) {
     const desk = document.createElement("div"), credits = [];
     desk.className = "desk src-desk";
     const sheets = keys.map(k => {
-      const d = drawSource(q, k), x0 = Math.min(0, q.pieces[k].x0 || 0);
+      const d = drawSource(q, k, state.page === "practice" && PR.run ? prCalled(s.q) : null), x0 = Math.min(0, q.pieces[k].x0 || 0);
       d.el.insertAdjacentHTML("beforeend", marks.filter(m => m.piece === k).map(({ rect: [a, b, c, e] }) => lineMark([(a - x0) / d.w, b / d.h, (c - x0) / d.w, e / d.h])).join(""));
       credits.push(...d.credits.filter(c => !credits.includes(c)));
       return sheet(d, { pad: 16 });

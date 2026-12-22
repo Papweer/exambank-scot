@@ -62,6 +62,10 @@ function cvField({ key, label, kind, n, w }, edit) {
   if (kind === "digits") return `<div class="cv-fld cv-digits"${drag}>${x}<span class="cv-flabel">${esc(label)}</span>${cells(n)}</div>`;
   return `<div class="cv-fld" style="flex: ${w} 0 ${w}px"${drag}>${x}<span class="cv-flabel">${esc(label)}</span><i class="cv-box">${cvBoxRules()}</i></div>`;
 }
+function cvApartSheets() {                                 // "The passages for questions 1 to 9 are in a separate booklet."
+  const name = bdSuppsName(), nums = [...new Set(bdSupps().flatMap(x => x.nums || []))].sort((a, b) => a - b);
+  return nums.length && !/sheets?$/.test(name) ? `The ${name.toLowerCase()} for ${bdForQuestions(nums)} ${name.endsWith("s") ? "are" : "is"} in a separate booklet.` : "";
+}
 function cvFacts() {                                      // (what a cover's words are made from: the paper's marks, its pages, its layout)
   const L = BD.L, { groups, mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
   const apart = C.sheets.filter(s => s.separate);   // (a booklet of its own, never in the paper: named, as the SQA's covers do)
@@ -74,6 +78,7 @@ function cvFacts() {                                      // (what a cover's wor
            apart: of => held(of).some(id => C.byId[id].type !== "mcq"),                                   //  questions answered in a space or on paper: of the sections `of`, or all)
            marks: Object.fromEntries(groups.map(g => [g.k, g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids)])),   // (each section's)
            sheets: of => refs.length ? `Reference may be made to ${refs.join(" and to ")}${of && sheets.length ? ` ${of}` : ""}.` : "",
+           apartSheets: cvApartSheets(),
            supps: bdSupps().map((x, k) => k ? x.label[0].toLowerCase() + x.label.slice(1) : x.label).join(", ") };   // (the supplementary sheets: what each is for)
 }
 const cvMade = (book, part, c = cvFacts()) => bdFormat().cover[book].find(p => p[0] === part)?.[2]?.(c) || "";    // (a paragraph's words as the format makes them)

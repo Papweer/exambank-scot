@@ -393,10 +393,11 @@ function edCheckSel() {                                     // (after an undo wh
   if (ED.cellSel && !ptCellPicked()) ED.cellSel = null;
 }
 const edShown = () => ED.showOrig ? ED.orig : ED.q;        // (the bank's question)
+const edSourceName = key => sourcesName([key.slice(7)], { section: ED.q.section ?? C.byId[ED.q.derived_from?.id ?? ED.q.id]?.section });   // "Source A", "Passage"
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
   if (kind === "ms") return key === "q" ? "the marking" : `the marking for ${label(key)}`;
-  return key === "stem" ? "the question text" : label(key);
+  return key === "stem" ? "the question text" : key.startsWith("source:") ? edSourceName(key) : label(key);
 }
 function edKind(o) {
   if (o.t === "slot") return { num: "Question number", label: "Part label", marks: "Marks", key: "Option letter" }[o.k] || "Slot";

@@ -471,6 +471,7 @@ const BD_PAGE_NO = `\\bpage\\s+(${BD_NUM})`;
 const BD_MORE_LINE = new RegExp(`\\(?\\s*additional\\s+graph\\b(?:\\s+paper)?[^.()]{0,70}?${BD_PAGE_NO}\\s*\\.?\\s*\\)?\\.?`, "gi");
 const BD_OWN_LINE = new RegExp(`(?:square-ruled|graph)\\s+paper\\s+on\\s+${BD_PAGE_NO}`, "gi");
 const BD_ANSWERS_LINE = new RegExp(`\\bspace\\s+below\\s+and\\s+on\\s+pages?\\s+(${BD_NUM})(?:\\s+and\\s+(${BD_NUM}))?`, "gid");
+const bdAnd = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : `${l[0]}`;
 const bdParaWords = p => p.runs.map(r => (r.lb || r.br ? " " : r.s || "")).join("");
 // a piece's lines about those pages, one a page they name: [{key, id (the text), k (its para), from, to (the line's place in
 // the para's words), at (its page number's), was, kind (own: its graph paper; more: additional; answers: an answer page),
@@ -504,6 +505,78 @@ const bdShiftUnder = (out, not, foot, dy) => {             // what stands from f
   for (const s of out.spaces || []) if (s.y >= foot) s.y += dy;
   out.h = Math.max(0, (out.h || 0) + dy);
 };
+function bdPutWords(p, from, to, words) {                  // (other words in their place, in the run they start in)
+  bdCutWords(p, from, to);
+  let at = 0;
+  for (const r of p.runs) {
+    const n = (r.lb || r.br ? " " : r.s || "").length;
+    if (r.s != null && from <= at + n) { r.s = `${r.s.slice(0, from - at)}${words}${r.s.slice(from - at)}`; return; }
+    at += n;
+  }
+  p.runs.push({ s: words });
+}
+
+// ---------- the numbers a question's words call questions by, as its paper numbered them: "answer question 11", "Diagram
+// Q4B", "Questions 5 and 6 refer to…" (a set and a built paper number them otherwise) ----------
+const QN_GAP = "[\\s\\ufe00-\\ufe0f]*", QN_DASH = "[-\\u2010-\\u2015\\u2212]", QN_PART = "(?:\\s*\\([a-z]+\\))";
+const QN_JOIN = `${QN_GAP}(?:,|\\band\\b|\\bor\\b|\\bto\\b|${QN_DASH})${QN_GAP}`;
+const QN_WORDS = new RegExp(`\\b(question)(s?)(\\s+)(\\d+${QN_PART}*(?:${QN_JOIN}\\d+${QN_PART}*)*)`, "gi");
+const QN_FIGURE = /\bQ\s?(\d+)(?=[A-Z]?\b)(?!\s*=|\s+(?:19|20)\d\d)/g;
+const QN_NAMES = /\b(?:diagram|image|map|table|graph|figure|worksheet)s?\b/i;
+const QN_LEADS = /(?:\b(?:in|from|for|of|to|that|attempt|either|or|and|answer|answering)\s+)$/i;   // (what comes before another question's number: not "create question 3 for the app")
+// A para's changes, last first, by to(n), the number here of the paper's question n (null: not here): [{from, to, s}],
+// and those left as printed, to be checked: ["question 5"]
+function qnChanges(words, own, to) {
+  const out = [], left = [];
+  for (const m of words.matchAll(QN_FIGURE)) {
+    const at = m.index + m[0].length - m[1].length;
+    if (+m[1] === own && (QN_NAMES.test(words.slice(0, m.index)) || /^\s*\(/.test(words.slice(m.index + m[0].length)))) out.push({ from: at, to: at + m[1].length, s: String(to(own)) });
+  }
+  for (const m of words.matchAll(QN_WORDS)) {
+    const [whole, word, plural, gap] = m, start = m.index + word.length + plural.length + gap.length;
+    let list = m[4];
+    if (!plural && !/\d\s*\(/.test(list)) list = /^\d+/.exec(list)[0];   // ("question 2, 3 marks": one question)
+    const ns = [...list.matchAll(/\d+/g)].map(d => ({ n: +d[0], at: start + d.index, len: d[0].length }));
+    const put = to => ns.forEach((d, k) => out.push({ from: d.at, to: d.at + d.len, s: String(to[k]) })), parts = /\(/.test(list);
+    if (parts || ns.length === 1) {
+      const here = ns.map(d => to(d.n));
+      if (here.every(n => n != null) && (ns.every(d => d.n === own) || QN_LEADS.test(words.slice(0, m.index)) || parts && !words.slice(0, m.index).trim())) put(here);
+      else left.push(`${word}${plural} ${list}`.toLowerCase());
+      continue;
+    }
+    const span = new RegExp(`\\bto\\b|${QN_DASH}`, "i"), all = [];
+    ns.forEach((d, k) => {                                 // (a range's between its ends)
+      const ranged = k && span.test(words.slice(ns[k - 1].at + ns[k - 1].len, d.at));
+      for (let n = ranged ? all.at(-1) + 1 : d.n; n <= d.n && all.length < 60; n++) all.push(n);
+    });
+    const here = all.map(to).filter(n => n != null).sort((a, b) => a - b), run = here.at(-1) - here[0] === here.length - 1;
+    if (!here.length) { left.push(`${word}${plural} ${list}`.toLowerCase()); continue; }
+    if (here.length === all.length && ns.length === all.length) { put(here); continue; }
+    if (here.length === all.length && run && ns.length === 2) { put([here[0], here.at(-1)]); continue; }
+    const dash = span.exec(list), s = here.length > 2 && run && dash ? `${here[0]}${/to/i.test(dash) ? " to " : dash[0]}${here.at(-1)}` : bdAnd(here);
+    out.push({ from: start, to: start + list.length, s });
+    if (here.length > 1) continue;
+    out.push({ from: m.index + word.length, to: m.index + word.length + plural.length, s: "" });
+    const verb = /^\s+(?:refer|relate)\b/i.exec(words.slice(start + list.length));   // ("Question 3 refers to")
+    if (verb) out.push({ from: start + list.length + verb[0].length, to: start + list.length + verb[0].length, s: "s" });
+  }
+  return { changes: out.sort((a, b) => b.from - a.from), left };
+}
+const qnParas = piece => objectsIn(piece.objects).filter(o => o.t === "text").flatMap(o => o.paras || []);
+// the questions of a set or paper by their papers' numbers (nums: {id: its number here}) -> a question's `to`, or null
+// for one of yours made new, whose words are about no paper
+function qnBy(nums) {
+  const key = (s, q = s.q) => `${s.paper}|${s.section || ""}|${q}`, at = new Map(Object.entries(nums).map(([id, n]) => [key(C.byId[id].source), n]));
+  return id => { const e = C.byId[id]; return e.local && !e.from ? null : n => n === e.source.q ? nums[id] : at.get(key(e.source, n)) ?? null; };
+}
+function qnRenumbered(piece, own, to) {
+  if (!to || !qnParas(piece).some(p => qnChanges(bdParaWords(p), own, to).changes.length)) return piece;
+  const out = structuredClone(piece);
+  for (const p of qnParas(out)) for (const c of qnChanges(bdParaWords(p), own, to).changes) bdPutWords(p, c.from, c.to, c.s);
+  return out;
+}
+const qnLeft = (q, own, to) => Object.values(q.pieces || {}).flatMap(piece => qnParas(piece)).flatMap(p => qnChanges(bdParaWords(p), own, to || (() => null)).left);
+
 // A piece without its lines about additional graph paper, what stood under them closed up
 function noMoreLines(piece, style) {
   const lines = bdLinesOf("", piece).filter(l => l.kind === "more");

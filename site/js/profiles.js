@@ -32,8 +32,8 @@ const KIND_NAMES = { recall: "Recall", formula: "Use a relationship", graph: "Gr
 
 // A paper's supplementary sheets, a booklet of their own with its own cover, where its questions use any (bdRecipes):
 // Graphic Communication's layouts, AH Biology's passage
-const SUPPS_BOOK = { key: "supps", only: "supps", name: "Supplementary sheets", answers: false, tab: "Supplementary sheets",
-                     title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };
+const SUPPS_BOOK = { key: "supps", only: "supps", get name() { return bdSuppsName(); }, answers: false, get tab() { return bdSuppsName(); },
+                     get title() { const n = bdSuppsName().toLowerCase(); return `The ${n}${n.endsWith("s") ? "'" : "'s"} cover`; }, pages: ["cover", "supps", "pad"] };
 const SUPPS_COVER = [["fields", "The boxes to fill in", c => c.worksheets ? FILL_IN[2]() : ""],   // (its worksheets are answered on and handed in)
                      ["for", "The sheets", c => c.supps ? `${c.supps}.` : ""]];
 
@@ -64,6 +64,7 @@ const LEAVE_HERE = ["leave", "Handing in", c => handIn(c.space || !c.apart() ? "
 const LEAVE_LINED = ["leave", "Handing in", c => handIn(`your answer booklet${c.worksheets ? " and worksheets" : ""}`)];
 const TOTAL_LINE = ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`];
 const PAPER_SHEETS = ["sheets", sheetsName, c => c.sheets("")];
+const APART_SHEETS = ["apart", () => bdSuppsName(), c => c.apartSheets];   // (the paper's own words name a supplementary sheet or worksheet, but no passage)
 
 const BASE = {
   // A question's id reads <folder>_<year>_p<part>_q<question> (the converter's). The course's versions (series), newest
@@ -292,11 +293,11 @@ const SOCIAL_BOOKLET = { ...APART, ...both([SOCIAL_PAPER]), cover: { paper: [TOT
 const WRITTEN_BOOKLETS = {
   booklet: {
     ...IN_PAPER, ...both([BOTH_BOOK, SUPPS_BOOK]),
-    cover: { answers: [FILL_IN, TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, ["write", "Where to write", SCIENCE_WRITE], INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
+    cover: { answers: [FILL_IN, TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, APART_SHEETS, ["write", "Where to write", SCIENCE_WRITE], INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
   },
   lined: {
     ...APART, ...both([PAPER_BOOK, SUPPS_BOOK]),
-    cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, WRITE_LINED, INK_LINE, LEAVE_LINED], supps: SUPPS_COVER },
+    cover: { paper: [TOTAL_LINE, SOCIAL_SECTIONS, PAPER_SHEETS, APART_SHEETS, WRITE_LINED, INK_LINE, LEAVE_LINED], supps: SUPPS_COVER },
   },
 };
 const FAMILIES = {

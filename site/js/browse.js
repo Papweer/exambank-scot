@@ -314,7 +314,7 @@ function snippet(e) {
   if (own) return `<p class="b-snip">${own}</p>`;
   for (const { k, s } of hay(e).texts) {
     const theirs = near(s), [kind, n] = k.split(":");
-    if (theirs) return `<p class="b-snip"><b>${esc(kind === "source" ? sourcesName([n]) : sidesName([suppById(`supp:${e.source.paper}:${n}`)]))}:</b> ${theirs}</p>`;
+    if (theirs) return `<p class="b-snip"><b>${esc(kind === "source" ? sourcesName([n], e) : sidesName([suppById(`supp:${e.source.paper}:${n}`)]))}:</b> ${theirs}</p>`;
   }
   return "";
 }

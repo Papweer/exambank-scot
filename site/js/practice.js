@@ -269,6 +269,7 @@ function drawDesk(desk) {
   desk.classList.add("drawn");
   whenLoaded(desk, PR.run.items[+desk.dataset.i].id, q => paintDesk(desk, q), () => loadFailed(desk));
 }
+const prCalled = id => qnBy(Object.fromEntries(PR.run.items.map((it, k) => [it.id, k + 1])))(id);   // (the numbers its words call the set's questions by: paper.js)
 function paintDesk(desk, q) {
   const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
   const ps = it.parts, n = +desk.dataset.i + 1;
@@ -277,7 +278,7 @@ function paintDesk(desk, q) {
   const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
   const spaces = (frame, h) => INK.open && INK.spaces || inkBelow(id, frame, h);   // (open as you draw; else those drawn in)
   desk.innerHTML = "";
-  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, QS_WORDS);
+  if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, called: prCalled(id), answer, wrong, pick, spaces, ...cutsOf(id, ps) }), {}, QS_WORDS);
   else if (kind === "mp") sheetInto(desk, drawPrinciples(q), { pad: 14, cls: "scheme-sheet" });
   else schemeInto(desk, { ...q, source: { ...q.source, q: n } }, ps, { pad: 14, cls: "scheme-sheet" });   // (numbered as in the set)
   fit(desk);

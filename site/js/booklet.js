@@ -28,6 +28,22 @@ function bdNumbers() {                                     // each question's nu
   }
   return out;
 }
+// Two questions about one passage: a copy of yours has it while its passage is as its paper's
+const bdPassage = id => JSON.stringify(C.q[id]?.pieces?.["source:case"] ?? null, (k, v) => k === "id" || k === "src" ? undefined : v);
+function bdSharesPassage(a, b) {
+  const x = C.byId[a], y = C.byId[b];
+  return !!(x?.case_at && x.case_at === y?.case_at && x.source.paper === y.source.paper) && (!(x.local || y.local) || bdPassage(a) === bdPassage(b));
+}
+// the questions whose passage is printed again, others being between (but for a line of instructions): {id: the nearest question before that has it}
+function bdPassagesApart() {
+  const out = {};
+  for (const { ids } of paperItems().groups) ids.forEach((id, k) => {
+    if (!C.byId[id].case_at || sharedName(C.byId[id]) === "Instructions" || bdSharesPassage(ids[k - 1], id)) return;
+    const from = ids.slice(0, k).findLast(o => bdSharesPassage(o, id));
+    if (from) out[id] = from;
+  });
+  return out;
+}
 const bdTwo = () => !!(BD.L.booklets && !bdFormat().single && severalSections());   // (Computing Science: one booklet)
 const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a course's own: Computing Science numbers throughout)
 // what a section is called: "Section 1"; in Mathematics, "Paper 1" in two booklets (each a paper), a section of one
@@ -123,9 +139,7 @@ function bdRepaged(id, key, piece, style) {
   for (const l of [...lines].sort((a, b) => b.at - a.at)) {   // (the last in a para first: places in it stay right)
     const page = BD.backAt.get(`${id}|${l.ref}`), p = objs.find(x => x.id === l.id)?.paras[l.k];
     if (page == null || !p) continue;
-    bdCutWords(p, l.at, l.at + l.was.length);              // (the number, over runs perhaps: "Page thirty" and "three")
-    let at = 0;
-    for (const r of p.runs) { const n = (r.lb || r.br ? " " : r.s || "").length; if (r.s != null && l.at <= at + n) { r.s = `${r.s.slice(0, l.at - at)}${String(page).padStart(2, "0")}${r.s.slice(l.at - at)}`; break; } at += n; }
+    bdPutWords(p, l.at, l.at + l.was.length, String(page).padStart(2, "0"));   // (over runs perhaps: "Page thirty" and "three")
   }
   for (const a of copies) bdLineOf(out, a, BD.backAt.get(`${id}|d${a.k}`), style, key);
   return out;
@@ -191,7 +205,7 @@ const bdDuration = m => [Math.floor(m / 60) && plural(Math.floor(m / 60), "hour"
 
 // The paper's supplementary sheets (Graphic Communication's layouts, renders and larger drawings, AH Biology's passage:
 // what a question uses printed apart, suppsOf in app.js), in the order of the questions using them, each with the paper's numbers of those
-// questions and its name as the paper prints it ("Supplementary sheet 2", or "Supplementary sheet" where it has one),
+// questions and its name as the paper prints it ("Supplementary sheet 2", or "Supplementary sheet" where it has one; "Passages for question 4"),
 // and its worksheets (w: bdWorksheets), each named by the part it serves: [{s, nums, name, label, w}]
 function bdSupps() {
   const nums = bdNumbers(), out = new Map(), sheets = bdWorksheets();
@@ -202,12 +216,27 @@ function bdSupps() {
     }
     for (const w of sheets.filter(w => w.id === id)) out.set(`${w.s.id}|${id}`, { s: w.s, w, name: `Worksheet for question ${w.name}` });
   }
-  const list = [...out.values()], plain = list.filter(x => !x.w);
+  const list = [...out.values()], named = x => !x.w && BD_SHEET_KINDS.has(sideKind(x.s)), plain = list.filter(x => !x.w && !named(x));
   plain.forEach((x, k) => { x.name = `Supplementary sheet${plain.length > 1 ? ` ${k + 1}` : ""}`; });
-  for (const x of list) x.label = x.w ? x.name : `${x.name} for use with question${x.nums.length > 1 ? "s" : ""} ${bdAnd(x.nums)}`;
+  for (const x of list) {
+    if (named(x)) x.name = x.label = `${sideKind(x.s)} for ${bdForQuestions(x.nums)}`;
+    else x.label = x.w ? x.name : `${x.name} for use with ${bdForQuestions(x.nums)}`;
+  }
   return list;
 }
-const bdAnd = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : `${l[0]}`;
+// "1", "2 and 7", "1 to 4, 6 and 8"
+function bdNumList(nums) {
+  const runs = [];
+  for (const n of nums) if (runs.at(-1)?.at(-1) === n - 1) runs.at(-1).push(n); else runs.push([n]);
+  return bdAnd(runs.flatMap(r => r.length > 2 ? [`${r[0]} to ${r.at(-1)}`] : r));
+}
+const bdForQuestions = nums => `question${nums.length > 1 ? "s" : ""} ${bdNumList(nums)}`;
+// what the sheets' booklet is called: what they all are, where that has a name of its own (BD_SHEET_KINDS), or worksheets
+const BD_SHEET_KINDS = new Set(["Passages", "Prescribed text", "Case study", "Source booklet"]);
+function bdSuppsName() {
+  const list = bdSupps(), [kind, other] = new Set(list.map(x => sideKind(x.s)));
+  return !other && (BD_SHEET_KINDS.has(kind) || kind === "Worksheet") ? list.length > 1 ? manyOf(kind) : kind : "Supplementary sheets";
+}
 // The paper's worksheets (AH Engineering Science's): each answered on, printed with the supplementary sheets under the
 // paper's number of the first part it serves that is kept (a part left out takes its sheet with it): [{id, s, parts
 // (their labels), name ("3 (a)")}]
@@ -278,7 +307,7 @@ function bdAs({ ids, ...paper }, fn) {
 }
 function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const { groups, written } = paperItems(), L = BD.L, F = bdFormat(), P = BD.practice;
-  const books = [], nums = bdNumbers(), groupOf = k => groups.find(g => g.k === k);
+  const books = [], nums = bdNumbers(), called = qnBy(nums), groupOf = k => groups.find(g => g.k === k);
   const held = () => sectionKeys().filter(k => !book.def.of || book.def.of.includes(k));   // (the sections its recipe holds: all, but in a paper of two)
   let book = null, page = null, y = 0, G = null;
   const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [], ids: [], sheets: [], g: G }; books.push(book); page = null; };
@@ -306,11 +335,12 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     ownGraphNow();
     if (!page) newPage(isWritten);
     const q = C.q[id], labels = bdLabels(id);
+    const told = bdSharesPassage(book.ids.at(-1), id);     // (its passage is over the question before it)
     book.ids.push(id);
     addMaths(q.maths);
     const kept = orderedPieces(q).filter(([key, p]) => key === "stem" || (key.startsWith("source:") ? !p.part || bdKeeps(id, p.part) : bdKeeps(id, key))
       || Object.entries(q.pieces).some(([k, p]) => p.same === key && bdKeeps(id, k)));   // (a frame printing a part kept; a source its part's)
-    const srcs = kept.filter(([k]) => k.startsWith("source:")), rest = kept.filter(([k]) => !k.startsWith("source:"));
+    const srcs = kept.filter(([k]) => k.startsWith("source:") && !(told && k === "source:case")), rest = kept.filter(([k]) => !k.startsWith("source:"));
     const pieces = [...srcs.filter(([, p]) => !rest.some(([k]) => k === p.part)),          // (its sources above it, one a part
                     ...rest.flatMap(r => [...srcs.filter(([, p]) => p.part === r[0]), r])];   //  names above that part)
     const on = new Set(rest.map(([k]) => k));
@@ -340,7 +370,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       // (Practice's spaces its own: open as you draw, else only those drawn in; P.space asks of the frame over each)
       const spaced = !!P || isWritten && L.space && book.def.answers;
       const inner = (j, fk, fh, st) => !spaced ? 0 : P ? P.space(id, `${key}@${j + 1}`, fk, fh)?.h || 0 : Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace(st));
-      const slices = bdSlices(bdInColumn(fillSlots(q, bdRepaged(id, key, frames[key] || piece, q.style), nums[id], { labels }), q.style, G), j => !!P || inner(j) > 0);
+      const slices = bdSlices(bdInColumn(fillSlots(q, qnRenumbered(bdRepaged(id, key, frames[key] || piece, q.style), C.byId[id].source.q, called(id)), nums[id], { labels }), q.style, G), j => !!P || inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
         sizeFrame(el, piece, 0);
@@ -484,7 +514,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
           const at = `${x.s.paper}|${pg.page}`;
           if (x.w && pg.page != null && done.has(at)) return;
           done.add(at);
-          own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title, more: x.w ? bdOnPage(x.w, pg, sheets) : [] });
+          own("supp", { pg, first: !k, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title, more: x.w ? bdOnPage(x.w, pg, sheets) : [] });
         });
         book.sheets.push(x);
       }
@@ -577,8 +607,9 @@ const bdSuppHead = ({ head: [x0, y0, x1, y1], turn }, words) => {
   const turned = (turn === 90 || turn === 270) && y1 - y0 > x1 - x0;
   return `<div class="bd-supphead${turned ? ` bd-turn${turn}` : ""}" style="left:${x0 * 100}%;top:${y0 * 100}%;${turned ? `height:${(y1 - y0) * 100}%` : `min-width:${(x1 - x0) * 100}%`}"><b>${esc(words)}</b></div>`;
 };
-function bdSuppPage({ pg, label, alt, more = [] }) {
-  return `<div class="bd-supp"><img class="bd-sheetimg" src="${pg.src}" alt="${esc(alt)}" loading="lazy">${pg.head ? bdSuppHead(pg, label) : ""}${more.map(m => bdSuppHead(m, m.label)).join("")}</div>`;
+// (a sheet that prints no heading: over its first page's text)
+function bdSuppPage({ pg, label, alt, first, more = [] }) {
+  return `<div class="bd-supp"><img class="bd-sheetimg" src="${pg.src}" alt="${esc(alt)}" loading="lazy">${pg.head ? bdSuppHead(pg, label) : first ? `<div class="bd-supphead bd-suppown"><b>${esc(label)}</b></div>` : ""}${more.map(m => bdSuppHead(m, m.label)).join("")}</div>`;
 }
 // The acknowledgements of copyright of a booklet's questions, as the papers print them on their last page: a row for
 // each question and what of it a credit names, "Question 3 (b)" (the parts as the paper labels them; "Section 2
@@ -594,10 +625,14 @@ function bdCreditRows(ids, sheets = []) {                  // (sheets: the suppl
       const parts = (c.parts || []).filter(p => bdKeeps(id, p));
       if (c.parts?.length && !parts.length) continue;
       const ref = creditRef({ ...c, parts }, l => bdShown(id, l));
-      by.set(ref, [...(by.get(ref) || []), c.text]);
+      by.set(ref, { texts: [...(by.get(ref)?.texts || []), c.text], parts: !!parts.length });
     }
-    for (const [ref, texts] of by) rows.push({ ref: `${sec}Question ${nums[id]}${ref ? ` ${ref}` : ""}`, texts });
+    for (const [ref, { texts, parts }] of by) {            // (a passage's, once for the questions about it)
+      const same = !parts && rows.find(r => r.what === ref && !r.parts && r.texts.join() === texts.join() && bdSharesPassage(r.id, id));
+      if (same) same.nums.push(nums[id]); else rows.push({ id, sec, what: ref, parts, nums: [nums[id]], texts });
+    }
   }
+  for (const r of rows) r.ref = `${r.sec}${bdForQuestions(r.nums).replace("q", "Q")}${r.what ? ` ${r.what}` : ""}`;
   for (const { s, name } of sheets) {                      // (a sheet's own, by its name in this paper)
     const by = new Map();
     for (const c of s.credits || []) by.set(c.what || "", [...(by.get(c.what || "") || []), c.text]);

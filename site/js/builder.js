@@ -87,24 +87,28 @@ function bdTicksHtml(id) {                                 // (the last part kep
 // ---------- the contents ----------
 // What a question's words say of the paper it was printed in: a question or a page by its number, which a built paper
 // numbers otherwise; its row says to check (one text rule over its words, never a change to them)
+// (the questions a paper renumbers in the words are not among them: paper.js, qnChanges)
+const bdSaid = words => `title="${esc(words)}" aria-label="${esc(words)}"`;
 const bdRefsSeen = new Map();                              // ("course/id": the courses share ids)
-function bdRefs(id) {
+const bdRefs = (id, called) => [...new Set([...qnLeft(C.q[id] || {}, C.byId[id].source.q, called(id)), ...bdPageRefs(id)])];
+function bdPageRefs(id) {
   const back = BD.L.space, key = `${C.id}/${id}/${back}`;     // (a line about graph paper or a diagram: this paper's page, or gone: bdRepaged)
   if (bdRefsSeen.has(key)) return bdRefsSeen.get(key);
-  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_OWN_LINE, "") : words).replace(BD_MORE_LINE, "").matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
+  const words = bkWords(C.q[id] || {}), refs = [...new Set([...(back ? words.replace(BD_OWN_LINE, "") : words).replace(BD_MORE_LINE, "").matchAll(/\bpage\s+(\d+)/gi)].map(m => `page ${m[1]}`))];
   if (C.q[id] && !C.byId[id]?.local) bdRefsSeen.set(key, refs);   // (not loaded yet: asked again; yours change as they are edited)
   return refs;
 }
-function bdRow(id, num) {
-  const e = C.byId[id], kept = BD.keep.get(id), refs = bdRefs(id);
-  const flag = `${BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : ""}${refs.length
+function bdRow(id, num, called, apart) {
+  const e = C.byId[id], kept = BD.keep.get(id), refs = bdRefs(id, called);
+  const flag = `${BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : ""}${apart
+    ? `<span class="bd-cflag bd-capart" role="img" ${bdSaid(`Repeats the ${sharedName(e).toLowerCase()} for question ${apart}. Move the questions next to each other to avoid this.`)}>${icon("alert")}</span>` : ""}${refs.length
     ? `<span class="bd-cflag bd-crefs" title="Mentions ${esc(refs.join(", "))} from the original paper. Check they match this paper, or edit a copy.">${icon("info")}</span>` : ""}`;
   return `<div class="bd-crow" role="listitem" tabindex="0" data-id="${id}" data-picked="${BD.sel === id}" data-inview="${BD.inview === id}" aria-label="Question ${num}, ${esc(shortLabel(e))}, ${plural(bdMarks(id), "mark")}">
     <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id)) ?? e.unit}"><i class="dot"></i><span class="oneline">${esc(shortTopic(bdTopic(id)))}</span></span></span>${flag}
       <span class="bd-cend"><span class="bd-cmarks">${bdMarks(id)}</span>${iconbtn("more", "Question options", `data-act="bd-qmenu" data-id="${id}" aria-haspopup="true"`, "bd-cmore")}</span></div></div>`;
 }
 function bdContents() {                                   // Add questions first, the builder's main step, then the rows
-  const { groups, all } = paperItems(), nums = bdNumbers(), two = bdTwo();
+  const { groups, all } = paperItems(), nums = bdNumbers(), two = bdTwo(), called = qnBy(nums), apart = bdPassagesApart();
   const add = btn("Add questions", "plus", { kind: "primary bd-addtop", attrs: 'data-act="bd-addq"' });
   if (!all.length) return add;                             // (the empty paper says so in the middle)
   // a section's title: "Question paper · Section 1" in two booklets, the booklet it is printed in (not one named by its
@@ -113,7 +117,7 @@ function bdContents() {                                   // Add questions first
   const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : paperCourse() ? nameOfSection(g.k) : namedSections() ? [bdSecName(g), ownNameOf(g.k)].filter(Boolean).join(" · ")
     : `${two && bdBookOf(g.k) && !bdBookOf(g.k).named ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
   return add + groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
-    <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
+    <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id], called, nums[apart[id]])).join("")}</div></div>`).join("");
 }
 // a row pointed at: the question drawn small beside the contents (at its own width)
 const bdPreviews = new Map();

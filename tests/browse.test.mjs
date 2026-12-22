@@ -165,8 +165,8 @@ web("a search lists the questions about a word before those with it only in thei
   await shows(page, "70 questions", "#b-results");
   assert.deepEqual((await ids(page)).slice(0, 7).sort(), [...SIRMIO].sort(), "the seven that ask about Sirmio first");
   const cards = await found(page);
-  assert.ok(cards.slice(0, 7).every(t => !t.startsWith("Supplementary sheet")), "theirs is in the question or its scheme");
-  assert.match(cards[7], /^Supplementary sheet:.*Sirmio/s, "the next says where it is");
+  assert.ok(cards.slice(0, 7).every(t => !t.startsWith("Prescribed text")), "theirs is in the question or its scheme");
+  assert.match(cards[7], /^Prescribed text:.*Sirmio/s, "the next says where it is");
   await page.selectOption("#b-sort", { label: "Newest first" });
   await until(page, first => document.querySelector('a[data-act="b-open"]').dataset.id === first && document.querySelector(".b-snip"), before[0]);
   await reload(page);

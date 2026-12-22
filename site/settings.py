@@ -1,5 +1,5 @@
 """The site's own settings, which site/build.py reads: its name, addresses and words, and how it is served. A change
-here builds the courses again only for NAME and DOMAIN, which every question's page shows (build.py course_key)."""
+here builds the courses again only for NAME, DOMAIN and SHARED_NAMES, which questions' pages show (build.py course_key)."""
 
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
@@ -13,6 +13,18 @@ APP_ONLY = ["build", "library", "edit/", "practice/", "about"]   # the addresses
                                                                  #  Not robots.txt: a blocked page already found stays in the results, its noindex unread
 LAUNCHED = True                                                  # launched 2026-11-13; before, every answer said noindex (X-Robots-Tag), so search
                                                                  #  engines kept the first deploys out
+# What a text several questions share is called (a question's "source:case"), by course, by its subject at any level, or
+# by its family: one name, or one for each section of the exam that differs ("": any other)
+SHARED_NAMES = {
+    "languages": {"discursive": "Instructions", "": "Passage"},
+    "n5-cantonese": "Word list", "n5-mandarin-simplified": "Word list", "n5-mandarin-traditional": "Word list", "n5-urdu": "Word list",
+    "english": {"essay": "Instructions", "literary": "Instructions", "scottish": "Text", "textual": "Text", "": "Passage"},
+    "economics": "Source", "administration-and-it": "Scenario", "physical-education": "Scenario",
+    "philosophy": {"knowledge": "Instructions", "": "Passage"},
+    "drama": {"devising": "Stimuli", "": "Instructions"},
+    "biology": "Instructions", "environmental-science": "Instructions", "media": "Instructions", "modern-studies": "Instructions", "rmps": "Instructions",
+    "": "Case study",
+}
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
 # the site's own scripts runs whatever a page holds (inline styles, the themes' and the drawings', and data
 # and blob pictures are the site's own), no MIME sniffing, the address kept to the site, and HTTPS only for a year, www

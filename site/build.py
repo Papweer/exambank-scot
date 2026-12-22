@@ -79,7 +79,7 @@ from fontTools import subset
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-from settings import NAME, CONTACT, MAKER, ISSUES, DONATE, DOMAIN, WORKERS_HOST, APP_ONLY, LAUNCHED, SECURITY, ROOT_HEADING, ROOT_TEXT, DESCRIPTION, LOGO
+from settings import NAME, CONTACT, MAKER, ISSUES, DONATE, DOMAIN, WORKERS_HOST, APP_ONLY, LAUNCHED, SECURITY, ROOT_HEADING, ROOT_TEXT, DESCRIPTION, LOGO, SHARED_NAMES
 
 SITE = Path(__file__).parent
 ROOT = SITE.parent
@@ -491,6 +491,12 @@ def write_sheets(course, data, order, out, off=()):
     return sheets
 
 
+def shared_names(cid, family):
+    """What a course's shared texts are called: {exam section: name, "": any other} (settings.py)"""
+    found = next(SHARED_NAMES[k] for k in (cid, cid.split("-", 1)[1], family, "") if k in SHARED_NAMES)
+    return found if isinstance(found, dict) else {"": found}
+
+
 def case_at(piece):
     """Where a question's case study or extract is printed ("13:216": its paper's page, its top's y), the same for every
     question sharing it, or None"""
@@ -542,7 +548,7 @@ def write_supps(course, data, out, off=(), gone=()):
                                            round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {}),
                               **({"size": [pg["w"], pg["h"]]} if s.get("map") else {})})
             credits = unprinted(data, [pg for pg in s["pages"] if f"{path.stem}-{Path(pg['src']).stem}" not in off], s.get("credits") or [])   # (a page taken down prints nothing)
-            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, **({"map": True} if s.get("map") else {}), "pages": pages,
+            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, **({"title": "Passages"} if s["title"] == "Text" else {}), **({"map": True} if s.get("map") else {}), "pages": pages,
                            **({"credits": credits} if credits else {})})   # (the acknowledgements its booklet prints for it)
         found[m["paper"]] = sheets
     return found
@@ -635,7 +641,7 @@ def build_course(course, out, template):
     profile = without_notes(json.loads((data / "profile.json").read_text()))
     missing = {}
     sheet = dict(GLYPH.findall((data / "glyphs.svg").read_text())) if (data / "glyphs.svg").exists() else {}   # (export-site's)
-    page = question_page(template, course, taxonomy, profile.get("series") or [], index)
+    page = question_page(template, course, taxonomy, profile, index)
     files, size, largest = write_questions(data, index, root / cid / "question", sheet, page, set(hidden.get("pictures", {})), missing)
     if rels := glyphs_of(json.dumps(taxonomy.get("relationships", {})), sheet, f"{cid}'s relationships"):
         glyphs = json.dumps(rels["glyphs"], separators=(",", ":")).encode()   # (the relationships': a file of their own,
@@ -650,6 +656,7 @@ def build_course(course, out, template):
     body = {
         "id": cid,
         "profile": profile,
+        "shared_names": shared_names(cid, profile.get("family")),
         "index": [{**{k: e[k] for k in INDEX_KEYS if k in e},       # (a part's answer space and command words: the
                    "parts": [{k: v for k, v in p.items() if k not in ("space", "commands")} for p in e["parts"]]}   # full question's)
                   for e in index],
@@ -694,11 +701,12 @@ def blobs(data="site/data"):
 def course_key(course, template, known):
     """A hash of all a course's part of the build is made from: build.py, the course's entry and what is hidden of it,
     its data's files and its additional diagrams (by their contents, so every worktree has the same key: known is
-    blobs'), the glyphs' metrics, and what its questions' pages show of the site (template, NAME and DOMAIN)"""
+    blobs'), the glyphs' metrics, and what its questions' pages show of the site (template, NAME and DOMAIN) and its
+    shared texts' names (SHARED_NAMES)"""
     cid = course["id"]
     hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
     h = hashlib.sha256(Path(__file__).read_bytes())
-    h.update(json.dumps([course, hidden, template, NAME, DOMAIN], sort_keys=True).encode())
+    h.update(json.dumps([course, hidden, template, NAME, DOMAIN, SHARED_NAMES], sort_keys=True).encode())
     paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(SITE / "data" / cid) for f in fs)   # (strings: Paths are slow
     for path in [*paths, str(ROOT / "courses" / cid / "additional.json"), str(SITE / "fonts" / "metrics.json")]:   #  for 50,000)
         if os.path.exists(path):
@@ -1290,14 +1298,14 @@ def site_line(cid, ct):
     return f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
 
 
-def question_page(template, course, taxonomy, series, index):
+def question_page(template, course, taxonomy, course_profile, index):
     """-> page(e, q, data, v): a question's page (write_questions), titled, described and placed as the app has it
     (app.js pageTitle, pageHead), holding its words and its marking scheme's (a multiple-choice question's answer) and
     its data (of version v) as a block the browser never runs (q-data, as app.js dataOf finds it). Nothing in it changes
     with another question: its course's file preloaded by its fixed name, its card without its version, said without
     its figures. It links the question before and after it in the papers (browse.js paperSteps), so a page changes also
     when a question beside it is added or taken down."""
-    cid, ct, esc = course["id"], course_title(course), html.escape
+    cid, ct, esc, series = course["id"], course_title(course), html.escape, course_profile.get("series") or []
     order = sorted(index, key=oldest_first)
     near = {e["id"]: (order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None) for i, e in enumerate(order)}
     template = template.replace("/*PRELOAD*/", f'<link rel="preload" as="fetch" crossorigin href="{cid}/course.json">')
@@ -1305,7 +1313,8 @@ def question_page(template, course, taxonomy, series, index):
     def marks_of(m):
         m = float(m)
         return f"{f'{int(m) or ""}½' if m % 1 else int(m)} mark{'' if m == 1 else 's'}"
-    def by_part(q, side):
+    shared = shared_names(cid, course_profile.get("family"))
+    def by_part(q, side, section=None):
         """A paragraph for each of a side's pieces in reading order (ui.js orderedPieces, its sources after the stem),
         a part's led by its label ("(a)(i)") and ended by its marks, a source's by its name, with equations as TeX"""
         pieces, marks = q.get(side) or {}, {p["label"]: p.get("marks") for p in q.get("parts") or []}
@@ -1314,7 +1323,7 @@ def question_page(template, course, taxonomy, series, index):
         for k in sorted((k for k in pieces if not pieces[k].get("same")), key=lambda k: order.index(k) if k in order else len(order)):
             words = powers(words_of({k: pieces[k]}, tex=True))
             source = k.removeprefix("source:") if k.startswith("source:") else None
-            label = ("Case study" if source == "case" else f"Source {source}") if source else "".join(f"({x})" for x in k.split(".")) if k in marks else ""
+            label = (shared.get(section, shared[""]) if source == "case" else f"Source {source}") if source else "".join(f"({x})" for x in k.split(".")) if k in marks else ""
             if words:
                 out.append(f'<p>{f"<b>{esc(label)}</b> " if label else ""}{esc(words)}{f" ({marks_of(marks[k])})" if marks.get(k) else ""}</p>')
         return "".join(out)
@@ -1324,7 +1333,7 @@ def question_page(template, course, taxonomy, series, index):
         room, mcq = 158 - len(lead), e["type"] == "mcq"
         answer = (f'<p>The answer is {esc(e["answer"])}.</p>' if e.get("answer") else "") if mcq else by_part(q, "ms")
         body = (f'<div class="pre">{site_line(cid, ct)}<h1>{esc(ct)} {esc(name)}</h1><p>{marks_of(e["marks"])}{f" · {esc(topic)}" if topic else ""}</p>'
-                f'{by_part(q, "pieces")}<h2>{"Answer" if mcq else "Marking scheme"}</h2>{answer}'
+                f'{by_part(q, "pieces", e.get("section"))}<h2>{"Answer" if mcq else "Marking scheme"}</h2>{answer}'
                 + "".join(f'<p><a href="/{cid}/question/{x["id"]}">{word} question: {esc(ct)} {esc(question_name(x, series))}</a></p>'
                           for x, word in zip(near[e["id"]], ("Previous", "Next")) if x) + '</div>')
         data = data.replace("</", "<\\/").replace("<!--", "<\\u0021--")   # (nothing in it ends the block, or opens a comment)

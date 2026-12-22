@@ -177,6 +177,7 @@ const ICONS = {
   library: '<path d="M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14"/><path d="M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14"/><path d="M5 8h4"/><path d="M9 16h4"/><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041"/><path d="M14 9l4 -1"/><path d="M16 16l3.923 -.98"/>',
   settings: '<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>',
   help: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/>',
+  alert: '<path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/>',
   info: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>',
   calculator: '<path d="M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14"/><path d="M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -1"/><path d="M8 14l0 .01"/><path d="M12 14l0 .01"/><path d="M16 14l0 .01"/><path d="M8 17l0 .01"/><path d="M12 17l0 .01"/><path d="M16 17l0 .01"/>',
   book: '<path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12"/><path d="M19 16h-12a2 2 0 0 0 -2 2"/><path d="M9 8h6"/>',
@@ -427,7 +428,7 @@ function givenFrame(runs, style, w, x = GIVEN_X) {
   }
   return renderPiece({ w, h: given.y + L.textBox(given, style), objects: [given] }, style);
 }
-function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, wrong = null, pick = null, keep = null, cut = null, shown = [], spaces = null } = {}) {   // (a question of your own made new: no paper, number 1)
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, wrong = null, pick = null, keep = null, cut = null, shown = [], spaces = null, called = null } = {}) {   // (a question of your own made new: no paper, number 1)
   addMaths(q.maths);
   const pieces = orderedPieces(q).filter(([k]) => !k.startsWith("source:")), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];   // (its sources beside it: drawSource)
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
@@ -465,7 +466,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     drawn.push(key);
     const lines = noMoreLines(piece, q.style), ticked = answer || wrong || pick;   // (a page only a built paper has not named)
-    const base = !ticked ? lines : closeSpaces(lines), fills = fillSlots(q, base, num, { marks });
+    const base = !ticked ? lines : closeSpaces(lines), fills = fillSlots(q, qnRenumbered(base, q.source?.q, called), num, { marks });
     const own = !ticked && bdSpaceAfter(q.id, key, key === lastKey)?.[1], ownSpace = own && (spaces ? bdPracticeSpace(q, own, piece) : bdExamSpace(q.id, own));
     const slices = bdSlices(fills);
     let p, end;
@@ -526,9 +527,9 @@ function optionsOn(p, piece, objects, style, { answer = null, wrong = null, pick
   return answered;
 }
 // a question's source ("source:B": History's) drawn alone, as the panel beside the question shows it
-function drawSource(q, key) {
+function drawSource(q, key, called = null) {
   addMaths(q.maths);
-  const piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0), el = document.createElement("div"), p = renderPiece(piece, q.style, { fill: true });
+  const piece = qnRenumbered(q.pieces[key], q.source?.q, called), x0 = Math.min(0, piece.x0 || 0), el = document.createElement("div"), p = renderPiece(piece, q.style, { fill: true });
   el.className = "qdraw";
   Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px` });
   el.appendChild(p);

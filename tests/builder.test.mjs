@@ -143,6 +143,26 @@ web("a question brings only its own photograph's sheet, under its number in the 
     [["modern_2019-supp-2", "Supplementary sheet 1 for use with question 1"], ["modern_2025-supp-2", "Supplementary sheet 2 for use with question 2"]]);
 });
 
+// 2026 Paper 1's Questions 1 to 3 are about one article, 2025's about another
+const passages = page => page.locator('#main [data-key="source:case"]').evaluateAll(l => l.map(e => e.dataset.item));
+web("questions together share one printing of their passage, and those kept apart are marked", { at: paperAt("~modern_2026_p1_q1~modern_2026_p1_q2~modern_2025_p1_q1~modern_2026_p1_q3", {}, "Reading", "higher-french") }, async page => {
+  await until(page, () => document.querySelectorAll('#main [data-item="modern_2026_p1_q3"][data-key]').length > 1);
+  assert.deepEqual(await passages(page), ["modern_2026_p1_q1", "modern_2025_p1_q1", "modern_2026_p1_q3"], "printed again only after another article");
+  const apart = page.locator(".bd-capart");
+  assert.deepEqual(await apart.evaluateAll(l => l.map(e => e.closest("[data-id]").dataset.id)), ["modern_2026_p1_q3"], "the question kept from its passage");
+  assert.match(await apart.getAttribute("title"), /question 2\b/, "and which question to put it beside");
+  await fromMenu(page, "modern_2025_p1_q1", "bd-remove");
+  await until(page, () => document.querySelectorAll('#main [data-key="source:case"]').length === 1);
+  assert.equal(await apart.count(), 0, "nothing to mark once they are together");
+});
+
+web("a question's own words call it by its number in the paper", { at: paperAt("~modern_2026_p1_q4~modern_2026_p1_q3", {}, "Rivers", "higher-geography") }, async page => {
+  await shows(page, "Study Diagram Q1");
+  await shows(page, "Look at Diagram Q2");
+  const named = (await page.locator("#main .bd-page").allInnerTexts()).join(" ").match(/Diagram Q\d/g);
+  assert.deepEqual([...new Set(named)].sort(), ["Diagram Q1", "Diagram Q2"], "none by its number in the exam");
+});
+
 // ---------- changing a paper ----------
 web("a moved question stays where it's put, and can be put back", { at: paperAt(FOUR) }, async page => {
   const [first, second, ...rest] = await contents(page);

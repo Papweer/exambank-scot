@@ -594,8 +594,8 @@ on either side of the question or the paper, under the run bar.
   On a phone, where a window takes the question's place, each question opens with every window closed.
   Their names are "Sheet 1", or the sheet's own. The windows close on leaving the set's pages.
 - **A sheet closed** below 1024 px keeps its element in `winEls`, so it opens again at the same place and zoom.
-- **Sources** are windows too; the button is called by what it opens (`sidesName`): a booklet titled "Case study" is
-  "Case study".
+- **Sources** are windows too; the button is called by what it opens (`sideKind`, `sidesName`): "Passage", "Map",
+  "Worksheet", "Prescribed text", "Sources and sheets".
 
 ### The calculator (`calcEl`)
 
@@ -646,7 +646,9 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
 
 - **Beside the question.** Wherever sheets go, sources go first (`sidesOf`). Sources together no taller than `SRC_STACK`
   are one tab, "Sources B and C". A question's drawing leaves them out.
-- **Their names.** "Source A" as printed (`sourcesName`); `n: "case"` is "Case study". Practice's panel, as a paper,
+- **Their names.** "Source A" as printed (`sourcesName`). A text several questions share (`n: "case"`) is called what
+  the course's exam has there (`sharedName`): "Passage", "Text", "Case study", "Scenario", "Instructions"…, from
+  `SHARED_NAMES` in `site/settings.py`, by course, subject or family and exam section. Practice's panel, as a paper,
   shows a shared one once (`ctxSupps`).
 - **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
   `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none
@@ -680,7 +682,9 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
 ### The frame (`renderBuild`)
 
 - **Left: the contents** (`bdContents`, `bdRow`), Add questions first. Each question two lines: number, source, marks,
-  topic. A question whose words name a question or page by number has a note to check them (`bdRefs`). The marks
+  topic. A question whose words name a page, or a question the paper can't renumber, has a note to
+  check them (`bdRefs`). One whose passage is printed again, because others stand between it and the question before
+  that shares it, has a warning (`bdPassagesApart`), but not for a line of instructions. The marks
   breakdown under it (`bdBalance`): by unit and topic, by kind, routine (each part's own, so both choices of a section
   count). An either/or question's alternatives share its marks.
 - **Middle: the pages** as they will print, opening as wide as fits. A dashed Add questions stands under the last end
@@ -834,7 +838,7 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `graph`, `additional` | Pages a question's lines name, with space and a part asking. A question's own graph paper (`BD_OWN_LINE`) right after it; additional paper (`BD_MORE_LINE`) at the back. A copy of a question's diagram where the paper offers one again: its hand-set `additional` (`bdAdditional`). The question prints this paper's page (`bdRepaged`, `BD.backAt`). Elsewhere the additional paper's line is taken out (`noMoreLines`), and a diagram's line is written by the builder (`bdLineOf`). Many PDFs stop before these pages, so none comes from print |
 | `extra` | Additional space pages (`plain` name, `bdNameOf`) |
 | `marker` | The marker's grid |
-| `supps` | Supplementary sheets, each headed by the paper's own line, and worksheets, each "Worksheet for question 3 (a)" (`bdWorksheets`; a page two share once, both headings on it, `bdOnPage`). A map is never one |
+| `supps` | Supplementary sheets, each headed by the paper's own line (over the text where the sheet prints no heading, `.bd-suppown`), and worksheets, each "Worksheet for question 3 (a)" (`bdWorksheets`; a page two share once, both headings on it, `bdOnPage`). A map is never one |
 | `pad` | Blank pages to a multiple of 4, then the acknowledgements |
 
 | Family (`profiles.js`) | Booklets |
@@ -849,6 +853,10 @@ A booklet is a list of steps (`booklet.two`, `booklet.one`).
 | `mathematics.bookletAnswers` | Paper 1 and Paper 2, or one, each with its own answer booklet |
 | `geography`, `history` (`SOCIAL_BOOKLET`) | A question paper, numbered throughout, sections named as printed |
 | the written families' `lined` (`WRITTEN_BOOKLETS`) | A question paper |
+
+The sheets' booklet is called what its sheets are (`bdSuppsName`): "Passages", "Prescribed texts", "Case study", "Source
+booklet" or "Worksheets", else "Supplementary sheets". Where the questions' own words don't mention it, the question
+paper's cover does (`APART_SHEETS`).
 
 Each family gives the page geometry (`booklet.page`). `BASE`'s: a number at 67 pt; text 54-778 pt on a question page,
 74-758 on an answer page. A separate answer booklet's (`APART`): spaces 70-760 pt, each number 6 pt under its
@@ -878,7 +886,14 @@ space's top, as the SQA's are measured, so the SQA's spaces fill its pages as th
   it, when that holds the question whole or, failing that, its first block. A first block (or its piece to its first
   cut) that the page opened as far as it goes still cannot hold under the heading is drawn there, just smaller.
 - **Breaks set by hand** (`BD.breaks`, `BD.pbreaks`) are followed.
+- **A passage questions share** (`source:case`, the same `case_at`) is printed over the first of those next to each other
+  (`bdSharesPassage`), and again where another question comes between. A copy of yours with its passage changed prints
+  its own.
 - **Numbers.** Each is the paper's, keeping the printed one's right edge (`fillSlots`).
+- **Numbers in a question's words** ("Diagram Q4B", "answer question 11", "Questions 5 and 6 refer to…") are the paper's
+  too (`qnRenumbered`, paper.js), and in Practice the set's. A list names those of its questions that are in the paper.
+  A question that isn't in the paper keeps its printed number, and the contents say to check it (`qnLeft`). A lone number
+  after an ordinary verb ("create question 3 for the app") is never changed. Marking schemes and pictures keep theirs.
 - **Page furniture:** "page NN" at each foot; "[Turn over" on a right-hand page that goes on, "[Turn over for next
   question" where it ends 260 pt short before another question; in an answer booklet the corner marks, grey edge and
   MARKS column; a paper's MARKS over its marks. A number stands where printed; marks go in the page's column
@@ -892,7 +907,7 @@ cover and above the number on each booklet's last page. Above it, that page list
 
 ### The acknowledgements of copyright (`bdCreditPages`)
 
-On each booklet's last pages, a row per question and part a credit names, labelled as the paper labels it, then per
+On each booklet's last pages, a row per question and part a credit names, labelled as the paper labels it (a shared passage's once, "Questions 1 to 9"), then per
 supplementary sheet whose acknowledgements its pages do not print. Only kept parts'.
 
 ### The marking instructions (`bdSchemePages`)

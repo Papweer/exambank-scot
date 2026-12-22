@@ -76,6 +76,13 @@ web("a paper is answered on its pages and marked at the end", { at: SET }, async
   await shows(page, "10 questions", ".pr-sum");            // (the shared set's "All" not kept)
 });
 
+web("a question in a set is called by its number there, and elsewhere by its own", { at: "higher-geography/practice#s-~modern_2026_p1_q4!!1" }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await shows(page, "Study Diagram Q1", SHEET);
+  await visit(page, "higher-geography/question/modern_2026_p1_q4");
+  await shows(page, "Study Diagram Q4", SHEET);
+});
+
 // Four short questions, printed with an answer space between them
 web("each question of a paper stands clear of the one over it", { at: "n5-computing-science/practice#s-~modern_2025_p1_q1~modern_2025_p1_q2~modern_2025_p1_q3~modern_2025_p1_q4!!p" }, async page => {
   await page.click('[data-act="pr-start"]');
