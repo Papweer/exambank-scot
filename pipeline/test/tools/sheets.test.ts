@@ -67,3 +67,20 @@ for (const [paper, footer] of [["modern_2015_supp", "Page two"], ["modern_2016_s
     assert.ok(runs.length > 20, String(runs.length));
     assert.deepEqual(runs.filter((r) => r.y > 810).map((r) => r.s), []);
   });
+
+for (const [id, paper, no, kept] of [["ah-engineering-science", "modern_2018_supp", 0, "Worksheet for question 1"], ["ah-engineering-science", "modern_2024_supp", 1, "Worksheet for question 4"],
+  ["higher-environmental-science", "modern_2024_supp", 1, "Storm Arwen"]] as const)
+  test(`a sheet printed as a page of an answer booklet loses that page's frame: its grey edge, corner marks, margin column and rubric (${id} ${paper}, page ${no + 1})`, () => {
+    const c = loadCourse(id), doc = mupdf.Document.openDocument(fs.readFileSync(c.pdf(paper)), "application/pdf"), page = doc.loadPage(no);
+    const model = loadDoc(c, paper, buildNames(c)), got = sheetPage(page, model.page(no), model.dirs, "supp");
+    const words = (JSON.parse(new TextDecoder().decode(got.text)) as { runs: { s: string }[] }).runs.map((r) => r.s).join(" ");
+    assert.ok(words.includes(kept), words.slice(0, 120));
+    assert.ok(!/MARKS|MARGIN|DO NOT|Total marks|Attempt ALL/.test(words), words.slice(0, 160));
+    const svg = new TextDecoder().decode(got.bytes), drawn = [...svg.slice(svg.indexOf("</defs>")).matchAll(/<path\b[^>]*>/g)].map(([tag]) => {
+      const [a, b, c, d, e, f] = (/transform="matrix\(([^)]*)\)"/.exec(tag)?.[1] ?? "1,0,0,1,0,0").split(",").map(Number) as [number, number, number, number, number, number];
+      const [, x, y] = /\sd="M(-?[\d.]+)[ ,]?(-?[\d.]+)/.exec(tag)!.map(Number) as [number, number, number];
+      return [a * x + c * y + e, b * x + d * y + f] as const;
+    });
+    assert.ok(drawn.length > 5 || id.startsWith("higher"), String(drawn.length));
+    assert.deepEqual(drawn.filter(([x, y]) => x < 40 || x > 535 || y < 40), []);
+  });

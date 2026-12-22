@@ -456,7 +456,9 @@ out, and the kept one lists them (`also_in`).
 
 **A sheet's page** is cut `ABOVE` its footer, barcode and copy stamp, but down to the foot of anything of the page's own
 that starts above the footer; the footer's words then go by their own boxes (`HOLE`). A booklet keeps its printed "page
-NN". The page is MuPDF's SVG of its own vectors, photographs and all: glyphs as paths, defined once and `<use>`d, ids
+NN". A supplementary sheet printed as a page of an answer booklet loses that page's frame (`bookletFrame()`): its margin
+column, grey edge, corner marks and the directions over its first words. Their shapes and glyphs are left out of the
+SVG, not clipped, because the build measures a sheet's ink with MuPDF, which ignores clip paths. The page is MuPDF's SVG of its own vectors, photographs and all: glyphs as paths, defined once and `<use>`d, ids
 renamed. Pictures are taken as the page draws them, decoded, in RGB, without soft mask, at most `PICTURE_PPI`. No font
 is named in it (`fontcheck.ts`).
 
