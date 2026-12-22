@@ -693,12 +693,12 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
   topic. A question whose words name a page, or a question the paper can't renumber, has a note to
   check them (`bdRefs`). One whose passage is printed again, because others stand between it and the question before
   that shares it, has a warning (`bdPassagesApart`), but not for a line of instructions. The marks
-  breakdown under it (`bdBalance`): by unit and topic, by kind, routine (each part's own, so both choices of a section
-  count). An either/or question's alternatives share its marks.
+  breakdown under it (`bdBalance`), in view while the contents scroll, folded to its title and bar as last chosen
+  (`bdbalance`): by unit and topic, by kind, routine (each part's own, so both choices of a section count). An either/or question's alternatives share its marks.
 - **Middle: the pages** as they will print, opening as wide as fits. A dashed Add questions stands under the last end
   marker, on screen only (`bdPlaceAddSlot`).
 - **Right: the paper's panel** (`bdPaperPanel`): its name, which renames it; saved state and Save (Ctrl+S); summary (`bdSummaryMarks`: of two chosen sections, the larger, with both
-  said); Print…, Share, Start a new paper, ⋯ (Practise this paper, Save a copy, All saved papers); the layout settings.
+  said); Print…, Share, New paper, ⋯ (Practise this paper, Save a copy, All saved papers); the layout settings.
 - **What the pages show**: one switch over them, in words (`bdShows`): each booklet (`bdBookName`), Answer booklet,
   Marking scheme. A booklet's jumps to it, lit as the pages scroll.
 - **Zoom and pages across** float over the frame's foot:

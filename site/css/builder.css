@@ -14,12 +14,18 @@
 .bd-side { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin;
            margin-right: -10px; padding-right: 10px; }      /* (its scrollbar in the gap beside the panels, never over them) */
 .bd-side > .panel { flex: none; }
+.bd-left { overflow: visible; }                            /* (its panels scroll, the breakdown always in view under the contents) */
+.bd-side > :is(.bd-contents, .bd-balance) { overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin; }
+.bd-side > .bd-contents { flex: 0 1 auto; min-height: 0; }
+.bd-side > .bd-balance { max-height: 60%; }
+.bd-balance .panel-title { flex: 1; }
 .btn.bd-laybtn, .btn.bd-sidebtn, .bd-x { display: none; }
 .btn.bd-laybtn[aria-pressed="true"] { background: var(--surface1); }
 
 /* ---------- the contents: two lines a question, the ⋯ over its marks ---------- */
 .bd-cgroup + .bd-cgroup { margin-top: 10px; }
-.bd-cgroup .fgroup-title.split { margin-top: 2px; }
+.bd-cgroup .fgroup-title.split { gap: 10px; margin-top: 2px; }
+.bd-cgroup .fgroup-title.split span { flex: none; }
 .bd-clist { display: flex; flex-direction: column; gap: 2px; }
 .bd-crow { position: relative; border-radius: var(--r-input); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
            transition: transform .16s ease, background-color .12s; }
@@ -263,6 +269,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools, .bd-ptick) { visibility: hid
              margin-right: 0; padding-right: 0; border-block: max(var(--r-panel), var(--pad)) solid transparent; }   /* (as .panel.scrolls) */
   .bd-side > .panel:first-child > :first-child { min-height: var(--ctl-sm); padding-top: 0; }
   .bd-side > .panel:last-child > .panel-body { padding-bottom: 0; }
+  .bd-left > .panel.scrolls { border-block-width: 0; }
   .bd-left { left: 8px; display: none; }
   .bd.side-open .bd-left { display: flex; }
   .bd-right { right: 8px; }

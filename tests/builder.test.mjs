@@ -453,6 +453,44 @@ web("a shared paper opens the same in another browser", { at: paperAt(FOUR, { co
   assert.deepEqual(await contents(other), await contents(page), "the same questions in the same order");
 });
 
+web("the contents light the first question of the section jumped to", { at: paperAt(FOUR) }, async page => {
+  await toSection2(page);
+  await until(page, id => document.querySelector('[role="listitem"][data-inview="true"]')?.dataset.id === id, TRAIN);
+});
+
+web("the marks breakdown is in view however long the paper, and opens over it", { at: paperAt(codes("A0", 25) + codes("A1", 6)) }, async page => {
+  const breakdown = page.locator('[data-act="bd-balance"]'), dynamics = page.locator(".bd-left").getByText("Routine or non-routine");
+  const inside = async (what, name) => {
+    const b = await what.boundingBox();
+    assert.ok(b && b.y >= 0 && b.y + b.height <= 900, `${name} is on the screen (${JSON.stringify(b)})`);
+  };
+  await inside(breakdown, "the breakdown's title");
+  assert.equal(await dynamics.isVisible(), false, "folded at first");
+  const last = page.locator('.bd-left [role="listitem"]').last();
+  await last.scrollIntoViewIfNeeded();
+  await inside(last, "the last question");
+  await inside(breakdown, "the breakdown's title, the contents scrolled");
+  const at = await last.evaluate(r => r.getBoundingClientRect().bottom), top = (await breakdown.boundingBox()).y;
+  assert.ok(at <= top, `the last question is clear of the breakdown (${at}, ${top})`);
+  await breakdown.click();
+  await dynamics.waitFor();
+  await reload(page);
+  await dynamics.waitFor();
+  await inside(page.locator('.bd-left [role="listitem"]').first(), "the first question, the breakdown open");
+});
+
+web("on an iPad the paper's panel fits its buttons, and Escape closes it", { at: paperAt(FOUR), ...IPAD }, async page => {
+  const button = page.locator('[data-act="bd-lay"]');
+  await button.tap();
+  const more = page.locator('[data-act="bd-more"]'), print = page.locator('[data-act="bd-printwin"]');
+  await more.waitFor();
+  const right = async l => { const b = await l.boundingBox(); return b.x + b.width; };
+  assert.ok(await right(more) <= await right(print) + 1, `its last button ends at ${await right(more)}, the one over it at ${await right(print)}`);
+  await page.keyboard.press("Escape");
+  await gone(page, '[data-act="bd-more"]');
+  assert.equal(await button.getAttribute("aria-pressed"), "false", "its button is not left pressed");
+});
+
 web("a question is found, removed and brought back by touch on a phone", { at: paperAt(FOUR), ...PHONE }, async page => {
   const right = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(right <= 390, `the page fits the screen (${right})`);

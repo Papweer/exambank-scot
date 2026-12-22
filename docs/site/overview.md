@@ -272,7 +272,7 @@ fetched from another site, and the tests fail if so.
 | | `calc-memory` | The calculator's last answer (`Ans`) |
 | | `calc-settings` | The calculator's settings that aren't at their defaults (`CALC_SETTINGS`) |
 | | `scheme` | Theme mode, schemes, font |
-| | `bdview`, `bdexam` | The builder's view; Exam pages open or folded |
+| | `bdview`, `bdexam`, `bdbalance` | The builder's view; Exam pages, and the marks breakdown, open or folded |
 | | `ed-*` | The editor's settings |
 | | `left` | Drafts and papers kept as a page was left, till IndexedDB has them (`bkLeave`) |
 | | `written` | A stamp each IndexedDB write leaves, for the other tabs |

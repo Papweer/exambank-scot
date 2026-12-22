@@ -47,7 +47,7 @@ function bdPaint() {
       if (!blocks.length) continue;
       const ms = page.classList.contains("bd-mspage"), last = blocks[blocks.length - 1];   // (a marking block's height is its row's)
       const y0 = parseFloat(blocks[0].style.top) - 4, y1 = ms ? (last.getBoundingClientRect().bottom - page.getBoundingClientRect().top) / bdPx() : parseFloat(last.style.top) + parseFloat(last.style.height);
-      const x = ms ? BD_MSX.scheme : +page.dataset.x, right = ms ? (page.classList.contains("bd-land") ? PAGE.h : PAGE.w) - BD_MSX.scheme : page.classList.contains("bd-ab") ? 532 : 548;
+      const x = ms ? BD_MSX.scheme : +page.dataset.x, right = ms ? (page.classList.contains("bd-land") ? PAGE.h : PAGE.w) - BD_MSX.scheme : page.classList.contains("bd-ab") ? 532 : 558;
       page.appendChild(html(`<div class="${cls}" style="top:${y0}px;height:${Math.max(24, y1 - y0)}px;left:${x - 10}px;width:${right - x + 10}px"></div>`));
     }
   };
@@ -156,16 +156,19 @@ function bdTally() {
   }
   return { units, kinds, demand, total };
 }
-function bdBalance() {
+const bdBalanceOpen = () => store.get("bdbalance") === "open";
+function bdBalance() {                                     // its bar, and the rest where unfolded
+  const open = bdBalanceOpen();
   const { units, kinds, demand, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const fig = n => { const h = Math.round(n * 2) / 2; return Math.abs(n - h) < 1e-6 ? markStr(h) : n.toFixed(1); };   // (an alternative's share: ½, or a third to a tenth)
   const row = (l, n, cls = "bd-brow", dot = "") => `<div class="${cls}"><span>${dot}<span class="oneline">${l}</span></span><b>${fig(n)}</b><small>${Math.round(100 * n / total)}%</small></div>`;
-  return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${fig(units[u].marks)} mark${units[u].marks === 1 ? "" : "s"}"></i>`).join("")}</div>
+  const body = `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${fig(units[u].marks)} mark${units[u].marks === 1 ? "" : "s"}"></i>`).join("")}</div>${!open ? "" : `
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(esc(unitShort(u)), units[u].marks, "bd-brow", '<i class="dot"></i>')}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
     <h3 class="fgroup-title">Type</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
     ${labelled("routine") ? `<h3 class="fgroup-title">Routine or non-routine</h3>
-    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>` : ""}`;
+    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>` : ""}`}`;
+  return panel(`<button class="bd-examfold" data-act="bd-balance" aria-expanded="${open}">Marks breakdown${icon(open ? "down" : "up")}</button>`, body, { cls: "bd-panel bd-balance scrolls" });
 }
 
 // the paper's marks as its cover counts them: of two sections a candidate chooses between, the larger, with both said
@@ -244,7 +247,7 @@ function bdPaperPanel(summary) {                           // the paper's name (
   return `<section class="panel bd-panel bd-paper"><div class="panel-body">
     <button class="bd-pname" data-act="bd-rename" title="Rename"><b>${esc(BD.title)}</b>${icon("edit")}</button>${bdSaveLine()}<p class="bd-sum">${summary}</p>
     <div class="bd-paperacts">${btn("Print…", "print", { kind: "primary", attrs: 'data-act="bd-printwin" aria-haspopup="true"' })}</div>
-    <div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("Start a new paper", "plus", { sm: true, attrs: 'data-act="bd-new"' })}${iconbtn("more", "More", 'data-act="bd-more" aria-haspopup="true"')}</div></div></section>`;
+    <div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("New paper", "plus", { sm: true, attrs: 'data-act="bd-new"' })}${iconbtn("more", "More", 'data-act="bd-more" aria-haspopup="true"')}</div></div></section>`;
 }
 function bdSave() { bdSaveNow(); redraw(); toast("Saved"); }
 function bdCopy() { toast(`Saved a copy, “${bdCopyOf(bdSnap(), BD.title)}”`); }
@@ -318,7 +321,7 @@ function bdPrintWindow() {
       `<span class="count">${plural(n, "page")}</span>`); };
   openWindow("bd-printwin", "#bd-print-t", `<h2 class="dialog-title" id="bd-print-t">Print</h2>
     <div class="bd-printlist">${docs.map(row).join("")}</div>${bdMapsHtml()}
-    <div class="bd-field"><h3 class="fgroup-title">Download as</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.pdfFiles, "bd-pdffiles", "choice full")}</div>
+    <div class="bd-field"><h3 class="fgroup-title">Export as</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.pdfFiles, "bd-pdffiles", "choice full")}</div>
     <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: BD.pdfFiles === "each"
       ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div>`, bdPrintClose);   // (a PDF for each: a menu of the documents, each its own print job)
 }
@@ -676,7 +679,7 @@ function renderBuild(main) {
     history.replaceState(null, "", location.pathname);     //  drawn under the question)
     if (!bdAskToSave(() => { bdOpenLink(payload); render(); })) return;   // (its questions loaded first)
   }
-  const keep = [$(".bd-left")?.scrollTop || 0, $(".bd-right")?.scrollTop || 0];
+  const keep = [".bd-contents", ".bd-balance", ".bd-right"].map(s => [s, $(s)?.scrollTop || 0]);
   const { all } = paperItems();
   if (!bdAnswerBooks()) BD.answers = false;
   const books = all.length ? bdBooklets() : [];
@@ -699,8 +702,8 @@ function renderBuild(main) {
   const contentsActs = `${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
   main.innerHTML = `<h1 class="sr">Paper builder: ${esc(BD.title)}</h1><div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
     <div class="bd-body">
-      <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents" })}
-        ${all.length ? panel("Marks breakdown", bdBalance(), { cls: "bd-panel" }) : ""}</aside>
+      <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents scrolls" })}
+        ${all.length ? bdBalance() : ""}</aside>
       <section class="bd-canvas" aria-label="The paper's pages">${head}
         <div class="bd-scroll${all.length ? " zm-view" : ""}">${!all.length ? empty : `<div class="zm-extent"></div><div class="bd-doc">${ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking scheme</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
           : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${esc(books.length > 1 || BD.answers ? bdBookName(b.def) : "The paper")}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
@@ -718,7 +721,7 @@ function renderBuild(main) {
     });
   }
   if (!ms && all.length) bdPlaceAddSlot(books, main);
-  [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
+  for (const [s, top] of keep) if (top && $(s, main)) $(s, main).scrollTop = top;
   const exam = $("[data-bd-exam]", main);
   if (exam) exam.indeterminate = exam.dataset.mixed === "1";   // (some of the exam's pages: −)
   $("#bd-rowpv")?.remove();
@@ -794,7 +797,7 @@ function bdArrange(by) {                                   // each section sorte
   toast(by === "shuffle" ? "Shuffled each section" : `Arranged by ${by}`, () => { state.basket = before; redraw(); });
 }
 function bdRowIntoView(id) {                               // (the contents list scrolled, not the page)
-  const side = $(".bd-left"), row = $(`.bd-crow[data-id="${id}"]`);
+  const side = $(".bd-contents"), row = $(`.bd-crow[data-id="${id}"]`);
   if (!row || !side.offsetParent || side.scrollHeight <= side.clientHeight) return;
   const r = row.getBoundingClientRect(), s = side.getBoundingClientRect();
   if (r.top < s.top + 40) side.scrollTop -= s.top + 40 - r.top;
@@ -826,7 +829,7 @@ function bdDragStart() {
   d.rects = d.rows.map(r => r.getBoundingClientRect());
   const r = d.rects, k = d.k;
   d.step = r[k].height + (r[k + 1] ? r[k + 1].top - r[k].bottom : r[k - 1] ? r[k].top - r[k - 1].bottom : 0);
-  d.scroller = d.row.closest(".bd-side");
+  d.scroller = d.row.closest(".bd-contents");
   d.scroll0 = d.scroller.scrollTop;
   d.to = k;
   d.row.classList.add("dragging");
@@ -906,7 +909,7 @@ document.addEventListener("touchmove", ev => { if (bdDrag?.on || bdSpaceDrag) ev
 document.addEventListener("contextmenu", ev => { if (bdDrag?.touch && ev.target.closest?.(".bd-crow")) ev.preventDefault(); });   // (a long press holds the row)
 
 // ---------- actions ----------
-const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } };
+const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } $(".bd-laybtn")?.setAttribute("aria-pressed", String(BD.layOpen)); };
 const bdCloseLayer = () => { $("#layer").innerHTML = ""; };
 const bdPrintClose = () => { BD.docs = BD.pdfJob = null; bdCloseLayer(); };
 document.addEventListener("click", ev => {
@@ -929,8 +932,9 @@ document.addEventListener("click", ev => {
   switch (d.act) {
     case "bd-side": BD.sideOpen = !BD.sideOpen; return bdClass();
     case "bd-undo": return bdUndo(+d.d);
-    case "bd-lay": BD.layOpen = !BD.layOpen; $(".bd-laybtn")?.setAttribute("aria-pressed", String(BD.layOpen)); return bdClass();
-    case "bd-close": BD.sideOpen = BD.layOpen = false; $(".bd-laybtn")?.setAttribute("aria-pressed", "false"); return bdClass();
+    case "bd-balance": store.set("bdbalance", bdBalanceOpen() ? "folded" : "open"); $(".bd-balance").outerHTML = bdBalance(); return $(".bd-balance .bd-examfold").focus();
+    case "bd-lay": BD.layOpen = !BD.layOpen; return bdClass();
+    case "bd-close": BD.sideOpen = BD.layOpen = false; return bdClass();
     case "bd-set": {
       const v = d.v === "true" ? true : d.v === "false" ? false : d.v;
       if (v === BD.L[d.k]) return d.k === "space" && v && BD.space.size ? bdApply({}, true) : undefined;   // (the exam's again: the spaces reset, after asking)
@@ -1036,7 +1040,8 @@ function bdShows() {
 }
 const bdViewOn = () => BD.scheme ? "ms" : BD.answers ? "answers" : String(BD.book ?? 1);
 const bdMarkShown = () => { for (const b of $$(".bd-jump button")) b.setAttribute("aria-selected", String(b.dataset.v === bdViewOn())); };
-const bdBookInView = () => { let cur = null; for (const b of $$(".bd-book")) if (!cur || b.getBoundingClientRect().top < innerHeight / 3) cur = b; return cur?.dataset.n; };
+const bdBookSeen = () => { let cur = null; for (const b of $$(".bd-book")) if (!cur || b.getBoundingClientRect().top < innerHeight / 3) cur = b; return cur; };
+const bdBookInView = () => bdBookSeen()?.dataset.n;
 // the question and the booklet in view as the pages scroll: lit in the contents (kept in sight there) and the switch
 let bdSpying = false;
 function bdSpy() {
@@ -1045,8 +1050,8 @@ function bdSpy() {
     const n = bdBookInView();
     if (n !== BD.book) { BD.book = n; bdMarkShown(); }
   }
-  let cur = null;
-  for (const b of $$(":is(.bd-block, .bd-msblock)[data-first]")) { if (b.getBoundingClientRect().top < innerHeight / 3) cur = b.dataset.item; else break; }
+  let cur = null;                                          // (its booklet's first until one is this far up)
+  for (const b of $$(":is(.bd-block, .bd-msblock)[data-first]", bdBookSeen() || document)) { if (!cur || b.getBoundingClientRect().top < innerHeight / 3) cur = b.dataset.item; else break; }
   if (cur === BD.inview) return;
   BD.inview = cur;
   for (const r of $$(".bd-crow")) r.dataset.inview = String(r.dataset.id === cur);
