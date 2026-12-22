@@ -297,15 +297,15 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
-| Unit and topic | A tree. A unit counts questions picking it; one with no questions is grey. The off-course unit (`OFF`) counts 0 until a topic is chosen (`offChosen`), and exists only where a question is off it (`readCourse`). Nine units or more (`UNITS_GROUPED`), each in one section of the exam, are under their sections' names (`unitSections`, `unitGroups`) | What it covers | Always (sidebar) |
-| Question type / Section / Calculator (`sectionHead`) | Chips | The question | Several sections (sidebar) |
+| Unit and topic | A tree. A unit counts questions picking it; a topic with none, in the bank or your own, is left out (`topicsOfUnit`). The off-course unit (`OFF`) exists only where a question is off the course (`readCourse`), and its count is what choosing it lists. Nine units or more (`UNITS_GROUPED`), each in one section of the exam, are under their sections' names (`unitSections`, `unitGroups`) | What it covers | Always (sidebar) |
+| Question type / Section / Calculator (`sectionHead`) | Chips | The question | Several sections, unless they find the same questions as the units (sidebar) |
 | Difficulty | Chips, info tip | The question | The course labels challenging (sidebar) |
 | Routine or non-routine | Chips, info tip | The question | The course labels routine (sidebar) |
-| Kind of question | Chips | The question | Always (last in sidebar) |
-| Marks | Lowest and highest, two lists | The question | Always |
-| Years | Lowest and highest, two lists, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
+| Kind of question | Chips | The question | Several kinds, unless they find the same questions as the sections (last in sidebar) |
+| Marks | Lowest and highest, two lists of the marks questions are worth. By the whole question, not its parts | The question | Always |
+| Years | Lowest and highest, two lists of the years there are papers for, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
 | Relationships used | Typeset chips, a column per unit, a find box | Along All filters' bottom | The course has relationships |
-| Command words | Chips | What it covers | Always |
+| Command words | Chips | What it covers | The family offers them (`commandFilter`) |
 | Course version | Chips | Where it comes from | Several series |
 | Your paper | Chips | Your paper and practice | Always |
 | Your practice | Chips | Your paper and practice | Always |
@@ -316,6 +316,7 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
   Filters.
 - **All filters** is a window with every filter in fixed columns (`MW_COLUMNS`).
 - **The filters in use** are chips above the results, each removing itself.
+- **A filter not offered** (`hidden`) still works from an address or a kept choice, and is under Other filters in use.
 
 Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts, each result
 listing its matching ones (`partsLine`; the question opened lists every part, the matching ones marked). With several of them chosen, one part must match them all (`PART_FILTERS`,
@@ -412,7 +413,7 @@ the setup's, as does a past set not kept.
 
 ### The setup (`renderSetup`)
 
-- **Two columns.** What: unit and topic, type, difficulty, your practice and starred (`PR_MAIN`), with All filters; questions sent here take their place, with Back and
+- **Two columns.** What: unit and topic, section, type, difficulty, your practice and starred (`PR_MAIN`), with All filters; questions sent here take their place, with Back and
   "Choose with filters instead". How: the rest. A paper is practised with the parts it keeps (`BD.keep`, `prParts`).
 - **Mode:** One at a time, or As a paper.
 - **How many:** three or four numbers of questions, the course's own (`prSizes`: the default takes about an hour or less

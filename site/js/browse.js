@@ -16,15 +16,19 @@ const relHtml = k => C.rels[k]?.svg ? (loadGlyphs(C).catch(() => {}), `<span cla
 const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", work: "Your paper and practice", saved: "Your questions" };
 let FILTERS = [], FILTER = {}, HAY = {};
 function browseFilters() {
-  const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   const asked = new Set(C.entries.flatMap(e => e.commands || []));
   const commandsUsed = C.profile.commands.filter(([k]) => asked.has(k));   // (the family's, those this course's questions ask with)
-  const kindsUsed = new Set(C.entries.flatMap(e => markedParts(e).map(p => p.kind || e.kind)));   // (and the kinds they are)
+  const kindsOf = e => markedParts(e).map(p => p.kind || e.kind), kindsUsed = new Set(C.entries.flatMap(kindsOf));   // (and the kinds they are)
+  // (the questions each choice finds: two filters finding the same are one said twice)
+  const found = of => { const by = {}; for (const e of C.entries) if (e.in_spec !== "no") for (const v of new Set(asList(of(e)))) (by[v] ||= []).push(e.id);
+    return Object.values(by).map(String).sort().join("|"); };
+  const units = found(e => e.topics.length ? e.topics.map(unitOfTopic) : e.unit), sections = found(sectionOf);
+  // hidden: not offered, but an address or a kept choice of it still filters, shown as one of the other filters in use
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    ...(sectioned() ? [{ id: "type", name: sectionHead(), group: "question", main: true,
+    ...(sectioned() ? [{ id: "type", name: sectionHead(), group: "question", main: true, hidden: sections === units,
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Question type", group: "question", main: true, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn)
+    { id: "kind", name: "Question type", group: "question", main: true, hidden: kindsUsed.size < 2 || found(kindsOf) === sections, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: kindsOf },   // (by part, as drawn)
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates got it right"], ["no", "Normal", "Most candidates got it right"]],   // (an estimate where a year has no report)
       info: "How well candidates performed on a part. If more than 50% lost marks, it is marked as challenging.", infoSub: "Difficulties for questions without a course report are estimated and may be inaccurate." }] : []),
@@ -32,10 +36,10 @@ function browseFilters() {
       opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
              ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
       info: "Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." }] : []),
-    { id: "marks", name: "Marks", group: "question", ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
-    { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: e => [e, ...copiesOf(e)].map(year) },   // (a copy's years too)
-    ...(hasRels ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
-    ...(commandsUsed.length ? [{ id: "cmd", name: "Command words", group: "content", opts: commandsUsed, get: e => e.commands || [] }] : []),
+    { id: "marks", name: "Marks", group: "question", ctl: "range", unit: "marks", get: e => e.marks },
+    { id: "year", name: "Years", group: "source", ctl: "range", unit: "", get: e => [e, ...copiesOf(e)].map(year) },   // (a copy's years too)
+    ...(hasRels() ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
+    ...(commandsUsed.length ? [{ id: "cmd", name: "Command words", group: "content", hidden: !C.profile.commandFilter, opts: commandsUsed, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
     { id: "inpaper", name: "Your paper", group: "work", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
     { id: "practice", name: "Your practice", group: "work", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, not marked"]],
@@ -43,7 +47,12 @@ function browseFilters() {
     { id: "starred", name: "Starred", group: "saved", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
     { id: "mine", name: "Your own questions", group: "saved", dynamic: true, opts: [["yes", "Your own questions"]], get: e => e.local ? "yes" : "no" },
   ];
-  for (const f of FILTERS) f.ctl ||= "chips";
+  for (const f of FILTERS) {
+    f.ctl ||= "chips";
+    if (f.ctl !== "range") continue;
+    f.values = [...new Set(C.entries.flatMap(f.get))].sort((a, b) => a - b);
+    [f.lo, f.hi] = [f.values[0], f.values.at(-1)];
+  }
   FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
   relCodes();
   readHay();
@@ -183,22 +192,22 @@ function counts(f, st = B) {                                // choice -> how man
 const chipsHtml = (f, c, s) => `<div class="chips">${f.opts.map(([v, l, tip]) => `<button class="chip${!c[v] && !s.has(v) ? " zero" : ""}" data-act="f-chip" data-f="${f.id}" data-v="${esc(v)}" aria-pressed="${s.has(v)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(l)}<span class="count">${c[v] || 0}</span></button>`).join("")}</div>`;
 function yearChips(f, s) {                                 // the newest course version, the two newest, all the years
   const firsts = C.series.slice(0, 2).map(sr => Math.min(...C.entries.filter(e => seriesOf(e) === sr).map(year))).filter(Number.isFinite);
-  const chips = [...firsts.map((y, i) => [y, i === 0 && C.series.length > 1 ? `Current course (${y} onwards)` : `${y} onwards`]), [f.lo, "All years"]]
-    .filter(([y], i, all) => all.findIndex(x => x[0] === y) === i);
+  const chips = [...firsts.map((y, i) => [y, i === 0 && C.series.length > 1 ? `Current course (${y} onwards)` : `${y} onwards`])
+    .filter(([y], i, all) => y !== f.lo && all.findIndex(x => x[0] === y) === i), [f.lo, "All years"]];
   return `<div class="chips b-quick">${chips.map(([lo, l]) => `<button class="chip" data-act="f-years" data-v="${lo}" aria-pressed="${s.lo === lo && s.hi === f.hi}">${l}</button>`).join("")}</div>`;
 }
 function controlHtml(f, st = B) {
   const c = counts(f, st), s = selOf(f.id, st);
   if (f.ctl === "range") return rangeHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
-  if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c,   // (the unit off the course: 0 until one of its topics is chosen)
-    unitCount: u => u === "OFF" && !offChosen(st) ? 0 : pool(st).filter(e => (e.topics.length ? e.topics.some(t => unitOfTopic(t) === u) : e.unit === u) && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
+  if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c,
+    unitCount: u => pool(st).filter(e => (e.topics.length ? e.topics.some(t => unitOfTopic(t) === u) : e.unit === u) && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
                                             acts: { unit: "f-unit", open: "f-unit-open", topic: "data-topic" } });
   if (f.ctl === "rels") return relsHtml(c, s, st);
   return chipsHtml(f, c, s);
 }
 // a range: its lowest and highest, each a list (one chosen past the other: the two change places, setRange)
 function rangeHtml(f, s) {
-  const values = Array.from({ length: f.hi - f.lo + 1 }, (_, i) => f.lo + i);
+  const values = [...new Set([...f.values, s.lo, s.hi])].sort((a, b) => a - b);   // (an address may give one no question has)
   const end = (k, l) => `<label class="field select"><span class="sr">${l} ${esc(f.name.toLowerCase())}</span><select data-range="${f.id}" data-end="${k}">${values.map(v => `<option${v === s[k] ? " selected" : ""}>${v}</option>`).join("")}</select>${icon("down", "caret")}</label>`;
   return `<div class="b-range">${end("lo", "Lowest")}<span>to</span>${end("hi", "Highest")}${f.unit ? `<span>${f.unit}</span>` : ""}</div>`;
 }
@@ -239,7 +248,7 @@ const allFiltersBtn = n => `<button class="btn block b-all-btn" data-act="f-more
 const othersInUse = (others, st = B) => others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, st)}</div></section>` : "";
 // the sidebar's filters: your starred questions first once you have starred one,
 // then the main ones, the kinds' wide chips last but for your own questions once you have some
-const inSidebar = f => f.main || (f.id === "mine" && C.mine?.length > 0) || (f.id === "starred" && (B.starred.size > 0 || isOn(f)));
+const inSidebar = f => (f.main && !f.hidden) || (f.id === "mine" && C.mine?.length > 0) || (f.id === "starred" && (B.starred.size > 0 || isOn(f)));
 const SIDE_ORDER = { starred: -1, kind: 1, mine: 2 };
 const sideFilters = () => FILTERS.filter(inSidebar).sort((a, b) => (SIDE_ORDER[a.id] || 0) - (SIDE_ORDER[b.id] || 0));
 function sidebarHtml() {
@@ -257,7 +266,7 @@ function sidebarHtml() {
 // relationships along the bottom with a column per unit
 const MW_COLUMNS = [["content", "work"], ["question"], ["source", "saved"]];   // (about as tall as each other, so the relationships sit high)
 function moreHtml(st) {
-  const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(f => filterSection(f, st)).join("")}</section>`;
+  const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel" && !f.hidden).map(f => filterSection(f, st)).join("")}</section>`;
   const n = st === B ? results().length : pool(st).filter(e => passes(e, null, st)).length;
   return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(st) ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="f-more-close"')}</div>
     <div class="b-mw-body"><div class="b-mw-cols">${MW_COLUMNS.map(gs => `<div class="b-mw-col">${gs.map(group).join("")}</div>`).join("")}</div>

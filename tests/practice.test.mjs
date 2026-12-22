@@ -375,6 +375,17 @@ web("a set of essays starts at an hour or less, and a full exam adds up to the e
   await shows(page, "80 marks (36 + 22 + 22)", ".pr-sum");
 });
 
+web("a set is made of one type of question", { at: "n5-history/practice" }, async page => {
+  await page.click('.pr-what [data-act="f-chip"][data-f="kind"][data-v="usefulness"]');
+  await page.click('[data-act="pr-size"][data-v="5"]');
+  await page.click('[data-act="pr-start"]');
+  for (let i = 1; i <= 5; i++) {
+    await shows(page, `${i} of 5`, ".pr-count");
+    await shows(page, "Evaluate the usefulness", ".main");
+    await page.keyboard.press("ArrowRight");
+  }
+});
+
 web("every number of questions can be chosen on a narrow phone", { at: "higher-history/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
   const row = await page.locator('[data-act="pr-size"]').evaluateAll(l => l.map(e => e.getBoundingClientRect().right - e.closest(".pr-how").getBoundingClientRect().right));
   assert.ok(row.length === 5 && Math.max(...row) <= -8, `inside its panel: ${row}`);

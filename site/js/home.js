@@ -5,7 +5,7 @@
 // topic a link to Browse showing its questions. Classes start hm-.
 const HM_PAGES = [                                         // (in the bar's order, each as the others: no page put first)
   { page: "browse", icon: "browse", name: "Find a question", pageName: "Browse", act: "Browse questions",
-    text: "Search across all questions, filter by topic, type and difficulty, and view any question along with its marking scheme." },
+    get text() { return `Search across all questions, filter by ${labelled("challenging") ? "topic, type and difficulty" : "topic and type"}, and view any question along with its marking scheme.`; } },
   { page: "practice", icon: "practice", name: "Practise questions", pageName: "Practice", act: "Start practising",
     text: "Work through questions one at a time, marking as you go, or sit them as a timed paper, marking at the end." },
   { page: "build", icon: "build", name: "Make a paper", pageName: "Paper builder", act: "Build a paper",
@@ -62,7 +62,7 @@ function renderAbout(main) {
   main.innerHTML = `<div class="ab">${pagehead(`About ${SITE.name}`, "")}
     <section class="ab-sec"><h2>What it is</h2>
       <p>${esc(SITE.name)} is a bank of past paper exam questions for National 5, Higher and Advanced Higher courses. Questions are labelled by
-        topic and difficulty, so they can be filtered, practised and used to build custom papers. It is run independently of Qualifications Scotland.</p></section>
+        topic and type (and by difficulty in some courses), so they can be filtered, practised and used to build custom papers. It is run independently of Qualifications Scotland.</p></section>
     <section class="ab-sec"><h2>Where the questions come from</h2>
       <p>The questions and marking instructions are sourced from Qualifications Scotland's (previously the SQA) past papers. ${esc(QS_WORDS)}</p>
       <p>Photographs, extracts and other material with copyright attributions are credited under each question, or at the end of a custom paper.</p>

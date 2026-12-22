@@ -67,6 +67,50 @@ web("a long list of units is under its sections' names", { at: "n5-history/brows
   await inOrder("#main");
 });
 
+// 40 of the 248 questions ask an old course topic, 18 of them with parts still on the course
+web("the old course's topics say how many questions they have before they're chosen", { at: "n5-computing-science/browse" }, async page => {
+  const unit = page.locator('[data-act="f-unit-open"][data-v="OFF"]');
+  assert.match((await unit.innerText()).trim(), /\b40$/);
+  await page.click('[data-act="f-unit"][data-v="OFF"]');
+  await shows(page, "40 questions", "#b-results");
+});
+
+// No question asks about Aesthetics or People in Design, or about Society in Impact, whose other topic is Environment
+web("every topic offered has questions", { at: "ah-design-and-manufacture/browse" }, async page => {
+  await page.click('[data-act="f-unit-open"][data-v="DES"]');
+  const topics = await page.locator('.b-unit[data-unit="DES"] label').allInnerTexts();
+  assert.equal(topics.length, 14, `Design's topics: ${topics}`);
+  assert.ok(topics.every(t => /[1-9]\d*$/.test(t.trim())), `each with its questions: ${topics}`);
+  const unit = page.locator('[data-act="f-unit"][data-v="IMP"]');
+  await page.click('[data-act="f-unit-open"][data-v="IMP"]');
+  await page.click('label:has([data-topic="IMP.environment"])');
+  assert.equal(await unit.getAttribute("aria-checked"), "true", "all of its topics chosen is the unit chosen");
+  await unit.click();
+  assert.equal(await unit.getAttribute("aria-checked"), "false", "and one press clears it");
+});
+
+web("the marks offered are those questions are worth", { at: "higher-geography/browse?marks=11-20" }, async page => {
+  const listed = await ids(page);
+  await page.click('[data-act="f-more"]:visible');
+  const lowest = page.locator(`${WINDOW} [data-range="marks"][data-end="lo"]`);
+  assert.deepEqual((await lowest.locator("option").allInnerTexts()).map(Number), [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 50], "and the link's own 11");
+  assert.equal(await lowest.inputValue(), "11", "the link's range is the one shown");
+  await lowest.selectOption("12");
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await ids(page), listed, "no question is worth 11");
+});
+
+// Compare is asked by 135 questions
+web("a link by command word still filters where the filter isn't offered", { at: "n5-history/browse?cmd=compare" }, async page => {
+  await shows(page, "135 questions", "#b-results");
+  await page.click('[data-act="f-more"]:visible');
+  await shows(page, "Question type", WINDOW);
+  assert.equal(await page.locator(`${WINDOW} [data-act="f-chip"][data-f="cmd"]`).count(), 0, "not among the filters");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="f-remove"][data-f="cmd"]:visible').first().click();
+  await shows(page, "1040 questions", "#b-results");
+});
+
 web("results are in the order asked for, as cards or as a table", { at: BROWSE }, async page => {
   await page.selectOption("#b-sort", { label: "Most marks" });
   await until(page, () => !/\b1 mark\b/.test(document.querySelector('a[data-act="b-open"]').parentElement.parentElement.innerText));

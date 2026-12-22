@@ -52,7 +52,7 @@ async function readCourse(meta) {                         // (a question's page 
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: {}, searchTexts: [], textsOf: {}, searchV: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
                    glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
-                   years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
+                   years: [Math.min(...years), Math.max(...years)], asked: new Set(entries.flatMap(e => e.topics)) };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
   // course has a topic of, a grey: as the filter tests); OFF only where a question is off the course, wholly
   // or in part (no empty filter, Higher Photography's)
@@ -117,8 +117,9 @@ function longLabel(e) {                                    // "2026 Paper 1 · Q
 const topicName = t => t ? C.tax.topics[t] || t : "No topic yet";   // (one of yours may have none yet)
 const shortTopic = t => topicName(t).split(/[:;]/)[0];
 const unitOfTopic = t => t?.split(".")[0] ?? null;   // (a question of your own may have no topic yet)
-const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
-const soloUnit = u => topicsOfUnit(u).length === 1;        // (said once: its topic's name is left out)
+const unitTopics = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
+const topicsOfUnit = u => unitTopics(u).filter(t => C.asked.has(t) || C.mine?.some(e => e.topics.includes(t)));   // (those a question has, the bank's or yours)
+const soloUnit = u => unitTopics(u).length === 1;          // (said once: its topic's name is left out)
 // a topic named with no unit beside it: with its unit where another topic has its name, a unit's only topic by the unit
 function topicAlone(t) {
   const u = unitOfTopic(t), name = shortTopic(t);
@@ -126,7 +127,8 @@ function topicAlone(t) {
   return u && soloUnit(u) ? C.unit[u]?.name || name : C.topicNames[name] > 1 ? `${name} (${unitShort(u)})` : name;
 }
 const unitShort = u => C.unit[u]?.short || u;
-const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || KIND_NAMES[k] || capFirst(k);
+const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || (k === "formula" && !hasRels() ? "One-step calculation" : KIND_NAMES[k]) || capFirst(k);
+const hasRels = () => Object.keys(C.tax.formulas || {}).length > 0;   // (biology's and environmental science's courses have no relationships sheet)
 // routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
 const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 // The exam's section a question is from (the index's `section`, a key of the course's exam): multiple choice or written
