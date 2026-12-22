@@ -19,9 +19,9 @@ async function open(page) {
   await until(page, () => document.querySelectorAll(".pr-win .sheet, .pr-win img, .pr-win svg").length);
   await still(page);
 }
-// the Relationships sheet, held by its tab or its title and taken to a point, not let go
-async function take(page, [x, y]) {
-  const at = await page.locator(".pr-whead").getByText("Relationships").boundingBox();
+// a window, held by its tab and taken to a point, not let go
+async function take(page, [x, y], name = "Relationships") {
+  const at = await page.locator(".pr-whead").getByText(name).boundingBox();
   await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
   await page.mouse.down();
   await page.mouse.move(x, y, { steps: 6 });
@@ -56,10 +56,10 @@ web("a sheet can be dragged to a place of its own and back to a tab, and opens t
   s = await sheets(page);
   assert.ok(s.rel.shown && s.data.shown && s.rel.left >= s.data.right, `side by side again after a reload: ${JSON.stringify(s)}`);
 
-  await take(page, inside(await question(page), 0.5));
+  await take(page, inside(await question(page), 0.75));
   await drop(page);
   s = await sheets(page);
-  assert.ok(s.rel.shown && s.data.shown && s.rel.right <= s.data.left, `dropped on the question, it goes next to it: ${JSON.stringify(s)}`);
+  assert.ok(s.rel.shown && s.data.shown && s.rel.right <= s.data.left, `dropped on the question's right half, it goes next to it: ${JSON.stringify(s)}`);
 
   await take(page, [s.data.left + 60, s.data.top - 12]);
   await drop(page);
@@ -68,11 +68,81 @@ web("a sheet can be dragged to a place of its own and back to a tab, and opens t
   assert.deepEqual([s.rel.left, s.rel.right], [s.data.left, s.data.right], "in one place");
 });
 
+const win = (page, name) => box(page, `.pr-win[aria-label="${name}"]`);
+const inOrder = (...boxes) => boxes.every((b, i) => b.shown && (!i || boxes[i - 1].right <= b.left));
+
+web("a sheet and the marking scheme can go to the left of the question, and open there again", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
+  const all = async () => [await win(page, "Data sheet"), await win(page, "Marking scheme"), await question(page)];
+  const start = async () => { await page.click('[data-act="pr-sheet"][data-v="datasheet"]'); await still(page); };
+  await page.click('[data-act="pr-start"]');
+  await start();
+  const right = await win(page, "Data sheet"), before = await question(page);
+  assert.ok(inOrder(before, right), "a sheet opens on the right");
+
+  await take(page, inside(before, 0.25), "Data");
+  const mark = await box(page, ".pr-drop");
+  await drop(page);
+  let data = await win(page, "Data sheet"), q = await question(page);
+  assert.ok(inOrder(data, q), `open alone, it goes to the question's left: ${JSON.stringify([data, q])}`);
+  assert.ok(Math.abs(mark.left - data.left) < 2 && Math.abs(mark.right - data.right) < 2, `where the outline was: ${JSON.stringify([mark, data])}`);
+  assert.ok(Math.abs(data.left - before.left) < 2 && Math.abs(q.right - right.right) < 2, "the two fill the page as before");
+
+  await page.click('[data-act="pr-scheme"]');
+  await still(page);
+  let [d, ms, now] = await all();
+  assert.ok(inOrder(d, now, ms), `the scheme opens on the right, the question between: ${JSON.stringify([d, now, ms])}`);
+
+  await take(page, inside(now, 0.25), "Marking scheme");
+  await drop(page);
+  assert.ok(inOrder(...await all()), `the scheme goes to the left too, next to the question: ${JSON.stringify(await all())}`);
+
+  await page.reload();
+  await idle(page);
+  await start();
+  if (!await page.locator('.pr-win[aria-label="Marking scheme"]').count()) await page.click('[data-act="pr-scheme"]');
+  await still(page);
+  assert.ok(inOrder(...await all()), `both on the left again after a reload: ${JSON.stringify(await all())}`);
+
+  await take(page, inside(await question(page), 0.75), "Data");
+  await drop(page);
+  [d, ms, now] = await all();
+  assert.ok(inOrder(ms, now, d), `and the sheet back to the right: ${JSON.stringify([ms, now, d])}`);
+});
+
+web("on an iPad the marking scheme joins a sheet on the left, and one tab takes both across", { at: SET, viewport: { width: 1180, height: 708 } }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
+  await still(page);
+  await take(page, inside(await question(page), 0.25), "Data");
+  await drop(page);
+  const data = await win(page, "Data sheet"), q = await question(page);
+  assert.ok(inOrder(data, q), "the sheet is on the left");
+
+  await page.click('[data-act="pr-scheme"]');
+  await still(page);
+  const ms = await win(page, "Marking scheme");
+  assert.ok(ms.shown && !(await win(page, "Data sheet")).shown, "the scheme is a tab in front of it");
+  assert.ok(Math.abs(ms.left - data.left) < 2, "in its place");
+  assert.ok(Math.abs((await question(page)).right - q.right) < 2 && inOrder(ms, await question(page)), "the question still on the right");
+  const draw = await box(page, ".ink-anchor .btn, .ink-anchor button"), at = await question(page);
+  assert.ok(draw.left >= at.left && draw.right <= at.right, `the Draw button is on the question: ${JSON.stringify([draw, at])}`);
+  await page.keyboard.press("ArrowDown");
+  await until(page, () => document.querySelector(".pr-spanel .zm-view").scrollTop > 0);   // (the arrows scroll the question, not what is left of it)
+
+  await take(page, inside(await question(page), 0.75), "Data");
+  const mark = await box(page, ".pr-drop");
+  await drop(page);
+  const [a, b] = [await win(page, "Data sheet"), await win(page, "Marking scheme")];
+  assert.ok(inOrder(await question(page), a), `both are on the right: ${JSON.stringify([a, b])}`);
+  assert.ok(a.left === b.left && !b.shown, "as tabs still, the one dragged in front");
+  assert.ok(Math.abs(mark.left - a.left) < 2 && Math.abs(mark.right - a.right) < 2, "where the outline was");
+});
+
 web("on an iPad with no room for another place, dragging a sheet out changes nothing", { at: SET, viewport: { width: 1180, height: 708 } }, async page => {
   await page.click('[data-act="pr-start"]');
   await open(page);
   const s = await sheets(page), q = await question(page);
-  for (const to of [inside(s.rel, 0.9), inside(q, 0.5)]) {
+  for (const to of [inside(s.rel, 0.9), inside(q, 0.75)]) {
     await take(page, to);
     await drop(page);
     assert.deepEqual([await sheets(page), await question(page)], [s, q], "the sheets and the question stay where they were");
@@ -119,9 +189,9 @@ web("on a phone one Close goes back to the question from every window", { at: SE
 
 // Where things are in each frame as it was painted, from now until `frames` is called
 const film = page => page.evaluate(() => {
-  const shot = [], { port1, port2 } = new MessageChannel(), left = el => el ? el.getBoundingClientRect().left : null;
+  const shot = [], { port1, port2 } = new MessageChannel(), left = el => el ? el.getBoundingClientRect().left : null, sheet = () => document.querySelector('.pr-win[aria-label="Data sheet"]');
   port1.onmessage = () => {
-    shot.push({ page: left(document.querySelector(".pr-spanel .sheet")), win: left(document.querySelector('.pr-win[aria-label="Data sheet"]')), wide: innerWidth });
+    shot.push({ page: left(document.querySelector(".pr-spanel .sheet")), win: left(sheet()), winWide: sheet()?.offsetWidth, wide: innerWidth });
     if (window.filming) requestAnimationFrame(() => port2.postMessage(0));
   };
   window.filming = true;
@@ -129,25 +199,32 @@ const film = page => page.evaluate(() => {
   port2.postMessage(0);
 });
 
-web("a sheet slides in and out with the question, from where each was", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
-  await page.click('[data-act="pr-start"]');
-  await still(page);
-  const press = async () => {
-    await film(page);
-    await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
+for (const side of ["right", "left"])
+  web(`a sheet on the ${side} slides in and out with the question, from where each was`, { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
+    await page.click('[data-act="pr-start"]');
     await still(page);
-    return page.evaluate(() => window.frames());
-  };
-  for (const [name, shots] of [["opened", await press()], ["closed", await press()]]) {
-    const a = shots[0], b = shots.at(-1), off = a.wide + 8, seen = shots.filter(s => s.win !== null);
-    const way = s => (s.page - a.page) / (b.page - a.page), sheet = name === "opened" ? b.win : a.win;
-    assert.ok(Math.abs(b.page - a.page) > 100, `${name}: the question has somewhere to go: ${a.page} to ${b.page}`);
-    assert.ok(shots.every((s, i) => !i || way(s) >= way(shots[i - 1]) - 0.01), `${name}: the question never goes back: ${shots.map(way)}`);
-    assert.ok(shots.some(s => way(s) > 0.01 && way(s) < 0.99), `${name}: the question is seen on its way: ${shots.map(way)}`);
-    for (const s of seen) {
-      const at = name === "opened" ? off + (sheet - off) * way(s) : sheet + (off - sheet) * way(s);
-      assert.ok(Math.abs(s.win - at) < 2, `${name}: the sheet is at ${s.win}, not ${at}, with the question ${way(s)} of its way`);
+    const press = async () => {
+      await film(page);
+      await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
+      await still(page);
+      return page.evaluate(() => window.frames());
+    };
+    if (side === "left") {
+      await press();
+      await take(page, inside(await question(page), 0.25), "Data");
+      await drop(page);
+      await press();
     }
-    assert.ok(name === "opened" ? b.win < a.wide : b.win === null, `${name}: the sheet ends ${b.win}`);
-  }
-});
+    for (const [name, shots] of [["opened", await press()], ["closed", await press()]]) {
+      const a = shots[0], b = shots.at(-1), seen = shots.filter(s => s.win !== null), off = side === "right" ? a.wide + 8 : -8 - seen[0].winWide;
+      const way = s => (s.page - a.page) / (b.page - a.page), sheet = name === "opened" ? b.win : a.win;
+      assert.ok(Math.abs(b.page - a.page) > 100, `${name}: the question has somewhere to go: ${a.page} to ${b.page}`);
+      assert.ok(shots.every((s, i) => !i || way(s) >= way(shots[i - 1]) - 0.01), `${name}: the question never goes back: ${shots.map(way)}`);
+      assert.ok(shots.some(s => way(s) > 0.01 && way(s) < 0.99), `${name}: the question is seen on its way: ${shots.map(way)}`);
+      for (const s of seen) {
+        const at = name === "opened" ? off + (sheet - off) * way(s) : sheet + (off - sheet) * way(s);
+        assert.ok(Math.abs(s.win - at) < 2, `${name}: the sheet is at ${s.win}, not ${at}, with the question ${way(s)} of its way`);
+      }
+      assert.ok(name === "opened" ? b.win >= 0 && b.win < a.wide : b.win === null, `${name}: the sheet ends ${b.win}`);
+    }
+  });

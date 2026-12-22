@@ -71,20 +71,21 @@
 .app:has(.pr-onepage) .site-foot { display: none; }
 @container app (min-width: 1024px) { .main:has(> .pr-onepage) { padding-bottom: var(--gap); } }
 .pr-onepage > * { flex: none; }
-/* the question (or the paper) and what is beside it, in one grid: its answer's column, then the windows' sections, each as
-   wide as nothing until it is open (--pr-wins, each window's --col: practice.js winsWidths, renderWins), its gap its own
-   margin. A section is its head over its windows, those behind a tab under the one in front */
-.pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--c-ans, 0px) var(--pr-wins,); }
+/* the question (or the paper) and what is beside it, in one grid: the windows' sections on its left, it, its answer's
+   column, then those on its right (--pr-left, --pr-wins, each window's --col: practice.js winsWidths, renderWins), its
+   gap its own margin. A section is its head over its windows, those behind a tab under the one in front */
+.pr-work { flex: 1 1 auto; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / var(--pr-left,) [q] minmax(0, 1fr) [ans] var(--c-ans, 0px) [wins] var(--pr-wins,); }
 .pr-work > .fades { animation: win-in .12s ease-out; }     /* (a section just opened on a narrow page; a wide one's slide: practice.js, winsSlide) */
 .app:has(.pr-onepage) { overflow-x: clip; }                /* (a window sliding in from past the screen's edge) */
 @keyframes win-in { from { opacity: 0; } }
 .pr-work.mcq { --c-ans: calc(232px + var(--gap)); }
 .pr-work.grid { --c-ans: auto; }                           /* (marking: the answer grid's width) */
 .pr-work > * { min-width: 0; min-height: 0; }
-.pr-work > :is(.pr-spanel, .pr-paper) { grid-area: 1 / 1 / 3 / 2; }
-.pr-answer { grid-area: 1 / 2 / 3 / 3; margin-left: var(--gap); }
+.pr-work > :is(.pr-spanel, .pr-paper) { grid-area: 1 / q / 3 / ans; }
+.pr-answer { grid-area: 1 / ans / 3 / wins; margin-left: var(--gap); }
 .pr-whead { grid-area: 1 / var(--col); margin-left: var(--gap); border-radius: var(--r-panel) var(--r-panel) 0 0; }
 .pr-win { grid-area: 2 / var(--col); margin-left: var(--gap); border-radius: 0 0 var(--r-panel) var(--r-panel); }
+.left:is(.pr-whead, .pr-win) { margin: 0 var(--gap) 0 0; }
 .pr-win.behind { visibility: hidden; }                     /* (its size, its scroll and its zoom kept) */
 /* a window's tab: a card with its name and its own close button, with a grip where it can be dragged; the one in front
    raised (its shadow in the row's padding: a row that scrolls clips it) */
