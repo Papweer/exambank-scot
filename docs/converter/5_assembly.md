@@ -443,7 +443,8 @@ out, and the kept one lists them (`also_in`).
 |---|---|
 | `site/data/courses.json` | `[{id, name, level, subject}]`: every course exported |
 | `index.json` | An entry per question: `id, source, also_in, type, section, marks`, `meta`, `answer`, `alternatives`, `criteria`, parts, `supp` |
-| `search.json` | `{id: its words}` (`plainText`, `texWords`): the question's, then its marking scheme's rows' (not its header), with its sheets' words |
+| `search.json` | `{id: its words}` (`pieceWords`, `texWords`): the question's, then its marking scheme's rows' (not its header), then the Chinese they print (`drawnWords`, read from the page models in the Mandarin and Cantonese courses, as the site draws it as pictures) |
+| `search_texts.json` | `{texts, of}` (`searchWords`): the words of its sheets and of the sources several questions share, each once ([../format.md](../format.md#the-sites-dataset)) |
 | `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships` |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format, sample, answers, formulas`, and the sheets' ids |
 | `principles.json` | `{sets: [{id, papers, ms_style, general, types}]}` ([../format.md](../format.md#the-sites-dataset)) |

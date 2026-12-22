@@ -12,6 +12,10 @@
 - A zoom in on a question narrower than its frame stays near its place at its size until it fills the frame, so the
   point under the pointer moves (`zmPlace`: the rule that ends a zoom out at that place works both ways).
 
+## Search
+
+- Printed Urdu can't be searched, such as "والدین" in N5 Urdu 2026 Q1's passage: the papers hold it as pictures.
+
 ## Load
 
 - A question's page draws nothing until sqa-font's four faces are in (about 300 kB), so its first paint is 4.6 s under Lighthouse.

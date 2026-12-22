@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { commandWords, givenRuns, indexEntry, labelsOf, plainText, siteQuestion, texWords, type Entry } from "../../tools/sitequestion.ts";
+import { commandWords, givenRuns, indexEntry, labelsOf, pieceWords, searchWords, siteQuestion, texWords, type Entry } from "../../tools/sitequestion.ts";
 
 const text = (...paras: string[]) => ({ t: "text", paras: paras.map((s) => ({ runs: [{ s }] })) });
 const piece = (...objects: object[]) => ({ objects });
+const plainText = (q: object) => pieceWords(q).map(([, w]) => w).join(" ");
 
 test("command words: at a sentence's start or after a lead-in, in the family's order; the families' exclusions hold", () => {
   const { ask, order } = commandWords("sciences");
@@ -97,4 +98,12 @@ test("a formula in the search text as words and signs: fractions a/b, roots, pow
   assert.equal(texWords("A=\\begin{pmatrix}2 & 0\\\\ \\lambda & -1\\end{pmatrix}"), "A= 2 0; λ -1");
   assert.equal(texWords("\\sqrt{x^{2}+1}\\times\\pi r^{\\circ}\\sin\\theta"), "√(x^2+1)×π r° sin θ");
   assert.equal(texWords("v=\\sqrt{\\dfrac{Q_{1}Q_{2}}{4\\pi\\varepsilon_{0}rm}}"), "v=√(Q1Q2/4πε0rm)");
+});
+
+test("search words: a source several questions share is kept once, apart from theirs, as a sheet's are", () => {
+  const words = (stem: string) => pieceWords({ parts: [], pieces: { stem: piece(text(stem)), "source:case": piece(text("The passage")) } }, new Map([["source:case", "段落"]]));
+  const got = searchWords([{ id: "a", paper: "x", pieces: words("One") }, { id: "b", paper: "x", pieces: words("Two"), sheets: [{ n: "1", words: "The sheet" }] },
+    { id: "c", paper: "y", pieces: words("Three") }]);
+  assert.deepEqual(got.words, { a: "One", b: "Two", c: "Three The passage 段落" });
+  assert.deepEqual(got.shared, { texts: [{ k: "source:case", s: "The passage 段落" }, { k: "supp:1", s: "The sheet" }], of: { a: [0], b: [0, 1] } });
 });

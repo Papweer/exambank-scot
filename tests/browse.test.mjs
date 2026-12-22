@@ -57,12 +57,59 @@ web("a search finds the words as typed, and the results open one after another",
   await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q1"]');
   await shows(page, "2026 Paper 1 · Question 1", WINDOW);
   await page.keyboard.press("ArrowRight");
+  await shows(page, "2015 Section 1 · Question 2", WINDOW);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
   await shows(page, "2020 Paper 2 · Question 2", WINDOW);
   await page.keyboard.press("m");
   await shows(page, "Expected response", WINDOW);
   await page.keyboard.press("Escape");
   await gone(page, WINDOW);
-  assert.equal((await ids(page))[1], "modern_2020_p2_q2", "back at the results");
+  assert.equal((await ids(page))[1], "modern_2015_p1_q2", "back at the results");
+});
+
+const found = page => page.locator(".b-snip").evaluateAll(l => l.map(p => p.innerText));
+const lit = page => page.locator(".b-snip mark").evaluateAll(l => l.map(m => m.textContent.toLowerCase()));
+
+web("a search typed without accents or curly quotes finds the words as printed", { at: "higher-french/browse" }, async page => {
+  for (const [typed, printed, n] of [["ecole", "école", 15], ["coeur", "cœur", 8], ["\"l'education\"", "l’éducation", 8]]) {
+    await page.fill("#b-q", typed);
+    await until(page, w => [...document.querySelectorAll(".b-snip mark")].some(m => m.textContent.toLowerCase() === w), printed);
+    await shows(page, `${n} questions`, "#b-results");
+    assert.equal((await found(page)).length, n, `every card shows where ${typed} is`);
+    assert.deepEqual([...new Set(await lit(page))], [printed], `only ${printed} is lit`);
+  }
+});
+
+const SIRMIO = ["2026_p1_q3", "2024_p1_q2", "2024_p1_q7", "2023_p1_q8", "2022_p1_q2", "2021_p1_q3", "2015_p1_q2"].map(q => `modern_${q}`);
+web("a search lists the questions about a word before those with it only in their sheet", { at: "higher-latin/browse" }, async page => {
+  const before = await ids(page);
+  await page.fill("#b-q", "sirmio");
+  await shows(page, "70 questions", "#b-results");
+  assert.deepEqual((await ids(page)).slice(0, 7).sort(), [...SIRMIO].sort(), "the seven that ask about Sirmio first");
+  const cards = await found(page);
+  assert.ok(cards.slice(0, 7).every(t => !t.startsWith("Supplementary sheet")), "theirs is in the question or its scheme");
+  assert.match(cards[7], /^Supplementary sheet:.*Sirmio/s, "the next says where it is");
+  await page.selectOption("#b-sort", { label: "Newest first" });
+  await until(page, first => document.querySelector('a[data-act="b-open"]').dataset.id === first && document.querySelector(".b-snip"), before[0]);
+  await reload(page);
+  assert.equal((await ids(page))[0], before[0], "an order chosen is kept");
+  await page.selectOption("#b-sort", { label: "Best match" });
+  await page.fill("#b-q", "");
+  await until(page, () => !document.querySelector(".b-snip"));
+  assert.deepEqual(await ids(page), before, "newest first again with no search");
+});
+
+web("a keyword typed in capitals lists the questions printing it so first", { at: "n5-computing-science/browse" }, async page => {
+  await page.fill("#b-q", "SELECT");
+  await until(page, () => document.querySelector(".b-snip mark")?.textContent === "SELECT");
+  const top = await page.locator(".b-snip").evaluateAll(l => l.slice(0, 10).map(p => [...p.querySelectorAll("mark")].some(m => m.textContent === "SELECT")));
+  assert.ok(top.every(Boolean), `SELECT is on each of the first ten cards (${top})`);
+});
+
+web("a Chinese passage is found by its words", { at: "ah-mandarin-simplified/browse" }, async page => {
+  await page.fill("#b-q", "自主就业");
+  await until(page, () => document.querySelector(".b-snip mark")?.textContent === "自主就业");
+  assert.deepEqual((await ids(page)).slice(0, 7).sort(), [1, 2, 3, 4, 5, 6, 7].map(q => `modern_2026_p1_q${q}`), "the passage's questions");
 });
 
 web("a starred question is found again after a reload", { at: BROWSE }, async page => {

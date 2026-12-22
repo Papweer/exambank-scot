@@ -46,9 +46,10 @@ function browseFilters() {
   for (const f of FILTERS) f.ctl ||= "chips";
   FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
   relCodes();
-  HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)]));
+  readHay();
 }
-const hayOf = e => `${haystack(e)} ${searchNorm(e.formulas.map(relText).join(" "))}`;
+function readHay() { HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)])); ranks.clear(); }
+const hayOf = e => ({ own: ownWords(e), filed: searchNorm([...e.topics.map(topicName), ...e.formulas.map(relText)].join(" ")), texts: (C.textsOf[e.id] || []).map(n => C.searchTexts[n]) });
 const hay = e => e.local ? hayOf(e) : HAY[e.id];           // (yours change as they are edited: never kept)
 // The filters work on a page's own choices (st: Browse's B, or Practice's PR: {sel, units, relQ, more}); a page's filter
 // controls sit in an element marked data-fx (fxOf) so a click, a key or a drag changes that page's choices
@@ -57,7 +58,7 @@ const pool = (st = B) => st.sel.mine?.size ? C.mine || [] : C.entries;   // (the
 // ---------- the page's state ----------
 const PAGE_SIZE = 24;
 const B = {
-  q: "", sel: {}, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",
+  q: "", sel: {}, sort: null, view: "cards", pageNo: 0, units: new Set(), relQ: "",
   drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question", previewSheet: null,   // (its sheet: the first where not one of its own)
   pvPane: null, starred: new Set(), seed: newSeed(), scrollY: 0,
 };
@@ -86,8 +87,45 @@ function test(f, e, st = B) {
   if (f.ctl === "topics") return e.topics.length ? e.topics.some(t => s.has(t)) : unitChosen(e.unit, s);
   return values(f, e).some(v => s.has(v));
 }
-let wordsOf = ["", []];
-const words = () => { if (B.q.trim()) searchReady(); return wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords(B.q)])[1]; };
+// a word searched for as a pattern of the text as printed (app.js PRINTED), its accents apart (NFD): a letter with any
+// accent, spaces or none round a sign
+const PAIRS = new RegExp(`${Object.keys(PRINTED).filter(k => k.length > 1).join("|")}|.`, "gsu");
+const literal = s => s.normalize("NFD").replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+const asPrinted = w => w.replace(PAIRS, t => {
+  const signs = PRINTED[t] || PRINTED[t.toUpperCase()];
+  if (t.length > 1) return `(?:${[...t].map(ch => `${ch}\\p{M}*`).join("")}|${signs})`;
+  const one = signs ? `[${literal(t)}${signs}]` : literal(t);
+  return /\p{L}/u.test(t) ? `${one}\\p{M}*` : /[-+=×÷/^<>]/.test(t) ? `\\s*${one}\\s*` : one;
+});
+// The words searched for, each with the patterns that find it in a question's own words, the best first: as typed where
+// that is in capitals (SELECT), whole, at the start of a longer one, anywhere
+const LETTER = "(?!\\p{Script=Han})[\\p{L}\\p{N}\\p{M}]";   // (Chinese has no spaces: its words begin and end anywhere)
+let wordsOf = { q: "", words: [], patterns: [] }, ranks = new Map();   // (ranks: {question: how well it matches}, as worked out)
+function words() {
+  if (B.q.trim()) searchReady();
+  if (wordsOf.q !== B.q) {
+    ranks.clear();
+    wordsOf = { q: B.q, words: findWords(B.q), patterns: typedWords(B.q).map(t => {
+      const w = asPrinted(t.toLowerCase()), start = `(?<!${LETTER})`, end = `(?!${LETTER})`;
+      return [/^(?=.*\p{Lu}.*\p{Lu})[^\p{Ll}]+$/u.test(t) ? new RegExp(start + asPrinted(t) + end, "u") : null, new RegExp(start + w + end, "iu"), new RegExp(start + w, "iu"), new RegExp(w, "iu")];
+    }) };
+  }
+  return wordsOf.words;
+}
+const matches = e => { const h = hay(e); return words().every(w => h.own.includes(w) || h.filed.includes(w) || h.texts.some(t => t.norm.includes(w))); };
+// How well a question matches the search, the best lowest: each word by its first pattern above to find it, then the words
+// only what the question is filed under has (its topics), then those only its sheet or a shared source has
+function rankOf(e) {
+  if (ranks.has(e.id)) return ranks.get(e.id);
+  const h = hay(e), text = (C.search[e.id] || "").normalize("NFD");
+  const rank = sum(words().map((w, i) => {
+    if (!h.own.includes(w)) return h.filed.includes(w) ? 4 : 5;
+    const k = wordsOf.patterns[i].findIndex(re => re?.test(text));
+    return k < 0 ? 1 : k;                                  // (in its label alone: as a whole word)
+  }));
+  if (!e.local) ranks.set(e.id, rank);
+  return rank;
+}
 // The course's question words, fetched as its search is first used (app.js loadSearch; the search box's focus starts
 // it): in, every question's words go into what the search looks in, and a search typed meanwhile is shown again. Until
 // then a search finds by topics and labels; a failed fetch is said once and tried again at the next search
@@ -98,7 +136,7 @@ function searchReady() {
   loadSearch(course).then(() => {
     course.searchIn = true;
     if (course !== C) return;                              // (another course shown meanwhile: its words kept for its return)
-    HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)]));
+    readHay();
     if (state.page === "browse" && B.q.trim()) { updateFilters(); updateResults(); renderMore(); }
   }, err => {
     course.searchIn = false;
@@ -111,8 +149,7 @@ document.addEventListener("focusin", ev => { if (ev.target.id === "b-q") searchR
 // out and the off-course parts of the others hidden; with one chosen, they come in, and its parts that match show
 const offChosen = (st = B) => [...(st.sel.topic || [])].some(t => unitOfTopic(t) === "OFF");
 function passes(e, skip = null, st = B, withOff = offChosen(st)) {   // (withOff: questions wholly off the course counted in)
-  const ws = st === B ? words() : [];                      // (the search: Browse's)
-  if (ws.length && !ws.every(w => hay(e).includes(w))) return false;
+  if (st === B && words().length && !matches(e)) return false;   // (the search: Browse's)
   if (e.in_spec === "no" && !withOff) return false;
   for (const f of FILTERS) if (f.id !== skip && isOn(f, st) && !test(f, e, st)) return false;
   const m = filterMatch(st, skip);                         // (one part matches all the part filters, not each a part of its own)
@@ -121,15 +158,14 @@ function passes(e, skip = null, st = B, withOff = offChosen(st)) {   // (withOff
 const activeFilters = (st = B) => FILTERS.filter(f => isOn(f, st));
 const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
 const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => isOn(f, st));
+const ownSort = (st = B) => st.q.trim() ? "match" : "new";   // (the order where none was chosen: B.sort null)
 function sortList(list) {
-  const ws = words(), scores = new Map();
-  if (B.sort === "match") for (const e of list) scores.set(e.id, sum(ws, w => hay(e).split(w).length - 1));   // (how often the words come)
   const tOrder = Object.keys(C.tax.topics);
   const by = { new: newestFirst, old: oldestFirst, marks: (a, b) => b.marks - a.marks || newestFirst(a, b),
                fewest: (a, b) => a.marks - b.marks || newestFirst(a, b),
                topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newestFirst(a, b),
-               match: (a, b) => scores.get(b.id) - scores.get(a.id) || newestFirst(a, b),
-               shuffle: shuffledBy(B.seed) }[B.sort === "match" && !ws.length ? "new" : B.sort];
+               match: (a, b) => rankOf(a) - rankOf(b) || newestFirst(a, b),
+               shuffle: shuffledBy(B.seed) }[B.sort || ownSort()];
   return [...list].sort(by);
 }
 const results = () => sortList(pool().filter(e => passes(e)));
@@ -253,17 +289,25 @@ const thumbBox = e => { const k = browseKeep(e);
 const marksText = e => { const k = browseKeep(e); return k ? `${keptMarks(e, k)} of ${e.marks} marks` : plural(e.marks, "mark"); };   // (parts hidden: the marks of those shown)
 const pickBox = e => B.selecting ? `<label class="check b-pick"><input type="checkbox" data-pick="${e.id}" ${B.picked.has(e.id) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="sr">Select ${esc(shortLabel(e))}</span></label>` : "";
 const starBtn = e => iconbtn(B.starred.has(e.id) ? "starfill" : "star", B.starred.has(e.id) ? "Unstar" : "Star", `data-act="b-star" data-id="${e.id}" aria-pressed="${B.starred.has(e.id)}"`, "b-star");
-// a word searched for (searchNorm's) as a pattern of the text as printed: a point or a middle dot, a hyphen or a minus,
-// spaces or none round a sign
-const asPrinted = w => [...w].map(ch => ch === "." ? "[.·]" : ch === "-" ? "\\s*[-−–]\\s*" : /[+=×÷/^<>]/.test(ch) ? `\\s*\\${ch}\\s*` : ch.replace(/[*+?^${}()|[\]\\]/g, "\\$&")).join("");
-function snippet(e) {                                      // (when searching: the question's words around the first match, the matches marked)
-  const ws = words(), text = C.search[e.id] || "";
-  if (!ws.length) return "";
-  const at = new RegExp(asPrinted(ws[0]), "i").exec(text)?.index ?? -1;
-  if (at < 0) return "";
-  const a = Math.max(0, text.lastIndexOf(" ", Math.max(0, at - 50))), b = Math.min(text.length, text.indexOf(" ", at + 70) < 0 ? text.length : text.indexOf(" ", at + 70));
-  const re = new RegExp(`(${ws.map(asPrinted).join("|")})`, "gi");
-  return `<p class="b-snip">${a > 0 ? "…" : ""}${esc(text.slice(a, b)).replace(re, "<mark>$1</mark>")}${b < text.length ? "…" : ""}</p>`;
+// (when searching: the words round the best match, in the question or else in its sheet or shared source, named; every
+// match marked)
+function snippet(e) {
+  if (!words().length) return "";
+  const near = s => {
+    const text = s.normalize("NFD"), at = wordsOf.patterns.map(ps => ps.map(re => re ? text.search(re) : -1).find(k => k >= 0)).find(k => k >= 0);
+    if (at === undefined) return "";
+    const before = text.lastIndexOf(" ", at - 50), after = text.indexOf(" ", at + 70);   // (at a space where one is near)
+    const a = at <= 50 ? 0 : at - 50 - before > 30 ? at - 50 : before, b = at + 100 >= text.length ? text.length : after < 0 || after > at + 100 ? at + 70 : after;
+    const cut = text.slice(a, b).split(new RegExp(`(${wordsOf.patterns.map(ps => ps.at(-1).source).join("|")})`, "giu"));
+    return `${a > 0 ? "…" : ""}${cut.map((t, i) => i % 2 ? `<mark>${esc(t.normalize("NFC"))}</mark>` : esc(t.normalize("NFC"))).join("")}${b < text.length ? "…" : ""}`;
+  };
+  const own = near(C.search[e.id] || "");
+  if (own) return `<p class="b-snip">${own}</p>`;
+  for (const { k, s } of hay(e).texts) {
+    const theirs = near(s), [kind, n] = k.split(":");
+    if (theirs) return `<p class="b-snip"><b>${esc(kind === "source" ? sourcesName([n]) : sidesName([suppById(`supp:${e.source.paper}:${n}`)]))}:</b> ${theirs}</p>`;
+  }
+  return "";
 }
 // a written question's marked parts with their marks, those matching the part filters in use marked (on a card and the
 // question opened, only while such a filter is on)
@@ -316,24 +360,24 @@ function pagerHtml(n) {                                    // pages of 24
 function countText(n) {
   const from = B.pageNo * PAGE_SIZE;
   let out = `<b>${plural(n, "question")}</b>${n > PAGE_SIZE ? ` <span class="dim">· ${from + 1}–${Math.min(n, from + PAGE_SIZE)} shown</span>` : ""}`;
-  const found = e => words().every(w => hay(e).includes(w));
   if (words().length && FILTERS.some(f => isOn(f))) {     // (matches the filters hide)
-    const all = pool().filter(e => found(e) && passes(e, null, { sel: {} })).length - n;
+    const all = pool().filter(e => matches(e) && passes(e, null, { sel: {} })).length - n;
     if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more hidden by filters. Search all</button>`;
   }
   if (words().length && !offChosen()) {                    // (and those in questions off the course: shown when its unit is chosen)
-    const off = pool().filter(e => e.in_spec === "no" && found(e) && passes(e, null, B, true)).length;
+    const off = pool().filter(e => e.in_spec === "no" && matches(e) && passes(e, null, B, true)).length;
     if (off) out += ` · <button class="btn-text" data-act="b-search-off">${off} more not on the current course. Show them</button>`;
   }
   return out;
 }
+const sortOpts = () => [["new", "Newest first"], ["old", "Oldest first"], ["marks", "Most marks"], ["fewest", "Fewest marks"], ["topic", "By topic"], ["shuffle", "Shuffled"], ...(B.q.trim() ? [["match", "Best match"]] : [])]
+  .map(([v, l]) => `<option value="${v}" ${(B.sort || ownSort()) === v ? "selected" : ""}>${l}</option>`).join("");
 function headHtml(n) {                                     // the search box; the count, Filters (narrow), sorting, the layout switch, Select
-  const sortOpts = [["new", "Newest first"], ["old", "Oldest first"], ["marks", "Most marks"], ["fewest", "Fewest marks"], ["topic", "By topic"], ["shuffle", "Shuffled"], ...(B.q.trim() ? [["match", "Best match"]] : [])];
   return `<div class="b-searchrow">${searchField()}</div>
     <div class="b-bar"><p class="b-count" id="b-count">${countText(n)}</p>
       <div class="b-tools">
         <button class="btn b-filters-btn narrow-only" data-act="b-drawer">${icon("sliders")}<span class="lbl">Filters</span>${activeFilters().length ? `<b class="badge">${activeFilters().length}</b>` : ""}</button>
-        <label class="field select"><span class="sr">Sort</span><select id="b-sort">${sortOpts.map(([v, l]) => `<option value="${v}" ${B.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</label>
+        <label class="field select"><span class="sr">Sort</span><select id="b-sort">${sortOpts()}</select>${icon("down", "caret")}</label>
         ${tabs([["cards", "Cards", "grid"], ["table", "Table", "table"]], B.view, "b-view", "choice icons-only")}
         ${btn(B.selecting ? "Done" : "Select", B.selecting ? "check" : "select", { attrs: `data-act="b-selecting" aria-pressed="${B.selecting}"` })}
       </div></div>`;
@@ -444,7 +488,7 @@ function renderModal() {
 // step in history). Its names and values are kept as they are: links people have shared use them
 const ADDRESS_KEY = { demand: "routine", series: "version" };
 const keyOf = f => ADDRESS_KEY[f.id] || f.id;
-const SORTS = ["new", "old", "marks", "fewest", "topic", "shuffle", "match"];
+const SORTS = ["new", "old", "marks", "fewest", "topic", "shuffle"];
 // a relationship by a code made from it, letters and digits as they are (Ek=½mv²: Ek-half-mv2, dsinθ=mλ:
 // dsintheta-mlambda, ΔG°: DeltaGo; a code already of them as it is), one in a course another's would be: -2 after it
 const LETTERS = { "°": "o", ...Object.fromEntries("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma sigma tau upsilon phi chi psi omega"
@@ -470,7 +514,7 @@ function choicesAddress(st = B, kept = false) {            // (choices as the ad
       : [...s].map(v => f.ctl === "rels" ? REL_CODE[v] : v).join(",")]);
   }
   if (!kept && st.q.trim()) out.push(["q", st.q.trim()]);
-  if (!kept && st.sort !== "new") out.push(["sort", st.sort]);
+  if (!kept && st.sort && st.sort !== ownSort(st)) out.push(["sort", st.sort]);
   const query = new URLSearchParams(out).toString().replace(/%2C/g, ",");   // (its commas as they are)
   return query && `?${query}`;
 }
@@ -491,7 +535,7 @@ function choicesOf(query, kept = false) {                 // (an address's choic
     sel[f.id] = new Set(v.split(",").filter(has).flatMap(x => f.ctl === "rels" ? [REL_OF[x]] : C.tax.units[x] ? topicsOfUnit(x) : [x]));
   }
   const q = p.get("q") || "", sort = p.get("sort");
-  return { sel, q, sort: SORTS.includes(sort) && (sort !== "match" || q.trim()) ? sort : "new" };
+  return { sel, q, sort: SORTS.includes(sort) ? sort : null };
 }
 function choicesFromAddress() {
   if (!location.search || addressSoon) return;             // (a write still to come: the choices are newer than the address)
@@ -539,7 +583,7 @@ function updateResults(head = false) {                     // the results (and t
   res.classList.toggle("selecting", B.selecting);
   if (head || !$("#b-count", res)) res.innerHTML = `<div id="b-head">${headHtml(items.length)}</div><div id="b-applied"></div><div id="b-list"></div><div id="b-pager"></div><div id="b-bulkslot" class="b-bulkslot"></div>
     <footer class="site-foot b-sitefoot">${footHtml(QS_WORDS)}</footer>`;   // (the page's foot, under the results: app.js's pageFoot)
-  else $("#b-count").innerHTML = countText(items.length);
+  else { $("#b-count").innerHTML = countText(items.length); $("#b-sort").innerHTML = sortOpts(); }   // (Best match comes and goes with a search)
   $("#b-applied").innerHTML = appliedHtml();
   $("#b-list").innerHTML = items.length ? listHtml(shown) : `<div class="empty"><span class="empty-icon">${icon("search")}</span><h2>No questions match</h2>
       <p>Try removing a filter or searching for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="f-clear"' }) : ""}</div>`;
@@ -899,7 +943,7 @@ document.addEventListener("input", ev => {
 document.addEventListener("change", ev => {
   if (state.page !== "browse") return;
   const t = ev.target;
-  if (t.id === "b-sort") { B.sort = t.value; if (B.sort === "shuffle") B.seed++; B.pageNo = 0; updateResults(); }
+  if (t.id === "b-sort") { B.sort = t.value === ownSort() ? null : t.value; if (B.sort === "shuffle") B.seed++; B.pageNo = 0; updateResults(); }
 });
 document.addEventListener("change", ev => {                // (a range's end, on any page that shows the filters)
   const t = ev.target.closest?.("select[data-range]");

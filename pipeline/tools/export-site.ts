@@ -6,7 +6,8 @@
 //                                      each converter made (run/reports.ts converterStamp; the run machine's tree is
 //                                      synced, not checked out, so a stamp names the code, not a commit)
 //   site/data/<c>/index.json           an entry per question: what Browse, Practice and the builder filter by
-//   site/data/<c>/search.json          {id: plain text} for free-text search: its words, its marking scheme's and its supplementary sheets'
+//   site/data/<c>/search.json          {id: plain text} for free-text search: its words and its marking scheme's
+//   site/data/<c>/search_texts.json    the texts its questions are asked about, for search, each once (searchWords' shared)
 //   site/data/<c>/taxonomy.json        the course's vocabulary for the filters, its relationships typeset as the
 //                                      relationships sheet prints them (the course's relationships.json)
 //   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)
@@ -36,6 +37,7 @@ import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { escaped, vocabulary } from "../core/vocabulary.ts";
 import { unanswered } from "../index/facts.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
+import type { Region } from "../index/questions.ts";
 import type { LineRef } from "../index/lines.ts";
 import { Reports } from "../run/reports.ts";
 import type { Credit } from "../index/credits.ts";
@@ -49,7 +51,7 @@ import { RENDER, sheetPage, textLength } from "./sheets.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { docStamp } from "../pdf/raw.ts";
-import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
+import { commandWords, indexEntry, labelsOf, pieceWords, searchWords, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
 import { GENERAL_N, typesUsed } from "../index/principles.ts";
 
 type Json = Record<string, any>;
@@ -177,6 +179,26 @@ function examMismatches(course: Course, indexes: Map<string, IndexFile>): string
  *  "Looking for more resources? …") or its page footer */
 const STAMP = new RegExp(`${escaped(vocabulary().stamp.start)}.*?(?:${escaped(vocabulary().stamp.end)}|$)`, "g");
 const sheetWords = (text: string) => text.replace(STAMP, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
+
+/** the Chinese a question prints, which the site draws as pictures, for search: {its source's piece, or "" for the question
+ *  and its scheme: words}, in the order printed, a space where anything else stands between */
+function drawnWords(course: Course, paper: string, at: IndexFile["questions"][number], names: NameTable): Map<string, string> {
+  const read = (source: string, regions: readonly Region[]) => {
+    const doc = loadDoc(course, source, names);
+    return regions.map(({ page, rect: [x0, y0, x1, y1] }) => {
+      const g = doc.page(page).glyphs;
+      let out = "";
+      for (let k = 0; k < g.n; k++) {
+        const x = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, y = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
+        if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && g.c[k]!.trim()) out += /[\p{scx=Han}\uFF00-\uFFEF]/u.test(g.c[k]!) ? g.c[k] : " ";
+      }
+      return out;
+    }).join("");
+  };
+  const words = new Map((at.sources ?? []).map((s) => [`source:${s.n}`, read(paper, s.regions)]));
+  words.set("", `${read(paper, at.regions)} ${read(paper.replace(/_paper$/, "_ms"), Object.values(at.scheme?.rows ?? {}).flat())}`);
+  return new Map([...words].map(([k, w]) => [k, w.replace(/\s+/g, " ").trim()]));
+}
 
 /** page images, rendered again only when their PDF (its document model's stamp, pdf/raw.ts docStamp, where its text is
  *  read), the rendering (sheets.ts) or what their JSON is made from changes, or a file is not as rendered: {json path:
@@ -526,10 +548,11 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
                                                     // old and revised AH Biology's, answered in an answer book)
   const booklet = course.config.answer_booklet === "lined" ? { spaces: {}, per_mark: null }   // (lined paper: no space of its own)
     : course.config.answers === "booklet" || course.config.series.some((s) => s.answers === "booklet") ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
-  const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
+  const index: Json[] = [], found: Parameters<typeof searchWords>[0][number][] = [], glyphs = new GlyphSheet(), lost: string[] = [];
   const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>(), graded = essays(course);
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   let nameTable: NameTable | null = null;
+  const chinese = /Mandarin|Cantonese/.test(course.config.subject);
   const names = () => (nameTable ??= buildNames(course));   // (the sheets' stamps and text: only a course with sheets)
   const supp = supplements(course, out, cache, kept, indexes, names);
   let figures = 0, unplaced = 0;
@@ -557,7 +580,7 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     for (const f of have) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
     for (const src of sources(q)) if (!have.includes(src.slice(`q/${e.id}/`.length))) lost.push(`${e.id}: ${src}`);
     index.push(indexEntry(e, q, section));
-    search[e.id] = plainText(q);
+    found.push({ id: e.id, paper: e.paper, pieces: pieceWords(q, chinese && at ? drawnWords(course, e.paper, at, names()) : undefined) });
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   if (graded.unused().length) throw new Error(`course.json essays ${graded.unused().join(", ")} take no question`);
@@ -567,12 +590,14 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
     if (!s?.length) return;
     index[i]!.supp = s;
     const sheets = indexes.get(e.paper.slice(0, -"_paper".length))?.supplements ?? [];
-    search[e.id] = [search[e.id], ...sheets.filter((x) => s.includes(x.n)).map((x) => sheetWords(x.text))].filter(Boolean).join(" ");
+    found[i]!.sheets = sheets.filter((x) => s.includes(x.n)).map((x) => ({ n: x.n, words: sheetWords(x.text) }));
   });
   const sets = principlesFile(marking, harvest);
   if (sets.length) out.write("principles.json", JSON.stringify({ sets }, null, 1) + "\n");
   out.write("index.json", canonical(index) + "\n");
-  out.write("search.json", canonical(search) + "\n");
+  const { words, shared } = searchWords(found);
+  out.write("search.json", canonical(words) + "\n");
+  if (shared) out.write("search_texts.json", canonical(shared) + "\n");
   const tax = taxonomy(course), codes = new Set(Object.values(tax.formulas).flat());
   out.write("taxonomy.json", JSON.stringify({ ...tax, units: { ...tax.units, ...((course.config.unit_names ?? {}) as Json) },
     relationships: await relationships(course, codes, glyphs) }, null, 1) + "\n");

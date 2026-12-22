@@ -604,10 +604,15 @@ def write_sitemap(out, courses):
                                      + "".join(f"  <sitemap><loc>{site}/sitemaps/{name}.xml</loc></sitemap>\n" for name in maps) + "</sitemapindex>\n")
 
 
-def write_search(search, out):
-    """A course's search text (each question's words, as the bank's search reads them) into search.<v>.json: about
-    three quarters of what the course's file was, which every page of the course waited for and only a search uses
-    (Lighthouse, 2026-11-04). Returns its version, for the course's file."""
+def write_search(data, off, out):
+    """A course's search text into search.<v>.json, but for the questions left out (off): {words: {id: its own}, texts:
+    [{k, s}] (the sheets and shared sources, each once: export-site's search_texts.json), of: {id: their places}}. A file
+    of its own, as only a search uses it and every page of the course waits for the course's. Returns its version."""
+    keep = lambda by_id: {k: v for k, v in by_id.items() if k not in off}
+    shared = data / "search_texts.json"
+    texts, of = (lambda d: (d["texts"], keep(d["of"])))(json.loads(shared.read_text())) if shared.exists() else ([], {})
+    used = sorted({n for ns in of.values() for n in ns})      # (one only a hidden question uses: gone with it)
+    search = {"words": keep(json.loads((data / "search.json").read_text())), "texts": [texts[n] for n in used], "of": {k: [used.index(n) for n in ns] for k, ns in of.items()}}
     text = json.dumps(search, ensure_ascii=False, separators=(",", ":")).encode()
     (out / f"search.{version(text)}.json").write_bytes(text)
     return version(text)
@@ -626,7 +631,6 @@ def build_course(course, out, template):
     index = [e for e in full if e["id"] not in off]
     uses = lambda es: {(e["source"]["paper"], n) for e in es for n in e.get("supp", [])}   # (the sheets questions use)
     taxonomy = json.loads((data / "taxonomy.json").read_text())
-    search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = without_notes(json.loads((data / "profile.json").read_text()))
     missing = {}
     sheet = dict(GLYPH.findall((data / "glyphs.svg").read_text())) if (data / "glyphs.svg").exists() else {}   # (export-site's)
@@ -654,7 +658,7 @@ def build_course(course, out, template):
         "supps": write_supps(cid, data, out / "res", pages_off, uses(full) - uses(index)),   # (a map only a hidden question uses: gone with it)
         "files": files,
         **({"glyphs": version(glyphs)} if rels else {}),
-        "search": write_search(search, out),                # (its search text a file of its own: fetched when Browse's search is first used)
+        "search": write_search(data, off, out),             # (its search text a file of its own: fetched when Browse's search is first used)
         **({"principles": version(rules)} if rules else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()

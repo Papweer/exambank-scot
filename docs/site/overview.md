@@ -75,7 +75,7 @@ characters, `font_part`'s code and fontTools' version.
 | `og/<course>.png`, `og/start.png` | The cards a shared link shows (1200×630): the course's for its pages and questions, the start's for every address without a page (link previews run no script). Drawn as SVG with IBM Plex Sans as outlines (`CardFace`); a name too long for two lines stops the build | `write_cards` |
 | `data/<course>/course.<v>.json` | Index, taxonomy, relationships, profile, sheets, and each question's and the search file's version | `build_course` |
 | `<course>/course.json` | The same by a fixed name, checked each visit (`data/*` is kept a year): what a question page preloads | `build_course` |
-| `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`) | `write_search` |
+| `data/<course>/search.<v>.json` | Search text, fetched on first search (`loadSearch`): `{words: {id: its own}, texts: [{k, s}], of: {id: [places in texts]}}`, `texts` the sheets and shared sources | `write_search` |
 | `data/<course>/glyphs.<v>.json` | The glyphs the relationships draw, of the dataset's sheet: `{id: path}` | `build_course`, `glyphs_of` |
 | `data/<course>/principles.json` | The dataset's, with its drawings: `{sets, figs: {src: drawing}}` | `build_course` |
 | `data/<course>/res/*` | Sheet and supplementary pages, with text layers | `write_sheets`, `write_supps`, `copy_text` |

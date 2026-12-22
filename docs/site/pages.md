@@ -322,11 +322,18 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
 
 ### Results
 
-- **Search.** In the question's words, its sheets' words, topic names, label (and other papers') and relationships
-  (`hayOf`). Cards show the words round the first match. It matches as printed (`searchNorm`): a point finds a middle
-  dot, a hyphen a minus, spaces round a sign do not count, quotes make a phrase. It offers matches outside your filters
-  and off the course. Question words come in their own file, fetched on first use (`searchReady`).
-- **Sort.** Newest first (default), Oldest, Most marks, Fewest marks, By topic, Shuffled, Best match while searching.
+- **Search.** In the question's words, its label (and other papers'), topic names, relationships, and the words of its
+  sheets and shared sources (`hayOf`). It offers matches outside your filters and off the course. The words come in
+  their own file, fetched on first use (`searchReady`).
+- **What matches.** What a keyboard types finds what the papers print (`searchNorm`, `PRINTED` in `app.js`): "ecole"
+  finds "école", "coeur" "cœur", a straight quote a curly one, a point a middle dot, a hyphen a minus. Spaces round a
+  sign don't count, and quotes make a phrase. `asPrinted` turns a word into the pattern that marks it on a card, from
+  the same table. Chinese passages are found by their words. Printed Urdu isn't, as the papers hold it as pictures.
+- **Best match** (`rankOf`): a word typed in capitals and printed so, then a whole word, the start of a longer word,
+  inside a word, only the topics or relationships, only the sheet or shared source. Equal matches are newest first.
+- **A card's words** are those round the best match (`snippet`), after the sheet's or source's name where only that has it.
+- **Sort.** Newest first, Oldest, Most marks, Fewest marks, By topic, Shuffled, Best match while searching. With none
+  chosen (`B.sort` null, no `sort` in the address) it's Best match while searching, else Newest first.
 - **Cards or a table**, in pages of 24. A card's picture is the whole question, drawn small, its units and topics a line
   each, those that fit (`tagRow`), all named on hover. The reference is a link: a click opens it over the results, Ctrl-click in a new tab.
 - **A question opened over the results** (`modalHtml`), the bars staying in use:

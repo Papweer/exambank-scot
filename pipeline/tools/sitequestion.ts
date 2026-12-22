@@ -6,7 +6,8 @@
 //   commandWords(family) -> {ask(piece): the command words its own text asks with, in the family's order; order}
 //   siteQuestion(entry, dev, ask, booklet, formulas) -> the site's question (dev changed in place; formulas: the course
 //     sets them, so a given's $…$ is one)
-//   indexEntry(entry, q, section) -> its index.json entry;  plainText(q) -> its words for search
+//   indexEntry(entry, q, section) -> its index.json entry
+//   pieceWords(q, drawn) -> its words for search, a piece at a time;  searchWords(questions) -> the course's
 
 import { vocabulary } from "../core/vocabulary.ts";
 import { isAlternative } from "../index/labels.ts";
@@ -261,17 +262,44 @@ function runWords(runs: readonly Json[]): string {
   return out;
 }
 
-/** a question's words, for search: its text runs and its formulas as words (texWords), stem and parts in order, then
- *  its marking scheme's rows (not its header) */
-export function plainText(q: Json): string {
-  const out: string[] = [];
-  const walk = (objs: readonly Json[]) => {
-    for (const o of objs) {
-      for (const para of o.paras ?? []) out.push(runWords(para.runs));
-      walk(o.children ?? []);
-      for (const cell of o.cells ?? []) walk(cell.children);
-    }
+/** a question's words, for search, a piece at a time ([key, words], those with none left out): its text runs and its
+ *  formulas as words (texWords), stem and parts in order, then its marking scheme's rows (not its header). drawn: {key:
+ *  words the piece prints as drawings} ("": the question's), each after its piece's own */
+export function pieceWords(q: Json, drawn: ReadonlyMap<string, string> = new Map()): [string, string][] {
+  const read = (piece: Json): string => {
+    const out: string[] = [];
+    const walk = (objs: readonly Json[]) => {
+      for (const o of objs) {
+        for (const para of o.paras ?? []) out.push(runWords(para.runs));
+        walk(o.children ?? []);
+        for (const cell of o.cells ?? []) walk(cell.children);
+      }
+    };
+    walk(piece.objects ?? []);
+    return out.join(" ");
   };
-  for (const frames of [q.pieces, q.ms ?? {}]) for (const key of pieceOrder(q, frames)) walk(frames[key].objects ?? []);
-  return out.join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
+  const tidy = (s: string) => s.replace(/[\ufe00-\ufe0f]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
+  const list = (frames: Json, own: boolean) => pieceOrder(q, frames).map((k): [string, string] => [k, tidy(`${read(frames[k])} ${(own && drawn.get(k)) || ""}`)]);
+  return [...list(q.pieces, true), ...list(q.ms ?? {}, false), ["", drawn.get("") ?? ""] as [string, string]].filter(([, w]) => w);
+}
+
+/** what a course's search reads: words, each question's own ({id: words}), and shared, the texts they are asked about,
+ *  each once: a sheet's words, and a source's that several questions of its paper show ({texts: [{k: "supp:<n>" or its
+ *  piece's key, s: words}], of: {id: their places in texts}}; null: none). A source only one question shows is its own */
+export function searchWords(questions: readonly { id: string; paper: string; pieces: readonly [string, string][]; sheets?: readonly { n: string; words: string }[] }[]):
+  { words: Record<string, string>; shared: { texts: { k: string; s: string }[]; of: Record<string, number[]> } | null } {
+  const source = (k: string) => k.startsWith("source:"), shows = new Map<string, number>(), places = new Map<string, number>();
+  const words: Record<string, string> = {}, texts: { k: string; s: string }[] = [], of: Record<string, number[]> = {};
+  for (const { paper, pieces } of questions) for (const [k, w] of pieces) if (source(k)) shows.set(`${paper}|${k}|${w}`, (shows.get(`${paper}|${k}|${w}`) ?? 0) + 1);
+  for (const { id, paper, pieces, sheets = [] } of questions) {
+    const apart = ([k, w]: readonly [string, string]) => source(k) && shows.get(`${paper}|${k}|${w}`)! > 1;
+    words[id] = pieces.filter((p) => !apart(p)).map(([, w]) => w).join(" ");
+    const mine = [...pieces.filter(apart), ...sheets.filter((s) => s.words).map((s): [string, string] => [`supp:${s.n}`, s.words])].map(([k, w]) => {
+      const key = `${paper}|${k}|${w}`;
+      if (!places.has(key)) places.set(key, texts.push({ k, s: w }) - 1);
+      return places.get(key)!;
+    });
+    if (mine.length) of[id] = mine;
+  }
+  return { words, shared: texts.length ? { texts, of } : null };
 }

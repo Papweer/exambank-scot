@@ -50,7 +50,7 @@ async function readCourse(meta) {                         // (a question's page 
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
-                   tax: data.taxonomy, search: {}, searchV: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
+                   tax: data.taxonomy, search: {}, searchTexts: [], textsOf: {}, searchV: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
                    glyphs: data.glyphs || null, principles: data.principles || null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
@@ -169,11 +169,19 @@ function partsMarks(e, parts) {                            // what some of a que
   return rest + Math.max(0, ...Object.values(alts));
 }
 const keptMarks = (e, keep) => keep ? partsMarks(e, (e.parts || []).filter(p => keep.includes(p.label))) : e.marks;   // (keep: the labels kept; none, all)
-// A search matches text as the papers print it: a middle dot as a point, a minus or a dash as a hyphen, no
-// spaces round a sign ("m s − 1" is "m s-1"), and a phrase in quotes one word
-const searchNorm = s => s.toLowerCase().replace(/·/g, ".").replace(/[−–]/g, "-").replace(/\s*([-+=×÷/^<>])\s*/g, "$1");
-const haystack = e => searchNorm(`${C.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${[e, ...copiesOf(e)].map(shortLabel).join(" ")}`);   // (what a search looks in)
-const findWords = q => [...searchNorm(q).matchAll(/["“”]([^"“”]*)["“”]?|[^\s"“”]+/g)].map(m => (m[1] ?? m[0]).trim()).filter(Boolean);
+// A search matches what a keyboard types with what the papers print: letters without their accents (a Latin letter's
+// only: "≠" is no "="), œ as "oe", each sign below as the one before it, no spaces round a sign ("m s − 1" is "m s-1"),
+// and a phrase in quotes one word. PRINTED: what is typed -> the ways it is printed
+const PRINTED = { ".": "·⋅∙·", "-": "−–—―‐‑", "'": "‘’‛", '"': "“”„‟", "°": "º∘", "μ": "µ", "Δ": "∆", oe: "œ", OE: "Œ", ae: "æ", AE: "Æ", ss: "ß", ffi: "ﬃ", ffl: "ﬄ", ff: "ﬀ", fi: "ﬁ", fl: "ﬂ" };
+const TYPED_AS = Object.fromEntries(Object.entries(PRINTED).flatMap(([typed, signs]) => [...signs].map(ch => [ch, typed])));
+const PRINTED_SIGN = new RegExp(`[${Object.keys(TYPED_AS).join("")}]`, "g");
+const asTyped = s => s.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC").replace(PRINTED_SIGN, ch => TYPED_AS[ch]).replace(/\s*([-+=×÷/^<>])\s*/g, "$1");
+const searchNorm = s => asTyped(s).toLowerCase();
+// what a search looks in: a question's own words (its label's with them), then what it is filed under
+const ownWords = e => searchNorm(`${C.search[e.id] || ""} ${[e, ...copiesOf(e)].map(shortLabel).join(" ")}`);
+const haystack = e => `${ownWords(e)} ${searchNorm(e.topics.map(topicName).join(" "))}`;
+const typedWords = q => [...asTyped(q).matchAll(/"([^"]*)"?|[^\s"]+/g)].map(m => (m[1] ?? m[0]).trim()).filter(Boolean);
+const findWords = q => typedWords(q).map(w => w.toLowerCase());
 
 // The practice record: each question's last try (the mark entered, or none), kept in this browser for each course;
 // Practice writes it, Browse filters by it
@@ -214,7 +222,11 @@ const loadPrinciples = course => course.principles && once(course.loads, "princi
 // the course's search text, a file of its own (build.py): fetched when Browse's search is first used, not with the
 // course, whose pages it held up (three quarters of its file); yours are in C.search already (bank.js)
 const loadSearch = (course = C) => !course.searchV ? Promise.resolve() : once(course.loads, "search", () =>
-  getJson(`data/${course.id}/search.${course.searchV}.json?v=${course.searchV}`, `${course.title}'s search`).then(words => { Object.assign(course.search, words); }));
+  getJson(`data/${course.id}/search.${course.searchV}.json?v=${course.searchV}`, `${course.title}'s search`).then(({ words, texts, of }) => {
+    Object.assign(course.search, words);
+    course.searchTexts = texts.map(t => ({ ...t, norm: searchNorm(t.s) }));   // (the sheets and shared sources, each once; textsOf: a question's)
+    course.textsOf = of;
+  }));
 // a question's formulas' glyphs, with it in its file (build.py glyphs_of: what of the course's glyph sheet it draws, a
 // few of its hundreds), put in the page before it is drawn, each once (an id is its outline, whichever question brought it)
 function addGlyphs(paths = {}) {
