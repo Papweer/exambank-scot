@@ -279,6 +279,27 @@ web("deleting one of an either/or question's parts and undoing it leaves its mar
   await shows(page, "Total 5");
 });
 
+// a new written question with its text typed in, in a course with no multiple choice
+async function writeNew(page) {
+  await page.click('[data-act="new-question"]');
+  await typing(page);
+}
+for (const [course, header] of [["higher-history", /Question\s*Expected response\s*Max\s*mark\s*Additional guidance/], ["ah-design-and-manufacture", null]])
+  web(`a new question's marking has its columns, and its parts ask for marks (${course})`, { ...STILL, at: `${course}/library` }, async page => {
+    await writeNew(page);
+    await page.keyboard.type("Explain the reasons.");
+    await page.keyboard.press("Escape");
+    const row = page.locator('.ed-block[data-ms="q"]');
+    if (header) assert.match((await row.innerText()).replace(/\s+/g, " "), header);
+    assert.equal(await row.locator(".table:has(.slot-num) .text").count(), 2, "a place for the answer and one for the guidance");
+    await page.click('[data-pt="op"][data-op="parts"]');
+    assert.deepEqual(await parts(page), ["(a) 0 marks", "(b) 0 marks"]);
+    await page.click('[data-dt-act="marks"][data-k="a"][data-d="1"]');
+    await page.click('[data-dt-act="marks"][data-k="a"][data-d="1"]');
+    const max = await page.locator('.ed-block[data-ms="a"] .run', { hasText: /^mark$/i }).first().boundingBox(), two = await page.locator('.ed-block[data-ms="a"] .slot-marks').boundingBox();
+    assert.ok(Math.abs(two.x + two.width / 2 - max.x - max.width / 2) < 12, `its marks are under "Max mark" (${two.x}, ${max.x})`);
+  });
+
 web("another right answer is the one marked", { ...STILL, at: edit(CAR) }, async page => {
   await page.click('[data-ed="answer"][data-v="C"]');
   await savedPage(page);

@@ -111,12 +111,14 @@ function ptNewRow(q, next) {
   const t = rp?.objects.find(o => o.t === "table"), h = 40;
   if (!t) { const w = Object.values(q.ms || {})[0]?.w ?? 510; return { w, h, marks: "", objects: [{ id: next(), t: "text", x: 6, y: 4, w: w - 12, paras: [{ runs: [] }] }] }; }
   const mk = t.cells.find(c => (c.children || []).some(o => o.t === "slot" && o.k === "marks")), ms = mk?.children.find(o => o.t === "slot" && o.k === "marks");
-  const cells = t.cols.map((w, c) => {                       // (a text to type in in each column of words: the answers, the additional guidance)
+  const merged = mk ? t.cells.filter(x => x.r === mk.r && x.cs > 1) : [];   // (cells merged across there: a column each, AH Design and Manufacture's)
+  const cols = t.cols.flatMap((_, c) => merged.some(m => c > m.c && c < m.c + m.cs) ? [] : [{ c, w: sum(t.cols.slice(c, c + (merged.find(m => m.c === c)?.cs || 1))) }]);
+  const cells = cols.map(({ c, w }, n) => {                  // (a text to type in in each column of words: the answers, the additional guidance)
     const like = t.cells.filter(x => x.c === c).flatMap(x => x.children || []).find(o => o.t === "text"), x = like?.x ?? 4;
-    return { r: 0, c, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }]
+    return { r: 0, c: n, children: mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: "+", x: ms.x, y: Math.min(ms.y, 4) }]
       : w < ED_WORDS_COL ? [] : [{ id: next(), t: "text", x, y: Math.min(like?.y ?? 4, 4), w: w - 2 * x, paras: [{ runs: [] }] }] };
   });
-  return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: sum(t.cols), cols: [...t.cols], rows: [h], cells }] };
+  return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: sum(t.cols), cols: cols.map(x => x.w), rows: [h], cells }] };
 }
 // A marking row's sections: the Notes and Commonly observed responses its course's schemes print under the main row
 // (the profile's sections: the mathematics courses'), full-width rows of its table, each headed by its name and running

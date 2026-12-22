@@ -29,6 +29,16 @@ function edNewQuestion() {
   dialog("New question", "",
     [["Cancel", "ghost", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "", () => edStartNew("mcq")]]);   // (the two kinds alike: neither the default)
 }
+// The marking table most courses print, for a course whose newest schemes have none with a header and a place for the
+// marks (Higher History's and AH English's essays): its header row and a row to rule new ones from
+function edPlainScheme() {
+  const x = 0.24, w = 511.08, cols = [28.34, 28.44, 28.56, 192.77, 39.72, 192.77], head = [sum(cols.slice(0, 3)), ...cols.slice(3)];
+  const slot = (k, at, part) => ({ t: "slot", k, x: at, y: 4.12, ...(part && { part }) }), table = (cols, h, cells) => ({ t: "table", x, y: 0, w: sum(cols), cols, rows: [h], cells: cells.map((children, c) => ({ r: 0, c, children })) });
+  const title = (c, y, ...lines) => [{ id: `h${c}`, t: "text", x: 0, y, w: head[c], paras: [{ align: "c", runs: lines.flatMap((s, k) => [...(k ? [{ lb: 1 }] : []), { b: 1, font: "scheme", s }]) }] }];
+  return { ms_head: { w, h: 35, objects: [{ id: "h4", t: "shape", k: "rect", x, y: 0, w: sum(head), h: 35, fill: "#d9d9d9" },
+                                          { id: "h5", ...table(head, 35, [title(0, 10.5, "Question"), title(1, 10.5, "Expected response"), title(2, 4.12, "Max", "mark"), title(3, 10.5, "Additional guidance")]) }] },
+           ms: { q: { w, objects: [table(cols, 40, [[slot("num", 8.4)], [slot("label", 4.2, "a")], [slot("label", 8.64, "a.i")], [], [slot("marks", 16.56)], []])] } } };
+}
 async function edBlank(type) {                              // a new question, in the course's newest style, kept at once -> its id
   const byYear = [...C.entries].filter(e => !e.local).sort((a, b) => year(b) - year(a));
   const written = byYear.filter(e => e.type === "written"), newest = written[0] || byYear[0];   // (its style: a written one's has the scheme's too)
@@ -46,9 +56,10 @@ async function edBlank(type) {                              // a new question, i
                                                               children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
   } else {                                                 // (no parts: its text, its marks and its marking row in the course's columns; Add parts makes (a) and (b))
     q.ms_style = structuredClone(base.ms_style);
-    const from = near.filter(x => ptModelRow(x)).reduce((a, b) => !a || (ptRowScore(ptModelRow(b)) > ptRowScore(ptModelRow(a)) || (ptRowScore(ptModelRow(b)) === ptRowScore(ptModelRow(a)) && b.ms_head && !a.ms_head)) ? b : a, null) || base;   // (the scheme it is ruled from)
-    if (from.ms_head) q.ms_head = structuredClone(from.ms_head);   // (its table's header row, as the papers' schemes print it)
-    const grid = ptModelRow(from) ? ptRowGrid(ptModelRow(from)) : { num: null, ms: [null, null, null] };   // (where a row prints its number and labels, its parts' to come)
+    const from = near.filter(x => x.ms_head && ptModelRow(x) && ptSlotIn(ptModelRow(x), "marks").length)   // (the scheme it is ruled from)
+      .reduce((a, b) => a && ptRowScore(ptModelRow(a)) >= ptRowScore(ptModelRow(b)) ? a : b, null) || edPlainScheme();
+    q.ms_head = structuredClone(from.ms_head);              // (its table's header row, as the papers' schemes print it)
+    const grid = ptRowGrid(ptModelRow(from));               // (where a row prints its number and labels, its parts' to come)
     q.ms_grid = grid;
     stem.w = 457.9;
     stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: 0 });

@@ -55,7 +55,8 @@ Scotland (`isAdapted`, `ADAPTED`). A question made from scratch has none.
 **A new question** (`edBlank`, edpage.js) is kept at once and opened with its first text typed in, with the course's
 newest written question's `style`. Its stem holds the number slot and a text. Multiple choice has an option group per letter
 (`optionKeys()`) and `marks: 1`. Written has no parts: a marks slot, `space: 150` and a marking row (`ms.q`) ruled from
-a recent question's scheme (`ptModelRow`, `ED_WORDS_COL`), keeping its `ms_head` and `ms_grid`. **Add parts** makes (a)
+one of the six newest questions' schemes (`ptModelRow`, `ED_WORDS_COL`), keeping its `ms_head` and `ms_grid`. Where none
+has a header and a place for the marks, as in Higher History, it's a plain table (`edPlainScheme`). **Add parts** makes (a)
 and (b) (`PT_OPS.addParts`).
 
 **Devices.** Desktops, laptops and tablets, in current browsers. Narrower than 720 px there is no way in: Edit, Edit a
