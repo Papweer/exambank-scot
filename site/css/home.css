@@ -28,11 +28,14 @@
    block, since inline-blocks are lines, which Chrome breaks between only two at a time (orphans, widows) */
 .hm-topics { margin-top: 14px; }
 .hm-topics h2 { margin: 0 0 10px; font-size: 1.15em; font-weight: 600; }
+.hm-topics h3 { margin: 0 0 8px; font-size: 1em; font-weight: 600; color: var(--subtext0); }
+.hm-units + h3 { margin-top: 10px; }
 .hm-units { columns: 3 250px; column-gap: var(--gap); }
 .hm-unit { display: block; margin-bottom: var(--gap); overflow: hidden; break-inside: avoid; border-radius: var(--r-panel); background: var(--mantle); }
-.hm-unit h3 { display: flex; align-items: baseline; gap: 7px; margin: 0; padding: 10px 14px; font-size: 1em; font-weight: 600; line-height: 1.3;
+.hm-unit h4 { display: flex; align-items: baseline; gap: 7px; margin: 0; padding: 10px 14px; font-size: 1em; font-weight: 600; line-height: 1.3;
               background: color-mix(in srgb, var(--unit) 16%, var(--mantle)); }
-.hm-unit h3 .dot { flex: none; translate: 0 -1px; }
+.hm-unit h4 .dot { flex: none; translate: 0 -1px; }
+.hm-unit h4 a { flex: 1; padding: 0; }
 .hm-unit ul { margin: 0; padding: 8px 14px 10px; list-style: none; }
 .hm-unit a { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 4px 0; line-height: 1.35; color: var(--text); text-decoration: none; }
 .hm-unit a:hover span:first-child { text-decoration: underline; text-underline-offset: 2px; }

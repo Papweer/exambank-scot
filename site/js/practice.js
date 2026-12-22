@@ -655,7 +655,7 @@ function markedState(it) {
 // way back to its questions
 const scoreHtml = (got, of, open = 0) => `<span class="pr-score" ${got == null || open > 0 ? 'data-s="none"' : `data-g="${prGrade(got, of)}"`}>${got == null ? "Not marked" : `${markStr(got)} / ${of}`}</span>`;
 function topicHtml(t, chips = "") {                        // a topic's marks: its bar, and Practise this topic where marks were lost
-  return `<div class="pr-topic"><div class="pr-topic-head"><b>${esc(shortTopic(t.topic))}</b><span class="dim">${markStr(t.got)} / ${t.of}${t.of > t.got ? ` · lost ${markStr(t.of - t.got)}` : " · full marks"}</span>
+  return `<div class="pr-topic"><div class="pr-topic-head"><b>${esc(topicAlone(t.topic))}</b><span class="dim">${markStr(t.got)} / ${t.of}${t.of > t.got ? ` · lost ${markStr(t.of - t.got)}` : " · full marks"}</span>
       ${t.of > t.got ? btn("Practise this topic", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${t.topic}"` }) : ""}</div>
     <div class="pr-bar-track"><i data-g="${prGrade(t.got, t.of)}" style="width:${t.got / t.of * 100}%"></i></div>${chips}</div>`;
 }

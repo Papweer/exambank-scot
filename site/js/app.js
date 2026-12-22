@@ -60,11 +60,31 @@ async function readCourse(meta) {                         // (a question's page 
   const offUsed = entries.some(e => e.in_spec === "no" || e.topics.some(t => t.split(".")[0] === "OFF"));
   course.units = Object.entries(data.taxonomy.units).filter(([uid]) => uid !== "OFF" || offUsed).map(([uid, name]) => {
     const off = uid === "OFF" || !entries.some(e => e.in_spec !== "no" && (e.topics.length ? e.topics.some(t => t.split(".")[0] === uid) : e.unit === uid));
-    return { id: uid, name, short: profile.units_short[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
+    return { id: uid, name, short: profile.units_short[uid] || name, off };
   });
+  unitSections(course);
+  for (const u of course.units) u.colour = u.off ? "off" : slot++ % 6 + 1;
   course.unit = Object.fromEntries(course.units.map(u => [u.id, u]));
   course.series = profile.series;
   return course;
+}
+// A long list of units is grouped by the exam's sections, where each unit is in one section alone (each unit's `section`)
+const UNITS_GROUPED = 9;
+function unitSections(course) {
+  const on = course.units.filter(u => !u.off), order = Object.keys(course.profile.exam || {}), of = Object.fromEntries(on.map(u => [u.id, new Set()]));
+  if (on.length < UNITS_GROUPED || order.length < 2) return;
+  for (const e of course.entries) if (e.in_spec !== "no") for (const t of e.topics) of[t.split(".")[0]]?.add(e.section);
+  if (!on.every(u => of[u.id].size === 1 && order.includes([...of[u.id]][0]))) return;
+  for (const u of on) [u.section] = of[u.id];
+  course.units.sort((a, b) => (a.off - b.off) || order.indexOf(a.section) - order.indexOf(b.section));
+}
+function unitGroups() {                                    // the units a section at a time: {name: the section's, or "", units}
+  const out = [];
+  for (const u of C.units) {
+    if (!out.length || out.at(-1).section !== u.section) out.push({ section: u.section, name: u.section ? nameOfSection(u.section) : "", units: [] });
+    out.at(-1).units.push(u);
+  }
+  return out;
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
 // how lists are ordered: a paper's questions, the newest paper first (a year's papers one after another, not question by
@@ -98,6 +118,13 @@ const topicName = t => t ? C.tax.topics[t] || t : "No topic yet";   // (one of y
 const shortTopic = t => topicName(t).split(/[:;]/)[0];
 const unitOfTopic = t => t?.split(".")[0] ?? null;   // (a question of your own may have no topic yet)
 const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
+const soloUnit = u => topicsOfUnit(u).length === 1;        // (said once: its topic's name is left out)
+// a topic named with no unit beside it: with its unit where another topic has its name, a unit's only topic by the unit
+function topicAlone(t) {
+  const u = unitOfTopic(t), name = shortTopic(t);
+  C.topicNames ||= Object.keys(C.tax.topics).reduce((n, x) => { n[shortTopic(x)] = (n[shortTopic(x)] || 0) + 1; return n; }, {});
+  return u && soloUnit(u) ? C.unit[u]?.name || name : C.topicNames[name] > 1 ? `${name} (${unitShort(u)})` : name;
+}
 const unitShort = u => C.unit[u]?.short || u;
 const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || KIND_NAMES[k] || capFirst(k);
 // routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
@@ -634,16 +661,17 @@ const addBtn = (id, { kind = "", sm = false } = {}) => {
 // The units with three-state boxes, each opened for its topics (Browse's filters, Practice's): the units and topics
 // counted; acts: what the unit's box, its opener and a topic's box do (data-act and the topic's data attribute)
 function unitTree({ chosen, open, count, unitCount, acts }) {   // (a unit's box picks every topic; its name opens or closes them, or toggles a one-topic unit)
-  return `<div class="b-tree">${C.units.map(u => {
+  const unit = u => {
     const ts = topicsOfUnit(u.id);
     if (!ts.length) return "";
     const n = ts.filter(t => chosen.has(t)).length, st = n === 0 ? "false" : n === ts.length ? "true" : "mixed";
-    const solo = ts.length === 1, shown = !solo && open.has(u.id);
+    const solo = soloUnit(u.id), shown = !solo && open.has(u.id);
     return `<div class="b-unit" data-unit="${u.id}"><div class="b-unit-row">
         <button class="b-box" data-act="${acts.unit}" data-v="${u.id}" role="checkbox" aria-checked="${st}" aria-label="${esc(u.name)}${solo ? "" : ": every topic"}"><span class="box">${icon(st === "mixed" ? "minus" : "check")}</span></button>
         <button class="b-unit-open" data-act="${solo ? acts.unit : acts.open}" data-v="${u.id}"${solo ? ' tabindex="-1"' : ` aria-expanded="${shown}" title="${shown ? "Hide" : "Show"} its topics"`}><i class="dot"></i><span class="b-unit-name">${esc(u.name)}</span><span class="count">${unitCount(u.id)}</span>${solo ? "" : icon(shown ? "up" : "down")}</button></div>
       ${shown ? `<div class="b-topics">${ts.map(t => checkbox(`${acts.topic}="${t}" ${chosen.has(t) ? "checked" : ""}`, esc(topicName(t)), `<span class="count">${count[t] || 0}</span>`)).join("")}</div>` : ""}</div>`;
-  }).join("")}</div>`;
+  };
+  return `<div class="b-tree">${unitGroups().map(g => `<div class="b-usec">${g.name ? `<h4 class="fgroup-title">${esc(g.name)}</h4>` : ""}${g.units.map(unit).join("")}</div>`).join("")}</div>`;
 }
 
 // ---------- QR codes ----------

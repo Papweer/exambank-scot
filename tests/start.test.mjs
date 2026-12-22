@@ -32,6 +32,15 @@ web("Back returns through the pages you came by", { at: "higher-physics" }, asyn
   await shows(page, "2026 P1 Q1");
 });
 
+web("a unit of one topic is one line, which lists its questions", { at: "higher-latin" }, async page => {
+  const unit = page.locator('#main a[href$="?topic=TRANS"]');
+  assert.equal(await page.getByRole("region", { name: "Topics" }).getByText("Translating").count(), 1, "named once");
+  const count = /\d+$/.exec((await unit.innerText()).trim())[0];
+  await unit.click();
+  await shows(page, `${count} questions`);
+  assert.equal(await page.locator("article").first().getByText("Translating", { exact: true }).count(), 2, "on a card, as its section and its unit");
+});
+
 web("dark is chosen once, and the page and its words show it after a reload", { at: "higher-physics/browse" }, async page => {
   const heading = page.locator('[data-act="course-menu"]').first();
   const look = async () => {

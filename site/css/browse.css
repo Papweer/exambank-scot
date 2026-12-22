@@ -51,7 +51,9 @@
 .q-pstep .icon { --icon: 15px; }
 .b-math { display: inline-flex; align-items: center; min-width: 0; }
 .b-math svg { display: block; overflow: visible; max-width: 100%; height: auto; }   /* (smaller only where it would not fit: a phone, the sidebar) */
-.b-tree { display: flex; flex-direction: column; gap: 2px; }
+.b-usec { display: flex; flex-direction: column; gap: 2px; }
+.b-usec + .b-usec { margin-top: 10px; }
+.b-usec > .fgroup-title { margin: 2px 0; }
 .b-unit-row { display: flex; align-items: center; gap: 0; }
 .b-box { display: grid; place-items: center; flex: none; min-width: var(--ctl-sm); min-height: var(--ctl-sm); margin-left: -4px; padding: 0; border: 0; background: none; cursor: pointer; }
 .b-box .box { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--surface0); border-radius: 5px; background: var(--base); color: var(--on-accent); --icon: 14px; }
@@ -127,6 +129,7 @@
 .b-tagrow > .tag { flex: none; font-size: 1em; }
 .b-tagrow > .tag:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; }   /* (a long first one cut short) */
 .b-tagrow > .tag.topic { display: block; text-overflow: ellipsis; }
+.q-plabel { white-space: nowrap; }
 .details .tag { white-space: normal; }        /* (a long unit name wraps: AH's "Rotational motion and astrophysics") */
 .card .b-snip { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .card-foot { display: flex; align-items: center; gap: 6px; padding: calc(var(--pad) * .7) var(--pad) var(--pad); }
@@ -142,6 +145,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-snip { margin: 0; color: var(--subtext0); font-size: .9em; line-height: 1.4; }
 .b-snip mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
 .b-parts { margin: 0; color: var(--subtext0); font-size: .88em; font-variant-numeric: tabular-nums; }
+.b-parts :is(mark, span) { white-space: nowrap; }
 .b-parts mark { padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }   /* (a part matching the filters) */
 /* list rows */
 /* the table */

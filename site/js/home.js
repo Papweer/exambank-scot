@@ -20,16 +20,19 @@ function hmCourse() {                                      // the course shown, 
       ${btn("Change course", "", { kind: "ghost", sm: true, attrs: 'data-act="course-menu" aria-haspopup="true"' })}</div>
     <dl class="hm-figures">${figures.map(([n, label]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl></section>`;
 }
-// The topics: the units on the course in their order, each a card of its topics with the questions on the course each
-// has (what its link lists: Browse with that topic alone, named as Browse's address names it: a unit's only topic by
-// the unit, so Browse keeps the address it was sent), packed in columns
+// The topics: the units on the course in their order, under their sections' names where grouped (app.js, unitSections),
+// each a card of its topics with the questions on the course each has (what its link lists: Browse with that topic
+// alone, named as Browse's address names it: a unit's only topic by the unit, so Browse keeps the address it was sent),
+// packed in columns. A unit of one topic is its head alone, the link
 function hmTopics() {
   const count = {};
   for (const e of C.entries) if (e.in_spec !== "no") for (const t of new Set(e.topics)) count[t] = (count[t] || 0) + 1;
-  const topic = t => `<li><a href="${addressOf("browse")}?topic=${topicsAddress(new Set([t]))[0]}" data-go="browse"${topicName(t) !== shortTopic(t) ? ` title="${esc(topicName(t))}"` : ""}><span>${esc(shortTopic(t))}</span><span class="hm-n">${count[t]}</span></a></li>`;
-  const unit = u => { const ts = topicsOfUnit(u.id).filter(t => count[t]);
-    return ts.length ? `<section class="hm-unit" data-unit="${u.id}"><h3><i class="dot"></i><span>${esc(u.name)}</span></h3><ul>${ts.map(topic).join("")}</ul></section>` : ""; };
-  return `<section class="hm-topics" aria-labelledby="hm-topics"><h2 id="hm-topics">Topics</h2><div class="hm-units">${C.units.filter(u => !u.off).map(unit).join("")}</div></section>`;
+  const link = (t, name) => `<a href="${addressOf("browse")}?topic=${topicsAddress(new Set([t]))[0]}" data-go="browse"${topicName(t) !== shortTopic(t) ? ` title="${esc(topicName(t))}"` : ""}><span>${esc(name)}</span><span class="hm-n">${count[t]}</span></a>`;
+  const unit = u => { const ts = topicsOfUnit(u.id).filter(t => count[t]), solo = soloUnit(u.id);
+    return ts.length ? `<section class="hm-unit" data-unit="${u.id}"><h4><i class="dot"></i>${solo ? link(ts[0], u.name) : `<span>${esc(u.name)}</span>`}</h4>${solo ? "" : `<ul>${ts.map(t => `<li>${link(t, shortTopic(t))}</li>`).join("")}</ul>`}</section>` : ""; };
+  const group = g => { const units = g.units.filter(u => !u.off).map(unit).join("");
+    return units && `${g.name ? `<h3>${esc(g.name)}</h3>` : ""}<div class="hm-units">${units}</div>`; };
+  return `<section class="hm-topics" aria-labelledby="hm-topics"><h2 id="hm-topics">Topics</h2>${unitGroups().map(group).join("")}</section>`;
 }
 // The site's start page (/; the logo leads to it): what the site has, in a line and three figures, then the course
 // picker drawn as the page (nav.js cpPicker), on the level of the course last shown. Its words are build.py's

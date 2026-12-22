@@ -259,6 +259,8 @@ Code: `home.js`, `home.css`. Address: `/<course>`. Every gap is `--gap`.
   (`columns`, so a short unit leaves no hole). Each topic with a question on the course, as its short name, with how many,
   links to Browse with that topic alone (`?topic=`): what it lists is the count. The link names it as Browse's address
   does (`topicsAddress`), so a unit's only topic is the unit (`?topic=SCIENCE`) and Browse keeps the address it was sent.
+  A unit of one topic (`soloUnit`) is its head alone, which is the link. Units grouped by section ([Filters](#filters))
+  are under their sections' names.
 - The foot has its own line (`SITE_WORDS`).
 
 The cards and units take a card's ground in every scheme (`TH_FLIPPED`, structure.css's `--surface0` list).
@@ -294,7 +296,7 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
-| Unit and topic | A tree. A unit counts questions picking it; one with no questions is grey. The off-course unit (`OFF`) counts 0 until a topic is chosen (`offChosen`), and exists only where a question is off it (`readCourse`) | What it covers | Always (sidebar) |
+| Unit and topic | A tree. A unit counts questions picking it; one with no questions is grey. The off-course unit (`OFF`) counts 0 until a topic is chosen (`offChosen`), and exists only where a question is off it (`readCourse`). Nine units or more (`UNITS_GROUPED`), each in one section of the exam, are under their sections' names (`unitSections`, `unitGroups`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | Several sections (sidebar) |
 | Difficulty | Chips, info tip | The question | The course labels challenging (sidebar) |
 | Routine or non-routine | Chips, info tip | The question | The course labels routine (sidebar) |
@@ -315,7 +317,7 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 - **The filters in use** are chips above the results, each removing itself.
 
 Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts, each result
-listing its matching ones (`partsLine`). With several of them chosen, one part must match them all (`PART_FILTERS`,
+listing its matching ones (`partsLine`; the question opened lists every part, the matching ones marked). With several of them chosen, one part must match them all (`PART_FILTERS`,
 `partFits`), and their counts count only such parts. A part with no topic takes its question's topics.
 
 A label a profile names `unlabelled` has no filter, details line, breakdown group or editor field (`labelled`).
@@ -335,7 +337,8 @@ A label a profile names `unlabelled` has no filter, details line, breakdown grou
 - **Sort.** Newest first, Oldest, Most marks, Fewest marks, By topic, Shuffled, Best match while searching. With none
   chosen (`B.sort` null, no `sort` in the address) it's Best match while searching, else Newest first.
 - **Cards or a table**, in pages of 24. A card's picture is the whole question, drawn small, its units and topics a line
-  each, those that fit (`tagRow`), all named on hover. The reference is a link: a click opens it over the results, Ctrl-click in a new tab.
+  each, those that fit (`tagRow`), all named on hover. Topics chosen in the filters come first, and a unit's only topic
+  is left out (`resultTopics`). The reference is a link: a click opens it over the results, Ctrl-click in a new tab.
 - **A question opened over the results** (`modalHtml`), the bars staying in use:
   - its head one row: title (naming other papers it was printed in on hover: `alsoIn`), marks, your last try, Edit a
     copy, Previous and Next (arrow keys too, through every result),
@@ -435,7 +438,7 @@ Under the setup, once a set is kept.
 - **The figures:** Your marks over its sets; Full marks and Lost marks, as questions, each by its latest try in the
   period, and how many were not marked.
 - **By topic**, most lost first, four of them and All topics, each with Practise this topic (`topicHtml`, `byTopic`, as
-  the results').
+  the results'). A topic sharing another's name has its unit after it, as in the filters' chips (`topicAlone`).
 - **Past sets**, newest first, eight and Show all: name and when, mode, questions, the time a paper took, marks. Those
   outside the period are faded, "not counted". One opens its results.
 - **Marks are coloured by grade** (`prGrade`): A from 85% and from 70% greens, B and C oranges, D and below red. They

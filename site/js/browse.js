@@ -216,7 +216,7 @@ function relsHtml(c, s, st = B) {
 // a filter's heading, with its explanation (info: an icon showing it on hover, or on a tap)
 const infoTip = (text, sub = "") => `<button type="button" class="b-info" aria-label="${esc(sub ? `${text} ${sub}` : text)}">${icon("info")}<span class="b-tip">${esc(text)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
 const filterSection = (f, st = B) => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.info ? infoTip(f.info, f.infoSub) : ""}${isOn(f, st) ? `<button class="b-reset" data-act="f-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f, st)}</div></section>`;
-const chipLabel = (f, v) => f.ctl === "topics" ? shortTopic(v) : f.ctl === "rels" ? relText(v) : f.opts.find(o => o[0] === v)?.[1] || v;
+const chipLabel = (f, v) => f.ctl === "topics" ? topicAlone(v) : f.ctl === "rels" ? relText(v) : f.opts.find(o => o[0] === v)?.[1] || v;
 function chipsOf(list, st = B) {                           // the choices in use, each a chip that removes it (a unit's every topic: the unit)
   const out = [];
   for (const f of list) {
@@ -309,12 +309,12 @@ function snippet(e) {
   }
   return "";
 }
-// a written question's marked parts with their marks, those matching the part filters in use marked (on a card and the
-// question opened, only while such a filter is on)
-function partsLine(e) {
+// a written question's marked parts with their marks, those matching the part filters in use marked (only while such a
+// filter is on): all of them on the question opened, those matching on a card
+function partsLine(e, all = false) {
   const ps = leafParts(e), m = filterMatch();
   if (!ps.length || !m) return "";
-  return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m, e) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
+  return `<p class="b-parts">${ps.filter(p => all || partFits(p, m, e)).map(p => { const t = `${label(p.label)} ${p.marks}`; return partFits(p, m, e) ? `<mark>${t}</mark>` : `<span>${t}</span>`; }).join(" · ")}</p>`;
 }
 // a question's topics (its own, then its parts'), those in the unit off the current course left out unless every one is
 // (one of yours may have none yet); their units, the question's own first
@@ -327,6 +327,13 @@ function unitsOf(e) {
   const us = topicsOf(e).filter(Boolean).map(unitOfTopic);
   return [...new Set([e.unit, ...us])].filter(u => u && (!us.length || us.includes(u)));
 }
+// as a result names them: those chosen in the filters first, the units in their topics' order, and no topic that says
+// its unit again
+function resultTopics(e) {
+  const on = B.sel.topic, all = topicsOf(e), ts = on?.size ? [...all].sort((a, b) => on.has(b) - on.has(a)) : all;
+  const first = on?.size ? ts.filter(t => on.has(t)).map(unitOfTopic) : [];
+  return { units: [...new Set([...first, ...unitsOf(e)])].filter(Boolean), topics: ts.filter(t => !t || !soloUnit(unitOfTopic(t))) };
+}
 const topicTag = t => `<span class="tag topic" title="${esc(topicName(t))}">${esc(shortTopic(t))}</span>`;
 // on a card, the units on one line and the topics on the next: as many as fit (browse.css), every one named on hover;
 // in Browse's window, all of them
@@ -336,17 +343,22 @@ const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}`;
 // a result as a card: the marks and the star on the picture, the units and the topics a line each (every card the same
 // height)
 function browseCard(e) {
+  const { units, topics } = resultTopics(e);
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
       <div class="card-ref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${sectioned() ? `<span>${namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
-      <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)), unitsOf(e).map(u => C.unit[u]?.name || u))}${tagRow(topicsOf(e).map(topicTag), topicsOf(e).map(topicName))}</div>
+      <div class="card-tags">${tagRow(units.map(u => unitTag(u)), units.map(u => C.unit[u]?.name || u))}${topics.length ? tagRow(topics.map(topicTag), topics.map(topicName)) : ""}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
   </article>`;
 }
+function topicCell(e) {
+  const { units, topics: [t, ...more] } = resultTopics(e);
+  return `${unitTag(units[0])}${t !== undefined ? ` ${esc(shortTopic(t))}` : ""}${more.length ? ` <span class="dim" title="${esc(more.map(topicName).join(", "))}">+${more.length}</span>` : ""}`;
+}
 const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th>${sectioned() ? `<th class="b-hide-s">${sectionHead()}</th>` : ""}<th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
-  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(unitsOf(e)[0])} ${esc(shortTopic(topicsOf(e)[0]))}${topicsOf(e).length > 1 ? ` <span class="dim" title="${esc(topicsOf(e).slice(1).map(topicName).join(", "))}">+${topicsOf(e).length - 1}</span>` : ""}</td>
+  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${topicCell(e)}</td>
     ${sectioned() ? `<td class="b-hide-s">${shortOfSection(sectionOf(e))}</td>` : ""}<td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 const listHtml = items => B.view === "table" ? tableHtml(items) : `<div class="cards">${items.map(browseCard).join("")}</div>`;
 function pagerHtml(n) {                                    // pages of 24
@@ -417,7 +429,7 @@ function modalHtml() {                                     // a question opened 
     <div class="b-pv-float">${questionTabs(e, B.previewTab, "b-tab", "b-pv-tabs", supps.length ? [["sheet", paneName(supps)]] : [])}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b${alsoIn(e) ? ` title="${esc(alsoIn(e))}"` : ""}>${esc(longLabel(e))}</b><span>${plural(e.marks, "mark")}</span>${recTag(e.id)}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
-    ${partsLine(e)}
+    ${partsLine(e, true)}
     ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q" data-zarea>${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : `<div class="b-pv-q">${q}</div>`}`;
 }
 // (where sheets are beside the question, its actions are theirs, at the right of their frame's foot; one column, the
@@ -696,7 +708,7 @@ function renderQuestion(main, id) {
       ${parts.length || !labelled("routine") ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>`}
       ${parts.length || !labelled("challenging") ? "" : `<div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
-      ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc([p.meta?.topic, ...(p.meta?.secondary_topics || [])].filter(Boolean).map(shortTopic).join(", ") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
+      ${parts.map(p => `<tr><td class="q-plabel">${label(p.label)}</td><td>${esc([p.meta?.topic, ...(p.meta?.secondary_topics || [])].filter(Boolean).map(shortTopic).join(", ") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
   // where it sits, its title the last step (as pageHead's breadcrumbs for search engines): Home, the subjects (its link
   // opens the picker: / is the course's own start page once one is chosen), the course, Browse

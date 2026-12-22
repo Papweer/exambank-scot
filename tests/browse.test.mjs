@@ -1,4 +1,4 @@
-import { web, shows, gone, until, reload, assert, PHONE } from "./site.mjs";
+import { web, shows, gone, until, reload, visit, assert, PHONE } from "./site.mjs";
 
 const BROWSE = "higher-physics/browse";
 const WINDOW = '[role="dialog"]';
@@ -31,6 +31,40 @@ web("a link's filters list only what they say", { at: `${BROWSE}?topic=ODU.motio
   for (const r of shown) assert.match(r, /Multiple choice.*Motion/, "each is multiple choice, on motion");
   await page.click('[data-act="f-remove"][data-f="topic"]');
   await shows(page, "391 questions");
+});
+
+// Each of the five asks it in its last part alone, after three to five other topics
+web("a topic chosen is named on every card, with only the parts on it", { at: "n5-computing-science/browse?topic=DDD.integrity" }, async page => {
+  await shows(page, "5 questions");
+  const cards = await page.locator("article").evaluateAll(l => l.map(c => {
+    const tag = [...c.querySelectorAll("span")].find(s => s.textContent === "Referential integrity");
+    const row = tag?.parentElement.getBoundingClientRect(), t = tag?.getBoundingClientRect();
+    return { id: c.dataset.id, seen: !!tag && t.top >= row.top - 1 && t.bottom <= row.bottom + 1, codes: c.innerText.match(/\([a-z]\)(\([ivx]+\))? \d+/g) || [] };
+  }));
+  assert.equal(cards.length, 5);
+  for (const c of cards) {
+    assert.ok(c.seen, `${c.id} shows the topic`);
+    assert.equal(c.codes.length, 1, `${c.id} lists only its part on it (${c.codes})`);
+  }
+});
+
+web("topics of the same name are told apart once chosen", { at: "higher-history/browse?topic=GERMANY.nationalism,ITALY.nationalism" }, async page => {
+  const chosen = await page.locator('#b-applied [data-act="f-remove"]').allInnerTexts();
+  assert.equal(chosen.length, 2);
+  assert.match(chosen.find(t => /Germany/.test(t)) || "", /nationalism/);
+  assert.match(chosen.find(t => /Italy/.test(t)) || "", /nationalism/);
+});
+
+web("a long list of units is under its sections' names", { at: "n5-history/browse" }, async page => {
+  const order = ["Scottish contexts", "The Wars of Independence", "The Era of the Great War", "British contexts", "The Medieval Kingdoms",
+    "The Making of Modern Britain", "European and world contexts", "The Crusades", "The Cold War"];
+  const inOrder = async sel => {
+    const words = await page.locator(sel).innerText(), at = order.map(w => words.indexOf(w));
+    assert.ok(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `${sel}: ${order.map((w, i) => `${w} ${at[i]}`)}`);
+  };
+  await inOrder('[data-f="topic"]');
+  await visit(page, "n5-history");
+  await inOrder("#main");
 });
 
 web("results are in the order asked for, as cards or as a table", { at: BROWSE }, async page => {
