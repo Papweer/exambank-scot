@@ -133,7 +133,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                             // "Question 4 – continued": a document of several papers prints each one's "Question 2"
                                             // at one place, old AH History 2014 MS)
     const next = page.segs[i + 1];          // (a phrase over this row and the next: both taken)
-    const two = !joined.has(i) && next && !matchFixed(v, c) && continues(next.box, { box: b, t }, sz) ? matchFixedWhole(v, c + next.c) : null;
+    const ended = (x: Fixed) => !x.until || ends(t, x.until) || page.segs.slice(i + 1).some((s) => ends(s.t, x.until!));
+    const one = matchFixed(v, c), two = !joined.has(i) && next && !(one && ended(one)) && continues(next.box, { box: b, t }, sz) ? matchFixedWhole(v, c + next.c) : null;
     // (a row of the top band under them is the page's own, however many pages print it up there, the margin column's and
     //  side margin's apart: N5 Modern Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)")
     const underText = () => begun && b[1] < BANDS[0] * pg.h && b[0] < pg.w * MARGIN_SIDE && b[2] >= pg.w * BANDS[2];
@@ -155,8 +156,8 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     else if (second && (c === second || (c === v.choice.toLowerCase() && headingUnder(b)))) why = Furn.FIXED;
     else if (joined.has(i)) why = Furn.FIXED;
     else if (two) { why = Furn.FIXED; joined.add(i + 1); }
-    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && (!/\p{Lu}\W*$/u.test(t) || twice(c)))
-        && (!fixed.until || ends(t, fixed.until) || page.segs.slice(i + 1).some((s) => ends(s.t, fixed!.until!)))) {   // (a heading's letter a
+    else if ((fixed = one ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && (!/\p{Lu}\W*$/u.test(t) || twice(c)))
+        && ended(fixed)) {   // (a heading's letter a
                                                // capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript;
                                                // printed once on its page: twice, it labels, AH Engineering's program listings; and an "until"
                                                // phrase only matches when its terminator actually appears later on the page, never swallowing

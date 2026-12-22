@@ -659,10 +659,11 @@ the bands, drawing boxes near the bands, and on papers margin and column rules.
 4. footer;
 5. working note;
 6. a fixed phrase; `until` runs on through rows below to a terminator. A bracketed phrase closed part way ends there. A
-   phrase over two rows matches them whole (`continues()`). A "SECTION @" phrase only when printed once on its page;
+   phrase over two rows matches them whole (`continues()`), where the first row alone is no phrase or one whose
+   terminator the page lacks. A "SECTION @" phrase only when printed once on its page;
 7. a section heading's end (papers: `headingEnd`);
-8. bold rows within 3 em under a section heading or its instructions, not titles, question-number rows, set-up rows
-   (`setUpNumbers()`), a row a frame holds, or a paper's rubric opening a passage to translate (`translate`) or a
+8. bold rows (by their letters and digits: `allBold()`) within 3 em under a section heading or its instructions, not
+   titles, question-number rows, set-up rows (`setUpNumbers()`), a row a frame holds, or a paper's rubric opening a passage to translate (`translate`) or a
    lead-in over a question (`leadIn`), its question's own. The instructions run on through fixed phrases and such rows, up to a
    rubric sending the reader on, and never over a headline in capitals or a title in capitals centred (N5 English's
    "DRAMA");

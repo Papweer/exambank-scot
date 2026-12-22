@@ -253,14 +253,15 @@ binding its printed Paper 1 second names that cover's words in the course's voca
 - **Widened.** On a two-column page a region at the outer edge reaches glyphs up to 30 pt past it.
 - **Reach (B4).** A drawing or picture centred in the region but printing past its sides or foot widens it.
 
-**Set-up lines (G8).** "Questions 24 and 25 refer …" (`setupHead`, numbers joined by "and", "to", a dash or commas, then
-a `setupVerbs` word, a colon, or the first named numbered on the next line: ESOL's "Questions 5–7: Choose …") above the
-first named question goes with it; the others named take a first region from there to its number line, and the question
-before ends above the line, keeping no empty strip of a page it runs on to. On a two-column page a block running over the
-gutter (`overGutter()`) spans the page. A line above a part's question 1 matching `ahead` starts that question. A lead-in (`leadIn`) on the line over a question's
-number, or wrapped over the two, starts that question, and the question before ends above it, keeping no empty strip of
-a page. It is a line sending the reader to the material: "Consider Letter 6 by Cicero (Prescribed Text, page 05).",
-"Re-read lines 12–18.", "Now consider the article as a whole." or "Turn to PAGE SIX of the Prescribed Text."
+**Set-up lines (G8).** "Questions 24 and 25 refer …" (`setupHead`, numbers joined by "and", "to", a dash or commas,
+then a `setupVerbs` word, a colon, or the first named numbered on the next line: ESOL's "Questions 5–7: Choose …")
+above the first named question goes with it; the others named take a first region from there to its number line, and
+the question before ends above the line, keeping no empty strip of a page it runs on to. On a two-column page a block
+running over the gutter (`overGutter()`) spans the page. A line above a part's question 1 matching `ahead` starts that
+question. A lead-in (`leadIn`) on the line over a question's number, or wrapped over the two, starts that question, and
+the question before ends above it, keeping no empty strip of a page. It is a line sending the reader to the material:
+"Consider Letter 6 by Cicero (Prescribed Text, page 05).", "Re-read lines 12–18.", "Now consider the article as a
+whole." or "Turn to PAGE SIX of the Prescribed Text."
 
 **Sections.** Where the series has `sections`, "SECTION n" headings give each question the latest at or above it. After
 a later cover the numbering may restart (`sections` in `course.json` names them all). Each heading keeps its rubric.
@@ -330,11 +331,15 @@ question's. Its block is cut out and given as a source, `n: "case"`, to the ques
 section.
 
 - What a section or part prints between its heading (and rubric) and first question, up to the next heading, words no
-  fixed phrase explains, is a study too, its questions those up to the next heading (`sectionLeads()`; Higher English's
-  guidance under each genre of essay), from the frame or picture over its first words (`leadTop()`), unless its first question names it
+  fixed phrase explains, is a study too, its questions those up to the next heading (`sectionLeads()`), from the frame or picture over its first words (`leadTop()`), unless its first question names it
   ("the diagram above"): then it is that question's. A section heading counts so where the series records no sections
   and it starts its page's questions, none numbered above it (AH French's "Write an essay in French … discussing one of
   the following statements", over the titles; never an answer grid's heading, nor a question's numbered statement).
+- A lead saying how its section's questions are answered (`howTo`: "Write an essay in French …", "Answers to questions on
+  drama should refer to …", "You may use diagrams where appropriate.") is no study: it is the first region of each
+  question it covers. A lead saying which questions to attempt ("Attempt the question if you have studied Miracles.")
+  is a fixed phrase. A study of `FEW_LINES` lines or fewer that speaks to the candidate is a problem
+  (`shortStudies()`): a wording neither has.
 - A paper printing no heading before its first question, which starts past the page after its cover: the pages between
   are a study too, where they hold a passage numbering at least `PASSAGE_LINES` lines in its margin (`paperLeads()`; N5
   English's reading passage, never a data sheet).

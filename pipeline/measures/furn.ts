@@ -64,7 +64,12 @@ export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
 
 export const inBands = (b: ArrayLike<number>, pg: PageModel) => b[3]! < pg.h * BANDS[0] || b[1]! > pg.h * BANDS[1] || b[2]! < pg.w * BANDS[2] || b[0]! > pg.w * BANDS[3];
 export const codePoints = (s: string) => { let n = 0; for (const _ of s) n++; return n; };
-export const allBold = (pg: PageModel, ids: readonly number[]) => ids.every((k) => isSpace(pg.glyphs.c[k]!) || pg.glyphs.bold[k] === 1);
+/** a row in bold, by its letters and digits where it has any: a comma in it may be set regular (Higher Latin 2023's
+ *  "Ovid, Metamorphoses") */
+export const allBold = (pg: PageModel, ids: readonly number[]) => {
+  const g = pg.glyphs, words = ids.filter((k) => /[\p{L}\p{Nd}]/u.test(g.c[k]!));
+  return (words.length ? words : ids).every((k) => isSpace(g.c[k]!) || g.bold[k] === 1);
+};
 export const stripDots = (s: string, chars: string) => { let a = 0, b = s.length; while (a < b && chars.includes(s[a]!)) a++; while (b > a && chars.includes(s[b - 1]!)) b--; return s.slice(a, b); };
 
 /** a run of a scheme's column titles: its words split wholly into the vocabulary's titles, the last not ending in ":"

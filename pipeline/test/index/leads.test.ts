@@ -8,6 +8,7 @@ import { readOverrides, readParts } from "../../index/parts.ts";
 import { findQuestions } from "../../index/questions.ts";
 import { indexPaper } from "../../index/run.ts";
 import { readScheme } from "../../index/scheme.ts";
+import { shortStudies } from "../../index/studies.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
@@ -90,4 +91,52 @@ test("a scheme row starts at a rule touching its label's top: a page-top row sta
     .filter((w) => w.box[1] >= r.rect[1] - 1 && w.box[3] <= r.rect[3] + 1).map((w) => w.text)).join(" ");
   assert.ok(words("b").includes("Laboratory") && !words("c").includes("Laboratory"));
   assert.ok(words("c").includes("Systematic") && !words("d").includes("Systematic"));
+});
+
+const caseOf = (qs: ReturnType<typeof questions>, q: number, part = 1) => (qs.find((x) => x.q === q && x.part === part)!.sources ?? []).filter((x) => x.n === "case");
+
+test("how to answer a section's questions starts each of them, no case study (AH French 2024, Higher English 2022, N5 Environmental Science 2018)", () => {
+  const french = questions("ah-french", "modern_2024"), essays = french.filter((q) => q.part === 2 && /^Write an essay in French/.test(q.text));
+  assert.equal(essays.length, 4);
+  for (const q of essays) assert.deepEqual(q.sources ?? [], []);
+  const english = questions("higher-english", "modern_2022");
+  for (const q of [1, 2, 3]) {
+    assert.ok(textOf(english, q, 3).startsWith("Answers to questions on drama should refer"), textOf(english, q, 3).slice(0, 80));
+    assert.deepEqual(caseOf(english, q, 3), []);
+  }
+  assert.ok(textOf(english, 4, 3).startsWith("Answers to questions on prose fiction"));
+  const science = questions("n5-environmental-science", "modern_2018");
+  assert.ok(textOf(science, 11).startsWith("You may use diagrams where appropriate.") && !caseOf(science, 11).length);
+  assert.equal(caseOf(science, 10).length, 1, "something to read stays a case study");
+});
+
+test("which questions to attempt is a direction, no question's words nor a case study (AH Biology 2017, AH and Higher RMPS, Higher Modern Studies 2017, N5 Philosophy 2022-23)", () => {
+  for (const [course, paper] of [["ah-biology", "modern_2017"], ["ah-rmps", "modern_2017"], ["ah-rmps", "modern_2021"], ["higher-rmps", "modern_2015"], ["higher-rmps", "modern_2022"],
+    ["higher-modern-studies", "modern_2017"], ["n5-philosophy", "modern_2022"], ["n5-philosophy", "modern_2023"]] as const) {
+    const qs = questions(course, paper);
+    assert.deepEqual(qs.filter((q) => (q.sources ?? []).some((x) => x.n === "case")).map((q) => q.q), [], `${course} ${paper}`);
+    assert.ok(!qs.some((q) => /if you have studied|contains a choice|then attempt either|Attempt EITHER Question/i.test(q.text)), `${course} ${paper}`);
+  }
+});
+
+test("an author's title under a section's heading is the heading's, its comma set regular (Higher Latin 2023)", () => {
+  const qs = questions("higher-latin", "modern_2023");
+  assert.ok(!qs.some((q) => q.sources?.length || q.text.includes("Metamorphoses")));
+});
+
+test("the texts one question chooses among are that question's (Higher Media 2024 Q3); how two are answered is both's (2019 Q1 and Q2)", () => {
+  const qs = questions("higher-media", "modern_2024");
+  assert.ok(textOf(qs, 3).startsWith("Select ONE PAIR from the following media texts") && !caseOf(qs, 3).length);
+  const first = questions("higher-media", "modern_2019");
+  for (const q of [1, 2]) assert.ok(textOf(first, q).startsWith("You may refer to one or more than one media text") && !caseOf(first, q).length);
+});
+
+test("a short case study that speaks to the candidate is listed, a passage is not (N5 Environmental Science 2018)", () => {
+  const c = loadCourse("n5-environmental-science"), names = buildNames(c), doc = loadDoc(c, "modern_2018_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const qs = findQuestions(ix).questions, q = qs.find((x) => x.q === 11)!, top = q.regions[0]!;
+  assert.deepEqual(shortStudies(ix, qs), []);
+  const line = { ...top, rect: [top.rect[0], top.rect[1], top.rect[2], q.box[1] - 4] as typeof top.rect };   // (its lead, over its number)
+  const listed = shortStudies(ix, [{ ...q, sources: [{ n: "case", regions: [line] }] }]);
+  assert.equal(listed.length, 1);
+  assert.match(listed[0]!, /^Q11: a case study of 1 line speaks to the candidate: "You may use diagrams/);
 });

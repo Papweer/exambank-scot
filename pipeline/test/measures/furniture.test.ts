@@ -412,3 +412,9 @@ test("an empty shaded strip atop a scheme's page is the repeated header's howeve
   const ds = doc.page(5).drawings, foot = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.kind[d] === DrawKind.H && Math.abs(ds.box[4 * d + 1]! - 57.7) < 0.3 && ds.box[4 * d + 2]! - ds.box[4 * d]! > 20);
   assert.ok(foot.length > 0 && foot.every((d) => pages[5]!.drawing[d] === Furn.NONE), "the rule under it is the table's top");
 });
+
+test("a section's instruction is bold by its letters, a comma set regular in it or not (Higher Latin 2023, page 4)", () => {
+  const c = loadCourse("higher-latin"), n = buildNames(c), doc = loadDoc(c, "modern_2023_paper", n), { pages } = furniture(doc, profile(doc)), g = doc.page(3).glyphs;
+  const title = Array.from({ length: g.n }, (_, k) => k).filter((k) => g.box[4 * k + 1]! > 128 && g.box[4 * k + 3]! < 144 && g.c[k]!.trim());
+  assert.ok(title.length > 15 && title.every((k) => pages[3]!.glyph[k] === Furn.FIXED));
+});

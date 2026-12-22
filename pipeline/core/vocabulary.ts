@@ -39,6 +39,7 @@ interface VocabularyFile {
     ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
     answerPage: string;                           // an answer page's heading, its furniture's words ("SPACE FOR ANSWERS")
     answerArea: string;                           // the heading of a page answering the task before it ("ANSWER SPACE")
+    howTo: string;                                // a lead saying how its section's questions are answered (studies.ts)
     questionWord: string;                         // a heading's word before its number, "Question 3" (questions.ts, G13)
     alternatives: string;                         // a question answered by one of its alternatives, "Attempt either A or B"
     grid: string;                                 // an answer grid's page of instructions, its sample question

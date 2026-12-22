@@ -29,7 +29,7 @@ import { findQuestions, type Region } from "./questions.ts";
 import { clearHeads, handTops, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { removals, startUnder, STUDY_REMOVED } from "./removed.ts";
 import { sections } from "./headings.ts";
-import { strayNames } from "./studies.ts";
+import { shortStudies, strayNames } from "./studies.ts";
 import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
 import { mentioned, missingSheets, readSupplements, SHOWN_HERE, wholePaper } from "./supplements.ts";
@@ -198,7 +198,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...strayNames(p.ix, questions).map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems, ...gridless] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...[...strayNames(p.ix, questions), ...shortStudies(p.ix, questions)].map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems, ...gridless] };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

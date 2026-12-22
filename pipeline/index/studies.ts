@@ -21,7 +21,8 @@ import { cutRegion } from "./sources.ts";
  *  `to` null: it ends at the next question, found after the numbers. N5 Business Management prints a second one after
  *  its first question: `from` null, it starts under that question's last mark, or, that question removed, on the page
  *  after the hand-over before it */
-export interface Study { from: { page: number; y: number } | null; to: { page: number; y: number } | null; closed: boolean }
+export interface Study { from: { page: number; y: number } | null; to: { page: number; y: number } | null; closed: boolean;
+  howTo?: true }                    // it says how its questions are answered: each one's own first words, not a source
 const STUDY_OPENS = /^Read\s+(?:through\s+)?(?:ALL\s+)?the\s+(?:following|(?:article|text)\s+below)\b/i,   // (ESOL's "article
                                                     //  below"; never a passage below, N5 Chemistry 2019 P2 Q2's own)
   WHOLE_TEXT = /^Read\s+the\s+whole\s+(?:article|passage|text)\b/i, STUDY_ONE = /\bquestion\s+(?:below|that\s+follows|which\s+follows|\p{Nd}{1,2}\b)/iu;
@@ -99,7 +100,7 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
                                                     // "Text 2" heading over its article and its "Questions")
     if (regions.some((r) => STUDY_REMOVED.test(wordsIn(ix.page(r.page), r.rect, { all: true }).map((w) => w.text).join(" ")))) return;   // (a passage removed: its questions stand alone, old Higher Business Management 2013's)
     const nextStudy = studies[i + 1], cut = [...(nextStudy?.from ? [nextStudy.from] : []), ...(nextStudy?.to ? [nextStudy.to] : []), ...starts.filter((s) => after({ page: s.page, box: [0, s.y, 0, 0] } as unknown as Question, to)).map((s) => ({ page: s.page, y: s.y }))];
-    const served = questions.filter((q) => q.part === firstQ.part && after(q, to) && !cut.some((c) => after(q, c)) && !q.sources?.some((s) => s.n === "case") && !(leads && q !== firstQ && printsOver(q)));   // (one printing its own: Higher Economics 2019 Q2, N5 Economics 2018 Q2's chart)
+    const served = questions.filter((q) => q.part === firstQ.part && after(q, to) && !cut.some((c) => after(q, c)) && (b.howTo || (!q.sources?.some((s) => s.n === "case") && !(leads && q !== firstQ && printsOver(q)))));   // (one printing its own: Higher Economics 2019 Q2, N5 Economics 2018 Q2's chart)
     for (const q of questions) {
       q.regions = q.regions.flatMap((r) => span.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
     }
@@ -109,7 +110,14 @@ export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly 
       top.rect[1] = to.y;
       for (const q of questions) if (q !== first) q.regions = q.regions.flatMap((r) => cutRegion(r, line));
     }
-    for (const q of served) (q.sources ??= []).push({ n: "case", regions });
+    if (b.howTo && top) {
+      const [x0, , x1] = top.rect, own = regions.map((r): Region => ({ page: r.page, rect: [x0, r.rect[1], x1, r.rect[3]] })), last = own.at(-1)!;
+      for (const q of served) {
+        const at = q.regions[0]!, meets = at.page === last.page && Math.abs(at.rect[1] - last.rect[3]) < 1;
+        if (meets) at.rect[1] = last.rect[1];
+        q.regions.unshift(...own.slice(0, meets ? -1 : undefined).map((r): Region => ({ page: r.page, rect: [...r.rect] })));
+      }
+    } else for (const q of served) (q.sources ??= []).push({ n: "case", regions });
     any = true;
   });
   return any;
@@ -135,11 +143,13 @@ export function afterLastMarks(ix: IxDoc, questions: Question[], column: MarksCo
 
 /** what a section or part prints between its heading (and rubric) and its first question, up to the next heading, words a
  *  line's furniture does not explain (Higher Philosophy's "Read the following passage.", Higher Physical Education's
- *  table, Higher English's guidance under each genre of essay): a study its questions share, or that question's own, as
- *  printed, where it says so ("the diagram above": N5 Business Management 2021 Q3) */
+ *  table): a study its questions share, or that question's own, as printed, where it says so ("the diagram above": N5
+ *  Business Management 2021 Q3), or how they are answered (the vocabulary's howTo: Higher English's guidance under each
+ *  genre of essay), each question's own first words */
 export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: readonly SectionStart[], studies: readonly Study[], heads: readonly Heading[]): Study[] {
   const out: Study[] = [], held = questions.flatMap((q) => (q.sources ?? []).flatMap((x) => x.regions));
   const under = (q: Question, h: { page: number; y: number }) => q.page > h.page || (q.page === h.page && q.box[1] > h.y);
+  const howTo = new RegExp(vocabulary(ix.course).index.howTo, "i");
   const parts = heads.filter((h) => h.kind === "part"), unrecorded = starts.length ? [] : heads.filter((h) => h.kind === "section");   // (a
                                                     // section heading the series records no sections by: AH French's essay titles' rubric)
   const leads = [...starts.map((s) => ({ ...s, first: questions.find((q) => q.section === s.n) })),
@@ -161,7 +171,8 @@ export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: 
                                                     // questions by page is no lead: N5 Geography 2014-17's Section 3)
     const top = leadTop(ix, ix.page(s.page), s.y, lines[0]!.y);
     if (!later && NAMED_ABOVE.test(first!.text)) r.rect[1] = top;
-    else out.push({ from: { page: s.page, y: top }, to: { page: r.page, y: r.rect[1] }, closed: false });
+    else out.push({ from: { page: s.page, y: top }, to: { page: r.page, y: r.rect[1] }, closed: false,
+      ...(howTo.test(lines[0]!.words.filter((w) => !w.furn).map((w) => w.text).join(" ").trim()) ? { howTo: true as const } : {}) });
   }
   return out.sort((a, b) => a.from!.page - b.from!.page || a.from!.y - b.from!.y);   // (in printed order: each study's questions run to the next)
 }
@@ -227,10 +238,25 @@ export function strayNames(ix: IxDoc, questions: readonly Question[]): string[] 
   return out;
 }
 
+const FEW_LINES = 3, SPEAKS = /\b(?:you|your|attempt|answer|choose|questions?)\b/i;
+/** a check: a case study of FEW_LINES lines or fewer that speaks to the candidate is a direction or says how to answer,
+ *  in words the vocabulary lacks (its fixed phrases, howTo): listed for a look -> "Q5: a case study of 1 line speaks to
+ *  the candidate: …" */
+export function shortStudies(ix: IxDoc, questions: readonly Question[]): string[] {
+  const seen = new Set<Region>(), out: string[] = [];
+  for (const q of questions) for (const s of q.sources ?? []) {
+    if (s.n !== "case" || seen.has(s.regions[0]!)) continue;
+    seen.add(s.regions[0]!);
+    const lines = s.regions.flatMap((r) => linesOf(ix.page(r.page)).filter((l) => r.rect[1] <= l.y && l.y < r.rect[3]).map((l) => l.words.filter((w) => !w.furn).map((w) => w.text).join(" ").trim()).filter(Boolean));
+    if (lines.length && lines.length <= FEW_LINES && SPEAKS.test(lines.join(" "))) out.push(`Q${q.q}: a case study of ${lines.length} line${lines.length > 1 ? "s" : ""} speaks to the candidate: "${lines.join(" ").slice(0, 80)}"`);
+  }
+  return out;
+}
+
 /** a passage or a picture printed for the one question after it ("Read the following case study and answer the question
  *  below", "… and answer question 1", "Image for Q2" over Art and Design's number): the question's, as printed, and none
  *  of the question before's */
-export const PICTURE_FOR = /^Images?\s+for\s+(?:Q|Question\s+)\p{Nd}{1,2}$/iu, SELECT_ONE = /^Select\s+ONE\s+of\s+the\s+following\b/;   // (the rubric's capitals: N5 Media's list of texts; a question's own "Select one of the following" stays in it)
+export const PICTURE_FOR = /^Images?\s+for\s+(?:Q|Question\s+)\p{Nd}{1,2}$/iu, SELECT_ONE = /^Select\s+ONE\s+(?:PAIR\s+)?(?:of|from)\s+the\s+following\b/;   // (the rubric's capitals: N5 Media's list of texts; a question's own "Select one of the following" stays in it)
 const PICTURE_BELOW = /^Refer\s+to\s+this\s+image\b/i;   // (a line under its picture, Higher Photography's: the lead starts at the picture)
 
 /** the top of the picture nearest above y, or y */
