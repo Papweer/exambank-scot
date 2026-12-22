@@ -73,6 +73,15 @@ web("a whole exam prints with every question, mark, picture and answer", { at: p
   }
 });
 
+// Higher Photography prints each paper's photographs for Questions 11 and 12 on a sheet each, 1 and 2
+web("a question brings only its own photograph's sheet, under its number in the paper", { at: paperAt("~modern_2019_p1_q12~modern_2025_p1_q12", {}, "Photographs", "higher-photography") }, async page => {
+  await page.click('[data-act="bd-jump"][data-v="2"]');
+  const sheets = page.locator('#main img[src*="-supp-"]');
+  await shows(page, "Supplementary sheet 1 for use with question 1");
+  assert.deepEqual(await sheets.evaluateAll(l => l.map(i => [i.src.match(/modern_\d+-supp-\d+/)[0], i.parentElement.textContent.trim()])),
+    [["modern_2019-supp-2", "Supplementary sheet 1 for use with question 1"], ["modern_2025-supp-2", "Supplementary sheet 2 for use with question 2"]]);
+});
+
 // ---------- changing a paper ----------
 web("a moved question stays where it's put, and can be put back", { at: paperAt(FOUR) }, async page => {
   const [first, second, ...rest] = await contents(page);

@@ -61,3 +61,10 @@ test("AH Business Management 2024: a Case Study booklet is one sheet, for every 
   const sheets = readSupplements(supp, docMeasures(supp, names).furniture, asked);
   assert.deepEqual(sheets.map((s) => `${s.title} p${s.pages.map((p) => p.page).join("+")} for ${s.for.map((f) => f.q).join(",")}`), ["Case study p1+2+3+4+5+6+7 for 1,2,3,4,5,6"]);
 });
+
+test("Higher Photography 2025: each photograph's page is a sheet for the question its heading names", () => {
+  const c = loadCourse("higher-photography"), names = buildNames(c), paper = loadDoc(c, "modern_2025_paper", names);
+  const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2025_supp", names), sheets = readSupplements(supp, docMeasures(supp, names).furniture, mentioned(ix, findQuestions(ix).questions));
+  assert.deepEqual(sheets.map((s) => `${s.n} p${s.pages.map((p) => p.page).join("+")} for ${s.for.map((f) => f.q).join(",")}`), ["1 p1 for 11", "2 p2 for 12"]);
+  assert.ok(sheets.every((s) => s.pages[0]!.head), "its heading's place is kept");
+});

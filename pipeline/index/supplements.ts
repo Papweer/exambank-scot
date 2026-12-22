@@ -32,7 +32,8 @@ interface SheetFor { part?: number; q: number; parts: string[] }   // (part: in 
 export interface Sheet { n: string; title: string; pages: SheetPage[]; for: SheetFor[]; spread: boolean; text: string; credits?: Credit[] }   // (credits:
                                                     // those its booklet's acknowledgements give the sheet or its sources, credits.ts)
 
-const HEADING = /^\s*(?:supplementary\s+sheets?|worksheet\s+for\s+questions?)\b/i;   // (AH Engineering Science's worksheets)
+const HEADING = /^\s*(?:supplementary\s+sheets?|worksheet\s+for\s+questions?|image\s+for\s+use\s+with\s+questions?)\b/i;   // (AH Engineering
+                                                    // Science's worksheets; Higher Photography's photographs)
 const BOOKLET = /\b(?:Paper\s+(\d)\s*[—–-]\s*)?Supplementary\s+source\s+booklet\b/i;   // (Environmental Science's: "Paper 1 —" the whole paper's)
 const CASE_STUDY = /^\s*Case\s+Study\s*$/im, READ_STUDY = /\binformation\s+in\s+the\s+case\s+study\b/i;   // (a booklet titled so, for the sections
                                                     // whose rubric says to read it: AH Business Management's Section 1)

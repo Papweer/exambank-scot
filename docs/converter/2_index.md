@@ -591,7 +591,8 @@ marks ("(Max 4)") gives the part's number (`schemeNumbers()`).
   ("SECTION 1 — CATULLUS"); a section no sheet's title names takes none (AH's prose translation).
 - **Pages.** A cover (a paper code on page 0), a blank page and the acknowledgements are no sheet's (`paintText()`).
 - **Turn**: the direction most of a page's letters run.
-- **Headings** start sheets: number, title and parts from `refs()`. A page with two headings is two sheets; a
+- **Headings** start sheets ("Supplementary sheet 2 …", "Worksheet for question 2 (a)", Higher Photography's "Image for use
+  with question 11."): number, title and parts from `refs()`. A page with two headings is two sheets; a
   "(continued)", a repeated title and a page with none belong to the sheet before.
 - **Spreads**: two consecutive pages are one picture across the fold when an image or drawings cross the edge, or ink
   stands in both inner strips at the same heights.
