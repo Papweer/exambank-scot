@@ -318,9 +318,12 @@ function edSecLight(p, ev) {                                // (as it goes: the 
   const other = p.items.some(it => edCellOf(it.b.fk, it.b.id)?.c !== u.c);
   p.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-sec${other ? " ed-secnew" : ""}" style="left:${fb.left - base.left + b[0] * s}px;top:${fb.top - base.top + b[1] * s}px;width:${(b[2] - b[0]) * s}px;height:${(b[3] - b[1]) * s}px"><span>${esc(edSecName(ED.q, u.t, u.c))}</span></div>`);
 }
+function edFromSnap(q, kept) {                                 // what a snapshot kept (bkSnapOf) back in the question
+  Object.assign(q, kept);
+  for (const k of ["answer", "alternatives"]) if (q[k] === null) delete q[k];
+}
 function edRestore(snap) {
-  Object.assign(ED.q, JSON.parse(snap));
-  if (ED.q.answer === null) delete ED.q.answer;
+  edFromSnap(ED.q, JSON.parse(snap));
   edCheckSel();
   if (ET) { const o = txObj(); if (o) { ET.a = txClamp(o, ET.a); ET.f = txClamp(o, ET.f); } else ET = null; }   // (the text typed in shorter, or gone)
   edRefresh();

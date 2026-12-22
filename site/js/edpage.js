@@ -300,8 +300,7 @@ function edDraftBack() {                                    // (edOpen: a draft 
   if (!was || bkSnapOf(was) === ED.saved) return;
   edKeep(ED.saved);
   edAddMaths(was.maths);
-  Object.assign(ED.q, was, { maths: { ...ED.q.maths, ...was.maths } });
-  if (ED.q.answer === null) delete ED.q.answer;
+  edFromSnap(ED.q, { ...was, maths: { ...ED.q.maths, ...was.maths } });
   ED.draftAt = d.at;
 }
 async function edSave() {                                   // Save (Ctrl+S): your copy made the first time
@@ -374,7 +373,7 @@ function edShowOrig(on) {
 }
 function edBackToOrig() {                                   // the bank's question made the copy: a change like any other
   edShowOrig(false);
-  edChange(q => { Object.assign(q, JSON.parse(edSnap(ED.orig))); if (q.answer === null) delete q.answer; });
+  edChange(q => edFromSnap(q, JSON.parse(edSnap(ED.orig))));
   toast("Back to the original question", edUndoThis());
 }
 // A question the site shows as printed is edited as a program read it from the paper (ui.js printed): said each time the

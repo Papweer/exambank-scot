@@ -264,6 +264,21 @@ web("a part moved down takes its marking with it, and a deleted one takes its ma
   assert.doesNotMatch(all(await words(page, QUESTION)), /sounds a whistle/, "the deleted part is gone");
 });
 
+web("deleting one of an either/or question's parts and undoing it leaves its marks as they were", { ...STILL, at: "n5-history/edit/modern_2023_p1_q30" }, async page => {
+  await shows(page, "Parts 5 marks");
+  await press(page, page.locator(`${part("b")} [data-pt="rowmenu"]`));
+  await page.click('.pop-item[data-op="remove"]');
+  await gone(page, part("b"));
+  await page.click('[data-ed="undo"]');
+  await page.locator(part("b")).waitFor();
+  await shows(page, "Parts 5 marks");
+  await page.click('.ed-orow[data-k="b"]');
+  await page.click('[data-dt-act="marks"][data-k="b"][data-d="-1"]');
+  await page.click('[data-dt-act="marks"][data-k="b"][data-d="1"]');
+  await savedPage(page);
+  await shows(page, "Total 5");
+});
+
 web("another right answer is the one marked", { ...STILL, at: edit(CAR) }, async page => {
   await page.click('[data-ed="answer"][data-v="C"]');
   await savedPage(page);
