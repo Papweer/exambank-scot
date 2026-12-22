@@ -16,6 +16,11 @@
 
 - Printed Urdu can't be searched, such as "والدین" in N5 Urdu 2026 Q1's passage: the papers hold it as pictures.
 
+## Passages
+
+- "Re-read lines 1–6" highlights no lines of the passage in Higher and Advanced Higher Chinese or in Higher Urdu, such
+  as AH Mandarin (Simplified) 2026 Q1.
+
 ## Load
 
 - A question's page draws nothing until sqa-font's four faces are in (about 300 kB), so its first paint is 4.6 s under Lighthouse.
