@@ -243,12 +243,16 @@ function calcDraw() {
   $(".sr", el).textContent = $(".calc-out", el)?.ariaLabel ?? "";
   calcScroll();
 }
-function calcScroll() {                                    // what is typed made smaller where it is tall, then moved to show the cursor
-  const box = $(".calc-in"), row = box?.firstElementChild, cur = $(".calc-cursor");
+function calcScroll() {                                    // what is typed made smaller where it is tall, or its answer would lie over it, then moved to show the cursor
+  const box = $(".calc-in"), row = box?.firstElementChild, cur = $(".calc-cursor"), out = $(".calc-out > .calc-row");
   if (!box?.clientHeight) return;
-  box.style.fontSize = "";
-  const tall = row.offsetHeight / box.clientHeight;
-  if (tall > 1) box.style.fontSize = `${Math.max(.48, .97 / tall)}em`;
+  const fit = () => { const tall = row.offsetHeight / box.clientHeight; box.style.fontSize = tall > 1 ? `${Math.max(.48, .97 / tall)}em` : ""; };
+  Object.assign(box.style, { fontSize: "", marginBottom: "" });
+  fit();
+  if (out) {
+    const r = row.getBoundingClientRect(), o = out.getBoundingClientRect();
+    if (r.right > o.left && r.bottom > o.top + 1) { Object.assign(box.style, { fontSize: "", marginBottom: `${out.offsetHeight}px` }); fit(); }
+  }
   if (cur) {
     const c = cur.getBoundingClientRect(), b = box.getBoundingClientRect(), room = b.width * .08;
     box.scrollLeft += c.right > b.right - room ? c.right - b.right + room : c.left < b.left + room ? c.left - b.left - room : 0;

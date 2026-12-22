@@ -633,7 +633,8 @@ What's typed and worked out:
   numbers up to 10¹¹⁰, beside an ordinary number (about 15 digits). A number within rounding of a simple fraction becomes it (`near`).
 - **Shown** (`CM.show`), it's exact within the manual's limits (a fraction's ten digits, a root's 99√999), and otherwise a
   decimal of ten digits. `FORMAT` changes from one to the other, and SHIFT then `EXE` gives the decimal.
-- **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor (`calcScroll`).
+- **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor. It keeps its
+  size once its answer is shown, unless the answer would lie over it (`calcScroll`).
 - **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
 - **Up, down and `HISTORY`** go through the calculations done since the page opened, and back to what was being typed. `HOME`
   forgets them. The last answer, `Ans`, is kept in the browser.

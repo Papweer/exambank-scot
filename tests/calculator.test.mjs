@@ -92,6 +92,25 @@ web("a calculation typed as it is printed can be changed anywhere in it", { at: 
   assert.deepEqual(await read(page), ["1+√(7/6)", ""], "INS puts what follows in the root");
 });
 
+web("what is typed stays the same size once its answer is shown, and clear of it", { at: SET }, async page => {
+  await open(page);
+  const measure = () => page.evaluate(() => {
+    const [row, out, screen] = [".calc-in > .calc-row", ".calc-out > .calc-row", ".calc-screen"].map(s => document.querySelector(s)?.getBoundingClientRect());
+    return { height: row.height, clear: !out || row.right <= out.left || row.bottom <= out.top + 1, whole: !out || row.bottom <= screen.bottom && out.bottom <= screen.bottom };
+  });
+  for (const keys of ["1f2→+1", "r3f4→→+1f2", "3fr5→+2r2", "1f1+1f2"]) {
+    await type(page, `␡${keys}`);
+    const { height } = await measure();
+    await type(page, "⏎");
+    const after = await measure();
+    assert.ok(Math.abs(after.height - height) < 0.5, `${keys}: ${height} px tall, then ${after.height}`);
+    assert.ok(after.clear && after.whole, `${keys}: its answer is over it, or off the screen`);
+  }
+  await type(page, "␡1f1+1f2→→+1000000+1000000+1000000+1000000⏎");   // (tall and as wide as the screen: made smaller, clear of its answer)
+  const wide = await measure();
+  assert.ok(wide.clear && wide.whole, "a wide one is clear of its answer");
+});
+
 web("a mistake brings the calculation back with the cursor at it", { at: SET }, async page => {
   await open(page);
   await type(page, "14/0*2⏎");

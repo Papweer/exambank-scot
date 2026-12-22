@@ -6,20 +6,20 @@
 .calc em { font-family: Georgia, "Liberation Serif", serif; font-style: italic; }
 .calc :is(sup, sub) { font-size: .62em; line-height: 0; }
 .calc-screen { flex: none; height: calc(226 * var(--u)); margin-bottom: calc(6 * var(--u)); padding: calc(12 * var(--u)) calc(22 * var(--u)); border-radius: calc(32 * var(--u)); background: var(--base); font-size: calc(40 * var(--u));
-        display: flex; flex-direction: column; overflow: hidden; }
+        position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .calc:focus { outline: none; }
 .calc-status { display: flex; align-items: center; gap: calc(10 * var(--u)); flex: none; font-size: calc(20 * var(--u)); line-height: 1.2; }
 .calc-status b { padding: 0 .25em; background: var(--text); color: var(--base); }
 .calc-status .calc-s { border-radius: .15em; background: #e0b355; color: #3b2b05; }
 .calc-more { margin-left: auto; font-size: .8em; }
 /* what is typed, the cursor in it, and the answer (calcRow): --h is how many lines tall a bracket or a power's base is */
-.calc-in { flex: 1 1 0; min-height: 0; overflow: hidden; line-height: 1.15; }
+.calc-in { flex: 1 1 0; min-height: 0; overflow: hidden; line-height: 1.08; }
 .calc-in.before { mask: linear-gradient(to right, transparent, #000 10%); } .calc-in.after { mask: linear-gradient(to left, transparent, #000 10%); } .calc-in.before.after { mask: linear-gradient(to right, transparent, #000 10% 90%, transparent); }
-.calc-out { flex: none; align-self: flex-end; line-height: 1.15; }
+.calc-out { position: absolute; right: calc(22 * var(--u)); bottom: calc(12 * var(--u)); line-height: 1.08; }   /* (beside a tall calculation where there is room: calcScroll) */
 .calc-row { display: inline-block; min-width: .1em; white-space: nowrap; vertical-align: baseline; }
 .calc-row em { padding-right: .04em; }
 .calc-row .calc-frac { display: inline-flex; margin: 0 .12em; gap: 0; font-size: 1em; vertical-align: middle; text-align: center; }
-.calc-row .calc-frac > i { margin: .02em 0; }
+.calc-row .calc-frac > i:not(.calc-box) { height: 0; margin: .02em 0; border-top: calc(2.6 * var(--u)) solid; background: none; }
 .calc-row .calc-row :is(.calc-frac) { font-size: .86em; }
 .calc-row .calc-root { position: relative; display: inline-block; height: auto; margin: 0 .02em; padding: 0 0 0 .5em; }
 .calc-row .calc-root > svg { position: absolute; left: 0; top: .04em; width: .52em; height: calc(100% - .08em); stroke-width: calc(2.6 * var(--u)); }
@@ -30,7 +30,7 @@
 .calc-bracket { display: inline-block; transform: scaleY(var(--h, 1)); transform-origin: 50% 56%; }
 .calc-op { padding: 0 .06em; } .calc-neg { display: inline-block; transform: scaleX(.75); }
 .calc-ten { font-size: .74em; } .calc-gap { display: inline-block; width: .2em; }
-.calc-cursor { display: inline-block; width: 0; height: 1.05em; margin: 0 calc(-1.5 * var(--u)); border-left: calc(3 * var(--u)) solid; vertical-align: -.2em; opacity: .3; }
+.calc-cursor { display: inline-block; width: 0; height: 1.02em; margin: 0 calc(-1.5 * var(--u)); border-left: calc(3 * var(--u)) solid; vertical-align: -.15em; opacity: .3; }
 .calc-cursor.ins { border: solid transparent; border-width: .3em 0 .3em .4em; border-left-color: currentColor; margin: 0 .04em 0 0; height: 0; vertical-align: .02em; }
 .calc:focus-within .calc-cursor { opacity: 1; animation: calc-blink 1.1s steps(1) infinite; }
 @keyframes calc-blink { 60% { opacity: 0; } }
