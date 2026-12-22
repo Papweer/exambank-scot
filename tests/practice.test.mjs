@@ -121,6 +121,28 @@ web("a question of many parts leaves its scheme most of the window, with every p
   assert.ok(near((await boxes(page, '[data-act="pr-full"]'))[0], full), "Full marks stays where it was");
 });
 
+// 2026 Paper 2 Question 1, whose grid gives 20, 16, 12, 8, 4 or 0, then Paper 1 Question 8, five sense units of 2 marks
+web("languages' writing takes only its grid's marks, and a translation is marked unit by unit", { at: "higher-french/practice#s-~modern_2026_p2_q1~modern_2026_p1_q8!!1" }, async page => {
+  const offered = () => page.locator(".pr-nums").evaluateAll(l => l.map(n => n.innerText.replace(/\s+/g, " ").trim()));
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await page.waitForSelector(".pr-win .sheet");
+  assert.deepEqual(await offered(), ["0 4 8 12 16 20"]);
+  await mark(page, { q: 16 });
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector('[data-act="pr-star"][data-id="modern_2026_p1_q8"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Unit 5", ".pr-marks-panel");
+  assert.deepEqual(await offered(), Array(5).fill("0 1 2"));
+  await mark(page, { c1: 2, c2: 1, c3: 2, c4: 0, c5: 2 });
+  await shows(page, "Total 7 / 10");
+  await reload(page);
+  await page.click('[data-act="pr-tab"][data-v="ms"]');      // (behind its passage's)
+  await shows(page, "Total 7 / 10");
+  await page.click(FINISH);
+  await shows(page, "23 / 30");
+});
+
 // 2026 Paper 2 Questions 1 and 2
 web("the marks fold away to leave the scheme the window, and stay as they were", { at: "higher-physics/practice#s-A1BA1C!!1" }, async page => {
   await page.click('[data-act="pr-start"]');
@@ -136,6 +158,8 @@ web("the marks fold away to leave the scheme the window, and stay as they were",
   assert.ok(after.height > before.height + 40 && after.height > win.height - 70, `the scheme has ${after.height} of ${win.height} px, from ${before.height}`);
   await page.keyboard.press("ArrowRight");
   await page.waitForSelector('[data-act="pr-star"][data-id="modern_2026_p2_q2"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "– / 9", ".pr-marks-panel");
   await gone(page, ".pr-nums");
   await page.keyboard.press("ArrowLeft");
   await page.click('[data-act="pr-mfold"]');

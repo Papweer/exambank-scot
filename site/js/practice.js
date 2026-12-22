@@ -173,12 +173,13 @@ function prSource(src) {
 }
 function prUnsource() { Object.assign(PR, { src: null, size: prSizes().usual, order: "shuffle", mcFirst: false }); }   // (back to the filters)
 // Marks are entered part by part (a question without parts as one, "q"; an essay its scheme's criteria, "c1"…, or one
-// "q" with its bands); a question's mark is its marked parts', out of what those parts are worth
+// "q" with its bands, or the only marks its grid gives, pegs; a translation its units, "c1"… too); a question's mark is
+// its marked parts', out of what those parts are worth
 const markParts = it => {
-  const ls = itemLeaves(it), cs = C.byId[it.id].criteria;
+  const e = C.byId[it.id], ls = itemLeaves(it), cs = e.units ? Array.from({ length: e.units }, (_, k) => ({ name: `Unit ${k + 1}`, marks: e.marks / e.units })) : e.criteria;
   if (ls.length) return ls;
   if (cs?.length > 1) return cs.map((c, k) => ({ label: `c${k + 1}`, name: c.name, marks: c.marks, bands: c.bands, topic: null }));
-  return [{ label: "q", marks: itemMarks(it), bands: cs?.[0].bands, topic: null }];
+  return [{ label: "q", marks: itemMarks(it), bands: cs?.[0].bands, pegs: e.pegs, topic: null }];
 };
 const markName = p => p.name || (p.label === "q" ? "Question" : label(p.label));
 // An either/or question's alternatives (e.alternatives) may both be marked: it takes the higher's marks, the other's bars
@@ -538,9 +539,10 @@ const marksFold = () => iconbtn(marksOpen() ? "down" : "up", marksOpen() ? "Hide
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
 // mark, in its colour (green full marks, amber some, red none), a thin light line between the marks; in halves where
 // its scheme gives half marks (0, ½, 1, 1½…); an essay's in its scheme's bands, a short bar each
-const markSteps = (i, marks) => { const h = halves(C.byId[PR.run.items[i].id]) ? 2 : 1; return Array.from({ length: marks * h + 1 }, (_, k) => k / h); };
-function numsHtml(i, { label: part, marks, name, bands }) {
-  const it = PR.run.items[i], got = PR.run.pgot[it.id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad", steps = markSteps(i, marks);
+const markSteps = (i, { marks, pegs }) => { if (pegs) return pegs; const h = halves(C.byId[PR.run.items[i].id]) ? 2 : 1; return Array.from({ length: marks * h + 1 }, (_, k) => k / h); };
+function numsHtml(i, p) {
+  const { label: part, marks, name, bands } = p;
+  const it = PR.run.items[i], got = PR.run.pgot[it.id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad", steps = markSteps(i, p);
   const alt = altOf(C.byId[it.id], part), off = !!alt && !!prAlt(it) && alt !== prAlt(it);   // (an either/or's alternative not counted)
   return `<div class="pr-nums${steps.length > marks + 1 ? " halves" : ""}${bands ? " banded" : ""}" data-i="${i}" data-part="${part}" data-tone="${tone}"${off ? ` data-off="true" title="Not counted. Only the alternative with more marks counts."` : ""} role="group" aria-label="Your mark for ${name ? esc(name) : (part === "q" ? "the question" : label(part))}${off ? " (not counted)" : ""}">${bandsOf(steps, bands).map(g => `${bands ? '<div class="pr-band">' : ""}${g.map(k =>
     `<button class="pr-num" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" data-fill="${got != null && k <= got}" aria-pressed="${got === k}" aria-label="${markStr(k)} mark${k === 1 ? "" : "s"}"${got === k ? ' title="Press again to clear"' : ""}>${markStr(k)}</button>`).join("")}${bands ? "</div>" : ""}`).join("")}</div>`;
@@ -552,7 +554,7 @@ function totalHtml(i) {
 }
 function partsMarkHtml(i) {                                // one at a time: each part's mark, in a panel under the scheme
   const ps = markParts(PR.run.items[i]), most = of => Math.max(...ps.map(of));
-  return `<div class="pr-pmarks${ps.some(p => p.name) ? " named" : ""}" style="--nums:${most(p => markSteps(i, p.marks).length)};--chars:${most(p => markName(p).length)}"><div class="pr-parts">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${esc(markName(p))}</span>${numsHtml(i, p)}</div>`).join("")}</div>
+  return `<div class="pr-pmarks${ps.some(p => p.name) && !C.byId[PR.run.items[i].id].units ? " named" : ""}" style="--nums:${most(p => markSteps(i, p).length)};--chars:${most(p => markName(p).length)}"><div class="pr-parts">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${esc(markName(p))}</span>${numsHtml(i, p)}</div>`).join("")}</div>
     ${ps.length > 1 ? `<div class="pr-pmark pr-total" id="pr-total-${i}">${totalHtml(i)}</div>` : ""}</div>`;
 }
 function setPartMark(i, part, v) {

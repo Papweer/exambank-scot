@@ -117,7 +117,7 @@ UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' o
 HASHED = ["app.*.js", "edit.*", "build.*", "app.*.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches by its hash: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
-              "case_at", "faces", "criteria"]
+              "case_at", "faces", "criteria", "pegs", "units"]
 # The characters each face's first file holds, the one a page fetches with the face: Latin, punctuation and spaces, the
 # signs printed at two widths (each with its variation selectors: a sequence's two in one file) and the commonest others
 # (questions using them, 2026-11-14: → 2.8%, Ω 1.9%, ℓ 1.1%, ✓ 0.7%, μ 0.6%; Δ θ λ ∙ also for their kerning). The rest

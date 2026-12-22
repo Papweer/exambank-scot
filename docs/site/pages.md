@@ -478,6 +478,8 @@ carries them ([My library](#my-library)).
   (`partsMarkHtml`). A series' `halves` goes in halves.
 - **An essay** with `criteria` has a bar per criterion, named, the names in a column (`markParts`: parts `c1`…; one
   criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
+- **Languages' marks.** A question with `pegs` has only those marks on its bar (`markSteps`). One with `units`, a
+  translation, has a bar per unit ("Unit 1"…), in the parts' columns.
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the
   question takes the higher's (`prAlt`, `prCounted`).
 - **The top bar** stays in view, with no heading above it: Previous, progress, "1 of 10", Next, sheets,

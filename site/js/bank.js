@@ -236,6 +236,8 @@ function bkEntry(q) {                                       // an index entry, a
            in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], ...(m.dated_note ? { dated_note: m.dated_note } : {}),
            ...(m.material ? { material: m.material } : {}), ...(q.alternatives ? { alternatives: q.alternatives } : {}),
            ...(q.criteria && !q.parts?.length && sum(q.criteria, c => c.marks) === q.marks ? { criteria: q.criteria } : {}),   // (an essay's, while its marks are the scheme's)
+           ...(q.pegs && !q.parts?.length && q.pegs.at(-1) === q.marks ? { pegs: q.pegs } : {}),
+           ...(q.units && !q.parts?.length && q.units * 2 === q.marks ? { units: q.units } : {}),   // (a translation's, 2 marks each)
            ...(bank?.supp ? { supp: bank.supp } : {}),          // (a copy's supplementary sheets, its paper's: the bank question's)
            answer: q.answer ?? null, ...(q.ticks ? { ticks: true } : {}), parts,
            sources: srcs.map(k => k.slice(7)).sort(), sources_h: Math.round(sum(srcs, k => q.pieces[k].h || 0)), faces: bkFaces(q),
