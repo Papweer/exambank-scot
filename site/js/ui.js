@@ -9,6 +9,12 @@ const { renderPiece } = CORE.piece;
 const { closeSpaces } = CORE.frame;
 const { renderScheme } = CORE.scheme;
 CORE.piece.setSpeech(CORE.speech.speech);                  // (what a screen reader is told of formulas and figures: core/speech.js)
+const otherPen = document.createElement("canvas").getContext("2d"), otherWidths = new Map();
+CORE.layout.setOtherWidth((s, face, sz) => {               // (at 100 px: a small size's widths are rounded in some browsers)
+  const font = `${/Italic/.test(face) ? "italic " : ""}${/Bold/.test(face) ? "bold " : ""}100px sqa-${/^(?:Code|Serif|Scheme)/.exec(face)?.[0].toLowerCase() || "font"}`, key = `${font}|${s}`;
+  if (!otherWidths.has(key)) { otherPen.font = font; otherWidths.set(key, otherPen.measureText(s).width / 100); }
+  return otherWidths.get(key) * sz;
+});
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
 // Qualifications Scotland's wording, carried wherever its questions are reproduced

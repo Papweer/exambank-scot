@@ -116,7 +116,7 @@ function renderText(obj, style) {
     const lst = paraStyle(st, line);                    // (its paragraph's tracking and kerning)
     for (const p of line.runs) {
       if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
-      else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), lst, p.spacing));
+      else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), lst, p.spacing)).style.direction = p.rtl ? "rtl" : "";
     }
   }
   return box;

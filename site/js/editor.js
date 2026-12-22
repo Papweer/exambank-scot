@@ -1258,7 +1258,7 @@ function edSetProp(prop, raw) {
     case "size": if (Number.isFinite(v) && v > 0) set(t => edSetTextSize(t, v, edStyle(ref.fk))); return;
     case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;
     case "rot": return set(t => { if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
-    case "align": return set(t => { for (const p of t.paras) { if (raw === "l") delete p.align; else p.align = raw; } });
+    case "align": return set(t => { for (const p of t.paras) CORE.layout.setAlign(p, raw); });
   }
 }
 function edSetSize(dim, raw) {                              // a picture's or a group's size (a group scales what it holds)
@@ -1300,9 +1300,9 @@ function edPropsHtml() {
   if (o.t === "slot") {
     body += `<p class="hint">Filled in when the question is added to a paper. It can be moved, not edited.</p>`;
   } else if (o.t === "text") {
-    const st = edStyle(ref.fk), p0 = o.paras[0] || {};
+    const st = edStyle(ref.fk), p0 = o.paras[0];
     body += `<div class="ed-grid2">${edField("Size", "size", edNum(edTextSize(o, st)))}</div>
-      <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${(p0.align || "l") === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>`;   // (typed in, or its formula opened, by a double click or Enter: no button)
+      <div class="tabs ed-seg ed-alignseg" role="radiogroup" aria-label="Alignment">${ED_ALIGNS.map(([v, ic, l]) => `<button role="radio" data-ed="prop" data-p="align" data-v="${v}" aria-selected="${CORE.layout.alignOf(p0) === v}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join("")}</div>`;   // (typed in, or its formula opened, by a double click or Enter: no button)
     layout += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Rotation", "rot", edNum(o.rot || 0), "°")}</div>
       <div class="ed-grid2">${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>`;
   } else if (o.t === "img") {

@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as mupdf from "mupdf";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
-import { wordsOf } from "../site/js/core/layout.js";
+import { place, wordsOf } from "../site/js/core/layout.js";
+import { txRuns } from "../site/js/core/rebreak.js";
 import { addMaths } from "../site/js/core/maths.js";
 
 const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url));
@@ -48,4 +49,15 @@ for (const [what, course, id, side, key, pdf, page, first] of [
     const near = letters.filter(l => l.c === w.text[0]).map(l => Math.hypot(l.x - dx - w.x, l.y - dy - w.y));
     assert.ok(Math.min(...near) < 0.7, `"${w.text}" is ${Math.min(...near).toFixed(2)} pt from where it's printed`);
   }
+});
+
+// The words of a line as they're seen, from the left. `*` is round what's in bold.
+const seen = text => {
+  const atoms = text.split("*").flatMap((s, k) => [...s].map(c => ({ c, st: k % 2 ? { b: 1 } : {} })));
+  return place({ w: 400, paras: [{ runs: txRuns(atoms, new Set()) }] }, { size: 11, lf: 1.2, ps: 0 })[0].runs.sort((a, b) => a.x - b.x).map(r => r.run.s.trim());
+};
+test("a word in bold keeps its place in a phrase that runs the other way", () => {
+  assert.deepEqual(seen("Translate یہ میرا *سکول* ہے now"), ["Translate", "ہے", "سکول", "یہ میرا", "now"], "Urdu in English");
+  assert.deepEqual(seen("یہ my *new* school ہے"), ["ہے", "my", "new", "school", "یہ"], "English in Urdu");
+  assert.deepEqual(seen("This is *my* school"), ["This is", "my", "school"], "English alone");
 });

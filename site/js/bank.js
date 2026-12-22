@@ -196,6 +196,7 @@ function bkPortableNow(q) {                                 // (its formulas dra
 // a question's words, as the bank's search text reads (plainText, docs/converter/5_assembly.md), but for its formulas: a run
 // holds its own spaces, so runs meet as printed and only a line's end or a tab adds one; a number raised on a number is a power
 const bkRuns = runs => runs.reduce((out, r, k) => {
+  if (r.lb && CORE.rebreak.txUnspaced(runs, k)) return out;
   if (r.lb || r.br || r.tab) return `${out} `;
   const power = r.sup && !runs[k - 1]?.sup && !runs[k - 1]?.sub && /\p{Nd}$/u.test(out) && /^[\p{Nd}+\-−–]/u.test(r.s);
   return `${out}${power ? "^" : ""}${r.s || ""}`;

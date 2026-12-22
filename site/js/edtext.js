@@ -11,7 +11,7 @@
 // "." between digits is the papers' decimal point "·"; ^ and _ start a superscript or subscript run (to a space);
 // "-" in a superscript run is the papers' minus; "x10^" is "× 10" with a superscript power. Ctrl+Z undoes one.
 
-const { textWidth, size: txSize, paraStyle } = CORE.layout;
+const { textWidth, size: txSize, paraStyle, isRtl, alignOf, setAlign } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
 let ET = null;                                              // the text being typed in: {ref, a, f (anchor, focus: {p, i}), style, comp, …}
 
@@ -251,9 +251,10 @@ function txX(L, i, st) {
     if (i < s0 || i > s0 + len) continue;
     if (!("s" in r)) return i === s0 ? pr.x : pr.x + pr.width;
     const pre = txChars(r.s).slice(0, i - s0).join(""), sz = txSize(r, st);
-    return pr.x + (textWidth(pre, txFace(r), sz) + ((r.track ?? L.track ?? 0) / 1000) * sz * (i - s0)) * (r.sx ?? 1) + (pr.spacing || 0) * (pre.match(/ /g) || []).length;
+    const along = (textWidth(pre, txFace(r), sz) + ((r.track ?? L.track ?? 0) / 1000) * sz * (i - s0)) * (r.sx ?? 1) + (pr.spacing || 0) * (pre.match(/ /g) || []).length;
+    return isRtl({ runs: [r] }) ? pr.x + pr.width - along : pr.x + along;
   }
-  return i <= L.s ? L.x : L.x + L.width;
+  return i <= L.s === !L.rtl ? L.x : L.x + L.width;
 }
 const txAsc = st => 0.92 * st.size, txDesc = st => 0.26 * st.size;
 function txLineOf(G, pos) {                                 // the line a place is on (a place at a soft break: the next line's start)
@@ -422,7 +423,7 @@ function txMoveTo(i, extend) {
 function txOverFormula(d, extend) {
   txSyncSel();
   if (!extend && !txCollapsed()) {                          // (a selection: the caret to its end that way, Chromium's own stays at a guard: txCeGuard)
-    ET.a = ET.f = txRange()[d < 0 ? 0 : 1];
+    ET.a = ET.f = txRange()[d < 0 === !isRtl(txObj().paras[ET.f.p]) ? 0 : 1];
     ET.style = null;
     txDraw();
     return true;
@@ -505,7 +506,7 @@ function txCeRender() {                                     // the lines as the 
       return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? `text-decoration:underline;${r.font !== "code" ? "text-underline-position:from-font;text-decoration-thickness:from-font;" : ""}` : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
     }).join("") + (L.runs.at(-1) && "tex" in L.runs.at(-1).run ? txCeGuard(L.starts.get(L.runs.at(-1).run) + 1) : "");
     const top = L.baseline - txBaselineIn({}, st.size), unkerned = o.paras[L.p]?.kern === 0;   // (a paragraph printed unkerned, as the page sets it)
-    return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
+    return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="${L.rtl ? `direction:rtl;right:${o.w - L.x - L.width}px` : `left:${L.x}px`};top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
   }).join("");
   const svgs = ce.querySelectorAll(".ed-cem > i > svg");     // (MathJax draws a stretched ∫ or bracket as svgs inside its own)
   for (const s of svgs) { s.setAttribute("width", "100%"); s.setAttribute("height", "100%"); s.style.display = "block"; s.style.overflow = "visible"; }
@@ -689,7 +690,7 @@ document.addEventListener("click", ev => {
     case "maths": return txFormula(null);
     case "undo": return txUndo();
     case "redo": return txRedo();
-    case "align": if (t.closest(".ed-poplayer")) edPopClose(); return txEdit(o => { for (const p of o.paras) { if (d.v === "l") delete p.align; else p.align = d.v; } });
+    case "align": if (t.closest(".ed-poplayer")) edPopClose(); return txEdit(o => { for (const p of o.paras) setAlign(p, d.v); });
     case "alignmenu": return edPop(t, txAlignHtml(), "ed-alignpop");   // (the four, the one set lit: edpage.js)
     case "sym": return edPop(t, `<div class="pop-pad">${TX_SYMBOLS.map(([name, row]) => `<div class="ed-symhead">${name}</div><div class="ed-syms">${row
       .map(s => `<button class="ed-sym" data-tx="ins" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("")}</div>`, "ed-sympop");
@@ -739,7 +740,7 @@ function txToolsState() {                                   // what the text too
   if (!o) return null;
   txFix(o);
   const st = txCollapsed() ? txStyleAt(o, ET.f) : (() => { const A = txMin(ET.a, ET.f), { atoms } = txAtoms(o.paras[A.p]); return atoms[A.i]?.st || {}; })();
-  return { st, align: o.paras[0]?.align || "l", note: ET.hint || "" };
+  return { st, align: alignOf(o.paras[0]), note: ET.hint || "" };
 }
 
 // ---------- formulas: edited as they look (MathLive), what they print as beside it (MathJax), LaTeX on the side ----------

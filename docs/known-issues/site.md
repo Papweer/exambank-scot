@@ -21,4 +21,6 @@
 
 - Words under the highlighter turn brown: `.ink-hl`'s `mix-blend-mode: multiply` does nothing inside `.ink`'s own layer.
 - A downloaded PDF and Chromium's print differ in hairlines Chromium draws and the screen does not.
+- **Download PDF** leaves out typed Urdu and Chinese, with only a console warning: the PDF embeds the site's own fonts,
+  which don't hold them (`pdf.js`).
 - Characters no face holds draw in a browser's fallback font: [reading.md](reading.md#characters-and-fonts).

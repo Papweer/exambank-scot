@@ -9,11 +9,12 @@
 //   textWidth(s, face, size, kerned?)   advances plus sqa-font's kerning pairs (within one run: the browser shapes each
 //                               span), none where not kerned (a paragraph's kern 0, printed unkerned); a variant ("×" +
 //                               U+FE00) its own advance, kerned with nothing
+//   isRtl(para) / alignOf(para) / setAlign(para, v)   whether it runs right to left; the side it is set from; to set that
 //   runWidth(run, style)        its text's width (kerned unless its paragraph's kern is 0) and tracking, times its
 //                               horizontal scale `sx`
 //   lineSize(runs, style)       the size a line is led by (a script at its size before scaling)
 //   step / first                lf x that size; a section's top to its first baseline (half-leading + ascent)
-//   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing}]}] for each line; measure(run,
+//   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing, rtl?}], rtl?}] for each line; measure(run,
 //                               style) a run's width in place of the house fonts' (the converter's layout check passes the
 //                               printed fonts')
 //   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline, sx, sy}]}]
@@ -56,6 +57,25 @@ export function units(s) {
   return out;
 }
 
+// A script no house face holds (Chinese, Urdu: only ever a person's own words, the papers' are drawings) is drawn in a
+// font of the browser's, so its width is the browser's too (setOtherWidth, ui.js); in Node each character takes "?"'s
+const OTHER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Arabic}\p{Script=Hebrew}]/u;
+export const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+const LTR = /(?![\p{Script=Arabic}\p{Script=Hebrew}])\p{L}/u;
+let otherWidth = null;
+export function setOtherWidth(f) { otherWidth = f; }
+
+/** whether a paragraph runs from right to left: its first letter's script does */
+export function isRtl(para) {
+  for (const r of para.runs) { const c = /\p{L}/u.exec(r.s || ""); if (c) return RTL.test(c[0]); }
+  return false;
+}
+export const alignOf = para => para.align || (isRtl(para) ? "r" : "l");
+export function setAlign(para, v) {                      // (the side it starts from is no setting)
+  delete para.align;
+  if (v !== alignOf(para)) para.align = v;
+}
+
 export function textWidth(s, faceName, sz, kerned = true) {
   const t = faceTables(faceName), cps = Array.from(s, (c) => c.codePointAt(0));
   let w = 0, prev = -1;
@@ -64,7 +84,9 @@ export function textWidth(s, faceName, sz, kerned = true) {
     if (isSelector(cp)) continue;                       // (a selector no variant takes: nothing)
     const v = sel !== undefined && isSelector(sel) ? t.variant.get(cp * 0x10000 + sel - 0xfe00) : undefined;
     if (v !== undefined) { w += v; prev = -1; i++; continue; }   // (a variant: its own glyph, no pair kerns it)
-    w += t.adv.get(cp) ?? t.missing;
+    const a = t.adv.get(cp);
+    if (a === undefined && otherWidth && OTHER.test(s)) return otherWidth(s, faceName, sz);
+    w += a ?? t.missing;
     if (prev >= 0 && kerned) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
     prev = cp;
   }
@@ -123,12 +145,26 @@ export function lineWidth(ln, hang, style, measure = runWidth) {
   return width(ln, style, measure);
 }
 
+// A line's runs, placed from the left as they are read, put where they are seen: from the right in a right-to-left
+// paragraph, and those of the other direction side by side in their own order (rtl: how the browser is to draw a run)
+function turnRuns(runs, rtl, w) {
+  if (rtl) for (const r of runs) { r.x = w - r.x - r.width; r.rtl = true; }
+  else if (!runs.some(r => RTL.test(r.run.s || ""))) return;
+  const across = ({ run: { s = "", tex } }) => rtl ? !RTL.test(s) && (tex != null || /[\p{L}\p{N}]/u.test(s)) : RTL.test(s) && !LTR.test(s);
+  for (let i = 0, j; i < runs.length; i = j + 1) {
+    for (j = i; j < runs.length && across(runs[j]); j++);
+    if (j - i < 2) continue;
+    const some = runs.slice(i, j), ends = Math.min(...some.map(r => r.x)) + Math.max(...some.map(r => r.x + r.width));
+    for (const r of some) { r.x = ends - r.x - r.width; r.rtl = !rtl; }
+  }
+}
+
 export function place(section, style, measure = runWidth) {
   style = sectionStyle(section, style);
   const out = [];
   let y = null;
   for (const para of section.paras) {
-    const hang = para.hang || 0, base = style;
+    const hang = para.hang || 0, base = style, rtl = isRtl(para), align = alignOf(para);
     const lns = linesOf(para), forced = new Set();    // (forced: the lines a br ends, never fitted: a block's last)
     para.runs.reduce((n, r) => (r.br && forced.add(n), r.lb || r.br ? n + 1 : n), 0);
     style = paraStyle(base, para);                    // (its runs' tracking where they have none; its kerning)
@@ -137,11 +173,11 @@ export function place(section, style, measure = runWidth) {
       let w = lineWidth(ln, hang, style, measure);
       let x = n > 0 ? hang : 0;
       let spacing = 0;
-      if (para.align === "c") x = (section.w - w) / 2;
-      else if (para.align === "r") x = section.w - w;
-      else if (para.align === "j" || para.align === "ja") {
+      if (align === "c") x = (section.w - w) / 2;
+      else if (align === (rtl ? "l" : "r")) x = section.w - w;
+      else if (align === "j" || align === "ja") {
         const count = ln.reduce((c, r) => c + spaces(r), 0);
-        if (!forced.has(n) && (para.align === "ja" || n < lns.length - 1)) {   // fitted to w: every line but the last
+        if (!forced.has(n) && (align === "ja" || n < lns.length - 1)) {   // fitted to w: every line but the last
                                                                                //  (all: ja), never one a br ends
           if (count) spacing = (section.w - x - w) / count;
           w = section.w - x;
@@ -158,7 +194,8 @@ export function place(section, style, measure = runWidth) {
         runs.push({ run: r, x: cx, width: rw, spacing });
         cx += rw;
       }
-      out.push({ x, baseline: y, width: w, runs, track: para.track, kern: para.kern });
+      turnRuns(runs, rtl, section.w);
+      out.push({ x: rtl ? section.w - x - w : x, baseline: y, width: w, runs, track: para.track, kern: para.kern, ...(rtl && { rtl }) });
     });
     style = base;
   }

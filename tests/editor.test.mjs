@@ -114,6 +114,61 @@ web("a text is put on the right, and back on the left", { ...STILL, at: edit(TRA
   still(before, await lines());
 });
 
+// ---------- other scripts ----------
+// a new written question with its text typed in, in a course with no multiple choice
+async function writeNew(page) {
+  await page.click('[data-act="new-question"]');
+  await typing(page);
+}
+async function compose(page, text) {              // as an input method does: shown as it's composed, then put in
+  const cdp = await page.context().newCDPSession(page);
+  for (const part of [text.slice(0, 1), text]) await cdp.send("Input.imeSetComposition", { text: part, selectionStart: part.length, selectionEnd: part.length });
+  await cdp.send("Input.insertText", { text });
+  await until(page, () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+}
+const marksAt = async page => (await page.locator(`${STEM} .slot-marks`).boundingBox()).x;
+const drawnAt = page => page.locator(`${STEM} .text .run`).evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent, left: r.left, right: r.right, y: r.top }; }));
+
+web("Chinese composed in an empty text is kept, and breaks into lines that fit", { ...STILL, at: "higher-mandarin-simplified/library", browser: "chromium" }, async page => {
+  const sentence = ["你好", "，我的学校有很多学生，", "我们每天都学习新的东西。", "我最喜欢的科目是科学，", "因为它很有意思，", "而且我们的老师非常好。"];
+  await writeNew(page);
+  for (const words of sentence) await compose(page, words);
+  await page.keyboard.press("Escape");
+  const lines = await drawnAt(page), edge = await marksAt(page);
+  assert.equal(lines.map(l => l.text).join(""), sentence.join(""), "every character is there, and no other");
+  assert.ok(new Set(lines.map(l => Math.round(l.y))).size === 2, `on two lines (${JSON.stringify(lines)})`);
+  for (const l of lines) {
+    assert.ok(l.right < edge, `"${l.text}" ends at ${l.right}, before the marks at ${edge}`);
+    assert.doesNotMatch(l.text, /^[，。]/, "no line starts with a comma or a full stop");
+  }
+  await save(page);
+  await reload(page);
+  assert.deepEqual((await drawnAt(page)).map(l => l.text), lines.map(l => l.text), "the same lines after a reload");
+});
+
+web("Urdu starts on the right, in order, and is typed in where it's clicked", { ...STILL, at: "higher-urdu/library" }, async page => {
+  await writeNew(page);
+  await page.keyboard.insertText("یہ میرا سکول ہے");
+  await page.keyboard.press("Escape");
+  const [line] = await drawnAt(page), edge = await marksAt(page), y = line.y + 7;
+  assert.ok(edge - line.right < 80 && line.left > edge - 300, `it's on the right (${line.left} to ${line.right}, the marks at ${edge})`);
+  await page.mouse.dblclick(line.right - 3, y);
+  await typing(page);
+  await page.keyboard.press("Control+b");
+  await page.keyboard.press("Escape");
+  const [first, rest] = await drawnAt(page);
+  assert.equal(first.text.trim(), "یہ", "the first word is the bold one, picked at the right end");
+  assert.ok(rest.right <= first.left + 1, `the words after it are on its left (${rest.right}, ${first.left})`);
+  await page.mouse.click(rest.left + 1, y);
+  await typing(page);
+  await page.keyboard.insertText("۔ ہمارے استاد بہت اچھے ہیں اور ہم ہر روز نئی چیزیں سیکھتے ہیں۔ میرا پسندیدہ مضمون سائنس ہے کیونکہ یہ بہت دلچسپ ہے");
+  await page.keyboard.press("Escape");
+  const lines = await drawnAt(page), start = Math.min(...lines.map(l => l.left));
+  assert.match(lines.map(l => l.text).join(""), /^یہ میرا سکول ہے۔/, "typed at its end, on the left");
+  assert.equal(new Set(lines.map(l => Math.round(l.y))).size, 2, "on two lines");
+  assert.ok(Math.max(...lines.map(l => l.right)) < edge && start > (await page.locator(`${STEM} .slot-num`).boundingBox()).x + 10, "inside its column");
+});
+
 // ---------- things on the page ----------
 const box = (page, id) => page.locator(`${STEM} [data-id="${id}"]`).boundingBox();
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1.5, `${what}: ${a}, not ${b}`);
@@ -279,11 +334,6 @@ web("deleting one of an either/or question's parts and undoing it leaves its mar
   await shows(page, "Total 5");
 });
 
-// a new written question with its text typed in, in a course with no multiple choice
-async function writeNew(page) {
-  await page.click('[data-act="new-question"]');
-  await typing(page);
-}
 for (const [course, header] of [["higher-history", /Question\s*Expected response\s*Max\s*mark\s*Additional guidance/], ["ah-design-and-manufacture", null]])
   web(`a new question's marking has its columns, and its parts ask for marks (${course})`, { ...STILL, at: `${course}/library` }, async page => {
     await writeNew(page);

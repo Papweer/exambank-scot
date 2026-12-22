@@ -59,14 +59,19 @@ from the stored breaks with the fonts' metrics.
 | A line's width | its runs'; with a `tab`, those before reach at least the hang | `lineWidth` |
 
 Kerning applies only within a run, as the browser shapes each span alone. A sign's variant takes its own advance and is
-kerned with nothing. A missing character takes "?"'s advance.
+kerned with nothing. A missing character takes "?"'s advance. On the site, text with Chinese, Japanese, Korean, Arabic
+or Hebrew letters takes the browser's own width (`setOtherWidth`, set in `ui.js`), since a browser's font draws it.
 
 **Alignment** (`place`): left; `c`, `r` in `w`; `j` stretches all but the last, unless it would run over; `ja` every
 line. Lines after the first start at `hang`; a `tab` jumps to it.
 
+**Direction** (`isRtl`): a paragraph whose first letter is Arabic or Hebrew runs from the right, so it's set right unless
+`align` says otherwise (`alignOf`, `setAlign`). Neighbouring runs of the other direction keep their own order
+(`turnRuns`).
+
 **Outputs:**
 
-- `place(section, style, measure?)` → per line `{x, baseline, width, runs, track, kern}`. `measure` replaces the run
+- `place(section, style, measure?)` → per line `{x, baseline, width, runs, track, kern, rtl?}`. `measure` replaces the run
   width (the layout check passes printed widths).
 - `wordsOf(section, style, measure?)` → each line's words with each character's extent, face, size, baseline, scales.
 - `textBox(section, style)` → the height: last baseline plus the deepest descent.
@@ -171,10 +176,12 @@ settings on its run (`pipeline/maths/settings.ts`). The editor typesets with `{.
 ## Re-breaking (rebreak.js)
 
 A paragraph is a row of atoms (a character with its style `TX_STYLE`, a formula, a forced break, a tab) with its soft
-breaks (`txAtoms`). `txRuns` writes them back.
+breaks (`txAtoms`). `txRuns` writes them back, ending a run where its letters change direction.
 
 - **Virtual spaces.** A line wrapped with no space stored gets one, so words stay apart if joined; none after "-", "/",
   "–" or "−".
+- **Chinese and Japanese.** A line may break between two characters, but not before a closing mark or after an opening
+  one. Such a break stands for no space (`txUnspaced`).
 - **Bare breaks.** A re-broken line is written as its document stored them (`txBareBreaks`).
 - **The rule** (`txRebreak`): lines break again from the one holding the edit until a break falls where a stored one
   was, or at a forced break or the end. Where the other lines fill the width, each takes what fits. Where they do not (a

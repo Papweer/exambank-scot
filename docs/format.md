@@ -205,7 +205,7 @@ Paragraph objects use these fields:
 | Field | Description |
 |---|---|
 | `runs` | Array of text, formula, break, and tab runs; lines break only at `lb` runs, `br` runs, or the end of the paragraph. |
-| `align` | Alignment: omitted for left, `c` for centered, `r` for right, `j` for justified (justifying the last line only if it would overflow), and `ja` for all lines justified (never justifying a line ended by `br`). The converter writes `j` and `ja`; the editor also writes `c` and `r`. |
+| `align` | Alignment: omitted for the side the paragraph starts from (left, or right for Urdu, Arabic and Hebrew), `l` for left in one that starts from the right, `c` for centered, `r` for right, `j` for justified (justifying the last line only if it would overflow), and `ja` for all lines justified (never justifying a line ended by `br`). The converter writes `j` and `ja`; the editor also writes `l`, `c` and `r`. |
 | `hang` | Hanging indent in points; subsequent lines start at this offset, and `tab` runs jump to it. |
 | `track` | InDesign-style tracking in thousandths of an em added after each character (negative values tighten spacing). |
 | `kern` | Set to `0` when printed without kerning pairs. |
