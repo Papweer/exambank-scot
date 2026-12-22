@@ -41,6 +41,24 @@ web("a question's marking principles are a switch away from its scheme", { at: "
   await same(page, before);
 });
 
+for (const [on, size] of [["a laptop", {}], ["an upright iPad", { viewport: { width: 820, height: 1050 }, touch: true }], ["a phone", PHONE]]) {
+  web(`the switch to marking principles is by the question's tabs and covers no button in Browse's window on ${on}`, { at: "n5-history/browse", ...size }, async page => {
+    await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q4"]');
+    await page.click('[data-act="b-tab"][data-v="scheme"]');
+    await page.locator('[data-act="q-rules"]').first().waitFor();
+    const box = s => page.locator(s).locator("visible=true").first().boundingBox();
+    const tabs = await box(".b-modal .b-pv-tabs"), rules = await box(".b-modal .q-rules"), acts = await box(".b-modal .b-pv-acts");
+    const gap = (a, b) => Math.max(b.x - a.x - a.width, a.x - b.x - b.width, b.y - a.y - a.height, a.y - b.y - b.height);
+    assert.ok(Math.abs(gap(tabs, rules) - 8) < 1, `8 px from the tabs, not ${gap(tabs, rules)}`);
+    assert.ok(gap(rules, acts) >= 7, `clear of the buttons: ${gap(rules, acts)}`);
+    const desk = await box(".b-modal .desk");
+    assert.ok(acts.x + acts.width <= desk.x + desk.width, "the buttons are inside the window");
+    assert.equal(await page.locator(".b-modal .b-pv-tabs").first().evaluate(e => e.scrollWidth - e.clientWidth), 0, "both tabs are whole");
+    await page.click('[data-act="q-rules"][data-v="principles"]');
+    await shows(page, "Questions that ask", ".b-modal .sheet");
+  });
+}
+
 web("the answer to a multiple-choice question is boxed", { at: "higher-physics/question/modern_2026_p1_q1" }, async page => {
   const green = async option => {
     const b = await page.locator(`${SHEET}:visible`).getByText(option, { exact: true }).locator("visible=true").first().boundingBox();

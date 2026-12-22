@@ -477,7 +477,7 @@ const pvSides = e => sidesOf(e.id, pvShown(e)[0].keep);
 function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
   const supps = pvSides(e), s = supps.find(x => x.id === B.previewSheet) || supps[0];
   return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s, pvShown(e))}</div>
-    <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : "<span></span>"}${pvActs(e)}</div>`;
+    <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : ""}${pvActs(e)}</div>`;
 }
 // The question's window takes the keyboard's focus as it opens and keeps it as it steps; closed, the focus goes back to
 // the result last shown
@@ -809,18 +809,19 @@ function schemeInto(desk, q, base, opts) {
   const { keep, ...how } = cutsOf(q.id, base), d = drawScheme(q, keep, how);
   if (d) sheetInto(desk, d, opts);
 }
-// in Browse's window and on a question's page, a switch over the scheme to its marking principles where it has both
+// in Browse's window and on a question's page, a switch beside the question's tabs from its scheme to its marking
+// principles where it has both
 let rulesShown = null;                                     // (the question showing its principles: another opens on its scheme)
 function schemeOrRules(desk, q, base, opts) {
   if (!ownRules(q)) return schemeInto(desk, q, base, opts);
   const on = rulesShown === q.id;
-  desk.append(html(`<div class="q-rules" data-id="${esc(q.id)}">${tabs([["scheme", "Marking scheme"], ["principles", "Marking principles"]], on ? "principles" : "scheme", "q-rules", "choice")}</div>`));
+  $('[role="tablist"]:has(> [data-v="question"])', desk.parentElement).after(html(tabs([["scheme", "Marking scheme"], ["principles", "Marking principles"]], on ? "principles" : "scheme", "q-rules", "choice q-rules")));
   if (on) sheetInto(desk, drawPrinciples(q), opts); else schemeInto(desk, q, base, opts);
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest('[data-act="q-rules"]');
   if (!t) return;
-  rulesShown = t.dataset.v === "principles" ? t.closest(".q-rules").dataset.id : null;
+  rulesShown = t.dataset.v === "principles" ? (state.page === "question" ? state.arg : B.preview) : null;
   redraw();
 });
 const filterOnCourse = (st = B) => !offChosen(st);   // (off-course parts hidden unless a topic off the course is chosen)

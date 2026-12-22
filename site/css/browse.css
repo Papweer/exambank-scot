@@ -195,19 +195,24 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 /* Question and Marking scheme at the left of the question's frame's foot, Open in new tab and Add to paper at its right
    (with sheets beside the question, at their frame's foot, with their switch at its left): over the frame, which keeps
    room under what it shows for them to clear it at its end; their shadows small enough to end inside the column */
-.b-pv-float { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+.b-pv-float { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 8px;
   pointer-events: none; }
 .b-pv-float > * { pointer-events: auto; }
 .b-modal-box .b-pv-q > .desk { --dpb: calc(var(--ctl) + 30px); }
 .b-pv-sheets .sp-scroll { padding-bottom: calc(var(--ctl) + 30px); }
-.b-pv-tabs { flex: none; border: 1px solid var(--surface1); box-shadow: var(--shadow-paper); }
-.b-pv-float [data-act="side-tab"] { margin-right: auto; background: var(--base); border-color: var(--surface1); box-shadow: var(--shadow-paper); }   /* (a closed material's tab, beside them) */
-.b-pv-acts { display: flex; gap: 8px; }
+:is(.b-pv-tabs, .b-pv-float > .q-rules) { flex: none; border: 1px solid var(--surface1); box-shadow: var(--shadow-paper); }
+.b-pv-float [data-act="side-tab"] { background: var(--base); border-color: var(--surface1); box-shadow: var(--shadow-paper); }   /* (a closed material's tab, beside them) */
+.b-pv-acts { display: flex; gap: 8px; margin-left: auto; }
 .b-pv-acts .btn { box-shadow: var(--shadow-paper); }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */
 .b-pv-sheets { position: relative; display: flex; flex-direction: column; }
 .b-pv-sheets > .b-sheets-body { flex: 1 1 auto; min-height: 0; }
 .b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
+/* no room beside the tabs: the switch to the marking principles on a row over them */
+@container app (max-width: 899px) {
+  .b-pv-float > .q-rules { position: absolute; left: 0; bottom: calc(100% + 8px); }
+  .b-modal-box .b-pv-q:has(.q-rules) > .desk { --dpb: calc(var(--ctl) + var(--ctl-sm) + 40px); }
+}
 /* a phone: the window fills the screen between the bars, its question as wide as the screen allows */
 @container app (max-width: 719px) {
   .scrim-layer.b-modal { padding: 0; }

@@ -375,8 +375,9 @@ Practice and the builder show the same parts.
 **Marking principles.** `principles.json` holds a social subject's general principles and question types once per
 revision; each question names its set and types (`q.principles`, `loadPrinciples`, `rulesOf`). Its types are a sheet of
 their own (`ownRules`, `drawPrinciples`): in Practice a tab beside the marking scheme
-([The windows](#the-windows-beside-the-questions-renderwins)), in Browse's window and on a question's page a switch over
-the scheme (`schemeOrRules`), each question opening on its scheme. A question with no rows of its own (an essay marked by
+([The windows](#the-windows-beside-the-questions-renderwins)), in Browse's window and on a question's page a switch
+beside the question's tabs (`schemeOrRules`; on a row of its own where there's no room), each question opening on its
+scheme. A question with no rows of its own (an essay marked by
 its grid alone, Higher English's) has them as its scheme, with no tab or switch. The general principles are the builder's
 alone.
 
