@@ -1382,13 +1382,13 @@ function edPanels() {                                       // every panel shown
   edPanelsBusy = true;
   try {
     const at = document.activeElement, field = at?.matches?.("[data-ed-panel] input[inputmode], .dt-win input[inputmode]"), f = field || at?.matches?.(".stepper button") ? focusSelector(at) : null;
-    const typing = field && at.value !== at.defaultValue ? at.value : null;   // (typed since, this draw having waited)
+    const typed = typedSince(at);
     for (const el of $$("[data-ed-panel]")) {               // (a panel whose HTML is the same: left as it is)
       const h = edPanelHtml(el.dataset.edPanel);
       if (el._html !== h || !el.firstChild) { el.innerHTML = h; el._html = h; }
     }
     dtWindow();                                             // (the question's details' window: eddetails.js)
-    if (f && !at.isConnected) { const i = $(`.dt-win ${f}`) || $(`[data-ed-panel] ${f}`); if (i) { i.focus(); if (typing != null) i.value = typing; else i.select?.(); } }
+    if (f && !at.isConnected) focusAgain($(`.dt-win ${f}`) || $(`[data-ed-panel] ${f}`), typed);
     dtGivens();
     ptMark();
   } finally { edPanelsBusy = false; }

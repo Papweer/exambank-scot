@@ -771,10 +771,18 @@ function focusSelector(el) {
   const keys = FOCUS_KEYS.filter(k => el.hasAttribute(`data-${k}`)).map(k => `[data-${k}="${CSS.escape(el.getAttribute(`data-${k}`))}"]`);
   return keys.length ? el.tagName.toLowerCase() + keys.join("") : null;
 }
+// A number's field drawn again: what was typed in it since it was drawn, not yet its value, or its number selected, so
+// the next key does what it would have done
+const typedSince = el => el?.matches?.("input[inputmode]") && el.value !== el.defaultValue ? el.value : null;
+function focusAgain(el, typed) {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  if (typed != null) { el.value = typed; el.setSelectionRange(typed.length, typed.length); } else if (el.matches("input[inputmode]")) el.select();
+}
 function keepingFocus(root, draw) {                          // (draw replaces what root holds)
-  const at = document.activeElement, sel = root && at && root.contains(at) ? focusSelector(at) : null;
+  const at = document.activeElement, sel = root && at && root.contains(at) ? focusSelector(at) : null, typed = typedSince(at);
   draw();
-  if (sel && root.isConnected && !root.contains(document.activeElement)) root.querySelector(sel)?.focus({ preventScroll: true });
+  if (sel && root.isConnected && !root.contains(document.activeElement)) focusAgain(root.querySelector(sel), typed);
 }
 function keepingCaret(root, draw) {                          // (draw replaces what root holds: the field being typed in found again by its id, its caret kept) -> found?
   const { id, selectionStart: caret } = document.activeElement || {};

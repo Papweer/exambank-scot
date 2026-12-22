@@ -140,8 +140,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .check input:indeterminate + .box .icon { display: none; }
 .check input:focus-visible + .box, .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
 .check-label { flex: 1; min-width: 0; }
-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }      /* (no browser arrows: the site draws its own steppers) */
-input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: var(--ctl-sm); cursor: pointer; }
 .switch .track { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--surface0); transition: background-color .15s; }
 .switch .track i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-paper); transition: transform .15s; }

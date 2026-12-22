@@ -316,6 +316,7 @@ web("the time is typed in hours and minutes, printed on the cover and kept", { a
   await page.locator(hours).fill("1");
   await page.locator(mins).click();                          // from one straight to the other
   await page.keyboard.press("Control+a");
+  await shows(page, "1 hour 25 minutes", ".bd-page");         // the page drawn again leaves the minutes selected
   await page.keyboard.type("52");
   await page.keyboard.press("Enter");
   await shows(page, "1 hour 52 minutes", ".bd-page");

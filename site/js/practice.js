@@ -393,7 +393,7 @@ function howHtml() {
   const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseSections().filter(([k]) => exam?.[k]);
   const tooFew = k => { const own = by === "marks" && c[k] ? all.filter(e => sectionOf(e) === k) : []; return own.length && own.every(e => shownMarks(e, match) > c[k]); };
   const field = (k, name) => `<div class="pr-cfield"><span>${name}</span>${stepper(`data-act="pr-cstep" data-k="${k}"`,
-      `<span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>`, ["Fewer", c[k]], ["More"], "pr-cstep")}<span class="dim">${unit}</span></div>${tooFew(k) ? `<p class="hint">No question is worth ${plural(c[k], "mark")} or less.</p>` : ""}`;
+      `<span class="field wide"><input inputmode="numeric" autocomplete="off" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>`, ["Fewer", c[k]], ["More"], "pr-cstep")}<span class="dim">${unit}</span></div>${tooFew(k) ? `<p class="hint">No question is worth ${plural(c[k], "mark")} or less.</p>` : ""}`;
   const custom = PR.size === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
       ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
       ${by === "marks" && full.length ? (choiceSections().length ? choiceSections() : [""]).map(pick => {   // (one a choice: Computing Science's with Database, with Web)
