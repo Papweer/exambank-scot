@@ -223,6 +223,7 @@ Conventions:
 | `numberedSections()`, `sectionTitle(k, n)` | A section's title: "Section 2 · Database design and development", or its name alone (`SECTION_NAMES_ONLY`) |
 | `calcCourse()` | Paper 1 without a calculator, Paper 2 with |
 | `paperCourse()` | Two papers of the course's naming (`paper1`, `paper2`) |
+| `shownSection(e)` | The section a question is shown, filtered and counted under: `sectionOf(e)`, or none in a `paperCourse()` for a year with one paper |
 | `twoPapers()` | Either: a built paper prints each section as a paper |
 | `examSections(pick)`, `choiceSections()` | A full exam with one of each choice |
 | `seriesOf(e)`, `halves(e)` | A question's series; half marks |

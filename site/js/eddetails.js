@@ -188,7 +188,7 @@ function dtTopHtml() {                                      // the line, opening
   return `<button class="dt-topline" data-dt-act="top" aria-haspopup="dialog" aria-expanded="${DT.top}" title="Question details">${icon("sliders")}<b>This question</b><span>${[...dtFacts(), left ? `${plural(left, "thing")} to finish` : ""].filter(Boolean).map(esc).join(" · ")}</span><span class="dt-tmore">Details</span>${icon("down")}</button>`;
 }
 function dtCardHtml() {                                     // the window's: the question's facts in its title line, then every part's
-  const q = ED.q, facts = [sectioned() ? sectionName(C.byId[q.id] || q) : "", ...dtFacts()].filter(Boolean).map(esc).join(" · ");
+  const q = ED.q, e = C.byId[q.id] || q, facts = [sectioned() && shownSection(e) ? sectionName(e) : "", ...dtFacts()].filter(Boolean).map(esc).join(" · ");
   const reset = !ED.isNew && (edDirty() || ED.undo.length) ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : "";
   return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${facts}</span><span class="grow"></span>${reset}${iconbtn("x", "Close", 'data-dt-act="top"')}</div>
     ${dtWarnHtml(q)}${dtEveryHtml()}</section>`;

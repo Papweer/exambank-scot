@@ -166,6 +166,9 @@ const choiceSections = () => sectionKeys().filter(k => C.profile.exam?.[k]?.or);
 const calcCourse = () => !!C.profile.exam?.calc;            // (Mathematics: its two papers, without and with a calculator)
 const paperCourse = () => !!C.profile.exam?.paper1;         // (a course of two papers, named: AH Statistics', Higher Environmental Science's)
 const twoPapers = () => calcCourse() || paperCourse();      // (a built paper's booklets: each section a paper)
+// the section a question is shown and counted under: none where the course has two papers now and the question's year had
+// one, though it's still filed under one of them (sectionOf) for its timing and a built paper
+const shownSection = e => paperCourse() && !e.local && e.source && (seriesOf(e).parts < 2 || seriesOf(e).part_name) ? null : sectionOf(e);
 const calcNote = e => calcCourse() ? ` · ${sectionName(e)}` : "";   // (said beside a question wherever it is shown alone)
 const demandOf = p => p.routine === false ? "non" : "routine";
 const hardOf = p => p.challenging ? "yes" : "no";

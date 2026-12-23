@@ -27,7 +27,7 @@ function browseFilters() {
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
     ...(sectioned() ? [{ id: "type", name: sectionHead(), group: "question", main: true, hidden: sections === units,
-      opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
+      opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: shownSection }] : []),
     { id: "kind", name: "Question type", group: "question", main: true, hidden: kindsUsed.size < 2 || found(kindsOf) === sections, opts: (C.tax.kinds || []).filter(k => kindsUsed.has(k)).map(k => [k, kindName(k)]), get: kindsOf },   // (by part, as drawn)
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates got it right"], ["no", "Normal", "Most candidates got it right"]],   // (an estimate where a year has no report)
@@ -350,8 +350,8 @@ const tagRow = (tags, names = []) => `<div class="b-tagrow"${names.length ? ` ti
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}`;
 
 const cardSection = e => {                                 // (none where the label beside it is the section's name already)
-  const name = namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e);
-  return !e.local && partOf(e).trim() === name ? "" : `<span>${name}</span>`;
+  const k = shownSection(e), name = k && (namedSections() ? shortOfSection(k) : nameOfSection(k));
+  return !k || (!e.local && partOf(e).trim() === name) ? "" : `<span>${name}</span>`;
 };
 // a result as a card: the marks and the star on the picture, the units and the topics a line each (every card the same
 // height)
@@ -372,7 +372,7 @@ function topicCell(e) {
 }
 const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th>${sectioned() ? `<th class="b-hide-s">${sectionHead()}</th>` : ""}<th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
   <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${topicCell(e)}</td>
-    ${sectioned() ? `<td class="b-hide-s">${shortOfSection(sectionOf(e))}</td>` : ""}<td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+    ${sectioned() ? `<td class="b-hide-s">${shownSection(e) ? shortOfSection(shownSection(e)) : "—"}</td>` : ""}<td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 const listHtml = items => B.view === "table" ? tableHtml(items) : `<div class="cards">${items.map(browseCard).join("")}</div>`;
 function pagerHtml(n) {                                    // pages of 24
   const pages = Math.ceil(n / PAGE_SIZE);
@@ -719,7 +719,7 @@ function renderQuestion(main, id) {
       <div><dt>Unit</dt><dd>${e.unit ? unitTag(e.unit, true) : "No unit yet"}</dd></div>
       <div><dt>${detailTopics.length > 1 ? "Topics" : "Topic"}</dt><dd>${detailTopics.map(t => esc(shortTopic(t))).join(", ")}</dd></div>
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
-      ${sectioned() ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>` : ""}
+      ${sectioned() && shownSection(e) ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>` : ""}
       <div><dt>Type</dt><dd>${esc(kindName(e.kind))}</dd></div>
       ${parts.length || !labelled("routine") ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>`}
       ${parts.length || !labelled("challenging") ? "" : `<div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
