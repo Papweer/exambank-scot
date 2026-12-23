@@ -9,5 +9,17 @@
     "why": "the scheme heads question 8's instructions (Sources C and D, the Viking conversion) \"Question 7\" with question 7's wording, a second time"
    }
   ]
+ },
+ "modern_2018": {
+  "1_73": [
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 164,
+    "at": [111.6, 56.7],
+    "text": "Evidence which agrees with the view that Alfonso was responsible for his own downfall:",
+    "why": "the scheme misprints the question's heading as \"Questions 73\", so the bold heading under it was read as its section's instructions"
+   }
+  ]
  }
 }
