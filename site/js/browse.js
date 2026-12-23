@@ -520,14 +520,16 @@ const LETTERS = { "°": "o", ...Object.fromEntries("alpha beta gamma delta epsil
   .split(" ").flatMap((n, i) => [[String.fromCharCode(0x3b1 + i), n], [String.fromCharCode(0x391 + i), n[0].toUpperCase() + n.slice(1)]])) };
 const SIGNS = { "½": "half", "√": "sqrt", "∫": "int", "∑": "Sigma", "±": "pm", "∞": "inf", "%": "pc" };
 let REL_CODE = {}, REL_OF = {};
+const codesNow = x => C.tax.moved?.[x] || [x];             // (a code the course has replaced: those it has now)
 function relCodes() {
   REL_CODE = {}; REL_OF = {};
-  for (const k of [...new Set(Object.values(C.tax.formulas || {}).flat())].sort()) {
+  const now = new Set(Object.values(C.tax.formulas || {}).flat());
+  for (const k of [...[...now].sort(), ...Object.keys(C.tax.moved || {})]) {   // (those replaced last: no code of one now changes)
     const base = [...[...k].map(ch => SIGNS[ch] ? `-${SIGNS[ch]}-` : ch).join("").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")]
       .map(ch => LETTERS[ch] || ch).join("").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "rel";
     let code = base;
     for (let n = 2; REL_OF[code]; n++) code = `${base}-${n}`;
-    REL_CODE[k] = code; REL_OF[code] = k;
+    REL_CODE[k] = code; REL_OF[code] = codesNow(k).filter(x => now.has(x));
   }
 }
 // (kept: the filters as this browser keeps them, those on what it keeps too, without the search and the order)
@@ -556,8 +558,9 @@ function choicesOf(query, kept = false) {                 // (an address's choic
       if (lo <= hi) sel[f.id] = { lo, hi };
       continue;
     }
-    const has = f.ctl === "topics" ? x => C.tax.topics[x] || C.tax.units[x] : f.ctl === "rels" ? x => REL_OF[x] : x => f.opts.some(o => o[0] === x);
-    sel[f.id] = new Set(v.split(",").filter(has).flatMap(x => f.ctl === "rels" ? [REL_OF[x]] : C.tax.units[x] ? topicsOfUnit(x) : [x]));
+    const now = f.ctl === "rels" ? x => REL_OF[x] || [] : f.ctl === "topics" ? x => codesNow(x).flatMap(t => C.tax.units[t] ? topicsOfUnit(t) : C.tax.topics[t] ? [t] : [])
+      : x => codesNow(x).filter(k => f.opts.some(o => o[0] === k));
+    sel[f.id] = new Set(v.split(",").flatMap(now));
   }
   const q = p.get("q") || "", sort = p.get("sort");
   return { sel, q, sort: SORTS.includes(sort) ? sort : null };

@@ -518,6 +518,40 @@ web("a set is made of what you choose, and its link opens the same questions", {
   assert.deepEqual((await starts(other)).sort(), mine.sort(), "the link's questions");
 });
 
+// The site after a change to the course's lists: a topic and a relationship have new codes, and the topics another order
+const changed = async page => {
+  await page.route("**/data/higher-physics/course.*", async route => {
+    const got = await route.fetch(), course = JSON.parse((await got.text()).replaceAll('"ODU.collisions"', '"ODU.momentum"').replaceAll('"p=mv"', '"momentum"'));
+    course.taxonomy.topics = Object.fromEntries(Object.entries(course.taxonomy.topics).reverse());
+    course.taxonomy.moved = { "ODU.collisions": ["ODU.momentum"], "p=mv": ["momentum"] };
+    await route.fulfill({ response: got, json: course });
+  });
+};
+web("a shared link and an address keep their meaning when a course's topics change", { at: "higher-physics/practice" }, async (page, { elsewhere }) => {
+  const summary = async p => (await p.locator(".pr-sum").first().innerText()).replace(/\s+/g, " ");
+  const found = async (p, asked) => { await visit(p, `higher-physics/browse?${asked}`); return p.locator("article").evaluateAll(l => l.map(c => c.dataset.id)); };
+  await page.click('[data-act="f-unit-open"][data-v="ODU"]');
+  await page.locator('label:has([data-topic="ODU.collisions"])').first().click();
+  await page.click('[data-act="f-chip"][data-f="hard"][data-v="yes"]');
+  await page.click('[data-act="pr-size"][data-v="5"]');
+  await shows(page, "5 questions", ".pr-sum");
+  const mine = await summary(page);
+  await page.click('[data-act="pr-share-setup"]');
+  const link = (await page.locator('[role="dialog"] input').inputValue()).replace(/^https?:\/\/[^/]+\//, "");
+  const other = await elsewhere();
+  await changed(other);
+  await visit(other, link);
+  assert.equal(await summary(other), mine, "the same questions, with the same parts");
+  const was = await found(page, "rel=p-mv");
+  assert.ok(was.length > 5 && was.length < 25, `an address finds some (${was.length})`);
+  assert.deepEqual(await found(other, "rel=p-mv"), was, "an address finds the same");
+});
+
+// (as links were until they named their topics: each a letter for its place in the list)
+web("an old shared link opens its questions whole", { at: "higher-physics/practice#s-A0BApC!B....!1" }, async page => {
+  await shows(page, "2 questions · 10 marks", ".pr-sum");
+});
+
 const FULL_EXAM = '[data-act="pr-fullexam"]';
 const custom = page => page.click('[data-act="pr-size"][data-v="custom"]');
 const setOf = async page => {                              // the questions of the set started, in order: [paper, number]

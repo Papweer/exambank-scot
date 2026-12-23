@@ -670,7 +670,7 @@ def build_course(course, out, template):
         "index": [{**{k: e[k] for k in INDEX_KEYS if k in e},       # (a part's answer space and command words: the
                    "parts": [{k: v for k, v in p.items() if k not in ("space", "commands")} for p in e["parts"]]}   # full question's)
                   for e in index],
-        "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
+        "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas", "moved") if k in taxonomy},
         "relationships": taxonomy.get("relationships", {}),
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res", pages_off),
         "supps": write_supps(cid, data, out / "res", pages_off, uses(full) - uses(index)),   # (a map only a hidden question uses: gone with it)

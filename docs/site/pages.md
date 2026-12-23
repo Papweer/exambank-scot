@@ -288,6 +288,8 @@ An address asking for choices other than those made has them in their place, the
 (`choicesFromAddress`): a start page's topic links there. One asking none keeps what was chosen (the bar's Browse).
 As they change the address follows in place: the first 20 changes at once, then one every 400 ms, the last written when
 its time comes (`choicesToAddress`: Safari refuses more than 100 changes in 30 seconds). Its names and values are kept: shared links use them.
+A code that the course has replaced is read as its new ones (`codesNow`, from `moved.json`:
+[../courses/adding_a_course.md](../courses/adding_a_course.md)).
 
 ### Filters
 
@@ -698,7 +700,9 @@ A set goes as a link: `/<course>/practice#s-<questions>!<what the parts match>!<
 
 - **The questions** are three-character share codes (`codeOf`), packing folder, year, paper and number; a course whose
   ids do not fit goes as `~id`s.
-- **What the parts match** is a character per topic, kind, relationship, routine and challenging.
+- **What the parts match** is written and read as Browse's address is (`choicesAddress`, `choicesOf`):
+  `topic=ODU.motion&hard=yes`. Empty where every part is shown. A name that the course doesn't have is ignored, and so is
+  what older links hold there (places in the course's lists), so those open with every part.
 
 The window has the link, a copy button, a QR code and the device's share sheet. The opener gets the same questions and
 mode, and is told how many the site lacks. Your own questions are left out, and it says so.

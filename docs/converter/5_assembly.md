@@ -415,7 +415,9 @@ over them (`paintsIn`). A tile takes its cell whole.
 - every file drawn is in its folder (`sources`);
 - `course.json`'s `exam` gives each section the marks of the newest paper (`examMismatches`), unless `exam_format` names
   a later format. Each choice counts within each section as it falls there: AH History's one field of ten leaves one
-  field's issues and one field's sources.
+  field's issues and one field's sources;
+- every unit, topic, kind and relationship code of the last export is still in the course's lists or in `moved.json`,
+  which sends a code only to current ones, and `share_codes` keeps its order (`linkCodes`): shared links hold them.
 
 `site/data/manifest.json` records each course's runs and stamps; it is not published. Then `.venv/bin/python
 site/build.py` builds the site.
@@ -449,7 +451,7 @@ out, and the kept one lists them (`also_in`).
 | `index.json` | An entry per question: `id, source, also_in, type, section, marks`, `meta`, `answer`, `alternatives`, `criteria`, parts, `supp` |
 | `search.json` | `{id: its words}` (`pieceWords`, `texWords`): the question's, then its marking scheme's rows' (not its header), then the Chinese they print (`drawnWords`, read from the page models in the Mandarin and Cantonese courses, as the site draws it as pictures) |
 | `search_texts.json` | `{texts, of}` (`searchWords`): the words of its sheets and of the sources several questions share, each once ([../format.md](../format.md#the-sites-dataset)) |
-| `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships` |
+| `taxonomy.json` | `units`, `topics`, `kinds`, `formulas`, `relationships`; `moved` where the course has a `moved.json` |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format, sample, answers, formulas`, and the sheets' ids |
 | `principles.json` | `{sets: [{id, papers, ms_style, general, types}]}` ([../format.md](../format.md#the-sites-dataset)) |
 | `q/<id>.json`, `q/<id>/` | The site's question, and the figure files it or `principles.json` draws |

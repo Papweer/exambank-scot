@@ -544,10 +544,27 @@ export function essays(course: Course): { of: (paper: string, q: Json, section?:
   };
 }
 
+/** what shared links, addresses and kept filters name a course's things by must stay readable: a unit, topic, kind or
+ *  relationship the last export had (`was`) is still in the lists or in moved.json, and share_codes is only added to */
+interface Lists { units: Json; topics: Json; kinds: string[]; formulas: Record<string, string[]>; moved?: Record<string, string[]> }
+export function linkCodes(was: { tax: Lists; folders: string[] } | null, now: { tax: Lists; folders: string[]; moved: Record<string, string[]> }): void {
+  const codes = (t: Lists) => [...Object.keys(t.topics), ...Object.keys(t.units), ...t.kinds, ...Object.values(t.formulas).flat()];
+  const have = new Set(codes(now.tax)), stop = (list: string[], why: string) => { if (list.length) throw new Error(`${[...new Set(list)].join(", ")} ${why}`); };
+  stop(Object.keys(now.moved).filter((k) => have.has(k)), "in moved.json, but still in the course's lists");
+  stop(Object.values(now.moved).flat().filter((k) => !have.has(k)), "in moved.json as a new code, but not in the course's lists");
+  if (!was) return;
+  stop([...codes(was.tax), ...Object.keys(was.tax.moved ?? {})].filter((k) => !have.has(k) && !now.moved[k]), "gone from the course's lists: say in moved.json which codes took over ([] for none)");
+  if (was.folders.some((f, i) => now.folders[i] !== f)) throw new Error(`course.json's share_codes can only be added to at the end: links hold places in ${was.folders.join(", ")}`);
+}
+
 export async function exportSite(courseId: string, { mixed = false } = {}): Promise<string> {
   const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
   if (missing.length) throw new Error(`${missing.length} questions have no development export (run cli.ts convert): ${missing.slice(0, 5).map((e) => e.id).join(" ")}`);
+  const lists = taxonomy(course), tax = { ...lists, units: { ...lists.units, ...((course.config.unit_names ?? {}) as Json) } };
+  const moved = readJsonOr<Record<string, string[]>>(path.join(course.dir, "moved.json"), {}), folders = (course.config.share_codes ?? []) as string[];
+  const last = readJsonOr<Lists | null>(path.join(out.dir, "taxonomy.json"), null);
+  linkCodes(last && { tax: last, folders: readJsonOr<Json>(path.join(out.dir, "profile.json"), {}).share_codes ?? [] }, { tax, folders, moved });
   const made = conversions(course, kept, mixed);
   const indexes = new Map(course.papers().map((p) => [p, readIndex(course, p)!] as const).filter(([, f]) => f));
   const exam = examMismatches(course, indexes);
@@ -611,9 +628,8 @@ export async function exportSite(courseId: string, { mixed = false } = {}): Prom
   const { words, shared } = searchWords(found);
   out.write("search.json", canonical(words) + "\n");
   if (shared) out.write("search_texts.json", canonical(shared) + "\n");
-  const tax = taxonomy(course), codes = new Set(Object.values(tax.formulas).flat());
-  out.write("taxonomy.json", JSON.stringify({ ...tax, units: { ...tax.units, ...((course.config.unit_names ?? {}) as Json) },
-    relationships: await relationships(course, codes, glyphs) }, null, 1) + "\n");
+  const codes = new Set(Object.values(tax.formulas).flat());
+  out.write("taxonomy.json", JSON.stringify({ ...tax, ...(Object.keys(moved).length ? { moved } : {}), relationships: await relationships(course, codes, glyphs) }, null, 1) + "\n");
   if (glyphs.size) out.write("glyphs.svg", glyphs.text());   // (after the relationships: their glyphs too)
   const res = sheets(course, out, cache, names);
   out.write("profile.json", JSON.stringify(profile(course, res), null, 1) + "\n");

@@ -94,6 +94,10 @@ What each label means and which codes it takes:
 - `## Routine or non-routine`: standard tasks and the steps beyond, with the reports' evidence.
 - `## Challenging`: what most manage, what few do, and the traps.
 
+When a topic, unit, relationship or kind code goes or is renamed, add it to the course's `moved.json` with the codes that
+replaced it, or `[]` for none. Shared links, addresses and kept filters then still find the questions. The export stops
+until it's there.
+
 ## How candidates did: reports and statistics
 
 Facts about results, used to check labels, never their prose.

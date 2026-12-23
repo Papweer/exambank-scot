@@ -1382,31 +1382,19 @@ function sheetNote(s) {
   return `<div class="pr-sheets-note">${icon("info")}<span>${who} originally used an older version of the ${esc(s.title.toLowerCase())}. Some values may have changed.</span></div>`;
 }
 
-// ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
-// relationship, routine or not and challenging or not (their places in the taxonomy), the mode as one letter; the
-// address names the course (app.js) ----------
-const MATCH_KEYS = ["topics", "kinds", "rels", "demand", "hard"];
-const matchKeys = () => ({ topics: Object.keys(C.tax.topics), kinds: C.tax.kinds || [], rels: [...new Set(Object.values(C.tax.formulas || {}).flat())],
-                           demand: Object.keys(DEMAND_NAMES), hard: ["yes", "no"] });
-const placeWidth = list => list.length > 64 ? 2 : 1;      // (characters a value's place takes: two past 64 values)
+// ---------- sharing: the questions as share codes (app.js), what the parts match as Browse's address has it
+// (choicesAddress), the mode as one letter; the address names the course (app.js) ----------
 function shareLink(ids, match, mode) {
-  const keys = matchKeys(), code = (n, w) => w === 2 ? B64[n >> 6] + B64[n & 63] : B64[n];
-  const m = match ? MATCH_KEYS.map(k => (match[k] || []).map(v => keys[k].indexOf(v)).filter(n => n >= 0).map(n => code(n, placeWidth(keys[k]))).join("")).join(".") : "";
-  return `${location.origin}${addressOf("practice")}#s-${packIds(ids)}!${m}!${mode === "paper" ? "p" : "1"}`;
+  const sel = Object.fromEntries(PART_FILTERS.map(([k, f]) => [f, new Set((match?.[k] || []).flatMap(codesNow))]));   // (a set kept since before a code went)
+  return `${location.origin}${addressOf("practice")}#s-${packIds(ids)}!${choicesAddress({ sel, q: "" }).slice(1)}!${mode === "paper" ? "p" : "1"}`;
 }
 function openLink(arg) {                                   // a shared set: its questions in the setup, its mode chosen
-  const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
+  const [codes = "", m = "", mode = "1"] = arg.split("!");
   const named = unpackIds(codes), list = named.filter(id => C.byId[id]), lost = named.length - list.length;
   if (!list.length) return toast("No questions in this link were found.");
   if (lost) toast(`${lost} of the set's questions ${lost === 1 ? "is" : "are"} not on the site`);   // (a link cut short, or a question taken down)
-  const values = (k, s = "") => {
-    const w = placeWidth(keys[k]), out = [];
-    for (let i = 0; i + w <= s.length; i += w) out.push(keys[k][w === 2 ? B64.indexOf(s[i]) * 64 + B64.indexOf(s[i + 1]) : B64.indexOf(s[i])]);
-    return out.filter(Boolean);
-  };
-  const parts = m.split("."), match = Object.fromEntries(MATCH_KEYS.map((k, j) => [k, values(k, parts[j])]).filter(([, v]) => v.length));
   PR.mode = mode === "p" ? "paper" : "one";
-  prSource({ from: "link", ids: list, name: "A set shared with you", match: Object.keys(match).length ? match : null });
+  prSource({ from: "link", ids: list, name: "A set shared with you", match: filterMatch(choicesOf(m)) });
 }
 function share(all, match, mode) {                         // the link, and a QR code of it to scan from a board or a phone
   const ids = all.filter(id => !C.byId[id]?.local), own = all.length - ids.length;   // (yours are in your browser only: said)
