@@ -41,7 +41,8 @@
    "short": "AH 2016–19",
    "heading_sections": {
     "PART A": "essays",
-    "PART B": "research"
+    "PART B": "research",
+    "ATTEMPT BOTH QUESTIONS": "research"
    }
   }
  ],
@@ -50,14 +51,14 @@
  ],
  "exam": {
   "essays": {
-   "name": "Part A: Extended response",
-   "short": "Part A",
+   "name": "Extended response",
+   "short": "Essays",
    "marks": 60,
    "minutes": 120
   },
   "research": {
-   "name": "Part B: Research methods and sources",
-   "short": "Part B",
+   "name": "Research methods and sources",
+   "short": "Research methods",
    "marks": 30,
    "minutes": 60
   }

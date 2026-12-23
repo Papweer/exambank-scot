@@ -69,13 +69,13 @@
  "exam": {
   "content": {
    "name": "Analysis of media content",
-   "short": "Paper 1",
+   "short": "Media content",
    "marks": 30,
    "minutes": 105
   },
   "role": {
    "name": "The role of media",
-   "short": "Paper 2",
+   "short": "Role of media",
    "marks": 20,
    "minutes": 60
   }
