@@ -53,3 +53,21 @@ web("a question from a paper with a name is called by it", { at: "higher-french/
   await page.fill("#b-q", "2026 directed writing");
   await shows(page, "2026 Directed writing Q1");
 });
+
+// Advanced Higher Statistics had one paper until 2019, and has two from 2021: 10 questions in Paper 1 and 63 in Paper 2
+// up to 2025
+web("a question from a year with one paper isn't put in Paper 1 or Paper 2", { at: "ah-statistics" }, async page => {
+  const figures = (await page.locator("#main dl").first().innerText()).replace(/\s+/g, " ");
+  assert.match(figures, /Paper 1 10 Paper 2 63/i, "the start page counts only the years with two papers");
+
+  await visit(page, "ah-statistics/browse?type=paper2");
+  await shows(page, "63 questions", "#b-results");
+  await page.click('[data-act="f-clear"]:visible');
+  await page.click('[data-act="b-view"][data-v="table"]');
+  await page.selectOption("#b-sort", { label: "Oldest first" });
+  await shows(page, "2005", "tbody tr");
+  assert.doesNotMatch(await page.locator("tbody").first().innerText(), /Paper \d/, "the oldest are in neither");
+
+  await visit(page, "ah-statistics/question/modern_2019_p1_q1");
+  assert.doesNotMatch(await page.locator("#main").innerText(), /Paper \d/, "nor is 2019's, opened");
+});
