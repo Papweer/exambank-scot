@@ -22,10 +22,10 @@ test("the files every page loads hold no notes, and no font of the papers", () =
   for (const f of filesIn(path.join(BUILD, "fonts"))) assert.match(path.basename(f), /^sqa-(font|serif|scheme|code)-/, "only the site's own fonts");
 });
 
-test("a question taken down is in no file, and the others stay", async () => {
-  const out = path.join(ROOT, "tests/out/takedown"), course = "ah-engineering-science";
-  fs.rmSync(out, { recursive: true, force: true });
-  fs.mkdirSync(out, { recursive: true });
+test("a question taken down is in no file, and the others stay", async t => {
+  fs.mkdirSync(path.join(ROOT, "tests/out"), { recursive: true });
+  const out = fs.mkdtempSync(path.join(ROOT, "tests/out/takedown-")), course = "ah-engineering-science";
+  t.after(() => fs.rmSync(out, { recursive: true }));
   fs.writeFileSync(path.join(out, "hidden.json"), JSON.stringify({ [course]: { questions: { modern_2026_p1_q2: "test" } } }));
   await promisify(execFile)(path.join(ROOT, ".venv/bin/python"), ["-c", `
 import json, pathlib, sys
@@ -41,7 +41,6 @@ build.build_course(course, out / "site", build.page_template()[0])`, out, course
   for (const words of ["modern_2026_p1_q2\"", "uses critical path analysis to help manage", "Compare actual results against project objectives"])
     assert.deepEqual(holding(words), [], `no file holds "${words}"`);
   assert.ok(holding("modern_2026_p1_q1\"").length, "the question before it is still there");
-  fs.rmSync(out, { recursive: true });
 });
 
 test("a question can be found by a search engine: listed, with its words in its page", () => {
