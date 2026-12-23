@@ -60,12 +60,8 @@ def _topic_list_from_taxonomy(vocab):
     entries = [(m.group(1), m.group(2).strip())
                for raw in classify.section(vocab, "Topics").splitlines()
                if (m := re.match(r"^- `([A-Z]+\.[a-z_]+)`\s*—\s*(.+)$", raw.strip()))]
-    offs = [(c, r) for c, r in entries if c.startswith("OFF.")]
-    drop_off = len(CONFIG.get("series", [])) <= 1 and len(offs) == 1 and offs[0][0] == "OFF.other" and len(offs[0][1]) < 80
     lines = []
     for code, rest in entries:
-        if drop_off and code == "OFF.other":
-            continue
         pm = _trailing_paren_split(rest)
         if pm:
             lines.append(f"- `{code}`: {pm[0].rstrip('.')}. {pm[1].rstrip('.')}.")
@@ -117,6 +113,22 @@ def _challenging_from_taxonomy(vocab):
     return lead + ("\n\n" + "\n\n".join(kept) if kept else "")
 
 
+def _relationships_from_taxonomy(vocab):
+    """fields.md's rule, then taxonomy.md's notes and codes, less the line on how a text answer writes none"""
+    if not taxonomy.formula_codes():
+        return None
+    rule = classify.section(open(os.path.join(SHARED_DIR, "classification", "fields.md")).read(), "Relationships")
+    listed = re.sub(r"^Use `\[\]`.*\n?", "", classify.section(vocab, "Relationships"), flags=re.M).strip()
+    return f"{rule.strip()}\n\n{listed}"
+
+
+def relationship_codes(prompt):
+    """the course's relationship codes, in its list's order, when the prompt defines them"""
+    if section(prompt, "RELATIONSHIPS", required=False) is None:
+        return []
+    return list(dict.fromkeys(c for codes in taxonomy.load()["formulas"].values() for c in codes))
+
+
 def _taxonomy_intro_notes(vocab):
     """split intro prose before taxonomy.md's topic list into (topics, kinds) guidance paragraphs"""
     body = classify.section(vocab, "Topics")
@@ -157,8 +169,10 @@ def assemble_prompt(path=None, no_topic=False):
         "A part needs a second content topic besides its main topic only when a pupil who has learned every other "
         "topic of the course, but not that second topic, couldn't gain all its marks. Earlier levels of the same "
         "subject and tools taught inside the main topic add no extra topic.",
-        "A part needs a `SKILLS` topic when a mark specifically tests that skill. A part whose marks test only "
-        "a skill, with no content of its own, takes that skill as its main topic." if has_skills else "",
+        "A part needs a `SKILLS` topic when a mark specifically tests that skill. The main topic is a content topic "
+        "whenever any mark needs something the course teaches, even when most of its marks test a skill. A part takes "
+        "a skill as its main topic only when none of its marks does: a value read from a graph, a mean, or a control "
+        "that any experiment would have." if has_skills else "",
         "The `OFF` topics are content the current course no longer teaches. A part takes an `OFF` topic when "
         "its marks test that dropped content itself, whatever the paper's age." if "- `OFF." in topic_list else "",
         *t_notes,
@@ -179,6 +193,7 @@ def assemble_prompt(path=None, no_topic=False):
          "before it have set up."),
         *([] if no_topic else [("TOPICS", topics_body), ("TOPIC LIST", topic_list)]),
         ("KIND OF TASK", kinds_body),
+        ("RELATIONSHIPS", _relationships_from_taxonomy(vocab)),
         ("DEPENDS ON",
          "A part depends on an earlier part when it can't be answered or understood without it: it uses that part's "
          "result (a value or conclusion that part asked the candidate to find, or a 'show that' value), or asks about "

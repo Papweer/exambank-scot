@@ -13,16 +13,16 @@ relationships all its parts' relationships), except whether it is on the course,
 question. Challenging stays the parts' own: the site finds a question by its parts and shows which match.
 
 ## Topic, and skills
-`topic`: the main topic of the course's list whose content the part's marks test. `secondary_topics` (optional, omitted
-when empty): other on-course content topics the part also tests besides its main topic (never `SKILLS.*` or `OFF.*`,
-and empty on an off-course part). `skills`: the course's skills topics
-(its `SKILLS` group) that the part also tests, if any: an uncertainty to find, an experimental method or analysis, an
-open-ended question. An open-ended question about collisions has the collisions topic and the open-ended skill; a part
-with no content of its own (a mean and its uncertainty, nothing else) takes its skill as its topic as well. A part whose
-marks need only the question's own information (reading its graph or table, a calculation on its values, a conclusion
-from its results) has no content of its own, whatever context it is set in: it takes its skill as its topic, and it is
-on the course. A part whose marks need content the current course no longer has takes the list's off-the-course code
-for it.
+`topic`: the main topic of the course's list whose content the part's marks test. It's a content topic whenever any mark
+needs something the course teaches, even when most of the marks test a skill. `secondary_topics` (optional, omitted when
+empty): other on-course content topics the part also tests besides its main topic (never `SKILLS.*` or `OFF.*`, and
+empty on an off-course part). `skills`: the course's skills topics (its `SKILLS` group) that the part also tests, if
+any: an uncertainty to find, an experimental method or analysis, an open-ended question. An open-ended question about
+collisions has the collisions topic and the open-ended skill; only a part with no content of its own (a mean and its
+uncertainty, nothing else) takes its skill as its topic as well. A part whose marks need only the question's own
+information (reading its graph or table, a calculation on its values, a conclusion from its results) has no content of
+its own, whatever context it is set in: it takes its skill as its topic, and it is on the course. A part whose marks
+need content the current course no longer has takes the list's off-the-course code for it.
 
 ## Kind
 What the candidate has to do for the part's marks: one of the subject family's kinds.

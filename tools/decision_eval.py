@@ -48,9 +48,17 @@ def challenging_at(part, thr=0.5):
     return part["challenging_p"] >= thr if "challenging_p" in part else part.get("challenging")
 
 
-def _field_prob(part_ans, field, val):
+def same_label(a, b):
+    """equal labels: a list's order doesn't count"""
+    return set(a) == set(b) if isinstance(a, list) and isinstance(b, list) else a == b
+
+
+def _field_prob(part_ans, field, val, now=None):
     if field == "challenging":
         return part_ans["challenging_p"] if val else 1 - part_ans["challenging_p"]
+    if isinstance(val, list):                            # (the least sure of the codes it adds or drops)
+        probs = part_ans.get("topics_probs" if field in ("skills", "secondary_topics") else field + "_probs", {})
+        return min((conf(probs.get(c, 0)) for c in set(val) ^ set(now or [])), default=0)
     return part_ans.get(field + "_probs", {}).get(part_ans.get(field), 0)
 
 
@@ -162,7 +170,7 @@ def proposed_part(q, thr=0.5):
     out = {}
     if main:
         out.update({"topic": main, "secondary_topics": secondary, "skills": skills})
-    for f in ("kind", "depends_on"):
+    for f in ("kind", "relationships", "depends_on"):
         if f in q:
             out[f] = q[f]
     if ("challenging" in q or "challenging_p" in q) and "challenging" not in classify.UNLABELLED:
@@ -207,7 +215,7 @@ def _best_challenging_threshold(rows):
     return best, _challenging_metrics(rows, best)
 
 
-def _score_question(qid, e, a, ev, raw, fresh, thr, agree, wrong, rows, multi, leaks, ch):
+def _score_question(qid, e, a, ev, raw, fresh, thr, agree, wrong, rows, multi, leaks, ch, rels):
     theirs, diffs = {p["label"]: p for p in a["parts"]}, []
     if e.get("on_course"):
         agree["on_course", a["on_course"] == e["on_course"]] += 1
@@ -240,13 +248,17 @@ def _score_question(qid, e, a, ev, raw, fresh, thr, agree, wrong, rows, multi, l
                 diffs.append(f"- {p['label']} topics: `{c}` now {'in' if c in now else 'out'}, decision {v:.2f}")
         if len(mine) > 1:
             multi.append((key, {t: q.get("topics_probs", {}).get(t, q.get("topic_probs", {}).get(t, 0)) for t in q["topics"]}))
-        if p.get("topic") and "depends_on" in q:
-            odd = sorted(set(p.get("depends_on", [])) ^ set(q["depends_on"]))
-            agree["depends_on", not odd] += 1
-            for c in odd:
-                v = q["depends_on_probs"].get(c, 0)
-                wrong.append(("depends_on", conf(v)))
-                diffs.append(f"- {p['label']} depends_on: `{c}` now {'in' if c in p.get('depends_on', []) else 'out'}, decision {v:.2f}")
+        for f in ("relationships", "depends_on"):
+            if not p.get("topic") or f not in q:
+                continue
+            now, mine, probs = set(p.get(f, [])), set(q[f]), q.get(f + "_probs", {})
+            agree[f, now == mine] += 1
+            if f == "relationships":
+                rels.update(both=len(now & mine), added=len(mine - now), dropped=len(now - mine))
+            for c in sorted(now ^ mine):
+                v = probs.get(c, 0)
+                wrong.append((f, conf(v)))
+                diffs.append(f"- {p['label']} {f}: `{c}` now {'in' if c in now else 'out'}, decision {v:.2f}")
         if "given_p" in q:
             agree["given", q["given_p"] >= 0.5] += 1
             if q["given_p"] < 0.85:
@@ -308,11 +320,11 @@ def report(args):
     thr, cur_map = challenging_threshold(args), load_current_map()
     fresh = set(load_json(SAMPLE, {}).get("fresh", []))
     ev, raw = evidence(), load_json(os.path.join(CLASSIFICATION_DIR, "runs.json"), {"parts": {}})["parts"]
-    agree, wrong, rows, multi, leaks, ch = Counter(), [], [], [], [], {}
+    agree, wrong, rows, multi, leaks, ch, rels = Counter(), [], [], [], [], {}, Counter()
     lines = [f"# {CONFIG['name']}, Decision 2, {args.name}", ""]
     for qid, rec in sorted(got.items()):
         if e := cur_map.get(qid):
-            if diffs := _score_question(qid, e, rec["answer"], ev, raw, fresh, thr, agree, wrong, rows, multi, leaks, ch):
+            if diffs := _score_question(qid, e, rec["answer"], ev, raw, fresh, thr, agree, wrong, rows, multi, leaks, ch, rels):
                 lines += [f"**{qid}**", *diffs, ""]
     if rows:
         lines += ["## Challenging against the reports and statistics", "",
@@ -327,16 +339,18 @@ def report(args):
     open(out, "w").write("\n".join(lines) + "\n")
 
     print(f"{len(got)} questions. Agreement with the current labels:")
-    for f in ("on_course", "topic", "topics", "kind", "material", "depends_on", "given"):
+    for f in ("on_course", "topic", "topics", "kind", "relationships", "material", "depends_on", "given"):
         if agree[f, True] + agree[f, False]:
             print(f"  {f:14} {agree[f, True]}/{agree[f, True] + agree[f, False]}")
+    if rels:
+        print(f"relationships, one by one: {rels['both']} in both, {rels['added']} only Decision 2's, {rels['dropped']} only the current labels'")
     if leaks:
         print(f"WARNING: {len(leaks)} off-course leak(s) (now off/partial -> decision yes): {', '.join(leaks)}")
     print(f"parts with two or more topics: {len(multi)}")
     if rows:
         _print_challenging(rows, ch, thr)
     print("differences from the current labels (at 0.85 or more):")
-    for f in ("topic", "topics", "kind", "material", "depends_on"):
+    for f in ("topic", "topics", "kind", "relationships", "material", "depends_on"):
         if cs := [c for g, c in wrong if g == f]:
             print(f"  {f:14} {len(cs):3} ({sum(c >= 0.85 for c in cs)})")
     _print_token_usage(got)
@@ -348,7 +362,7 @@ def report(args):
 def against(got, base, name, ev):
     """the answers part by part against another run's"""
     same, moved, flips, by_place = Counter(), [], [], {}
-    fields = ("topic", "kind", "topics", "material", "challenging")
+    fields = ("topic", "kind", "topics", "relationships", "material", "challenging")
     for qid, rec in got.items():
         if qid not in base:
             continue
@@ -360,7 +374,7 @@ def against(got, base, name, ev):
             o, ok = theirs[p["label"]], True
             for f in fields:
                 if f in p and f in o:
-                    eq = (set(p[f]) == set(o[f])) if f == "topics" else (p[f] == o[f])
+                    eq = same_label(p[f], o[f])
                     same[f, eq] += 1
                     ok &= eq
             if "challenging_p" in p and "challenging_p" in o:
@@ -420,9 +434,9 @@ def escalate(args):
                 items["needs_given"].append({"part": key, "depends_on": p.get("depends_on", []),
                                              "given_p": p["given_p"], "given": cp.get("given"), "reason": "low given confidence"})
             proposed = proposed_part(p, thr)
-            for f in ("topic", "kind", "material", "challenging"):
-                if f in cp.get("fixed", []) and f in proposed and proposed[f] != cp.get(f):
-                    if (prob := _field_prob(p, f, proposed[f])) >= 0.90:
+            for f in ("topic", "kind", "relationships", "material", "challenging"):
+                if f in cp.get("fixed", []) and f in proposed and not same_label(proposed[f], cp.get(f)):
+                    if (prob := _field_prob(p, f, proposed[f], cp.get(f))) >= 0.90:
                         items["fixed_conflict"].append({"part": key, "field": f, "fixed": cp.get(f),
                                                         "decision": proposed[f], "p": prob})
             reasons = []
@@ -470,11 +484,11 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                 other_topics_count += bool(prop.get("secondary_topics"))
                 for f, val in prop.items():
                     cur_val = (p.get(f) or []) if f == "secondary_topics" else p.get(f)
-                    if val == cur_val:
+                    if same_label(val, cur_val):
                         continue
                     if f in p_fixed:
                         blocked[f] += 1
-                        if (prob := _field_prob(q, f, val)) >= 0.90:
+                        if (prob := _field_prob(q, f, val, cur_val)) >= 0.90:
                             conflicts.append(f"{qid}:{p['label']} {f}: fixed `{cur_val}`, decision `{val}` ({prob:.2f})")
                     else:
                         changes[f] += 1

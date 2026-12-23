@@ -21,7 +21,7 @@ import argparse, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE, CONFIG, load_json, save_json, catalogue, load_question
 import classify, gemini
-from decision_prompt import assemble_prompt, vocabulary, prompt_hash
+from decision_prompt import assemble_prompt, vocabulary, relationship_codes, prompt_hash
 from decision_eval import (OUT, SAMPLE, load_current_map, derive_on_course, challenging_threshold,
                            sample, add, report, escalate, diff_and_apply)
 
@@ -31,9 +31,10 @@ FREE_MAX_TOKENS = 44000     # estimated input token cap per free-tier request (u
 CHARS_PER_TOKEN = 3.6       # conservative character-to-token ratio covering prose, code and LaTeX
 TOKENS_PER_ASK = 30         # per-ask API overhead on top of input and question JSON text
 EXTRA_GATE = 0.10           # secondary-topic gate threshold triggering Pass 2
+RELATIONSHIP_GATE = 0.10    # the same for a part's relationships
 LANGUAGES_EXTRA_GATE = 0.20 # languages Pass 2 gate (skips TOPIC_SPLIT_GATE)
 TOPIC_SPLIT_GATE = 0.85     # main-topic probability below which Pass 2 also checks secondary topics
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 MATERIAL_NAMES = {
     "yes": "The material helps with the marks",
@@ -46,6 +47,7 @@ LEAD = ("\nEach question you're asked names the question and the part it's about
         "those of \"Which kind of task\" are KIND OF TASK's.\n")
 LEAD_NO_TOPIC = ("\nEach question you're asked names the question and the part it's about. "
                  "The options of \"Which kind of task\" are KIND OF TASK's.\n")
+LEAD_RELATIONSHIPS = "\"Does … use `CODE`?\" asks whether the part uses that relationship, as RELATIONSHIPS defines.\n"
 
 
 @lru_cache(maxsize=1)
@@ -83,6 +85,8 @@ def questions(prompt, qid, cur, tag=""):
         if len(non_skills) > 1:
             qs[f"{p}_extra"] = {"type": "noul", "instructions":
                 f"Does {where} also need a second topic from TOPIC LIST besides its main topic and skills, as TOPICS defines?"}
+        if relationship_codes(prompt):
+            qs[f"{p}_rel"] = {"type": "noul", "instructions": f"Does {where} use any relationship, as RELATIONSHIPS defines?"}
         qs[f"{p}_kind"] = {"type": "choice", "criteria": kind_names, "instructions": f"Which kind of task does {where} set?"}
         for i, other in enumerate(labels[:n]):
             keys[f"{p}_d{i}"] = (label, "depends_on", other)
@@ -102,7 +106,8 @@ def questions(prompt, qid, cur, tag=""):
 
 
 def secondary_questions(prompt, qid, parts_to_check, tag=""):
-    """Pass 2 asks for every non-skill topic other than the main topic (scoped to context_unit() + OFF.* when set)."""
+    """Pass 2 asks for [(label, main topic or None, ask relationships)]: every non-skill topic other than the main topic
+    (scoped to context_unit() + OFF.* when set), and every relationship"""
     names, _ = vocabulary(prompt)
     non_skills = [t for t in names if not t.startswith("SKILLS.")]
     e = _by_id().get(qid)
@@ -110,11 +115,14 @@ def secondary_questions(prompt, qid, parts_to_check, tag=""):
     if unit and (scoped := [t for t in non_skills if t.startswith(f"{unit}.") or t.startswith("OFF.")]):
         non_skills = scoped
     qs, keys = {}, {}
-    for n, (label, main_topic) in enumerate(parts_to_check):
+    for n, (label, main_topic, rels) in enumerate(parts_to_check):
         p, where = f"{tag}p{n}", _where(label, tag)
-        for i, t in enumerate(t for t in non_skills if t != main_topic):
-            keys[f"{p}_x{i}"] = (label, t)
+        for i, t in enumerate(t for t in non_skills if main_topic and t != main_topic):
+            keys[f"{p}_x{i}"] = (label, "topics", t)
             qs[f"{p}_x{i}"] = {"type": "noul", "instructions": f"Does {where} need `{t}`?"}
+        for i, c in enumerate(relationship_codes(prompt) if rels else []):
+            keys[f"{p}_r{i}"] = (label, "relationships", c)
+            qs[f"{p}_r{i}"] = {"type": "noul", "instructions": f"Does {where} use `{c}`?"}
     return qs, keys
 
 
@@ -136,14 +144,33 @@ def answer(labels, keys, a, tag=""):
         picked_skills = [c for c, v in sorted(skill_probs.items(), key=lambda x: -x[1]) if v >= 0.5 and c != main]
         part["topics"] = ([main] if main else []) + picked_skills
         part["topics_probs"] = {c: v for c, v in skill_probs.items() if v >= 0.05}
-        for f, key_name in (("extra", "extra_p"), ("challenging", "challenging_p"), ("given", "given_p")):
+        for f, key_name in (("extra", "extra_p"), ("rel", "relationships_p"), ("challenging", "challenging_p"), ("given", "given_p")):
             if f"{p}_{f}" in a:
                 part[key_name] = round(a[f"{p}_{f}"]["noul"], 2)
         if "challenging_p" in part:
             part["challenging"] = part["challenging_p"] >= 0.5
+        if part.get("relationships_p", 1) < RELATIONSHIP_GATE:
+            part["relationships"] = []
         parts.append(part)
     out = {"parts": parts, "on_course": derive_on_course([(p.get("topic"), 1) for p in parts])}
     return out
+
+
+def merge_pass2(ans, keys, a):
+    """add Pass 2's answers to a question's Pass 1 answer"""
+    by_label, grouped = {p["label"]: p for p in ans["parts"]}, {}
+    for k, (label, field, code) in keys.items():
+        grouped.setdefault((label, field), {})[code] = round(a[k]["noul"], 2)
+    for (label, field), probs in grouped.items():
+        part = by_label[label]
+        if field == "relationships":
+            part["relationships"] = [c for c, v in probs.items() if v >= 0.5]
+            part["relationships_probs"] = {c: v for c, v in probs.items() if v >= 0.05}
+            continue
+        main = part.get("topic")
+        part["topics_probs"].update({t: v for t, v in probs.items() if v >= 0.05})
+        extras = [t for t, v in sorted(part["topics_probs"].items(), key=lambda x: -x[1]) if v >= 0.5 and t != main]
+        part["topics"], part["extra_checked"] = ([main] if main else []) + extras, True
 
 
 def _decision_text(entry, q, seen_sources=None, q_num=1):
@@ -183,7 +210,7 @@ def _wrap_batch(prompt, items):
         text = _decision_text(by_id[qid], _load_q(qid), seen_sources if len(items) > 1 else None, j)
         texts.append(f"QUESTION {j} OF {len(items)}\n\n{text}" if tag else text)
         qs.update(these)
-    base_lead = LEAD if "\nTOPIC LIST\n" in prompt else LEAD_NO_TOPIC
+    base_lead = (LEAD if "\nTOPIC LIST\n" in prompt else LEAD_NO_TOPIC) + (LEAD_RELATIONSHIPS if relationship_codes(prompt) else "")
     lead = base_lead if len(items) == 1 else base_lead + (
         f"There are {len(items)} questions below, each under its own heading \"QUESTION n OF {len(items)}\". "
         f"Judge each question on its own. Where a question notes that a SOURCE or SUPPLEMENTARY SHEETS block is the "
@@ -205,7 +232,7 @@ def request(prompt, qids, cur_map=None):
 
 
 def secondary_request(prompt, targets):
-    """Pass 2 request for [(qid, [(label, main_topic), ...])]"""
+    """Pass 2 request for [(qid, [(label, main topic or None, ask relationships), ...])]"""
     asks, items = [], []
     for j, (qid, parts_to_check) in enumerate(targets, 1):
         tag = f"q{j}_" if len(targets) > 1 else ""
@@ -236,13 +263,29 @@ def _pack_batches(items, max_q, max_tokens=None, base_chars=0):
     return batches
 
 
-def _needs_pass2(part):
-    if part.get("extra_checked"):
+def _needs_topics(part):
+    if part.get("extra_checked") or not part.get("topic"):
         return False
     if CONFIG.get("family") == "languages":
         return part.get("extra_p", 0) >= LANGUAGES_EXTRA_GATE
-    main = part.get("topic")
-    return part.get("extra_p", 0) >= EXTRA_GATE or bool(main and part.get("topic_probs", {}).get(main, 1.0) < TOPIC_SPLIT_GATE)
+    return part.get("extra_p", 0) >= EXTRA_GATE or part.get("topic_probs", {}).get(part["topic"], 1.0) < TOPIC_SPLIT_GATE
+
+
+def _needs_pass2(part):
+    """what secondary_questions() asks of the part, or None"""
+    topics, rels = _needs_topics(part), "relationships_p" in part and "relationships" not in part
+    return (part["label"], part["topic"] if topics else None, rels) if topics or rels else None
+
+
+def _split(prompt, qid, check):
+    """a question's parts to check, in lists that each fit one request"""
+    out = []
+    for item in check:
+        if out and len(secondary_questions(prompt, qid, [*out[-1], item])[0]) <= MOST_ASKED:
+            out[-1].append(item)
+        else:
+            out.append([item])
+    return out
 
 
 def _post_paced(body, paid, per_minute, next_ready):
@@ -264,7 +307,7 @@ def show(args):
     print(f"{' '.join(args.ids)}: {len(qs)} questions, {len(body['input'])} characters of input, "
           f"{sum(len(json.dumps(q, ensure_ascii=False)) for q in qs.values())} of questions", counts)
     shown = list(dict.fromkeys(
-        list(qs)[:4] + [k for k in qs if k.endswith(("_extra", "_kind", "_material", "_given", "_challenging"))][:6]
+        list(qs)[:4] + [k for k in qs if k.endswith(("_extra", "_rel", "_kind", "_material", "_given", "_challenging"))][:6]
     ))
     for k in shown:
         print(" ", k, json.dumps(qs[k], ensure_ascii=False)[:400])
@@ -313,27 +356,19 @@ def run(args):
         return
     targets = []
     for qid in (pool if not args.only else [q for q in pool if q in args.only]):
-        if (rec := got.get(qid)) and (check := [(p["label"], p.get("topic")) for p in rec["answer"]["parts"] if _needs_pass2(p)]):
+        for check in _split(prompt, qid, [c for p in got[qid]["answer"]["parts"] if (c := _needs_pass2(p))]) if qid in got else []:
             if these := secondary_questions(prompt, qid, check, "q1_")[0]:
                 targets.append(((qid, check), len(these), qid, len(json.dumps(these, ensure_ascii=False)) if max_tokens else 0))
     if not targets:
         return
     p2_batches = _pack_batches(targets, args.batch, max_tokens=max_tokens, base_chars=len(prompt) + 500)
-    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _, _, _ in targets)} parts across {len(targets)} "
-          f"questions in {len(p2_batches)} requests", flush=True)
+    print(f"{COURSE} {args.name} (Pass 2, {tier}): {sum(len(c) for (_, c), _, _, _ in targets)} parts across "
+          f"{len({qid for (qid, _), _, _, _ in targets})} questions in {len(p2_batches)} requests", flush=True)
     for batch_targets, _ in p2_batches:
         asks, body = secondary_request(prompt, batch_targets)
         r, used, elapsed, next_ready = _post_paced(body, args.paid, per_minute, next_ready)
         for qid, keys in asks:
-            ans, by_label, grouped = got[qid]["answer"], {p["label"]: p for p in got[qid]["answer"]["parts"]}, {}
-            for k, (label, topic_code) in keys.items():
-                grouped.setdefault(label, {})[topic_code] = round(r["answers"][k]["noul"], 2)
-            for label, probs in grouped.items():
-                part, main = by_label[label], by_label[label].get("topic")
-                part["topics_probs"].update({t: v for t, v in probs.items() if v >= 0.05})
-                extras = [t for t, v in sorted(part["topics_probs"].items(), key=lambda x: -x[1]) if v >= 0.5 and t != main]
-                part["topics"], part["extra_checked"] = ([main] if main else []) + extras, True
-            ans["on_course"] = derive_on_course([(p.get("topic"), 1) for p in ans["parts"]])
+            merge_pass2(got[qid]["answer"], keys, r["answers"])
             got[qid]["pass2_usage"], got[qid]["pass2_of"] = r.get("usage"), len(batch_targets)
         save_json(path, got)
         print(f"  pass2 {len(batch_targets)} qs: {elapsed:.0f}s, {used} tokens", flush=True)
