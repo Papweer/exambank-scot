@@ -50,7 +50,7 @@ Not on the current course: its earlier courses' content.
 - `OFF.lasers` — Lasers (stimulated emission)
 - `OFF.dosimetry` — Dosimetry (absorbed dose, equivalent dose, radiation weighting factor, half-value thickness, background radiation, radiation safety)
 - `OFF.radioactivity_basic` — Radioactivity (activity, half-life, alpha, beta and gamma properties: now National 5)
-- `OFF.ac_capacitor_frequency` — Capacitors in a.c. circuits (current against frequency in capacitive and resistive circuits)
+- `OFF.ac_capacitor_frequency` — Resistors and capacitors in a.c. circuits (current against frequency in capacitive and resistive circuits)
 - `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: vectors, suvat, projectiles, momentum, impulse, a.c.,
