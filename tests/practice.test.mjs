@@ -387,9 +387,13 @@ web("the calculator goes where it is let go, held by its handle or its tab", { a
   await to(TAB, out);
   assert.ok(under(await calc(page), out), "let go over the question, it floats there");
   assert.equal((await boxes(page, ".pr-wtab")).length, 1, "and its tab is gone");
-  await to(GRIP, [beside.left + 80, beside.top + 16]);
+  for (const x of [beside.left + beside.width / 3, beside.right - 20]) {
+    await to(GRIP, [x, beside.top + 16]);
+    assert.ok(under(await calc(page), [x, beside.top + 16]) && near(await question(page), beside), "and over its heading, which has no tabs to join");
+  }
+  await to(GRIP, [beside.left + 20, beside.top + 200]);
   const left = await calc(page), q = await question(page);
-  assert.ok(left.right <= q.left && left.left >= 0, `docked on the left, let go at that end of the question's heading: ${JSON.stringify([left, q])}`);
+  assert.ok(left.right <= q.left && left.left >= 0, `docked on the left, pushed past the screen's edge: ${JSON.stringify([left, q])}`);
   assert.equal((await boxes(page, ".pr-wtab")).length, 1, "alone there, with no tab");
   await to(SHEET_TAB, middle(left));
   await settled(page);

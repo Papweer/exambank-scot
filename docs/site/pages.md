@@ -623,8 +623,8 @@ as Casio's fx-991CW+ UK does in its Calculate app, with that calculator's settin
   sheet needs whichever is in front, with the calculator in the middle.
 - **From one to the other.** A click on the handle docks or floats it. Dragged by the handle or the tab (`calcDrag`), it comes
   loose, and where it's let go decides:
-  - Over the strip across a section's top (its tabs, or the question's head), it docks. Among tabs it becomes one. At
-    either end of them (`CALC_END`), or on either half of the question's, it has a section of its own on that side.
+  - Over a section's tabs, it docks as one of them. At either end of their strip (`CALC_END`), it has a section of its
+    own on that side. The question has no tabs, so its head doesn't take it.
   - A floating one stops at the screen's edge. Pushed on past it by `CALC_PUSH` px, it docks on that side.
   - Anywhere else, it floats there.
   - With no room for another section, it goes where a sheet would (`winDropped`).

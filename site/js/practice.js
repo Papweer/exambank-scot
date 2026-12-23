@@ -1159,13 +1159,13 @@ function winDragStart(d) {
 }
 // What a point was over as the drag began: {i, tab: the kind it would go before, or null for the end} or {i, side: 0
 // before, 1 after}, i a section, the question's with its answer. Never what is there now, which moves as the pointer does:
-// a place would come and go under it. The calculator can float anywhere else, so only the strip across a section's top
-// takes it, its ends (CALC_END) for a section of its own
+// a place would come and go under it. The calculator can float anywhere else, so only a section's tabs take it,
+// the ends of their strip (CALC_END) for a section of its own
 function winOver(d, x, y) {
   const work = $(".pr-work").getBoundingClientRect();
   if (y < work.top - 24 || y > work.bottom + 24) return null;
   const i = Math.max(0, d.places.findLastIndex(p => p.left <= x)), p = d.places[i], across = (x - p.left) / (p.right - p.left), calc = d.kind === "calc";
-  if (calc && (y < p.top || y > p.foot)) return null;
+  if (calc && (p.q || y < p.top || y > p.foot)) return null;
   if (p.q) return { i, side: across < 1 / 2 ? 0 : 1 };
   if (calc && (x < p.left + CALC_END || x > p.right - CALC_END)) return { i, side: x < p.left + CALC_END ? 0 : 1 };
   if (y <= p.foot) { const tab = p.tabs.find(t => t.id !== d.id && x < t.mid); return { i, tab: tab ? winKind(tab.id) : null }; }
@@ -1236,7 +1236,7 @@ document.addEventListener("keydown", ev => { if (winDrag?.on) { ev.preventDefaul
 // ---------- the calculator's window ----------
 // Docked it is a window as the others are, with no tab while it is alone in its section; floating (always so where the page
 // is narrow) the same element lies over the page, resized by its corners. Dragged by its handle or its tab, it comes loose
-// and floats where it is let go; over the strip across a section's top, or pushed on past the screen's edge, it docks: the
+// and floats where it is let go; over a section's tabs, or pushed on past the screen's edge, it docks: the
 // windows make room at once, round a place held for it (CALC_PLACE), as it is still being dragged. calcAt, kept in the
 // browser: {float, x, y, w}, px, where it last floated (none yet: calcFirst). A phone's has one place, and is only dragged down, to close it
 const CALC_LEAST = 280, CALC_MOST = 440, CALC_PUSH = 24, CALC_END = 40, CALC_SHUT = 80, CALC_PLACE = "calc-place";   // px: its widths, floating and docked; how far past the edge docks it; a strip's ends; how far down closes a phone's
