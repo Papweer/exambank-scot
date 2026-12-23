@@ -79,8 +79,8 @@ const BASE = {
   kinds: {},                                               // a question kind's name (else KIND_NAMES)
   // the command words a question asks with (the SQA's in the sciences), those asking for the same thing as one: [id,
   // what Browse calls them]; which ones each part asks with is the index's `commands` (pipeline/tools/sitequestion.ts).
-  // commandFilter: whether Browse offers them (not where they repeat the kinds, or most questions have none)
-  commandFilter: true,
+  // commandFilter: whether Browse offers them (only where they say more than the kinds do)
+  commandFilter: false,
   commands: [["calculate", "Calculate or determine"], ["state", "State, name or identify"], ["explain", "Explain or justify"],
              ["show", "Show that"], ["describe", "Describe"], ["suggest", "Suggest or predict"], ["draw", "Sketch or draw"],
              ["compare", "Compare"]],
@@ -379,6 +379,7 @@ const FAMILIES = {
     },
   },
   geography: {
+    commandFilter: true,
     commands: [["describe", "Describe"], ["explain", "Explain, give reasons or account for"], ["match", "Match"],
                ["evidence", "Give map evidence"], ["advantages", "Advantages and disadvantages"],
                ["discuss", "Discuss, evaluate or comment"], ["analyse", "Analyse"], ["suggest", "Suggest"],
@@ -387,7 +388,6 @@ const FAMILIES = {
     booklet: { ...SOCIAL_BOOKLET, ...GEOGRAPHY_MS },
   },
   history: {
-    commandFilter: false,
     commands: [["describe", "Describe"], ["explain", "Explain the reasons"], ["judgement", "To what extent / How important"],
                ["usefulness", "Evaluate the usefulness"], ["compare", "Compare"], ["fully", "How fully"],
                ["interpretations", "How much do sources reveal"], ["analyse", "Analyse or in what ways"]],
@@ -396,7 +396,6 @@ const FAMILIES = {
     booklet: { ...SOCIAL_BOOKLET, ...HISTORY_MS },
   },
   business: {
-    commandFilter: false,
     commands: [["identify", "Identify, state or define"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain"],
                ["compare", "Compare or distinguish"], ["discuss", "Discuss, evaluate or analyse"], ["justify", "Justify"],
                ["calculate", "Calculate"], ["draw", "Draw"]],
@@ -405,7 +404,6 @@ const FAMILIES = {
     ...WRITTEN_BOOKLETS,
   },
   social: {
-    commandFilter: false,
     commands: [["identify", "Identify, state or give"], ["describe", "Describe"], ["explain", "Explain"], ["analyse", "Analyse"],
                ["evaluate", "Evaluate"], ["judgement", "To what extent / Do you agree"]],
     kinds: { recall: "Recall", describe: "Describe", explain: "Explain", apply: "Apply to a case", analyse: "Analyse", evaluate: "Evaluate",
@@ -413,14 +411,12 @@ const FAMILIES = {
     ...WRITTEN_BOOKLETS,
   },
   food_textiles: {
-    commandFilter: false,
     commands: [["identify", "Identify, state or give"], ["describe", "Describe"], ["explain", "Explain"], ["evaluate", "Evaluate"],
                ["analyse", "Analyse"], ["calculate", "Calculate"]],
     kinds: { recall: "Recall", describe: "Describe", explain: "Explain", evaluate: "Evaluate", analyse: "Analyse", calculate: "Calculation" },
     ...WRITTEN_BOOKLETS,
   },
   expressive: {
-    commandFilter: false,
     commands: [["identify", "Identify, select or give"], ["describe", "Describe"], ["explain", "Explain"], ["comment", "Comment"],
                ["analyse", "Analyse"], ["evaluate", "Evaluate"]],
     kinds: { recall: "Recall", describe: "Describe", explain: "Explain", comment: "Comment on a work", studied: "Works studied",
@@ -435,7 +431,6 @@ const FAMILIES = {
     ...WRITTEN_BOOKLETS,
   },
   languages: {
-    commandFilter: false,
     commands: [["identify", "Identify or give"], ["describe", "Describe"], ["explain", "Explain"], ["suggest", "Suggest"],
                ["analyse", "Analyse"], ["evaluate", "Evaluate"], ["discuss", "Discuss"], ["translate", "Translate"], ["write", "Write"]],
     kinds: { understanding: "Understanding", analysis: "Analysis", evaluation: "Evaluation", background: "The Roman world",

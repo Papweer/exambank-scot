@@ -306,7 +306,7 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 | Marks | Lowest and highest, two lists of the marks questions are worth. By the whole question, not its parts | The question | Always |
 | Years | Lowest and highest, two lists of the years there are papers for, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
 | Relationships used | Typeset chips, a column per unit, a find box | Along All filters' bottom | The course has relationships |
-| Command words | Chips | What it covers | The family offers them (`commandFilter`) |
+| Command words | Chips | What it covers | The family offers them (`commandFilter`): Geography only |
 | Course version | Chips | Where it comes from | Several series |
 | Your paper | Chips | Your paper and practice | Always |
 | Your practice | Chips | Your paper and practice | Always |
