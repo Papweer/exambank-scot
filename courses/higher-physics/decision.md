@@ -31,7 +31,7 @@ TOPIC LIST
 - `PW.interference`: Coherence, phase and path difference, constructive and destructive interference, and gratings (d sin θ = mλ, a slit spacing from lines per millimetre).
 - `PW.spectra`: The Bohr model (ground state, energy levels, ionisation, zero potential energy), emission, absorption and continuous spectra, E₂ − E₁ = hf, and the absorption lines in sunlight as evidence for the Sun's atmosphere.
 - `PW.refraction`: Refractive index, the changes in speed, wavelength and frequency, critical angle and total internal reflection, and dispersion.
-- `ELEC.ac`: Peak and r.m.s. values, oscilloscope traces with their volts per division and time base, and a.c. frequency.
+- `ELEC.ac`: Peak and r.m.s. values, oscilloscope traces with their volts per division and time base, and a supply's frequency found from its trace.
 - `ELEC.circuits`: Analysing circuits of resistors: series and parallel combinations, potential dividers and electrical power. A part about another topic that uses one of these as a single step, as National 5 taught it, doesn't need it.
 - `ELEC.emf`: EMF, terminal potential difference, lost volts, internal resistance, short-circuit current, and graphs of V against I.
 - `ELEC.capacitors`: C = Q/V, the charge stored by a constant charging current, the energy a capacitor stores as the area under a charge–p.d. graph, and charging and discharging: current and p.d. against time and the effect of R and C.
@@ -46,20 +46,50 @@ TOPIC LIST
 - `OFF.lasers`: Stimulated emission.
 - `OFF.dosimetry`: Absorbed and equivalent dose, radiation weighting factors, half-value thickness, background radiation and radiation safety.
 - `OFF.radioactivity_basic`: Activity, half-life, and the properties of alpha, beta and gamma radiation (now National 5).
-- `OFF.ac_capacitor_frequency`: How the current in a capacitive or resistive circuit varies with frequency.
+- `OFF.ac_capacitor_frequency`: The effect of changing the supply's frequency on the current in a resistor, a lamp or a capacitor, no effect included.
 - `OFF.other`: Rutherford's alpha-particle scattering, and a wave's basic properties taught at National 5 (a wave's energy and its amplitude, the definitions of period and amplitude).
 
 CHALLENGING
 
-Usually not challenging:
-- Standard calculations using the relationships sheet (including multi-step chains when every step is routine), "show that" calculations, or substituting into a relationship printed in the question. Standard cases of traps stay not challenging (weight component down a slope on its own, grating spacing from lines per millimetre).
-- Reading or choosing standard taught graphs, plotting results with a line of best fit, or verifying a proportional or inverse-square law from a table.
-- Direct single-fact recall, naming standard effects or particles, standard multiple-choice statements, and rehearsed explanations (cushioning increasing contact time, wavefront Doppler shift).
+Not challenging: what most or many candidates manage, year after year.
+- A calculation with the relationships sheet in a standard situation: equations and graphs of motion, a projectile's components, range and times, weight and Newton's second law in a straight line, work, energy and power, momentum (a velocity after a collision, showing a collision inelastic), gravitational force, time dilation and length contraction, the Doppler effect, redshift and Hubble's law, orders of magnitude, the energy released in a nuclear reaction, photon energy and frequency, energy levels (an energy difference, the number of lines), refraction (a refractive index, a speed in a medium, a critical angle), path difference and gratings, irradiance by the inverse-square law, resistor networks, EMF, lost volts and internal resistance, peak and r.m.s. values and oscilloscope settings, capacitors (charge, energy, capacitance), a mean and its random uncertainty. A long chain counts when its steps are the usual ones. So do the standard cases of the traps listed under Challenging: the component of a weight down a slope on its own, and a grating's slit spacing from its lines per millimetre.
+- "Show that" calculations.
+- A relationship that the question prints, substituted or rearranged.
+- A graph of a kind the course teaches, read or chosen (a velocity–time graph from an acceleration–time one, EMF and internal resistance from V against I); drawing a graph from results: suitable scales, labelled axes, the points plotted and a line of best fit through them; showing a proportional or inverse-square relationship from a table.
+- Naming or identifying: the Doppler effect, time dilation, fusion, a fermion, baryon or meson, the weak force, dark energy, the photovoltaic effect, an element from its atomic number, a standard effect of temperature or of a darkened room.
+- Multiple-choice statements on standard content (stellar objects, the expanding Universe, coherent waves, wave–particle duality, metals, insulators and semiconductors).
+- An explanation candidates practise as a set answer and most give: how cushioning reduces a force (a longer time of contact), why the observed frequency rises in terms of wavefronts.
+- A well-known definition: EMF, acceleration, irradiance, a fundamental particle.
 
-Challenging (verified multi-year patterns and traps):
-- Open-ended questions ("Using your knowledge of physics, comment on …"): always.
-- Practical and uncertainty tasks: describing a method (mandatory experiments included), suggesting an improvement, uncertainties beyond a mean and random uncertainty (dominant percentage uncertainty, converting percentage to absolute, systematic uncertainty), taking a gradient from the line with axis prefixes/powers of ten to find a constant, or interpreting an unfamiliar graph.
-- Exact definitions and physics explanations: coherence, critical angle, a.c., elastic/inelastic collisions, conservation of momentum, work function, Bohr model and spectra (emission vs absorption, Sun's absorption lines, colour and peak wavelength), photoelectric effect (photons per second, irradiance, stopping/reversed supply), band theory (LEDs, photodiodes, solar cells, bias), interference and gratings, dark matter and Olbers' paradox, charged-particle fields and accelerators, and "State … Justify" parts (especially when a quantity doesn't change).
-- Precision sketches and graph comparisons: velocity–time or force–time graphs through a collision, capacitor charging/discharging curves with values, blackbody radiation curves for a changed temperature, ray paths through prisms or blocks, transit light curves, and field patterns.
-- Calculations whose marks turn on an unguided trap: reversing velocity or sign conventions, height not from launch point, forces with friction/tension/lifts or relative speed, vector direction needed as well as magnitude, squared-factor scaling, ray angles from the surface or internal reflection, changing circuit currents or opposing sources, unprompted prefix/unit conversions (axis prefixes, time in years, kΩ with mF), reading a threshold intercept from a graph, or finding the force on one object from the other object's momentum change.
-- Look-alike questions asking something different from the familiar version (absorption answered as emission, photodiode as LED, photon energy where electron kinetic energy is usual).
+Challenging: the kinds of task only some or a few candidates manage, year after year.
+- An open-ended question: always.
+- Practical work:
+  - describing a method, the course's mandatory experiments included (acceleration down a slope with light gates, verifying the inverse-square law, measuring EMF by opening the switch, the period of a pendulum by timing several swings, a refractive index from a graph of sin i against sin r);
+  - suggesting an improvement or an alteration to an experiment;
+  - uncertainties beyond a mean and its random uncertainty: which percentage uncertainty matters, a percentage made absolute, a systematic uncertainty and how it shows;
+  - a gradient taken from the line, not from data points, with an axis's ×10ⁿ or millimetres allowed for, and a constant found from it (g, Planck's constant, a spring constant, Young's modulus);
+  - a graph the course doesn't use (R against 1/I, a transmission spectrum), or why a source is or isn't a point source.
+- A definition or statement that must be exact: coherence, critical angle, alternating current, an elastic or inelastic collision (total kinetic energy), the conservation of momentum (total momentum, no external forces), work function, the features of the Bohr model, what beta decay was evidence for.
+- An explanation in words, above all:
+  - the photoelectric effect: why it's evidence for the particle model; irradiance as photons per second (more photoelectrons, not faster ones); photoelectrons completing a circuit; the supply reversed;
+  - spectra: how emission and absorption spectra are produced, absorption lines in the Sun's spectrum, why some lines are brighter, a transition given with its direction, a star's colour and peak wavelength;
+  - band theory: an LED, a photodiode or a solar cell in terms of bands, conduction in a semiconductor at room temperature, forward and reverse bias, which LEDs light in a circuit;
+  - interference and gratings: the central maximum, counting maxima, the effect of changing a grating, refraction kept apart from diffraction;
+  - the expanding Universe beyond redshift (Olbers' paradox, gravity against the expansion, a galaxy's mass from its stars' orbits);
+  - charged particles: a field pattern between plates, a magnetic field into or out of the page, a cyclotron's alternating voltage, particle accelerators;
+  - mass changed into energy in a nuclear reaction; why irradiance falls with distance from a point source;
+  - a conclusion drawn in words from a graph or data the course doesn't use, linked to the physics (which colours a pigment absorbs).
+- The effect of a change stated and justified ("State … Justify your answer"): the effect is often right, the justification seldom; seeing that something doesn't change is harder still.
+- A calculation whose marks turn on one of these traps:
+  - vectors: velocities that reverse in a collision or a rebound, components added to give a resultant speed, a direction needed as well as a magnitude;
+  - a sign convention through a change of direction, or a height not measured from the launch point;
+  - forces on a slope or in a system, beyond the weight's component on its own: friction added to the component, friction left out of a tension, the tensions in cables holding a load, a balance's reading in an accelerating lift, a velocity relative to another moving observer;
+  - a squared factor through a change (double the speed, four times the height), or a square dropped at substitution;
+  - a ray's angle taken from the surface instead of the normal, the geometry inside a prism, a ray that reflects inside a block;
+  - a circuit where a change alters the current, opposing sources whose p.d.s subtract, a supply's period from how often a lamp flashes;
+  - a conversion the candidate must notice for themselves (a prefix on a graph's axis, a time in years). A conversion every question of its kind needs, such as lines per millimetre, isn't a trap;
+  - a quantity asked for one object of an interaction that comes from the other object's values: the force car X exerts on car Y comes from car Y's change in momentum;
+  - two prefixed values combined (kΩ with mF in a charging time);
+  - the threshold frequency read from a graph of kinetic energy against frequency (its intercept), or used to find a work function.
+- A sketch or diagram marked for its precision: a velocity–time or force–time graph through a collision, a capacitor's charging or discharging curves with their values, a line added to a given graph for a changed condition (a hotter star's curve), a dip in brightness during a transit, a field pattern, a ray's path through a prism or a block.
+- A question like a familiar one but asking something else, which candidates answer with the familiar answer (an absorption spectrum answered as emission, a photodiode or solar cell as an LED, a photon's energy where the electron's kinetic energy is usual).

@@ -7,6 +7,7 @@ What a pupil already knows from National 5 Biology needs no topic: cell structur
 - Selection, gene transfer and speciation are `DNA.evolution`; the bottleneck effect and loss of genetic diversity are `SUS.threats`. Gene duplication is `DNA.mutations`.
 - Growth phases, media and cell counts are `MET.culture`; mutagenesis and recombinant strains are `MET.genetic_control`.
 - Field trials, inbreeding and F1 hybrids are `SUS.breeding`; weeds, pests and pesticides are `SUS.crop_protection`. A field trial's treatments, replicates and randomisation are `SUS.breeding`, not only `SKILLS.design`.
+- Reading a phylogenetic tree, or comparing sequences to tell how closely species are related, is `DNA.genomics`, not only `SKILLS.data`. A phase of growth, or a viable count told from a total count, is `MET.culture`.
 - Altruism and kin selection are `SUS.social`; parasites and mutualism are `SUS.symbiosis`.
 
 The older papers (Old Higher 2007–2015, Revised Higher 2012–2015 and the first CfE Higher 2015–2018) were set for earlier courses. Still on the current course, though they may look old: PCR, alternative splicing, stem cells and their ethics, molecular clocks, the circulation of fish, amphibians and reptiles, dormancy and migration, growth phases, recombinant yeast, field trials, F1 hybrids, animal welfare, social insects, habitat corridors and invasive species.
@@ -54,12 +55,18 @@ TOPIC LIST
 CHALLENGING
 
 Usually not challenging:
-- Recall of the main structures and processes in their usual words, the type of selection or mutation from a description, the three domains and the stages of PCR.
-- A value read from a graph or table, a simple average, ratio or percentage, and a graph drawn from given results.
+- One thing named or chosen: a structure, enzyme, molecule, stage, process, type of mutation, selection, symbiosis or behaviour, or a term from its description, and a multiple-choice statement on standard content.
+- Extended writing ("Write notes on …"), whatever its topic or marks.
+- A variable to control, a control's purpose, why treatments are randomised, and a fault particular to the method with its remedy (light kept out, a dark room).
+- A value, a duration or a phase read from a graph, table or phylogenetic tree, a prediction from a trend, a graph drawn from results, and a trend described with its values.
+- A ratio, a percentage, how many times greater, or a number of molecules after cycles of PCR.
+- Evidence picked from data to support a statement the question gives, such as an animal being a conformer.
 
 Challenging:
-- Planning and evaluating: why a step or a control was used, how to improve validity, the independent variable named exactly, or an error's effect.
-- Extended responses, and marks that need the exact term: RuBisCO, RuBP, 3PG and G3P, hydrogen ions and ATP synthase, acetyl coenzyme A, NADH, splice-site, restriction endonuclease, selectable marker, or a behavioural indicator of poor welfare.
-- An explanation that links several ideas: horizontal gene transfer and fast evolution, a regulator's higher costs, why fragments lose species, or why inbreeding reduces vigour.
-- A calculation beyond a simple percentage or ratio: a percentage change from a graph, a rate from combined data, or a number after several cycles or doublings.
-- A trend described with both variables and their values, or a conclusion that must use all the data.
+- A short "Explain" or "Suggest why" that must link a cause to its biological effect, in one or two marks, whether the setting is taught or new: how a barrier leads to new species, why a mutation matters in evolution, how temperature changes metabolic rate, why regulators need fast diffusion, what a product or an inhibitor does to a pathway, how a bottleneck lowers genetic diversity, or why food from animals costs food security.
+- A function or a process described rather than named: the role of tRNA, an origin of replication or a selectable marker, alternative RNA splicing, how a cell differentiates, or how a mutation has occurred.
+- A meaning or a pair of features that needs every part: an invasive species, a naturalised species, a social hierarchy, or the components of species diversity.
+- One reason, advantage or benefit that must be exact: why F1 hybrids aren't bred together, why an artificial chromosome is used in place of a plasmid, an ethical reason for using embryonic stem cells, living in a hierarchy, or what each partner gains.
+- An experiment's reliability improved (repeats of the whole investigation), its dependent variable named exactly, why a measurement is given per kilogram or as a percentage, or how a design allowed for variability.
+- A conclusion drawn from the results in the candidate's own words, linking both variables.
+- An average change per unit (per °C, per month, per µM), or a calculation that scales up, combines two sources or changes units.

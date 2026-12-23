@@ -16,7 +16,7 @@ Most parts need one topic. A part needs a second topic when a pupil who has lear
 
 SKILLS TOPICS
 
-A part needs a `SKILLS` topic when a mark tests that skill. The main topic is still a content topic whenever any mark needs something the course teaches, even when most of the marks test the skill: an explanation of a result, or a conclusion that uses the course's content. A part has a skill as its main topic only when none of its marks needs the course's content: a value read from a graph, a mean, a control any experiment would have.
+A part needs a `SKILLS` topic when a mark tests that skill. The main topic is still a content topic whenever any mark needs something the course teaches, even when most of the marks test the skill: an explanation of a result, or a conclusion that uses the course's content. An experiment on something the course teaches has that content as its main topic and the skill beside it, even when every mark is for the method, the processing or an improvement: verifying a law, measuring a quantity the course defines. A part has a skill as its main topic only when its question isn't about any topic in TOPIC LIST, or when its marks would be the same whatever the experiment was about: a value read from a graph, a mean, an uncertainty, a control any experiment would have.
 
 OFF TOPICS
 

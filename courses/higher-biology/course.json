@@ -23,5 +23,6 @@
  "exam_format": 2027,
  "sample": {"q": "The apparatus used to determine the energy stored in a foodstuff is a",
             "options": ["calorimeter", "respirometer", "klinostat", "gas burette."], "answer": "A", "changed": "D"},
- "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"],
+ "challenging_threshold": 0.3
 }

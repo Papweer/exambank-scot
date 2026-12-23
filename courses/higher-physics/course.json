@@ -29,5 +29,6 @@
  "exam_format": 2027,
  "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
             "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
- "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+ "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"],
+ "challenging_threshold": 0.3
 }
