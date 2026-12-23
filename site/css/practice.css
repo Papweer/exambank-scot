@@ -116,7 +116,9 @@
 }
 /* the calculator (calculator.css) in its window, docked or, with nothing behind it, over the page */
 .pr-calcwin { container-type: size; padding: 4px var(--pad) var(--pad); }
+.pr-calcwin.alone { grid-row: 1 / 3; padding-top: var(--pad); border-radius: var(--r-panel); }   /* (no tab over it) */
 .pr-work > .pr-calcwin.floats { position: fixed; z-index: var(--z-float); margin: 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
+.floats.lands { opacity: .55; }                            /* (held over where it would dock, which shows through) */
 .floats > .calc { --edge: 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent), 0 3px 8px #0003, 0 16px 40px #0005; }
 .pr-calcwin:not(.floats) :is(.calc-mark, .calc-corner) { display: none; }
 /* dragged by its tab (practice.js, winDrag): the tab under the pointer, and where it would go. Tabs with more

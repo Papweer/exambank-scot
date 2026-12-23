@@ -577,6 +577,7 @@ on either side of the question or the paper, under the run bar.
   in proportion beside the scheme. A sheet larger than A4 (a map) counts as A4, and takes what is left over. The widths
   come from the pages' printed widths (`winPt`), not from the room they have, so a fold never undoes itself.
 - **Dragging** (`winDrag`). Where the page is wide, a window is dragged by its tab.
+  The calculator's tab has a drag of its own (below).
   The tab follows the pointer, and the windows and the question slide at once to where they would be with it let go
   there, with an outline round its section or its tab. Letting go changes nothing more; elsewhere, all goes back.
   - Where the pointer is counts against the places as the drag began (`places`), not as shown, so that a place moving
@@ -612,12 +613,18 @@ as Casio's fx-991CW+ UK does in its Calculate app, with that calculator's settin
   resized by its bottom left corner, which is marked, or with a mouse by any corner. It keeps within `calcRoom`, no
   narrower than `CALC_LEAST`. It first opens clear of the Draw button (`calcFirst`), and then where it was left (`calcAt`,
   `qb-calculator`).
-- **Docked**, it's a window as the others are, of the kind `calc`, at first in a section of its own. The section is as
+- **Docked**, it's a window as the others are, of the kind `calc`, at first in a section of its own. It has a tab only
+  while it shares its section (`calcAlone`), and its handle always. The section is as
   wide as the calculator's height makes it (`calcWide`), up to `CALC_MOST`. Sharing one with a sheet, it's as wide as the
   sheet needs whichever is in front, with the calculator in the middle.
-- **From one to the other.** A click on the handle docks or floats it. Dragged by the handle, a docked one comes loose,
-  and a floating one stops at the screen's edge: pushed on past it by `CALC_PUSH` px it docks on that side.
-  The windows make room before it's let go, round a place held for it (`CALC_PLACE`), and Esc puts all back.
+- **From one to the other.** A click on the handle docks or floats it. Dragged by the handle or the tab (`calcDrag`), it comes
+  loose, and where it's let go decides:
+  - Over the strip across a section's top (its tabs, or the question's head), it docks. Among tabs it becomes one. At
+    either end of them (`CALC_END`), or on either half of the question's, it has a section of its own on that side.
+  - A floating one stops at the screen's edge. Pushed on past it by `CALC_PUSH` px, it docks on that side.
+  - Anywhere else, it floats there.
+  - With no room for another section, it goes where a sheet would (`winDropped`).
+  - The windows make room before it's let go, round a place held for it (`CALC_PLACE`), which shows through it. Esc puts all back.
 - **One element.** It's the same element floating and docked, and it's never moved in the document during a drag, as that
   ends a finger's drag.
 - **Narrower than 1024 px** it always floats. On a phone it has one place, at the screen's foot and over the bars, as

@@ -294,12 +294,53 @@ web("the calculator docks when it is pushed past the edge, not when it is only n
   });
   const docked = await calc(page), q = await question(page);
   assert.ok(docked.left >= q.right && docked.right <= 1400 && docked.bottom <= 900, `beside the question: ${JSON.stringify([q, docked])}`);
+  assert.equal((await boxes(page, ".pr-wtab")).length, 0, "no tab while it is alone");
   await reload(page);
   await page.click(CALC);
   assert.ok(near(await calc(page), docked), "docked again after a reload");
   await page.click('[data-act="pr-calcgrip"]');
   assert.ok(near(await question(page), alone), "its handle floats it");
   assert.ok(near(await calc(page), parked), "where it last floated");
+});
+
+web("the calculator goes where it is let go, held by its handle or its tab", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
+  const GRIP = '[data-act="pr-calcgrip"]', TAB = '[data-act="pr-tab"][data-v="calc"]', SHEET_TAB = '[data-act="pr-tab"][data-v="datasheet"]';
+  const to = async (sel, [x, y], hold) => { const [a, b] = middle((await boxes(page, sel))[0]); await drag(page, sel, x - a, y - b, hold); };
+  const under = (c, [x, y]) => x > c.left && x < c.right && y >= c.top - 2 && y < c.top + 30;
+  await page.click('[data-act="pr-start"]');
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "A train consists", SHEET);
+  await page.click('[data-act="pr-sheet"][data-v="datasheet"]:visible');
+  await shows(page, "DATA SHEET");
+  await page.click(CALC);
+  await calc(page);
+  const beside = await question(page), [strip] = await boxes(page, ".pr-whead"), [name] = await boxes(page, SHEET_TAB);
+  const over = [strip.left + strip.width / 2, strip.bottom + 60];
+  await to(GRIP, over);
+  assert.ok(under(await calc(page), over), "it floats over a sheet");
+  assert.ok(near(await question(page), beside), "and nothing makes room");
+  await to(GRIP, [name.right + 40, middle(name)[1]]);
+  await settled(page);
+  assert.equal((await boxes(page, ".pr-wtab")).length, 2, "a tab beside the sheet's, let go among the tabs");
+  const [panel] = await boxes(page, ".pr-calcwin"), out = [beside.left + 400, beside.top + 200];
+  assert.ok(inside(await calc(page), panel), "and in its section");
+  await to(TAB, out, async () => {
+    assert.ok(under(await calc(page), out), "its tab brings it with the pointer");
+    await page.keyboard.press("Escape");
+  });
+  assert.ok(inside(await calc(page), panel), "Esc puts it back");
+  await to(TAB, out);
+  assert.ok(under(await calc(page), out), "let go over the question, it floats there");
+  assert.equal((await boxes(page, ".pr-wtab")).length, 1, "and its tab is gone");
+  await to(GRIP, [beside.left + 80, beside.top + 16]);
+  const left = await calc(page), q = await question(page);
+  assert.ok(left.right <= q.left && left.left >= 0, `docked on the left, let go at that end of the question's heading: ${JSON.stringify([left, q])}`);
+  assert.equal((await boxes(page, ".pr-wtab")).length, 1, "alone there, with no tab");
+  await to(SHEET_TAB, middle(left));
+  await settled(page);
+  assert.equal((await boxes(page, ".pr-wtab")).length, 2, "a sheet let go on it shares its place");
+  await page.click('[data-act="pr-close"][data-v="datasheet"]');
+  assert.ok(near(await calc(page), left), "and closed, leaves it as it was");
 });
 
 web("a docked calculator is a tab beside a sheet, nothing moves from one to the other, and it is pulled out by a finger", { at: SET, ...IPAD, browser: "chromium" }, async page => {
@@ -339,8 +380,8 @@ web("a docked calculator is a tab beside a sheet, nothing moves from one to the 
   await gone(page, '.pr-wtab[data-v="relationships"]');
   await page.tap('[data-act="pr-tab"][data-v="calc"]');
   await settled(page);
-  const [x, y] = middle((await boxes(page, '[data-act="pr-calcgrip"]'))[0]);
-  await touches(page, [[[x, y], [x - 400, y + 20]]]);
+  const [x, y] = middle((await boxes(page, '[data-act="pr-tab"][data-v="calc"]'))[0]);
+  await touches(page, [[[x, y], [x - 400, y + 60]]]);
   const out = await calc(page);
   assert.ok(Math.abs(out.left + out.width / 2 - (x - 400)) < 12, `under the finger: ${JSON.stringify(out)}`);
   await page.click('[data-act="pr-close"][data-v="datasheet"]');   // (not a tap: Chromium gives no click for the first one after a flick)
