@@ -109,7 +109,7 @@ function renderEdit(main, id) {
       return;
     }
     if (ED.q) { txEnd({ keepSel: false, quiet: true }); edDraftFlush(); }   // (a text being typed in ends with its question)
-    Object.assign(ED, { part: null, placing: false }); DT.top = false; DT.more = null;
+    Object.assign(ED, { part: null, lastPart: null, placing: false }); DT.top = false; DT.more = null;
     edOpen(id);
     ED.back ||= e.local ? { page: "library", mine: true, name: "My questions" } : { page: "question", arg: id, name: "The question" };
   }

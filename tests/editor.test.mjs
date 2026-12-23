@@ -6,6 +6,7 @@ const STILL = { context: { reducedMotion: "reduce" } };   // no smooth scrolling
 const edit = id => `higher-physics/edit/${id}`, question = id => `higher-physics/question/${id}`;
 const QUESTION = ".main .sheet:visible", STEM = '.ed-block[data-key="stem"]';
 const part = k => `.ed-block[data-key="${k}"]`;
+const PANEL = ".ea-side", topicOf = k => `[data-dt-act="topic"][data-k="${k}"]`;
 const FRICTION = "The effects of friction can be ignored.";
 
 // the words drawn in what `sel` finds, each with its box in shares of its own sheet's width
@@ -413,13 +414,15 @@ web("an option deleted is emptied to type in again, and copied without its lette
   assert.equal(await letters(), "ABCDE", "each letter once, after a paste");
 });
 
-web("deleting the right answer's row asks for the answer again", { ...STILL, at: edit("modern_2015_p1_q3") }, async page => {
+web("deleting the right answer's row asks for the answer again, until one is selected in the panel", { ...STILL, at: edit("modern_2015_p1_q3") }, async page => {
   await press(page, page.locator(`${STEM} .table .run`).first());
   await page.click('[data-bar="r"][data-k="1"]');
   await page.click('[data-bar="r"][data-k="1"]');
   await page.click('.pop [data-tb="delrow"]');
-  await page.click('[data-dt-act="top"]');
-  await shows(page, "No correct answer selected", ".dt-win");
+  await shows(page, "No correct answer selected", PANEL);
+  await page.click(`${PANEL} [data-ed="answer"][data-v="B"]`);
+  await gone(page, `${PANEL} .dt-warn`);
+  assert.equal(await page.locator(".ed-answer [aria-checked=true]").innerText(), "B", "the page's answer is the panel's");
 });
 
 web("zooming the editor moves nothing on its sheets", { ...STILL, at: edit(TRAIN) }, async page => {
@@ -723,8 +726,9 @@ web("an essay's criteria each have marks, kept in its copy and marked by in Prac
 });
 
 web("a writing task its grid marks is finished as it is, and takes marking of its own", { ...STILL, at: "higher-french/edit/modern_2026_p2_q1" }, async page => {
-  await shows(page, "20 marks", ".dt-topline");
-  assert.doesNotMatch(await page.locator(".dt-topline").innerText(), /to finish/);
+  await page.waitForSelector(`${PANEL} ${marksField("q")}`);
+  assert.equal(await page.locator(`${PANEL} ${marksField("q")}`).inputValue(), "20");
+  assert.doesNotMatch(await page.locator(PANEL).innerText(), /to finish/);
   await page.click('[data-pt="marking"]');
   await typing(page);
   await page.keyboard.type("Says what the work was.");
@@ -732,7 +736,52 @@ web("a writing task its grid marks is finished as it is, and takes marking of it
   await save(page);
   await reload(page);
   await shows(page, "Says what the work was.", ".ed-msblock");
-  assert.doesNotMatch(await page.locator(".dt-topline").innerText(), /to finish/);
+  assert.doesNotMatch(await page.locator(PANEL).innerText(), /to finish/);
+});
+
+web("a question of no parts has its details at hand, and its topic found by typing", { ...STILL, at: "higher-history/edit/modern_2026_p2_q1" }, async page => {
+  const topic = page.locator(`${PANEL} ${topicOf("q")}`), find = async words => {
+    await topic.click();
+    await page.keyboard.type(words);
+    await page.keyboard.press("Enter");
+    await gone(page, ".pop");
+  };
+  await shows(page, "The medieval church", `${PANEL} ${topicOf("q")}`);
+  await topic.click();
+  await page.keyboard.press("Enter");                        // nothing typed, then nothing found: the topic it has stays
+  await page.keyboard.type("no such topic");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await gone(page, ".pop");
+  await shows(page, "The medieval church", `${PANEL} ${topicOf("q")}`);
+  await find("succession");
+  await shows(page, "Succession problem, 1286–1292", `${PANEL} ${topicOf("q")}`);
+  assert.ok(await topic.evaluate(b => b === document.activeElement), "the keyboard is back on the topic");
+  await topic.click();
+  await page.click('.pop [data-v="GWAR.economy"]');
+  await gone(page, ".pop");
+  await save(page);
+  await reload(page);
+  await shows(page, "Wartime economy", `${PANEL} ${topicOf("q")}`);
+});
+
+web("a question with parts starts with its first marked part's details, each part's topic in its table", { ...STILL, at: edit(TRAIN) }, async page => {
+  await shows(page, "Part (a)", PANEL);
+  assert.equal(await page.locator(`${PANEL} ${marksField("a")}`).inputValue(), "4");
+  await page.click('[data-dt-act="top"]');
+  await page.click(`.dt-win ${topicOf("b.i")}`);
+  await page.click('.pop [data-v="ODU.forces"]');
+  await gone(page, ".pop");
+  await page.keyboard.press("Escape");
+  await gone(page, ".dt-win");
+  await page.click('.ed-orow[data-k="b.i"]');
+  await shows(page, "Part (b)(i)", PANEL);
+  await shows(page, "Forces, energy and power", `${PANEL} ${topicOf("b.i")}`);
+});
+
+web("only the question types a course uses are offered", { ...STILL, at: "higher-french/edit/modern_2026_p2_q1" }, async page => {
+  const types = await page.locator(`${PANEL} select[data-dt="kind"] option`).evaluateAll(l => l.map(o => o.value).filter(Boolean).sort());
+  assert.deepEqual(types, ["evaluation", "translation", "understanding", "writing"]);
 });
 
 web("a number typed out of range keeps the text on its page and readable", { ...STILL, at: edit(TRAIN) }, async page => {

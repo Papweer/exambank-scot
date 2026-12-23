@@ -575,7 +575,7 @@ const PT_OPS = {
 };
 function ptReId(list, next) { for (const o of objectsIn(list)) o.id = next(); }
 function ptShow(key) {                                       // a part's sheets brought into view
-  $(`.ed-block[data-key="${key}"]`)?.scrollIntoView({ block: "nearest", behavior: smooth() });
+  $(`.ed-block[data-key="${key === "q" ? "stem" : key}"]`)?.scrollIntoView({ block: "nearest", behavior: smooth() });
 }
 
 // ---------- which part: a frame's, the one worked on ----------
@@ -862,7 +862,7 @@ function ptPick(key) {                                       // a part picked (i
   if (ET) txEnd({ quiet: true });
   ED.part = key;
   edSelect([]);
-  if (key === "q") { DT.top = true; return edPanels(); }   // (the question's: its details' window)
+  if (key === "q" && !dtOwn(ED.q)) { DT.top = true; return edPanels(); }   // (the question's, with parts: every part's, in the window)
   ptShow(key);
 }
 const PT_OPNAMES = { whole: k => PT_OPS.whole(k), end: () => PT_OPS.addEnd(), parts: () => PT_OPS.addParts(), after: k => PT_OPS.addAfter(k), before: k => PT_OPS.addBefore(k), sub: k => PT_OPS.addSub(k), up: k => PT_OPS.move(k, -1), down: k => PT_OPS.move(k, 1),

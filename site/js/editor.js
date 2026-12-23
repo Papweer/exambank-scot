@@ -497,10 +497,10 @@ function edSchemeSheet(q, keys, first) {
   }
   return sheet;
 }
-function edAnswerCard(q) {                                  // a multiple-choice question's marking: its answer
-  return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The correct answer">${edLetters(q).map((l, i) =>
-    `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${edLetterName(q, l, i)}</button>`).join("")}</div></div>`).firstChild;
-}
+const edAnswerOpts = q => `<div class="answer-opts" role="radiogroup" aria-label="The correct answer">${edLetters(q).map((l, i) =>
+  `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${edLetterName(q, l, i)}</button>`).join("")}</div>`;
+// a multiple-choice question's marking: its answer
+const edAnswerCard = q => html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span>${edAnswerOpts(q)}</div>`).firstChild;
 const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a card) under the bar naming it
   const b = document.createElement("div");
   b.className = `ed-block ${cls}`;
@@ -1415,22 +1415,20 @@ function edPropsHtml() {
     <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout${icon("down", "caret")}</summary><div class="ed-props">${layout}</div></details>
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: `data-ed="dup" ${edCanDup() ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
-// The panels: the question's line at the right panel's top (its details' window: eddetails.js); under it the details
-// of the part worked on: the part picked by its name, or the part of what is
-// picked, else the part last worked on (ED.lastPart), or, before any, a word on what to do; under those the parts' list
-// (edparts.js); and what is picked, its settings in the bars' third row ("props")
-const edHasDetails = k => k === "q" ? ptWhole(ED.q) : !!ED.q.parts?.some(p => p.label === k);
+// The panels: at the right panel's top, the line of a question with parts (its window: eddetails.js), then the details
+// of the part worked on: the part picked by its name, or the part of what is picked, else the part last worked on
+// (ED.lastPart), else the first with marks; under those the parts' list (edparts.js); and what is picked, its settings
+// in the bars' third row ("props")
+const edHasDetails = k => k === "q" ? dtOwn(ED.q) : !!ED.q.parts?.some(p => p.label === k);
 function edPanelHtml(kind) {
   if (kind === "parts") return ptSideHtml();
   if (kind === "top") return dtTopHtml();
   if (kind === "props") return ED.showOrig ? "" : ED.spaces.length ? spPropsHtml() : ptCellPicked() ? ptCellPropsHtml() : ED.sels.length ? edPropsHtml() : "";
   if (ED.showOrig) return edViewPanel();
   const cur = ptCur();
-  if (cur && edHasDetails(cur)) ED.lastPart = { id: ED.id, course: ED.course, k: cur };
-  const k = cur && edHasDetails(cur) ? cur : ED.part || (ED.lastPart?.id === ED.id && ED.lastPart.course === ED.course ? ED.lastPart.k : null);
-  if (k && k !== "q" && edHasDetails(k)) return dtPartHtml(k);
-  if (k === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts: its own details)
-  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>${ptMcq() ? "Its details are in This question, above this panel." : "Select a part on the page or in Parts to see its details."}</p></div>`;
+  if (cur && edHasDetails(cur)) ED.lastPart = cur;
+  const k = ED.lastPart && edHasDetails(ED.lastPart) ? ED.lastPart : dtKeys()[0];
+  return k === "q" ? dtWholeHtml() : dtPartHtml(k);
 }
 document.addEventListener("toggle", ev => { if (ev.target.dataset?.edFold) store.set(`ed-${ev.target.dataset.edFold}`, ev.target.open); }, true);   // (a fold left open or folded)
 let edPanelsBusy = false, edPanelsAgain = false;

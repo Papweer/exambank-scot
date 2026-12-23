@@ -96,9 +96,10 @@ the site's bar (none on a touch screen)
   as the row above's bottom (`edTopRuled`). Multiple choice has its answer under the stem as buttons. The questions'
   credit line is under the sheets. The page never scrolls: the sheets scroll both ways in their frame (`.ed-desk`),
   which fills the room to the screen's foot; the strips for picking several and for adding are over its top.
-- **The panels**, one over the other. The details: the question's line, then the part worked on (or last,
-  `ED.lastPart`). Under it, the parts' list, as tall as the details leave room for and never under half the column;
-  past that the details' panel scrolls first (their height kept by `edSideObs`). Each scrolls on its own.
+- **The panels**, one over the other. The details: the question's own, or its line and the part worked on (or last,
+  `ED.lastPart`, or the first with marks). Under it, the parts' list, as tall as the details leave room for and never
+  under half the column; past that the details' panel scrolls first (their height kept by `edSideObs`). Each scrolls on
+  its own.
 - **Narrow screens.** Below 1250 px the panel narrows and the text's tools show only while typing. Below 1000 px the
   panels open from Details.
 
@@ -499,19 +500,23 @@ A part merged into another's frame is edited under its first part.
 
 ## The question's details
 
-The panel's top line says marks, unit and what is left (`dtTopHtml`). It, or Question text in Parts, opens a window
-(`dtWindow`):
+**A question of one set of details** (`dtOwn`: multiple choice, no parts, or marked as a whole over its parts) has them in
+the panel from the start (`dtWholeHtml`), under what is missing and, for multiple choice, its answer.
 
-- **The question**: section, marks, unit; Reset the whole question; multiple choice's answer; what is missing, each a
-  click from its part.
-- **Every part** in a table: marks, topic, kind, non-routine, challenging, and ⌄ for other topics, skills, relationships
-  and parts it uses. A label the course lacks (`unlabelled`) has no column.
+**A question with parts** starts with its first marked part's. The panel's top line says marks, unit and what is left
+(`dtTopHtml`). It, or Question text in Parts, opens a window (`dtWindow`): section, marks, unit; Reset the whole
+question; what is missing, each a click from its part; and every part in a table, with ⌄ for other topics, skills,
+relationships and parts it uses. A label the course lacks (`unlabelled`) has no column.
 
-A part picked shows its details in the panel: its name with its marks, − n + (the number alone); topic; kind;
-Non-routine and Challenging, two ticks on a line (unticked Non-routine is routine). Under More, folded (`ed-dtmore`) and
-naming those set: other topics, skills, relationships, the parts it uses and what a paper prints when they are left out
-(`given`, `dtGivens`, `givenFrame`). Other topics, skills and relationships show as tags with a menu (`dtOtherTopicsPop`,
-`dtSkillsPop`, `dtRelsPop`).
+**The fields** (`dtFieldsHtml`): the part's name with its marks, − n + (the number alone); topic; type; Non-routine and
+Challenging, two ticks on a line (unticked Non-routine is routine). Under More, folded (`ed-dtmore`) and naming those
+set: other topics, skills, relationships, the parts it uses and what a paper prints when they are left out (`given`,
+`dtGivens`, `givenFrame`).
+
+- **Topic** opens a list to search (`dtTopicPop`); a click, or Enter for the first found, selects one and closes it.
+- **Type** offers the types the course's questions use (`FILTER.kind.opts`, Browse's filter), and the part's own.
+- **Other topics, skills and relationships** show as tags with a menu of ticks (`dtOtherTopicsPop`, `dtSkillsPop`,
+  `dtRelsPop`). The lists with a search are made by `dtFindPop`.
 
 **Derived labels** (`dtDerive`): marks the marked parts' sum; topics their main topics, secondary topics and skills; unit
 the content unit with most marks; kind the kind with most; relationships all; routine when every part is; challenging when

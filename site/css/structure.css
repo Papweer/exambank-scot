@@ -120,10 +120,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* ---------- inputs: filled ---------- */
 .field { position: relative; display: flex; align-items: center; gap: 8px; height: var(--ctl); padding: 0 calc(var(--ctl) * .3); border: 1px solid transparent;
          border-radius: var(--r-input); background: var(--surface0); color: var(--overlay1); min-width: 0; }
-.field input, .field select { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; outline: none; color: var(--text); }
+.field input, .field select, .field.select button { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; outline: none; color: var(--text); }
 .field input::placeholder { color: var(--faint); }
-.field.select { padding: 0; }   /* (the select across the whole field, the arrow over it: a click anywhere opens it) */
-.field.select select { padding: 0 calc(var(--ctl) * .3 + 22px) 0 calc(var(--ctl) * .3); appearance: none; -webkit-appearance: none; cursor: pointer; }
+.field.select { padding: 0; }   /* (the select, or a button opening a list, across the whole field, the arrow over it: a click anywhere opens it) */
+.field.select :is(select, button) { padding: 0 calc(var(--ctl) * .3 + 22px) 0 calc(var(--ctl) * .3); appearance: none; -webkit-appearance: none; cursor: pointer; }
+.field.select button { font: inherit; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .field .caret { position: absolute; right: calc(var(--ctl) * .3); pointer-events: none; --icon: 15px; }
 .field.wide { width: 320px; max-width: 100%; }
 .field:focus-within { border-color: var(--accent); box-shadow: var(--focus-ring); }

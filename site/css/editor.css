@@ -297,7 +297,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-path { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: -4px 0 -2px -6px; color: var(--subtext0); }
 .ed-path b { padding-left: 4px; color: var(--text); font-weight: 600; }
 .ed-details .answer-opt { width: var(--ctl); height: var(--ctl); }
-.ed-empty { padding: 28px 8px; }
 
 /* ---------- the page: under the site's bar, the editor's bar and toolbar; the question; the panel ---------- */
 .main.ea-main-page { padding: 0; }
@@ -446,9 +445,9 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
   .ed-addgroup .btn { width: var(--ctl); padding: 0; }
 }
 
-/* ---------- the question's details (eddetails.js): a line over the question opening into them and every part's in a
-   table; a part's in the panel; the relationships' list ---------- */
-.dt-top { margin: 0 0 8px; }
+/* ---------- the question's details (eddetails.js): a part's or the question's own in the panel; a line opening every
+   part's in a table; the lists to search ---------- */
+.dt-top:not(:empty) { margin: 0 0 8px; }
 .dt-top .dt-topline { flex-wrap: wrap; }
 .dt-top .dt-topline > span:not(.dt-tmore) { order: 3; flex: 1 1 100%; white-space: normal; }   /* (the panel's width: its facts under it, whole) */
 .ea-side .ed-phead { flex-direction: row; align-items: center; gap: 8px; min-height: var(--ctl-sm); }   /* (its name as the site's panels' titles, its
@@ -456,7 +455,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ea-side .ed-phead b { flex: 1; min-width: 0; font-size: 1em; font-weight: 600; }
 .ea-side .ed-details { gap: 7px; }
 .ea-side .dt-fields { gap: 5px; }
-.ea-side .dt-fields > .ed-fld:not(:has(.chips, .hint, select[data-dt="topic"])), .ea-side .dt-fields > .ed-fld:has(.dt-deps) {
+.ea-side .dt-fields > .ed-fld:not(:has(.chips, .hint, [data-dt-act="topic"])), .ea-side .dt-fields > .ed-fld:has(.dt-deps) {
   display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }   /* (a name and its control on a line; the topic's
    long names its whole width, under its name) */
 .dt-flags { display: flex; flex-wrap: wrap; gap: 4px 18px; }   /* (non-routine and challenging: two ticks on a line) */
@@ -480,10 +479,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dialog.dt-win { width: min(1100px, 100%); }              /* (the question's details in a window: every part's table at a width it fits) */
 .dt-win .dt-card { padding: 0; border: 0; background: none; }
 .dt-thead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.dt-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 22px; align-items: start; }
-.dt-wcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.dt-wide .details { margin: 0; }
-.dt-wfields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 18px; padding-top: 8px; border-top: 1px solid var(--surface1); }
 .ed-dt { margin-top: 12px; }
 .ed-dt table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ed-dt th, .ed-dt td { padding: 5px; border-top: 1px solid var(--surface1); text-align: left; vertical-align: middle; font-size: .9em; overflow: hidden; }
@@ -528,7 +523,9 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-relunit { font-size: .8em; font-weight: 600; color: var(--subtext0); }
 .dt-rel { position: relative; display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; border-radius: 5px; cursor: pointer; }   /* (its tick box's input inside it, the list scrolling) */
 .ed-dt .check { position: relative; }
+button.dt-rel { width: 100%; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
 .dt-rel:hover { background: var(--surface0); }
+button.dt-rel[aria-pressed="true"] { font-weight: 600; color: var(--accent); }
 .dt-rel[hidden], .dt-relgroup[hidden] { display: none; }
 .dt-popacts { display: flex; justify-content: flex-end; }
 
