@@ -23,7 +23,7 @@ interface ClassPart {
 /** a question of a classification file, with what the catalogue adds: its paper ("<folder>_<year>_paper"), id and the
  *  sources of its identical copies (also_in: each as a question's `source`, its label left to the site) */
 export interface Entry {
-  part: number; q: number; type: "mcq" | "written"; marks: number; parts: ClassPart[]; on_course?: string; course_note?: string; dated?: boolean; dated_note?: string;
+  part: number; q: number; type: "mcq" | "written"; marks: number; parts: ClassPart[]; on_course?: string; dated_note?: string;
   paper: string; id: string; also_in: { paper: string; section: string; q: number }[];
 }
 export interface Labels {
@@ -173,8 +173,8 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
   const asks = new Set<string>(q.parts.length ? q.parts.flatMap((p: Json) => p.meta.commands) : asked("stem"));
   q.meta = { unit: labels.unit ?? null, topics: labels.topics ?? [], kind: labels.kind ?? null,
     ...(labels.challenging !== undefined ? { challenging: labels.challenging } : {}), ...(labels.material ? { material: labels.material } : {}),
-    in_spec: e.on_course ?? null, spec_notes: e.course_note ?? null, formulas: labels.relationships ?? [],
-    commands: order.filter((c) => asks.has(c)), ...(e.dated ? { dated_note: e.dated_note ?? "" } : {}) };
+    in_spec: e.on_course ?? null, formulas: labels.relationships ?? [],
+    commands: order.filter((c) => asks.has(c)), ...(e.dated_note ? { dated_note: e.dated_note } : {}) };
   return q;
 }
 

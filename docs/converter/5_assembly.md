@@ -427,7 +427,7 @@ out, and the kept one lists them (`also_in`).
 
 **Each question** (`siteQuestion`):
 
-- `meta`: labels from its parts (`labelsOf`), `in_spec`, `spec_notes`, `formulas`, `commands`.
+- `meta`: labels from its parts (`labelsOf`), `in_spec`, `formulas`, `commands`.
 - each part: `marks` from the classification, `meta`, `depends_on`, `given` as runs (`givenRuns`, a `$…$` span a
   formula), typeset into `maths` (`givenMaths`).
 - **Command words** (`commandWords`): task verbs a part asks with; else its nearest ancestor's.

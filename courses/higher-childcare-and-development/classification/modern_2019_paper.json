@@ -32,9 +32,7 @@
   "q": 1,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -76,9 +74,7 @@
   "q": 2,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -98,9 +94,7 @@
   "q": 3,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -132,9 +126,7 @@
   "q": 4,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -167,11 +159,7 @@
   "type": "written",
   "on_course": "yes",
   "course_note": "",
-  "dated": true,
-  "dated_note": "The marking instructions accept the named person, a service in the Children and Young People (Scotland) Act 2014 that was withdrawn in 2019 and never came into force.",
-  "fixed": [
-   "dated_note"
-  ]
+  "dated_note": "The marking instructions accept the named person, a service in the Children and Young People (Scotland) Act 2014 that was withdrawn in 2019 and never came into force."
  },
  {
   "marks": 5,
@@ -203,9 +191,7 @@
   "q": 6,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -225,8 +211,6 @@
   "q": 7,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  }
 ]

@@ -49,7 +49,7 @@ Every question in the bank and every user-created or edited question uses format
              "label": "Higher (CfE) 2015 Section 2 Q4"},
   "type": "written", "marks": 11,
   "meta": {"unit": "ODU", "topics": ["PW.spectra", "ODU.universe"], "kind": "calculation", "in_spec": "yes",
-           "spec_notes": "", "formulas": ["z=v/c", "v=H0d"], "commands": ["calculate", "explain", "show"]},
+           "formulas": ["z=v/c", "v=H0d"], "commands": ["calculate", "explain", "show"]},
   "parts": [
     {"label": "a", "marks": 2, "space": 86.43, "meta": {"topic": "PW.spectra", "skills": [], "kind": "explanation",
      "formulas": [], "challenging": true, "commands": ["explain"]}},
@@ -120,7 +120,7 @@ The export script (`pipeline/tools/sitequestion.ts`) computes question-level `me
 | `topics` | All main topics, secondary topics and skills across parts. |
 | `kind` | Task kind with the most marks. |
 | `challenging`, `material` | Present only on single-part questions, mirroring the single part's values; on multi-part questions, these live on the marked parts. |
-| `in_spec`, `spec_notes` | Copied from the classification's `on_course` and `course_note` fields. The site build leaves `spec_notes` out. |
+| `in_spec` | The classification's `on_course` field. |
 | `formulas` | All relationships used across parts (the classification's `relationships`). |
 | `commands` | Command words used across the question, ordered by the course family's list. |
 | `dated_note` | Short single-sentence note displayed on questions whose answers depend on outdated law, guidance, or current affairs. |
@@ -360,7 +360,7 @@ Running `node pipeline/run/cli.ts export-site --course C` (`pipeline/tools/expor
 | `site/data/<course>/res/<sheet>.json` and `res/<sheet>/` | Reference sheets (such as data or relationships sheets) structured as `{format, course, id, title, pages: [{w, h, text, objects: [img]}], edition?, older?}`, where each page is a vector SVG without page numbers alongside its text layer file. |
 | `site/data/<course>/res/<paper>-supp.json` and `res/<paper>-supp/` | Paper supplementary sheets structured as `{format, course, paper, title, sheets: [{n, title, for: [{q, parts}], spread, credits?, pages: [{src, w, h, turn, head?}]}]}`, where `turn` is `90` or `270` for rotated pages, `head` locates the heading box, `credits` holds booklet acknowledgements (`[{text, what?}]`), each page SVG omits footers ([converter/5_assembly.md](converter/5_assembly.md)), and `text` points to a reading-order text layer (`{format, w, h, runs: [{s, x, y, size, w, a?}]}`). |
 
-Each entry in `index.json` includes `id`, `source`, `also_in`, `type`, `section` (`mcq`, `written`, `calc`, `noncalc`, or a course-named section), `marks`, question `meta` fields (`unit`, `topics`, `kind`, `challenging`, `in_spec`, `spec_notes`, `formulas`, `commands`), `answer`, optional `alternatives` and `criteria`, `parts` (with `label`, `parent`, `marks`, `space`, `meta`, `depends_on`, and `given`), and `supp` (numbers of linked supplementary sheets).
+Each entry in `index.json` includes `id`, `source`, `also_in`, `type`, `section` (`mcq`, `written`, `calc`, `noncalc`, or a course-named section), `marks`, question `meta` fields (`unit`, `topics`, `kind`, `challenging`, `in_spec`, `formulas`, `commands`), `answer`, optional `alternatives` and `criteria`, `parts` (with `label`, `parent`, `marks`, `space`, `meta`, `depends_on`, and `given`), and `supp` (numbers of linked supplementary sheets).
 
 During the site build, `site/build.py` bundles each course into a `course.json` (containing the index, taxonomy, relationships, profile, sheets, supplementary sheets, and question hashes), a `search.<v>.json` of its search text fetched when Browse's search is first used, plus individual full question files and figures. The bundled index trims unused fields and adds `v`, a hash of the question file ([site/overview.md](site/overview.md#the-build)).
 

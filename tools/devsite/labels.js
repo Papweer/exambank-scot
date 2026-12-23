@@ -38,10 +38,10 @@ function partHtml(it, p) {
 export function labelsHtml(it) {
   const e = course.index[it.id];
   if (!e) return `<p class="note">Not in the site's dataset yet: run tools/classify.py merge, then node pipeline/run/cli.ts export-site.</p>`;
-  const onCourse = esc(IN_SPEC[e.in_spec] ?? e.in_spec ?? "–") + (e.spec_notes ? ` <span class="note">${esc(e.spec_notes)}</span>` : "");
+  const note = course.notes[it.id], onCourse = esc(IN_SPEC[e.in_spec] ?? e.in_spec ?? "–") + (note ? ` <span class="note">${esc(note)}</span>` : "");
   const courseNote = course.answers[it.id]?.course_note;
   return `<div class="labels"><div class="qrow">${field("Unit", esc(course.tax.units?.[e.unit] || e.unit || "–"))}
       ${field("On the course", onCourse)}
       ${e.type === "mcq" ? field("Answer", esc(e.answer || "–")) : ""}</div>
-    ${courseNote && courseNote !== e.spec_notes ? `<div class="why">${esc(courseNote)}</div>` : ""}${marked(e).map(p => partHtml(it, p)).join("")}</div>`;
+    ${courseNote && courseNote !== note ? `<div class="why">${esc(courseNote)}</div>` : ""}${marked(e).map(p => partHtml(it, p)).join("")}</div>`;
 }

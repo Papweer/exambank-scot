@@ -77,14 +77,12 @@ def test_a_field_asked_alone_is_merged_alone_and_touches_no_earlier_label(tmp_pa
     assert (c["topic"], c["material"]) == ("NEVER_ASKED", "yes")    # (a part labelled by hand, no model answer, takes it)
 
 
-def test_the_new_fields_are_asked_only_of_the_courses_that_have_them(monkeypatch):
+def test_material_is_asked_only_of_the_courses_that_have_it(monkeypatch):
     monkeypatch.setattr(classify, "vocabulary", lambda: (["T"], ["k"], []))
-    assert "material" not in json.dumps(classify.schema()) and "dated" not in json.dumps(classify.schema())
+    assert "material" not in json.dumps(classify.schema())
     monkeypatch.setattr(classify, "MATERIALS", True)
-    monkeypatch.setattr(classify, "DATES", True)
     s = classify.schema()
     assert s["properties"]["parts"]["items"]["properties"]["material"]["enum"] == ["yes", "no", "none"]
-    assert {"dated", "dated_note"} <= set(s["required"])
 
 
 def test_challenging_apply_sets_what_the_reports_settle_and_leaves_the_doubtful(tmp_path, monkeypatch, capsys):

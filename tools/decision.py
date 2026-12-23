@@ -98,11 +98,6 @@ def questions(prompt, qid, cur, tag=""):
                                    "instructions": f"Does the question's material help with the marks of {where}, as MATERIAL defines?"}
         if "challenging" not in classify.UNLABELLED:
             qs[f"{p}_challenging"] = {"type": "noul", "instructions": f"Is {where} challenging, as CHALLENGING defines?"}
-    if classify.DATES:
-        whole = f"question {tag[1:-1]}" if tag else "the question"
-        qs[f"{tag}dated"] = {"type": "noul", "instructions":
-            f"Do the answers to {whole} rest on law, guidance, advice or current affairs that have changed since the "
-            f"paper was set, as DATED defines?"}
     return labels, qs, keys
 
 
@@ -148,9 +143,6 @@ def answer(labels, keys, a, tag=""):
             part["challenging"] = part["challenging_p"] >= 0.5
         parts.append(part)
     out = {"parts": parts, "on_course": derive_on_course([(p.get("topic"), 1) for p in parts])}
-    if f"{tag}dated" in a:
-        out["dated_p"] = round(a[f"{tag}dated"]["noul"], 2)
-        out["dated"] = out["dated_p"] >= 0.5
     return out
 
 
@@ -272,7 +264,7 @@ def show(args):
     print(f"{' '.join(args.ids)}: {len(qs)} questions, {len(body['input'])} characters of input, "
           f"{sum(len(json.dumps(q, ensure_ascii=False)) for q in qs.values())} of questions", counts)
     shown = list(dict.fromkeys(
-        list(qs)[:4] + [k for k in qs if k.endswith(("_extra", "_kind", "_material", "_given", "_challenging", "dated"))][:6]
+        list(qs)[:4] + [k for k in qs if k.endswith(("_extra", "_kind", "_material", "_given", "_challenging"))][:6]
     ))
     for k in shown:
         print(" ", k, json.dumps(qs[k], ensure_ascii=False)[:400])

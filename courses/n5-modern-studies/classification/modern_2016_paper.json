@@ -17,9 +17,7 @@
   "q": 1,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -39,9 +37,7 @@
   "q": 2,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -64,9 +60,7 @@
   "q": 3,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -86,9 +80,7 @@
   "q": 4,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -108,13 +100,7 @@
   "q": 5,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": "",
-  "fixed": [
-   "dated",
-   "dated_note"
-  ]
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -137,13 +123,7 @@
   "q": 6,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": "",
-  "fixed": [
-   "dated",
-   "dated_note"
-  ]
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -163,13 +143,7 @@
   "q": 7,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": "",
-  "fixed": [
-   "dated",
-   "dated_note"
-  ]
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -189,9 +163,7 @@
   "q": 8,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -211,9 +183,7 @@
   "q": 9,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -233,13 +203,7 @@
   "q": 10,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": "",
-  "fixed": [
-   "dated",
-   "dated_note"
-  ]
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -259,9 +223,7 @@
   "q": 11,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -282,7 +244,6 @@
   "type": "written",
   "on_course": "yes",
   "course_note": "",
-  "dated": true,
   "dated_note": "The Psychoactive Substances Act 2016 has since banned the supply of legal highs, so the question's premise of a proposed bill and its marking instructions are out of date."
  },
  {
@@ -303,9 +264,7 @@
   "q": 13,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -325,9 +284,7 @@
   "q": 14,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -350,9 +307,7 @@
   "q": 15,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -372,9 +327,7 @@
   "q": 16,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -394,9 +347,7 @@
   "q": 17,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -419,8 +370,6 @@
   "q": 18,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  }
 ]

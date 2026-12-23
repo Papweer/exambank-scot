@@ -82,7 +82,6 @@ def vocabulary():
 # asked for, not merged, not reported
 UNLABELLED = set(CONFIG.get("unlabelled", []))
 MATERIALS = bool(CONFIG.get("materials"))              # (course.json: its questions draw on case studies, articles, booklets)
-DATES = bool(CONFIG.get("dates"))                      # (course.json: law, advice or current affairs its old answers rest on)
 CHALLENGING = {"challenging", "challenging_sure", "challenging_why"}   # (a lean review leaves them)
 DROPPED = CHALLENGING if "challenging" in UNLABELLED else set()
 
@@ -104,7 +103,6 @@ def schema(review=False, lean=False):
         part["material"] = {"type": "string", "enum": ["yes", "no", "none"]}
     off = any(t.startswith("OFF.") for t in topics)      # (no off-the-course code: every question on it, fields.md; History's)
     question = {"on_course": {"type": "string", "enum": ["yes", "partial", "no"] if off else ["yes"]}, "course_note": {"type": "string"},
-                **({"dated": {"type": "boolean"}, "dated_note": {"type": "string"}} if DATES else {}),
                 **({"review_note": {"type": "string"}} if review else {})}
     return {"type": "object", "additionalProperties": False, "required": [*question, "parts"],
             "properties": {**question, "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
@@ -135,7 +133,7 @@ The relationships as the course's relationships sheet prints them:
         + ("relationships: the codes the part uses (none: an empty list);" if codes else "")
     if not codes:                                        # (the fields' section on relationships, which it has none of)
         fields = re.sub(r"\n## Relationships\n.*?(?=\n## )", "", fields, flags=re.S)
-    for on, h in ((hard, "Challenging"), (MATERIALS, "Material"), (DATES, "Dated")):
+    for on, h in ((hard, "Challenging"), (MATERIALS, "Material")):
         if not on:                                       # (and those on what the course is not asked)
             fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
     if not hard:
@@ -192,15 +190,13 @@ still on the course).
 
 """
     return head + f"""Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
-for yes), {ANSWER_DATED if DATES else ""}and one entry for every part listed under "Parts to label", using exactly those labels:
+for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
 - {answer}
 - depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
 stating those results (empty when it depends on none){";" + chr(10) + (";" + chr(10)).join(answers) if answers else ""}."""
 
 
 ANSWER_MATERIAL = "material: yes or no (none: the question has no material)"
-ANSWER_DATED = "dated (true where its answers rest on law, advice or current affairs that a learner should no longer rely " \
-    "on) and dated_note (one short sentence saying what has changed; empty for false), "
 # (system's lines on challenging, left out with it)
 JUDGE_CHALLENGING = """- Challenging: find the part's kind of task in the course's lists; it is challenging when it is one of the \
 challenging kinds or its marks turn on one of the traps named, otherwise not.
@@ -410,7 +406,7 @@ def review_text(qid, lean=False):
     e = current(qid)
     if e is None:
         return ""
-    fields = ["on_course", "course_note"] + (["dated", "dated_note"] if DATES else [])
+    fields = ["on_course", "course_note"]
     out = ["", "", "THE CURRENT LABELS (from an earlier classification)",
            "Question: " + "; ".join(f"{f}: {json.dumps(e.get(f, ''), ensure_ascii=False)}" for f in fields)]
     shown = [f for f in LABELS if not (lean and f in CHALLENGING)]

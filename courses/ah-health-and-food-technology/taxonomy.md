@@ -9,13 +9,6 @@ course has no relationships sheet, so a part's relationships are always empty. U
 The units are the specification's areas. A part's topic is what its marks test, a part whose marks reach across two taking the
 one with most of them. The course has no skills codes, so a part's skills are always empty.
 
-A question is dated only if its premise or the answer it asks for rests on dietary advice, labelling law or an organisation that has
-since gone or changed: not for a scheme's example, a figure in a table, or a product named in the question. The advice last
-changed in 2016: the Eatwell Guide replaced the eatwell plate, and the Scottish Dietary Goals set free sugars at 5% of food energy,
-fibre at 30 g a day and red and processed meat at 70 g a day. A paper from 2018 on was set on that advice and is not dated for it.
-Never flag advice you suppose may have changed since: the note must name what changed and to what, and a change you cannot name
-is no change. An earlier paper is dated only where the marks rest on what was replaced.
-
 ### HEALTH — Food and health
 - `HEALTH.nutrients` — Nutrients and health (Functions and inter-relationships of nutrients and their impact on health: protein, fat, carbohydrates; vitamins A, B complex, C, D, E, K; calcium, phosphorus, iron, sodium)
 - `HEALTH.other` — Dietary fibre and energy (The functions and effects on health of dietary fibre and energy)

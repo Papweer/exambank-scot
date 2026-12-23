@@ -27,9 +27,7 @@
   "q": 1,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -49,9 +47,7 @@
   "q": 2,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -71,9 +67,7 @@
   "q": 3,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -108,9 +102,7 @@
   "q": 4,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -143,11 +135,7 @@
   "type": "written",
   "on_course": "yes",
   "course_note": "",
-  "dated": true,
-  "dated_note": "The marking instructions accept the named person for this session only: the provision was repealed and is not accepted in later sessions.",
-  "fixed": [
-   "dated_note"
-  ]
+  "dated_note": "The marking instructions accept the named person for this session only: the provision was repealed and is not accepted in later sessions."
  },
  {
   "marks": 6,
@@ -167,9 +155,7 @@
   "q": 6,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -189,8 +175,6 @@
   "q": 7,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  }
 ]

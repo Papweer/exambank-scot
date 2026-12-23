@@ -17,9 +17,7 @@
   "q": 1,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -40,9 +38,7 @@
   "q": 2,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -62,9 +58,7 @@
   "q": 3,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -84,9 +78,7 @@
   "q": 4,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -106,9 +98,7 @@
   "q": 5,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -128,9 +118,7 @@
   "q": 6,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -150,9 +138,7 @@
   "q": 7,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -172,9 +158,7 @@
   "q": 8,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -194,9 +178,7 @@
   "q": 9,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -216,9 +198,7 @@
   "q": 10,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -238,9 +218,7 @@
   "q": 11,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -260,8 +238,6 @@
   "q": 12,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  }
 ]

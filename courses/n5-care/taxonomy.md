@@ -12,9 +12,6 @@ rule. A part's topic is the area of the specification its marks test; a part who
 with most of them. A case study is the setting: the topic is the care knowledge it asks for. The course has no skills
 codes, so a part's skills are always empty.
 
-A question is dated only if its premise or the answer it asks for rests on a law, code or standard that has since gone
-or changed: not for a scheme's example, a named Act given as one acceptable answer among others, or a figure in a case study.
-
 ### DEVELOP — Human development and behaviour
 - `DEVELOP.stages` — Stages of development (milestones and sequences at infancy, childhood, adolescence, adulthood and older adulthood; stages as general indicators of developmental change)
 - `DEVELOP.nature` — Nature and nurture (genetic and environmental influences in human development, and their interaction)

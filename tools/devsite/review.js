@@ -223,9 +223,12 @@ async function load(id) {
     showCourses(id);
     return;
   }
+  const papers = [...new Set(index.map(e => e.id.replace(/_p\d+_q\d+$/, "")))];
+  const labelled = await Promise.all(papers.map(async k => [k, await json(`/courses/${id}/classification/${k}_paper.json`, [])]));
+  const notes = Object.fromEntries(labelled.flatMap(([k, qs]) => qs.map(q => [`${k}_p${q.part}_q${q.q}`, q.course_note])));
   const first = it => (hasChanged(it) ? 0 : 1);          // (sides changed since their verdict first)
   course.items = review.items.sort((a, b) => first(a) - first(b) || (natural(a.id) < natural(b.id) ? -1 : 1));
-  Object.assign(course, { verdicts: review.verdicts, tax, reports, answers: runs.parts ?? {}, series: profile.series ?? [], index: Object.fromEntries(index.map(e => [e.id, e])) });
+  Object.assign(course, { verdicts: review.verdicts, tax, reports, notes, answers: runs.parts ?? {}, series: profile.series ?? [], index: Object.fromEntries(index.map(e => [e.id, e])) });
   pref("review-course", id);
   $("course").textContent = about.name ?? nameOf(id);
   document.title = `Review: ${$("course").textContent}`;

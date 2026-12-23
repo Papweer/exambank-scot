@@ -118,10 +118,10 @@ def _challenging_from_taxonomy(vocab):
 
 
 def _taxonomy_intro_notes(vocab):
-    """split intro prose before taxonomy.md's topic list into (topics, kinds, dated) guidance paragraphs"""
+    """split intro prose before taxonomy.md's topic list into (topics, kinds) guidance paragraphs"""
     body = classify.section(vocab, "Topics")
     intro = re.split(r"(?:^|\n)(?:### |- `[A-Z]+\.)", body, maxsplit=1)[0].strip() if body else ""
-    t_notes, k_notes, d_notes = [], [], []
+    t_notes, k_notes = [], []
     for para in re.split(r"\n\s*\n", intro) if intro else []:
         cleaned = re.sub(r",?\s*\b20[0-2]\d\s+Q\d+(?:\([a-z0-9]+\))*", "", para.strip())
         cleaned = re.sub(r" {2,}", " ", re.sub(r" +([,.;:])", r"\1", cleaned)).strip()
@@ -129,11 +129,9 @@ def _taxonomy_intro_notes(vocab):
             continue
         if re.match(r"^(Kinds in this course|In (?:National 5|Higher|Advanced Higher):)", cleaned):
             k_notes.append(cleaned)
-        elif re.match(r"^(?:A question is dated|Whether a question is dated)", cleaned):
-            d_notes.append(cleaned)
         else:
             t_notes.append(cleaned)
-    return t_notes, k_notes, d_notes
+    return t_notes, k_notes
 
 
 def assemble_prompt(path=None, no_topic=False):
@@ -144,10 +142,10 @@ def assemble_prompt(path=None, no_topic=False):
     preamble, overrides = parse_sections(open(PROMPT).read()) if os.path.exists(PROMPT) else ("", {})
     name = CONFIG["name"]
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    fields_text = open(os.path.join(SHARED_DIR, "classification", "fields.md")).read() if (classify.MATERIALS or classify.DATES) else ""
+    fields_text = open(os.path.join(SHARED_DIR, "classification", "fields.md")).read() if classify.MATERIALS else ""
     topic_list = "" if no_topic else _topic_list_from_taxonomy(vocab)
     has_skills = (not no_topic) and any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
-    t_notes, k_notes, d_notes = _taxonomy_intro_notes(vocab)
+    t_notes, k_notes = _taxonomy_intro_notes(vocab)
 
     intro = preamble or (
         f"You label questions from SQA {name} exam papers (now set by Qualifications Scotland) for a question bank. "
@@ -191,8 +189,6 @@ def assemble_prompt(path=None, no_topic=False):
     ]
     if classify.MATERIALS:
         defaults.append(("MATERIAL", classify.section(fields_text, "Material")))
-    if classify.DATES:
-        defaults.append(("DATED", "\n\n".join(filter(None, [classify.section(fields_text, "Dated"), *d_notes]))))
     if "challenging" not in classify.UNLABELLED and (ch_body := _challenging_from_taxonomy(vocab)):
         defaults.append(("CHALLENGING", ch_body))
 
@@ -204,8 +200,7 @@ def assemble_prompt(path=None, no_topic=False):
     skip = ({"THE QUESTION"}
             | ({"TOPICS", "TOPIC LIST"} if no_topic else set())
             | ({"CHALLENGING"} if "challenging" in classify.UNLABELLED else set())
-            | (set() if classify.MATERIALS else {"MATERIAL"})
-            | (set() if classify.DATES else {"DATED"}))
+            | (set() if classify.MATERIALS else {"MATERIAL"}))
     for head, val in overrides.items():
         if head not in emitted and head not in skip and val:
             parts.append(f"{head}\n\n{val}")

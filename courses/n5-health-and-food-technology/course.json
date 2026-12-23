@@ -10,7 +10,6 @@
  "formulas": false,
  "unknown_faces": "drawn",
  "answer_space": "ruled",
- "dates": true,
  "series": [
   {
    "id": "current",

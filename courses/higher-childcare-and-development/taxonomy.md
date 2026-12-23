@@ -11,10 +11,6 @@ rule. A part's topic is the area of the specification its marks test; a part who
 with most of them. A case study is the setting: the topic is the childcare knowledge it asks for. The course has no skills
 codes, so a part's skills are always empty.
 
-A question is dated only if its premise or the answer it asks for rests on a law, code, initiative or strategy that has
-since gone or changed: not for a scheme's example, a named Act or initiative given as one acceptable answer among others, or a
-figure in a case study.
-
 ### DEVELOP — Child development
 - `DEVELOP.aspects` — Aspects of development (Aspects of development in children and young people: cognitive, emotional, linguistic, physical, social; their interrelationship; holistic development)
 - `DEVELOP.milestones` — Developmental milestones (Normative development and developmental milestones relevant to the child's or young person's age)

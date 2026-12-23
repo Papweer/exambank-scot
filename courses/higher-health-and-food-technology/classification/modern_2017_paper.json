@@ -57,9 +57,7 @@
   "q": 1,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -99,9 +97,7 @@
   "q": 2,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -142,11 +138,7 @@
   "type": "written",
   "on_course": "yes",
   "course_note": "",
-  "dated": true,
-  "dated_note": "The marking instructions cite red and processed meat at no more than 90 g a day; the Scottish Dietary Goals now set it at 70 g a day.",
-  "fixed": [
-   "dated_note"
-  ]
+  "dated_note": "The marking instructions cite red and processed meat at no more than 90 g a day; the Scottish Dietary Goals now set it at 70 g a day."
  },
  {
   "marks": 10,
@@ -186,8 +178,6 @@
   "q": 4,
   "type": "written",
   "on_course": "yes",
-  "course_note": "",
-  "dated": false,
-  "dated_note": ""
+  "course_note": ""
  }
 ]

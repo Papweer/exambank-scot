@@ -11,7 +11,6 @@
  "unknown_faces": "drawn",
  "answers": "booklet",
  "answer_booklet": "lined",
- "dates": true,
  "materials": true,
  "series": [
   {

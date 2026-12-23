@@ -215,11 +215,6 @@ def _score_question(qid, e, a, ev, raw, fresh, thr, agree, wrong, rows, multi, l
             diffs.append(f"- on_course: now `{e['on_course']}`, decision `{a['on_course']}`")
             if e["on_course"] in ("no", "partial") and a["on_course"] == "yes":
                 leaks.append(qid)
-    if "dated" in a and "dated" in e:
-        agree["dated", a["dated"] == bool(e["dated"])] += 1
-        if a["dated"] != bool(e["dated"]):
-            wrong.append(("dated", conf(a["dated_p"])))
-            diffs.append(f"- dated: now `{bool(e['dated'])}`, decision `{a['dated']}` ({a['dated_p']:.2f})")
     for p in e["parts"]:
         if p["label"] not in theirs:
             continue
@@ -332,7 +327,7 @@ def report(args):
     open(out, "w").write("\n".join(lines) + "\n")
 
     print(f"{len(got)} questions. Agreement with the current labels:")
-    for f in ("on_course", "topic", "topics", "kind", "material", "dated", "depends_on", "given"):
+    for f in ("on_course", "topic", "topics", "kind", "material", "depends_on", "given"):
         if agree[f, True] + agree[f, False]:
             print(f"  {f:14} {agree[f, True]}/{agree[f, True] + agree[f, False]}")
     if leaks:
@@ -341,7 +336,7 @@ def report(args):
     if rows:
         _print_challenging(rows, ch, thr)
     print("differences from the current labels (at 0.85 or more):")
-    for f in ("topic", "topics", "kind", "material", "dated", "depends_on"):
+    for f in ("topic", "topics", "kind", "material", "depends_on"):
         if cs := [c for g, c in wrong if g == f]:
             print(f"  {f:14} {len(cs):3} ({sum(c >= 0.85 for c in cs)})")
     _print_token_usage(got)
@@ -399,14 +394,12 @@ def escalate(args):
     """Stage 3 escalation manifest: items needing text generation or human review"""
     got, text_stats = _load_resolved(args.name)
     thr, cur_map = challenging_threshold(args), load_current_map()
-    items = {"needs_given": [], "needs_dated_note": [], "fixed_conflict": [], "low_confidence": []}
+    items = {"needs_given": [], "fixed_conflict": [], "low_confidence": []}
     for qid, rec in sorted(got.items()):
         cur = cur_map.get(qid) or {}
         cur_parts = {p["label"]: p for p in cur.get("parts", [])}
         a = rec["answer"]
         theirs = {p["label"]: p for p in a["parts"]}
-        if a.get("dated") and not cur.get("dated_note"):
-            items["needs_dated_note"].append({"id": qid, "dated_p": a.get("dated_p")})
         target_oc = _effective_on_course(cur, theirs) if cur.get("parts") else a.get("on_course")
         if "on_course" in cur.get("fixed", []) and target_oc != cur.get("on_course"):
             items["fixed_conflict"].append({"id": qid, "field": "on_course",
@@ -463,14 +456,6 @@ def diff_and_apply(name, model, write=False, thr=0.5):
             if qid not in kept or qid not in got:
                 continue
             a, q_fixed = got[qid]["answer"], set(e.get("fixed", []))
-            if classify.DATES and "dated" in a and bool(a["dated"]) != bool(e.get("dated")):
-                if "dated" in q_fixed:
-                    blocked["dated"] += 1
-                else:
-                    changes["dated"] += 1
-                    if write:
-                        e["dated"], dirty = a["dated"], True
-                        e.setdefault("dated_note", "")
             theirs = {p["label"]: p for p in a["parts"]}
             for p in e["parts"]:
                 if p["label"] not in theirs:
@@ -524,8 +509,7 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                         e.setdefault("course_note", "")
             if write:
                 model_oc = derive_on_course([(theirs.get(p["label"], {}).get("topic"), p["marks"]) for p in e["parts"]])
-                st["parts"][qid] = {**st["parts"].get(qid, {}), "on_course": model_oc,
-                                    **({"dated": a["dated"], "dated_p": a["dated_p"]} if "dated" in a else {})}
+                st["parts"][qid] = {**st["parts"].get(qid, {}), "on_course": model_oc}
         if write and dirty:
             save_json(path, entries)
 

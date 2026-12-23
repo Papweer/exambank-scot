@@ -15,12 +15,6 @@ own third question is its source question, and takes the topic its sources are a
 part's skills are always empty: the skills a question tests (a decision from sources, a conclusion, selective use of
 facts) are its kind.
 
-Whether a question is dated, in this course: every scheme's examples are of their year, and candidates give their own
-recent ones, so an old example alone (a past Prime Minister or First Minister, a past election, a past figure) does not
-date a question; nor do a source question's facts, which the question gives. Flag only what a learner would get wrong by
-relying on it: the question's own premise, or the answer it asks for, resting on a law or policy since replaced or a body
-since abolished (a bill since passed, a system since changed).
-
 ### SCOTLAND — Democracy in Scotland
 - `SCOTLAND.power` — Decision-making in Scotland (Power and decision-making (features of a democratic political society, devolved and reserved matters, the role and powers of the First Minister))
 - `SCOTLAND.participation` — Participation in Scotland (Participation (rights and responsibilities of individuals, opportunities for individuals, elections and campaigning: individuals, political parties, the media))

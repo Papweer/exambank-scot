@@ -13,10 +13,6 @@ trustworthiness questions take `RESEARCH`. A part's topic is the area of the spe
 marks reach across two takes the one with most of them. The course has no skills codes, so a part's skills are always
 empty.
 
-Whether a question is dated, in this course: schemes use examples of their year, so an old example alone does not date a
-question; nor do a source question's facts. Flag only what a learner would get wrong by relying on it: a premise resting
-on a law, policy or institution since replaced or abolished.
-
 ### POLITICS — Political issues
 - `POLITICS.power` — Power and influence (influences on the political process, interest groups, media, political parties, electoral systems and theories of voting behaviour)
 - `POLITICS.ideology` — Political ideology (Liberalism, Conservatism, Socialism, Nationalism; contemporary relevance to parties and political issues)

@@ -11,7 +11,7 @@ export const CHECKS = { "": "Any", malformed: "Malformed", fail: "Failing" };
 export const DOUBTS = { "": "Any", unsure: "The model unsure", reports: "Challenging, unlike the reports", none: "No labels yet" };
 
 /** the course on show: its review list, its verdicts, and the site's labels with what explains them */
-export const course = { id: "", items: [], verdicts: {}, index: {}, answers: {}, reports: {}, tax: {}, series: [] };
+export const course = { id: "", items: [], verdicts: {}, index: {}, notes: {}, answers: {}, reports: {}, tax: {}, series: [] };
 
 export const key = (it, s) => `${it.id}:${s}`;
 export const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));

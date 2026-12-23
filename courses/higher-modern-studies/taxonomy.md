@@ -13,12 +13,6 @@ In Paper 1 (2019 on) the units follow the three sections and their options: Demo
 part's topic is the area of the specification its marks test; a part whose marks reach across two takes the one with
 most of them. The course has no skills codes, so a part's skills are always empty.
 
-Whether a question is dated, in this course: every scheme's examples are of their year, and candidates give their own
-recent ones, so an old example alone (a past Prime Minister or First Minister, a past election, a past figure) does not
-date a question; nor do a source question's facts, which the question gives. Flag only what a learner would get wrong by
-relying on it: the question's own premise, or the answer it asks for, resting on a law or policy since replaced or a body
-since abolished.
-
 ### DEMOCRACY — Democracy in Scotland and the United Kingdom
 - `DEMOCRACY.governance` — Governance of Scotland and the UK (alternatives for the governance of Scotland; implications of the UK's decision to leave the EU)
 - `DEMOCRACY.accountability` — Parliamentary accountability (effectiveness of parliamentary representatives in holding government to account)

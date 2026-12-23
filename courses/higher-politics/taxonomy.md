@@ -12,11 +12,6 @@ Political parties and elections (`PARTIES`). Paper 2's two compulsory source-bas
 data) take `SOURCES`. A part's topic is the area of the specification its marks test; a part whose marks reach across
 two takes the one with most of them. The course has no skills codes, so a part's skills are always empty.
 
-Whether a question is dated, in this course: schemes use examples of their year, so an old example alone (a past leader,
-party policy or election figure) does not date a question; nor do a source question's facts. Flag only what a learner
-would get wrong by relying on it: a premise resting on a constitutional arrangement, electoral rule or political body
-since replaced or abolished.
-
 ### THEORY — Political theory
 - `THEORY.power` — Power, authority and legitimacy (Lukes' three faces of power; Weber's traditional, charismatic and legal-rational authority; legitimacy)
 - `THEORY.democracy` — Democracy (direct and representative democracy; theorists such as Plato, Schumpeter, Dahl)

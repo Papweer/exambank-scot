@@ -42,7 +42,7 @@ test("a given's powers become superscript runs", () => {
 });
 
 test("the site's question: parts' labels and command words (the nearest ancestor's), a booklet's spaces, the index entry", () => {
-  const e = { id: "x_2024_p1_q1", type: "written", marks: 3, also_in: [], on_course: "yes", course_note: "",
+  const e = { id: "x_2024_p1_q1", type: "written", marks: 3, also_in: [], on_course: "yes",
     parts: [{ label: "a.i", marks: 1, topic: "T.x", kind: "recall", skills: [], relationships: [], given: "2⁻", depends_on: [] },
       { label: "a.ii", marks: 2, topic: "T.x", kind: "recall", skills: [], relationships: [], depends_on: ["a.i"] }] } as unknown as Entry;
   const dev = () => ({ type: "written", marks: 3, source: { label: "N5 2024 Q1" },

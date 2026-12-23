@@ -77,10 +77,3 @@ figure or an example the marks reward. `no`: it only sets the scene and holds no
 by comparing the expected answers with the material, not by whether the question names it: a part that never mentions the
 case study is `yes` where its answers can be read from it. In doubt, it is `yes`: in the exam the candidate has the
 material in front of them. `none`: the question has no material.
-
-## Dated
-Whether the question's answers rest on law, guidance, advice or current affairs that have changed since the paper, so
-that a learner should no longer rely on its marking instructions as they stand (a law replaced, dietary advice
-revised, a government or a policy changed). `dated_note`: one short sentence saying what has changed, for a learner
-to read on the question; empty when it is not dated. Judge what you know has changed, not the paper's age alone. It is
-a label apart from whether the question is on the course.

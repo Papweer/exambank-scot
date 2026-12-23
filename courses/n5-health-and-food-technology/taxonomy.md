@@ -11,13 +11,6 @@ whose marks reach across two taking the one with most of them. "Evaluate the sui
 table of nutrients takes `HEALTH.needs`, unless the part asks only what a nutrient does. The course has no skills codes, so
 a part's skills are always empty.
 
-A question is dated only if its premise or the answer it asks for rests on dietary advice, labelling law or an organisation that has
-since gone or changed: not for a scheme's example, a figure in a table, or a product named in the question. The advice last
-changed in 2016: the Eatwell Guide replaced the eatwell plate, and the Scottish Dietary Goals set free sugars at 5% of food energy,
-fibre at 30 g a day and red and processed meat at 70 g a day. A paper from 2018 on was set on that advice and is not dated for it.
-Never flag advice you suppose may have changed since: the note must name what changed and to what, and a change you cannot name
-is no change. An earlier paper is dated only where the marks rest on what was replaced.
-
 ### HEALTH — Food for health
 - `HEALTH.nutrients` — Nutrients and health (The functions, effects on health and sources of nutrients: protein, fat, carbohydrate, vitamin A, vitamin B group, vitamin C, vitamin D, vitamin E, calcium, iron, sodium)
 - `HEALTH.other` — Water, fibre and energy (The functions and effects on health of water, dietary fibre and energy)

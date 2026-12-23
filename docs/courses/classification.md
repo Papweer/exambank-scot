@@ -46,8 +46,9 @@ The Python tools take `COURSE=<course>`, required.
 | `relationships` | part | the model or hand | Browse |
 | `depends_on`, `given` | part | the model or hand | Practice, the builder |
 | `challenging` | part | the model or hand, then statistics and reports | Browse, Practice |
-| `on_course`, `course_note` | question | the model or hand | Browse |
-| `dated`, `dated_note` | question | the model or hand, where content dates | a note on the question |
+| `on_course` | question | the model or hand | Browse |
+| `course_note` | question | the model or hand | the review page only |
+| `dated_note` | question | hand | a note on the question |
 | `material` | question or part | the model or hand | the material open beside it, or a closed tab |
 | unit, topics, kind, relationships | question | from its parts (`labelsOf`) | Browse |
 
@@ -123,7 +124,7 @@ latest into the classification files. A course with no answers is labelled by ha
   - **The answer's form** (`schema()`) fixes the vocabulary. A course without `SKILLS` is not asked for skills, nor one
     without relationships. Per part: labels, `depends_on`, `given`, `challenging` with
     `challenging_sure` and `challenging_why`; `material` where the course has `materials`; per question `on_course`,
-    `course_note`, and `dated`, `dated_note` where content dates.
+    `course_note`.
   - **A question as text** (`question_text`): source label, series, type, marks; its context and unit by rule
     (`context_unit`); its sheets' words, each cut at `SUPP_TEXT`; sources; stem and parts with labels and marks,
     formulas as `$LaTeX$`, a diagram by its labels, tables by row, a picture as `[picture]`; the marking instructions;
@@ -156,6 +157,8 @@ latest into the classification files. A course with no answers is labelled by ha
 
 - Facts are the index's, written the first time a question is indexed (a paper bound in later added to its file in
   order), from a paper with no index problems.
+- `dated_note`, on a question whose marking instructions rest on something that has changed since (a law replaced,
+  dietary advice revised): one short sentence that says what changed.
 - `fixed`, on a question or part: fields set by hand, which `merge` never overwrites.
 - `identical.json`, `{"merged": {dropped id: kept id}}`: the same question printed again with the same marks and parts,
   by hand, never two of one paper. The newest series' copy is kept.

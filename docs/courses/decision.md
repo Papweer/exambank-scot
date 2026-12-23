@@ -7,8 +7,8 @@ vocabulary parsing live in `tools/decision_prompt.py`; sampling, reporting, esca
 `tools/decision_eval.py`.
 
 It labels topics (main topic, skills and secondary topics), kind, the parts depended on, existing givens, material
-(where configured), dated (where configured) and challenging (where labelled). Relationships aren't asked:
-their labels stay as the recorded model answers made them.
+(where configured) and challenging (where labelled). Relationships aren't asked: their labels stay as the recorded
+model answers made them.
 
 Contents:
 
@@ -33,7 +33,7 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 | `… decision.py show ID… [--prompt F] [--no-topic]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
 | `… decision.py run NAME [--all] [--unlabelled] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2] [--no-topic]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`, or only those missing `on_course`, `topic` or `kind` with `--unlabelled`), packed up to N questions, 1,000 asks and (on free runs) 44,000 estimated input tokens per request; answers in `NAME.json` |
 | `… decision.py report NAME [--against OTHER] [--challenging-threshold T]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, probability calibration bands, best F1 threshold, and token cost; differences in `NAME.md` |
-| `… decision.py escalate NAME [--out FILE] [--challenging-threshold T]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, dated notes, high-confidence `fixed` conflicts and low-confidence calls |
+| `… decision.py escalate NAME [--out FILE] [--challenging-threshold T]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, high-confidence `fixed` conflicts and low-confidence calls |
 | `… decision.py diff NAME [--challenging-threshold T]` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
 | `… decision.py apply NAME [--write] [--challenging-threshold T]` | Dry-run without `--write`; with `--write`, records the run in `runs.json` and updates non-`fixed` fields in `*_paper.json` |
 
@@ -70,13 +70,13 @@ where it left off.
   current-course questions.
 - `KIND OF TASK` from `shared/classification/kinds/<family>.md`, plus any course-specific `Kinds in this course:` /
   `In <level>:` notes from `taxonomy.md`
-- `DEPENDS ON`, `MATERIAL` (when `course.json` sets `"materials": true`) and `DATED` (when `course.json` sets
-  `"dates": true`, plus any `A question is dated…` note from `taxonomy.md`) from `shared/classification/fields.md`
+- `DEPENDS ON`
+- `MATERIAL` from `shared/classification/fields.md` (when `course.json` sets `"materials": true`)
 - `CHALLENGING` from `courses/<course>/taxonomy.md` (`## Challenging`, unless `"challenging"` is in `unlabelled`),
   stripped of report metadata paragraphs and parenthetical year/question citations so exam IDs don't leak into the prompt
 
 If `courses/<course>/decision.md` exists, any capital-headed section in it (`HOW THE QUESTION IS GIVEN`, `TOPICS`,
-`TOPIC LIST`, `KIND OF TASK`, `DEPENDS ON`, `MATERIAL`, `DATED`, `CHALLENGING`) overrides the assembled section. A
+`TOPIC LIST`, `KIND OF TASK`, `DEPENDS ON`, `MATERIAL`, `CHALLENGING`) overrides the assembled section. A
 standalone `decision.md` with every section works as is.
 
 Every topic code in `TOPIC LIST` must exist in `taxonomy.md`, and every kind code in `KIND OF TASK` must belong to the
@@ -103,8 +103,6 @@ blocks once per batch.
 | `pN_material` | choice | `yes`, `no` or `none` (only when `materials` is true) |
 | `pN_challenging` | yes-or-no | Challenging (unless `challenging` is in `unlabelled`) |
 
-When `dates` is true, Pass 1 also asks one question-level yes-or-no (`dated`).
-
 **Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.10`
 (`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). On Modern Languages
 (`family: "languages"`), Pass 2 triggers only when `extra_p >= 0.20` (`LANGUAGES_EXTRA_GATE`) and skips
@@ -117,7 +115,7 @@ into `topics`.
 `<name>.json` holds `{"<id>": {"answer", "usage", "pass2_usage"?, "seconds", "prompt", "batch", "schema", "position", "of"}}`.
 `run` stops if an existing file has a different prompt hash, batch size or schema version.
 
-An answer has `on_course`, optional `dated` and `dated_p`, and `parts`. Each part has:
+An answer has `on_course` and `parts`. Each part has:
 
 - `topic` and `topic_probs` (top three);
 - `topics` (main topic first, then skills and Pass 2 secondary topics at `>= 0.50`) and `topics_probs` (`>= 0.05`);
@@ -142,7 +140,7 @@ part does, otherwise `yes`.
   `--challenging-threshold T` overrides it on `report`, `escalate`, `diff` and `apply` without re-calling the API.
   `apply --write` writes the thresholded boolean into `*_paper.json` while keeping raw `challenging_p` in `runs.json`.
 - `escalate` collects parts needing text generation or review into `<name>-escalate.json`: missing or rejected
-  `given` sentences (`given_p < 0.70`), `dated` questions lacking `dated_note`, disagreements at `>= 0.90` with
+  `given` sentences (`given_p < 0.70`), disagreements at `>= 0.90` with
   existing `fixed` labels, and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
 - On Modern Languages (`family: "languages"`), `report`, `escalate`, `diff` and `apply` resolve one topic per reading
   text by summing per-part `topic_probs` across the text (Paper 1 questions sharing a `source:case` piece at Higher and
