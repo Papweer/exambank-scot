@@ -138,9 +138,7 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.calculation",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -216,9 +214,7 @@
     "label": "q",
     "marks": 3,
     "topic": "MEAS.time",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -374,9 +370,7 @@
     "label": "q",
     "marks": 3,
     "topic": "GEO.gradient",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "gradient"
@@ -465,10 +459,7 @@
     "label": "q",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.strategy",
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -521,9 +512,7 @@
     "label": "a",
     "marks": 3,
     "topic": "NUM.proportion",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -578,10 +567,7 @@
     "label": "q",
     "marks": 4,
     "topic": "NUM.calculation",
-    "skills": [
-     "SKILLS.strategy",
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -602,9 +588,7 @@
     "label": "a",
     "marks": 2,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -652,9 +636,7 @@
     "label": "d",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -689,9 +671,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MEAS.precedence",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -773,9 +753,7 @@
     "label": "c",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

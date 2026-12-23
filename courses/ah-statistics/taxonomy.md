@@ -58,12 +58,13 @@ papers (2005–2015, Section A) are also in the bank and shown with the modern S
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.interpret` — Interpreting a result in context (what a value, an interval, a plot or a conclusion means for the situation, the marks for the words)
 - `SKILLS.critique` — Critiquing a study or a method (flaws in a report's design, data or conclusions; whether an assumption holds; what should be done instead)
 
 ### OFF — Old course topics
 Not on the current course: content older papers had that the current course or the modern Statistical Formulae and
 Tables booklet dropped.
+- `OFF.sign_test` — Sign test
+- `OFF.mann_whitney` — Old Mann–Whitney tables
 - `OFF.other` — Old course topics (content no longer on the current course or needing what only the 2004 Statistical Formulae and Tables booklet printed: a sign test, or the old Mann-Whitney Table 7 of rank-set counts and exact p-values by interpolation where the marking instructions expect a rank-set count fraction rather than a critical value; large-sample Mann-Whitney normal approximations using E(W) and V(W) are on the current course, as are unfamiliar formulae explicitly given in the question)
 
 ## Relationships (`formulas`) — which relationships a question needs
@@ -76,7 +77,6 @@ theorem, a z-interval): a part needing only those has none. Use the code strings
 Distributions: `binomial`, `poisson`, `discrete-uniform`, `rectangular`, `sample-variance`
 Bivariate data: `S-sums`, `correlation-coefficient`, `regression-coefficients`, `sum-of-squared-residuals`, `prediction-interval`, `mean-response-interval`
 Test statistics: `z-two-means`, `t-pooled`, `z-two-proportions`, `chi-squared-statistic`, `wilcoxon-normal`, `mann-whitney-normal`, `slope-test`, `correlation-test`
-Tables: `binomial-table`, `poisson-table`, `normal-table`, `normal-percentage-points`, `t-table`, `chi-squared-table`, `wilcoxon-table`, `mann-whitney-table`
 A part needing none of these has an empty list.
 
 ## Challenging — in Advanced Higher Statistics

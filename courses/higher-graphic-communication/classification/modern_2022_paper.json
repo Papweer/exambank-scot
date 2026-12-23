@@ -28,7 +28,7 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "CAD.libraries",
+    "topic": "CAD.tools",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -48,7 +48,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "TECH.devices",
+    "topic": "TECH.methods",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -258,7 +258,7 @@
    {
     "label": "d",
     "marks": 7,
-    "topic": "VIEWS.developments",
+    "topic": "VIEWS.true_shapes",
     "skills": [],
     "kind": "reading",
     "relationships": [],

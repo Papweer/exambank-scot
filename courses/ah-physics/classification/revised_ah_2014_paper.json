@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "integration"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [
      "a"
@@ -149,9 +147,7 @@
      "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.iii"
     ],
@@ -387,7 +383,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "vectors",
      "F=qvB",
      "F=mv²/r"
     ],
@@ -608,8 +603,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "n=tanip",
-     "geometry"
+     "n=tanip"
     ],
     "depends_on": [],
     "given": "",
@@ -770,10 +764,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "graph-gradient",
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

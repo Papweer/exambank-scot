@@ -6,11 +6,10 @@ family's (`shared/classification/kinds/computing.md`); `docs/courses/classificat
 Computing has no relationships sheet: every part's relationships are `[]`. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test, from the three areas of study (`SDD`, `DDD`, `WDD`); its skills are the
-`SKILLS` topics (the analysis, testing and evaluation the specification sets out once for all three areas) it also
-tests, and its topic too when it tests nothing else, as most parts on requirements, feasibility, testing and
-maintenance do. A question's unit is the content unit with most of its marks, `SKILLS` only when it has no content
-topic.
+A part's topic is the content its marks test, from the three areas of study (`SDD`, `DDD`, `WDD`) or from the analysis,
+testing and evaluation the specification sets out once for all three (`ADT`), as most parts on requirements,
+feasibility, testing and maintenance are. The course has no skills codes, so a part's skills are always empty. A
+question's unit is the unit with most of its marks.
 
 The marks decide, not the section or the scenario:
 - SQL is the database area's wherever it is written or read: a query in the web section (an INSERT, 2024 Q11(c)(iii);
@@ -41,13 +40,12 @@ The marks decide, not the section or the scenario:
   a list or a range, GROUP BY with HAVING and the rest of a SELECT are `DDD.select`; the expected output of a query in
   a test plan is the query's topic. A field's type and size is `DDD.data_dictionary` in a data dictionary and
   `DDD.create_tables` in a CREATE statement.
-- Analysis, testing and evaluation take their `SKILLS` topic in any section. Project management (a Gantt chart drawn,
-  or its use for scheduling, resources and efficiency judged) is `SKILLS.planning`. A legal question asked as a
-  feasibility study (personal data and data protection law, 2022 Q8(a)(i)) is `SKILLS.feasibility`; legal, ethical,
-  social, economic or environmental implications asked for their own sake (intellectual property and copyright,
-  consent for marketing, servers' carbon emissions, driverless cars' decisions) are `OFF.implications`. Evidence that a
-  sort, a search or a query works (the data before and after, expected against actual output, a breakpoint) is
-  `SKILLS.testing`.
+- Analysis, testing and evaluation take their `ADT` topic in any section. Project management (a Gantt chart drawn, or
+  its use for scheduling, resources and efficiency judged) is `ADT.feasibility`, and so is a legal question asked as a
+  feasibility study (personal data and data protection law, 2022 Q8(a)(i)); legal, ethical, social, economic or
+  environmental implications asked for their own sake (intellectual property and copyright, consent for marketing,
+  servers' carbon emissions, driverless cars' decisions) are `OFF.implications`. Evidence that a sort, a search or a
+  query works (the data before and after, expected against actual output, a breakpoint) is `ADT.testing`.
 - Wireframes and low-fidelity prototypes are `WDD.wireframes`, a program's user interface's included. A server-side
   process in pseudocode (designed, completed, its purpose or a problem in it described) is `WDD.server_processes`,
   unless the marks are for the mysqli functions (`WDD.php_database`) or for an SQL statement (its `DDD` topic).
@@ -124,20 +122,17 @@ methodologies, big data and the legal, ethical, social and environmental implica
 - `WDD.php_database` — PHP database functions (mysqli_connect with server, user, password and database in that order, die, mysqli_close; mysqli_query with the connection and the query; mysqli_fetch_array in a loop; mysqli_num_rows to check for results; fields echoed; errors in their use found and corrected; query results turned into HTML, such as a drop-down list's options)
 - `WDD.sessions` — Sessions (session_start and session_destroy, $_SESSION variables: data kept across three or more pages, a login and the logged-in user's details, a value from one page shown or used in a query on a later one; why $_GET or $_POST is enough between two pages)
 
-### SKILLS — Analysis, testing and evaluation
-Cross-cutting: the specification's analysis, testing and evaluation, set out once for all three areas and asked in every
-section (the question paper brief: analysis 3–8, testing 2–8 and evaluation 0–5 of the 55 marks, beside design and
-implementation). A part on one of them usually tests nothing else and takes it as its topic too; a part whose marks test
-an area's content beside it has both (the impact of a data dictionary's types on testing, 2026 Q6(a)). Design and
-implementation are each area's content and have no skills code; neither has problem solving, nor integration, which the
+### ADT — Analysis, testing and evaluation
+Cross-cutting: the specification's analysis, testing and evaluation, set out once for all three areas and asked in
+every section (the question paper brief: analysis 3–8, testing 2–8 and evaluation 0–5 of the 55 marks, beside design
+and implementation). A part on one of them usually tests nothing else and takes it as its topic; a part whose marks
+test an area's content beside it has both (the impact of a data dictionary's types on testing, 2026 Q6(a)). Design and
+implementation are each area's content and have no code here; neither has problem solving, nor integration, which the
 part's topic shows (an HTML form in Section 2 is `WDD`'s, an SQL query in Section 3 `DDD`'s).
-- `SKILLS.requirements` — Requirements (a problem's purpose, inputs, processes and outputs; end-user and functional requirements told apart and stated for a scenario, functional ones about its processing and data; scope, boundaries and constraints; requirement specifications)
-- `SKILLS.feasibility` — Feasibility studies and user surveys (economic, time, legal and technical feasibility: the type a scenario shows, named and justified, and why one must be considered before development; user surveys: their uses at analysis, their benefits to developers and to users)
-- `SKILLS.planning` — Project planning (scheduling, resources and Gantt charts: a Gantt chart drawn with durations and concurrent tasks, or claims about its use for efficiency, deadlines and resources judged from the chart shown)
-- `SKILLS.use_case` — UML use case diagrams (actors, an external database among them, use cases, associations, include and extend relationships, generalisation between actors; drawn from a description, completed, read, or their errors found)
-- `SKILLS.testing` — Testing (component testing with stubs and drivers, integrative testing, usability testing based on prototypes, final testing and end-user testing: which one a scenario shows, who carries it out, when and why; personas and test cases and how the development team adopts them; the evidence that a sort, a search or a query works; normal, extreme and exceptional test data)
-- `SKILLS.maintenance` — Maintenance (perfective, corrective and adaptive: the type a change needs, named and justified from the scenario; who pays for it)
-- `SKILLS.evaluation` — Evaluation (fitness for purpose judged against the requirements and the evidence given; robustness; efficiency; usability of a program's or a page's interface, a design's suitability for a device; accuracy of output)
+- `ADT.feasibility` — Feasibility and requirements (Requirements: a problem's purpose, inputs, processes and outputs; end-user and functional requirements told apart and stated for a scenario, functional ones about its processing and data; scope, boundaries and constraints; requirement specifications; Feasibility studies and user surveys: economic, time, legal and technical feasibility: the type a scenario shows, named and justified, and why one must be considered before development; user surveys: their uses at analysis, their benefits to developers and to users; Project planning: scheduling, resources and Gantt charts: a Gantt chart drawn with durations and concurrent tasks, or claims about its use for efficiency, deadlines and resources judged from the chart shown)
+- `ADT.use_case` — UML use case diagrams (actors, an external database among them, use cases, associations, include and extend relationships, generalisation between actors; drawn from a description, completed, read, or their errors found)
+- `ADT.testing` — Testing and evaluation (Testing: component testing with stubs and drivers, integrative testing, usability testing based on prototypes, final testing and end-user testing: which one a scenario shows, who carries it out, when and why; personas and test cases and how the development team adopts them; the evidence that a sort, a search or a query works; normal, extreme and exceptional test data; Evaluation: fitness for purpose judged against the requirements and the evidence given; robustness; efficiency; usability of a program's or a page's interface, a design's suitability for a device; accuracy of output)
+- `ADT.maintenance` — Maintenance (perfective, corrective and adaptive: the type a change needs, named and justified from the scenario; who pays for it)
 
 ### OFF — Old course topics
 Not on the current course: content the first CfE AH course (the 2016–2019 papers) had and the current course dropped.
@@ -146,9 +141,8 @@ Not on the current course: content the first CfE AH course (the 2016–2019 pape
 - `OFF.quicksort` — Quicksort (pivots and sub-arrays traced; its efficiency against a bubble sort for a large list)
 - `OFF.concurrency` — Concurrent programming (multiple threads: their benefit to a program's responsiveness, and the problems they can cause, such as two threads booking the same seat)
 - `OFF.methodologies` — Development methodologies (iterative prototyping, rapid application development and agile methods named, and their benefits)
-- `OFF.implications` — Legal, ethical, social, economic and environmental implications (intellectual property rights, copyright, design right and trademarks, a licence to users' images; consent and data protection in marketing; the energy and carbon emissions of servers and cloud services; the ethics and social effects of intelligent systems such as driverless vehicles; a legal question asked as a feasibility study is `SKILLS.feasibility`)
+- `OFF.implications` — Legal, ethical, social, economic and environmental implications (intellectual property rights, copyright, design right and trademarks, a licence to users' images; consent and data protection in marketing; the energy and carbon emissions of servers and cloud services; the ethics and social effects of intelligent systems such as driverless vehicles; a legal question asked as a feasibility study is `ADT.feasibility`)
 - `OFF.big_data` — Big data and analytics (sources of big data and the benefit or the implication of analysing it for an organisation)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: 2-D arrays, arrays of records and arrays of objects and the
 standard algorithms on them; a linked list that implements a stack (2016 Q3(d)(ii)) or that a stack would be built

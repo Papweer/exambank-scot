@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "EMP.jobs",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "EMP.jobs",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "EMP.jobs",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -36,7 +36,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "EMP.jobs",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -46,7 +46,7 @@
    {
     "label": "e",
     "marks": 3,
-    "topic": "EMP.jobs",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -156,7 +156,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SOC.citizenship",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -166,7 +166,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SOC.citizenship",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -176,7 +176,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SOC.citizenship",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -186,7 +186,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SOC.citizenship",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -196,7 +196,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SOC.citizenship",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -206,7 +206,7 @@
    {
     "label": "e",
     "marks": 3,
-    "topic": "SOC.citizenship",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -227,7 +227,7 @@
    {
     "label": "q",
     "marks": 20,
-    "topic": "EMP.jobs",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "writing",
     "depends_on": [],

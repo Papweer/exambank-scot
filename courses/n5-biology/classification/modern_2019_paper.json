@@ -96,9 +96,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -343,9 +342,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -366,9 +365,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -460,8 +458,7 @@
     "marks": 1,
     "topic": "LIFE.photosynthesis",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -526,7 +523,7 @@
     "marks": 1,
     "topic": "LIFE.food_production",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -590,9 +587,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -659,9 +656,9 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -885,9 +882,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -946,7 +942,7 @@
     "marks": 1,
     "topic": "MULTI.inheritance",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -959,7 +955,7 @@
     "marks": 1,
     "topic": "MULTI.inheritance",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1038,8 +1034,7 @@
     "marks": 1,
     "topic": "MULTI.blood",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -1181,9 +1176,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1372,9 +1367,9 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],

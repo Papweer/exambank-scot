@@ -99,7 +99,6 @@
     "marks": 1,
     "topic": "LIVING.human",
     "skills": [
-     "SKILLS.sources",
      "SKILLS.data"
     ],
     "kind": "graph",
@@ -126,7 +125,7 @@
     "marks": 1,
     "topic": "LIVING.human",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -139,7 +138,7 @@
     "marks": 1,
     "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -237,7 +236,7 @@
     "marks": 1,
     "topic": "LIVING.human",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -302,8 +301,7 @@
     "marks": 2,
     "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -617,7 +615,7 @@
     "marks": 1,
     "topic": "EARTH.hydrosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -641,7 +639,7 @@
     "marks": 4,
     "topic": "EARTH.hydrosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -654,7 +652,7 @@
     "marks": 2,
     "topic": "EARTH.hydrosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -741,8 +739,8 @@
     "marks": 2,
     "topic": "SKILLS.decision",
     "skills": [
-     "SKILLS.sources",
-     "SKILLS.decision"
+     "SKILLS.decision",
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -808,8 +806,8 @@
     "marks": 4,
     "topic": "SKILLS.decision",
     "skills": [
-     "SKILLS.sources",
-     "SKILLS.decision"
+     "SKILLS.decision",
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],

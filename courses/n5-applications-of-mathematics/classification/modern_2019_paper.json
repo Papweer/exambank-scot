@@ -92,9 +92,7 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.reading_scales",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -136,9 +134,7 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.fractions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -196,9 +192,7 @@
     "label": "d",
     "marks": 1,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -268,9 +262,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MEAS.time",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -333,9 +325,7 @@
     "label": "q",
     "marks": 3,
     "topic": "NUM.fractions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -432,9 +422,7 @@
     "label": "b",
     "marks": 2,
     "topic": "FIN.currency",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -476,9 +464,7 @@
     "label": "q",
     "marks": 5,
     "topic": "GEO.composite",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "circumference-of-circle"
@@ -548,9 +534,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -601,9 +585,7 @@
     "label": "d",
     "marks": 3,
     "topic": "MEAS.quantity",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -624,9 +606,7 @@
     "label": "a",
     "marks": 2,
     "topic": "NUM.calculation",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -693,9 +673,7 @@
     "label": "d",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

@@ -79,7 +79,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "TEXTILES.technical",
+    "topic": "TEXTILES.fabrics",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -89,7 +89,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "TEXTILES.construction",
+    "topic": "TEXTILES.fabrics",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -109,7 +109,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "TEXTILES.finishes",
+    "topic": "TEXTILES.fabrics",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

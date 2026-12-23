@@ -656,9 +656,7 @@
     "topic": "STRUCT.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],

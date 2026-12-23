@@ -31,9 +31,6 @@ empty.
 - `CONSUMER.organisations` — Consumer protection (Organisations protecting consumers: Environmental Health, Trading Standards, Food Standards Scotland, Consumers' Association, Citizens Advice, Advertising Standards Authority)
 - `CONSUMER.labelling` — Food labelling (Food labelling and how it helps consumers)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
-
 ## Challenging — in Higher Health and Food Technology
 Most candidates manage: explaining how a stated need or a nutrient affects health in general terms, the results of sensory
 tests, the stages of product development named.

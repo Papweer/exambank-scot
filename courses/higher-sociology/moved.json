@@ -1,0 +1,28 @@
+{
+ "HUMAN.approaches": [
+  "HUMAN.perspectives"
+ ],
+ "CULTURE.concepts": [
+  "CULTURE.culture"
+ ],
+ "CULTURE.identity": [
+  "CULTURE.socialisation"
+ ],
+ "CULTURE.power": [
+  "CULTURE.socialisation"
+ ],
+ "CULTURE.cohen": [
+  "CULTURE.studies"
+ ],
+ "ISSUES.goldthorpe": [
+  "ISSUES.mobility"
+ ],
+ "ISSUES.blanden": [
+  "ISSUES.mobility"
+ ],
+ "HUMAN.theories": [
+  "HUMAN.structural",
+  "HUMAN.action",
+  "HUMAN.applying"
+ ]
+}

@@ -56,8 +56,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -80,7 +79,6 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "graph-area",
      "Ft=mv-mu"
     ],
     "depends_on": [],
@@ -214,9 +212,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -373,7 +369,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -478,9 +473,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -491,9 +484,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -558,9 +549,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -712,9 +701,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1210,9 +1197,7 @@
      "SKILLS.experimental"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

@@ -47,8 +47,7 @@
  "units_short": {
   "TEXTILES": "Textiles",
   "TECHNIQUES": "Construction",
-  "FASHION": "Fashion and industry",
-  "OFF": "Old course topics"
+  "FASHION": "Fashion and industry"
  },
  "reports_by_part": [
   "modern_2019",

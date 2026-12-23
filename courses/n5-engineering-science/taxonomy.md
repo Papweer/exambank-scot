@@ -53,19 +53,15 @@ part is judged by itself. The course's papers run from 2014: 90 marks to 2017, 1
 - `MAT.selection` — Selecting materials (an appropriate material for an application, with justification, from a table of properties)
 - `MAT.stress` — Stress and strain (direct stress, force and area; strain)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2014–2017 papers that is not above)
-
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the National 4/5 Engineering Science Data Booklet (plus a few for methods). Tag every
 relationship the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
 
-Energy and power: `Ep=mgh`, `Ek=½mv²`, `Eh=cmΔT`, `Ee=VIt`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `P=Fv`, `P=2πnT`, `η=out/in` (efficiency, of energy or of power)
-Mechanisms: `VR=in/out` (velocity ratio, speed of input over speed of output, or teeth driven over teeth driving), `speed×size` (input speed × input size = output speed × output size), `T=Fr`, `C=πd`, `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments), `equilibrium` (ΣFh = 0, ΣFv = 0, ΣM = 0)
+Energy and power: `Ep=mgh`, `Ek=½mv²`, `Eh=cmΔT`, `Ee=VIt`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `η=out/in` (efficiency, of energy or of power)
+Mechanisms: `VR=in/out` (velocity ratio, speed of input over speed of output, or teeth driven over teeth driving), `speed×size` (input speed × input size = output speed × output size), `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments)
 Pneumatic systems: `P=F/A` (pressure, force and area), `A=πr²` (incl. A = πd²/4)
 Structures: `σ=F/A`, `ε=Δl/l`
 Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form R1R2/(R1+R2)), `It=I1+I2` (Kirchhoff's first law: currents in parallel branches), `Vt=V1+V2` (Kirchhoff's second law: voltages round a series circuit), `V1/V2=R1/R2` (voltage divider)
-Methods: `given-relationship` (a relationship supplied in the question), `prefixes` (a value turned from one decimal prefix to another as the part's marks require)
 Use `[]` for parts answered without a relationship.
 
 ## Challenging — in National 5 Engineering Science

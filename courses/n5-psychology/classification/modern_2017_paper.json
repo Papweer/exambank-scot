@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SLEEP.stages",
+    "topic": "SLEEP.dement",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "SLEEP.hans",
+    "topic": "SLEEP.freud",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -91,7 +91,7 @@
    {
     "label": "c",
     "marks": 5,
-    "topic": "OFF.individual",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "describe",
     "relationships": [],

@@ -34,9 +34,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -105,9 +103,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -263,9 +259,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -490,7 +484,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "graph-area",
      "d=vt",
      "s=ut+½at²"
     ],
@@ -644,9 +637,7 @@
     "topic": "ODU.relativity",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -658,8 +649,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "l'=l√(1-v²/c²)",
-     "given-relationship"
+     "l'=l√(1-v²/c²)"
     ],
     "depends_on": [],
     "given": "",
@@ -1050,10 +1040,7 @@
      "SKILLS.experimental"
     ],
     "kind": "calculation",
-    "relationships": [
-     "graph-gradient",
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b"
     ],

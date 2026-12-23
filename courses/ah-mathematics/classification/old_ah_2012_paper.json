@@ -344,9 +344,7 @@
     "label": "b",
     "marks": 1,
     "topic": "MVC.gaussian",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -359,9 +357,7 @@
     "label": "c",
     "marks": 3,
     "topic": "MVC.gaussian",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [

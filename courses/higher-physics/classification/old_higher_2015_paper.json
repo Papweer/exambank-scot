@@ -304,9 +304,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -368,9 +366,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i.A"
     ],
@@ -392,9 +388,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i.A"
     ],

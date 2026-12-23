@@ -411,7 +411,6 @@
     "kind": "explanation",
     "relationships": [
      "F=QE",
-     "Ew=Fd",
      "W=QV",
      "V=Ed"
     ],
@@ -438,10 +437,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "Q=It",
-     "P=IV"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.ii"
     ],
@@ -624,7 +620,6 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "mean",
      "F=IlBsinθ"
     ],
     "depends_on": [],
@@ -684,7 +679,6 @@
     "kind": "explanation",
     "relationships": [
      "F=IlBsinθ",
-     "Q=It",
      "d=vt"
     ],
     "depends_on": [],
@@ -699,8 +693,7 @@
     "kind": "calculation",
     "relationships": [
      "F=qvB",
-     "F=mv²/r",
-     "vectors"
+     "F=mv²/r"
     ],
     "depends_on": [],
     "given": "",
@@ -805,8 +798,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "given-relationship"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -818,9 +810,7 @@
     "topic": "QW.waves",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],

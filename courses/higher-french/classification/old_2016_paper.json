@@ -6,7 +6,7 @@
       {
         "label": "q",
         "marks": 3,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -26,7 +26,7 @@
       {
         "label": "a",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -36,7 +36,7 @@
       {
         "label": "b",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -46,7 +46,7 @@
       {
         "label": "c",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [
@@ -68,7 +68,7 @@
       {
         "label": "a",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -78,7 +78,7 @@
       {
         "label": "b.i",
         "marks": 2,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -88,7 +88,7 @@
       {
         "label": "b.ii",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [
@@ -110,7 +110,7 @@
       {
         "label": "a",
         "marks": 2,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -120,7 +120,7 @@
       {
         "label": "b",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -130,7 +130,7 @@
       {
         "label": "c",
         "marks": 2,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -150,7 +150,7 @@
       {
         "label": "a",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -160,7 +160,7 @@
       {
         "label": "b.i",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -170,7 +170,7 @@
       {
         "label": "b.ii",
         "marks": 1,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -190,7 +190,7 @@
       {
         "label": "q",
         "marks": 2,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "evaluation",
         "depends_on": [],
@@ -210,7 +210,7 @@
       {
         "label": "q",
         "marks": 10,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "translation",
         "depends_on": [],
@@ -231,7 +231,7 @@
       {
         "label": "q",
         "marks": 10,
-        "topic": "CULT.trip",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
@@ -252,7 +252,7 @@
       {
         "label": "q",
         "marks": 10,
-        "topic": "CULT.trip",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
@@ -273,14 +273,14 @@
       {
         "label": "q",
         "marks": 10,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "CULT.trip"
+          "CULT.culture"
         ]
       }
     ],

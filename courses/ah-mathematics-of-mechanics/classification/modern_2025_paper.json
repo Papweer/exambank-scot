@@ -145,10 +145,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.modelling",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "topic": "MOT.linear",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -506,9 +504,7 @@
     "label": "a",
     "marks": 2,
     "topic": "MOT.shm",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "proof",
     "relationships": [],
     "depends_on": [],

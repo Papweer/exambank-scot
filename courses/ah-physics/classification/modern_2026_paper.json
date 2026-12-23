@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -221,9 +219,7 @@
     "topic": "ROT.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -346,9 +342,7 @@
     "topic": "ROT.stellar_physics",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -441,9 +435,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -456,9 +448,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -491,8 +481,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "λ=h/p",
-     "given-relationship"
+     "λ=h/p"
     ],
     "depends_on": [],
     "given": "",
@@ -504,9 +493,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -555,7 +542,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "differentiation",
      "v=ds/dt",
      "y=Acosωt"
     ],
@@ -759,9 +745,7 @@
     "topic": "QW.polarisation",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -813,7 +797,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "E2-E1=hf",
      "v=fλ"
     ],
     "depends_on": [
@@ -888,8 +871,7 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "uncertainty-product",
-     "mean"
+     "uncertainty-product"
     ],
     "depends_on": [
      "a.i"

@@ -8,7 +8,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "CAD.libraries",
+    "topic": "CAD.tools",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -150,7 +150,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "DTP.colour",
+    "topic": "DTP.design",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -280,7 +280,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "ILL.uses",
+    "topic": "ILL.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -290,7 +290,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "TECH.devices",
+    "topic": "TECH.methods",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

@@ -28,5 +28,3 @@ of them. The course has no skills codes, so a part's skills are always empty.
 - `ISSUES.achievement` — Differential achievement (Differential achievement in education by class, gender and ethnicity (structural and other theories; Rosenthal and Jacobson 1968; Kingdon and Cassen 2007))
 - `ISSUES.other` — Another social issue (A second social issue of the candidate's choice (inequality of class, gender and ethnicity in it, two theories, two pieces of research evidence))
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

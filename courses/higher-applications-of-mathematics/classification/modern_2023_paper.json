@@ -39,9 +39,7 @@
     "label": "b",
     "marks": 2,
     "topic": "PLAN.networks",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -86,9 +84,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.literacy",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -267,9 +263,7 @@
     "label": "a",
     "marks": 1,
     "topic": "FIN.personal",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -291,9 +285,7 @@
     "label": "c",
     "marks": 2,
     "topic": "FIN.personal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -325,9 +317,7 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "STAT.literacy",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -360,9 +350,7 @@
     "label": "c",
     "marks": 2,
     "topic": "MOD.models",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

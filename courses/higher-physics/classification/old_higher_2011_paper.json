@@ -32,9 +32,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -247,8 +245,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "T=1/f",
-     "oscilloscope"
+     "T=1/f"
     ],
     "depends_on": [],
     "given": "",
@@ -429,9 +426,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -533,9 +528,7 @@
     "topic": "ODU.collisions",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

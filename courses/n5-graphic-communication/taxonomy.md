@@ -16,7 +16,7 @@ explains, recalls) is the part's kind.
 The marks decide, not the context: every question is set around a product, a building or a publication, and its parts
 range over the course. Packaging can carry a modelling description (`CAD.modelling`), a surface development
 (`VIEWS.developments`), a DTP layout (`DTP`) and a way to cut its environmental impact (`SOC.environment`) in one
-question; a floor plan carries building symbols (`BUILD.symbols`) and a CAD library (`CAD.libraries`). A description of
+question; a floor plan carries building symbols (`BUILD.plans`) and a CAD library (`CAD.libraries`). A description of
 how to model a component in 3D CAD (its sketches, features, edits and dimensions) is `CAD.modelling` whatever the
 product, and so is the feature or edit named between pictured stages; the constraints that put two components together
 are `CAD.assembly`; the 2D tool used at each stage of a sketch is `CAD.tools`; the rendering technique applied to a
@@ -25,31 +25,31 @@ measured on a scaled one, is `VIEWS.sizes`; a real distance from a site plan's s
 
 Views and standards. Choosing the correct view, section, true shape, development or pictorial is `VIEWS`, the topic of
 the view chosen; the conventions a drawing follows are `DRAW`. The correct sectional view for a cutting plane is
-`VIEWS.sections`, but how hatching varies between parts and what is left unhatched is `DRAW.hatching`; a line type named
-or its use stated is `DRAW.lines`; a dimensioning method named, or dimensions added to a drawing, is
-`DRAW.dimensioning`; the errors found in a given drawing are `DRAW.checking`, whichever conventions they break (a leader
-line touching a view, a missing centre line, a diameter where a radius belongs); the third-angle symbol and a title
-block are `DRAW.conventions`, the building symbols (a socket, a door, brickwork) `BUILD.symbols`. Good or poor practice
-in an exploded view is `VIEWS.assembly`.
+`VIEWS.sections`, but how hatching varies between parts and what is left unhatched, and a line type named or its use
+stated, are `DRAW.conventions`; a dimensioning method named, or dimensions added to a drawing, is `DRAW.dimensioning`;
+the errors found in a given drawing are `DRAW.checking`, whichever conventions they break (a leader line touching a
+view, a missing centre line, a diameter where a radius belongs); the third-angle symbol and a title block are
+`DRAW.conventions`, the building symbols (a socket, a door, brickwork) `BUILD.plans`. Good or poor practice in an
+exploded view is `VIEWS.assembly`.
 
 Layouts. In a given layout, how the designer used alignment, dominance, unity, depth, contrast or line is `DTP.design`,
-even when the effect is made with colour or with a DTP technique (a drop shadow for depth, a repeated colour for unity);
-a part whose marks are for colour itself (a tint or a shade and how it is made, primary to tertiary, warm or cool,
-advancing or receding, a harmonising or contrasting colour, a colour's mood or suitability) is `DTP.colour`; a DTP
-technique named, located on a layout or described (text wrap, reverse, flow text along a path, cropping) is
+even when the effect is made with colour or with a DTP technique (a drop shadow for depth, a repeated colour for
+unity); a part whose marks are for colour itself (a tint or a shade and how it is made, primary to tertiary, warm or
+cool, advancing or receding, a harmonising or contrasting colour, a colour's mood or suitability) is `DTP.colour`; a
+DTP technique named, located on a layout or described (text wrap, reverse, flow text along a path, cropping) is
 `DTP.techniques`, and so are the benefits of producing a layout with DTP software; serif and sans serif fonts are
 `DTP.typography`. Graphs and charts, and how a graphic communicates its information or a sequence (colour and shape
 coding, numbering, proportion in an infographic, easy-to-follow instructions), are `TYPES.informational`; why icons,
-symbols or wordless instructions are used (understood without a common language, no translation) is `SOC.international`.
-Thumbnails and annotation are `DTP.planning`; preliminary sketches, and what each graphic type is for (a production
+symbols or wordless instructions are used (understood without a common language, no translation) is `SOC.digital`.
+Thumbnails and annotation are `DTP.typography`; preliminary sketches, and what each graphic type is for (a production
 drawing for a manufacturer included), are `TYPES.purpose`; electronic thumbnails or sketches against manual ones are
 `TECH.methods`.
 
 Technology and society. Environmental reasons are `SOC.environment` wherever they arise (packaging, printing, a website
-instead of posters, remote working's travel); the other advantages of digital and online media are `SOC.digital`, of
-remote working `SOC.working`, of 3D printing `SOC.printing`. CAD's advantages and limitations against manual drawing or
-physical models, and what 3D CAD models give manufacturers, are `CAD.uses`; why a rendered illustration suits promotion
-or a consumer is `ILL.uses`; the input devices that make a digital file of manual work are `TECH.devices`.
+instead of posters, remote working's travel); the other advantages of digital and online media, of remote working and
+of 3D printing are `SOC.digital`. CAD's advantages and limitations against manual drawing or physical models, and what
+3D CAD models give manufacturers, are `CAD.uses`; why a rendered illustration suits promotion or a consumer is
+`ILL.uses`; the input devices that make a digital file of manual work are `TECH.devices`.
 
 Kinds in this course: the family's kinds, a part that fits two taking the kind most of its marks are for, a tie
 the first of drawing, reading, procedure, calculation, analysis, explanation and recall. The question paper asks for no drawing with instruments, and a sketch
@@ -102,22 +102,18 @@ course; only the test print they once asked about is not (`OFF`).
 - `VIEWS.sizes` — Sizes and scale (missing dimensions worked out from a drawing's given ones, a part's minimum sizes, measurements on a scaled drawing calculated at full size, a scale stated for an enlargement or explained (5:1, 2:1), a factor that decides the choice of scale)
 
 ### DRAW — Drawing standards and conventions
-- `DRAW.lines` — Line types (outline, projection, dimension, centre, hidden detail, cutting plane and fold lines: named from a drawing or their uses stated)
+- `DRAW.conventions` — Lines, hatching and symbols (Line types: outline, projection, dimension, centre, hidden detail, cutting plane and fold lines: named from a drawing or their uses stated; Conventions and symbols: Conventions, symbols and title blocks (the third-angle projection symbol and its purpose, the information in a title block, centre marks; the other conventions of the specification's appendix); Sectioning and hatching: how hatching varies to tell parts apart, the components and features not hatched in a section)
 - `DRAW.dimensioning` — Dimensioning (linear, chain, parallel, radial, diameter, angular, square, across flats and across corners: a method named from a drawing, a symbol's meaning (A/F, the square symbol), dimensions added to British Standard conventions)
-- `DRAW.conventions` — Conventions and symbols (Conventions, symbols and title blocks (the third-angle projection symbol and its purpose, the information in a title block, centre marks; the other conventions of the specification's appendix))
-- `DRAW.hatching` — Sectioning and hatching (how hatching varies to tell parts apart, the components and features not hatched in a section)
 - `DRAW.checking` — Checking against British Standards (Drawings checked against the British Standards (the errors in a given orthographic or assembly drawing found and described: leader lines touching views, missing centre lines and centre marks, repeated or missing dimensions, a diameter for a radius, intersecting leader lines, units on dimensions, views not in third-angle positions, missing labels and titles; why drawings shared with others follow the standards))
 
 ### BUILD — Building drawings
-- `BUILD.plans` — Location, site and floor plans (the type of plan named, a scale commonly used for it, real distances calculated from its scale, directions read from the north point, contours and other features named and their purpose, what a plan shows)
-- `BUILD.symbols` — Building drawing symbols (the specification's British Standard symbols: lamp, switch, socket, radiator, shower tray, bath, wash basin, sink, WC, heated towel rail, door, windows, concrete, brickwork, block work, insulation board, sawn wood, drainage, north point, trees and contours, named or identified)
+- `BUILD.plans` — Building plans and symbols (Location, site and floor plans: the type of plan named, a scale commonly used for it, real distances calculated from its scale, directions read from the north point, contours and other features named and their purpose, what a plan shows; Building drawing symbols: the specification's British Standard symbols: lamp, switch, socket, radiator, shower tray, bath, wash basin, sink, WC, heated towel rail, door, windows, concrete, brickwork, block work, insulation board, sawn wood, drainage, north point, trees and contours, named or identified)
 
 ### DTP — Colour, layout and desktop publishing
 - `DTP.design` — Design elements and principles (alignment, its type between named elements: left, right, central; dominance, unity, depth, contrast, line and the use of colour in a given layout: how the designer used them, the effect of a title, an image or a shape; how a layout meets a brief, a specification or its setting)
 - `DTP.colour` — Colour theory (primary, secondary and tertiary colours and the colour wheel; tints and shades and how they are made; warm and cool, advancing and receding colours; contrasting and harmonising colours; the moods of colours; colours chosen for a stated use and why they suit it)
 - `DTP.techniques` — DTP techniques (text wrap, reverse, drop shadow, flow text along a path, transparency, bleed, cropping and a background removed, rotate, colour fill, text boxes and handles for resizing in proportion, columns, gutters, margins, captions, headers and footers, lines, grids, guidelines and snap: named from a layout, located on it or described; paper sizes and orientation, A4 against A3; improvements to a layout from feedback; the benefits of producing a layout with DTP software)
-- `DTP.typography` — Fonts (serif and sans serif fonts identified and why one suits a layout, a theme or an audience; titles and extended text)
-- `DTP.planning` — Thumbnails and annotation (why thumbnails are produced when planning a layout, what annotation adds to them)
+- `DTP.typography` — Fonts, thumbnails and annotation (Fonts: serif and sans serif fonts identified and why one suits a layout, a theme or an audience; titles and extended text; Thumbnails and annotation: why thumbnails are produced when planning a layout, what annotation adds to them)
 
 ### TYPES — Graphic types
 - `TYPES.purpose` — Types of graphics (Preliminary, production and promotional graphics (a graphic's type identified and its purpose: preliminary sketches to generate, develop and share ideas, production drawings to manufacture, how orthographic drawings are used in manufacturing, promotional graphics to advertise))
@@ -129,16 +125,12 @@ course; only the test print they once asked about is not (`OFF`).
 
 ### SOC — Society and the environment
 - `SOC.environment` — Environmental impact (packaging and printed materials made more environmentally friendly: recycled and recyclable materials, thinner card, less ink, soy and wax inks, packaging made smaller, parts laid out to use one sheet; the environmental benefits of digital media and remote working)
-- `SOC.digital` — Digital and online media (websites, apps, online portfolios, electronic boards, slide presentations and online instructions against printed ones: their advantages to a company, a designer or a consumer, and the features only digital media can have: video, animation, sound, links, interactivity; the paperless office; DTP in marketing and promotion; touchscreen devices)
-- `SOC.working` — Remote working (its advantages to a company, a team or a designer working from home, other than environmental ones)
-- `SOC.printing` — 3D printing (its advantages and uses in developing and producing products: prototypes tested, strong and light parts, low cost per print, accuracy, little waste; "cheap" or "quick" alone are not answers)
-- `SOC.international` — International communication (Communication across international boundaries (graphic icons, symbols and wordless instructions understood without a common language: their advantages to users and to manufacturers))
+- `SOC.digital` — Digital working and society (Digital and online media: websites, apps, online portfolios, electronic boards, slide presentations and online instructions against printed ones: their advantages to a company, a designer or a consumer, and the features only digital media can have: video, animation, sound, links, interactivity; the paperless office; DTP in marketing and promotion; touchscreen devices; Remote working: its advantages to a company, a team or a designer working from home, other than environmental ones; 3D printing: its advantages and uses in developing and producing products: prototypes tested, strong and light parts, low cost per print, accuracy, little waste; "cheap" or "quick" alone are not answers; International communication: Communication across international boundaries (graphic icons, symbols and wordless instructions understood without a common language: their advantages to users and to manufacturers))
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) tested that the current
 specification does not have. The 2018 and later papers are all on it.
 - `OFF.printing` — Proofs and printing processes (a test print or proof made before commercial printing and why; printing processes and their set-up: Higher and Advanced Higher content)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course in the first course's papers: the scaled-down test print made before the vinyl point of sale was printed
 (2015 Q4(d)).

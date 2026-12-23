@@ -1,0 +1,24 @@
+{
+ "DRAW.lines": [
+  "DRAW.conventions"
+ ],
+ "DRAW.hatching": [
+  "DRAW.conventions"
+ ],
+ "BUILD.symbols": [
+  "BUILD.plans"
+ ],
+ "DTP.planning": [
+  "DTP.typography"
+ ],
+ "SOC.working": [
+  "SOC.digital"
+ ],
+ "SOC.printing": [
+  "SOC.digital"
+ ],
+ "SOC.international": [
+  "SOC.digital"
+ ],
+ "OFF.other": []
+}

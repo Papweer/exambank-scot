@@ -51,7 +51,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "differentiation",
      "v=ds/dt"
     ],
     "depends_on": [],
@@ -272,9 +271,7 @@
     "topic": "ROT.stellar_physics",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -743,9 +740,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],
@@ -758,9 +753,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],

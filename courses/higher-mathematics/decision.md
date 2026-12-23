@@ -17,11 +17,7 @@ What a pupil already knows needs no topic:
 
 Each piece of content belongs to the one topic TOPIC LIST puts it under. Solving a trigonometric equation in radians, with a double angle or with a common factor, is `TRIG.equations`, wherever it comes; a trigonometric equation in degrees that needs no Higher method is National 5. Solving a cubic is `ALG.polynomials`; solving a quadratic is National 5. Taking logarithms to solve an exponential equation is `ALG.logarithms`; the model it comes from is `ALG.exponential_models`.
 
-The skills topics are needed in the same way. A part needs `SKILLS.explain` when a mark is for a reason or a conclusion in words: why a limit exists or doesn't, what a result means in its context, whether a claim holds, a conclusion such as "so the points are collinear" or "so (x − 2) is a factor" that the marking instructions award a mark to. It needs `SKILLS.strategy` when the mathematics to use is the candidate's to find: a real situation or an unfamiliar figure turned into mathematics, whose steps the question doesn't lay out. A part the question leads step by step, or a standard technique applied as asked, doesn't need `SKILLS.strategy`.
-
-The main topic is the topic of the part's situation: the content the part is about, as the course report would name the question ("using the discriminant", "applying the wave function"). For a part whose marks are only for a skill, it's that skill. Every part has its main topic, even when its marks need only National 5 content or arithmetic: the y-coordinate of a stationary point found by substituting has the main topic `CALC.diff_properties`. The test above decides only which other topics a part needs beside its main one.
-
-The `OFF` topic is content the current Higher course doesn't teach: content from earlier Higher courses, and National 5 content the current Higher course doesn't teach again (the sine and cosine rules, bearings, the area of a triangle, volumes, statistics), when the part's marks are for that content itself, not when it uses National 5 content as a step. The older papers (Old Higher 2007–2015, the CfE Higher 2015–2018 and the 2019 papers) were set for earlier courses. A question set in an older paper's format, or in an older paper, needs no `OFF` topic when the content its marks test is on the course.
+The main topic is the topic of the part's situation: the content the part is about, as the course report would name the question ("using the discriminant", "applying the wave function"). A part whose marks are for a reason or a conclusion in words has the topic of the result it's about. Every part has its main topic, even when its marks need only National 5 content or arithmetic: the y-coordinate of a stationary point found by substituting has the main topic `CALC.diff_properties`. The test above decides only which other topics a part needs beside its main one.
 
 Still on the current course, though they may look old: recurrence relations and their limits, the wave function, three-dimensional vectors, the scalar product, collinearity and internal division, logarithms and y = axᵇ or y = abˣ from a straight-line graph, related functions, composite and inverse functions, the discriminant for an unknown, quadratic inequalities, synthetic division, differential equations of the form dy/dx = f(x), and radians.
 
@@ -49,9 +45,6 @@ TOPIC LIST
 - `CALC.definite`: Definite integrals. Teaches, with the integrating it needs, evaluating a definite integral with limits that are integers, radians, surds or fractions, and finding an unknown limit.
 - `CALC.areas`: Areas by integration. Teaches, with the integrating it needs, the area between a curve and the x-axis (above and below it), and between a line and a curve or two curves, their intersections found when a quadratic gives them.
 - `CALC.diff_equations`: Differential equations. Teaches finding a function from its rate of change dy/dx = f(x) and a point or an initial condition.
-- `SKILLS.strategy`: Choosing a strategy. The mathematics to use is the candidate's to find, as TOPICS defines.
-- `SKILLS.explain`: Explaining a solution. A mark for a reason or a conclusion in words, as TOPICS defines.
-- `OFF.other`: Content the current course doesn't teach. Earlier courses' content, and National 5 content not taught again at Higher, as TOPICS defines.
 
 KIND OF TASK
 

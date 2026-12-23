@@ -59,9 +59,7 @@
         "label": "b",
         "marks": 2,
         "topic": "INF.confidence",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "graph",
         "depends_on": [],
         "challenging": false,
@@ -117,9 +115,7 @@
         "label": "a",
         "marks": 3,
         "topic": "TEST.chi_squared",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -270,9 +266,7 @@
         "label": "d",
         "marks": 3,
         "topic": "TEST.nonparametric",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "c"
@@ -355,9 +349,7 @@
         "label": "b",
         "marks": 6,
         "topic": "TEST.two_sample",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,

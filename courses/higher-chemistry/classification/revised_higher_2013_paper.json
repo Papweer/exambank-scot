@@ -783,9 +783,9 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -903,9 +903,9 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -1182,9 +1182,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1195,9 +1195,9 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -1301,9 +1301,7 @@
      "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

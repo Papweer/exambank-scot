@@ -29,7 +29,7 @@
     "marks": 1,
     "topic": "CELLS.cell_division",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -221,9 +221,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "formula",
@@ -268,7 +267,6 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -445,7 +443,7 @@
     "marks": 1,
     "topic": "ORG.field_techniques",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -614,9 +612,8 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "formula",
@@ -1014,7 +1011,7 @@
     "marks": 1,
     "topic": "OFF.biotechnology",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1480,9 +1477,8 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",

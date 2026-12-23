@@ -34,7 +34,7 @@
                          {"text": "Where appropriate, take its magnitude to be", "where": "start", "until": "."},
                          {"text": "Section A (Mechanics 1 and 2)", "where": "whole"},
                          {"text": "Section B (Mathematics for Applied Mathematics)", "where": "whole"}]},
- "units_short": {"FEM": "Forces & energy", "MOT": "Motion", "TECH": "Techniques", "SKILLS": "Skills", "OFF": "Old course topics"},
+ "units_short": {"FEM": "Forces & energy", "MOT": "Motion", "TECH": "Techniques"},
  "unit_names": {"MOT": "Linear, periodic and parabolic motion"},
  "share_codes": ["modern", "old_ah"],
  "sheets": [

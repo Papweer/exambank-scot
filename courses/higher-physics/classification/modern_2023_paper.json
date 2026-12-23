@@ -11,9 +11,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -109,9 +107,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -476,8 +472,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "E=V+Ir",
-     "graph-gradient"
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -569,9 +564,7 @@
      "SKILLS.experimental"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -755,9 +748,7 @@
     "topic": "ODU.relativity",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -768,9 +759,7 @@
     "topic": "ODU.relativity",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -919,9 +908,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1368,9 +1355,7 @@
     "topic": "ELEC.capacitors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -1414,9 +1399,7 @@
      "SKILLS.experimental"
     ],
     "kind": "experimental",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],
@@ -1431,10 +1414,7 @@
      "SKILLS.experimental"
     ],
     "kind": "experimental",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "b"
     ],

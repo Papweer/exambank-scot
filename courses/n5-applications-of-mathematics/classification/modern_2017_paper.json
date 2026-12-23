@@ -109,9 +109,7 @@
     "label": "q",
     "marks": 3,
     "topic": "GEO.gradient",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "gradient"
@@ -145,9 +143,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -200,9 +196,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -225,9 +219,7 @@
     "label": "q",
     "marks": 3,
     "topic": "DATA.interpreting",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -530,9 +522,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -593,9 +583,7 @@
     "label": "c",
     "marks": 4,
     "topic": "GEO.composite",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "area-of-circle"

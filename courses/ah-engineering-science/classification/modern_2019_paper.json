@@ -10,9 +10,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "trigonometry",
      "moments",
-     "equilibrium",
      "M=Fx"
     ],
     "depends_on": [],
@@ -95,8 +93,7 @@
     "kind": "calculation",
     "relationships": [
      "Ixx=BD³/12",
-     "I=πD⁴/64",
-     "given-relationship"
+     "I=πD⁴/64"
     ],
     "depends_on": [],
     "given": "",
@@ -120,8 +117,7 @@
     "kind": "calculation",
     "relationships": [
      "V1/V2=R1/R2",
-     "comparator",
-     "binary"
+     "comparator"
     ],
     "depends_on": [],
     "given": "",
@@ -135,8 +131,7 @@
     "kind": "calculation",
     "relationships": [
      "V1/V2=R1/R2",
-     "comparator",
-     "binary"
+     "comparator"
     ],
     "depends_on": [],
     "given": "",
@@ -173,8 +168,7 @@
     "kind": "calculation",
     "relationships": [
      "V1/V2=R1/R2",
-     "1/Rp=1/R1+1/R2",
-     "simultaneous"
+     "1/Rp=1/R1+1/R2"
     ],
     "depends_on": [],
     "given": "",
@@ -234,7 +228,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments",
      "FS=dM/dx"
     ],
@@ -276,8 +269,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "V=IR",
-     "simultaneous"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -300,7 +292,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "T=Fr",
      "P=2πnT"
     ],
@@ -320,8 +311,7 @@
     "relationships": [
      "ΣI=0",
      "V=IR",
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [],
     "given": "",
@@ -333,9 +323,7 @@
     "topic": "POWER.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,

@@ -39,9 +39,7 @@
         "label": "a",
         "marks": 5,
         "topic": "TEST.one_sample",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -73,9 +71,7 @@
         "label": "q",
         "marks": 5,
         "topic": "INF.confidence",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -133,9 +129,7 @@
         "label": "q",
         "marks": 7,
         "topic": "OFF.other",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -167,9 +161,7 @@
         "label": "b",
         "marks": 5,
         "topic": "TEST.chi_squared",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -201,9 +193,7 @@
         "label": "b",
         "marks": 6,
         "topic": "OFF.other",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -238,9 +228,7 @@
         "label": "b",
         "marks": 4,
         "topic": "INF.prediction",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "a"
@@ -274,9 +262,7 @@
         "label": "b",
         "marks": 4,
         "topic": "TEST.chi_squared",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": true,
@@ -286,10 +272,8 @@
       {
         "label": "c",
         "marks": 3,
-        "topic": "SKILLS.interpret",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "topic": "DATA.discrete",
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "a"

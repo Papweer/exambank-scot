@@ -18,23 +18,12 @@ codes, so a part's skills are always empty.
 - `DEVELOP.influences` — Influences on development (cultural, economic, environmental, familial, genetic, political, social, technological or other relevant influences)
 
 ### THEORY — Child development theory
-- `THEORY.social` — Theories of social development (Bandura, Bronfenbrenner, Rogoff, Erikson)
-- `THEORY.emotional` — Theories of emotional development (Bowlby, Rutter, Schaffer and Emerson, Zeedyk on attachment; Maslow, Kellmer Pringle on needs)
-- `THEORY.linguistic` — Theories of language development (Chomsky, Skinner, Bruner, Trevarthen, Brown, Pinker, Sercombe)
-- `THEORY.cognitive` — Theories of cognitive development (Piaget, Vygotsky, Bruner, Hughes, Fischer, Gardner, Dweck)
-- `THEORY.physical` — Theories of physical development (Shonkoff and others on neuroscience, maturation)
-- `THEORY.play` — Theories of play (Bruce, Sylva, Moyles)
-- `THEORY.applied` — Applying a theory (How a theory is applied in working with children and young people, where the question names no aspect; evaluating a theory)
+- `THEORY.theories` — Child development theories (Theories of social development: Bandura, Bronfenbrenner, Rogoff, Erikson; Theories of emotional development: Bowlby, Rutter, Schaffer and Emerson, Zeedyk on attachment; Maslow, Kellmer Pringle on needs; Theories of language development: Chomsky, Skinner, Bruner, Trevarthen, Brown, Pinker, Sercombe; Theories of cognitive development: Piaget, Vygotsky, Bruner, Hughes, Fischer, Gardner, Dweck; Theories of physical development: Shonkoff and others on neuroscience, maturation; Theories of play: Bruce, Sylva, Moyles; Applying a theory: How a theory is applied in working with children and young people, where the question names no aspect; evaluating a theory)
 
 ### SERVICES — Services for children and young people
-- `SERVICES.initiatives` — Initiatives and strategies (Initiatives and strategies that impact on working with children and young people: local, national or international, relevant in Scotland)
-- `SERVICES.services` — Current services (Current services that support children and young people: the statutory, private and third sectors)
+- `SERVICES.legislation` — Legislation and initiatives (Initiatives and strategies: Initiatives and strategies that impact on working with children and young people: local, national or international, relevant in Scotland; Legislation: Legislation current and relevant to working with children and young people in Scotland)
+- `SERVICES.partnership` — Services and partnership (Current services: Current services that support children and young people: the statutory, private and third sectors; Working in partnership with others)
 - `SERVICES.role` — Role of professionals (The role of professionals and others working with children and young people: codes of practice, registration and training, safeguarding)
-- `SERVICES.partnership` — Working in partnership with others
-- `SERVICES.legislation` — Legislation (Legislation current and relevant to working with children and young people in Scotland)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
 
 ## Challenging — in Higher Childcare and Development
 Most candidates manage: identifying health checks, checklists and milestones, naming a theory, evaluating an influence on

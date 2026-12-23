@@ -166,7 +166,7 @@
    {
     "label": "q",
     "marks": 20,
-    "topic": "ANALYSIS.general",
+    "topic": "ANALYSIS.performance",
     "skills": [],
     "kind": "analyse",
     "depends_on": [],
@@ -186,7 +186,7 @@
    {
     "label": "q",
     "marks": 20,
-    "topic": "ANALYSIS.general",
+    "topic": "ANALYSIS.performance",
     "skills": [],
     "kind": "explain",
     "depends_on": [],

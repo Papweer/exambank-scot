@@ -60,9 +60,7 @@
     "label": "b",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -416,9 +414,7 @@
     "label": "b",
     "marks": 1,
     "topic": "ALG.related_functions",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [

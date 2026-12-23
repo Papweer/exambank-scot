@@ -6,7 +6,7 @@
       {
         "label": "q",
         "marks": 4,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.structural",
         "skills": [],
         "kind": "explain",
         "relationships": [],
@@ -46,7 +46,7 @@
       {
         "label": "q",
         "marks": 6,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.action",
         "skills": [],
         "kind": "evaluate",
         "relationships": [],
@@ -123,7 +123,7 @@
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories",
+          "HUMAN.applying",
           "CULTURE.studies"
         ]
       }

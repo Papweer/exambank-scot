@@ -45,9 +45,7 @@
     "label": "q",
     "marks": 5,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -253,9 +251,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ALG.functions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -339,9 +335,7 @@
     "label": "q",
     "marks": 10,
     "topic": "MVC.gaussian",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],

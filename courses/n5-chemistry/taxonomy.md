@@ -16,27 +16,27 @@ reaction of a carboxylic acid `CCS.moles`, an ion-electron equation in a cell or
 equation with symbols and formulae, or balancing one, is `CCS.moles` whatever the reaction; ion-electron and redox
 equations are `CIS.redox`, nuclear equations `CIS.nuclear_equations`. A reaction's type named takes the topic that
 teaches it (addition, hydrogenation and hydration `NC.alkenes`, combustion and exothermic `NC.energy`, neutralisation
-`CCS.neutralisation`, precipitation `CIS.analysis`, redox, oxidation and reduction `CIS.redox`, addition
-polymerisation `CIS.plastics`). A carbon compound's name, structure or molecular formula takes its family's topic
-(`NC.alkanes`, `NC.cycloalkanes`, `NC.alkenes`, `NC.alcohols`, `NC.carboxylic_acids`); isomers, general formulae,
-homologous series and the bromine test are `NC.carbon_chemistry`, and so are the families the course does not teach
-(alkynes, dienes, ethers, thiols, silanes, haloalkanes, aldehydes and ketones, amines, esters, terpenes) named, drawn
-or reacted from the question's examples. Boiling points along a homologous series, explained by the forces between
-molecules, are `NC.carbon_chemistry`, alcohols' and carboxylic acids' own (miscibility, boiling points with size)
-their family's topic; a covalent molecular substance's weak forces between molecules and strong bonds within are
-`CCS.covalent`. Bonding and structure deduced from properties take the topic of the structure the answer names
-(`CCS.covalent` for molecular or network, `CCS.ionic` for a lattice, `CIS.metals` for a metal). Why an ionic compound
-conducts when molten or dissolved is `CCS.ionic`; electrolysis, its d.c. supply and its products `CIS.extraction`.
-Nuclide notation of an atom or an ion is `CCS.atoms`, of a particle in a nuclear equation `CIS.nuclear_equations`.
-Exothermic and endothermic are `NC.energy` whatever the reaction or process. A flow diagram's arrow for recycling takes
-its process's topic (`CIS.fertilisers`, `CIS.extraction`) with `SKILLS.data`. A practical part has its `SKILLS` topic
-as a skill and the content of the experiment as its topic, or its skill as its topic too when only the apparatus or
-the technique is tested (choosing a pipette, reading a burette, collecting a gas over water, evaporating a solution).
-A context the course does not teach (a potential energy diagram, bond energies, electronegativity and polar bonds,
-hydrogen bonds, chirality, a cell potential, strong and weak acids, ionisation energy, a passage's facts) takes the
-content topic its answer needs, with `SKILLS.data`, or `SKILLS.data` alone when the part only selects or processes
-the information. A sum or a proportion with no course relationship (a mass from a percentage, a cost, an energy scaled
-to another mass, a density) is `SKILLS.numeracy`.
+`CCS.neutralisation`, precipitation `CIS.analysis`, redox, oxidation and reduction `CIS.redox`, addition polymerisation
+`CIS.plastics`). A carbon compound's name, structure or molecular formula takes its family's topic (`NC.alkanes`,
+`NC.cycloalkanes`, `NC.alkenes`, `NC.alcohols`, `NC.carboxylic_acids`); isomers, general formulae, homologous series
+and the bromine test are `NC.carbon_chemistry`, and so are the families the course does not teach (alkynes, dienes,
+ethers, thiols, silanes, haloalkanes, aldehydes and ketones, amines, esters, terpenes) named, drawn or reacted from the
+question's examples. Boiling points along a homologous series, explained by the forces between molecules, are
+`NC.carbon_chemistry`, alcohols' and carboxylic acids' own (miscibility, boiling points with size) their family's
+topic; a covalent molecular substance's weak forces between molecules and strong bonds within are `CCS.covalent`.
+Bonding and structure deduced from properties take the topic of the structure the answer names (`CCS.covalent` for
+molecular or network, `CCS.ionic` for a lattice, `CIS.metals` for a metal). Why an ionic compound conducts when molten
+or dissolved is `CCS.ionic`; electrolysis, its d.c. supply and its products `CIS.extraction`. Nuclide notation of an
+atom or an ion is `CCS.atoms`, of a particle in a nuclear equation `CIS.nuclear_equations`. Exothermic and endothermic
+are `NC.energy` whatever the reaction or process. A flow diagram's arrow for recycling takes its process's topic
+(`CIS.fertilisers`, `CIS.extraction`) with `SKILLS.data`. A practical part has its `SKILLS` topic as a skill and the
+content of the experiment as its topic, or its skill as its topic too when only the apparatus or the technique is
+tested (choosing a pipette, reading a burette, collecting a gas over water, evaporating a solution). A context the
+course does not teach (a potential energy diagram, bond energies, electronegativity and polar bonds, hydrogen bonds,
+chirality, a cell potential, strong and weak acids, ionisation energy, a passage's facts) takes the content topic its
+answer needs, with `SKILLS.data`, or `SKILLS.data` alone when the part only selects or processes the information. A sum
+or a proportion with no course relationship (a mass from a percentage, a cost, an energy scaled to another mass, a
+density) is `SKILLS.data`.
 
 Kinds in this course: naming a compound, drawing a structural formula or a diagram showing outer electrons, and
 writing a formula, an electron arrangement, nuclide notation or an equation (balancing, an ion-electron, redox or
@@ -96,15 +96,13 @@ work, and the skills of the question paper).
 - `SKILLS.apparatus` — Apparatus (the course's apparatus named, chosen and used: conical flask, beaker, measuring cylinder, delivery tube, dropper, test and boiling tubes, funnel, filter paper, evaporating basin, pipette with safety filler, burette, thermometer, balance; which measures a volume most accurately; a scale or a burette read; labelled, sectional diagrams of apparatus drawn or completed so that they work, and a mistake in one found)
 - `SKILLS.techniques` — Practical techniques (filtration: residue and filtrate; evaporation to dryness; using a balance; collecting a gas over water or by downward or upward displacement of air, chosen by its solubility and density; heating with a Bunsen burner, an electric hotplate or a water bath, a flammable mixture safely; testing the conductivity of solids and solutions; setting up a cell with an ion bridge; electrolysis with a d.c. supply; measuring the heat from a burning fuel; titration: a pipette and a burette, reading at the meniscus, the end-point)
 - `SKILLS.experimental` — Planning and evaluating experiments (a fair test: a variable kept the same, which experiments or data to compare to test a hypothesis; a measurement to follow a reaction's progress; an improvement to a procedure suggested and justified: a draught shield, a metal can, insulation or a lid, a more accurate piece of apparatus; why a result is lower than expected; safety)
-- `SKILLS.data` — Data and information (information selected from a passage, a table, a graph or a diagram; tables with headings and units; bar, line and scatter graphs with suitable scales, labels and units, points plotted and a line or curve of best fit; the mean of results; values, trends and relationships read; predictions and generalisations from data; conclusions)
-- `SKILLS.numeracy` — Numeracy (Numeracy in a chemical context (proportion, percentages and ratios, a cost, scaling a quantity up or down, a quantity per gram or per litre, units converted: arithmetic rather than a course relationship))
+- `SKILLS.data` — Graphs and tables (Data and information: information selected from a passage, a table, a graph or a diagram; tables with headings and units; bar, line and scatter graphs with suitable scales, labels and units, points plotted and a line or curve of best fit; the mean of results; values, trends and relationships read; predictions and generalisations from data; conclusions; Numeracy: Numeracy in a chemical context (proportion, percentages and ratios, a cost, scaling a quantity up or down, a quantity per gram or per litre, units converted: arithmetic rather than a course relationship))
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) had and the current course
 dropped.
 - `OFF.esters` — Esters, fats and oils (the ester link and the ester family recognised or named without the question's help, esters' uses as flavourings, fragrances and solvents, fats and oils as esters of glycerol; a question that names an ester or shows its structure and asks only what the course teaches, or what its examples show, is on the course)
 - `OFF.condensation` — Condensation polymerisation (condensation polymers and polyesters, monomers with two functional groups, the repeating unit of a polyester drawn from a diol and a dicarboxylic acid, the reaction named condensation)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: electrolysis and its products, the extraction of metals by
 heat, carbon or electrolysis, cells with non-metal half-cells, nuclear equations and half-life, the uses of
@@ -126,7 +124,6 @@ Chemical changes and structure: `average-rate` (incl. a quantity or a time from 
 `c1V1/n1=c2V2/n2` (a titration's concentration or volume through the mole ratio in one step), `mole-ratio` (amounts from a balanced equation or an ion-electron equation's mole ratio), `%by-mass`
 Nature's chemistry: `Eh=cmΔT` (incl. Eh, c, m or ΔT found)
 Chemistry in society: `half-life` (a half-life from a graph or data; the time, the number of half-lives and the fraction or percentage remaining or decayed)
-Skills: `mean` (the mean of concordant titres or repeated results, rogue ones left out), `given-relationship` (a relationship or a worked method supplied in the question: relative atomic mass from isotopes' abundances, density, bond energies, a cell potential, an energy unit's conversion, a ratio it states)
 Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in National 5 Chemistry

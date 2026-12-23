@@ -26,9 +26,6 @@ empty.
 - `FASHION.consumers` — Consumer choices (Consumers' fashion and textile choices: peer pressure, celebrity and role models, online shopping, environmental issues)
 - `FASHION.briefs` — Working to a brief (Investigating given briefs; developing, presenting and justifying solutions to a brief (end use, techniques, textiles or components, a trend, a target consumer group))
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
-
 ## Challenging — in National 5 Fashion and Textile Technology
 Most candidates manage: identifying properties of a named fibre, describing features important in a design for a named
 consumer, naming construction techniques.

@@ -99,5 +99,3 @@ has no skills codes, so a part's skills are always empty. "Religion and Justice"
 - `MIRACLES.scriptural` — Scriptural miracles (literal and non-literal explanations, miracles in nature, healing miracles, religious explanations)
 - `MIRACLES.nonscriptural` — Non-scriptural miracles (religious and non-religious explanations, miracles in nature, healing miracles, religious and scientific explanations)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

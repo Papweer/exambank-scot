@@ -168,7 +168,7 @@
    {
     "label": "f",
     "marks": 2,
-    "topic": "SOC.working",
+    "topic": "SOC.digital",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -318,7 +318,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],

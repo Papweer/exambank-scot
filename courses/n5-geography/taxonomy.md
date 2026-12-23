@@ -74,7 +74,7 @@ numbered straight through each paper.
 
 ### SKILLS — Geographical skills
 - `SKILLS.map` — Ordnance Survey map skills (four- and six-figure grid references, features and patterns identified and located, distances by scale, relief and contours, the map used with photographs, sketches and cross sections; map evidence; a site or a route judged on the map)
-- `SKILLS.data` — Numerical and graphical information (graphs, tables, diagrams and maps the paper gives: information extracted, interpreted and described, changes and trends, figures compared)
+- `SKILLS.data` — Graphs and tables (graphs, tables, diagrams and maps the paper gives: information extracted, interpreted and described, changes and trends, figures compared)
 
 ## Challenging — in National 5 Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was: "few

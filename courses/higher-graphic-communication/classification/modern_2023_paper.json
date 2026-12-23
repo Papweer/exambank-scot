@@ -148,7 +148,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "ILL.uses",
+    "topic": "ILL.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -238,7 +238,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "VIEWS.sizes",
+    "topic": "VIEWS.assembly",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -268,7 +268,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "DTP.colour",
+    "topic": "DTP.design",
     "skills": [],
     "kind": "analysis",
     "relationships": [],

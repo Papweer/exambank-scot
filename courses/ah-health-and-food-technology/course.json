@@ -48,8 +48,7 @@
   "HEALTH": "Food and health",
   "SCIENCE": "Food science",
   "CONSUMER": "Consumer issues",
-  "MANUFACTURE": "Manufacturing",
-  "OFF": "Old course topics"
+  "MANUFACTURE": "Manufacturing"
  },
  "reports_by_part": [
   "modern_2018",

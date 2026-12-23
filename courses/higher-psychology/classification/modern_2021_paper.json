@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "SLEEP.psychodynamic",
+    "topic": "SLEEP.dreams",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "SLEEP.czeisler",
+    "topic": "SLEEP.biological",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -46,7 +46,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "CONFORM.types",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -56,7 +56,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "CONFORM.factors",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -66,7 +66,7 @@
    {
     "label": "c.i",
     "marks": 6,
-    "topic": "CONFORM.milgram",
+    "topic": "CONFORM.obedience",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "c.ii",
     "marks": 4,
-    "topic": "CONFORM.milgram",
+    "topic": "CONFORM.obedience",
     "skills": [],
     "kind": "analyse",
     "relationships": [],

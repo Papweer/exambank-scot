@@ -80,9 +80,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "trigonometry",
-     "moments",
-     "equilibrium"
+     "moments"
     ],
     "depends_on": [],
     "given": "",
@@ -191,8 +189,7 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "moments",
-     "equilibrium"
+     "moments"
     ],
     "depends_on": [],
     "given": "",
@@ -206,8 +203,7 @@
     "kind": "calculation",
     "relationships": [
      "M=Fx",
-     "FS=dM/dx",
-     "calculus"
+     "FS=dM/dx"
     ],
     "depends_on": [
      "a"
@@ -259,8 +255,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "deflection",
-     "given-relationship"
+     "deflection"
     ],
     "depends_on": [
      "a"
@@ -275,7 +270,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "P=VI",
      "P=VI",
      "η=out/in"
     ],
@@ -293,7 +287,6 @@
      "inverting",
      "summing",
      "difference",
-     "binary",
      "Av=Vo/Vi"
     ],
     "depends_on": [],
@@ -333,8 +326,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [],
     "given": "",
@@ -350,8 +342,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [
      "a"
@@ -370,8 +361,7 @@
     "kind": "calculation",
     "relationships": [
      "555-mark",
-     "555-space",
-     "given-relationship"
+     "555-space"
     ],
     "depends_on": [],
     "given": "",

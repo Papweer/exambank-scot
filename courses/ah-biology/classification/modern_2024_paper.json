@@ -187,7 +187,7 @@
     "marks": 1,
     "topic": "CELLS.membranes",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -331,7 +331,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -355,9 +355,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -473,9 +473,9 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -592,7 +592,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -719,9 +719,9 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],

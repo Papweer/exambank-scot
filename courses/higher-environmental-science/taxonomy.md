@@ -36,8 +36,7 @@ The 2027 exam's Paper 2 is 80 marks; the content is the same.
 
 ### SKILLS — Skills
 - `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, sampling design, reliability, validity, sources of error, improvements)
-- `SKILLS.data` — Handling data (a graph drawn or read, a table, a percentage, a ratio, a mean or a difference calculated, a trend described, a conclusion from data)
-- `SKILLS.sources` — Selecting information from sources (reading a source in the case study's booklet, a map, a diagram for what it shows)
+- `SKILLS.data` — Graphs and tables (Handling data: a graph drawn or read, a table, a percentage, a ratio, a mean or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a source in the case study's booklet, a map, a diagram for what it shows)
 - `SKILLS.decision` — Making and justifying a decision (the case study's decision-making question, drawing on its sources and the candidate's knowledge)
 
 ### OFF — Old course topics

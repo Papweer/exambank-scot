@@ -70,9 +70,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.sources",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -160,7 +160,7 @@
     "marks": 2,
     "topic": "SUSTAIN.assessment",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -182,9 +182,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.sources",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.sources",
      "SKILLS.data"
     ],
     "kind": "explanation",
@@ -210,7 +209,7 @@
     "topic": "SKILLS.decision",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],
@@ -463,7 +462,7 @@
     "marks": 2,
     "topic": "SUSTAIN.water",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],

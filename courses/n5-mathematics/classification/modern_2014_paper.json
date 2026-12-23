@@ -296,9 +296,7 @@
     "label": "b",
     "marks": 3,
     "topic": "ALG.quadratic_graphs",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -433,9 +431,7 @@
     "label": "b",
     "marks": 1,
     "topic": "STAT.comparing",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -479,9 +475,7 @@
     "label": "q",
     "marks": 4,
     "topic": "GEO.pythagoras",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -646,9 +640,7 @@
     "label": "q",
     "marks": 5,
     "topic": "GEO.arcs_sectors",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "area-of-triangle"

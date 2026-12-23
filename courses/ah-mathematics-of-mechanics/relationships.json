@@ -8,7 +8,6 @@
  "lamina-x": {"tex": "\\bar{x}=\\dfrac{1}{A}\\int_{a}^{b}xy\\,dx"},
  "lamina-y": {"tex": "\\bar{y}=\\dfrac{1}{A}\\int_{a}^{b}\\dfrac{1}{2}y^{2}\\,dx"},
  "d/dx(tanx)": {"tex": "\\dfrac{d}{dx}\\left(\\tan x\\right)=\\sec^{2}x"},
- "d/dx(cotx)": {"tex": "\\dfrac{d}{dx}\\left(\\cot x\\right)=-\\operatorname{cosec}^{2}x"},
  "d/dx(secx)": {"tex": "\\dfrac{d}{dx}\\left(\\sec x\\right)=\\sec x\\tan x"},
  "d/dx(cosecx)": {"tex": "\\dfrac{d}{dx}\\left(\\operatorname{cosec}x\\right)=-\\operatorname{cosec}x\\cot x"},
  "d/dx(lnx)": {"tex": "\\dfrac{d}{dx}\\left(\\ln x\\right)=\\dfrac{1}{x}"},

@@ -18,7 +18,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -28,7 +28,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "DRAW.conventions",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -88,7 +88,7 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "ANIM.uses",
+    "topic": "ANIM.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -98,7 +98,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "ANIM.uses",
+    "topic": "ANIM.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -158,7 +158,7 @@
    {
     "label": "d.i",
     "marks": 2,
-    "topic": "OWN.stock",
+    "topic": "OWN.rights",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -168,7 +168,7 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "OWN.stock",
+    "topic": "OWN.rights",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -178,7 +178,7 @@
    {
     "label": "d.iii",
     "marks": 2,
-    "topic": "OWN.stock",
+    "topic": "OWN.rights",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -356,7 +356,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "DTP.planning",
+    "topic": "DTP.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

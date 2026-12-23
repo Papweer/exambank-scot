@@ -65,9 +65,7 @@
     "label": "b",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -472,9 +470,7 @@
     "label": "q",
     "marks": 9,
     "topic": "CALC.separable",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "∫(1/x)dx"

@@ -649,9 +649,7 @@
     "label": "b",
     "marks": 3,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-centre-radius",

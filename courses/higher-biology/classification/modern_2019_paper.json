@@ -50,7 +50,6 @@
     "marks": 1,
     "topic": "DNA.replication",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -348,7 +347,6 @@
     "marks": 1,
     "topic": "MET.culture",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -633,9 +631,9 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -786,9 +784,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -905,9 +903,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -920,8 +918,7 @@
     "marks": 1,
     "topic": "DNA.genome",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -932,9 +929,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -1216,9 +1212,9 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1442,9 +1438,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1490,9 +1486,9 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],

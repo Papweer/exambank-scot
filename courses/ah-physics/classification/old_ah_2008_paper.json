@@ -230,9 +230,7 @@
     "topic": "QW.shm",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -293,8 +291,7 @@
     "relationships": [
      "mvr=nh/2π",
      "λ=h/p",
-     "p=mv",
-     "geometry"
+     "p=mv"
     ],
     "depends_on": [],
     "given": "",
@@ -357,8 +354,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "F=Q1Q2/4πε0r²",
-     "geometry"
+     "F=Q1Q2/4πε0r²"
     ],
     "depends_on": [],
     "given": "",
@@ -370,10 +366,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors",
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -398,9 +391,7 @@
      "SKILLS.data"
     ],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -415,7 +406,6 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "graph-gradient",
      "random-uncertainty"
     ],
     "depends_on": [],
@@ -431,8 +421,7 @@
     ],
     "kind": "formula",
     "relationships": [
-     "F=IlBsinθ",
-     "graph-gradient"
+     "F=IlBsinθ"
     ],
     "depends_on": [
      "a.i"
@@ -640,9 +629,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b"
     ],
@@ -747,9 +734,7 @@
     "topic": "QW.polarisation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "n=sinθ1/sinθ2"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

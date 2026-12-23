@@ -6,7 +6,7 @@
       {
         "label": "q",
         "marks": 4,
-        "topic": "HUMAN.approaches",
+        "topic": "HUMAN.perspectives",
         "skills": [],
         "kind": "describe",
         "relationships": [],
@@ -86,7 +86,7 @@
       {
         "label": "q",
         "marks": 6,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.action",
         "skills": [],
         "kind": "explain",
         "relationships": [],
@@ -126,7 +126,7 @@
       {
         "label": "q",
         "marks": 7,
-        "topic": "CULTURE.power",
+        "topic": "CULTURE.socialisation",
         "skills": [],
         "kind": "explain",
         "relationships": [],
@@ -149,14 +149,14 @@
       {
         "label": "q",
         "marks": 12,
-        "topic": "CULTURE.identity",
+        "topic": "CULTURE.socialisation",
         "skills": [],
         "kind": "analyse",
         "relationships": [],
         "depends_on": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.applying"
         ]
       }
     ],
@@ -179,7 +179,7 @@
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.applying"
         ]
       }
     ],

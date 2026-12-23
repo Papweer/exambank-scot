@@ -507,10 +507,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -621,10 +619,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.preparative",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "topic": "RES.preparative",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -634,10 +630,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.preparative",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "topic": "RES.preparative",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -647,15 +641,13 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
+    "topic": "RES.stoichiometry",
     "skills": [
-     "SKILLS.stoichiometry",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [
-     "ppm",
-     "given-relationship"
+     "ppm"
     ],
     "depends_on": [],
     "given": "",
@@ -675,10 +667,8 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -808,10 +798,8 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -821,10 +809,8 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -837,10 +823,8 @@
    {
     "label": "d.iii",
     "marks": 2,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -920,12 +904,13 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "SKILLS.experimental",
+    "topic": "RES.purity",
+    "secondary_topics": [
+     "RES.volumetric",
+     "RES.gravimetric"
+    ],
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.purity",
-     "SKILLS.volumetric",
-     "SKILLS.gravimetric"
+     "SKILLS.experimental"
     ],
     "kind": "open",
     "relationships": [],
@@ -1057,10 +1042,8 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1070,11 +1053,11 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric",
-     "SKILLS.stoichiometry"
+    "topic": "RES.volumetric",
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -1177,10 +1160,8 @@
    {
     "label": "b.i.A",
     "marks": 2,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1193,10 +1174,8 @@
    {
     "label": "b.i.B",
     "marks": 2,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1206,11 +1185,11 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry",
-     "SKILLS.stoichiometry"
+    "topic": "RES.colorimetry",
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -1342,11 +1321,11 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric",
-     "SKILLS.stoichiometry"
+    "topic": "RES.volumetric",
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=cV",
@@ -1361,9 +1340,10 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "PHYS.buffers_indicators",
-    "skills": [
-     "SKILLS.volumetric"
+    "secondary_topics": [
+     "RES.volumetric"
     ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1376,9 +1356,8 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "SKILLS.volumetric",
+    "topic": "RES.volumetric",
     "skills": [
-     "SKILLS.volumetric",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
@@ -1390,10 +1369,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
+    "topic": "RES.stoichiometry",
     "skills": [
-     "SKILLS.stoichiometry",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -1404,10 +1382,9 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
+    "topic": "RES.stoichiometry",
     "skills": [
-     "SKILLS.stoichiometry",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [

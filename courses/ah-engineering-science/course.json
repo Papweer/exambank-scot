@@ -84,7 +84,6 @@
   "POWER": "Generation and transmission",
   "DRIVE": "Drive systems",
   "STRUCT": "Structures",
-  "MAT": "Materials",
-  "OFF": "Old course topics"
+  "MAT": "Materials"
  }
 }

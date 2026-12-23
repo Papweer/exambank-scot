@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -380,9 +378,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -456,8 +452,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=Ed",
-     "given-relationship"
+     "V=Ed"
     ],
     "depends_on": [
      "c.i.A",
@@ -472,9 +467,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.i.A"
     ],
@@ -520,7 +513,6 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "differentiation",
      "y=Acosωt",
      "a=-ω²y",
      "F=ma"
@@ -651,9 +643,7 @@
     "topic": "QW.interference",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -869,9 +859,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -917,8 +905,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "ε=-LdI/dt",
-     "graph-gradient"
+     "ε=-LdI/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -969,10 +956,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

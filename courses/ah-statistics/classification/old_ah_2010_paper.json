@@ -50,9 +50,7 @@
         "label": "b",
         "marks": 3,
         "topic": "DATA.conditional",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "problem",
         "depends_on": [
           "a"
@@ -109,9 +107,7 @@
         "label": "q",
         "marks": 7,
         "topic": "TEST.chi_squared",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -174,9 +170,7 @@
         "label": "a",
         "marks": 6,
         "topic": "TEST.one_sample",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -198,9 +192,7 @@
         "label": "c",
         "marks": 2,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": true,
@@ -224,9 +216,7 @@
         "label": "a",
         "marks": 3,
         "topic": "DATA.eda",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "graph",
         "depends_on": [],
         "challenging": false,
@@ -237,9 +227,7 @@
         "label": "b",
         "marks": 7,
         "topic": "TEST.nonparametric",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,

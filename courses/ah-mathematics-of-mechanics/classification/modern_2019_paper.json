@@ -60,9 +60,7 @@
     "label": "q",
     "marks": 4,
     "topic": "MOT.vectors",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -83,9 +81,7 @@
     "label": "q",
     "marks": 5,
     "topic": "MOT.shm",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "x=asin(ωt+α)",
@@ -296,11 +292,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.justify",
-    "skills": [
-     "SKILLS.justify",
-     "SKILLS.modelling"
-    ],
+    "topic": "MOT.circular",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -366,9 +359,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FEM.energy",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -378,10 +369,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.modelling",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "topic": "FEM.energy",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -402,9 +391,7 @@
     "label": "a",
     "marks": 3,
     "topic": "MOT.projectiles",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "proof",
     "relationships": [],
     "depends_on": [],
@@ -428,9 +415,7 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "MOT.projectiles",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -512,10 +497,8 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SKILLS.justify",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "topic": "TECH.integration",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

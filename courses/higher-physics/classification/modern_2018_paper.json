@@ -221,9 +221,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -462,9 +460,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -475,9 +471,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -578,8 +572,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -683,9 +676,7 @@
     "topic": "ODU.universe",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1081,7 +1072,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "graph-gradient",
      "E=V+Ir"
     ],
     "depends_on": [],
@@ -1115,9 +1105,7 @@
     "topic": "ELEC.ac",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "oscilloscope"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1129,7 +1117,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -1181,9 +1168,7 @@
      "SKILLS.experimental"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1209,9 +1194,7 @@
      "SKILLS.experimental"
     ],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -1226,10 +1209,7 @@
      "SKILLS.experimental"
     ],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.ii"
     ],

@@ -456,9 +456,7 @@
     "topic": "CIS.pathways",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "pe-diagram"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1044,9 +1042,9 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -1196,7 +1194,7 @@
     "marks": 2,
     "topic": "CIS.moles",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [

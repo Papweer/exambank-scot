@@ -6,9 +6,9 @@ the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/c
 course is classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`FEM`, `MOT`, `TECH`); its skills are the `SKILLS` topics it also tests,
-and its topic too only when it has no content of its own. A question's unit is the content unit with most of its
-marks, `SKILLS` only when it has no content topic.
+A part's topic is the content its marks test (`FEM`, `MOT`, `TECH`). The course has no skills codes, so a part's skills
+are always empty: a part on a model's assumptions, or a reason given about an earlier result, takes that result's
+topic. A question's unit is the unit with most of its marks.
 
 A part takes the topic of the mechanics its marks test: the differentiation, integration or algebra inside a
 mechanics problem is that problem's topic. Variable acceleration integrated for a velocity is `MOT.linear`, the
@@ -61,15 +61,6 @@ deriving a general symbolic result or showing that a motion is simple harmonic.
 - `TECH.applications` — Applications of integration (areas and volumes of revolution)
 - `TECH.diff_equations` — Differential equations (first-order separable, and first- or second-order linear as the course sets them, with initial conditions)
 
-### SKILLS — Skills
-Cross-cutting: tested beside a content topic.
-- `SKILLS.modelling` — Modelling (forces and motions set up from a real situation described, what a model leaves out, a diagram of forces)
-- `SKILLS.justify` — Reasoning and justification (a reason or a conclusion in words that the part's marks are for: why a motion is simple harmonic, whether a particle reaches a point, an interpretation of a result)
-
-### OFF — Old course topics
-Not on the current course: content older papers had and the current course dropped.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
-
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper. A part uses a formula when the candidate
 must take it from the list for the part's marks, as its marking instructions use it: a simple harmonic motion equation
@@ -80,7 +71,7 @@ only those has none. Use the code strings exactly.
 
 Forces and motion: `F=GMm/r²`, `v²=ω²(a²-x²)`, `x=asin(ωt+α)`
 Centre of mass: `triangle-centre`, `semicircle-centre`, `lamina-x`, `lamina-y`
-Standard derivatives: `d/dx(tanx)`, `d/dx(cotx)`, `d/dx(secx)`, `d/dx(cosecx)`, `d/dx(lnx)`, `d/dx(eˣ)`
+Standard derivatives: `d/dx(tanx)`, `d/dx(secx)`, `d/dx(cosecx)`, `d/dx(lnx)`, `d/dx(eˣ)`
 Standard integrals: `∫sec²(ax)dx`, `∫(1/x)dx`, `∫eᵃˣdx`
 A part needing none of these has an empty list.
 

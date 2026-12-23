@@ -63,9 +63,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.comparing",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -433,9 +431,7 @@
     "label": "c",
     "marks": 4,
     "topic": "ALG.simultaneous",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -518,9 +514,7 @@
     "label": "q",
     "marks": 3,
     "topic": "GEO.pythagoras",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

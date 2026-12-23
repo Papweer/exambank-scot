@@ -654,9 +654,7 @@
     "topic": "STRUCT.moments",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],

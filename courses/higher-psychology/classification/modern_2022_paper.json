@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "SLEEP.cognitive",
+    "topic": "SLEEP.dreams",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 14,
-    "topic": "SLEEP.factors",
+    "topic": "SLEEP.biological",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "SLEEP.dement",
+    "topic": "SLEEP.biological",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -56,7 +56,7 @@
    {
     "label": "a.i",
     "marks": 4,
-    "topic": "CONFORM.mori",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -66,7 +66,7 @@
    {
     "label": "a.ii",
     "marks": 6,
-    "topic": "CONFORM.mori",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "CONFORM.factors",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "explain",
     "relationships": [],

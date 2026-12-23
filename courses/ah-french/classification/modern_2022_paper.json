@@ -6,7 +6,7 @@
       {
         "label": "a",
         "marks": 3,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -16,7 +16,7 @@
       {
         "label": "b",
         "marks": 2,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -36,7 +36,7 @@
       {
         "label": "a",
         "marks": 1,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -46,7 +46,7 @@
       {
         "label": "b",
         "marks": 2,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -66,7 +66,7 @@
       {
         "label": "q",
         "marks": 3,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -86,7 +86,7 @@
       {
         "label": "a",
         "marks": 2,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -96,7 +96,7 @@
       {
         "label": "b",
         "marks": 2,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -106,7 +106,7 @@
       {
         "label": "c",
         "marks": 2,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [
@@ -128,7 +128,7 @@
       {
         "label": "a",
         "marks": 2,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -138,7 +138,7 @@
       {
         "label": "b",
         "marks": 3,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -158,7 +158,7 @@
       {
         "label": "q",
         "marks": 1,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -178,7 +178,7 @@
       {
         "label": "q",
         "marks": 7,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "evaluation",
         "depends_on": [],
@@ -199,7 +199,7 @@
       {
         "label": "q",
         "marks": 20,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "translation",
         "depends_on": [],
@@ -220,7 +220,7 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "SOC.family",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
@@ -241,7 +241,7 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "LEARN.education",
+        "topic": "LEARN.learning",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
@@ -262,14 +262,14 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "EMP.jobs",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "SOC.family"
+          "SOC.society"
         ]
       }
     ],
@@ -286,7 +286,7 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "SOC.languages",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "writing",
         "depends_on": [],

@@ -493,9 +493,7 @@
     "topic": "WAVES.parameters",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -583,9 +581,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -596,9 +592,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -688,9 +682,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -798,9 +790,7 @@
     "topic": "SPACE.cosmology",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -904,7 +894,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "series-parallel",
      "V=IR"
     ],
     "depends_on": [],

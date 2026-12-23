@@ -48,7 +48,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "DRAW.lines",
+    "topic": "DRAW.conventions",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -78,7 +78,7 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "SOC.printing",
+    "topic": "SOC.digital",
     "skills": [],
     "kind": "recall",
     "relationships": [],

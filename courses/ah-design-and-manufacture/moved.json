@@ -1,0 +1,73 @@
+{
+ "DES.brief": [
+  "DES.opportunities"
+ ],
+ "DES.idea_generation": [
+  "DES.ideas"
+ ],
+ "DES.modelling": [
+  "DES.ideas"
+ ],
+ "DES.graphics": [
+  "DES.ideas"
+ ],
+ "DES.function": [
+  "DES.factors"
+ ],
+ "DES.performance": [
+  "DES.factors"
+ ],
+ "DES.safety": [
+  "DES.factors"
+ ],
+ "DES.aesthetics": [
+  "DES.factors"
+ ],
+ "DES.conflict": [
+  "DES.factors"
+ ],
+ "DES.success": [
+  "DES.market"
+ ],
+ "DES.people": [
+  "DES.market"
+ ],
+ "COM.identification": [
+  "COM.materials"
+ ],
+ "COM.features": [
+  "COM.processes"
+ ],
+ "COM.assembly": [
+  "COM.processes"
+ ],
+ "COM.components": [
+  "COM.processes"
+ ],
+ "COM.quality": [
+  "COM.production"
+ ],
+ "IMP.society": [
+  "IMP.impact"
+ ],
+ "IMP.environment": [
+  "IMP.impact"
+ ],
+ "EVO.changes": [
+  "EVO.evolution"
+ ],
+ "EVO.designers": [
+  "EVO.evolution"
+ ],
+ "EVO.success": [
+  "EVO.evolution"
+ ],
+ "EVO.impact": [
+  "EVO.evolution"
+ ],
+ "EVO.future": [
+  "EVO.evolution"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

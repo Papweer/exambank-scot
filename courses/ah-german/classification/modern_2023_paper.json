@@ -6,7 +6,7 @@
       {
         "label": "a",
         "marks": 2,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -16,7 +16,7 @@
       {
         "label": "b",
         "marks": 1,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -36,7 +36,7 @@
       {
         "label": "a",
         "marks": 1,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -46,7 +46,7 @@
       {
         "label": "b",
         "marks": 3,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -66,7 +66,7 @@
       {
         "label": "a",
         "marks": 2,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -76,7 +76,7 @@
       {
         "label": "b",
         "marks": 2,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -96,7 +96,7 @@
       {
         "label": "a",
         "marks": 1,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -106,7 +106,7 @@
       {
         "label": "b",
         "marks": 1,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -126,7 +126,7 @@
       {
         "label": "q",
         "marks": 1,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -146,7 +146,7 @@
       {
         "label": "q",
         "marks": 4,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -166,7 +166,7 @@
       {
         "label": "a",
         "marks": 2,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -176,7 +176,7 @@
       {
         "label": "b",
         "marks": 2,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -196,7 +196,7 @@
       {
         "label": "q",
         "marks": 1,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "understanding",
         "depends_on": [],
@@ -216,7 +216,7 @@
       {
         "label": "q",
         "marks": 7,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "evaluation",
         "depends_on": [],
@@ -236,7 +236,7 @@
       {
         "label": "q",
         "marks": 20,
-        "topic": "SOC.lifestyles",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "translation",
         "depends_on": [],
@@ -257,7 +257,7 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "SOC.citizenship",
+        "topic": "SOC.society",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
@@ -299,15 +299,12 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "EMP.work",
+        "topic": "EMP.employability",
         "skills": [],
         "kind": "writing",
         "depends_on": [],
         "relationships": [],
-        "given": "",
-        "secondary_topics": [
-          "EMP.jobs"
-        ]
+        "given": ""
       }
     ],
     "q": 5,
@@ -323,7 +320,7 @@
       {
         "label": "q",
         "marks": 40,
-        "topic": "CULT.arts",
+        "topic": "CULT.culture",
         "skills": [],
         "kind": "writing",
         "depends_on": [],

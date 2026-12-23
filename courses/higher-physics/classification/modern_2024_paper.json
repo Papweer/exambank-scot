@@ -58,9 +58,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -264,9 +262,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -450,8 +446,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "E=V+Ir",
-     "graph-gradient"
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -581,9 +576,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -594,9 +587,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -672,8 +663,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -994,9 +984,7 @@
      "SKILLS.experimental"
     ],
     "kind": "experimental",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1022,9 +1010,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1050,9 +1036,7 @@
     "topic": "PW.inverse_square",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.i"
     ],
@@ -1257,8 +1241,7 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "n=sinθ1/sinθ2",
-     "graph-gradient"
+     "n=sinθ1/sinθ2"
     ],
     "depends_on": [],
     "given": "",
@@ -1318,7 +1301,6 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "oscilloscope",
      "Vpeak=√2Vrms"
     ],
     "depends_on": [],
@@ -1332,8 +1314,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=1/f",
-     "oscilloscope"
+     "T=1/f"
     ],
     "depends_on": [],
     "given": "",
@@ -1355,9 +1336,7 @@
     "topic": "ELEC.emf",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1368,10 +1347,7 @@
     "topic": "ELEC.emf",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1481,10 +1457,7 @@
      "SKILLS.experimental"
     ],
     "kind": "experimental",
-    "relationships": [
-     "graph-gradient",
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -1510,9 +1483,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],

@@ -94,7 +94,6 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -200,9 +199,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -393,7 +392,7 @@
     "marks": 1,
     "topic": "ORG.sexual_reproduction",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -583,9 +582,8 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "formula",
@@ -620,9 +618,9 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -633,9 +631,9 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],

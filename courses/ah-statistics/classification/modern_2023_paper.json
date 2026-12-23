@@ -7,9 +7,7 @@
     "label": "a",
     "marks": 2,
     "topic": "DATA.eda",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -90,9 +88,7 @@
     "topic": "TEST.two_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -104,9 +100,7 @@
     "label": "h",
     "marks": 2,
     "topic": "TEST.two_sample",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -144,9 +138,7 @@
     "label": "a.i",
     "marks": 1,
     "topic": "INF.regression",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -171,9 +163,7 @@
     "label": "a.iii",
     "marks": 2,
     "topic": "INF.correlation",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -238,8 +228,7 @@
     "marks": 2,
     "topic": "SKILLS.critique",
     "skills": [
-     "SKILLS.critique",
-     "SKILLS.interpret"
+     "SKILLS.critique"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -266,9 +255,7 @@
     "topic": "DATA.continuous",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -279,9 +266,7 @@
     "topic": "INF.sampling_distribution",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -290,9 +275,7 @@
     "label": "c",
     "marks": 1,
     "topic": "INF.sampling_distribution",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -321,9 +304,7 @@
     "topic": "TEST.nonparametric",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "wilcoxon-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -348,8 +329,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "binomial",
-     "binomial-table"
+     "binomial"
     ],
     "depends_on": [],
     "given": "",
@@ -362,8 +342,7 @@
     "skills": [],
     "kind": "problem",
     "relationships": [
-     "binomial",
-     "normal-table"
+     "binomial"
     ],
     "depends_on": [],
     "given": "",
@@ -386,8 +365,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "chi-squared-statistic",
-     "chi-squared-table"
+     "chi-squared-statistic"
     ],
     "depends_on": [],
     "given": "",
@@ -459,9 +437,7 @@
     "topic": "TEST.one_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -518,8 +494,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "correlation-test",
-     "t-table"
+     "correlation-test"
     ],
     "depends_on": [],
     "given": "",
@@ -541,9 +516,7 @@
     "topic": "TEST.two_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -592,9 +565,7 @@
     "topic": "TEST.one_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -615,9 +586,7 @@
     "topic": "DATA.continuous",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -641,9 +610,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -654,9 +621,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,

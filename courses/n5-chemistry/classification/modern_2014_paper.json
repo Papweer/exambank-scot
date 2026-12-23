@@ -1045,9 +1045,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

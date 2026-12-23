@@ -1,0 +1,43 @@
+{
+ "CAD.libraries": [
+  "CAD.tools"
+ ],
+ "ILL.uses": [
+  "ILL.techniques"
+ ],
+ "VIEWS.pictorial": [
+  "VIEWS.orthographic"
+ ],
+ "VIEWS.sizes": [
+  "VIEWS.assembly"
+ ],
+ "VIEWS.developments": [
+  "VIEWS.true_shapes"
+ ],
+ "DRAW.lines": [
+  "DRAW.conventions"
+ ],
+ "DRAW.checking": [
+  "DRAW.conventions"
+ ],
+ "DRAW.tolerances": [
+  "DRAW.dimensioning"
+ ],
+ "DTP.colour": [
+  "DTP.design"
+ ],
+ "DTP.planning": [
+  "DTP.techniques"
+ ],
+ "TECH.devices": [
+  "TECH.methods"
+ ],
+ "SOC.international": [
+  "SOC.digital"
+ ],
+ "SOC.working": [
+  "SOC.digital"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

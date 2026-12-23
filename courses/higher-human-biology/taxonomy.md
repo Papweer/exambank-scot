@@ -53,12 +53,23 @@ Vaccines' clinical trials are `NEURO.trials`; herd immunity `NEURO.immunisation`
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic (the question paper's scientific inquiry skills).
 - `SKILLS.design` — Planning and evaluating experiments (independent and dependent variables, variables to control, a control and its purpose, replicates and repeats, validity and reliability, an improvement, a source of error, why a step was done)
-- `SKILLS.data` — Selecting and presenting information (information selected from a passage, table, graph or diagram; graphs drawn; trends described; values read; predictions and conclusions supported by data)
-- `SKILLS.numeracy` — Processing information (averages, percentages, percentage change, ratios, rates, cardiac output and stroke volume from data, BMI from a given formula, scaling; arithmetic on the question's data)
+- `SKILLS.data` — Graphs and tables (Selecting and presenting information: information selected from a passage, table, graph or diagram; graphs drawn; trends described; values read; predictions and conclusions supported by data; Processing information: averages, percentages, percentage change, ratios, rates, cardiac output and stroke volume from data, BMI from a given formula, scaling; arithmetic on the question's data)
 
 ### OFF — Old course topics
 Not on the current course: content the CfE Higher course (the 2015–2018 papers), the revised Higher (2012–2015) and the
 old Higher (2007–2015) had and the current course dropped.
+- `OFF.genetics` — Meiosis and inheritance
+- `OFF.cells` — Cell structure and membranes
+- `OFF.muscle` — Muscle and energy stores
+- `OFF.immunity` — Viruses and types of immunity
+- `OFF.blood` — Blood groups and Rhesus factor
+- `OFF.liver_kidney` — Liver and kidney
+- `OFF.temperature` — Temperature control
+- `OFF.pregnancy` — Placenta, birth and lactation
+- `OFF.brain` — Vision, memory and the brain
+- `OFF.behaviour` — Learning and social behaviour
+- `OFF.disease` — How disease spreads
+- `OFF.environment` — Cycles, pollution and population
 - `OFF.other` — Topics not on the current course (the question's note says what: a key area's detail the current specification does not name)
 
 Still on the current course, though they may look unusual: cancer cells and tumours, PCR, alternative splicing,

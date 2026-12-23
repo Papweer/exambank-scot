@@ -47,8 +47,7 @@ sampling and statistics in any context are `INV`.
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.data` — Selecting and presenting information (information selected from a passage, table, graph or diagram; graphs drawn; trends described; values read; conclusions supported by data)
-- `SKILLS.numeracy` — Processing information (averages, percentages, percentage change, ratios, rates, dilutions, magnifications, cell counts from a haemocytometer's squares, scaling; arithmetic on the question's data that is not a statistic of `INV.evaluation`)
+- `SKILLS.data` — Graphs and tables (Selecting and presenting information: information selected from a passage, table, graph or diagram; graphs drawn; trends described; values read; conclusions supported by data; Processing information: averages, percentages, percentage change, ratios, rates, dilutions, magnifications, cell counts from a haemocytometer's squares, scaling; arithmetic on the question's data that is not a statistic of `INV.evaluation`)
 
 ### OFF — Old course topics
 Not on the current course: content the CfE AH course (the 2016–2019 papers) and the old AH course (the 2007–2015 old AH
@@ -60,6 +59,13 @@ topic.
 - `OFF.biotechnology` — Biotechnology (the old AH unit: microbial growth, growth rate constants and diauxic growth, fermenters, scaling up and downstream processing; industrial enzymes, yoghurt, silage, fruit juice, yeast autolysis and probiotics; monoclonal antibodies' production and polyclonal sera; genetically modified micro-organisms and crops, nitrogen fixation, micropropagation)
 - `OFF.animal_behaviour` — Animal behaviour (the old AH unit, beyond the current key areas: proximate and ultimate causes; learning, habituation and imprinting; optimal foraging; social behaviour, hierarchies, appeasement, kin selection, altruism and social insects; defence against predators and vigilance; dispersal and inbreeding avoidance; nature and nurture; responses to human activity)
 - `OFF.physiology` — Physiology, health and exercise (the old AH unit: the cardiovascular system in exercise and disease, blood pressure, atherosclerosis and cholesterol; blood glucose and the glucose tolerance test (insulin's signalling, GLUT4 and type 2 diabetes are `CELLS.signalling`); energy balance, basal metabolic rate and calorimetry; body composition, BMI and densitometry; fitness testing and VO2 max; osteoporosis)
+- `OFF.biochemistry` — Carbohydrates, lipids and DNA
+- `OFF.cells` — Bacterial and plant cells
+- `OFF.gene_technology` — PCR and gene technology
+- `OFF.muscle` — Muscle contraction
+- `OFF.energy` — Energy flow and nutrient cycles
+- `OFF.ecology` — Succession and populations
+- `OFF.pollution` — Pollution and human impact
 - `OFF.other` — Topics not on the current course (the question's note says what: a detail the current key areas do not name)
 
 Still on the current course, though they may look unusual: isoelectric points, Western blotting, fluorescence

@@ -33,5 +33,3 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `GLOBAL.exchange` — Exchange rates (definition, effects on individuals, firms, and the prices of imports and exports)
 - `GLOBAL.developing` — Developing and emerging economies (characteristics, types and methods of aid)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

@@ -6,9 +6,9 @@ the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/c
 course is classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`NUM`, `FIN`, `STAT`, `MEAS`, `GEO`, `DATA`); its skills are the `SKILLS`
-topics it also tests, and its topic too only when it has no content of its own. A question's unit is the content unit
-with most of its marks, `SKILLS` only when it has no content topic.
+A part's topic is the content its marks test (`NUM`, `FIN`, `STAT`, `MEAS`, `GEO`, `DATA`). The course has no skills
+codes, so a part's skills are always empty: a reason or a comparison takes the topic of the result it's about. A
+question's unit is the unit with most of its marks.
 
 Nearly every part is set in a real situation, so a part takes the topic of what its marks test, not of its story:
 - a pay, bonus, loan or savings calculation is `FIN`, whatever the job or shop; the percentage inside it is that
@@ -18,8 +18,8 @@ Nearly every part is set in a real situation, so a part takes the topic of what 
 - a time plan or a journey with its time zones is `MEAS.time`, a speed, distance or time calculated alone is
   `NUM.speed`; a precedence table, a critical path or the earliest finish of tasks is `MEAS.precedence`;
 - a mean, range or standard deviation calculated is `STAT.statistics`, and the comparison of two sets by them
-  `STAT.statistics` too, its words the skill `SKILLS.justify`; a diagram drawn from data is `STAT.diagrams`, a value or
-  trend read from one `DATA.interpreting`;
+  `STAT.statistics` too; a diagram drawn from data is `STAT.diagrams`, a value or trend read from one
+  `DATA.interpreting`;
 - the area of a composite shape is `GEO.composite`, the area or volume of a named simple shape `NUM.area_volume`, a
   solid made of several `GEO.composite_solid`.
 
@@ -70,15 +70,6 @@ papers were longer, 45 and 65 marks. The 2021 papers are the year's assessment r
 - `DATA.interpreting` — Interpreting data (Extracting and interpreting data from tables, charts, graphs and diagrams (compound bar charts, conversion graphs, stem and leaf, scatter diagrams, maps))
 - `DATA.decisions` — Decisions from data (patterns, trends and relationships; the effects of bias and sample size)
 - `DATA.probability` — Decisions on probability (combined events, probability as percentages, decimals, fractions and ratio)
-
-### SKILLS — Skills
-Cross-cutting: tested beside a content topic. Two, the specification's reasoning skills.
-- `SKILLS.strategy` — Choosing a strategy (Interpreting a real-life situation and identifying a strategy (the mathematics to use is the candidate's to find, the question laying out no steps))
-- `SKILLS.justify` — Justifying a decision from results (a choice or comparison in words that the part's marks are for: "Give a reason for your answer", "Use your answer to justify", two statements comparing data sets)
-
-### OFF — Old course topics
-Not on the current course: content the 2014–2021 papers had and the current course dropped.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper. A part uses a formula when the candidate

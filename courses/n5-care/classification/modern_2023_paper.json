@@ -46,7 +46,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "DEVELOP.psychodynamic",
+    "topic": "DEVELOP.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -56,7 +56,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "DEVELOP.psychodynamic",
+    "topic": "DEVELOP.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -133,7 +133,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "SOCIAL.exclusion",
+    "topic": "SOCIAL.prejudice",
     "skills": [],
     "kind": "describe",
     "relationships": [],

@@ -67,5 +67,3 @@ facts) are its kind.
 ### SRCINT — International issues: sources
 - `SRCINT.sources` — International source question (The section's source question, answered from its sources)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

@@ -33,7 +33,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "vectors",
      "d=vt"
     ],
     "depends_on": [],
@@ -193,7 +192,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -395,9 +393,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -482,8 +478,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -519,9 +514,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -868,8 +861,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "I=P/A",
-     "given-relationship"
+     "I=P/A"
     ],
     "depends_on": [],
     "given": "",

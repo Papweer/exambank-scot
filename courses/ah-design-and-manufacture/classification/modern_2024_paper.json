@@ -62,7 +62,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "IMP.environment",
+    "topic": "IMP.impact",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -94,7 +94,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "EVO.changes",
+    "topic": "EVO.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -112,7 +112,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "EVO.success",
+    "topic": "EVO.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -130,7 +130,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "EVO.impact",
+    "topic": "EVO.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -148,7 +148,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "EVO.future",
+    "topic": "EVO.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -190,7 +190,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "DES.modelling",
+    "topic": "DES.ideas",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -240,7 +240,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "DES.success",
+    "topic": "DES.market",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -270,7 +270,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "DES.success",
+    "topic": "DES.market",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -280,7 +280,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "COM.quality",
+    "topic": "COM.production",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -300,7 +300,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "DES.safety",
+    "topic": "DES.factors",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -360,7 +360,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "COM.features",
+    "topic": "COM.processes",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

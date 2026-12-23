@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -208,9 +206,7 @@
     "topic": "ROT.gravitation",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -495,7 +491,6 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "differentiation",
      "a=dv/dt",
      "a=-ω²y"
     ],
@@ -817,8 +812,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -884,8 +878,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=Ed",
-     "given-relationship"
+     "V=Ed"
     ],
     "depends_on": [
      "a.i"
@@ -915,10 +908,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship",
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -970,8 +960,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "ε=-LdI/dt",
-     "graph-gradient"
+     "ε=-LdI/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -1010,7 +999,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "ω=2πf"
     ],
     "depends_on": [],
@@ -1035,10 +1023,7 @@
      "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

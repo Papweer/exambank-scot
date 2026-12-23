@@ -345,9 +345,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -640,9 +638,7 @@
     "topic": "ELEC.ac",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "oscilloscope"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

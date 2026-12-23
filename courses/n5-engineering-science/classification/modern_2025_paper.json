@@ -650,9 +650,7 @@
     "topic": "STRUCT.moments",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -674,9 +672,7 @@
     "topic": "STRUCT.forces",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

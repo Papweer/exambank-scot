@@ -29,7 +29,7 @@ The marks decide, not the section a part is printed in:
   city `HUM.urban`; data collection, population structure and migration `HUM.population`.
 - The skills question's site, route or development judged from the map and the other sources (its suitability, its
   impact) is `SKILLS.map`; a part reading graphs, tables or statistics, or judging a technique for gathering or
-  processing data, with no content of its own, `SKILLS.data` or `SKILLS.research`.
+  processing data, with no content of its own, `SKILLS.data` or `SKILLS.map`.
 
 The current course is the Higher specification examined from 2019: Paper 1 (Physical and Human Environments, 100
 marks, 1 hour 50) and Paper 2 (Global Issues and Geographical Skills, 60 marks, 1 hour 10: two issues of four, 40
@@ -62,9 +62,8 @@ European Regional Inequalities are no longer on the course (`OFF`).
 - `GLO.energy` — Energy (the global distribution of energy resources; changing demand in developed and developing countries; renewable and non-renewable approaches, their effectiveness and suitability)
 
 ### SKILLS — Geographical skills
-- `SKILLS.map` — Map skills (Ordnance Survey maps with photographs, field sketches and cross sections: interpretation and analysis; a site, a route or a development judged from the map and the other sources)
-- `SKILLS.data` — Numerical and graphical information (statistical, graphical and tabular information read, analysed and its limitations)
-- `SKILLS.research` — Research and fieldwork (gathering, processing, interpreting and evaluating: techniques and their reliability)
+- `SKILLS.map` — Map and fieldwork skills (Map skills: Ordnance Survey maps with photographs, field sketches and cross sections: interpretation and analysis; a site, a route or a development judged from the map and the other sources; Research and fieldwork: gathering, processing, interpreting and evaluating: techniques and their reliability)
+- `SKILLS.data` — Graphs and tables (statistical, graphical and tabular information read, analysed and its limitations)
 
 ### OFF — Old course topics
 - `OFF.trade` — Trade, aid and geopolitics (the first CfE Higher's global issue, 2015-2018: world trade patterns, aid and geopolitics)
@@ -73,7 +72,6 @@ European Regional Inequalities are no longer on the course (`OFF`).
 - `OFF.european` — European regional inequalities (the old Higher's Paper 2 issue, 2008-2015: core and periphery, the causes of regional disparities, EU and national policies to reduce them)
 - `OFF.limestone` — Upland limestone landscapes (the old Higher's Lithosphere, 2008-2015: Carboniferous limestone surface and underground features, their formation)
 - `OFF.succession` — Vegetation succession (the old Higher's Biosphere, 2008-2015: sand dune succession, climax vegetation)
-- `OFF.other` — Other topics (National 5 content the current Higher doesn't teach again, such as the UK's weather, depressions and fronts, and environmental hazards; anything else not on the current course)
 
 ## Challenging — in Higher Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was:

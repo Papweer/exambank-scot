@@ -164,7 +164,7 @@
     "marks": 2,
     "topic": "SUSTAIN.assessment",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -189,7 +189,7 @@
     "topic": "SKILLS.decision",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],
@@ -665,7 +665,7 @@
     "marks": 2,
     "topic": "SUSTAIN.energy",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],

@@ -184,9 +184,7 @@
     "topic": "CIS.pathways",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "pe-diagram"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1147,13 +1145,10 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1608,9 +1603,7 @@
      "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

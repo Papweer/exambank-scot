@@ -45,7 +45,7 @@ def test_merge_lists_a_skills_topic_among_its_parts_skills(tmp_path, monkeypatch
     (tmp_path / "review.json").write_text("{}")
     answers = {"modern_2024_p1_q1": {"on_course": "yes"},
                "modern_2024_p1_q1:a": {"topic": "SKILLS.data", "skills": []},
-               "modern_2024_p1_q1:b": {"topic": "SKILLS.numeracy", "skills": ["SKILLS.data"]}}
+               "modern_2024_p1_q1:b": {"topic": "SKILLS.design", "skills": ["SKILLS.data"]}}
     monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
     monkeypatch.setattr(classify, "COURSE_DIR", str(tmp_path))
     monkeypatch.setattr(classify, "store", lambda: {"parts": answers, "runs": []})
@@ -53,7 +53,7 @@ def test_merge_lists_a_skills_topic_among_its_parts_skills(tmp_path, monkeypatch
     monkeypatch.setattr(classify, "LABELS", ["topic", "skills"])
     classify.merge()
     a, b = json.loads((d / "modern_2024_paper.json").read_text())[0]["parts"]
-    assert (a["skills"], b["skills"]) == (["SKILLS.data"], ["SKILLS.numeracy", "SKILLS.data"])   # (its skill as its topic too)
+    assert (a["skills"], b["skills"]) == (["SKILLS.data"], ["SKILLS.design", "SKILLS.data"])   # (its skill as its topic too)
 
 
 def test_a_field_asked_alone_is_merged_alone_and_touches_no_earlier_label(tmp_path, monkeypatch):

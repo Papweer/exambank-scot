@@ -146,7 +146,6 @@ dropped. The 2018 and later papers are all on it.
 - `OFF.quality` — Quality assurance and product standards (the quality assurance issues of self-assembly kits; the purpose of the safety and conformity symbols on electrical products)
 - `OFF.people` — Design team roles (an engineer's and an accountant's role in a design team; designers, manufacturers, marketing teams, consumers and retailers are on the course)
 - `OFF.global` — Manufacture in developing countries (why manufacturers choose to operate there; consumers' social expectations of such a manufacturer: a living wage, safe working conditions)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course in the 2014–2017 papers: quality assurance of self-assembly kits (2015 Q2(b)), the symbols on electrical
 products (2017 Q4(b)), the roles of an engineer and an accountant (2015 Q5(d)), manufacturing in developing countries

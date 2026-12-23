@@ -83,8 +83,7 @@
     "kind": "calculation",
     "relationships": [
      "F=ma",
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -272,9 +271,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -569,7 +566,6 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "mean",
      "random-uncertainty"
     ],
     "depends_on": [],
@@ -592,9 +588,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -640,8 +634,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -935,9 +928,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1328,7 +1319,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -1460,9 +1450,7 @@
      "SKILLS.experimental"
     ],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -1477,10 +1465,7 @@
      "SKILLS.experimental"
     ],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],

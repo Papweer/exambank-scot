@@ -57,7 +57,6 @@ TOPIC LIST
 - `OFF.dosimetry`: Dosimetry. Absorbed and equivalent dose, radiation weighting factors, half-value thickness, background radiation and radiation safety.
 - `OFF.radioactivity_basic`: Radioactivity. Activity, half-life, and the properties of alpha, beta and gamma radiation (now National 5).
 - `OFF.ac_capacitor_frequency`: Capacitors and resistors in a.c. circuits. How the current in a capacitive or resistive circuit varies with frequency.
-- `OFF.polarisation`: Polarisation. Polarisation and the Brewster angle.
 - `OFF.other`: Other content the current course doesn't teach. Rutherford's alpha-particle scattering, and a wave's basic properties taught at National 5 (a wave's energy and its amplitude, the definitions of period and amplitude).
 
 KIND OF TASK

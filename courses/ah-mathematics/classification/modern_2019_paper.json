@@ -80,9 +80,7 @@
     "label": "c",
     "marks": 1,
     "topic": "MVC.matrices",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -103,9 +101,7 @@
     "label": "a",
     "marks": 1,
     "topic": "ALG.functions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -482,9 +478,7 @@
     "label": "a",
     "marks": 2,
     "topic": "MVC.planes",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -574,9 +568,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -629,9 +621,7 @@
     "label": "c.iii",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

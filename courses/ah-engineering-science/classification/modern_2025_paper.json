@@ -74,7 +74,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments",
      "M=Fx"
     ],
@@ -178,9 +177,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -197,8 +194,7 @@
     "relationships": [
      "summing",
      "inverting",
-     "Av=Vo/Vi",
-     "binary"
+     "Av=Vo/Vi"
     ],
     "depends_on": [],
     "given": "",
@@ -267,9 +263,7 @@
     "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -331,8 +325,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
-     "trigonometry",
      "moments"
     ],
     "depends_on": [],
@@ -360,9 +352,7 @@
     "topic": "DRIVE.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -374,7 +364,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "P=E/t"
     ],
     "depends_on": [],
@@ -416,8 +405,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "V=IR",
-     "simultaneous"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -470,7 +458,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments"
     ],
     "depends_on": [],
@@ -501,8 +488,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "1/Rp=1/R1+1/R2",
-     "simultaneous"
+     "1/Rp=1/R1+1/R2"
     ],
     "depends_on": [
      "d"
@@ -516,9 +502,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -529,9 +513,7 @@
     "topic": "DIGITAL.programs",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

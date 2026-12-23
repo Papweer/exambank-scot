@@ -38,7 +38,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "DEVELOP.loss",
+    "topic": "DEVELOP.transition",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -108,7 +108,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "VALUES.needs",
+    "topic": "VALUES.planning",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -128,7 +128,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "SOCIAL.functionalist",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],

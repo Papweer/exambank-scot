@@ -1,0 +1,27 @@
+{
+ "SKILLS.stoichiometry": [
+  "RES.stoichiometry"
+ ],
+ "SKILLS.gravimetric": [
+  "RES.gravimetric"
+ ],
+ "SKILLS.volumetric": [
+  "RES.volumetric"
+ ],
+ "SKILLS.colorimetry": [
+  "RES.colorimetry"
+ ],
+ "SKILLS.preparative": [
+  "RES.preparative"
+ ],
+ "SKILLS.purity": [
+  "RES.purity"
+ ],
+ "SKILLS.numeracy": [
+  "SKILLS.data"
+ ],
+ "KIn=[H3O+][In-]/[HIn]": [],
+ "ΔG=ΔH-TΔS": [],
+ "mean": [],
+ "given-relationship": []
+}

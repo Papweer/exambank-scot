@@ -29,10 +29,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -941,10 +939,8 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -978,9 +974,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.volumetric",
+    "topic": "RES.volumetric",
     "skills": [
-     "SKILLS.volumetric",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",
@@ -993,9 +988,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "OFF.practicals",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1016,14 +1009,13 @@
    {
     "label": "b.iii",
     "marks": 3,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric",
-     "SKILLS.stoichiometry"
+    "topic": "RES.volumetric",
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
-     "mean",
      "n=cV",
      "mole-ratio",
      "n=m/GFM",
@@ -1193,14 +1185,11 @@
     "label": "c",
     "marks": 3,
     "topic": "OFF.equilibria",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
-     "n=cV",
-     "given-relationship"
+     "n=cV"
     ],
     "depends_on": [],
     "given": "",
@@ -1329,10 +1318,8 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.preparative",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "topic": "RES.preparative",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1343,9 +1330,7 @@
     "label": "c.iii",
     "marks": 1,
     "topic": "OFF.organic",
-    "skills": [
-     "SKILLS.purity"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "OFF.individual",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -41,7 +41,7 @@
    {
     "label": "d",
     "marks": 6,
-    "topic": "OFF.individual",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "CONFORM.meaning",
+    "topic": "CONFORM.influence",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -126,7 +126,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.social",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -136,7 +136,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.social",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -146,7 +146,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "OFF.social",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -156,7 +156,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.social",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -171,7 +171,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "OFF.social",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "recall",
     "relationships": [],

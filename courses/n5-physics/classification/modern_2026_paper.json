@@ -55,9 +55,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -216,8 +214,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "V=IR",
-     "graph-gradient"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -262,9 +259,7 @@
     "topic": "ELEC.circuits",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "series-parallel"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -575,9 +570,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -588,9 +581,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -620,9 +611,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1077,7 +1066,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "series-parallel",
      "V=IR"
     ],
     "depends_on": [],
@@ -1186,9 +1174,7 @@
     "topic": "WAVES.parameters",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

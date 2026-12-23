@@ -94,8 +94,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "GMm/r²=mv²/r",
-     "geometry"
+     "GMm/r²=mv²/r"
     ],
     "depends_on": [
      "a.i"
@@ -258,7 +257,6 @@
     ],
     "kind": "graph",
     "relationships": [
-     "graph-gradient",
      "V=Ed"
     ],
     "depends_on": [],
@@ -609,9 +607,7 @@
     "topic": "OFF.doppler",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

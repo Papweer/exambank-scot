@@ -65,9 +65,7 @@
     "topic": "ROT.rotational_dynamics",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -175,9 +173,7 @@
      "SKILLS.data"
     ],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -260,9 +256,7 @@
     "topic": "ROT.stellar_physics",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -274,8 +268,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=fλ",
-     "given-relationship"
+     "v=fλ"
     ],
     "depends_on": [],
     "given": "",
@@ -322,7 +315,6 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "differentiation",
      "a=-ω²y",
      "y=Acosωt"
     ],
@@ -576,9 +568,7 @@
     "topic": "QW.particles_from_space",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -615,7 +605,6 @@
     ],
     "kind": "graph",
     "relationships": [
-     "graph-gradient",
      "V=Ed"
     ],
     "depends_on": [],
@@ -764,8 +753,7 @@
     "kind": "explanation",
     "relationships": [
      "XL=2πfL",
-     "XC=1/2πfC",
-     "given-relationship"
+     "XC=1/2πfC"
     ],
     "depends_on": [],
     "given": "",
@@ -777,9 +765,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.i"
     ],
@@ -792,9 +778,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.i"
     ],

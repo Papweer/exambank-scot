@@ -11,9 +11,7 @@
     "topic": "ROT.kinematics",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -25,8 +23,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -226,8 +223,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "d=vt",
-     "geometry"
+     "d=vt"
     ],
     "depends_on": [
      "a.i"
@@ -342,9 +338,7 @@
     "topic": "ROT.stellar_physics",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -444,8 +438,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=1/f",
-     "given-relationship"
+     "T=1/f"
     ],
     "depends_on": [
      "b.i"
@@ -460,8 +453,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=1/f",
-     "given-relationship"
+     "T=1/f"
     ],
     "depends_on": [
      "b.i",
@@ -539,9 +531,7 @@
     "topic": "QW.waves",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -595,9 +585,7 @@
     "topic": "QW.interference",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "dsinθ=mλ"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -680,8 +668,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "E=Q/4πε0r²",
-     "vectors"
+     "E=Q/4πε0r²"
     ],
     "depends_on": [],
     "given": "",
@@ -720,7 +707,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "geometry",
      "F=Q1Q2/4πε0r²"
     ],
     "depends_on": [
@@ -861,7 +847,6 @@
     "skills": [],
     "kind": "open",
     "relationships": [
-     "E=½QV",
      "P=E/t"
     ],
     "depends_on": [],
@@ -922,7 +907,6 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "graph-gradient",
      "ε=-LdI/dt"
     ],
     "depends_on": [],

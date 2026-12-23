@@ -92,7 +92,7 @@
     "marks": 1,
     "topic": "CELLS.cell_division",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -115,7 +115,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -291,7 +291,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -482,9 +482,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "formula",
@@ -574,9 +573,9 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -864,9 +863,9 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -965,9 +964,9 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1384,9 +1383,9 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -1450,9 +1449,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy",
      "SKILLS.data"
     ],
     "kind": "calculation",
@@ -1554,7 +1552,7 @@
     "marks": 1,
     "topic": "OFF.physiology",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -1567,7 +1565,7 @@
     "marks": 1,
     "topic": "OFF.physiology",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],

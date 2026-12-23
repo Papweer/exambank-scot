@@ -8,10 +8,8 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "SKILLS.use_case",
-    "skills": [
-     "SKILLS.use_case"
-    ],
+    "topic": "ADT.use_case",
+    "skills": [],
     "kind": "design",
     "relationships": [],
     "depends_on": [],
@@ -21,10 +19,8 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SKILLS.evaluation",
-    "skills": [
-     "SKILLS.evaluation"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -77,10 +73,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.requirements",
-    "skills": [
-     "SKILLS.requirements"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
@@ -101,10 +95,8 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],

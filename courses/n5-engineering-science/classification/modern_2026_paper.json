@@ -96,9 +96,7 @@
     "topic": "STRUCT.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -529,8 +527,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR",
-     "prefixes"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -602,8 +599,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR",
-     "prefixes"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",

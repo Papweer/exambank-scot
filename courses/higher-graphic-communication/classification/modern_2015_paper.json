@@ -148,7 +148,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "VIEWS.sizes",
+    "topic": "VIEWS.assembly",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -158,7 +158,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.dimensioning",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -168,7 +168,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.dimensioning",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -188,7 +188,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "VIEWS.sizes",
+    "topic": "VIEWS.assembly",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -198,7 +198,7 @@
    {
     "label": "f",
     "marks": 1,
-    "topic": "VIEWS.sizes",
+    "topic": "VIEWS.assembly",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -288,7 +288,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DTP.colour",
+    "topic": "DTP.design",
     "skills": [],
     "kind": "analysis",
     "relationships": [],

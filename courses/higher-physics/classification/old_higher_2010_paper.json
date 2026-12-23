@@ -429,9 +429,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -590,9 +588,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -615,9 +611,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -724,9 +718,7 @@
     "topic": "ELEC.ac",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "oscilloscope"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -738,7 +730,6 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -984,9 +975,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

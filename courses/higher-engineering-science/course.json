@@ -73,7 +73,6 @@
   "DRIVE": "Drive systems",
   "PNEU": "Pneumatics",
   "STRUCT": "Structures",
-  "MAT": "Materials",
-  "OFF": "Old course topics"
+  "MAT": "Materials"
  }
 }

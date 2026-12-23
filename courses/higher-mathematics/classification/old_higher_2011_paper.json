@@ -705,9 +705,7 @@
     "label": "c.ii",
     "marks": 3,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

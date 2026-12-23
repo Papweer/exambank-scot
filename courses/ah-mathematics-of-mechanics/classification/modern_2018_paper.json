@@ -163,9 +163,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MOT.shm",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "v²=ω²(a²-x²)"
@@ -235,9 +233,7 @@
     "label": "b.ii",
     "marks": 3,
     "topic": "MOT.projectiles",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -307,9 +303,7 @@
     "label": "b.i",
     "marks": 3,
     "topic": "MOT.vectors",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -456,9 +450,7 @@
     "label": "a.i",
     "marks": 2,
     "topic": "MOT.linear",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -480,9 +472,7 @@
     "label": "b",
     "marks": 5,
     "topic": "MOT.linear",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -505,9 +495,7 @@
     "label": "q",
     "marks": 5,
     "topic": "MOT.newton",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],

@@ -76,9 +76,7 @@
     "topic": "DYN.newton",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -258,8 +256,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "V=IR",
-     "graph-gradient"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -602,9 +599,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -615,9 +610,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -875,7 +868,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "series-parallel",
      "V=IR"
     ],
     "depends_on": [],
@@ -899,9 +891,7 @@
     "topic": "ELEC.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "series-parallel"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

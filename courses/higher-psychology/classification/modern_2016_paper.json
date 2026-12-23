@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "RESEARCH.process",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "RESEARCH.sampling",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "RESEARCH.methods",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "RESEARCH.statistics",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -46,7 +46,7 @@
    {
     "label": "e",
     "marks": 6,
-    "topic": "RESEARCH.process",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -66,7 +66,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "OFF.removed",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "b.i",
     "marks": 4,
-    "topic": "SLEEP.dement",
+    "topic": "SLEEP.biological",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -86,7 +86,7 @@
    {
     "label": "b.ii",
     "marks": 4,
-    "topic": "SLEEP.dement",
+    "topic": "SLEEP.biological",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -101,7 +101,7 @@
    {
     "label": "c",
     "marks": 8,
-    "topic": "SLEEP.cognitive",
+    "topic": "SLEEP.dreams",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -121,7 +121,7 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "OFF.other",
+    "topic": "OFF.removed",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -134,7 +134,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CONFORM.factors",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -144,7 +144,7 @@
    {
     "label": "c",
     "marks": 8,
-    "topic": "CONFORM.mori",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

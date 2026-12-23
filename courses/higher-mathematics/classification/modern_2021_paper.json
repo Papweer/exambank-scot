@@ -429,9 +429,7 @@
     "label": "q",
     "marks": 3,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-centre-radius"
@@ -852,9 +850,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

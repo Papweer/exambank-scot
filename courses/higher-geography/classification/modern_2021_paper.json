@@ -375,8 +375,7 @@
     "topic": "SKILLS.map",
     "skills": [
      "SKILLS.map",
-     "SKILLS.data",
-     "SKILLS.research"
+     "SKILLS.data"
     ],
     "kind": "map",
     "relationships": [],

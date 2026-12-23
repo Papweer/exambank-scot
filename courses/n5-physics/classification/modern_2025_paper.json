@@ -32,9 +32,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -146,9 +144,7 @@
     "topic": "SPACE.exploration",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -282,7 +278,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "series-parallel",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -575,9 +570,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -588,9 +581,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -875,9 +866,7 @@
      "SKILLS.data"
     ],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

@@ -849,9 +849,7 @@
     "label": "b",
     "marks": 2,
     "topic": "CALC.diff_properties",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [

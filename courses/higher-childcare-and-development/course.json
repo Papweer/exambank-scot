@@ -55,8 +55,7 @@
  "units_short": {
   "DEVELOP": "Child development",
   "THEORY": "Theory",
-  "SERVICES": "Services",
-  "OFF": "Old course topics"
+  "SERVICES": "Services"
  },
  "reports_by_part": [
   "modern_2024",

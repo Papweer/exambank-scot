@@ -57,21 +57,18 @@ answering in either.
 - `MAT.stress` — Stress, strain and Young's modulus (direct stress, strain, Young's modulus, strain gauges used to measure them)
 - `MAT.safety` — Factor of safety and strain energy (factor of safety, its choice, elastic strain energy)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2015–2018 papers that is not above)
-
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the Higher Engineering Science Data Booklet (plus a few for methods). Tag every
 relationship the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
 
 Energy and power: `Ep=mgh`, `Ek=½mv²`, `Eh=cmΔT`, `Ee=VIt`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `P=Fv`, `P=2πnT`, `η=out/in` (efficiency, of energy or of power)
-Mechanisms: `VR=in/out` (velocity ratio, speed of input over speed of output, or teeth driven over teeth driving), `speed×size` (input speed × input size = output speed × output size), `T=Fr`, `C=πd`, `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments), `equilibrium` (ΣFh = 0, ΣFv = 0, ΣM = 0)
-Pneumatic systems: `P=F/A` (pressure, force and area), `A=πr²` (incl. A = πd²/4)
+Mechanisms: `VR=in/out` (velocity ratio, speed of input over speed of output, or teeth driven over teeth driving), `T=Fr`, `C=πd`, `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments)
+Pneumatic systems: `A=πr²` (incl. A = πd²/4)
 Structures: `σ=F/A`, `ε=Δl/l`, `Es=½Fx`, `E=σ/ε`, `FoS` (factor of safety)
-Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form), `ΣI=0` (Kirchhoff's first law), `ΣE=ΣIR` (Kirchhoff's second law), `V1/V2=R1/R2` (voltage divider)
-Transistors: `hFE=Ic/Ib`, `gm=ΔId/ΔVgs`
-Operational amplifiers: `Av=Vo/Vi` (gain), `inverting` (Vo/Vi = −Rf/Ri), `non-inverting` (Vo/Vi = 1 + Rf/Ri), `comparator` (Vo saturates by Vi against Vref), `difference` (Vo = (V2 − V1) Rf/Ri), `summing` (Vo = −Rf(V1/R1 + V2/R2 + …)), `follower` (Vo = Vi)
-Methods: `given-relationship` (a relationship supplied in the question), `trigonometry` (resolving forces, or finding an angle or a direction), `simultaneous` (simultaneous equations), `graph-gradient` (a value from a graph's gradient), `duty-cycle` (a mark-space ratio or a duty cycle)
+Electrical and electronic: `V=IR`, `Rs=R1+R2`, `ΣI=0` (Kirchhoff's first law), `ΣE=ΣIR` (Kirchhoff's second law), `V1/V2=R1/R2` (voltage divider)
+Transistors: `hFE=Ic/Ib`
+Operational amplifiers: `Av=Vo/Vi` (gain), `inverting` (Vo/Vi = −Rf/Ri), `non-inverting` (Vo/Vi = 1 + Rf/Ri), `comparator` (Vo saturates by Vi against Vref), `difference` (Vo = (V2 − V1) Rf/Ri), `summing` (Vo = −Rf(V1/R1 + V2/R2 + …))
+Methods: `duty-cycle` (a mark-space ratio or a duty cycle)
 Use `[]` for parts answered without a relationship.
 
 ## Challenging — in Higher Engineering Science

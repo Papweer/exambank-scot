@@ -170,8 +170,7 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "C=Q/V",
-     "mean"
+     "C=Q/V"
     ],
     "depends_on": [],
     "given": "",
@@ -328,9 +327,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

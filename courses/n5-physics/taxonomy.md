@@ -56,21 +56,7 @@ almost all in these topics.
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
 - `SKILLS.experimental` — Experimental methods and evaluation (describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, evaluating a procedure, a conclusion or a claim)
-- `SKILLS.data` — Data and graphs (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship from data, a mean of repeated readings)
-
-### OFF — Old course topics
-Not on the current course: content the first National 5 course (the 2014–2017 papers) had and the 2017 course
-dropped.
-- `OFF.em_energy` — Energy of electromagnetic radiation (its frequency; which band carries the most energy)
-- `OFF.space_benefits` — Benefits of space exploration (beyond satellites: technologies developed for it, their impact on everyday life)
-- `OFF.diffraction_limits` — Demonstrating diffraction (its practical limitations)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
-
-Still on the current course, though they may look old: transistor switching circuits, fuses' ratings, specific
-latent heat, the gas laws, satellites, dose and dose rate, half-life, fission and fusion. What the 2017 course added
-(potential dividers, geostationary satellites' period and altitude, the challenges of space travel, the paths of
-charged particles near charged points, the experiments it asks candidates to describe) is on the course wherever an
-older paper has it.
+- `SKILLS.data` — Graphs and tables (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship from data, a mean of repeated readings)
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships from the National 5 Physics relationships sheet (plus a few for methods). Tag every
@@ -78,14 +64,12 @@ relationship the candidate must *use* (not ones merely mentioned). Use the code 
 
 Dynamics: `d=vt` (incl. d = v̄t, s = vt, s = v̄t: speed, velocity, distance, displacement and time; a light-year in metres; a wave's speed over a distance; a projectile's horizontal motion),
 `a=(v-u)/t` (incl. a projectile's vertical velocity, v = u + at), `F=ma`, `W=mg`, `Ew=Fd` (incl. W = Fd), `Ep=mgh`, `Ek=½mv²`,
-`energy-conservation` (equating energies: Ep to Ek, work done to energy, electrical energy to heat), `vectors` (a resultant or a component by Pythagoras, trigonometry or a scale drawing),
-`graph-area` (a displacement or distance from the area under a velocity–time graph; a projectile's range or height), `graph-gradient` (an acceleration from a velocity–time graph's gradient; a resistance from a V–I graph's; the gradient of an experiment's graph)
+`energy-conservation` (equating energies: Ep to Ek, work done to energy, electrical energy to heat)
 Electricity: `Q=It`, `V=IR`, `V2=R2Vs/(R1+R2)` (potential divider), `V1/V2=R1/R2`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`,
-`series-parallel` (current and p.d. in series and parallel circuits: Is = I1 = I2, Vs = V1 + V2, Ip = I1 + I2, Vp = V1 = V2), `P=E/t`, `P=IV`, `P=I²R`, `P=V²/R`
+`P=E/t`, `P=IV`, `P=I²R`, `P=V²/R`
 Properties of matter: `Eh=cmΔT`, `Eh=ml`, `p=F/A`, `p1V1=p2V2`, `p1/T1=p2/T2`, `V1/T1=V2/T2`, `pV/T=constant`, `kelvin` (a temperature in degrees Celsius made kelvin, or back)
 Waves: `f=N/t`, `v=fλ`, `T=1/f`
 Radiation: `A=N/t`, `D=E/m`, `H=Dwr`, `Ḣ=H/t`, `half-life` (a half-life from a graph or data, or what remains after a number of half-lives)
-Skills: `mean`, `given-relationship` (a relationship supplied in the question), `geometry` (the sheet's additional relationships: a circle's or a sphere's area, a sphere's volume)
 Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in National 5 Physics

@@ -13,8 +13,7 @@
     "kind": "explanation",
     "relationships": [
      "v=ds/dt",
-     "v=u+at",
-     "integration"
+     "v=u+at"
     ],
     "depends_on": [],
     "given": "",
@@ -429,9 +428,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -526,9 +523,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "P=IV"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -586,9 +581,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -599,9 +592,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -625,8 +616,7 @@
     "kind": "calculation",
     "relationships": [
      "F=qvB",
-     "F=mv²/r",
-     "vectors"
+     "F=mv²/r"
     ],
     "depends_on": [],
     "given": "",
@@ -639,7 +629,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "geometry",
      "d=vt"
     ],
     "depends_on": [

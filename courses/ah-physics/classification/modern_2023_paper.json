@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -419,9 +417,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.iii"
     ],
@@ -444,9 +440,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -488,9 +482,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -513,9 +505,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -765,10 +755,7 @@
     "topic": "QW.polarisation",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "n=sinθ1/sinθ2",
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -783,8 +770,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "n=tanip",
-     "geometry"
+     "n=tanip"
     ],
     "depends_on": [],
     "given": "",
@@ -929,8 +915,7 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "B=μ0I/2πr",
-     "graph-gradient"
+     "B=μ0I/2πr"
     ],
     "depends_on": [],
     "given": "",
@@ -1014,9 +999,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1068,9 +1051,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,

@@ -15,15 +15,6 @@
  "s=½(u+v)t": {
   "tex": "s=\\frac{1}{2}(u+v)t"
  },
- "vectors": {
-  "text": "Vectors"
- },
- "graph-area": {
-  "text": "Area under a graph"
- },
- "graph-gradient": {
-  "text": "Gradient of a graph"
- },
  "W=mg": {
   "tex": "W=mg"
  },
@@ -120,9 +111,6 @@
  "I=P/A": {
   "tex": "I=\\dfrac{P}{A}"
  },
- "nuclear-equation": {
-  "text": "Nuclear equations"
- },
  "V=IR": {
   "tex": "V=IR"
  },
@@ -162,12 +150,6 @@
  "Ipeak=√2Irms": {
   "tex": "I_{\\mathit{rms}}=\\dfrac{I_{\\mathit{peak}}}{\\sqrt{2}}"
  },
- "oscilloscope": {
-  "text": "Oscilloscope readings"
- },
- "mean": {
-  "text": "Mean of repeated readings"
- },
  "random-uncertainty": {
   "tex": "\\Delta R=\\dfrac{R_{\\mathrm{max}}-R_{\\mathrm{min}}}{n}"
  },
@@ -176,8 +158,5 @@
  },
  "density=m/V": {
   "tex": "\\rho=\\dfrac{m}{V}"
- },
- "given-relationship": {
-  "text": "A relationship given in the question"
  }
 }

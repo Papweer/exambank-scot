@@ -13,8 +13,7 @@
   {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2014–17)", "short": "N5 2014–17"}
  ],
- "units_short": {"NUM": "Numerical", "ALG": "Algebra", "GEO": "Geometry", "TRIG": "Trigonometry", "STAT": "Statistics", "SKILLS": "Skills",
-                 "OFF": "Old course topics"},
+ "units_short": {"NUM": "Numerical", "ALG": "Algebra", "GEO": "Geometry", "TRIG": "Trigonometry", "STAT": "Statistics"},
  "share_codes": ["modern"],
  "options": "ABCD",
  "sheets": [

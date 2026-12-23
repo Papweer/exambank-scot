@@ -8,10 +8,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.planning",
-    "skills": [
-     "SKILLS.planning"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "design",
     "relationships": [],
     "depends_on": [],
@@ -233,10 +231,8 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -267,10 +263,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

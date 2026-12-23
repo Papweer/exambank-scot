@@ -1,0 +1,28 @@
+{
+ "HEALTH.nutrients": [
+  "HEALTH.needs"
+ ],
+ "HEALTH.other": [
+  "HEALTH.needs"
+ ],
+ "HEALTH.diseases": [
+  "HEALTH.needs"
+ ],
+ "CONSUMER.socio": [
+  "CONSUMER.choice"
+ ],
+ "CONSUMER.ethical": [
+  "CONSUMER.choice"
+ ],
+ "CONSUMER.labelling": [
+  "CONSUMER.choice"
+ ],
+ "CONSUMER.media": [
+  "CONSUMER.choice"
+ ],
+ "MANUFACTURE.research": [
+  "MANUFACTURE.development"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

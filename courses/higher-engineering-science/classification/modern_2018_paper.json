@@ -56,10 +56,7 @@
     "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -103,8 +100,7 @@
     "kind": "calculation",
     "relationships": [
      "moments",
-     "M=Fx",
-     "trigonometry"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -185,9 +181,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "moments",
-     "equilibrium",
-     "trigonometry"
+     "moments"
     ],
     "depends_on": [],
     "given": "",
@@ -324,11 +318,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry",
-     "simultaneous"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

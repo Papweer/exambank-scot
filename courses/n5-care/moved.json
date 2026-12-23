@@ -1,0 +1,37 @@
+{
+ "DEVELOP.experiences": [
+  "DEVELOP.stages"
+ ],
+ "DEVELOP.psychodynamic": [
+  "DEVELOP.theories"
+ ],
+ "DEVELOP.behavioural": [
+  "DEVELOP.theories"
+ ],
+ "DEVELOP.humanistic": [
+  "DEVELOP.theories"
+ ],
+ "SOCIAL.norms": [
+  "SOCIAL.socialisation"
+ ],
+ "SOCIAL.discrimination": [
+  "SOCIAL.prejudice"
+ ],
+ "SOCIAL.exclusion": [
+  "SOCIAL.prejudice"
+ ],
+ "SOCIAL.power": [
+  "SOCIAL.theories"
+ ],
+ "SOCIAL.consensus": [
+  "SOCIAL.theories"
+ ],
+ "VALUES.equality": [
+  "VALUES.positive"
+ ],
+ "VALUES.legislation": [
+  "VALUES.principles"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

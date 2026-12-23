@@ -120,9 +120,7 @@
     "label": "q",
     "marks": 5,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-general",
@@ -189,9 +187,7 @@
     "label": "b.ii",
     "marks": 3,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -650,9 +646,7 @@
     "label": "b",
     "marks": 2,
     "topic": "CALC.diff_properties",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -674,9 +668,7 @@
     "label": "c",
     "marks": 2,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -709,9 +701,7 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],

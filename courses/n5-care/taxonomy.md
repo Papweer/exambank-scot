@@ -13,33 +13,21 @@ with most of them. A case study is the setting: the topic is the care knowledge 
 codes, so a part's skills are always empty.
 
 ### DEVELOP — Human development and behaviour
-- `DEVELOP.stages` — Stages of development (milestones and sequences at infancy, childhood, adolescence, adulthood and older adulthood; stages as general indicators of developmental change)
+- `DEVELOP.stages` — Development and life experiences (Stages of development: milestones and sequences at infancy, childhood, adolescence, adulthood and older adulthood; stages as general indicators of developmental change; Life experiences: The effects of life experiences on variations in human development)
 - `DEVELOP.nature` — Nature and nurture (genetic and environmental influences in human development, and their interaction)
-- `DEVELOP.experiences` — Life experiences (The effects of life experiences on variations in human development)
-- `DEVELOP.psychodynamic` — Psychodynamic approach (The psychodynamic approach: people born with instinct and drives; unconscious forces; childhood experiences (Freud, Erikson))
-- `DEVELOP.behavioural` — Behavioural approach (The behavioural approach: people born as "blank slates"; learning how to behave; antecedents (stimuli), behaviour (responses) and consequences (Bandura and others))
-- `DEVELOP.humanistic` — Humanistic approach (The humanistic approach: people born with the potential for growth; uniqueness of individuals; achieving full potential (Maslow, Rogers))
-- `DEVELOP.theories` — Applying psychological theories (Psychological theories applied to care practice where the question names no approach: how a theory helps practitioners understand development and behaviour)
+- `DEVELOP.theories` — Psychological approaches (Psychodynamic approach: The psychodynamic approach: people born with instinct and drives; unconscious forces; childhood experiences (Freud, Erikson); Behavioural approach: The behavioural approach: people born as "blank slates"; learning how to behave; antecedents (stimuli), behaviour (responses) and consequences (Bandura and others); Humanistic approach: The humanistic approach: people born with the potential for growth; uniqueness of individuals; achieving full potential (Maslow, Rogers); Applying psychological theories: Psychological theories applied to care practice where the question names no approach: how a theory helps practitioners understand development and behaviour)
 
 ### SOCIAL — Social influences
-- `SOCIAL.norms` — Norms, values and roles
-- `SOCIAL.socialisation` — Socialisation (The process of socialisation; agents of socialisation; other social influences, government among them)
-- `SOCIAL.prejudice` — Prejudice, stereotyping and labelling
-- `SOCIAL.discrimination` — Discrimination
-- `SOCIAL.exclusion` — Marginalisation and exclusion (Marginalisation, disempowerment and exclusion)
-- `SOCIAL.power` — Power and conflict
-- `SOCIAL.consensus` — Consensus and dysfunction
+- `SOCIAL.socialisation` — Socialisation, norms and roles (Norms, values and roles; Socialisation: The process of socialisation; agents of socialisation; other social influences, government among them)
+- `SOCIAL.prejudice` — Prejudice and discrimination (Prejudice, stereotyping and labelling; Discrimination; Marginalisation and exclusion: Marginalisation, disempowerment and exclusion)
+- `SOCIAL.theories` — Sociological theories (Power and conflict; Consensus and dysfunction)
 - `SOCIAL.lifechances` — Impact on life chances (The impact of social influences on the life chances of individuals using care services)
 
 ### VALUES — Values and principles
 - `VALUES.needs` — Needs of people requiring care (social, physical, emotional, cognitive, cultural or other relevant needs)
 - `VALUES.planning` — Care planning (the purpose of a care plan, the process of care planning, methods of assessment used to identify needs)
 - `VALUES.services` — Care services (social, health, child or other care contexts; the statutory, private and third sectors)
-- `VALUES.positive` — Positive care environments (Features of positive care environments; how positive care practice is promoted)
-- `VALUES.equality` — Promoting equality (How equality is promoted at a personal, organisational and structural level)
+- `VALUES.positive` — Positive care and equality (Positive care environments: Features of positive care environments; how positive care practice is promoted; Promoting equality: How equality is promoted at a personal, organisational and structural level)
 - `VALUES.role` — Role of professional carers (The role and responsibilities of professional carers, working in an accountable way within an organisation)
-- `VALUES.principles` — Values and principles of care (The value base and principles of care, how they are applied in a care setting; Scotland's Health and Social Care Standards)
-- `VALUES.legislation` — Role of legislation (The role of legislation in promoting positive care practice)
+- `VALUES.principles` — Principles and legislation (Values and principles of care: The value base and principles of care, how they are applied in a care setting; Scotland's Health and Social Care Standards; Role of legislation: The role of legislation in promoting positive care practice)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

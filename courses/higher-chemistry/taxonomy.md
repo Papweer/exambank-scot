@@ -11,18 +11,18 @@ and its topic too only when it has no content of its own. A question's unit is t
 `SKILLS` only when it has no content topic.
 
 The marks decide, not the context: a titration of vitamin C is `CIS.volumetric`, an alcohol's enthalpy of combustion
-`CIS.enthalpy`, an ester's percentage yield `CIS.yield`, an ion-electron equation for an antioxidant `CCS.redox`, a mass
-of chlorine for an industrial reactor `CIS.moles`. An explanation in terms of intermolecular forces (boiling and melting
-points, viscosity, solubility, a polar molecule), carbon compounds' included, is `CCS.intermolecular`; the ones the course
-teaches inside a Nature's chemistry key area take that key area's topic (fats' and oils' melting points `NC.fats_oils`,
-cleansing action and emulsifiers `NC.soaps_emulsions`, denaturing `NC.proteins`). Naming aldehydes and ketones and
-oxidising alcohols are `NC.oxidation`; free radical chain reactions in any context (rancid fats, the ozone layer, a
-halogenation) `NC.skin_care`. A practical part has its `SKILLS` topic as a skill and the content of the experiment as
-its topic, or its skill as its topic too when only the apparatus or the technique is tested (choosing a pipette, drawing
-assembled apparatus, weighing by difference). A context the course does not teach (an NMR or infrared spectrum, flame
-emission, colorimetry, the boiling point of a solution) takes the content topic its answer needs, with `SKILLS.data`, or
-`SKILLS.data` alone when the part only reads or processes the data. A sum or a proportion with no course relationship
-(a dose per kilogram of body mass, a cost, a percentage of a daily allowance) is `SKILLS.numeracy`.
+`CIS.enthalpy`, an ester's percentage yield `CIS.yield`, an ion-electron equation for an antioxidant `CCS.redox`, a
+mass of chlorine for an industrial reactor `CIS.moles`. An explanation in terms of intermolecular forces (boiling and
+melting points, viscosity, solubility, a polar molecule), carbon compounds' included, is `CCS.intermolecular`; the ones
+the course teaches inside a Nature's chemistry key area take that key area's topic (fats' and oils' melting points
+`NC.fats_oils`, cleansing action and emulsifiers `NC.soaps_emulsions`, denaturing `NC.proteins`). Naming aldehydes and
+ketones and oxidising alcohols are `NC.oxidation`; free radical chain reactions in any context (rancid fats, the ozone
+layer, a halogenation) `NC.skin_care`. A practical part has its `SKILLS` topic as a skill and the content of the
+experiment as its topic, or its skill as its topic too when only the apparatus or the technique is tested (choosing a
+pipette, drawing assembled apparatus, weighing by difference). A context the course does not teach (an NMR or infrared
+spectrum, flame emission, colorimetry, the boiling point of a solution) takes the content topic its answer needs, with
+`SKILLS.data`, or `SKILLS.data` alone when the part only reads or processes the data. A sum or a proportion with no
+course relationship (a dose per kilogram of body mass, a cost, a percentage of a daily allowance) is `SKILLS.data`.
 
 Kinds in this course: naming a compound, drawing a structural formula and writing an ionic formula or an equation
 (balancing, an ionisation, an ion-electron or redox equation, a free radical step) by the course's rules are `recall`,
@@ -74,8 +74,7 @@ Cross-cutting: tested beside a content topic (Researching chemistry, and the ski
 - `SKILLS.apparatus` — Apparatus (the course's apparatus named, chosen and used: conical flask, beaker, measuring cylinder, delivery tube, dropper, test and boiling tubes, funnel and filter paper, evaporating basin, pipette with safety filler, burette, volumetric flask, distillation flask, condenser, thermometer, gas syringe; how accurate each is; labelled, sectional diagrams of assembled apparatus drawn or completed so that they work)
 - `SKILLS.techniques` — Practical techniques (filtration: residue and filtrate; a balance and weighing by difference; collecting a gas over water or in a gas syringe; heating safely with a Bunsen burner, a water bath or a heating mantle; an enthalpy change measured with Eh = cmΔT; titration: rinsing and filling a burette, using a pipette, reading the meniscus; preparing a standard solution; simple distillation)
 - `SKILLS.experimental` — Planning and evaluating experiments (an experiment planned to test a hypothesis or show an effect, a variable to keep the same for a fair test, safety, an improvement to a procedure suggested and justified, why a result differs from the data booklet's or an expected value)
-- `SKILLS.data` — Data handling (tables with headings and units; scatter graphs with scales, labels and a line or curve of best fit; the mean of repeated results, rogue results and concordant titres; reproducibility; measurement ± uncertainty; values, trends and relationships read from tables, graphs, spectra and chromatograms; predictions, generalisations and conclusions from data)
-- `SKILLS.numeracy` — Numeracy (Numeracy in a chemical context (proportion, percentages and ratios, a dose per kilogram of body mass, a cost, scaling a quantity up or down, a quantity per mole, per gram or per litre, units converted: arithmetic rather than a course relationship))
+- `SKILLS.data` — Graphs and tables (Data handling: tables with headings and units; scatter graphs with scales, labels and a line or curve of best fit; the mean of repeated results, rogue results and concordant titres; reproducibility; measurement ± uncertainty; values, trends and relationships read from tables, graphs, spectra and chromatograms; predictions, generalisations and conclusions from data; Numeracy: Numeracy in a chemical context (proportion, percentages and ratios, a dose per kilogram of body mass, a cost, scaling a quantity up or down, a quantity per mole, per gram or per litre, units converted: arithmetic rather than a course relationship))
 
 ### OFF — Old course topics
 Not on the current course: the old Higher's content (the 2007–2015 old Higher papers) that the current course does not
@@ -111,8 +110,7 @@ Chemical changes and structure: `ionisation-energies` (successive ionisation ene
 Chemistry in society: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c2V2/n2` (a titration's concentration or volume through the mole ratio in one step), `mole-ratio` (amounts from a balanced equation or an ion-electron equation's mole ratio),
 `molar-volume` (moles from a gas's volume and the molar volume, or back), `excess` (the limiting reactant and the reactant in excess found by calculation, and how much is left),
 `%yield`, `%atom-economy`, `%by-mass`, `Eh=cmΔT` (incl. the enthalpy change per mole that follows), `hess-law` (equations reversed, multiplied and added, or a pathway), `bond-enthalpies` (bonds broken and made),
-`pe-diagram` (an enthalpy change or activation energy read from a potential energy diagram, the reverse reaction's included), `rate=1/t` (relative rate), `average-rate`
-Skills: `mean` (the mean of concordant titres or repeated results, rogue ones left out), `given-relationship` (a relationship supplied in the question: % alcohol by volume, an Rf value, salinity, a boiling-point rise)
+`rate=1/t` (relative rate), `average-rate`
 Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Higher Chemistry

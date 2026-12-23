@@ -128,9 +128,7 @@
     "topic": "ENERGY.forms",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

@@ -122,7 +122,6 @@ longer names (`OFF`). Questions are numbered straight through each paper.
 ### OFF — Old course topics
 Not on the current course: content of the CfE Higher (the 2015–2018 papers) that the current specification does not
 name. The 2019 and later papers are all on it.
-- `OFF.people` — Design team members (accountants and retailers, the role and influence asked of them; the course's production engineers and market researchers stand for the older papers' production specialists and marketing teams)
 - `OFF.other` — Other topics (anything else not on the current course; the question's note says what: a marketing specification, 2017 Q2(c), beside the product design and technical specifications that are on it)
 
 Off the course in the CfE papers, in part: accountants and retailers among the people a candidate may describe (2016 Q5,

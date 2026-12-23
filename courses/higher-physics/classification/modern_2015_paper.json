@@ -11,9 +11,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -57,9 +55,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -312,7 +308,6 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "mean",
      "random-uncertainty"
     ],
     "depends_on": [],
@@ -452,9 +447,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -486,9 +479,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i.A"
     ],
@@ -501,9 +492,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i.A"
     ],
@@ -582,9 +571,7 @@
     "topic": "ODU.collisions",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1011,7 +998,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "graph-gradient",
      "E=V+Ir"
     ],
     "depends_on": [],
@@ -1178,9 +1164,7 @@
     "topic": "PW.refraction",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "c"
     ],

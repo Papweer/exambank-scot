@@ -20,8 +20,7 @@
     "marks": 2,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -170,7 +169,7 @@
     "topic": "SKILLS.decision",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],
@@ -552,7 +551,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -565,7 +564,7 @@
     "marks": 2,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],

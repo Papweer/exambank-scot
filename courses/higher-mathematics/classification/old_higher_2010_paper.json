@@ -686,9 +686,7 @@
     "label": "b",
     "marks": 6,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-general",
@@ -737,9 +735,7 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],

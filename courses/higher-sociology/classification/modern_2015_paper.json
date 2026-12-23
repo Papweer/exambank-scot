@@ -13,19 +13,21 @@
         "depends_on": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.structural",
+          "HUMAN.action"
         ]
       },
       {
         "label": "b",
         "marks": 8,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.structural",
         "skills": [],
         "kind": "analyse",
         "relationships": [],
         "depends_on": [],
         "given": "",
         "secondary_topics": [
+          "HUMAN.action",
           "HUMAN.perspectives"
         ]
       }
@@ -72,7 +74,7 @@
           "topic"
         ],
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.structural"
         ]
       }
     ],
@@ -88,7 +90,7 @@
       {
         "label": "q",
         "marks": 12,
-        "topic": "CULTURE.cohen",
+        "topic": "CULTURE.studies",
         "skills": [],
         "kind": "explain",
         "relationships": [],
@@ -108,7 +110,7 @@
       {
         "label": "q",
         "marks": 20,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.applying",
         "skills": [],
         "kind": "analyse",
         "depends_on": [],

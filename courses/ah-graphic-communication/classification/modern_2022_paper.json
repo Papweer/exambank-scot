@@ -18,7 +18,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "PRINT.terms",
+    "topic": "PRINT.prepress",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -48,7 +48,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CAD.freeform",
+    "topic": "CAD.surface",
     "skills": [],
     "kind": "procedure",
     "relationships": [],
@@ -68,7 +68,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "DRAW.views",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -138,7 +138,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ILL.lighting",
+    "topic": "ILL.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -148,7 +148,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "ILL.lighting",
+    "topic": "ILL.techniques",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -248,7 +248,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "ANIM.editing",
+    "topic": "ANIM.techniques",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -268,7 +268,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "DRAW.checking",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -278,7 +278,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "CAD.tools",
+    "topic": "CAD.concepts",
     "skills": [],
     "kind": "procedure",
     "relationships": [],

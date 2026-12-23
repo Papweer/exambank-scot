@@ -35,7 +35,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "series-parallel",
      "Q=It"
     ],
     "depends_on": [],
@@ -307,9 +306,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -890,9 +887,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,

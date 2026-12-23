@@ -131,7 +131,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "η=out/in"
     ],
     "depends_on": [],
@@ -158,8 +157,7 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "moments",
-     "equilibrium"
+     "moments"
     ],
     "depends_on": [],
     "given": "",
@@ -194,8 +192,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "V=IR",
-     "simultaneous"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -220,9 +217,7 @@
     "topic": "MAT.deflection",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -269,8 +264,7 @@
     "kind": "calculation",
     "relationships": [
      "P=2πnT",
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [],
     "given": "",
@@ -286,9 +280,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
      "moments",
-     "trigonometry",
      "M=Fx"
     ],
     "depends_on": [],
@@ -313,8 +305,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [],
     "given": "",
@@ -347,8 +338,7 @@
     "kind": "drawing",
     "relationships": [
      "summing",
-     "inverting",
-     "binary"
+     "inverting"
     ],
     "depends_on": [],
     "given": "",
@@ -371,7 +361,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
      "M=Fx"
     ],
     "depends_on": [],
@@ -432,9 +421,7 @@
     "topic": "ANALOGUE.oscillators",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

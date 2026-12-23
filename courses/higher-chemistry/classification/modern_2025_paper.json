@@ -310,9 +310,7 @@
     "topic": "CIS.pathways",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "pe-diagram"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -610,7 +608,7 @@
     "marks": 2,
     "topic": "CIS.moles",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [
@@ -843,9 +841,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1026,9 +1022,9 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -1430,9 +1426,9 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],

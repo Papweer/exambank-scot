@@ -52,24 +52,19 @@ run from 2016: 60 marks to 2019, 75 from 2021, the same content. Worksheets are 
 - `MAT.bending` — Bending equation (The general bending equation (bending stress, selecting a section))
 - `MAT.deflection` — Deflection of beams (maximum deflection of cantilever, simply supported and built-in beams under a point load or a uniformly distributed load)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2016–2019 papers that is not above)
-
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the Advanced Higher Engineering Science Data Booklet (plus a few for methods). Tag every
 relationship the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
 
-Energy and power: `Ep=mgh`, `Ek=½mv²`, `Eh=cmΔT`, `Ee=VIt`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `P=Fv`, `P=2πnT`, `η=out/in` (efficiency, of energy or of power)
-Mechanisms: `VR=in/out` (velocity ratio), `speed×size` (input speed × input size = output speed × output size), `T=Fr`, `C=πd`, `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments), `equilibrium` (ΣFh = 0, ΣFv = 0, ΣM = 0)
-Pneumatic systems: `P=F/A` (pressure, force and area), `A=πr²` (incl. A = πd²/4)
-Structures: `σ=F/A`, `ε=Δl/l`, `E=σ/ε`, `FoS` (factor of safety), `M/I=σ/y=E/R` (the general bending equation), `FS=dM/dx` (shear force)
-Bending of beams: `deflection` (a maximum deflection or bending moment from the booklet's table of beams), `Ixx=BD³/12` (a rectangular section's second moment, incl. a hollow section as a difference of two), `I=πD⁴/64`, `section-table` (a section's properties from the booklet's tables)
-Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form), `ΣI=0` (Kirchhoff's first law), `ΣE=ΣIR` (Kirchhoff's second law), `V1/V2=R1/R2` (voltage divider)
-Transistors: `hFE=Ic/Ib`, `gm=ΔId/ΔVgs`
-Operational amplifiers: `Av=Vo/Vi` (gain), `inverting` (Vo/Vi = −Rf/Ri), `non-inverting` (Vo/Vi = 1 + Rf/Ri), `comparator` (Vo saturates by Vi against Vref), `difference` (Vo = (V2 − V1) Rf/Ri), `summing` (Vo = −Rf(V1/R1 + V2/R2 + …)), `follower` (Vo = Vi), `integrator` (ΔVout = −(1/RC) ∫ Vin dt)
-Oscillators: `f=1/2πRC` (Wien bridge), `555-mark` (T1 = 0·7(R1 + R2)C), `555-space` (T2 = 0·7 R2 C), `555-f` (f = 1·44/((R1 + 2R2)C))
+Energy and power: `Eh=cmΔT`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `P=2πnT`, `η=out/in` (efficiency, of energy or of power)
+Mechanisms: `speed×size` (input speed × input size = output speed × output size), `T=Fr`, `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments)
+Structures: `FoS` (factor of safety), `M/I=σ/y=E/R` (the general bending equation), `FS=dM/dx` (shear force)
+Bending of beams: `deflection` (a maximum deflection or bending moment from the booklet's table of beams), `Ixx=BD³/12` (a rectangular section's second moment, incl. a hollow section as a difference of two), `I=πD⁴/64`
+Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form), `ΣI=0` (Kirchhoff's first law), `V1/V2=R1/R2` (voltage divider)
+Transistors: `hFE=Ic/Ib`
+Operational amplifiers: `Av=Vo/Vi` (gain), `inverting` (Vo/Vi = −Rf/Ri), `non-inverting` (Vo/Vi = 1 + Rf/Ri), `comparator` (Vo saturates by Vi against Vref), `difference` (Vo = (V2 − V1) Rf/Ri), `summing` (Vo = −Rf(V1/R1 + V2/R2 + …)), `integrator` (ΔVout = −(1/RC) ∫ Vin dt)
+Oscillators: `f=1/2πRC` (Wien bridge), `555-mark` (T1 = 0·7(R1 + R2)C), `555-space` (T2 = 0·7 R2 C)
 Transformers: `V2/V1=N2/N1` (the ideal transformer's voltages, currents and turns)
-Methods: `given-relationship` (a relationship supplied in the question), `trigonometry` (resolving forces, or finding an angle or a direction), `simultaneous` (simultaneous equations), `quadratic` (a quadratic equation solved), `calculus` (integration or differentiation), `binary` (a binary value turned to a quantity, or back)
 Use `[]` for parts answered without a relationship.
 
 ## Challenging — in Advanced Higher Engineering Science

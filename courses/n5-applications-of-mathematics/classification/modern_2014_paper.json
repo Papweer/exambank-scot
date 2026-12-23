@@ -28,9 +28,7 @@
     "label": "q",
     "marks": 3,
     "topic": "MEAS.tolerance",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -98,9 +96,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.budget",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -155,9 +151,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MEAS.precedence",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -180,9 +174,7 @@
     "label": "a",
     "marks": 1,
     "topic": "STAT.diagrams",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -308,9 +300,7 @@
     "label": "a",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -401,9 +391,7 @@
     "label": "b",
     "marks": 2,
     "topic": "NUM.percentages",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -507,9 +495,7 @@
     "label": "a",
     "marks": 9,
     "topic": "MEAS.quantity",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -520,9 +506,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [

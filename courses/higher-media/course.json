@@ -82,8 +82,7 @@
  "units_short": {
   "CONTENT": "Media content",
   "TEXT": "Media texts",
-  "ROLE": "Role of media",
-  "OFF": "Old course topics"
+  "ROLE": "Role of media"
  },
  "essays": [
   {

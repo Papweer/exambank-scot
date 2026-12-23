@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 14,
-    "topic": "SLEEP.psychodynamic",
+    "topic": "SLEEP.dreams",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "CONFORM.factors",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -46,7 +46,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CONFORM.mori",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "DEPRESSION.disorders",
+    "topic": "DEPRESSION.depression",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -86,7 +86,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "DEPRESSION.treatments",
+    "topic": "DEPRESSION.depression",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -96,7 +96,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "DEPRESSION.cognitive",
+    "topic": "DEPRESSION.depression",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -116,7 +116,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "MEMORY.multistore",
+    "topic": "MEMORY.memory",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -126,7 +126,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "MEMORY.studies",
+    "topic": "MEMORY.memory",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -136,7 +136,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "MEMORY.forgetting",
+    "topic": "MEMORY.memory",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -156,7 +156,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "STRESS.sources",
+    "topic": "STRESS.stress",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -166,7 +166,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "STRESS.studies",
+    "topic": "STRESS.stress",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -176,7 +176,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "STRESS.coping",
+    "topic": "STRESS.stress",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -196,7 +196,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "PREJUDICE.discrimination",
+    "topic": "PREJUDICE.prejudice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -206,7 +206,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "PREJUDICE.reducing",
+    "topic": "PREJUDICE.prejudice",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -216,7 +216,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "PREJUDICE.explanations",
+    "topic": "PREJUDICE.prejudice",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -236,7 +236,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "RELATIONSHIPS.romantic",
+    "topic": "RELATIONSHIPS.relationships",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -246,7 +246,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "RELATIONSHIPS.virtual",
+    "topic": "RELATIONSHIPS.relationships",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -256,7 +256,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "RELATIONSHIPS.parasocial",
+    "topic": "RELATIONSHIPS.relationships",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -276,7 +276,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "AGGRESSION.biological",
+    "topic": "AGGRESSION.aggression",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -286,7 +286,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "AGGRESSION.social",
+    "topic": "AGGRESSION.aggression",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -296,7 +296,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "AGGRESSION.media",
+    "topic": "AGGRESSION.aggression",
     "skills": [],
     "kind": "apply",
     "relationships": [],

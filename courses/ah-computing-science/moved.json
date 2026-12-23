@@ -1,0 +1,27 @@
+{
+ "OFF.other": [],
+ "SKILLS.requirements": [
+  "ADT.feasibility"
+ ],
+ "SKILLS.feasibility": [
+  "ADT.feasibility"
+ ],
+ "SKILLS.planning": [
+  "ADT.feasibility"
+ ],
+ "SKILLS.use_case": [
+  "ADT.use_case"
+ ],
+ "SKILLS.testing": [
+  "ADT.testing"
+ ],
+ "SKILLS.maintenance": [
+  "ADT.maintenance"
+ ],
+ "SKILLS.evaluation": [
+  "ADT.testing"
+ ],
+ "SKILLS": [
+  "ADT"
+ ]
+}

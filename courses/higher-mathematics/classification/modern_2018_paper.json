@@ -412,9 +412,7 @@
     "label": "q",
     "marks": 4,
     "topic": "CALC.diff_properties",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -856,9 +854,7 @@
     "label": "b.i",
     "marks": 2,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-general"

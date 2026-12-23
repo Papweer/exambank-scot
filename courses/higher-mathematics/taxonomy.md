@@ -6,10 +6,10 @@ the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/c
 course is classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`ALG`, `TRIG`, `GEO`, `CALC`); its skills are the `SKILLS` topics it also
-tests, and its topic too only when it has no content of its own, which this course hardly sets (a reason given about
-an earlier result takes that result's topic). A question's unit is the content unit with most of its marks, `SKILLS`
-only when it has no content topic.
+A part's topic is the content its marks test (`ALG`, `TRIG`, `GEO`, `CALC`). The course has no skills codes, so a
+part's skills are always empty: a reason given about an earlier result takes that result's topic, and an old question's
+working in a graph or a scale drawing the topic of what its marks test. A question's unit is the unit with most of its
+marks.
 
 A part takes the topic of the technique its marks test, whatever a later part uses its result for, and within one
 part a technique the specification makes part of another skill takes that skill's topic:
@@ -67,19 +67,6 @@ Paper 2 with one (60 marks in 2008–15). Their content, as those papers test it
 - `CALC.definite` — Definite integrals (limits that are integers, radians, surds or fractions)
 - `CALC.areas` — Areas by integration (between a curve and the x-axis, between a line and a curve or two curves)
 - `CALC.diff_equations` — Differential equations (A function from its rate of change and initial conditions (dy/dx = f(x)))
-
-### SKILLS — Skills
-Cross-cutting: tested beside a content topic. Two, the specification's reasoning skills.
-- `SKILLS.strategy` — Choosing a strategy (Interpreting a situation and identifying a strategy (the mathematics to use is the candidate's to find: a real situation or an unfamiliar figure whose steps the question does not lay out))
-- `SKILLS.explain` — Explaining a solution (Explaining a solution and relating it to context (a reason or a conclusion in words that the part's marks are for: why a limit exists, what a limit means, whether a claim holds, a justification))
-
-### OFF — Old course topics
-Not on the current course: content the old Higher or the CfE Higher had and the current course dropped.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
-
-The old papers set the current content. Calculus and vectors there are as now; sequences with a general formula and
-the Further Calculus of the units are not separate topics. An old question's working in a graph or a scale drawing
-takes the topic of the skill its marks test.
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper since 2015, and in the old papers' list.

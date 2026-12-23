@@ -200,8 +200,7 @@
     "kind": "calculation",
     "relationships": [
      "moments",
-     "M=Fx",
-     "trigonometry"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -213,10 +212,7 @@
     "topic": "STRUCT.beams",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -306,11 +302,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry",
-     "simultaneous"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -520,10 +512,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -534,10 +523,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -548,11 +534,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "simultaneous",
-     "trigonometry",
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.i",
      "c.ii"

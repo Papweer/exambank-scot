@@ -54,10 +54,8 @@
       {
         "label": "b",
         "marks": 1,
-        "topic": "SKILLS.interpret",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "topic": "DATA.conditional",
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "a"
@@ -126,9 +124,7 @@
         "label": "a",
         "marks": 4,
         "topic": "OFF.other",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -140,8 +136,7 @@
         "marks": 2,
         "topic": "TEST.two_sample",
         "skills": [
-          "SKILLS.critique",
-          "SKILLS.interpret"
+          "SKILLS.critique"
         ],
         "kind": "explanation",
         "depends_on": [],
@@ -152,10 +147,8 @@
       {
         "label": "c",
         "marks": 2,
-        "topic": "SKILLS.interpret",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "topic": "TEST.two_sample",
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "a",
@@ -205,9 +198,7 @@
         "label": "c",
         "marks": 3,
         "topic": "INF.confidence",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -228,9 +219,7 @@
         "label": "q",
         "marks": 6,
         "topic": "TEST.bivariate",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -251,9 +240,7 @@
         "label": "a",
         "marks": 6,
         "topic": "TEST.chi_squared",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -264,9 +251,7 @@
         "label": "b",
         "marks": 3,
         "topic": "DATA.discrete",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "problem",
         "depends_on": [],
         "challenging": false,
@@ -287,9 +272,7 @@
         "label": "a",
         "marks": 1,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -348,9 +331,7 @@
         "label": "a",
         "marks": 4,
         "topic": "TEST.bivariate",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -362,8 +343,7 @@
         "marks": 2,
         "topic": "INF.prediction",
         "skills": [
-          "SKILLS.critique",
-          "SKILLS.interpret"
+          "SKILLS.critique"
         ],
         "kind": "explanation",
         "depends_on": [],
@@ -389,9 +369,7 @@
         "label": "d",
         "marks": 3,
         "topic": "INF.prediction",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,

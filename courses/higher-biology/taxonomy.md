@@ -57,12 +57,21 @@ conditions are `MET.culture`. Thermoregulation is `MET.conformers`. Breeding, fi
 Cross-cutting: tested beside a content topic (the question paper's scientific inquiry skills, and the course's
 apparatus and techniques).
 - `SKILLS.design` — Planning and evaluating experiments (independent and dependent variables, variables to control, a control and its purpose, replicates and repeats, validity and reliability, an improvement, a source of error, why a step of the method was done; the course's apparatus and techniques: colorimeter, spectroscope, simple fermenter, respirometer, chromatography, gel electrophoresis, probes)
-- `SKILLS.data` — Selecting and presenting information (information selected from a passage, table, graph or diagram; graphs drawn with scales, labels and units; trends described; values read; predictions and conclusions supported by data)
-- `SKILLS.numeracy` — Processing information (averages, percentages, percentage change, ratios, rates, numbers after doubling or cycles, scaling; arithmetic on the question's data)
+- `SKILLS.data` — Graphs and tables (Selecting and presenting information: information selected from a passage, table, graph or diagram; graphs drawn with scales, labels and units; trends described; values read; predictions and conclusions supported by data; Processing information: averages, percentages, percentage change, ratios, rates, numbers after doubling or cycles, scaling; arithmetic on the question's data)
 
 ### OFF — Old course topics
 Not on the current course: content the CfE Higher course (the 2015–2018 papers), the revised Higher (2012–2015) and the
 old Higher (2007–2015) had and the current course dropped.
+- `OFF.genetics` — Meiosis and inheritance
+- `OFF.evolution` — Polyploidy and genetic drift
+- `OFF.cells` — Cell structure and osmosis
+- `OFF.plant_growth` — Plant growth and hormones
+- `OFF.plant_water` — Transpiration and leaves
+- `OFF.homeostasis` — Hormones and water balance
+- `OFF.defence` — Viruses and defences
+- `OFF.gene_control` — The lac operon
+- `OFF.ecology` — Succession and populations
+- `OFF.behaviour` — Foraging and learned behaviour
 - `OFF.other` — Topics not on the current course (the question's note says what: mass extinctions and their causes, an old key area's detail the current specification does not name)
 
 Still on the current course, though they may look old or unusual: PCR, alternative splicing, stem cells and their

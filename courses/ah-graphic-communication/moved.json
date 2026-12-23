@@ -1,0 +1,57 @@
+{
+ "OWN.stock": [
+  "OWN.rights"
+ ],
+ "CAD.freeform": [
+  "CAD.surface"
+ ],
+ "CAD.assembly": [
+  "CAD.concepts"
+ ],
+ "CAD.tools": [
+  "CAD.concepts"
+ ],
+ "ILL.lighting": [
+  "ILL.techniques"
+ ],
+ "DRAW.checking": [
+  "DRAW.standards"
+ ],
+ "DRAW.views": [
+  "DRAW.standards"
+ ],
+ "DRAW.tolerances": [
+  "DRAW.standards"
+ ],
+ "DRAW.conventions": [
+  "DRAW.standards"
+ ],
+ "BUILD.plans": [
+  "BUILD.surveys"
+ ],
+ "ENG.users": [
+  "ENG.cadcam"
+ ],
+ "DTP.branding": [
+  "DTP.design"
+ ],
+ "DTP.planning": [
+  "DTP.techniques"
+ ],
+ "PRINT.terms": [
+  "PRINT.prepress"
+ ],
+ "ANIM.editing": [
+  "ANIM.techniques"
+ ],
+ "ANIM.uses": [
+  "ANIM.techniques"
+ ],
+ "SOC.environment": [
+  "SOC.impact"
+ ],
+ "SOC.society": [
+  "SOC.impact"
+ ],
+ "OFF.other": []
+}

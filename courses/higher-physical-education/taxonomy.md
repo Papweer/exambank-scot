@@ -40,5 +40,3 @@ always empty. Section 2 of the papers from 2019, on the candidate's own Personal
 - `RECORDING.evaluation` — Evaluating the process (Evaluating the performance development process: progress from evidence, conclusions and future needs, impact on overall performance)
 - `RECORDING.future` — Future planning (Future performance development planning: extending or reprioritising the plan, next goals)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

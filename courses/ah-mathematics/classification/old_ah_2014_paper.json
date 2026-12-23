@@ -110,9 +110,7 @@
     "label": "q",
     "marks": 4,
     "topic": "MVC.vector_product",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [
      "a×b(determinant)"
@@ -268,9 +266,7 @@
     "label": "c",
     "marks": 1,
     "topic": "ALG.functions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -316,9 +312,7 @@
     "label": "q",
     "marks": 10,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "d/dx(eˣ)"

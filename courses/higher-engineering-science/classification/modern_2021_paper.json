@@ -67,8 +67,7 @@
     "kind": "calculation",
     "relationships": [
      "moments",
-     "M=Fx",
-     "trigonometry"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -367,8 +366,7 @@
     "relationships": [
      "V=IR",
      "ΣI=0",
-     "ΣE=ΣIR",
-     "graph-gradient"
+     "ΣE=ΣIR"
     ],
     "depends_on": [],
     "given": "",
@@ -499,9 +497,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "ΣI=0",
-     "equilibrium",
-     "trigonometry"
+     "ΣI=0"
     ],
     "depends_on": [],
     "given": "",
@@ -545,10 +541,7 @@
     "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -559,10 +552,7 @@
     "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

@@ -44,9 +44,6 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `IT.spreadsheet` — Spreadsheets (functions, features, presenting data)
 - `IT.database` — Relational databases (relationships, searching, calculations, forms)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
-
 ## Challenging — in Higher Administration and IT
 Most candidates manage: consequences of poor time and task management, the problems of complaints on social media, team
 features, why an open plan office suits, the benefits of good customer care, the consequences of a health and safety

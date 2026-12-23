@@ -89,8 +89,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "t-pooled",
-     "t-table"
+     "t-pooled"
     ],
     "depends_on": [],
     "given": "",
@@ -178,9 +177,7 @@
     "topic": "DATA.continuous",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -201,9 +198,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -211,9 +206,8 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "SKILLS.interpret",
+    "topic": "INF.confidence",
     "skills": [
-     "SKILLS.interpret",
      "SKILLS.critique"
     ],
     "kind": "explanation",
@@ -241,8 +235,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "poisson",
-     "poisson-table"
+     "poisson"
     ],
     "depends_on": [],
     "given": "",
@@ -254,9 +247,7 @@
     "topic": "DATA.continuous",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -314,9 +305,7 @@
     "topic": "TEST.one_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -350,9 +339,7 @@
     "topic": "DATA.normal_approx",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -364,8 +351,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "chi-squared-statistic",
-     "chi-squared-table"
+     "chi-squared-statistic"
     ],
     "depends_on": [],
     "given": "",
@@ -387,9 +373,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -400,9 +384,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -434,13 +416,9 @@
     "label": "b",
     "marks": 8,
     "topic": "TEST.nonparametric",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
-    "relationships": [
-     "mann-whitney-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -459,9 +437,7 @@
     "label": "a",
     "marks": 2,
     "topic": "DATA.eda",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -472,9 +448,7 @@
     "label": "b",
     "marks": 2,
     "topic": "INF.correlation",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [
      "correlation-coefficient"
@@ -491,8 +465,7 @@
     "kind": "problem",
     "relationships": [
      "sum-of-squared-residuals",
-     "prediction-interval",
-     "t-table"
+     "prediction-interval"
     ],
     "depends_on": [],
     "given": "",

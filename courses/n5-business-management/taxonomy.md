@@ -51,9 +51,6 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `FIN.income` — Income statement (The income statement (sales revenue, cost of sales, gross profit, expenses, profit or loss for the year))
 - `FIN.technology` — Technology in finance (The role of technology in managing finance)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
-
 ## Challenging — in National 5 Business Management
 Most candidates manage: identifying a sector, a stakeholder or a trend from the case study or an exhibit, an objective, a
 pricing strategy, the benefits of being environmentally friendly, factors in choosing a supplier, a simple calculation

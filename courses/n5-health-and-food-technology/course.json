@@ -46,8 +46,7 @@
  "units_short": {
   "HEALTH": "Food for health",
   "PRODUCT": "Product development",
-  "CONSUMER": "Food issues",
-  "OFF": "Old course topics"
+  "CONSUMER": "Food issues"
  },
  "reports_by_part": [
   "modern_2018",

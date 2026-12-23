@@ -108,7 +108,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "CAD.freeform",
+    "topic": "CAD.surface",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -158,7 +158,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "DRAW.conventions",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -168,7 +168,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -208,7 +208,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "SOC.environment",
+    "topic": "SOC.impact",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -238,7 +238,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "ENG.users",
+    "topic": "ENG.cadcam",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -248,7 +248,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "ENG.users",
+    "topic": "ENG.cadcam",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -258,7 +258,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "ENG.users",
+    "topic": "ENG.cadcam",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -308,7 +308,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "OWN.stock",
+    "topic": "OWN.rights",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -318,7 +318,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "OWN.stock",
+    "topic": "OWN.rights",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

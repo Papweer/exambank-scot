@@ -1,0 +1,31 @@
+{
+ "DEVELOP.rogers": [
+  "DEVELOP.theories"
+ ],
+ "DEVELOP.loss": [
+  "DEVELOP.transition"
+ ],
+ "SOCIAL.functionalist": [
+  "SOCIAL.theories"
+ ],
+ "SOCIAL.conflict": [
+  "SOCIAL.theories"
+ ],
+ "SOCIAL.feminist": [
+  "SOCIAL.theories"
+ ],
+ "SOCIAL.interactionist": [
+  "SOCIAL.theories"
+ ],
+ "VALUES.needs": [
+  "VALUES.planning"
+ ],
+ "VALUES.services": [
+  "VALUES.environment"
+ ],
+ "VALUES.codes": [
+  "VALUES.role"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

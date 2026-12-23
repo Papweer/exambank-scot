@@ -28,7 +28,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "ANIM.editing",
+    "topic": "ANIM.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -58,7 +58,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SOC.environment",
+    "topic": "SOC.impact",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -128,7 +128,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DTP.branding",
+    "topic": "DTP.design",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -138,7 +138,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "DTP.branding",
+    "topic": "DTP.design",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -208,7 +208,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "BUILD.plans",
+    "topic": "BUILD.surveys",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -218,7 +218,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "BUILD.plans",
+    "topic": "BUILD.surveys",
     "skills": [],
     "kind": "recall",
     "relationships": [],

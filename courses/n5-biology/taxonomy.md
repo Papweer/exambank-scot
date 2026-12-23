@@ -13,13 +13,17 @@ its marks, `SKILLS` only when it has no content topic.
 
 The marks decide, not the context. An experiment's content is the topic it investigates (an enzyme's activity at
 several pH values `CELL.proteins`, a potometer's readings `MULTI.plant_transport`, a quadrat survey
-`LIFE.distribution`), its design and analysis the skills (`SKILLS.design`, `SKILLS.data`, `SKILLS.numeracy`). A practical or data part has its `SKILLS` topic as a skill and the experiment's content as its topic when its answer uses that content (a conclusion about the rate of photolysis, a result explained by denaturation); its skill is its topic too when only the design or the handling of the data is tested (a variable kept the same, a control, why repeats, validity or reliability, a graph drawn, a value read, a percentage change). ATP and the energy it carries take the topic of the process asked about (`CELL.respiration` for its
-production, `LIFE.photosynthesis` for the light reactions). Enzymes in genetic engineering are
-`CELL.genetic_engineering`, in digestion or any other context `CELL.proteins`. Diffusion of oxygen in the lungs is
+`LIFE.distribution`), its design and analysis the skills (`SKILLS.design`, `SKILLS.data`). A practical or data part has
+its `SKILLS` topic as a skill and the experiment's content as its topic when its answer uses that content (a conclusion
+about the rate of photolysis, a result explained by denaturation); its skill is its topic too when only the design or
+the handling of the data is tested (a variable kept the same, a control, why repeats, validity or reliability, a graph
+drawn, a value read, a percentage change). ATP and the energy it carries take the topic of the process asked about
+(`CELL.respiration` for its production, `LIFE.photosynthesis` for the light reactions). Enzymes in genetic engineering
+are `CELL.genetic_engineering`, in digestion or any other context `CELL.proteins`. Diffusion of oxygen in the lungs is
 `MULTI.absorption`, in a leaf `LIFE.photosynthesis` or `MULTI.plant_transport` by what the part asks, across a cell
 membrane in general `CELL.transport`. Antibodies and phagocytes are `MULTI.blood`. Mutation as the source of new
-alleles, natural selection and speciation are `LIFE.evolution`; genetic crosses and genetic terms
-`MULTI.inheritance`. Stem cells and specialisation are `MULTI.new_cells`.
+alleles, natural selection and speciation are `LIFE.evolution`; genetic crosses and genetic terms `MULTI.inheritance`.
+Stem cells and specialisation are `MULTI.new_cells`.
 
 ### CELL — Cell biology
 - `CELL.structure` — Cell structure (ultrastructure and functions of the cell wall, mitochondrion, chloroplast, cell membrane, cytoplasm, vacuole, nucleus, ribosome and plasmid in plant, animal, fungal and bacterial cells; what the cell wall is made of in each; identifying a cell's type from its structures; magnification and cell size from a microscope's field of view)
@@ -51,8 +55,7 @@ alleles, natural selection and speciation are `LIFE.evolution`; genetic crosses 
 Cross-cutting: tested beside a content topic (the scientific inquiry, analytical thinking and problem-solving skills
 the question paper assesses, and the course's apparatus and techniques).
 - `SKILLS.design` — Planning and evaluating investigations (the independent and dependent variables, variables to control and why, a control and its purpose, replicates and repeats, validity and reliability told apart, a sample size, an improvement suggested, a source of error, the apparatus and techniques the specification lists: beaker, balance, measuring cylinder, dropper, syringe, timer, microscope, quadrat, pitfall trap, light and moisture meter, water bath, respirometer, potometer, transect)
-- `SKILLS.data` — Selecting and presenting information (information selected from a passage, table, graph or diagram; a line or bar graph drawn with scales, labels and units, points plotted and joined; a table completed; trends and relationships described; values read; predictions and generalisations; conclusions drawn and supported by the data)
-- `SKILLS.numeracy` — Processing information (an average, a percentage, a percentage change or increase, a ratio and its simplest form, a total, a rate per unit time, a value scaled up or down, magnification and size; arithmetic on the question's data rather than course content)
+- `SKILLS.data` — Graphs and tables (Selecting and presenting information: information selected from a passage, table, graph or diagram; a line or bar graph drawn with scales, labels and units, points plotted and joined; a table completed; trends and relationships described; values read; predictions and generalisations; conclusions drawn and supported by the data; Processing information: an average, a percentage, a percentage change or increase, a ratio and its simplest form, a total, a rate per unit time, a value scaled up or down, magnification and size; arithmetic on the question's data rather than course content)
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) or a paper's context tests and

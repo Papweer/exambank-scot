@@ -24,54 +24,49 @@ manufacture and performance), Question 2 about a product whose evolution they re
 any other part:
 - Question 1: the features of its parts that identified the processes, and why those processes suit, are
   `COM.processes` (2022 Q1(a), 2023 Q1(a), 2026 Q1(b)), and so is the processes' suitability (2024 Q1(c), 2025 Q1(b));
-  the materials' suitability is `COM.materials` (2024 Q1(b), 2025 Q1(a)), the methods used to identify them
-  `COM.identification` (2026 Q1(c)), the assembly methods' suitability `COM.assembly` (2026 Q1(d)), a production
-  system's suitability `COM.production` (2023 Q1(d)); the methods used to evaluate its performance and the conclusions
-  reached are `DES.research` (2022 Q1(b), 2023 Q1(c), 2024 Q1(a), 2025 Q1(d), 2026 Q1(a)); how value for money
-  influenced it is `DES.performance` (2022 Q1(c)); the impact of its materials and assembly methods on the environment
-  and society is `IMP.environment` (2023 Q1(b), 2024 Q1(d), 2025 Q1(c)), the assembly methods described being only the
-  way into it (one mark at most without the impact, 2024 scheme).
-- Question 2 is `EVO`: changes and the reasons for them `EVO.changes`, the work of a designer or a company
-  `EVO.designers`, why a change succeeded or failed `EVO.success` (a part that asks for the changes and why they
-  succeeded or failed included, 2026 Q2(a)), the product's impact on society, the economy and the environment
-  `EVO.impact`, its future `EVO.future`.
+  the materials' suitability (2024 Q1(b), 2025 Q1(a)) and the methods used to identify them (2026 Q1(c)) are
+  `COM.materials`, the assembly methods' suitability `COM.processes` (2026 Q1(d)), a production system's suitability
+  `COM.production` (2023 Q1(d)); the methods used to evaluate its performance and the conclusions reached are
+  `DES.research` (2022 Q1(b), 2023 Q1(c), 2024 Q1(a), 2025 Q1(d), 2026 Q1(a)); how value for money influenced it is
+  `DES.factors` (2022 Q1(c)); the impact of its materials and assembly methods on the environment and society is
+  `IMP.impact` (2023 Q1(b), 2024 Q1(d), 2025 Q1(c)), the assembly methods described being only the way into it (one
+  mark at most without the impact, 2024 scheme).
+- Question 2 is `EVO`: changes and the reasons for them, the work of a designer or a company, why a change succeeded or
+  failed (2026 Q2(a)), the product's impact on society, the economy and the environment, and its future are all
+  `EVO.evolution`.
 
 The marks decide in Section 2 as well:
 - A material explained for a part, or the issues that influenced the selection of a product's materials (properties,
   conditions of use, cost, scale of production, aesthetics, environment), are `COM.materials` (2022 Q3(a), 2023 Q3(b),
-  2024 Q7(a), 2025 Q4(b), 2026 Q6(b), Q7(b)); the environmental case for and against sustainable or bio-based
-  materials is `IMP.environment` (2025 Q7(a)). Why a process suits a product, a choice between two processes and the
-  issues that decide it are `COM.processes` (2022 Q3(b), 2023 Q4(b), Q5(b), 2024 Q6(c), Q7(b), 2025 Q3(c), Q5(c), 2026
-  Q7(c)), CNC machining as the process that makes a product included; the features a component must have to be
-  die-cast or injection-moulded (mould and pattern design, wall thickness, draft angles, split lines, ejector pins,
-  fillets, ribs) are `COM.features` (2022 Q4(b), 2023 Q6(c), 2024 Q7(c)).
-- Production against quality: one-off, batch and mass production, automation, CAD/CAM, just-in-time, flexible
-  manufacturing, sub-contracting the manufacture of parts, and the ways to reduce manufacturing costs are
-  `COM.production` (2024 Q6(b), 2026 Q5(d)); quality checks on materials, components and machinery, staff training,
-  sampling and testing, a product's safety quality assured in production, are `COM.quality` (2023 Q4(c), 2024 Q5(c),
-  2025 Q4(c)(i)); assuring customers that a product is safe (certification, standards, warranties, endorsements) is
-  `DES.safety` (2025 Q4(c)(ii)).
+  2024 Q7(a), 2025 Q4(b), 2026 Q6(b), Q7(b)); the environmental case for and against sustainable or bio-based materials
+  is `IMP.impact` (2025 Q7(a)). Why a process suits a product, a choice between two processes and the issues that
+  decide it are `COM.processes` (2022 Q3(b), 2023 Q4(b), Q5(b), 2024 Q6(c), Q7(b), 2025 Q3(c), Q5(c), 2026 Q7(c)), CNC
+  machining as the process that makes a product included; the features a component must have to be die-cast or
+  injection-moulded (mould and pattern design, wall thickness, draft angles, split lines, ejector pins, fillets, ribs)
+  are `COM.processes` (2022 Q4(b), 2023 Q6(c), 2024 Q7(c)).
+- One-off, batch and mass production, automation, CAD/CAM, just-in-time, flexible manufacturing, sub-contracting the
+  manufacture of parts, and the ways to reduce manufacturing costs (2024 Q6(b), 2026 Q5(d)), and quality checks on
+  materials, components and machinery, staff training, sampling and testing, a product's safety quality assured in
+  production, are `COM.production` (2023 Q4(c), 2024 Q5(c), 2025 Q4(c)(i)); assuring customers that a product is safe
+  (certification, standards, warranties, endorsements) is `DES.factors` (2025 Q4(c)(ii)).
 - Design opportunities, why they occur, are `DES.opportunities` (2022 Q7(a), 2024 Q5(a), 2025 Q6(a), 2026 Q3(a)); the
-  brief and the specification `DES.brief`; the information research would gather from given users or experts, and why
-  a technique suits them, `DES.research` (2022 Q6(b), 2024 Q3(a), 2025 Q4(a), 2026 Q7(a)).
+  brief and the specification `DES.opportunities`; the information research would gather from given users or experts,
+  and why a technique suits them, `DES.research` (2022 Q6(b), 2024 Q3(a), 2025 Q4(a), 2026 Q7(a)).
 - Among the design factors, the factor the question names decides: physiology, psychology, anthropometrics and
-  inclusive design are `DES.ergonomics` (2022 Q5(b), 2026 Q4(b)); safety `DES.safety`; a product designed to last
-  `DES.performance` (2026 Q4(c)); a part on function and aesthetics together `DES.function`, the first it names (2026
-  Q5(b)); the conflict between design issues in a product and how it is resolved `DES.conflict` (2022 Q5(a), 2023
-  Q6(b), 2025 Q7(b)).
-- The market against commercial success: target markets, marketing techniques, branding, technology push and market
-  pull, the product life cycle are `DES.market` (2023 Q3(c), Q5(a), 2024 Q3(c), Q4(b)); product recall and relaunch,
-  diversification, a radical product's risks, the time a product takes to reach the market are `DES.success` (2022
-  Q7(b)–(c), 2023 Q5(c)–(d), 2024 Q4(c), Q5(b), 2026 Q6(a)).
-- Modelling, graphics and idea generation by what is asked: models' types and purposes in developing a product are
-  `DES.modelling` (2022 Q3(d), 2024 Q3(b), 2025 Q3(b)); graphic types, their purposes and the members of a design team
-  they communicate with `DES.graphics` (2025 Q5(b), 2026 Q5(c)); biomimicry, brainstorming and morphological analysis,
-  their use for a product and their benefits and drawbacks `DES.idea_generation` (2023 Q4(a), 2025 Q5(a), 2026 Q5(a)).
-  The roles of a design team, and in-house against sub-contracted design teams, are `DES.people`; intellectual property
-  rights `DES.ipr` (2022 Q4(a), 2025 Q6(b)).
+  inclusive design are `DES.ergonomics` (2022 Q5(b), 2026 Q4(b)); safety, a product designed to last (2026 Q4(c)),
+  function and aesthetics (2026 Q5(b)), and the conflict between design issues in a product and how it is resolved
+  (2022 Q5(a), 2023 Q6(b), 2025 Q7(b)) are `DES.factors`.
+- Target markets, marketing techniques, branding, technology push and market pull, the product life cycle (2023 Q3(c),
+  Q5(a), 2024 Q3(c), Q4(b)), product recall and relaunch, diversification, a radical product's risks, the time a
+  product takes to reach the market are `DES.market` (2022 Q7(b)–(c), 2023 Q5(c)–(d), 2024 Q4(c), Q5(b), 2026 Q6(a)).
+- Models' types and purposes in developing a product (2022 Q3(d), 2024 Q3(b), 2025 Q3(b)), graphic types, their
+  purposes and the members of a design team they communicate with (2025 Q5(b), 2026 Q5(c)), and biomimicry,
+  brainstorming and morphological analysis, their use for a product and their benefits and drawbacks (2023 Q4(a), 2025
+  Q5(a), 2026 Q5(a)) are `DES.ideas`. The roles of a design team, and in-house against sub-contracted design teams, are
+  `DES.market`; intellectual property rights `DES.ipr` (2022 Q4(a), 2025 Q6(b)).
 - Ways to reduce a product's impact on the environment, and the challenges of designing products to be environmentally
-  friendly, are `IMP.environment` (2026 Q3(b)–(c)); the impact of manufacturing technologies on society and the
-  workforce `IMP.society`.
+  friendly (2026 Q3(b)–(c)), and the impact of manufacturing technologies on society and the workforce are
+  `IMP.impact`.
 
 Kinds in this course: the family's kinds, a part that fits two taking the kind most of its marks are for, a tie
 the first of drawing, reading, procedure, calculation, analysis, explanation and recall. The papers set no drawing, no reading of a given drawing and no
@@ -102,48 +97,24 @@ course. Most parts of both sections are marked holistically, in bands ("there is
 question is therefore marked holistically"), the rest one mark a valid point.
 
 ### DES — Design
-- `DES.brief` — The brief and the specification (the purpose of the design brief and of the specification in the design process; the purpose of, and the information in, product design, performance and technical specifications; why a clear brief and specification matter before a product is developed)
-- `DES.opportunities` — Design opportunities (the reasons design opportunities occur: new technologies and materials, changes in society, lifestyle and legislation, global events, problems with existing products, user trips and trials, consumer demand, product spin-offs, illustrated with products)
+- `DES.opportunities` — Opportunities and the brief (The brief and the specification: the purpose of the design brief and of the specification in the design process; the purpose of, and the information in, product design, performance and technical specifications; why a clear brief and specification matter before a product is developed; Design opportunities: the reasons design opportunities occur: new technologies and materials, changes in society, lifestyle and legislation, global events, problems with existing products, user trips and trials, consumer demand, product spin-offs, illustrated with products)
 - `DES.research` — Research and evaluation (the purpose and effective use of research throughout the design process and of existing products; primary and secondary research; comparisons, questionnaires, surveys, tests and test rigs, user trials and user trips: the information each would gather from given users, experts or professionals and why a technique suits them; the information gained about design issues and how it is used; evaluating a product's performance: the methods used and the conclusions reached)
-- `DES.idea_generation` — Idea generation (analogy, technology transfer and biomimicry, brainstorming and morphological analysis: their key stages and activities, their use to generate ideas for a product, their benefits and drawbacks)
-- `DES.modelling` — Modelling (sketch, block, scale and part models, test rigs, prototypes, computer-generated models and simulations: their purpose and the information gained from them to generate and explore, test and refine, and communicate when developing a product)
-- `DES.graphics` — Graphics (the types of graphics and their purpose to generate and explore, test and refine, and communicate: sketches, working and technical drawings, exploded and assembly views, rendered and CAD presentation graphics; which members of the design team, the client and the market each communicates with, and the information it carries)
-- `DES.function` — Function (primary and secondary function; the influence of function on the design of products and influences on function; function and aesthetics influencing a product together)
-- `DES.performance` — Performance (fitness for purpose; durability and a product designed to last as long as possible; planned obsolescence and its impact on the manufacturer, the consumer and the environment; maintenance issues; value for money and its influence on a product)
-- `DES.safety` — Safety (the influence of safety on the design of products and influences on safety; how to ensure safety in products; safety assurance: certification, British Standards, kitemarks; assuring customers that a product is safe to use)
+- `DES.ideas` — Ideas, modelling and graphics (Idea generation: analogy, technology transfer and biomimicry, brainstorming and morphological analysis: their key stages and activities, their use to generate ideas for a product, their benefits and drawbacks; Modelling: sketch, block, scale and part models, test rigs, prototypes, computer-generated models and simulations: their purpose and the information gained from them to generate and explore, test and refine, and communicate when developing a product; Graphics: the types of graphics and their purpose to generate and explore, test and refine, and communicate: sketches, working and technical drawings, exploded and assembly views, rendered and CAD presentation graphics; which members of the design team, the client and the market each communicates with, and the information it carries)
+- `DES.factors` — Design factors and conflicts (Function: primary and secondary function; the influence of function on the design of products and influences on function; function and aesthetics influencing a product together; Performance: fitness for purpose; durability and a product designed to last as long as possible; planned obsolescence and its impact on the manufacturer, the consumer and the environment; maintenance issues; value for money and its influence on a product; Safety: the influence of safety on the design of products and influences on safety; how to ensure safety in products; safety assurance: certification, British Standards, kitemarks; assuring customers that a product is safe to use; Aesthetics: the influence of aesthetics on the design of products; influences on the aesthetics of products; Conflict resolution: the conflict and balance between design issues when designing a product (function and aesthetics; ergonomics, performance and aesthetics); between society, economics and the environment in manufacturing it; between consumers, designers and manufacturers; the methods and activities that resolve conflicts: modelling, user trials, prioritising the specification)
 - `DES.ergonomics` — Ergonomics (anthropometrics, physiology and psychology: their influence on the design of a product shown; influences on ergonomics; inclusive design, everyday products and spaces designed to be more inclusive; the use of ergonomic data)
-- `DES.aesthetics` — Aesthetics (the influence of aesthetics on the design of products; influences on the aesthetics of products)
-- `DES.conflict` — Conflict resolution (the conflict and balance between design issues when designing a product (function and aesthetics; ergonomics, performance and aesthetics); between society, economics and the environment in manufacturing it; between consumers, designers and manufacturers; the methods and activities that resolve conflicts: modelling, user trials, prioritising the specification)
-- `DES.market` — The market (the product life cycle and the influences on it: target market, market trends, marketing techniques, niche marketing, fad, fashion and style; marketing techniques that reach a given target market and why they suit; technology push and market pull; branding and a strong brand image's benefits to companies and customers; economics, research and development costs and the economy)
-- `DES.success` — Commercial success and risk (product recall and how to reduce its negative impact; product relaunch and how to make it succeed; product redesign: reasons and alternatives, incremental and radical change, a radical product's risks to designers and manufacturers and how to overcome them; diversification's benefits and risks; the issues that delay a product reaching the market and decide its commercial success or failure)
-- `DES.people` — People who influence design (the roles and responsibilities of designers, ergonomists, lawyers, production engineers, project managers, market researchers, materials technologists and the experts and users consulted; communication between members of a design team; in-house and sub-contracted design teams)
+- `DES.market` — The market and success (The market: the product life cycle and the influences on it: target market, market trends, marketing techniques, niche marketing, fad, fashion and style; marketing techniques that reach a given target market and why they suit; technology push and market pull; branding and a strong brand image's benefits to companies and customers; economics, research and development costs and the economy; Commercial success and risk: product recall and how to reduce its negative impact; product relaunch and how to make it succeed; product redesign: reasons and alternatives, incremental and radical change, a radical product's risks to designers and manufacturers and how to overcome them; diversification's benefits and risks; the issues that delay a product reaching the market and decide its commercial success or failure; People who influence design: the roles and responsibilities of designers, ergonomists, lawyers, production engineers, project managers, market researchers, materials technologists and the experts and users consulted; communication between members of a design team; in-house and sub-contracted design teams)
 - `DES.ipr` — Intellectual property rights (copyright, design rights, patents and trademarks: the type of property each covers, its length of cover and cost, its key features; which protects which aspect of a product)
 
 ### COM — Materials and manufacture
-- `COM.materials` — Materials (the properties and appropriate use of the thermoplastics ABS, acrylic, nylon, polypropylene, polycarbonate, polystyrene, polythene and PVC; the thermosetting plastics melamine formaldehyde and urea formaldehyde; natural and synthetic elastomers: latex, styrene-butadiene, neoprene, silicone; bio-based and biodegradable polymers; ferrous and non-ferrous metals; hardwoods, softwoods and manufactured boards; the composites carbon-fibre plastics and glass-reinforced plastic; plastic additives and fillers: a material explained for a part, the issues that influence the selection of a product's materials and their suitability; the influence of materials on design and manufacture; current developments in materials)
-- `COM.identification` — Identifying materials (the methods used to identify the materials of a product analysed: tests and what each shows, symbols, labels and recycling codes, appearance)
-- `COM.processes` — Processes (injection and extrusion blow moulding, compression moulding, gravity and high-pressure die casting, drop forging, injection moulding, two-shot and gas-assisted injection moulding, over-moulding, press forming, rotational moulding, thermoforming, 3D printing, laser cutting and CNC machining: their uses and features, why one suits a product or a part, a choice between two and the issues that decide it, the features of a product analysed that identified its processes; the issues that influence the selection of processes and the influence of processes on design and manufacture)
-- `COM.features` — Designing for manufacture (mould and pattern design; wall thickness and the transitions between thick and thin walls; the placement of split lines and injection and ejector points; the purpose of draft angles, location pins, fillets and radiused corners; undercuts, shrinkage and the thinning of sheet materials; integrated assembly features; bosses, ribs and webs; the features a component needs to be die-cast or injection-moulded successfully)
-- `COM.assembly` — Assembly (the methods used to join materials in commercial products and their suitability; the issues that influence assembly; simplifying assembly: fewer handling operations and parts, standardised parts and operations, jigs)
-- `COM.components` — Standard components (standard components and global standardisation: their benefits and drawbacks to the manufacturer and the consumer)
-- `COM.production` — Production and planning systems (one-off, batch and mass production and the suitability of a production system for a product; automation, CAD/CAM, CNC machining as a production system, just-in-time production, flexible manufacturing systems, sub-contracting the manufacture of parts and its benefits and drawbacks, Gantt and flow charts; ways designers reduce manufacturing costs)
-- `COM.quality` — Quality assurance (quality checks on materials, components and machinery; the training and monitoring of staff; sampling and testing; high quality ensured during manufacture; a product's safety quality assured)
+- `COM.materials` — Materials (Materials: the properties and appropriate use of the thermoplastics ABS, acrylic, nylon, polypropylene, polycarbonate, polystyrene, polythene and PVC; the thermosetting plastics melamine formaldehyde and urea formaldehyde; natural and synthetic elastomers: latex, styrene-butadiene, neoprene, silicone; bio-based and biodegradable polymers; ferrous and non-ferrous metals; hardwoods, softwoods and manufactured boards; the composites carbon-fibre plastics and glass-reinforced plastic; plastic additives and fillers: a material explained for a part, the issues that influence the selection of a product's materials and their suitability; the influence of materials on design and manufacture; current developments in materials; Identifying materials: the methods used to identify the materials of a product analysed: tests and what each shows, symbols, labels and recycling codes, appearance)
+- `COM.processes` — Processes and assembly (Processes: injection and extrusion blow moulding, compression moulding, gravity and high-pressure die casting, drop forging, injection moulding, two-shot and gas-assisted injection moulding, over-moulding, press forming, rotational moulding, thermoforming, 3D printing, laser cutting and CNC machining: their uses and features, why one suits a product or a part, a choice between two and the issues that decide it, the features of a product analysed that identified its processes; the issues that influence the selection of processes and the influence of processes on design and manufacture; Designing for manufacture: mould and pattern design; wall thickness and the transitions between thick and thin walls; the placement of split lines and injection and ejector points; the purpose of draft angles, location pins, fillets and radiused corners; undercuts, shrinkage and the thinning of sheet materials; integrated assembly features; bosses, ribs and webs; the features a component needs to be die-cast or injection-moulded successfully; Assembly: the methods used to join materials in commercial products and their suitability; the issues that influence assembly; simplifying assembly: fewer handling operations and parts, standardised parts and operations, jigs; Standard components: standard components and global standardisation: their benefits and drawbacks to the manufacturer and the consumer)
+- `COM.production` — Production and quality (Production and planning systems: one-off, batch and mass production and the suitability of a production system for a product; automation, CAD/CAM, CNC machining as a production system, just-in-time production, flexible manufacturing systems, sub-contracting the manufacture of parts and its benefits and drawbacks, Gantt and flow charts; ways designers reduce manufacturing costs; Quality assurance: quality checks on materials, components and machinery; the training and monitoring of staff; sampling and testing; high quality ensured during manufacture; a product's safety quality assured)
 
 ### IMP — Impact on society, the environment and the workforce
-- `IMP.society` — Impact on society and the workforce (the impact of traditional and new manufacturing technologies on society and the workforce; the economic sustainability of products)
-- `IMP.environment` — Impact on the environment (the methods designers and manufacturers use to limit a product's impact on the environment: design for re-use, repair and recyclability, efficiency, reused waste and sustainably sourced materials; the advantages and disadvantages of sustainable and bio-based materials; the challenges of designing environmentally friendly products; the environmental impact of a product analysed, its materials and its assembly methods; the environmental sustainability of products)
+- `IMP.impact` — Social and environmental impact (Impact on society and the workforce: the impact of traditional and new manufacturing technologies on society and the workforce; the economic sustainability of products; Impact on the environment: the methods designers and manufacturers use to limit a product's impact on the environment: design for re-use, repair and recyclability, efficiency, reused waste and sustainably sourced materials; the advantages and disadvantages of sustainable and bio-based materials; the challenges of designing environmentally friendly products; the environmental impact of a product analysed, its materials and its assembly methods; the environmental sustainability of products)
 
 ### EVO — Product evolution
-- `EVO.changes` — Changes and their reasons (a commercial product's origins; the key changes and turning points in its evolution, when they occurred and why: materials, manufacturing, technology, society, external factors, designers, safety, economics and ergonomics; the changes to its aesthetics, function, performance, safety, economics and ergonomics; how changes in society or named factors influenced its evolution)
-- `EVO.designers` — Influential designers (Influential designers, companies and products (the work of a designer or a company, a key product and the key features of their work, how they contributed to a product's evolution and influenced other products))
-- `EVO.success` — Successes and failures (why changes to a product, or the product itself, succeeded or failed)
-- `EVO.impact` — Impact of the product (the impact a product researched has had on society, the economy and the environment)
-- `EVO.future` — Future evolution (possible future developments in a product, the future developments in materials and technologies that may influence it, and why they are likely)
-
-### OFF — Old course topics
-All the papers in the bank (2022–2026) were set for the current course; this code is for a part whose content its
-specification does not name.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
+- `EVO.evolution` — Product evolution (Changes and their reasons: a commercial product's origins; the key changes and turning points in its evolution, when they occurred and why: materials, manufacturing, technology, society, external factors, designers, safety, economics and ergonomics; the changes to its aesthetics, function, performance, safety, economics and ergonomics; how changes in society or named factors influenced its evolution; Influential designers: Influential designers, companies and products (the work of a designer or a company, a key product and the key features of their work, how they contributed to a product's evolution and influenced other products); Successes and failures: why changes to a product, or the product itself, succeeded or failed; Impact of the product: the impact a product researched has had on society, the economy and the environment; Future evolution: possible future developments in a product, the future developments in materials and technologies that may influence it, and why they are likely)
 
 ## Challenging — in Advanced Higher Design and Manufacture
 Most of the parts the reports find challenging are standard: the course's knowledge asked in depth, which candidates

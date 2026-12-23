@@ -8,8 +8,7 @@
     "marks": 1,
     "topic": "SKILLS.critique",
     "skills": [
-     "SKILLS.critique",
-     "SKILLS.interpret"
+     "SKILLS.critique"
     ],
     "kind": "explanation",
     "depends_on": [],
@@ -21,9 +20,7 @@
     "label": "b",
     "marks": 5,
     "topic": "DATA.conditional",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
@@ -123,9 +120,7 @@
     "label": "q",
     "marks": 6,
     "topic": "OFF.other",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
@@ -157,9 +152,7 @@
     "label": "b",
     "marks": 2,
     "topic": "INF.confidence",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "depends_on": [
      "a"
@@ -214,9 +207,7 @@
     "label": "a",
     "marks": 5,
     "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
     "depends_on": [],
     "challenging": true,
@@ -249,9 +240,7 @@
     "label": "d",
     "marks": 3,
     "topic": "INF.regression",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
@@ -310,9 +299,7 @@
     "label": "d",
     "marks": 5,
     "topic": "TEST.chi_squared",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
     "depends_on": [],
     "challenging": false,

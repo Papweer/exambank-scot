@@ -65,7 +65,7 @@
     "marks": 1,
     "topic": "SUSTAIN.assessment",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -79,7 +79,7 @@
     "marks": 1,
     "topic": "SUSTAIN.assessment",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -142,7 +142,7 @@
     "marks": 2,
     "topic": "SUSTAIN.assessment",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -166,7 +166,7 @@
     "marks": 1,
     "topic": "SUSTAIN.assessment",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -230,7 +230,6 @@
     "topic": "SKILLS.decision",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources",
      "SKILLS.data"
     ],
     "kind": "open",
@@ -752,7 +751,7 @@
     "marks": 2,
     "topic": "SUSTAIN.climate",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],

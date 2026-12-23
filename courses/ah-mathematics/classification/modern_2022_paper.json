@@ -109,9 +109,7 @@
     "label": "c",
     "marks": 2,
     "topic": "CALC.implicit",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [
@@ -371,9 +369,7 @@
     "label": "a",
     "marks": 2,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -645,9 +641,7 @@
     "label": "a.i",
     "marks": 1,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -658,9 +652,7 @@
     "label": "a.ii",
     "marks": 4,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "d/dx(tanx)"
@@ -686,9 +678,7 @@
     "label": "c",
     "marks": 3,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [

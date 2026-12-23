@@ -11,8 +11,7 @@
     "kind": "calculation",
     "relationships": [
      "summing",
-     "inverting",
-     "binary"
+     "inverting"
     ],
     "depends_on": [],
     "given": "",
@@ -24,9 +23,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -184,8 +181,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "V=IR",
-     "simultaneous"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -208,7 +204,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments",
      "FS=dM/dx"
     ],
@@ -224,8 +219,7 @@
     "kind": "calculation",
     "relationships": [
      "M=Fx",
-     "moments",
-     "equilibrium"
+     "moments"
     ],
     "depends_on": [
      "a"
@@ -264,8 +258,7 @@
     "kind": "calculation",
     "relationships": [
      "moments",
-     "M=Fx",
-     "equilibrium"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -306,8 +299,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [],
     "given": "",
@@ -361,8 +353,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [],
     "given": "",
@@ -388,9 +379,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
      "moments",
-     "trigonometry",
      "M=Fx"
     ],
     "depends_on": [],
@@ -403,9 +392,7 @@
     "topic": "DRIVE.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "quadratic"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -419,9 +406,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

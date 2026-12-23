@@ -26,7 +26,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "DEVELOP.rogers",
+    "topic": "DEVELOP.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "DEVELOP.rogers",
+    "topic": "DEVELOP.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -58,7 +58,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "DEVELOP.loss",
+    "topic": "DEVELOP.transition",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -98,7 +98,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SOCIAL.interactionist",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -108,7 +108,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "SOCIAL.interactionist",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -129,7 +129,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "SOCIAL.conflict",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -184,7 +184,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "VALUES.codes",
+    "topic": "VALUES.role",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -194,7 +194,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "VALUES.codes",
+    "topic": "VALUES.role",
     "skills": [],
     "kind": "explain",
     "relationships": [],

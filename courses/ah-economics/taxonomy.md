@@ -33,5 +33,3 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `WORLD.globalisation` — Globalisation (trade, foreign direct investment among it)
 - `WORLD.institutions` — World Bank, IMF and WTO (The World Bank, the International Monetary Fund and the World Trade Organisation)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

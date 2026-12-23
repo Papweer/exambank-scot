@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 10,
-    "topic": "HEALTH.diseases",
+    "topic": "HEALTH.needs",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "CONSUMER.socio",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "CONSUMER.ethical",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

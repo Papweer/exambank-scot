@@ -1,0 +1,38 @@
+{
+ "SOC.family": [
+  "SOC.society"
+ ],
+ "SOC.lifestyles": [
+  "SOC.society"
+ ],
+ "SOC.media": [
+  "SOC.society"
+ ],
+ "SOC.languages": [
+  "SOC.society"
+ ],
+ "SOC.citizenship": [
+  "SOC.society"
+ ],
+ "LEARN.education": [
+  "LEARN.learning"
+ ],
+ "EMP.jobs": [
+  "EMP.employability"
+ ],
+ "EMP.work": [
+  "EMP.employability"
+ ],
+ "CULT.trip": [
+  "CULT.culture"
+ ],
+ "CULT.countries": [
+  "CULT.culture"
+ ],
+ "CULT.events": [
+  "CULT.culture"
+ ],
+ "CULT.arts": [
+  "CULT.culture"
+ ]
+}

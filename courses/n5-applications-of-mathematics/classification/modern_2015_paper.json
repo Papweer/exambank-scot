@@ -7,9 +7,7 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.fractions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -51,9 +49,7 @@
     "label": "q",
     "marks": 2,
     "topic": "MEAS.packing",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -74,9 +70,7 @@
     "label": "q",
     "marks": 3,
     "topic": "MEAS.tolerance",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -139,9 +133,7 @@
     "label": "q",
     "marks": 4,
     "topic": "GEO.pythagoras",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "theorem-of-pythagoras"
@@ -164,10 +156,7 @@
     "label": "q",
     "marks": 5,
     "topic": "MEAS.tolerance",
-    "skills": [
-     "SKILLS.justify",
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "gradient"
@@ -271,9 +260,7 @@
     "label": "b",
     "marks": 4,
     "topic": "NUM.percentages",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -350,9 +337,7 @@
     "label": "c",
     "marks": 2,
     "topic": "FIN.budget",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -473,9 +458,7 @@
     "label": "c",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -489,9 +472,7 @@
     "label": "d",
     "marks": 2,
     "topic": "NUM.percentages",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -514,9 +495,7 @@
     "label": "a",
     "marks": 4,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -527,9 +506,7 @@
     "label": "b.i",
     "marks": 3,
     "topic": "NUM.calculation",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -542,9 +519,7 @@
     "label": "b.ii",
     "marks": 3,
     "topic": "NUM.calculation",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -555,9 +530,7 @@
     "label": "c",
     "marks": 4,
     "topic": "GEO.composite_solid",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "volume-of-prism"

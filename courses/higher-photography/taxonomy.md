@@ -40,5 +40,3 @@ codes, so a part's skills are always empty.
 - `IMAGE.message` — Symbolism and message (Symbolism, mood, a message communicated; social, cultural, historical and scientific influences on photographers' work)
 - `IMAGE.planning` — Planning an image (Technical and creative factors a photographer would consider in planning and taking the image)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

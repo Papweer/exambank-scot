@@ -187,9 +187,7 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "ALG.functions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -493,9 +491,7 @@
     "label": "b",
     "marks": 3,
     "topic": "CALC.implicit",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -651,9 +647,7 @@
     "label": "d.i",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -666,9 +660,7 @@
     "label": "d.ii",
     "marks": 2,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [

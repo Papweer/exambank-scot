@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -205,8 +203,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "d=vt",
-     "geometry"
+     "d=vt"
     ],
     "depends_on": [],
     "given": "",
@@ -248,9 +245,7 @@
     "topic": "ROT.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -464,9 +459,7 @@
     "topic": "QW.particles_from_space",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -477,9 +470,7 @@
     "topic": "QW.particles_from_space",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -589,9 +580,7 @@
     "topic": "QW.shm",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "differentiation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -603,8 +592,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "y=Acosωt",
-     "given-relationship"
+     "y=Acosωt"
     ],
     "depends_on": [],
     "given": "",
@@ -849,10 +837,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "given-relationship",
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.ii"
     ],
@@ -1053,9 +1038,7 @@
     "topic": "EM.em_radiation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -1104,9 +1087,7 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],

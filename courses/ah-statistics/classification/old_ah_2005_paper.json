@@ -62,9 +62,7 @@
         "label": "a",
         "marks": 4,
         "topic": "INF.confidence",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -118,9 +116,7 @@
         "label": "q",
         "marks": 7,
         "topic": "TEST.one_sample",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": true,
@@ -141,9 +137,7 @@
         "label": "q",
         "marks": 6,
         "topic": "TEST.bivariate",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -219,10 +213,8 @@
       {
         "label": "c",
         "marks": 1,
-        "topic": "SKILLS.interpret",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "topic": "TEST.chi_squared",
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "b"
@@ -245,9 +237,7 @@
         "label": "a",
         "marks": 3,
         "topic": "DATA.eda",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "graph",
         "depends_on": [],
         "challenging": false,
@@ -258,9 +248,7 @@
         "label": "b",
         "marks": 7,
         "topic": "TEST.nonparametric",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -292,9 +280,7 @@
         "label": "b",
         "marks": 1,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -305,9 +291,7 @@
         "label": "c",
         "marks": 5,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "problem",
         "depends_on": [],
         "challenging": false,

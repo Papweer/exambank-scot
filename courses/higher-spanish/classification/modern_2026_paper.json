@@ -237,7 +237,7 @@
    {
     "label": "q",
     "marks": 20,
-    "topic": "CULT.trip",
+    "topic": "CULT.culture",
     "skills": [],
     "kind": "writing",
     "depends_on": [],
@@ -258,7 +258,7 @@
    {
     "label": "q",
     "marks": 20,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "writing",
     "depends_on": [],

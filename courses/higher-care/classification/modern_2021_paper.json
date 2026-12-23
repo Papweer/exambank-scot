@@ -26,7 +26,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "DEVELOP.loss",
+    "topic": "DEVELOP.transition",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "DEVELOP.loss",
+    "topic": "DEVELOP.transition",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -56,7 +56,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "DEVELOP.rogers",
+    "topic": "DEVELOP.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "SOCIAL.feminist",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -166,7 +166,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "VALUES.needs",
+    "topic": "VALUES.planning",
     "skills": [],
     "kind": "describe",
     "relationships": [],

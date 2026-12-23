@@ -450,7 +450,7 @@
    {
     "label": "f",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.dimensioning",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -460,7 +460,7 @@
    {
     "label": "g",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.dimensioning",
     "skills": [],
     "kind": "calculation",
     "relationships": [],

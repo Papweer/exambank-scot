@@ -193,9 +193,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -257,9 +255,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -274,9 +270,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii.A"
     ],
@@ -291,10 +285,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "graph-gradient",
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -376,9 +367,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -392,8 +381,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "d=vt",
-     "geometry"
+     "d=vt"
     ],
     "depends_on": [
      "a.ii"
@@ -421,7 +409,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "vectors",
      "d=vt"
     ],
     "depends_on": [

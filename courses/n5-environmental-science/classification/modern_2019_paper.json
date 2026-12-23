@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "EARTH.geosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -286,7 +286,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -310,7 +310,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -435,7 +435,7 @@
     "marks": 2,
     "topic": "EARTH.geosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -469,7 +469,7 @@
     "marks": 3,
     "topic": "EARTH.atmosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -507,7 +507,7 @@
     "marks": 2,
     "topic": "LIVING.human",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -650,7 +650,6 @@
     "marks": 2,
     "topic": "EARTH.geosphere",
     "skills": [
-     "SKILLS.sources",
      "SKILLS.data"
     ],
     "kind": "explanation",
@@ -664,7 +663,7 @@
     "marks": 2,
     "topic": "SUSTAIN.intro",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -677,7 +676,7 @@
     "marks": 1,
     "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -690,7 +689,7 @@
     "marks": 2,
     "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -752,7 +751,7 @@
     "marks": 1,
     "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -765,7 +764,7 @@
     "marks": 1,
     "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -805,7 +804,7 @@
     "topic": "SUSTAIN.intro",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],

@@ -352,9 +352,7 @@
     "label": "d",
     "marks": 1,
     "topic": "MVC.transformations",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [
      "rotation-matrix"
@@ -413,9 +411,7 @@
     "label": "a",
     "marks": 1,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -593,9 +589,7 @@
     "label": "d",
     "marks": 1,
     "topic": "MVC.planes",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

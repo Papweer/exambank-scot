@@ -8,7 +8,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DTP.branding",
+    "topic": "DTP.design",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -108,7 +108,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "DRAW.conventions",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -118,7 +118,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -148,7 +148,7 @@
    {
     "label": "f",
     "marks": 4,
-    "topic": "ANIM.uses",
+    "topic": "ANIM.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -248,7 +248,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "ANIM.editing",
+    "topic": "ANIM.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -308,7 +308,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "BUILD.plans",
+    "topic": "BUILD.surveys",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

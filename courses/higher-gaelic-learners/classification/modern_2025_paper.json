@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -26,7 +26,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -46,7 +46,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -56,7 +56,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -76,7 +76,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -86,7 +86,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -96,7 +96,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -116,7 +116,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -136,7 +136,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -156,7 +156,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -166,7 +166,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "understanding",
     "depends_on": [],
@@ -186,7 +186,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "evaluation",
     "depends_on": [],
@@ -206,7 +206,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "translation",
     "depends_on": [],
@@ -248,7 +248,7 @@
    {
     "label": "q",
     "marks": 20,
-    "topic": "CULT.trip",
+    "topic": "CULT.culture",
     "skills": [],
     "kind": "writing",
     "depends_on": [],

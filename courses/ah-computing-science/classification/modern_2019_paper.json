@@ -268,10 +268,8 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -291,10 +289,8 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "SKILLS.use_case",
-    "skills": [
-     "SKILLS.use_case"
-    ],
+    "topic": "ADT.use_case",
+    "skills": [],
     "kind": "design",
     "relationships": [],
     "depends_on": [],
@@ -368,10 +364,8 @@
    {
     "label": "f",
     "marks": 1,
-    "topic": "SKILLS.maintenance",
-    "skills": [
-     "SKILLS.maintenance"
-    ],
+    "topic": "ADT.maintenance",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

@@ -6,10 +6,10 @@ the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/c
 course is classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`NUM`, `ALG`, `GEO`, `TRIG`, `STAT`); its skills are the `SKILLS` topics
-it also tests, and its topic too only when it has no content of its own, which this course hardly sets (a reason given
-about an earlier result takes that result's topic). A question's unit is the content unit with most of its marks,
-`SKILLS` only when it has no content topic.
+A part's topic is the content its marks test (`NUM`, `ALG`, `GEO`, `TRIG`, `STAT`). The course has no skills codes, so
+a part's skills are always empty: a reason given about an earlier result takes that result's topic. The
+semi-interquartile range of the 2014–2017 papers is `STAT.comparing`. A question's unit is the unit with most of its
+marks.
 
 A part takes the topic of what its marks test, not of the setting it comes in:
 - a percentage, a fraction or a formula used inside a real situation takes the skill the marks are for: an amount
@@ -75,18 +75,6 @@ content. The 2020 papers were never sat, and the 2021 papers are the year's asse
 ### STAT — Statistical skills
 - `STAT.comparing` — Comparing data sets (Comparing data sets by calculated statistics (the median, interquartile range, mean and standard deviation; a comparison in words))
 - `STAT.best_fit` — Line of best fit (A linear model from data (the equation of a best-fitting line on a scattergraph, and an estimate of y from x))
-
-### SKILLS — Skills
-Cross-cutting: tested beside a content topic. Two, the specification's reasoning skills.
-- `SKILLS.strategy` — Choosing a strategy (Interpreting a situation and identifying a strategy (the mathematics to use is the candidate's to find: a real-life problem whose steps the question does not lay out, the marks for choosing the method or forming the calculation))
-- `SKILLS.explain` — Explaining a solution (Explaining a solution and relating it to context (a reason or a conclusion in words that the part's marks are for: whether a claim holds, a comparison stated in context, "Justify your answer", "Explain why", "Give a reason"))
-
-### OFF — Old course topics
-Not on the current course: content the 2014–2021 papers had and the current course dropped.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
-
-The papers from 2014 on set the current content; the semi-interquartile range of the first papers (2014–2017) is
-`STAT.comparing`.
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper since 2014. A part uses a formula when

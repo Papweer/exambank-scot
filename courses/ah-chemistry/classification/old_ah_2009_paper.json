@@ -180,9 +180,10 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "skills": [
-     "SKILLS.stoichiometry"
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "mole-ratio"
@@ -205,9 +206,7 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.thermochemistry",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -249,9 +248,7 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.analysis",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -272,10 +269,11 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "skills": [
-     "SKILLS.volumetric",
-     "SKILLS.preparative"
+    "secondary_topics": [
+     "RES.volumetric",
+     "RES.preparative"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b",
@@ -1061,10 +1059,8 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -1137,10 +1133,8 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1160,10 +1154,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1173,10 +1165,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1208,10 +1198,8 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1221,10 +1209,8 @@
    {
     "label": "c.iv",
     "marks": 1,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1267,9 +1253,7 @@
     "label": "c",
     "marks": 1,
     "topic": "OFF.organic",
-    "skills": [
-     "SKILLS.purity"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1477,10 +1461,8 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "empirical-formula"

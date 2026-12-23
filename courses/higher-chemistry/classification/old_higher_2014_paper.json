@@ -89,9 +89,7 @@
     "topic": "CIS.pathways",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "pe-diagram"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

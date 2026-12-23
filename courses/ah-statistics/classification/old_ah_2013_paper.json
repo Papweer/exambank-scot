@@ -82,9 +82,7 @@
         "label": "b",
         "marks": 2,
         "topic": "DATA.expectation",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -105,9 +103,7 @@
         "label": "a",
         "marks": 5,
         "topic": "TEST.one_sample",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -118,9 +114,7 @@
         "label": "b",
         "marks": 2,
         "topic": "INF.confidence",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": true,
@@ -151,10 +145,8 @@
       {
         "label": "b",
         "marks": 2,
-        "topic": "SKILLS.interpret",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "topic": "TEST.chi_squared",
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -283,9 +275,7 @@
         "label": "c",
         "marks": 3,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -296,9 +286,7 @@
         "label": "d",
         "marks": 4,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "problem",
         "depends_on": [],
         "challenging": false,
@@ -319,9 +307,7 @@
         "label": "a",
         "marks": 1,
         "topic": "DATA.eda",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,
@@ -332,9 +318,7 @@
         "label": "b",
         "marks": 5,
         "topic": "TEST.nonparametric",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -359,7 +343,6 @@
         "marks": 4,
         "topic": "TEST.bivariate",
         "skills": [
-          "SKILLS.interpret",
           "SKILLS.critique"
         ],
         "kind": "problem",

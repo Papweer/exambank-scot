@@ -169,7 +169,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "FIN.savings",
+    "topic": "FIN.credit",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -234,9 +234,7 @@
     "label": "b",
     "marks": 2,
     "topic": "FIN.personal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -290,9 +288,7 @@
     "label": "c",
     "marks": 1,
     "topic": "PLAN.expected_value",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -354,7 +350,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "MOD.errors",
+    "topic": "MOD.models",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -366,9 +362,7 @@
     "label": "c",
     "marks": 3,
     "topic": "MOD.models",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [

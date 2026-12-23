@@ -88,9 +88,7 @@
     "topic": "TEST.one_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -146,9 +144,7 @@
     "topic": "INF.sampling_distribution",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -171,9 +167,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -182,9 +176,7 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "INF.confidence",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -268,9 +260,7 @@
     "topic": "DATA.normal_approx",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [
      "d"
     ],
@@ -355,9 +345,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "z-two-proportions",
-     "normal-table",
-     "normal-percentage-points"
+     "z-two-proportions"
     ],
     "depends_on": [],
     "given": "",
@@ -367,9 +355,7 @@
     "label": "b",
     "marks": 1,
     "topic": "TEST.two_sample",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -404,8 +390,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "poisson",
-     "poisson-table"
+     "poisson"
     ],
     "depends_on": [],
     "given": "",
@@ -417,9 +402,7 @@
     "topic": "DATA.normal_approx",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -498,9 +481,7 @@
     "topic": "TEST.two_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -511,9 +492,7 @@
     "topic": "TEST.nonparametric",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "wilcoxon-table"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],
@@ -551,9 +530,7 @@
     "label": "a",
     "marks": 1,
     "topic": "INF.correlation",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -564,9 +541,7 @@
     "label": "b",
     "marks": 4,
     "topic": "INF.correlation",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [
      "correlation-coefficient"
@@ -582,8 +557,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "correlation-test",
-     "t-table"
+     "correlation-test"
     ],
     "depends_on": [
      "b"
@@ -595,9 +569,7 @@
     "label": "d",
     "marks": 2,
     "topic": "TEST.bivariate",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

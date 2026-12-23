@@ -75,9 +75,7 @@
     "label": "q",
     "marks": 2,
     "topic": "MEAS.tolerance",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -162,9 +160,7 @@
     "label": "b",
     "marks": 1,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -272,9 +268,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MEAS.precedence",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -297,9 +291,7 @@
     "label": "q",
     "marks": 4,
     "topic": "NUM.proportion",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -354,9 +346,7 @@
     "label": "b",
     "marks": 2,
     "topic": "GEO.gradient",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -421,9 +411,7 @@
     "label": "q",
     "marks": 4,
     "topic": "FIN.interest",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -512,9 +500,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -580,10 +566,7 @@
     "label": "b",
     "marks": 4,
     "topic": "MEAS.quantity",
-    "skills": [
-     "SKILLS.strategy",
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -630,9 +613,7 @@
     "label": "b.ii",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -701,9 +682,7 @@
     "label": "c",
     "marks": 4,
     "topic": "DATA.probability",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -750,9 +729,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -777,9 +754,7 @@
     "label": "d",
     "marks": 2,
     "topic": "MEAS.quantity",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

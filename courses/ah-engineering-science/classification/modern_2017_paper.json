@@ -98,8 +98,7 @@
     "kind": "calculation",
     "relationships": [
      "I=πD⁴/64",
-     "Ixx=BD³/12",
-     "given-relationship"
+     "Ixx=BD³/12"
     ],
     "depends_on": [],
     "given": "",
@@ -123,8 +122,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "V=IR",
-     "simultaneous"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -148,7 +146,6 @@
     "kind": "calculation",
     "relationships": [
      "deflection",
-     "section-table",
      "Ixx=BD³/12"
     ],
     "depends_on": [],
@@ -172,7 +169,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "P=2πnT",
      "T=Fr"
     ],
@@ -208,7 +204,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments",
      "FS=dM/dx"
     ],
@@ -282,8 +277,7 @@
     "kind": "drawing",
     "relationships": [
      "summing",
-     "inverting",
-     "binary"
+     "inverting"
     ],
     "depends_on": [],
     "given": "",
@@ -335,8 +329,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "trigonometry",
-     "equilibrium",
      "moments",
      "M=Fx"
     ],

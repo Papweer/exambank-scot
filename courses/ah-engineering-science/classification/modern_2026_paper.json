@@ -123,8 +123,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "Eh=cmΔT",
-     "given-relationship"
+     "Eh=cmΔT"
     ],
     "depends_on": [],
     "given": "",
@@ -173,7 +172,6 @@
     "kind": "calculation",
     "relationships": [
      "P=VI",
-     "P=VI",
      "η=out/in"
     ],
     "depends_on": [],
@@ -200,8 +198,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [],
     "given": "",
@@ -238,8 +235,7 @@
     "kind": "calculation",
     "relationships": [
      "V1/V2=R1/R2",
-     "1/Rp=1/R1+1/R2",
-     "simultaneous"
+     "1/Rp=1/R1+1/R2"
     ],
     "depends_on": [],
     "given": "",
@@ -262,8 +258,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "moments",
-     "equilibrium"
+     "moments"
     ],
     "depends_on": [],
     "given": "",
@@ -276,7 +271,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
      "M=Fx"
     ],
     "depends_on": [
@@ -316,9 +310,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
      "moments",
-     "trigonometry",
      "M=Fx"
     ],
     "depends_on": [],
@@ -343,8 +335,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [
      "c.i"
@@ -374,8 +365,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [
      "c.i"
@@ -468,9 +458,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -481,9 +469,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [
      "d.i"
     ],

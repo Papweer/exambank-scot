@@ -129,7 +129,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -434,7 +434,7 @@
     "marks": 1,
     "topic": "SUSTAIN.food",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -447,7 +447,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -506,8 +506,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -614,7 +613,7 @@
     "marks": 1,
     "topic": "EARTH.geosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -627,7 +626,7 @@
     "marks": 1,
     "topic": "EARTH.geosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -717,7 +716,7 @@
     "marks": 2,
     "topic": "EARTH.hydrosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -835,7 +834,7 @@
     "topic": "SKILLS.decision",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],

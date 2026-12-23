@@ -48,7 +48,7 @@ same content: their questions are on the course. The old AH papers (2007–2015)
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (scale-reading, random, calibration and systematic uncertainties; a mean of repeated readings and its random uncertainty; absolute and fractional or percentage uncertainties; combining uncertainties in one measurement and in a value calculated from several, a power's included, one under a third of another ignored; the uncertainty in a gradient or intercept; significant figures in a result and its uncertainty; the dominant uncertainty)
-- `SKILLS.data` — Data and graphs (what to plot to give a straight line, drawing a graph with a line of best fit and error bars, a gradient or intercept read and a constant found from it, graphing software's equation and uncertainties used, what an intercept means)
+- `SKILLS.data` — Graphs and tables (what to plot to give a straight line, drawing a graph with a line of best fit and error bars, a gradient or intercept read and a constant found from it, graphing software's equation and uncertainties used, what an intercept means)
 - `SKILLS.experimental` — Experimental methods and evaluation (describing an experiment or a measurement and its circuit, a source of systematic uncertainty and why a line misses the origin, why many fringes or oscillations are measured, an improvement to accuracy or precision, accuracy and precision told apart, evaluating a procedure, a result or a claim)
 
 ### OFF — Old course topics
@@ -78,27 +78,23 @@ codes in the first groups. Tag every relationship the candidate must *use* (not 
 strings exactly.
 
 Rotational motion and astrophysics: `v=ds/dt` (incl. a displacement found by integrating a velocity), `a=dv/dt` (incl. a = d²s/dt²: an acceleration found by differentiating a velocity), `v=u+at`, `s=ut+½at²`, `v²=u²+2as`,
-`ω=dθ/dt` (incl. an average angular velocity θ/t), `α=dω/dt`, `ω=ω0+αt`, `ω²=ω0²+2αθ`, `θ=ω0t+½αt²`, `s=rθ`, `v=rω`, `at=rα`, `ω=2πf` (incl. ω = 2π/T, in circular motion and in SHM),
-`ar=v²/r` (incl. rω²), `F=mv²/r` (incl. mrω²: a centripetal force), `I=Σmr²` (incl. a point mass's mr²), `τ=Fr`, `τ=Iα`, `L=mvr` (incl. mr²ω), `L=Iω`, `Ek=½Iω²`,
+`ω=dθ/dt` (incl. an average angular velocity θ/t), `ω=ω0+αt`, `ω²=ω0²+2αθ`, `θ=ω0t+½αt²`, `s=rθ`, `v=rω`, `at=rα`, `ω=2πf` (incl. ω = 2π/T, in circular motion and in SHM),
+`ar=v²/r` (incl. rω²), `F=mv²/r` (incl. mrω²: a centripetal force), `I=Σmr²` (incl. a point mass's mr²), `τ=Fr`, `τ=Iα`, `L=Iω`, `Ek=½Iω²`,
 `Ep=Ek(trans)+Ek(rot)` (a rolling or rotating body's energy), `F=GMm/r²`, `GMm/r²=mv²/r` (an orbit's gravitational force as its centripetal force, in any of the sheet's forms), `V=-GM/r`, `Ep=-GMm/r` (incl. Ep = Vm),
 `vesc=√(2GM/r)`, `rs=2GM/c²`, `b=L/4πd²`, `P/A=σT⁴`, `L=4πr²σT⁴`
 Quanta and waves: `E=hf`, `mvr=nh/2π`, `λ=h/p` (incl. a photon's momentum), `ΔxΔp≥h/4π`, `ΔEΔt≥h/4π`, `F=-ky`, `a=-ω²y` (incl. d²y/dt² = −ω²y), `y=Acosωt` (incl. y = A sin ωt),
 `v=±ω√(A²-y²)`, `Ek=½mω²(A²-y²)`, `Ep=½mω²y²`, `E=kA²` (incl. energies and amplitudes compared), `y=Asin2π(ft-x/λ)`, `φ=2πx/λ`, `opd=n×gpd`, `opd=mλ` (incl. (m + ½)λ),
 `Δx=λl/2d`, `d=λ/4n`, `Δx=λD/d`, `n=tanip`
 Electromagnetism: `F=Q1Q2/4πε0r²`, `V=Q/4πε0r`, `E=Q/4πε0r²`, `F=QE`, `V=Ed`, `W=QV` (incl. electronvolts and joules), `Ek=½mv²`, `B=μ0I/2πr`, `F=IlBsinθ`, `F=qvB`,
-`τ=RC`, `XC=V/I`, `XC=1/2πfC`, `ε=-LdI/dt`, `E=½LI²`, `XL=V/I`, `XL=2πfL`, `c=1/√(ε0μ0)` (incl. a speed in a medium from its permittivity and permeability)
+`τ=RC`, `XC=1/2πfC`, `ε=-LdI/dt`, `E=½LI²`, `XL=V/I`, `XL=2πfL`, `c=1/√(ε0μ0)` (incl. a speed in a medium from its permittivity and permeability)
 Uncertainties: `uncertainty-total` (ΔW = √(ΔX² + ΔY² + ΔZ²): the uncertainties in one measurement combined), `uncertainty-product` (ΔW/W = √((ΔX/X)² + (ΔY/Y)² + (ΔZ/Z)²): a product or quotient),
-`uncertainty-power` (ΔWⁿ/Wⁿ = n ΔW/W), `random-uncertainty` (max. value − min. value over the number of values), `percentage-uncertainty` (an absolute uncertainty as a fraction or percentage of its value, or back), `mean` (of repeated readings)
-Higher relationships: `d=vt` (incl. s = v̄t: a distance at a constant or average speed, a helix's pitch), `s=½(u+v)t`, `W=mg`, `F=ma`, `Ew=Fd`, `Ep=mgh`, `P=E/t`, `p=mv`, `Ft=mv-mu`,
-`t'=t/√(1-v²/c²)`, `l'=l√(1-v²/c²)`, `fo=fs(v/(v±vs))`, `z=Δλ/λ`, `z=v/c`, `v=H0d`, `E=mc²`, `Ek=hf-hf0`, `E2-E1=hf`, `T=1/f`, `v=fλ`, `dsinθ=mλ`, `n=sinθ1/sinθ2`,
-`sinθ1/sinθ2=λ1/λ2=v1/v2`, `sinθc=1/n`, `I=k/d²`, `I=P/A`, `path-difference=mλ`, `Vpeak=√2Vrms`, `Ipeak=√2Irms`, `Q=It`, `V=IR`, `P=IV` (incl. I²R and V²/R), `Rs=R1+R2`,
-`1/Rp=1/R1+1/R2`, `E=V+Ir`, `V1=R1Vs/(R1+R2)` (potential divider), `V1/V2=R1/R2`, `C=Q/V`, `E=½QV` (a capacitor's energy, any form)
-Additional relationships: `geometry` (a circle's circumference or area, a sphere's area or volume, the sides and angles of a right-angled triangle), `I=ml²/12` (rod about its centre), `I=ml²/3` (rod about its end),
+`uncertainty-power` (ΔWⁿ/Wⁿ = n ΔW/W), `random-uncertainty` (max. value − min. value over the number of values), `percentage-uncertainty` (an absolute uncertainty as a fraction or percentage of its value, or back)
+Higher relationships: `d=vt` (incl. s = v̄t: a distance at a constant or average speed, a helix's pitch), `W=mg`, `F=ma`, `Ep=mgh`, `P=E/t`, `p=mv`,
+`fo=fs(v/(v±vs))`, `E=mc²`, `T=1/f`, `v=fλ`,
+`V=IR`
+Additional relationships: `I=ml²/12` (rod about its centre), `I=ml²/3` (rod about its end),
 `I=mr²/2` (disc about its centre), `I=2mr²/5` (sphere about its centre)
-Methods: `differentiation` (incl. the sheet's standard derivatives of sin ax and cos ax), `integration` (between limits; incl. the sheet's standard integrals), `vectors` (resolving a force, velocity or field into components, or adding vectors at an angle: fields and forces from several charges, a velocity at an angle to a magnetic field, a hanging charged sphere),
-`graph-gradient` (a rate from a gradient or tangent, a constant from the gradient of an experiment's line), `graph-area` (a displacement or change of velocity from the area under a graph),
-`energy-conservation` (equating energies: potential to translational and rotational kinetic, a release height from a maximum speed, kinetic to electrical potential at closest approach), `angular-momentum-conservation` (the angular momentum before equal to that after),
-`given-relationship` (a relationship supplied in the question)
+Methods: `energy-conservation` (equating energies: potential to translational and rotational kinetic, a release height from a maximum speed, kinetic to electrical potential at closest approach), `angular-momentum-conservation` (the angular momentum before equal to that after)
 Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Advanced Higher Physics

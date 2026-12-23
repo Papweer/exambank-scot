@@ -6,39 +6,39 @@ the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classif
 classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`INORG`, `PHYS`, `ORG`); its skills are the `SKILLS` topics
-(Researching chemistry) it also tests. A part that tests only Researching chemistry (a titration, a gravimetric
-analysis, a stoichiometric calculation, a technique's steps, apparatus) takes that `SKILLS` topic as its topic too. A
-question's unit is the content unit with most of its marks, `SKILLS` only when it has no content topic.
+A part's topic is the content its marks test (`INORG`, `PHYS`, `ORG`, or `RES` for Researching chemistry: a titration,
+a gravimetric analysis, a stoichiometric calculation, a technique's steps); its skills are the `SKILLS` topics it also
+tests, and its topic too only when it tests nothing else (apparatus). A question's unit is the content unit with most
+of its marks, `SKILLS` only when it has no content topic.
 
 The marks decide, not the context: an energy or a wavelength from E = Lhc/λ is `INORG.spectra` wherever the light comes
 from (a flame, a dye, a complex, a bond broken by light), as is atomic spectroscopy used to identify or measure an
 element. Colour from d–d transitions is `INORG.colour`, from a conjugated system `ORG.colour`. A transition metal's
 configuration is `INORG.transition_metals`, any other `INORG.orbitals`; oxidation numbers and redox, of any element,
-`INORG.transition_metals`. Sigma and pi bonds and hybridisation are `ORG.molecular_orbitals` in any molecule; a shape or
-a bond angle from electron pairs `INORG.shapes`. Naming a compound, drawing its formula (full, shortened, skeletal) or
-writing its molecular formula is `ORG.formulae`, whatever its class; drawing a reaction's product is the reaction's
+`INORG.transition_metals`. Sigma and pi bonds and hybridisation are `ORG.molecular_orbitals` in any molecule; a shape
+or a bond angle from electron pairs `INORG.shapes`. Naming a compound, drawing its formula (full, shortened, skeletal)
+or writing its molecular formula is `ORG.formulae`, whatever its class; drawing a reaction's product is the reaction's
 topic. A reaction takes its reactant's class: substitution and elimination of haloalkanes `ORG.haloalkanes`, whatever
 they make (an ether by the Williamson synthesis, a nitrile, an alkene); dehydration, oxidation, alkoxides and
-esterification of alcohols `ORG.alcohols_ethers`; additions to alkenes `ORG.alkenes`; reductions with lithium
-aluminium hydride, the oxidation of aldehydes and the reactions of acids, acid chlorides, esters, nitriles and amides
+esterification of alcohols `ORG.alcohols_ethers`; additions to alkenes `ORG.alkenes`; reductions with lithium aluminium
+hydride, the oxidation of aldehydes and the reactions of acids, acid chlorides, esters, nitriles and amides
 `ORG.carbonyls`; substitution at a benzene ring `ORG.aromatics`; two or more steps, or the choice of a route,
-`ORG.synthesis`. Hydrogen bonding and the boiling points or solubility of alcohols, ethers and amines take their class's
-topic; all isomerism is `ORG.isomerism`. An equilibrium constant is `PHYS.equilibrium`, a solvent extraction's included
-(with `SKILLS.preparative`, which has the extraction's steps). A percentage yield and why it falls short are
-`SKILLS.stoichiometry`, whatever was made. An empirical formula from elemental microanalysis is `ORG.composition`; of a
-salt, an oxide or a hydrate `SKILLS.stoichiometry`, or `SKILLS.gravimetric` from heating to constant mass. Weighing is
-`SKILLS.gravimetric`, as the specification places it.
+`ORG.synthesis`. Hydrogen bonding and the boiling points or solubility of alcohols, ethers and amines take their
+class's topic; all isomerism is `ORG.isomerism`. An equilibrium constant is `PHYS.equilibrium`, a solvent extraction's
+included (with `RES.preparative`, which has the extraction's steps). A percentage yield and why it falls short are
+`RES.stoichiometry`, whatever was made. An empirical formula from elemental microanalysis is `ORG.composition`; of a
+salt, an oxide or a hydrate `RES.stoichiometry`, or `RES.gravimetric` from heating to constant mass. Weighing is
+`RES.gravimetric`, as the specification places it.
 
-A context the course does not teach (carbon-13 NMR, photoelectron spectroscopy, polarimetry, a phase diagram, a reaction
-the question shows: an aldol, a Diels–Alder, a ring opened) takes the content topic its answer needs, with
+A context the course does not teach (carbon-13 NMR, photoelectron spectroscopy, polarimetry, a phase diagram, a
+reaction the question shows: an aldol, a Diels–Alder, a ring opened) takes the content topic its answer needs, with
 `SKILLS.data`, or `SKILLS.data` alone when the part only reads or processes the data. A relationship given in the
 question takes the topic of the chemistry it describes (the Rydberg relationship `INORG.spectra`, an Arrhenius
-expression `PHYS.kinetics`, specific rotation `ORG.isomerism`, PV = nRT for a gram formula mass
-`SKILLS.stoichiometry`); a proportion or a conversion with no course content behind it is `SKILLS.numeracy`. Higher
-Chemistry's content, which the course builds on, takes the topic it serves: mole calculations `SKILLS.stoichiometry`,
-Hess's law and bond enthalpies `PHYS.feasibility`, ion-electron equations `INORG.transition_metals`, collision theory
-`PHYS.kinetics`, free radical chain steps `ORG.reactions`.
+expression `PHYS.kinetics`, specific rotation `ORG.isomerism`, PV = nRT for a gram formula mass `RES.stoichiometry`); a
+proportion or a conversion with no course content behind it is `SKILLS.data`. Higher Chemistry's content, which the
+course builds on, takes the topic it serves: mole calculations `RES.stoichiometry`, Hess's law and bond enthalpies
+`PHYS.feasibility`, ion-electron equations `INORG.transition_metals`, collision theory `PHYS.kinetics`, free radical
+chain steps `ORG.reactions`.
 
 Kinds in this course: naming a compound or a complex, drawing a structural or skeletal formula, an isomer, a
 mechanism's curly arrows or its intermediate, and writing an electronic configuration, quantum numbers, an oxidation
@@ -96,19 +96,19 @@ Chemistry) with prescribed practical activities (PPAs), part of whose content is
 - `ORG.nmr` — Proton NMR spectroscopy (nuclei aligned with or against a strong field, flipped by radio waves; chemical shift in ppm from the correlation chart; TMS at 0 ppm; environments counted, symmetry included; peak areas and integration as the ratio of hydrogens; low and high resolution, splitting by the n + 1 rule; spectra analysed and low-resolution ones sketched; a structure deduced with other evidence, purity judged)
 - `ORG.pharmaceutical` — Pharmaceutical chemistry (drugs and medicines; drugs binding to receptors or enzymes; agonists, antagonists and enzyme inhibitors at the active site; a drug's shape and its interactions: van der Waals forces, ionic bonds, hydrogen bonds and their donors and acceptors; the structural fragment found by comparing drugs; a drug classified from what it does)
 
-### SKILLS — Researching chemistry
-Cross-cutting: tested beside a content topic, or a part's topic when it tests nothing else (Researching chemistry, and
-the skills of the question paper).
+### RES — Researching chemistry
+- `RES.stoichiometry` — Stoichiometric calculations (balanced equations, mole ratios through several steps; gram formula mass; moles from masses, solutions and gas volumes; mol l⁻¹ and g l⁻¹; percentage by mass and by volume of a solution; ppm; the reactant in excess; theoretical and percentage yield, forwards or backwards, and why a yield is lower; empirical formulae of inorganic compounds; ions or molecules in an amount)
+- `RES.gravimetric` — Gravimetric analysis (an accurate balance and its tare, a weighing boat, weighing by difference, "weighing accurately approximately"; heating to constant mass with a desiccator; a precipitate formed, the filtrate tested, washed, dried and weighed; water of crystallisation driven off; a mass, a percentage or a hydrate's formula calculated)
+- `RES.volumetric` — Volumetric analysis (a standard solution by weighing or by accurate dilution; primary standards and what one must be, why sodium hydroxide is not; standardising; titrating to concordancy; an indicator chosen; acid–base, redox and complexometric titrations with EDTA; back titrations and why one is needed; results calculated from titres)
+- `RES.colorimetry` — Colorimetry (standard solutions, a complementary filter or wavelength, a blank, a calibration graph and its straight-line region, a sample diluted to fit; a concentration, mass or percentage from an absorbance)
+- `RES.preparative` — Preparing and purifying products (heating under reflux with anti-bumping granules, distillation to purify and identify, vacuum filtration and why it is faster, recrystallisation's steps and solvent, solvent extraction's steps in a separating funnel, its solvent, and several small extractions rather than one)
+- `RES.purity` — Melting points and TLC (Melting points and thin-layer chromatography (a melting point range lowered and broadened by impurities, mixed melting points; TLC: the plate, the pencil base line, the solvent, visualising, Rf values, a co-spot, purity from the number of spots))
+
+### SKILLS — Skills
+Cross-cutting: tested beside a content topic, or a part's topic when it tests nothing else.
 - `SKILLS.apparatus` — Common chemical apparatus (conical flask, balance, pipette with safety filler, burette, volumetric flask, round-bottomed flask, condenser, thermometer, Büchner, Hirsch or sintered glass funnel, ground-glass jointed glassware, TLC apparatus, colorimeter, melting point apparatus, separating funnel: named, chosen, drawn; the relative accuracy of apparatus for volumes)
-- `SKILLS.stoichiometry` — Stoichiometric calculations (balanced equations, mole ratios through several steps; gram formula mass; moles from masses, solutions and gas volumes; mol l⁻¹ and g l⁻¹; percentage by mass and by volume of a solution; ppm; the reactant in excess; theoretical and percentage yield, forwards or backwards, and why a yield is lower; empirical formulae of inorganic compounds; ions or molecules in an amount)
-- `SKILLS.gravimetric` — Gravimetric analysis (an accurate balance and its tare, a weighing boat, weighing by difference, "weighing accurately approximately"; heating to constant mass with a desiccator; a precipitate formed, the filtrate tested, washed, dried and weighed; water of crystallisation driven off; a mass, a percentage or a hydrate's formula calculated)
-- `SKILLS.volumetric` — Volumetric analysis (a standard solution by weighing or by accurate dilution; primary standards and what one must be, why sodium hydroxide is not; standardising; titrating to concordancy; an indicator chosen; acid–base, redox and complexometric titrations with EDTA; back titrations and why one is needed; results calculated from titres)
-- `SKILLS.colorimetry` — Colorimetry (standard solutions, a complementary filter or wavelength, a blank, a calibration graph and its straight-line region, a sample diluted to fit; a concentration, mass or percentage from an absorbance)
-- `SKILLS.preparative` — Preparing and purifying products (heating under reflux with anti-bumping granules, distillation to purify and identify, vacuum filtration and why it is faster, recrystallisation's steps and solvent, solvent extraction's steps in a separating funnel, its solvent, and several small extractions rather than one)
-- `SKILLS.purity` — Melting points and TLC (Melting points and thin-layer chromatography (a melting point range lowered and broadened by impurities, mixed melting points; TLC: the plate, the pencil base line, the solvent, visualising, Rf values, a co-spot, purity from the number of spots))
 - `SKILLS.experimental` — Planning and evaluating experiments (an experiment planned to test a hypothesis or show an effect, its safety; a positive control; accuracy, precision and reproducibility; sources of error and improvements; why a result differs from a literature value; the better of two methods)
-- `SKILLS.data` — Data handling (Data handling and unfamiliar information (tables, scatter graphs and lines of best fit, means and rogue points; values, trends and conclusions from tables, graphs and diagrams the course does not teach: a phase diagram, carbon-13 NMR, photoelectron data, polarimetry; predictions from data))
-- `SKILLS.numeracy` — Numeracy (Numeracy in a chemical context (proportion, percentages, a dose per kilogram, scaling, prefixes and units, a relationship given in the question used as arithmetic with no course content behind it))
+- `SKILLS.data` — Graphs and tables (Data handling: Data handling and unfamiliar information (tables, scatter graphs and lines of best fit, means and rogue points; values, trends and conclusions from tables, graphs and diagrams the course does not teach: a phase diagram, carbon-13 NMR, photoelectron data, polarimetry; predictions from data); Numeracy: Numeracy in a chemical context (proportion, percentages, a dose per kilogram, scaling, prefixes and units, a relationship given in the question used as arithmetic with no course content behind it))
 
 ### OFF — Old course topics
 Not on the current course: the old AH's content (the 2007–2015 old AH papers) that the current course does not have. The
@@ -149,14 +149,13 @@ Use the code strings exactly.
 Inorganic chemistry: `c=fλ` (incl. a wavelength from a wavenumber), `E=Lhf` (incl. E = hf for one photon), `E=Lhc/λ` (incl. E = hc/λ for one photon, and the wavelength from an energy)
 Physical chemistry: `K=[C]^c[D]^d/[A]^a[B]^b` (a K or a concentration calculated, a solvent extraction's included), `Kw=[H3O+][OH-]` (incl. Kw at another temperature),
 `pH=-log[H3O+]` (incl. [H3O+] = 10^−pH), `pOH=-log[OH-]`, `pH+pOH=14`, `pKa=-logKa` (incl. Ka from pKa), `pH=½pKa-½logc` (incl. a weak acid's concentration or [H3O+] from its pH),
-`pH=pKa-log([acid]/[salt])`, `KIn=[H3O+][In-]/[HIn]`, `pH=pKIn±1`, `ΔH°=ΣΔHf°` (products less reactants), `ΔS°=ΣS°` (products less reactants), `ΔG°=ΣΔGf°` (products less reactants),
-`ΔG°=ΔH°-TΔS°` (incl. the temperature at which ΔG° = 0, where a reaction becomes or stops being feasible), `ΔG=ΔH-TΔS` (non-standard conditions),
+`pH=pKa-log([acid]/[salt])`, `pH=pKIn±1`, `ΔH°=ΣΔHf°` (products less reactants), `ΔS°=ΣS°` (products less reactants), `ΔG°=ΣΔGf°` (products less reactants),
+`ΔG°=ΔH°-TΔS°` (incl. the temperature at which ΔG° = 0, where a reaction becomes or stops being feasible),
 `rate-equation` (an order from initial rates, the rate constant and its units, a rate or a concentration from the rate equation), `hess-law` (equations reversed, multiplied and added: enthalpy or free energy changes), `bond-enthalpies` (bonds broken and made)
 Researching chemistry: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c2V2/n2` (a titration's concentration or volume in one step; incl. c1V1 = c2V2 for a dilution), `mole-ratio` (amounts from a balanced equation, through one equation or several),
 `molar-volume` (moles from a gas's volume and the molar volume, or back), `excess` (the reactant in excess and how much is left), `back-titration` (the excess titrated and the amount that reacted found by difference),
 `%yield` (incl. a reactant's mass from a yield), `%by-mass` (an element's percentage in a compound, a component's percentage of a sample, and a solution's percentage by mass), `ppm` (incl. mg per kg or per litre converted),
-`empirical-formula` (from masses, percentages or combustion products), `Rf`, `mean` (the mean of concordant titres or repeated results, rogue ones left out)
-Given in the question: `given-relationship` (a relationship supplied in the question: the Rydberg relationship, a dipole moment, a Scoville heat value, an Arrhenius expression, specific rotation, PV = nRT, ΔG° = −2.30RT log K)
+`empirical-formula` (from masses, percentages or combustion products), `Rf`
 Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Advanced Higher Chemistry

@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "SLEEP.czeisler",
+    "topic": "SLEEP.biological",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 12,
-    "topic": "SLEEP.cognitive",
+    "topic": "SLEEP.dreams",
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -46,7 +46,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "CONFORM.factors",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -56,7 +56,7 @@
    {
     "label": "b",
     "marks": 10,
-    "topic": "CONFORM.mori",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -86,7 +86,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "DEPRESSION.disorders",
+    "topic": "DEPRESSION.depression",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -96,7 +96,7 @@
    {
     "label": "b",
     "marks": 16,
-    "topic": "DEPRESSION.causes",
+    "topic": "DEPRESSION.depression",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -116,7 +116,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "MEMORY.working",
+    "topic": "MEMORY.memory",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -126,7 +126,7 @@
    {
     "label": "b",
     "marks": 16,
-    "topic": "MEMORY.multistore",
+    "topic": "MEMORY.memory",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -146,7 +146,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "STRESS.individual",
+    "topic": "STRESS.stress",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -156,7 +156,7 @@
    {
     "label": "b",
     "marks": 16,
-    "topic": "STRESS.physiology",
+    "topic": "STRESS.stress",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -176,7 +176,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "PREJUDICE.discrimination",
+    "topic": "PREJUDICE.prejudice",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -186,7 +186,7 @@
    {
     "label": "b",
     "marks": 16,
-    "topic": "PREJUDICE.explanations",
+    "topic": "PREJUDICE.prejudice",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -206,7 +206,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "RELATIONSHIPS.parasocial",
+    "topic": "RELATIONSHIPS.relationships",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -216,7 +216,7 @@
    {
     "label": "b",
     "marks": 16,
-    "topic": "RELATIONSHIPS.romantic",
+    "topic": "RELATIONSHIPS.relationships",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -236,7 +236,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "AGGRESSION.biological",
+    "topic": "AGGRESSION.aggression",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -246,7 +246,7 @@
    {
     "label": "b",
     "marks": 16,
-    "topic": "AGGRESSION.social",
+    "topic": "AGGRESSION.aggression",
     "skills": [],
     "kind": "analyse",
     "relationships": [],

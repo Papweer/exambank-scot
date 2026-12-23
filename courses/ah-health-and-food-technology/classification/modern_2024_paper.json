@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 10,
-    "topic": "CONSUMER.media",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "CONSUMER.ethical",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

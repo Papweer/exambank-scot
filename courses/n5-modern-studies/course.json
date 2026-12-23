@@ -104,8 +104,7 @@
   "WORLD": "World issues",
   "SRCDEM": "Democracy sources",
   "SRCSOC": "Social issues sources",
-  "SRCINT": "International sources",
-  "OFF": "Old course topics"
+  "SRCINT": "International sources"
  },
  "vocabulary": {
   "fixed": [

@@ -366,9 +366,7 @@
     "label": "q",
     "marks": 2,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-general"
@@ -391,9 +389,7 @@
     "label": "q",
     "marks": 2,
     "topic": "CALC.definite",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "∫cosax dx"

@@ -158,7 +158,6 @@ dropped. The 2019, 2021 and later papers are all on it.
 - `OFF.databases` — Database features (surrogate keys; reports: a total or a count placed in a report footer or a summary field; the tables, fields and criteria of a report's query are on the course as a query design)
 - `OFF.legal` — Legislation (the Regulation of Investigatory Powers Act 2000 and its implications for businesses; data protection: the Data Protection Act and UK GDPR, consent to share personal data; the Copyright, Designs and Patents Act; the Computer Misuse Act is on the course)
 - `OFF.environment` — Environmental impact other than intelligent systems (computers' energy use and its reduction, disposal and landfill, upgrading against replacing computers; intelligent heating, traffic control and car management are on the course)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course in the CfE papers: declarative and object-oriented features (2015 Q4, 2016 Q3, 2017 Q8, 2018 Q3), RAD
 (2015 Q8, 2016 Q4), passing by value or by reference (2015 Q14(c), 2016 Q10(c)), media sizes and compression (2015

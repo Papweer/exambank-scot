@@ -298,7 +298,7 @@
    {
     "label": "e",
     "marks": 4,
-    "topic": "VIEWS.developments",
+    "topic": "VIEWS.true_shapes",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -408,7 +408,7 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.dimensioning",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -418,7 +418,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "DRAW.tolerances",
+    "topic": "DRAW.dimensioning",
     "skills": [],
     "kind": "recall",
     "relationships": [],

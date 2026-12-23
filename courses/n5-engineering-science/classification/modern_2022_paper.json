@@ -225,9 +225,7 @@
     "topic": "STRUCT.forces",
     "skills": [],
     "kind": "drawing",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -395,9 +393,7 @@
     "topic": "STRUCT.moments",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],

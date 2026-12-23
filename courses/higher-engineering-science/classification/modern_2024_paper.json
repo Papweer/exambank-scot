@@ -55,7 +55,6 @@
     "kind": "calculation",
     "relationships": [
      "moments",
-     "trigonometry",
      "M=Fx"
     ],
     "depends_on": [],
@@ -513,10 +512,7 @@
     "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -538,7 +534,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "trigonometry",
      "ΣI=0"
     ],
     "depends_on": [],

@@ -188,9 +188,7 @@
     "label": "q",
     "marks": 3,
     "topic": "GEO.straight_line",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -360,9 +358,7 @@
     "label": "q",
     "marks": 2,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-general"
@@ -510,9 +506,7 @@
     "label": "b",
     "marks": 5,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -544,9 +538,7 @@
     "label": "b",
     "marks": 7,
     "topic": "CALC.areas",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -582,9 +574,7 @@
     "label": "b",
     "marks": 4,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-centre-radius"

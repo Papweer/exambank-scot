@@ -166,8 +166,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [],
     "given": "",
@@ -261,8 +260,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "Ixx=BD³/12",
-     "section-table"
+     "Ixx=BD³/12"
     ],
     "depends_on": [
      "a"
@@ -333,9 +331,7 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments",
-     "trigonometry",
      "M=Fx"
     ],
     "depends_on": [],
@@ -349,9 +345,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
-     "M=Fx",
-     "trigonometry"
+     "M=Fx"
     ],
     "depends_on": [
      "a"
@@ -366,8 +360,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "FS=dM/dx",
-     "calculus"
+     "FS=dM/dx"
     ],
     "depends_on": [
      "b"
@@ -432,8 +425,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "Av=Vo/Vi",
-     "given-relationship"
+     "Av=Vo/Vi"
     ],
     "depends_on": [],
     "given": "",
@@ -445,9 +437,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -458,9 +448,7 @@
     "topic": "DIGITAL.conversion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "binary"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -483,8 +471,7 @@
     "kind": "calculation",
     "relationships": [
      "P=2πnT",
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [],
     "given": "",
@@ -498,8 +485,7 @@
     "kind": "calculation",
     "relationships": [
      "P=2πnT",
-     "T=Fr",
-     "trigonometry"
+     "T=Fr"
     ],
     "depends_on": [],
     "given": "",
@@ -512,10 +498,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
      "moments",
-     "M=Fx",
-     "trigonometry"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -530,9 +514,7 @@
     "topic": "MAT.deflection",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

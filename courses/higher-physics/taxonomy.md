@@ -51,7 +51,6 @@ Not on the current course: its earlier courses' content.
 - `OFF.dosimetry` — Dosimetry (absorbed dose, equivalent dose, radiation weighting factor, half-value thickness, background radiation, radiation safety)
 - `OFF.radioactivity_basic` — Radioactivity (activity, half-life, alpha, beta and gamma properties: now National 5)
 - `OFF.ac_capacitor_frequency` — Capacitors in a.c. circuits (current against frequency in capacitive and resistive circuits)
-- `OFF.polarisation` — Polarisation (the Brewster angle)
 - `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: vectors, suvat, projectiles, momentum, impulse, a.c.,
@@ -63,16 +62,15 @@ Codes are the relationships from the SQA Higher Physics relationships sheet (plu
 candidate must *use* (not ones merely mentioned). Use the code strings exactly.
 
 Our Dynamic Universe: `d=vt` (incl. s=vt, average speed/velocity), `v=u+at`, `s=ut+½at²`, `v²=u²+2as`, `s=½(u+v)t`,
-`vectors` (resolving into components / vector addition / scale drawing), `graph-area` (displacement or Δv from area under a graph),
-`graph-gradient` (acceleration/velocity from gradient; also gradient of a straight-line experiment graph), `W=mg`, `F=ma`,
+`W=mg`, `F=ma`,
 `Ew=Fd`, `Ep=mgh`, `Ek=½mv²`, `P=E/t`, `energy-conservation` (equating Ep/Ek/work), `p=mv`, `momentum-conservation`,
 `Ft=mv-mu`, `F=Gm1m2/r²`, `t'=t/√(1-v²/c²)`, `l'=l√(1-v²/c²)`, `fo=fs(v/(v±vs))`, `z=Δλ/λ`, `z=v/c`, `v=H0d`,
 `λmax-T` (peak wavelength vs temperature, qualitative Wien)
 Particles and Waves: `E=mc²`, `W=QV`, `Ek=½mv²`, `E=hf`, `Ek=hf-hf0`, `E2-E1=hf`, `v=fλ`, `T=1/f`, `dsinθ=mλ`,
-`path-difference=mλ`, `n=sinθ1/sinθ2`, `sinθ1/sinθ2=λ1/λ2=v1/v2`, `sinθc=1/n`, `I=k/d²`, `I=P/A`, `nuclear-equation`
+`path-difference=mλ`, `n=sinθ1/sinθ2`, `sinθ1/sinθ2=λ1/λ2=v1/v2`, `sinθc=1/n`, `I=k/d²`, `I=P/A`
 Electricity: `V=IR`, `P=IV`, `P=I²R`, `P=V²/R`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`, `E=V+Ir`, `V2=R2Vs/(R1+R2)` (potential divider),
-`C=Q/V`, `E=½QV` (capacitor energy, any form), `Q=It`, `Vpeak=√2Vrms`, `Ipeak=√2Irms`, `oscilloscope` (reading V/div, time-base)
-Skills: `mean`, `random-uncertainty`, `percentage-uncertainty`, `density=m/V`, `given-relationship` (a relationship supplied in the question)
+`C=Q/V`, `E=½QV` (capacitor energy, any form), `Q=It`, `Vpeak=√2Vrms`, `Ipeak=√2Irms`
+Skills: `random-uncertainty`, `percentage-uncertainty`, `density=m/V`
 Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Higher Physics

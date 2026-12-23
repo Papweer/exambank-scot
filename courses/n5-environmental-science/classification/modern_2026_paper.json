@@ -99,7 +99,7 @@
     "marks": 1,
     "topic": "SUSTAIN.intro",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -145,9 +145,9 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SKILLS.sources",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -184,7 +184,7 @@
     "marks": 1,
     "topic": "SUSTAIN.intro",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -411,7 +411,7 @@
     "marks": 2,
     "topic": "LIVING.interdependence",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -667,7 +667,7 @@
     "marks": 1,
     "topic": "EARTH.geosphere",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "recall",
     "relationships": [],
@@ -733,9 +733,9 @@
    {
     "label": "c.iii",
     "marks": 2,
-    "topic": "SKILLS.sources",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.sources",
+     "SKILLS.data",
      "SKILLS.decision"
     ],
     "kind": "explanation",
@@ -748,9 +748,9 @@
    {
     "label": "c.iv",
     "marks": 1,
-    "topic": "SKILLS.sources",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "graph",
     "relationships": [],
@@ -762,9 +762,9 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "SKILLS.sources",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -793,7 +793,7 @@
     "topic": "SKILLS.decision",
     "skills": [
      "SKILLS.decision",
-     "SKILLS.sources"
+     "SKILLS.data"
     ],
     "kind": "open",
     "relationships": [],

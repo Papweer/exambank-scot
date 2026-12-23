@@ -655,9 +655,7 @@
     "label": "a",
     "marks": 4,
     "topic": "ALG.polynomials",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -756,9 +754,7 @@
     "label": "a",
     "marks": 3,
     "topic": "CALC.diff_applications",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],

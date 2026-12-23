@@ -31,9 +31,6 @@ a part's skills are always empty.
 - `CONSUMER.technology` — Technological developments (Technological developments in food production: food additives, cook-chill products, modified atmosphere packed products, Ultra Heat Treated products)
 - `CONSUMER.organisations` — Consumer protection (Consumer organisations: Environmental Health, Trading Standards, Food Standards Scotland, Consumers' Association, Citizens' Advice Bureau)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
-
 ## Challenging — in National 5 Health and Food Technology
 Most candidates manage: functions and sources of nutrients, a nutrient's effect on the health of the group named, sensory
 testing, stating factors in food choice, identifying stages of product development.

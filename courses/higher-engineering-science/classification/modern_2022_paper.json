@@ -615,10 +615,7 @@
     "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -642,11 +639,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "trigonometry",
-     "equilibrium",
-     "simultaneous"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

@@ -8,7 +8,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DTP.planning",
+    "topic": "DTP.techniques",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -100,7 +100,7 @@
    {
     "label": "g",
     "marks": 2,
-    "topic": "SOC.environment",
+    "topic": "SOC.impact",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -130,7 +130,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SOC.environment",
+    "topic": "SOC.impact",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -140,7 +140,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "CAD.freeform",
+    "topic": "CAD.surface",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -150,7 +150,7 @@
    {
     "label": "d.i",
     "marks": 3,
-    "topic": "ILL.lighting",
+    "topic": "ILL.techniques",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -180,7 +180,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "CAD.freeform",
+    "topic": "CAD.surface",
     "skills": [],
     "kind": "procedure",
     "relationships": [],
@@ -210,7 +210,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "DRAW.conventions",
+    "topic": "DRAW.standards",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -310,7 +310,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "SOC.society",
+    "topic": "SOC.impact",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

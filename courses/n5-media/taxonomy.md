@@ -24,5 +24,3 @@ marks reach across two takes the one with most of them. The course has no skills
 ### TEXT — Analysis of a media text
 - `TEXT.analysis` — Analysing a printed text (A printed film poster, magazine cover or advertisement analysed through the key aspects of media literacy)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

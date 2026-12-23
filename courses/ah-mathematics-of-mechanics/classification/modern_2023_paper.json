@@ -208,10 +208,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.modelling",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "topic": "MOT.vectors",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -279,9 +277,7 @@
     "label": "b",
     "marks": 4,
     "topic": "MOT.linear",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -514,9 +510,7 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "MOT.projectiles",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

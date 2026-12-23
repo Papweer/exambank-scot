@@ -610,9 +610,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "MOT.linear",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

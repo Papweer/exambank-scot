@@ -85,9 +85,7 @@
     "label": "q",
     "marks": 4,
     "topic": "FEM.moments",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -171,9 +169,7 @@
     "label": "q",
     "marks": 6,
     "topic": "FEM.momentum",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -281,9 +277,7 @@
     "label": "b.i",
     "marks": 3,
     "topic": "MOT.shm",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "proof",
     "relationships": [],
     "depends_on": [
@@ -311,9 +305,7 @@
     "label": "c",
     "marks": 1,
     "topic": "MOT.shm",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -372,9 +364,7 @@
     "label": "a.i",
     "marks": 2,
     "topic": "MOT.vectors",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

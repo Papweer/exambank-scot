@@ -21,12 +21,6 @@
  "P=VI": {
   "tex": "P=VI=\\dfrac{V^{2}}{R}=I^{2}R"
  },
- "P=Fv": {
-  "tex": "P=Fv"
- },
- "P=2πnT": {
-  "tex": "P=2\\pi nT"
- },
  "η=out/in": {
   "tex": "\\eta=\\dfrac{\\text{Energy}_{\\text{out}}}{\\text{Energy}_{\\text{in}}}=\\dfrac{\\text{Power}_{\\text{out}}}{\\text{Power}_{\\text{in}}}"
  },
@@ -36,20 +30,11 @@
  "speed×size": {
   "text": "Input speed × input size = output speed × output size"
  },
- "T=Fr": {
-  "tex": "T=Fr"
- },
- "C=πd": {
-  "tex": "C=\\pi d"
- },
  "M=Fx": {
   "tex": "M=Fx"
  },
  "moments": {
   "text": "Σ clockwise moments = Σ anti-clockwise moments"
- },
- "equilibrium": {
-  "tex": "\\Sigma F_{h}=0,\\ \\Sigma F_{v}=0,\\ \\Sigma M=0"
  },
  "P=F/A": {
   "tex": "P=\\dfrac{F}{A}"
@@ -80,11 +65,5 @@
  },
  "V1/V2=R1/R2": {
   "tex": "\\dfrac{V_{1}}{V_{2}}=\\dfrac{R_{1}}{R_{2}}"
- },
- "given-relationship": {
-  "text": "A relationship given in the question"
- },
- "prefixes": {
-  "text": "Decimal prefixes"
  }
 }

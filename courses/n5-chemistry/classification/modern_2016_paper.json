@@ -622,8 +622,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "mole-ratio",
-     "given-relationship"
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1116,9 +1115,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

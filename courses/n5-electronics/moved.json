@@ -1,0 +1,30 @@
+{
+ "CONCEPT.divider": [
+  "CONCEPT.circuits"
+ ],
+ "DESIGN.cost": [
+  "DESIGN.block"
+ ],
+ "BUILD.resistors": [
+  "BUILD.components"
+ ],
+ "BUILD.symbols": [
+  "BUILD.components"
+ ],
+ "BUILD.diagrams": [
+  "BUILD.components"
+ ],
+ "BUILD.practice": [
+  "BUILD.testing"
+ ],
+ "OFF.other": [],
+ "P=IV": [],
+ "P=V²/R": [],
+ "V1/V2=R1/R2": [],
+ "given-relationship": [],
+ "colour-code": [],
+ "tolerance": [],
+ "trace": [],
+ "prefixes": [],
+ "OFF": []
+}

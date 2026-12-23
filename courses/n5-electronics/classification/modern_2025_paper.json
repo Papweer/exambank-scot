@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.components",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -17,12 +17,10 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "BUILD.resistors",
+    "topic": "BUILD.components",
     "skills": [],
     "kind": "reading",
-    "relationships": [
-     "colour-code"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -30,12 +28,10 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "BUILD.resistors",
+    "topic": "BUILD.components",
     "skills": [],
     "kind": "reading",
-    "relationships": [
-     "colour-code"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -43,12 +39,10 @@
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "BUILD.resistors",
+    "topic": "BUILD.components",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "tolerance"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i",
      "b.ii"
@@ -69,7 +63,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CONCEPT.divider",
+    "topic": "CONCEPT.circuits",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -235,7 +229,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "BUILD.practice",
+    "topic": "BUILD.testing",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -249,7 +243,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "BUILD.practice",
+    "topic": "BUILD.testing",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -327,9 +321,7 @@
     "topic": "CONCEPT.signals",
     "skills": [],
     "kind": "reading",
-    "relationships": [
-     "trace"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -341,9 +333,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "trace",
-     "f=1/T",
-     "prefixes"
+     "f=1/T"
     ],
     "depends_on": [],
     "given": "",
@@ -362,7 +352,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CONCEPT.divider",
+    "topic": "CONCEPT.circuits",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -373,7 +363,7 @@
    {
     "label": "a.ii",
     "marks": 3,
-    "topic": "CONCEPT.divider",
+    "topic": "CONCEPT.circuits",
     "skills": [],
     "kind": "calculation",
     "relationships": [

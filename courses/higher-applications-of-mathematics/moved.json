@@ -1,0 +1,14 @@
+{
+ "MOD.errors": [
+  "MOD.models"
+ ],
+ "STAT.regression": [
+  "STAT.inference"
+ ],
+ "FIN.savings": [
+  "FIN.credit"
+ ],
+ "SKILLS.interpret": [],
+ "SKILLS.justify": [],
+ "SKILLS": []
+}

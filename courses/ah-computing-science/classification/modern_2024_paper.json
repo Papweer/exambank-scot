@@ -95,10 +95,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -108,10 +106,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.maintenance",
-    "skills": [
-     "SKILLS.maintenance"
-    ],
+    "topic": "ADT.maintenance",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -332,10 +328,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -345,10 +339,8 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "SKILLS.use_case",
-    "skills": [
-     "SKILLS.use_case"
-    ],
+    "topic": "ADT.use_case",
+    "skills": [],
     "kind": "design",
     "relationships": [],
     "depends_on": [],
@@ -504,10 +496,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -517,10 +507,8 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "SKILLS.use_case",
-    "skills": [
-     "SKILLS.use_case"
-    ],
+    "topic": "ADT.use_case",
+    "skills": [],
     "kind": "design",
     "relationships": [],
     "depends_on": [],

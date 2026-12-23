@@ -8,7 +8,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DTP.planning",
+    "topic": "DTP.typography",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -290,7 +290,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SOC.working",
+    "topic": "SOC.digital",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -384,7 +384,7 @@
    {
     "label": "h",
     "marks": 4,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],

@@ -187,10 +187,8 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -211,10 +209,8 @@
    {
     "label": "d.i",
     "marks": 2,
-    "topic": "SKILLS.maintenance",
-    "skills": [
-     "SKILLS.maintenance"
-    ],
+    "topic": "ADT.maintenance",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -224,10 +220,8 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -247,10 +241,8 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -357,10 +349,8 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -370,10 +360,8 @@
    {
     "label": "d.iii",
     "marks": 1,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -393,10 +381,8 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -440,10 +426,8 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -453,10 +437,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],

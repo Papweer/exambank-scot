@@ -321,9 +321,7 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "ALG.quadratics",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -339,9 +337,7 @@
     "label": "b",
     "marks": 4,
     "topic": "ALG.polynomials",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -533,9 +529,7 @@
     "label": "b",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

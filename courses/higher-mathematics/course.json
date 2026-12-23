@@ -17,8 +17,7 @@
   {"id": "old2007", "folder": "old_higher", "to": 2007, "layout": "old", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "Higher (old) {year} Paper {part} Q{q}", "name": "Old Higher (2007)", "short": "Old H 2007", "tag": "Old", "long": "Old Higher"}
  ],
- "units_short": {"ALG": "Algebra & functions", "TRIG": "Trigonometry", "GEO": "Geometry", "CALC": "Calculus", "SKILLS": "Skills",
-                 "OFF": "Old course topics"},
+ "units_short": {"ALG": "Algebra & functions", "TRIG": "Trigonometry", "GEO": "Geometry", "CALC": "Calculus"},
  "vocabulary": {"fixed": [{"text": "ALL questions should be attempted", "where": "start"}, {"text": "on Page twelve", "where": "whole"}]},
  "share_codes": ["modern", "old_higher"],
  "options": "ABCD",

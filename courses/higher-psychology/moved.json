@@ -1,0 +1,134 @@
+{
+ "SLEEP.restoration": [
+  "SLEEP.biological"
+ ],
+ "SLEEP.dement": [
+  "SLEEP.biological"
+ ],
+ "SLEEP.czeisler": [
+  "SLEEP.biological"
+ ],
+ "SLEEP.factors": [
+  "SLEEP.biological"
+ ],
+ "SLEEP.cognitive": [
+  "SLEEP.dreams"
+ ],
+ "SLEEP.psychodynamic": [
+  "SLEEP.dreams"
+ ],
+ "CONFORM.types": [
+  "CONFORM.conformity"
+ ],
+ "CONFORM.factors": [
+  "CONFORM.conformity"
+ ],
+ "CONFORM.mori": [
+  "CONFORM.conformity"
+ ],
+ "CONFORM.milgram": [
+  "CONFORM.obedience"
+ ],
+ "DEPRESSION.disorders": [
+  "DEPRESSION.depression"
+ ],
+ "DEPRESSION.causes": [
+  "DEPRESSION.depression"
+ ],
+ "DEPRESSION.treatments": [
+  "DEPRESSION.depression"
+ ],
+ "DEPRESSION.cognitive": [
+  "DEPRESSION.depression"
+ ],
+ "DEPRESSION.studies": [
+  "DEPRESSION.depression"
+ ],
+ "MEMORY.multistore": [
+  "MEMORY.memory"
+ ],
+ "MEMORY.working": [
+  "MEMORY.memory"
+ ],
+ "MEMORY.forgetting": [
+  "MEMORY.memory"
+ ],
+ "MEMORY.studies": [
+  "MEMORY.memory"
+ ],
+ "STRESS.physiology": [
+  "STRESS.stress"
+ ],
+ "STRESS.sources": [
+  "STRESS.stress"
+ ],
+ "STRESS.individual": [
+  "STRESS.stress"
+ ],
+ "STRESS.coping": [
+  "STRESS.stress"
+ ],
+ "STRESS.studies": [
+  "STRESS.stress"
+ ],
+ "PREJUDICE.discrimination": [
+  "PREJUDICE.prejudice"
+ ],
+ "PREJUDICE.explanations": [
+  "PREJUDICE.prejudice"
+ ],
+ "PREJUDICE.reducing": [
+  "PREJUDICE.prejudice"
+ ],
+ "PREJUDICE.studies": [
+  "PREJUDICE.prejudice"
+ ],
+ "RELATIONSHIPS.romantic": [
+  "RELATIONSHIPS.relationships"
+ ],
+ "RELATIONSHIPS.virtual": [
+  "RELATIONSHIPS.relationships"
+ ],
+ "RELATIONSHIPS.parasocial": [
+  "RELATIONSHIPS.relationships"
+ ],
+ "RELATIONSHIPS.studies": [
+  "RELATIONSHIPS.relationships"
+ ],
+ "AGGRESSION.biological": [
+  "AGGRESSION.aggression"
+ ],
+ "AGGRESSION.social": [
+  "AGGRESSION.aggression"
+ ],
+ "AGGRESSION.media": [
+  "AGGRESSION.aggression"
+ ],
+ "AGGRESSION.studies": [
+  "AGGRESSION.aggression"
+ ],
+ "RESEARCH.process": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.methods": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.sampling": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.ethics": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.statistics": [
+  "RESEARCH.research"
+ ],
+ "OFF.individual": [
+  "OFF.choice"
+ ],
+ "OFF.social": [
+  "OFF.choice"
+ ],
+ "OFF.other": [
+  "OFF.removed"
+ ]
+}

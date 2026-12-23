@@ -471,9 +471,7 @@
     "label": "q",
     "marks": 3,
     "topic": "GEO.pythagoras",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

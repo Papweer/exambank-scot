@@ -46,7 +46,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "CONSUMER.socio",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -66,7 +66,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "HEALTH.nutrients",
+    "topic": "HEALTH.needs",
     "skills": [],
     "kind": "explain",
     "relationships": [],

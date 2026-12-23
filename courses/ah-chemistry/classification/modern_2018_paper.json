@@ -344,9 +344,10 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.formulae",
-    "skills": [
-     "SKILLS.stoichiometry"
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -423,10 +424,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "empirical-formula",
@@ -512,10 +511,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "c1V1/n1=c2V2/n2"
@@ -538,9 +535,10 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.alcohols_ethers",
-    "skills": [
-     "SKILLS.preparative"
+    "secondary_topics": [
+     "RES.preparative"
     ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -560,10 +558,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.preparative",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "topic": "RES.preparative",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -583,10 +579,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.purity",
-    "skills": [
-     "SKILLS.purity"
-    ],
+    "topic": "RES.purity",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -606,10 +600,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -629,10 +621,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.purity",
-    "skills": [
-     "SKILLS.purity"
-    ],
+    "topic": "RES.purity",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -652,9 +642,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.preparative",
+    "topic": "RES.preparative",
     "skills": [
-     "SKILLS.preparative",
      "SKILLS.apparatus"
     ],
     "kind": "recall",
@@ -702,7 +691,7 @@
     "marks": 1,
     "topic": "INORG.spectra",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -802,10 +791,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -815,13 +802,10 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "calculation",
     "relationships": [
-     "mean",
      "n=cV",
      "mole-ratio"
     ],
@@ -832,11 +816,11 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry",
-     "SKILLS.volumetric"
+    "topic": "RES.stoichiometry",
+    "secondary_topics": [
+     "RES.volumetric"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -851,10 +835,8 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "SKILLS.volumetric",
-    "skills": [
-     "SKILLS.volumetric"
-    ],
+    "topic": "RES.volumetric",
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1049,10 +1031,8 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric"
-    ],
+    "topic": "RES.gravimetric",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1062,11 +1042,11 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric",
-     "SKILLS.stoichiometry"
+    "topic": "RES.gravimetric",
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
@@ -1134,10 +1114,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "ppm"
@@ -1149,9 +1127,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.purity",
+    "topic": "RES.purity",
     "skills": [
-     "SKILLS.purity",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",
@@ -1173,14 +1150,12 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1188,10 +1163,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.preparative",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "topic": "RES.preparative",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1326,10 +1299,8 @@
    {
     "label": "c.i.A",
     "marks": 2,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1339,10 +1310,8 @@
    {
     "label": "c.i.B",
     "marks": 1,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

@@ -1,0 +1,31 @@
+{
+ "THEORY.social": [
+  "THEORY.theories"
+ ],
+ "THEORY.emotional": [
+  "THEORY.theories"
+ ],
+ "THEORY.linguistic": [
+  "THEORY.theories"
+ ],
+ "THEORY.cognitive": [
+  "THEORY.theories"
+ ],
+ "THEORY.physical": [
+  "THEORY.theories"
+ ],
+ "THEORY.play": [
+  "THEORY.theories"
+ ],
+ "THEORY.applied": [
+  "THEORY.theories"
+ ],
+ "SERVICES.services": [
+  "SERVICES.partnership"
+ ],
+ "SERVICES.initiatives": [
+  "SERVICES.legislation"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

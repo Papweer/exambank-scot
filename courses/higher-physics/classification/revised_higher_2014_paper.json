@@ -56,7 +56,6 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "graph-area",
      "Ft=mv-mu"
     ],
     "depends_on": [],
@@ -198,9 +197,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -313,7 +310,6 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -429,7 +425,6 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "mean",
      "random-uncertainty"
     ],
     "depends_on": [],
@@ -463,9 +458,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -554,9 +547,7 @@
      "SKILLS.experimental"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -929,7 +920,6 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "graph-gradient",
      "E=V+Ir"
     ],
     "depends_on": [],

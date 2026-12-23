@@ -118,8 +118,7 @@
     "kind": "calculation",
     "relationships": [
      "ΣI=0",
-     "V=IR",
-     "simultaneous"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -142,7 +141,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "P=VI"
     ],
     "depends_on": [],
@@ -177,9 +175,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "equilibrium",
-     "moments",
-     "trigonometry"
+     "moments"
     ],
     "depends_on": [],
     "given": "",
@@ -213,8 +209,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [
      "a.i"
@@ -228,9 +223,7 @@
     "topic": "ANALOGUE.opamps",
     "skills": [],
     "kind": "drawing",
-    "relationships": [
-     "calculus"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -244,8 +237,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "integrator",
-     "calculus"
+     "integrator"
     ],
     "depends_on": [
      "a.i"
@@ -296,7 +288,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "equilibrium",
      "moments",
      "FS=dM/dx"
     ],
@@ -312,7 +303,6 @@
     "kind": "calculation",
     "relationships": [
      "FS=dM/dx",
-     "calculus",
      "M=Fx"
     ],
     "depends_on": [

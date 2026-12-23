@@ -11,9 +11,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -175,8 +173,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "v=H0d",
-     "graph-gradient"
+     "v=H0d"
     ],
     "depends_on": [],
     "given": "",
@@ -380,8 +377,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "E=V+Ir",
-     "graph-gradient"
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -428,7 +424,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],

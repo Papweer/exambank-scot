@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -26,8 +25,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "integration"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -75,8 +73,7 @@
     "kind": "explanation",
     "relationships": [
      "F=mv²/r",
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -88,9 +85,7 @@
     "topic": "ROT.angular_motion",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.ii"
     ],
@@ -103,9 +98,7 @@
     "topic": "ROT.angular_motion",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.ii"
     ],
@@ -196,10 +189,7 @@
     "topic": "ROT.rotational_dynamics",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship",
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -297,9 +287,7 @@
     "topic": "ROT.general_relativity",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.i"
     ],
@@ -464,9 +452,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -477,9 +463,7 @@
     "topic": "QW.quantum",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -516,8 +500,7 @@
     "kind": "calculation",
     "relationships": [
      "F=qvB",
-     "F=mv²/r",
-     "vectors"
+     "F=mv²/r"
     ],
     "depends_on": [],
     "given": "",
@@ -579,9 +562,7 @@
     "topic": "QW.shm",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -594,9 +575,7 @@
     "topic": "QW.shm",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.i"
     ],
@@ -851,9 +830,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -866,9 +843,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -926,9 +901,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1079,9 +1052,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1112,10 +1083,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "graph-gradient",
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,

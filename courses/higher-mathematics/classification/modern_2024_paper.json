@@ -39,9 +39,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -212,9 +210,7 @@
     "label": "q",
     "marks": 4,
     "topic": "ALG.quadratics",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
@@ -361,9 +357,7 @@
     "label": "b",
     "marks": 4,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-centre-radius"

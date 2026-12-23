@@ -7,7 +7,5 @@
  "mole-ratio": {"text": "Mole ratio from a balanced equation"},
  "%by-mass": {"tex": "\\%\\ \\text{by mass}=\\dfrac{m}{\\mathit{GFM}}\\times100"},
  "Eh=cmΔT": {"tex": "E_{h}=cm\\Delta T"},
- "half-life": {"text": "Half-life (half-lives, time and the fraction remaining)"},
- "mean": {"text": "Mean of concordant titres or repeated results"},
- "given-relationship": {"text": "A relationship given in the question"}
+ "half-life": {"text": "Half-life (half-lives, time and the fraction remaining)"}
 }

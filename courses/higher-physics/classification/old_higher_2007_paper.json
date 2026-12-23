@@ -102,7 +102,6 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "graph-area",
      "Ft=mv-mu"
     ],
     "depends_on": [],
@@ -196,7 +195,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "Vpeak=√2Vrms",
      "T=1/f"
     ],
@@ -414,9 +412,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -461,9 +457,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],
@@ -490,8 +484,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [],
     "given": "",
@@ -851,9 +844,7 @@
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

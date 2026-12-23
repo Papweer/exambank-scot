@@ -350,9 +350,7 @@
     "label": "b",
     "marks": 2,
     "topic": "CALC.separable",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -365,9 +363,7 @@
     "label": "c",
     "marks": 2,
     "topic": "CALC.separable",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -381,9 +377,7 @@
     "label": "d",
     "marks": 2,
     "topic": "CALC.separable",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [

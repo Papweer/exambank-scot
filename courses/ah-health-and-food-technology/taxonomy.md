@@ -10,28 +10,18 @@ The units are the specification's areas. A part's topic is what its marks test, 
 one with most of them. The course has no skills codes, so a part's skills are always empty.
 
 ### HEALTH — Food and health
-- `HEALTH.nutrients` — Nutrients and health (Functions and inter-relationships of nutrients and their impact on health: protein, fat, carbohydrates; vitamins A, B complex, C, D, E, K; calcium, phosphorus, iron, sodium)
-- `HEALTH.other` — Dietary fibre and energy (The functions and effects on health of dietary fibre and energy)
-- `HEALTH.needs` — Dietary needs (Dietary needs of babies and toddlers, young children, adolescents, adults, the elderly, females during pregnancy and lactation, vegetarians, vegans, individuals with food allergies and intolerances)
+- `HEALTH.needs` — Nutrition and dietary needs (Nutrients and health: Functions and inter-relationships of nutrients and their impact on health: protein, fat, carbohydrates; vitamins A, B complex, C, D, E, K; calcium, phosphorus, iron, sodium; Dietary fibre and energy: The functions and effects on health of dietary fibre and energy; Dietary needs: Dietary needs of babies and toddlers, young children, adolescents, adults, the elderly, females during pregnancy and lactation, vegetarians, vegans, individuals with food allergies and intolerances; Diet-related diseases: Links between nutritional intake and diet-related diseases or conditions: obesity, coronary heart disease, stroke, high blood pressure, type 2 diabetes, osteoporosis, anaemia, bowel disease, dental caries)
 - `HEALTH.advice` — Dietary advice and strategies (The impact on health of current dietary advice, national food and drink strategies and initiatives, and national diet and nutrition statistics)
-- `HEALTH.diseases` — Diet-related diseases (Links between nutritional intake and diet-related diseases or conditions: obesity, coronary heart disease, stroke, high blood pressure, type 2 diabetes, osteoporosis, anaemia, bowel disease, dental caries)
 
 ### SCIENCE — Food science
 - `SCIENCE.properties` — Functional properties of ingredients (Functional properties of ingredients and their impact on food manufacturing: aeration, binding, caramelisation, coagulation, crystallisation, dextrinisation, emulsification, fermentation, gelatinisation, preservation, shortening, sweetener)
 
 ### CONSUMER — Contemporary issues affecting consumer food choice
-- `CONSUMER.socio` — Socio-economic factors (budget, lifestyle, health, education)
-- `CONSUMER.ethical` — Environmental and ethical issues (food miles, organic produce, sustainability, seasonality, Fair Trade, genetically modified food)
-- `CONSUMER.labelling` — Food packaging and labelling
-- `CONSUMER.media` — Media and advertising
+- `CONSUMER.choice` — Influences on food choice (Socio-economic factors: budget, lifestyle, health, education; Environmental and ethical issues: food miles, organic produce, sustainability, seasonality, Fair Trade, genetically modified food; Food packaging and labelling; Media and advertising)
 
 ### MANUFACTURE — Commercial food manufacturing
-- `MANUFACTURE.development` — Product development (Implications for manufacturers of the product development process: concept generation, concept screening, prototype production, product testing, first production run, marketing plan, product launch; sensory testing, market research, marketing)
+- `MANUFACTURE.development` — Product development (Product development: Implications for manufacturers of the product development process: concept generation, concept screening, prototype production, product testing, first production run, marketing plan, product launch; sensory testing, market research, marketing; Market research: Market research methods in the food industry: qualitative and quantitative, primary and secondary; selecting research techniques)
 - `MANUFACTURE.technology` — Technological developments (Technological developments in food manufacturing: food additives (emulsifiers, preservatives, anti-oxidants, colourings, flavourings), functional foods, cook-chill products, modified-atmosphere-packed products, novel protein foods)
-- `MANUFACTURE.research` — Market research (Market research methods in the food industry: qualitative and quantitative, primary and secondary; selecting research techniques)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has
 
 ## Challenging — in Advanced Higher Health and Food Technology
 Every part is a long answer, marked for developed points. Most candidates manage the explaining of nutrients and health in

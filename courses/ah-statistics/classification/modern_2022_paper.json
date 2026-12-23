@@ -28,10 +28,8 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "topic": "DATA.eda",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -44,9 +42,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -55,9 +51,7 @@
     "label": "d.ii",
     "marks": 1,
     "topic": "INF.confidence",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -68,9 +62,7 @@
     "label": "e",
     "marks": 2,
     "topic": "TEST.two_sample",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -129,10 +121,8 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SKILLS.interpret",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "topic": "DATA.eda",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -170,8 +160,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "z-two-proportions",
-     "normal-table"
+     "z-two-proportions"
     ],
     "depends_on": [],
     "given": "",
@@ -207,8 +196,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "chi-squared-statistic",
-     "chi-squared-table"
+     "chi-squared-statistic"
     ],
     "depends_on": [],
     "given": "",
@@ -242,8 +230,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "poisson",
-     "poisson-table"
+     "poisson"
     ],
     "depends_on": [
      "a"
@@ -258,8 +245,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "poisson",
-     "poisson-table"
+     "poisson"
     ],
     "depends_on": [
      "a"
@@ -274,8 +260,7 @@
     "skills": [],
     "kind": "problem",
     "relationships": [
-     "poisson",
-     "poisson-table"
+     "poisson"
     ],
     "depends_on": [
      "a"
@@ -333,9 +318,7 @@
     "topic": "DATA.normal_approx",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -367,9 +350,7 @@
     "topic": "TEST.two_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "t-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -435,9 +416,7 @@
     "topic": "INF.confidence",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -525,9 +504,7 @@
     "topic": "TEST.one_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "normal-percentage-points"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -550,8 +527,7 @@
     "kind": "technique",
     "relationships": [
      "correlation-coefficient",
-     "correlation-test",
-     "t-table"
+     "correlation-test"
     ],
     "depends_on": [],
     "given": "",
@@ -584,9 +560,7 @@
     "label": "a.i",
     "marks": 2,
     "topic": "DATA.eda",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -599,9 +573,7 @@
     "topic": "TEST.nonparametric",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "mann-whitney-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -612,9 +584,7 @@
     "topic": "DATA.continuous",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "normal-table"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

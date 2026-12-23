@@ -335,9 +335,7 @@
     "label": "q",
     "marks": 10,
     "topic": "ALG.functions",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],

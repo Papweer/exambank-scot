@@ -233,10 +233,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.stoichiometry",
-    "skills": [
-     "SKILLS.stoichiometry"
-    ],
+    "topic": "RES.stoichiometry",
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "n=cV"
@@ -283,9 +281,10 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "skills": [
-     "SKILLS.preparative"
+    "secondary_topics": [
+     "RES.preparative"
     ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -748,10 +747,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -761,10 +758,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.colorimetry",
-    "skills": [
-     "SKILLS.colorimetry"
-    ],
+    "topic": "RES.colorimetry",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1000,11 +995,11 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SKILLS.gravimetric",
-    "skills": [
-     "SKILLS.gravimetric",
-     "SKILLS.stoichiometry"
+    "topic": "RES.gravimetric",
+    "secondary_topics": [
+     "RES.stoichiometry"
     ],
+    "skills": [],
     "kind": "calculation",
     "relationships": [
      "%by-mass"
@@ -1135,9 +1130,7 @@
     "label": "a",
     "marks": 1,
     "topic": "OFF.practicals",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1148,9 +1141,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "OFF.practicals",
-    "skills": [
-     "SKILLS.preparative"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1160,10 +1151,9 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.apparatus",
+    "topic": "RES.preparative",
     "skills": [
-     "SKILLS.apparatus",
-     "SKILLS.preparative"
+     "SKILLS.apparatus"
     ],
     "kind": "recall",
     "relationships": [],

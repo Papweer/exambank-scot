@@ -12,8 +12,7 @@ from 2026-27; it had no paper in 2022 and 2023. Its one 60-mark paper is answere
 (its relationships, the resistor colour codes and integrated circuits' pin-outs).
 
 ### CONCEPT — Content and concepts
-- `CONCEPT.circuits` — Resistor networks (voltage, current, resistance and power by V = IR and the power relationships, resistors in series and parallel, up to three resistors, SI units and prefixes)
-- `CONCEPT.divider` — Voltage dividers (voltage or resistance in a divider, a comparator's switch-over voltage, an LDR or thermistor in a divider)
+- `CONCEPT.circuits` — Resistors and voltage dividers (Resistor networks: voltage, current, resistance and power by V = IR and the power relationships, resistors in series and parallel, up to three resistors, SI units and prefixes; Voltage dividers: voltage or resistance in a divider, a comparator's switch-over voltage, an LDR or thermistor in a divider)
 - `CONCEPT.signals` — Signals (an oscilloscope trace: peak voltage, period and frequency from Y-gain and time base; analogue or digital; the effect of a capacitance on a waveform's timing)
 - `CONCEPT.electromagnetic` — Electromagnetism (the magnetic field of a current and a coil, electromechanical devices, a relay's reverse-biased diode and back EMF)
 
@@ -21,27 +20,19 @@ from 2026-27; it had no paper in 2022 and 2023. Its one 60-mark paper is answere
 - `DESIGN.simulation` — Simulation (its benefits before construction, faults found in a simulated circuit or layout diagram, a pre-power-up checklist)
 - `DESIGN.logic` — Logic (two-input gates identified from symbols and truth tables, truth tables completed, the logic levels of a combinational circuit)
 - `DESIGN.operation` — How circuits operate (transistor analogue switching, bi-stable switching, half adder, 741 comparator; the input, process and output stages of a circuit)
-- `DESIGN.block` — Block diagrams and designs (a circuit designed by a block diagram to solve a problem; IC pin-out diagrams and circuit layout diagrams completed; circuit diagrams from layouts)
-- `DESIGN.cost` — Costing (the cost of a circuit from component codes and costs)
+- `DESIGN.block` — Block diagrams and costing (Block diagrams and designs: a circuit designed by a block diagram to solve a problem; IC pin-out diagrams and circuit layout diagrams completed; circuit diagrams from layouts; Costing: the cost of a circuit from component codes and costs)
 
 ### BUILD — Circuit construction
-- `BUILD.resistors` — Resistor values (BS1852 and R notation, colour code and tolerance, maximum and minimum resistance)
-- `BUILD.symbols` — Components and symbols (symbols and functions of power supplies, resistors, diodes, capacitors, transistors, input and output devices, fuses, gates, ICs; ANSI and IEC symbols)
-- `BUILD.diagrams` — Circuit diagrams (missing key components identified, circuit diagrams completed from a specification)
-- `BUILD.testing` — Testing (multimeter scales and ranges, logic probes, continuity testers)
-- `BUILD.practice` — Construction practice (soldering safety, prototype board, stripboard and PCB, cable types, colour coding and numbering of bundled wiring)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2019 paper that is not above)
+- `BUILD.components` — Components and circuit diagrams (Resistor values: BS1852 and R notation, colour code and tolerance, maximum and minimum resistance; Components and symbols: symbols and functions of power supplies, resistors, diodes, capacitors, transistors, input and output devices, fuses, gates, ICs; ANSI and IEC symbols; Circuit diagrams: missing key components identified, circuit diagrams completed from a specification)
+- `BUILD.testing` — Construction and testing (Testing: multimeter scales and ranges, logic probes, continuity testers; Construction practice: soldering safety, prototype board, stripboard and PCB, cable types, colour coding and numbering of bundled wiring)
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the National 5 Electronics data sheet (plus a few for methods). Tag every relationship
 the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
 
-Electricity: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`, `P=IV`, `P=I²R`, `P=V²/R`
-Voltage dividers: `V1/V2=R1/R2`, `V2=R2Vs/(R1+R2)`
+Electricity: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`, `P=I²R`
+Voltage dividers: `V2=R2Vs/(R1+R2)`
 Signals: `f=1/T`
-Methods: `colour-code` (a resistance or a tolerance from the data sheet's colour codes), `tolerance` (a resistor's maximum or minimum from its tolerance), `trace` (a peak voltage or a period read from a trace by its settings), `prefixes` (a value turned from one decimal prefix to another as the part's marks require), `given-relationship` (a relationship supplied in the question)
 Use `[]` for parts answered without a relationship.
 
 ## Challenging — in National 5 Electronics

@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "SLEEP.stages",
+    "topic": "SLEEP.dement",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "SLEEP.hans",
+    "topic": "SLEEP.freud",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -46,7 +46,7 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "SLEEP.hans",
+    "topic": "SLEEP.freud",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -66,7 +66,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "PERSONALITY.eysenck",
+    "topic": "PERSONALITY.theory",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -76,7 +76,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "PERSONALITY.eysenck",
+    "topic": "PERSONALITY.theory",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -86,7 +86,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "PERSONALITY.causes",
+    "topic": "PERSONALITY.apd",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -96,7 +96,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "PERSONALITY.studies",
+    "topic": "PERSONALITY.apd",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -116,7 +116,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "PHOBIAS.meaning",
+    "topic": "PHOBIAS.causes",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -136,7 +136,7 @@
    {
     "label": "c.i",
     "marks": 3,
-    "topic": "PHOBIAS.studies",
+    "topic": "PHOBIAS.therapies",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -146,7 +146,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "PHOBIAS.studies",
+    "topic": "PHOBIAS.therapies",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -171,7 +171,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "CONFORM.meaning",
+    "topic": "CONFORM.influence",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -241,7 +241,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "ALTRUISM.meaning",
+    "topic": "ALTRUISM.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -325,7 +325,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "NVC.nature",
+    "topic": "NVC.types",
     "skills": [],
     "kind": "apply",
     "relationships": [],

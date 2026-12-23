@@ -11,9 +11,7 @@
     "topic": "CIS.pathways",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "pe-diagram"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -634,9 +632,9 @@
    {
     "label": "c.iii",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -863,9 +861,9 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "calculation",
     "relationships": [],
@@ -963,8 +961,7 @@
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
-     "mole-ratio",
-     "given-relationship"
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1055,9 +1052,9 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "SKILLS.numeracy",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.numeracy"
+     "SKILLS.data"
     ],
     "kind": "formula",
     "relationships": [],
@@ -1152,9 +1149,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "mean"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

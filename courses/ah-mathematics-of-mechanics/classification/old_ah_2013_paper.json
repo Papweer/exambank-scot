@@ -101,9 +101,7 @@
         "label": "q",
         "marks": 6,
         "topic": "FEM.friction",
-        "skills": [
-          "SKILLS.modelling"
-        ],
+        "skills": [],
         "kind": "problem",
         "depends_on": [],
         "challenging": false,
@@ -370,9 +368,7 @@
         "label": "b",
         "marks": 5,
         "topic": "TECH.implicit",
-        "skills": [
-          "SKILLS.justify"
-        ],
+        "skills": [],
         "kind": "proof",
         "depends_on": [
           "a"

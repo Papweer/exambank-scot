@@ -1,0 +1,63 @@
+{
+ "SLEEP.stages": [
+  "SLEEP.dement"
+ ],
+ "SLEEP.hans": [
+  "SLEEP.freud"
+ ],
+ "PERSONALITY.meaning": [
+  "PERSONALITY.theory"
+ ],
+ "PERSONALITY.eysenck": [
+  "PERSONALITY.theory"
+ ],
+ "PERSONALITY.scales": [
+  "PERSONALITY.theory"
+ ],
+ "PERSONALITY.causes": [
+  "PERSONALITY.apd"
+ ],
+ "PERSONALITY.studies": [
+  "PERSONALITY.apd"
+ ],
+ "PHOBIAS.meaning": [
+  "PHOBIAS.causes"
+ ],
+ "PHOBIAS.studies": [
+  "PHOBIAS.therapies"
+ ],
+ "CONFORM.meaning": [
+  "CONFORM.influence"
+ ],
+ "ALTRUISM.meaning": [
+  "ALTRUISM.theories"
+ ],
+ "ALTRUISM.culture": [
+  "ALTRUISM.studies"
+ ],
+ "NVC.nature": [
+  "NVC.types"
+ ],
+ "RESEARCH.process": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.methods": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.sampling": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.ethics": [
+  "RESEARCH.research"
+ ],
+ "RESEARCH.statistics": [
+  "RESEARCH.research"
+ ],
+ "OFF.individual": [
+  "OFF.choice"
+ ],
+ "OFF.social": [
+  "OFF.choice"
+ ],
+ "OFF.other": []
+}

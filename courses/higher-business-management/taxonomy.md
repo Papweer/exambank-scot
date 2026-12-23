@@ -53,6 +53,10 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `FIN.technology` — Technology in finance (The role of technology in finance)
 
 ### OFF — Old course topics
+- `OFF.production` — Job, batch and flow production
+- `OFF.marketing` — Branding and niche markets
+- `OFF.people` — Pay and working patterns
+- `OFF.information` — Information, IT and data law
 - `OFF.other` — Anything the current course no longer has
 
 ## Challenging — in Higher Business Management

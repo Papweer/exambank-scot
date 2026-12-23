@@ -105,8 +105,7 @@
     "kind": "calculation",
     "relationships": [
      "F=mv²/r",
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [
      "a"
@@ -155,7 +154,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "graph-area",
      "s=rθ"
     ],
     "depends_on": [],
@@ -308,8 +306,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "differentiation"
+     "v=ds/dt"
     ],
     "depends_on": [
      "b"
@@ -398,10 +395,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors",
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.i"
     ],
@@ -414,9 +408,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.ii"
     ],
@@ -511,9 +503,7 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "d.i"
     ],
@@ -819,9 +809,7 @@
      "SKILLS.data"
     ],
     "kind": "experimental",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

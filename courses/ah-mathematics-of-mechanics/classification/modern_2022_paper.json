@@ -259,9 +259,7 @@
     "label": "b",
     "marks": 3,
     "topic": "MOT.circular",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

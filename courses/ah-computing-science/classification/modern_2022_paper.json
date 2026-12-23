@@ -186,10 +186,8 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "SKILLS.requirements",
-    "skills": [
-     "SKILLS.requirements"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "analysis",
     "relationships": [],
     "depends_on": [],
@@ -309,10 +307,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -322,10 +318,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.use_case",
-    "skills": [
-     "SKILLS.use_case"
-    ],
+    "topic": "ADT.use_case",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -383,9 +377,10 @@
     "label": "e",
     "marks": 2,
     "topic": "DDD.select",
-    "skills": [
-     "SKILLS.testing"
+    "secondary_topics": [
+     "ADT.testing"
     ],
+    "skills": [],
     "kind": "trace",
     "relationships": [],
     "depends_on": [],
@@ -395,10 +390,8 @@
    {
     "label": "f.i",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -408,10 +401,8 @@
    {
     "label": "f.ii",
     "marks": 1,
-    "topic": "SKILLS.evaluation",
-    "skills": [
-     "SKILLS.evaluation"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -476,10 +467,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.feasibility",
-    "skills": [
-     "SKILLS.feasibility"
-    ],
+    "topic": "ADT.feasibility",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -489,10 +478,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.use_case",
-    "skills": [
-     "SKILLS.use_case"
-    ],
+    "topic": "ADT.use_case",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -549,10 +536,8 @@
    {
     "label": "f.i",
     "marks": 2,
-    "topic": "SKILLS.testing",
-    "skills": [
-     "SKILLS.testing"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],
@@ -562,10 +547,8 @@
    {
     "label": "f.ii",
     "marks": 1,
-    "topic": "SKILLS.evaluation",
-    "skills": [
-     "SKILLS.evaluation"
-    ],
+    "topic": "ADT.testing",
+    "skills": [],
     "kind": "testing",
     "relationships": [],
     "depends_on": [],

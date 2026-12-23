@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "RESEARCH.process",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "RESEARCH.methods",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "RESEARCH.sampling",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -36,7 +36,7 @@
    {
     "label": "d",
     "marks": 8,
-    "topic": "RESEARCH.ethics",
+    "topic": "RESEARCH.research",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -56,7 +56,7 @@
    {
     "label": "a",
     "marks": 12,
-    "topic": "OFF.individual",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -66,7 +66,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "OFF.individual",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -86,7 +86,7 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "CONFORM.mori",
+    "topic": "CONFORM.conformity",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -96,7 +96,7 @@
    {
     "label": "b",
     "marks": 12,
-    "topic": "OFF.social",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],

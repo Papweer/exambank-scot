@@ -70,7 +70,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "THEORY.linguistic",
+    "topic": "THEORY.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -90,7 +90,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "THEORY.emotional",
+    "topic": "THEORY.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -100,7 +100,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "THEORY.applied",
+    "topic": "THEORY.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -142,7 +142,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "SERVICES.initiatives",
+    "topic": "SERVICES.legislation",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

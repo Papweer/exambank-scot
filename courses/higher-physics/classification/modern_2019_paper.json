@@ -12,7 +12,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "graph-area",
      "d=vt"
     ],
     "depends_on": [],
@@ -35,9 +34,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -58,9 +55,7 @@
     "topic": "ODU.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -149,9 +144,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -314,9 +307,7 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "nuclear-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -453,7 +444,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "oscilloscope",
      "Vpeak=√2Vrms"
     ],
     "depends_on": [],
@@ -477,7 +467,6 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "oscilloscope",
      "T=1/f"
     ],
     "depends_on": [],
@@ -655,9 +644,7 @@
     "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -694,9 +681,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],
@@ -709,9 +694,7 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -841,9 +824,7 @@
     "topic": "ODU.universe",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -883,8 +864,7 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "λmax-T",
-     "given-relationship"
+     "λmax-T"
     ],
     "depends_on": [],
     "given": "",
@@ -1471,9 +1451,7 @@
      "SKILLS.experimental"
     ],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false

@@ -16,7 +16,7 @@
       {
         "label": "b",
         "marks": 6,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.structural",
         "skills": [],
         "kind": "analyse",
         "relationships": [],
@@ -46,7 +46,7 @@
       {
         "label": "q",
         "marks": 6,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.structural",
         "skills": [],
         "kind": "explain",
         "relationships": [],
@@ -86,7 +86,11 @@
       {
         "label": "q",
         "marks": 4,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.structural",
+        "secondary_topics": [
+          "HUMAN.action",
+          "HUMAN.applying"
+        ],
         "skills": [],
         "kind": "describe",
         "relationships": [],
@@ -106,14 +110,14 @@
       {
         "label": "q",
         "marks": 25,
-        "topic": "CULTURE.concepts",
+        "topic": "CULTURE.culture",
         "skills": [],
         "kind": "analyse",
         "depends_on": [],
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.applying"
         ]
       }
     ],

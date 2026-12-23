@@ -18,11 +18,7 @@ most of them. The course has no skills codes, so a part's skills are always empt
 - `TEXT.designer` — Designer perspective (contextual analysis and design concepts for a selected text)
 
 ### ANALYSIS — Performance analysis
-- `ANALYSIS.space` — Choice and use of performance space
-- `ANALYSIS.director` — Director's intentions and effectiveness
-- `ANALYSIS.acting` — Acting and development of characters
-- `ANALYSIS.design` — Design concepts and their effectiveness
-- `ANALYSIS.general` — General performance analysis (essays covering multiple production areas equally)
+- `ANALYSIS.performance` — Performance analysis (Choice and use of performance space; Director's intentions and effectiveness; Acting and development of characters; Design concepts and their effectiveness; General performance analysis: essays covering multiple production areas equally)
 
 ### OFF — Old course topics
 Not on the current course: its earlier courses' content.

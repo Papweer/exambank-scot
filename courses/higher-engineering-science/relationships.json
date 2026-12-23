@@ -33,9 +33,6 @@
  "VR=in/out": {
   "tex": "\\text{VR}=\\dfrac{\\text{speed of input}}{\\text{speed of output}}"
  },
- "speed×size": {
-  "text": "Input speed × input size = output speed × output size"
- },
  "T=Fr": {
   "tex": "T=Fr"
  },
@@ -47,12 +44,6 @@
  },
  "moments": {
   "text": "Σ clockwise moments = Σ anti-clockwise moments"
- },
- "equilibrium": {
-  "tex": "\\Sigma F_{h}=0,\\ \\Sigma F_{v}=0,\\ \\Sigma M=0"
- },
- "P=F/A": {
-  "tex": "P=\\dfrac{F}{A}"
  },
  "A=πr²": {
   "tex": "A=\\pi r^{2}"
@@ -69,14 +60,8 @@
  "Rs=R1+R2": {
   "tex": "R_{t}=R_{1}+R_{2}+R_{3}+\\ldots"
  },
- "1/Rp=1/R1+1/R2": {
-  "tex": "\\dfrac{1}{R_{t}}=\\dfrac{1}{R_{1}}+\\dfrac{1}{R_{2}}+\\dfrac{1}{R_{3}}+\\ldots"
- },
  "V1/V2=R1/R2": {
   "tex": "\\dfrac{V_{1}}{V_{2}}=\\dfrac{R_{1}}{R_{2}}"
- },
- "given-relationship": {
-  "text": "A relationship given in the question"
  },
  "Es=½Fx": {
   "tex": "E_{s}=\\frac{1}{2}Fx"
@@ -96,9 +81,6 @@
  "hFE=Ic/Ib": {
   "tex": "h_{FE}=\\dfrac{I_{c}}{I_{b}}"
  },
- "gm=ΔId/ΔVgs": {
-  "tex": "g_{m}=\\dfrac{\\Delta I_{d}}{\\Delta V_{gs}}"
- },
  "Av=Vo/Vi": {
   "tex": "A_{v}=\\dfrac{V_{o}}{V_{i}}"
  },
@@ -117,19 +99,7 @@
  "summing": {
   "tex": "V_{o}=-R_{f}\\left(\\dfrac{V_{1}}{R_{1}}+\\dfrac{V_{2}}{R_{2}}+\\ldots\\right)"
  },
- "trigonometry": {
-  "text": "Resolving forces, or an angle, by trigonometry"
- },
- "simultaneous": {
-  "text": "Simultaneous equations"
- },
- "graph-gradient": {
-  "text": "A value from a graph's gradient"
- },
  "duty-cycle": {
   "text": "A mark-space ratio or duty cycle"
- },
- "follower": {
-  "tex": "V_{o}=V_{i}"
  }
 }

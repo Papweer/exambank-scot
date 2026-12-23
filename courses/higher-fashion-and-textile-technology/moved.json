@@ -1,0 +1,28 @@
+{
+ "TEXTILES.blending": [
+  "TEXTILES.fibres"
+ ],
+ "TEXTILES.construction": [
+  "TEXTILES.fabrics"
+ ],
+ "TEXTILES.technical": [
+  "TEXTILES.fabrics"
+ ],
+ "TEXTILES.finishes": [
+  "TEXTILES.fabrics"
+ ],
+ "TEXTILES.labelling": [
+  "TEXTILES.fabrics"
+ ],
+ "TECHNIQUES.patterns": [
+  "TECHNIQUES.construction"
+ ],
+ "TECHNIQUES.planning": [
+  "TECHNIQUES.development"
+ ],
+ "FASHION.designers": [
+  "FASHION.trends"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

@@ -7,9 +7,7 @@
     "label": "q",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -72,9 +70,7 @@
     "label": "q",
     "marks": 3,
     "topic": "FIN.budget",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -106,9 +102,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MEAS.precedence",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -198,9 +192,7 @@
     "label": "q",
     "marks": 3,
     "topic": "NUM.area_volume",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -234,9 +226,7 @@
     "label": "b",
     "marks": 2,
     "topic": "GEO.gradient",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -314,9 +304,7 @@
     "label": "q",
     "marks": 3,
     "topic": "STAT.diagrams",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -395,9 +383,7 @@
     "label": "a.ii",
     "marks": 4,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -459,9 +445,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -531,9 +515,7 @@
     "label": "c",
     "marks": 2,
     "topic": "FIN.interest",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -557,9 +539,7 @@
     "label": "a",
     "marks": 3,
     "topic": "MEAS.quantity",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -583,9 +563,7 @@
     "label": "c",
     "marks": 7,
     "topic": "GEO.composite_solid",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "volume-of-cylinder",

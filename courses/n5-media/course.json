@@ -65,8 +65,7 @@
  "exam_format": 2027,
  "units_short": {
   "CONTENT": "Media content",
-  "TEXT": "Media text",
-  "OFF": "Old course topics"
+  "TEXT": "Media text"
  },
  "unit_names": {
   "CONTENT": "Media content",

@@ -59,10 +59,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.justify",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "topic": "FEM.equilibrium",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -324,9 +322,7 @@
     "label": "q",
     "marks": 6,
     "topic": "MOT.circular",
-    "skills": [
-     "SKILLS.modelling"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],

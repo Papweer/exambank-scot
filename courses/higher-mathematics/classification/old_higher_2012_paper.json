@@ -543,9 +543,7 @@
     "label": "d",
     "marks": 2,
     "topic": "GEO.straight_line",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [
@@ -732,9 +730,7 @@
     "label": "a",
     "marks": 2,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

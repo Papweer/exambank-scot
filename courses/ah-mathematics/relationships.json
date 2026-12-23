@@ -23,7 +23,6 @@
  "nCr=n!/(r!(n-r)!)": {"tex": "\\binom{n}{r}={}^{n}C_{r}=\\dfrac{n!}{r!(n-r)!}"},
  "Maclaurin": {"tex": "f(x)=f(0)+f'(0)x+\\dfrac{f''(0)x^{2}}{2!}+\\dfrac{f'''(0)x^{3}}{3!}+\\dfrac{f^{iv}(0)x^{4}}{4!}+\\dots"},
  "de-Moivre": {"tex": "\\left[r(\\cos\\theta+i\\sin\\theta)\\right]^{n}=r^{n}\\left(\\cos n\\theta+i\\sin n\\theta\\right)"},
- "a×b=|a||b|sinθn̂": {"tex": "\\mathbf{a}\\times\\mathbf{b}=|\\mathbf{a}||\\mathbf{b}|\\sin\\theta\\,\\hat{\\mathbf{n}}"},
  "a×b(determinant)": {"tex": "\\mathbf{a}\\times\\mathbf{b}=\\begin{vmatrix}\\mathbf{i}&\\mathbf{j}&\\mathbf{k}\\\\a_{1}&a_{2}&a_{3}\\\\b_{1}&b_{2}&b_{3}\\end{vmatrix}=\\mathbf{i}\\begin{vmatrix}a_{2}&a_{3}\\\\b_{2}&b_{3}\\end{vmatrix}-\\mathbf{j}\\begin{vmatrix}a_{1}&a_{3}\\\\b_{1}&b_{3}\\end{vmatrix}+\\mathbf{k}\\begin{vmatrix}a_{1}&a_{2}\\\\b_{1}&b_{2}\\end{vmatrix}"},
  "rotation-matrix": {"tex": "\\text{Anti-clockwise rotation through an angle, }\\theta\\text{, about the origin, }\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}"}
 }

@@ -252,7 +252,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "DRAW.checking",
+    "topic": "DRAW.conventions",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -332,7 +332,7 @@
    {
     "label": "e",
     "marks": 5,
-    "topic": "VIEWS.developments",
+    "topic": "VIEWS.true_shapes",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -492,7 +492,7 @@
    {
     "label": "h.ii",
     "marks": 2,
-    "topic": "CAD.libraries",
+    "topic": "CAD.tools",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

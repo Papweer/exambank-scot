@@ -78,7 +78,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "THEORY.linguistic",
+    "topic": "THEORY.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -89,7 +89,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "THEORY.applied",
+    "topic": "THEORY.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -115,7 +115,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "THEORY.applied",
+    "topic": "THEORY.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],

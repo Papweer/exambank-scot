@@ -155,7 +155,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "FIN.savings",
+    "topic": "FIN.credit",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -202,9 +202,7 @@
     "label": "c",
     "marks": 1,
     "topic": "PLAN.expected_value",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -247,9 +245,7 @@
     "label": "a",
     "marks": 1,
     "topic": "STAT.literacy",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -287,9 +283,7 @@
     "label": "b.iii",
     "marks": 2,
     "topic": "STAT.inference",
-    "skills": [
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -302,10 +296,7 @@
     "label": "c",
     "marks": 1,
     "topic": "STAT.literacy",
-    "skills": [
-     "SKILLS.justify",
-     "SKILLS.interpret"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -363,9 +354,7 @@
     "label": "c",
     "marks": 2,
     "topic": "MOD.models",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -400,9 +389,7 @@
     "label": "b",
     "marks": 1,
     "topic": "FIN.credit",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

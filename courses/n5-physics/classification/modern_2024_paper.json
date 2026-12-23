@@ -255,7 +255,6 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "series-parallel",
      "V=IR"
     ],
     "depends_on": [],
@@ -391,9 +390,7 @@
     "topic": "MATTER.gas_laws",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -610,9 +607,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -633,9 +628,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -649,9 +642,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -948,7 +939,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "series-parallel",
      "V=IR"
     ],
     "depends_on": [],

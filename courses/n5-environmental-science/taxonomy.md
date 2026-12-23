@@ -35,13 +35,8 @@ removed. The 2027 exam is 90 marks; the content is the same.
 
 ### SKILLS — Skills
 - `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, apparatus, reliability, validity, sources of error, improvements)
-- `SKILLS.data` — Handling data (a graph drawn or read, a table, a percentage, a ratio, an average or a difference calculated, a trend described, a conclusion from data)
-- `SKILLS.sources` — Selecting information from sources (reading a case study's source booklet, a map, a diagram or a flowchart for what it shows)
+- `SKILLS.data` — Graphs and tables (Handling data: a graph drawn or read, a table, a percentage, a ratio, an average or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a case study's source booklet, a map, a diagram or a flowchart for what it shows)
 - `SKILLS.decision` — Making and justifying a decision (a case study's recommendation, an option chosen with its reasons)
-
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2014 paper that is not above). This list names
-  each area's content, not every term in it: a term that plainly belongs to one of these areas is on the course
 
 ## Challenging — in National 5 Environmental Science
 Most candidates manage: naming a producer from a food web, reading a value from a graph or a table, a graph's plot from

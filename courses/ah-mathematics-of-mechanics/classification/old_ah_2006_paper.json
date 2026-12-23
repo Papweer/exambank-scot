@@ -282,9 +282,7 @@
         "label": "a",
         "marks": 2,
         "topic": "MOT.newton",
-        "skills": [
-          "SKILLS.modelling"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,

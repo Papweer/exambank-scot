@@ -1,0 +1,22 @@
+{
+ "TECHNIQUE.measuring": [
+  "TECHNIQUE.equipment"
+ ],
+ "INGREDIENTS.categories": [
+  "INGREDIENTS.characteristics"
+ ],
+ "INGREDIENTS.allergens": [
+  "INGREDIENTS.dietary"
+ ],
+ "DISHES.timeplan": [
+  "DISHES.presenting"
+ ],
+ "DISHES.control": [
+  "DISHES.presenting"
+ ],
+ "DISHES.evaluating": [
+  "DISHES.presenting"
+ ],
+ "OFF.other": [],
+ "OFF": []
+}

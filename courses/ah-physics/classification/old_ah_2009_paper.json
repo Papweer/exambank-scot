@@ -12,8 +12,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "v=ds/dt",
-     "differentiation"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -41,8 +40,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "a=dv/dt",
-     "differentiation"
+     "a=dv/dt"
     ],
     "depends_on": [
      "a.i"
@@ -108,9 +106,7 @@
     "topic": "ROT.general_relativity",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "geometry"
-    ],
+    "relationships": [],
     "depends_on": [
      "b.iv"
     ],
@@ -134,7 +130,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "ω=2πf"
     ],
     "depends_on": [],
@@ -148,7 +143,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "given-relationship",
      "ω=2πf",
      "ω=ω0+αt"
     ],
@@ -334,8 +328,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "E=Q/4πε0r²",
-     "vectors"
+     "E=Q/4πε0r²"
     ],
     "depends_on": [],
     "given": "",

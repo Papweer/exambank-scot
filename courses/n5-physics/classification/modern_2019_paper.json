@@ -55,9 +55,7 @@
     "topic": "DYN.acceleration",
     "skills": [],
     "kind": "graph",
-    "relationships": [
-     "graph-gradient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -277,9 +275,7 @@
     "topic": "ELEC.circuits",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "series-parallel"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -327,9 +323,7 @@
     "topic": "MATTER.gas_laws",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -598,9 +592,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -611,9 +603,7 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "vectors"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -678,8 +668,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "a=(v-u)/t",
-     "graph-gradient"
+     "a=(v-u)/t"
     ],
     "depends_on": [],
     "given": "",
@@ -728,9 +717,7 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "graph-area"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,

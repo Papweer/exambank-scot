@@ -237,7 +237,7 @@
    {
     "label": "q",
     "marks": 40,
-    "topic": "SOC.lifestyles",
+    "topic": "SOC.society",
     "skills": [],
     "kind": "writing",
     "depends_on": [],
@@ -279,7 +279,7 @@
    {
     "label": "q",
     "marks": 40,
-    "topic": "EMP.work",
+    "topic": "EMP.employability",
     "skills": [],
     "kind": "writing",
     "depends_on": [],
@@ -300,7 +300,7 @@
    {
     "label": "q",
     "marks": 40,
-    "topic": "CULT.arts",
+    "topic": "CULT.culture",
     "skills": [],
     "kind": "writing",
     "depends_on": [],

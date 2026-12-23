@@ -79,8 +79,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "a=dv/dt",
-     "integration"
+     "a=dv/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -122,7 +121,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "geometry",
      "v²=u²+2as",
      "at=rα"
     ],
@@ -385,8 +383,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "vectors"
+     "W=mg"
     ],
     "depends_on": [
      "b.ii"
@@ -446,9 +443,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -462,8 +457,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "d=vt",
-     "geometry"
+     "d=vt"
     ],
     "depends_on": [],
     "given": "",
@@ -501,9 +495,7 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "given-relationship"
-    ],
+    "relationships": [],
     "depends_on": [
      "a.ii"
     ],
@@ -575,8 +567,7 @@
     "skills": [],
     "kind": "graph",
     "relationships": [
-     "V=IR",
-     "Rs=R1+R2"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -590,7 +581,6 @@
     "kind": "calculation",
     "relationships": [
      "V=IR",
-     "Rs=R1+R2",
      "E=½LI²"
     ],
     "depends_on": [
@@ -668,8 +658,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=mg",
-     "given-relationship"
+     "W=mg"
     ],
     "depends_on": [
      "b.ii"
@@ -788,8 +777,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "v=ds/dt",
-     "differentiation"
+     "v=ds/dt"
     ],
     "depends_on": [],
     "given": "",
@@ -840,8 +828,7 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "Δx=λD/d",
-     "graph-gradient"
+     "Δx=λD/d"
     ],
     "depends_on": [],
     "given": "",

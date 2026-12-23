@@ -214,9 +214,7 @@
     "label": "b.i",
     "marks": 1,
     "topic": "ALG.sequences",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -555,9 +553,7 @@
     "label": "c",
     "marks": 2,
     "topic": "CALC.diff_properties",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -753,9 +749,7 @@
     "label": "b",
     "marks": 4,
     "topic": "GEO.circles",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-centre-radius"

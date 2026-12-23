@@ -118,9 +118,7 @@
         "label": "a",
         "marks": 4,
         "topic": "MOT.vectors",
-        "skills": [
-          "SKILLS.modelling"
-        ],
+        "skills": [],
         "kind": "problem",
         "depends_on": [],
         "challenging": true,

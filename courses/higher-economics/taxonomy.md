@@ -39,5 +39,3 @@ them. The course has no skills codes, so a part's skills are always empty.
 - `GLOBAL.balance` — Balance of payments (The balance of payments (the current account, surpluses and deficits, the capital and financial account))
 - `GLOBAL.economies` — Economies and global institutions (Developing, emerging and developed economies, and the global institutions (WTO, World Bank, IMF))
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

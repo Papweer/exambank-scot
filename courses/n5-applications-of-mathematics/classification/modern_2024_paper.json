@@ -7,9 +7,7 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.reading_scales",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -138,9 +136,7 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -251,10 +247,7 @@
     "label": "q",
     "marks": 3,
     "topic": "DATA.decisions",
-    "skills": [
-     "SKILLS.justify",
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -447,9 +440,7 @@
     "label": "q",
     "marks": 4,
     "topic": "GEO.pythagoras",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "theorem-of-pythagoras"
@@ -483,9 +474,7 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [],
     "depends_on": [],
@@ -567,9 +556,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -637,9 +624,7 @@
     "label": "c",
     "marks": 4,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],

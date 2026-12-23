@@ -439,11 +439,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "equilibrium",
-     "trigonometry",
-     "simultaneous"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

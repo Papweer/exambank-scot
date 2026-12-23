@@ -36,7 +36,7 @@
       {
         "label": "q",
         "marks": 10,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.structural",
         "skills": [],
         "kind": "analyse",
         "relationships": [],
@@ -91,7 +91,7 @@
       {
         "label": "q",
         "marks": 10,
-        "topic": "CULTURE.concepts",
+        "topic": "CULTURE.culture",
         "skills": [],
         "kind": "analyse",
         "relationships": [],
@@ -101,7 +101,7 @@
           "topic"
         ],
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.applying"
         ]
       }
     ],
@@ -124,7 +124,7 @@
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.applying"
         ]
       }
     ],

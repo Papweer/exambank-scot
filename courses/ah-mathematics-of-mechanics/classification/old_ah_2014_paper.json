@@ -246,9 +246,7 @@
         "label": "b.ii",
         "marks": 2,
         "topic": "MOT.projectiles",
-        "skills": [
-          "SKILLS.justify"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [
           "b.i"

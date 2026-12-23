@@ -26,7 +26,7 @@
       {
         "label": "q",
         "marks": 4,
-        "topic": "HUMAN.theories",
+        "topic": "HUMAN.action",
         "skills": [],
         "kind": "describe",
         "relationships": [],
@@ -86,16 +86,15 @@
       {
         "label": "q",
         "marks": 20,
-        "topic": "CULTURE.identity",
+        "topic": "CULTURE.socialisation",
         "skills": [],
         "kind": "analyse",
         "depends_on": [],
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "CULTURE.cohen",
-          "HUMAN.theories",
-          "CULTURE.socialisation"
+          "CULTURE.studies",
+          "HUMAN.applying"
         ]
       }
     ],
@@ -138,7 +137,7 @@
         "depends_on": [],
         "given": "",
         "secondary_topics": [
-          "HUMAN.theories"
+          "HUMAN.applying"
         ]
       }
     ],

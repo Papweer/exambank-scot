@@ -97,9 +97,7 @@
         "label": "a",
         "marks": 6,
         "topic": "TEST.bivariate",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -134,9 +132,7 @@
         "label": "q",
         "marks": 7,
         "topic": "OFF.other",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -157,9 +153,7 @@
         "label": "q",
         "marks": 5,
         "topic": "TEST.chi_squared",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -180,9 +174,7 @@
         "label": "q",
         "marks": 6,
         "topic": "INF.confidence",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -265,9 +257,7 @@
         "label": "a",
         "marks": 3,
         "topic": "DATA.eda",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "graph",
         "depends_on": [],
         "challenging": false,
@@ -278,9 +268,7 @@
         "label": "b",
         "marks": 7,
         "topic": "TEST.nonparametric",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
@@ -312,9 +300,7 @@
         "label": "b",
         "marks": 1,
         "topic": "INF.control_charts",
-        "skills": [
-          "SKILLS.interpret"
-        ],
+        "skills": [],
         "kind": "explanation",
         "depends_on": [],
         "challenging": false,

@@ -33,5 +33,3 @@ codes, so a part's skills are always empty.
 - `DESIGN.interior` — Interior and architectural design (A printed interior, architectural or environmental design)
 - `DESIGN.stage` — Stage, set and other design (A printed stage, set, game or other design that fits none of these)
 
-### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has

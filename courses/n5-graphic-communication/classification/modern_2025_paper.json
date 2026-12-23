@@ -220,7 +220,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -230,7 +230,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -240,7 +240,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -250,7 +250,7 @@
    {
     "label": "c.iv",
     "marks": 1,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -260,7 +260,7 @@
    {
     "label": "c.v",
     "marks": 1,
-    "topic": "BUILD.symbols",
+    "topic": "BUILD.plans",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -280,7 +280,7 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "SOC.working",
+    "topic": "SOC.digital",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -320,7 +320,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "DTP.planning",
+    "topic": "DTP.typography",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -330,7 +330,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "DTP.planning",
+    "topic": "DTP.typography",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

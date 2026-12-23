@@ -14,7 +14,7 @@
    "label": "N5 Lifeskills {year} Paper {part} Q{q}", "name": "N5 Lifeskills Mathematics (2014–17)", "short": "N5 2014–17"}
  ],
  "units_short": {"NUM": "Numeracy", "FIN": "Finance", "STAT": "Statistics", "MEAS": "Measurement", "GEO": "Geometry",
-                 "DATA": "Data & probability", "SKILLS": "Skills", "OFF": "Old course topics"},
+                 "DATA": "Data & probability"},
  "share_codes": ["modern"],
  "sheets": [
   {"id": "formulae", "title": "Formulae list", "pages": [2]}

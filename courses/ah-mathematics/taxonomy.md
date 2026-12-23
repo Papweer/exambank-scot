@@ -6,10 +6,9 @@ the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/c
 course is classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`CALC`, `ALG`, `MVC`); its skills are the `SKILLS` topics it also tests,
-and its topic too only when it has no content of its own, which this course hardly sets (a reason or an
-interpretation given about an earlier result takes that result's topic). A question's unit is the content unit with
-most of its marks, `SKILLS` only when it has no content topic.
+A part's topic is the content its marks test (`CALC`, `ALG`, `MVC`). The course has no skills codes, so a part's skills
+are always empty: a reason or an interpretation given about an earlier result takes that result's topic. A question's
+unit is the unit with most of its marks.
 
 A part takes the topic of the technique its marks test, whatever a later part uses its result for: the third
 derivative of tan x shown for a Maclaurin expansion asked for afterwards is `CALC.differentiation`, and partial
@@ -81,29 +80,6 @@ arrangements (units Mathematics 1, 2 and 3 (AH)), whose content, as those papers
 - `MVC.de_moivre` — De Moivre's theorem (powers with integer and fractional indices; the nth roots of a complex number, roots of unity, their sum; multiple-angle formulae: cos nθ and sin nθ in powers of cos θ and sin θ through the binomial expansion of (cos θ + i sin θ)ⁿ, and powers of cos θ and sin θ in multiple angles through z + 1/z)
 - `MVC.loci` — Loci in the complex plane (the circle or straight line an equation such as |z − a| = r or |z − a| = |z − b| represents, a region an inequality gives, sketched or described)
 
-### SKILLS — Skills
-Cross-cutting: tested beside a content topic. Two, chosen from the specification's "reasoning skills to interpret
-information and complex mathematical models" and "provide justification": proof is content here (`ALG.proof`,
-`ALG.induction`) and problem solving is not labelled, so neither has a skill code.
-- `SKILLS.justify` — Reasoning and justification (a reason, a conclusion or an interpretation in words that the part's marks are for: why a series has a sum to infinity, why a matrix has no inverse, whether a function is odd or even, that a point is a point of inflection, what the outcome of an elimination means, how two planes are related, the geometric meaning of a result, whether a value is possible, a comment on ill-conditioning; not a proof, and not a "show that" reached by calculation alone)
-- `SKILLS.modelling` — Modelling in context (the mathematics formed from a real situation the question describes: a differential equation from a stated rate, a volume or a length from a shape, rates the question does not relate; or a result interpreted in its context: a long-term value, whether a claim holds, when a tank empties, the time something happened)
-
-### OFF — Old course topics
-Not on the current course: content the old AH course (the 2007–2015 papers; its arrangements of March 2001, units
-Mathematics 1, 2 and 3 (AH)) or the CfE AH course (the 2016–2019 papers) had and the current course dropped.
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
-
-No content of the 2007–2019 papers was found off the current course. The old arrangements' content the current course
-dropped (iterative schemes xₙ₊₁ = g(xₙ) and their convergence, the integral as the limit of a sum of rectangles,
-Pascal's triangle) is not set in those papers, and the CfE course had the current one's content in three units. Still
-on the current course, though they may look old: a reduction formula found by integration by parts step by step
-(2011 Q16), cyclic integration by parts (2014 Q15), an infinite geometric series integrated term by term when the
-question allows it (2013 Q17), powers of cos θ and sin θ written in multiple angles through z + 1/z (2008 Q16), de
-Moivre's theorem proved by induction (2012 Q16), an identity between binomial coefficients (2015 Q9), the values of x
-for which a geometric series in x converges (2014 Q14), ill-conditioning (2012 Q14), the shortest distance between
-skew lines worked as the question leads (2007 Q15), a logistic model (2013 Q16), a function as the sum of an even and
-an odd function (2015 Q14), a curve's tangent through its point of inflexion (2010 Q13).
-
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on pages 2 and 3 of every paper since 2016 (the 2024–2026 list;
 the 2016–2023 lists print the same formulae, 2016–2019's geometric sum without "r ≠ 1" and its rotation matrix in
@@ -124,8 +100,7 @@ Summations: `Sn=½n[2a+(n-1)d]`, `Sn=a(1-rⁿ)/(1-r)`, `Σr=n(n+1)/2`, `Σr²=n(
 Binomial theorem: `binomial-theorem` (an expansion, its general term or a particular term), `nCr=n!/(r!(n-r)!)` (a binomial coefficient worked from factorials: an identity between coefficients, an equation in n)
 Maclaurin expansion: `Maclaurin` (a series from the derivatives at zero, or a standard series it gives written down and combined)
 De Moivre theorem: `de-Moivre` (a power or a root of a complex number in polar form, multiple-angle formulae)
-Vector product: `a×b(determinant)` (a vector product worked in components: a plane's normal, a direction perpendicular to two lines, a scalar triple product),
-`a×b=|a||b|sinθn̂` (an angle or an area from the vector product's magnitude)
+Vector product: `a×b(determinant)` (a vector product worked in components: a plane's normal, a direction perpendicular to two lines, a scalar triple product)
 Matrix transformation: `rotation-matrix` (an anticlockwise rotation's matrix written down, used or recognised)
 A part needing none of these has an empty list.
 

@@ -552,9 +552,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.comparing",
-    "skills": [
-     "SKILLS.explain"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -577,9 +575,7 @@
     "label": "q",
     "marks": 4,
     "topic": "TRIG.bearings",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "cosine-rule"

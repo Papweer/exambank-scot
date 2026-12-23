@@ -46,7 +46,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "DEVELOP.behavioural",
+    "topic": "DEVELOP.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -127,7 +127,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "SOCIAL.norms",
+    "topic": "SOCIAL.socialisation",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -290,7 +290,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "VALUES.equality",
+    "topic": "VALUES.positive",
     "skills": [],
     "kind": "apply",
     "relationships": [],

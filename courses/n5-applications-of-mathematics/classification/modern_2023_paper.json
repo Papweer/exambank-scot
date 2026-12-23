@@ -136,9 +136,7 @@
     "label": "q",
     "marks": 2,
     "topic": "MEAS.packing",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -180,9 +178,7 @@
     "label": "q",
     "marks": 3,
     "topic": "MEAS.tolerance",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [
      "gradient"
@@ -219,9 +215,7 @@
     "label": "b",
     "marks": 2,
     "topic": "MEAS.precedence",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [
@@ -265,9 +259,7 @@
     "label": "q",
     "marks": 2,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -291,9 +283,7 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.percentages",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -361,9 +351,7 @@
     "label": "q",
     "marks": 6,
     "topic": "GEO.pythagoras",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "problem",
     "relationships": [
      "theorem-of-pythagoras"
@@ -452,9 +440,7 @@
     "label": "b",
     "marks": 2,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -468,9 +454,7 @@
     "label": "c",
     "marks": 3,
     "topic": "MEAS.time",
-    "skills": [
-     "SKILLS.strategy"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -505,9 +489,7 @@
     "label": "b",
     "marks": 2,
     "topic": "FIN.best_deal",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
@@ -589,9 +571,7 @@
     "label": "d.ii",
     "marks": 1,
     "topic": "STAT.statistics",
-    "skills": [
-     "SKILLS.justify"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
