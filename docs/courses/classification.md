@@ -87,6 +87,7 @@ What each label means and which codes it takes:
 | `site/js/profiles.js` | The site's names for them |
 | `courses/<course>/course.json` | Name, family, series |
 | `courses/<course>/taxonomy.md` | The course's vocabulary, below |
+| `shared/classification/decision.md`, `courses/<course>/decision.md` | Gemini Decision 2's instructions ([decision.md](decision.md#the-prompt)) |
 | `courses/<course>/relationships.json` | Each code as printed: `{"tex": LaTeX}` or `{"text": words}` |
 
 `taxonomy.md` (`tools/taxonomy.py`):

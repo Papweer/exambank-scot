@@ -380,7 +380,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("prompt")
-    s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
+    s.add_argument("--prompt", help="a prompt file in place of the assembled prompt")
     s.add_argument("--out", help="write the assembled prompt to a file")
     s.add_argument("--no-topic", action="store_true", help="omit TOPICS and TOPIC LIST")
     s = sub.add_parser("sample")
@@ -393,7 +393,7 @@ def main():
     for name in ("show", "run"):
         s = sub.add_parser(name)
         s.add_argument("name" if name == "run" else "ids", nargs=None if name == "run" else "+")
-        s.add_argument("--prompt", help="a prompt file in place of courses/<course>/decision.md")
+        s.add_argument("--prompt", help="a prompt file in place of the assembled prompt")
         s.add_argument("--no-topic", action="store_true", help="skip topic, skill and secondary-topic asks (topics set by rule)")
     s.add_argument("--all", action="store_true", help="run across every kept question in the course")
     s.add_argument("--unlabelled", action="store_true", help="only questions missing on_course, topic or kind")

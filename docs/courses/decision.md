@@ -53,7 +53,9 @@ where it left off.
 
 | File | What it holds |
 |---|---|
-| `courses/<course>/decision.md` | Optional prompt overrides or full prompt for Decision 2 |
+| `shared/classification/decision.md` | The instructions every course shares |
+| `shared/classification/decision/<family>.md` | A family's instructions, where its courses share them |
+| `courses/<course>/decision.md` | The course's own instructions |
 | `courses/<course>/classification/decision/sample.json` | `{"first": [ids], "fresh": [ids]}` |
 | `courses/<course>/classification/decision/<name>.json` | One run's Pass 1 and Pass 2 answers |
 | `courses/<course>/classification/decision/<name>.md` | The report's differences, part by part |
@@ -61,25 +63,32 @@ where it left off.
 
 ## The prompt
 
-`assemble_prompt()` builds the prompt from one source of truth:
+`assemble_prompt()` puts together the instructions every course shares, the course's own under the same headings, and
+the lists kept elsewhere:
 
-- `TOPICS` and `TOPIC LIST` from `courses/<course>/taxonomy.md` (`## Topics`), including any course-specific boundary
-  notes before the topic list (with inline exam-question citations stripped)
-- `KIND OF TASK` from `shared/classification/kinds/<family>.md`, plus any course-specific `Kinds in this course:` /
-  `In <level>:` notes from `taxonomy.md`
-- `RELATIONSHIPS` from `shared/classification/fields.md` and the course's `taxonomy.md` (`## Relationships`), only when
-  the course lists any
-- `DEPENDS ON`
-- `MATERIAL` from `shared/classification/fields.md` (when `course.json` sets `"materials": true`)
-- `CHALLENGING` from `courses/<course>/taxonomy.md` (`## Challenging`, unless `"challenging"` is in `unlabelled`),
-  stripped of report metadata paragraphs and parenthetical year/question citations so exam IDs don't leak into the prompt
+| Section | Shared part | The course's part |
+|---|---|---|
+| Introduction, `HOW THE QUESTION IS GIVEN` | `shared/classification/decision.md` | none |
+| `TOPICS` | `TOPICS`, with `SKILLS TOPICS` and `OFF TOPICS` where the course has such topics | What a pupil already knows, boundaries between topics, exceptions |
+| `TOPIC LIST` | none | What each topic teaches; its unit and name come from `taxonomy.md` |
+| `KIND OF TASK` | `shared/classification/kinds/<family>.md` | The course's own rules, if any |
+| `RELATIONSHIPS` | `fields.md` | `taxonomy.md`'s list, only where the course has one |
+| `DEPENDS ON` | `shared/classification/decision.md` | none |
+| `MATERIAL` | `fields.md`, only when `course.json` sets `"materials": true` | none |
+| `CHALLENGING` | `CHALLENGING`, unless `"challenging"` is in `unlabelled` | The kinds of task that usually are and aren't |
 
-If `courses/<course>/decision.md` exists, any capital-headed section in it (`HOW THE QUESTION IS GIVEN`, `TOPICS`,
-`TOPIC LIST`, `KIND OF TASK`, `RELATIONSHIPS`, `DEPENDS ON`, `MATERIAL`, `CHALLENGING`) overrides the assembled section. A
-standalone `decision.md` with every section works as is.
+A course's part is `courses/<course>/decision.md`. A family whose courses share theirs has one file,
+`shared/classification/decision/<family>.md`, used for each of its courses with no `decision.md`.
 
-Every topic code in `TOPIC LIST` must exist in `taxonomy.md`, and every kind code in `KIND OF TASK` must belong to the
-course's subject family.
+The file has only the headings `TOPICS`, `TOPIC LIST`, `KIND OF TASK` and `CHALLENGING`, in capitals on a line of their
+own with a blank line after. `TOPIC LIST` has a line for every topic in `taxonomy.md`, skills and `OFF` included:
+
+```
+- `ELEC.power`: P = E/t, P = IV, the effect of p.d. and resistance on current and power, a fuse's rating.
+```
+
+The tool stops at any other heading, at text before the first one, and at a topic that's missing, unknown or listed
+twice. `tools/check.py` reports the same.
 
 ## What each question asks
 

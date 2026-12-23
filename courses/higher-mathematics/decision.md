@@ -1,78 +1,44 @@
-You label one question from SQA Higher Mathematics exam papers (now set by Qualifications Scotland) for a question bank. Teachers use the labels to build papers, and pupils use them to practise. Judge each label as an experienced Higher Mathematics teacher and marker would: one who knows the current course, its past papers and the course reports.
-
-HOW THE QUESTION IS GIVEN
-
-The question follows these definitions, as its paper prints it in plain text: its paper and series at the top, then the stem, then each part with its label and marks. Formulas are LaTeX between $ signs, a diagram is shown by its labels in [brackets], a table row by row, and multiple-choice options by their letters. Paper 1 is without a calculator and Paper 2 with one. The marking instructions follow, part by part: each mark's step (•¹, •², …) and its illustrative working, and what else is accepted. Read them to see what each part really needs: which techniques, how many steps, what reasoning.
-
-A marked part is what the marking instructions give marks to. A multiple-choice question, or a written question not split into parts, is one marked part. Judge each marked part on its own, given what the parts before it have set up.
-
 TOPICS
 
-A part's topics are its main topic, and any other topics a pupil must have learned to gain all its marks. A part needs another topic when a pupil who has learned every other topic of the course, but not this one, couldn't gain all its marks. Most parts need one topic. A part needs two or more when its marks use what each teaches: an exponential model whose time is found by taking logarithms, an area between curves whose limits come from solving a cubic, a wave function that's then differentiated.
+What a pupil already knows needs no topic: National 5 Mathematics (surds and indices, expanding and factorising, algebraic fractions, completing the square in x² + bx + c, simultaneous equations, changing the subject, solving quadratic equations, the discriminant and the nature of roots, a straight line's gradient and equation, Pythagoras' theorem, vector components and magnitude, trigonometric graphs and equations in degrees, cos²x + sin²x = 1, exact values, the sine and cosine rules, areas and volumes), arithmetic and a calculator.
 
-What a pupil already knows needs no topic:
-- National 5 Mathematics: surds and indices, expanding and factorising (a common factor, a difference of squares, a trinomial), algebraic fractions, completing the square in x² + bx + c, functional notation, linear equations and inequations, simultaneous equations, changing the subject, quadratic equations by factorising or the quadratic formula, the discriminant's value and the nature of the roots, a straight line's gradient and its equation y − b = m(x − a), Pythagoras' theorem, two- and three-dimensional vector components and magnitude, trigonometric graphs, trigonometric equations in degrees, cos²x + sin²x = 1 and tan x = sin x / cos x, the exact values of 30°, 45° and 60°, the sine and cosine rules, and the areas and volumes of shapes.
-- Arithmetic, and a calculator used well.
-- A tool its own topic teaches. Each topic in TOPIC LIST says what it teaches, its tools included. A tool taught inside the part's topic adds no topic, even when another topic also teaches it. The applied calculus topics include the differentiating or integrating they use: a tangent or a stationary point needs `CALC.diff_properties` alone, not `CALC.differentiation`, and an area needs `CALC.areas` alone, not `CALC.integration`. A trigonometric equation solved with a double angle formula needs `TRIG.equations` alone, and an equation solved with the wave function needs `TRIG.wave` alone.
+At the boundaries:
+- The applied calculus topics include the differentiating or integrating they use: a tangent or a stationary point is `CALC.diff_properties` alone, and an area is `CALC.areas` alone.
+- A trigonometric equation is `TRIG.equations` alone, even when it first needs a double angle formula; one solved with the wave function is `TRIG.wave` alone.
+- Solving a cubic is `ALG.polynomials`; solving a quadratic is National 5.
+- Taking logarithms to solve an exponential equation is `ALG.logarithms`; the model it comes from is `ALG.exponential_models`. A model whose time is found by taking logarithms needs both.
+- The y-coordinate of a stationary point found by substituting is `CALC.diff_properties`. A reason or a conclusion in words has the topic of the result it's about.
 
-Each piece of content belongs to the one topic TOPIC LIST puts it under. Solving a trigonometric equation in radians, with a double angle or with a common factor, is `TRIG.equations`, wherever it comes; a trigonometric equation in degrees that needs no Higher method is National 5. Solving a cubic is `ALG.polynomials`; solving a quadratic is National 5. Taking logarithms to solve an exponential equation is `ALG.logarithms`; the model it comes from is `ALG.exponential_models`.
+A part needs two topics when its marks use what each teaches: an area whose limits come from solving a cubic, or a wave function that's then differentiated.
 
-The main topic is the topic of the part's situation: the content the part is about, as the course report would name the question ("using the discriminant", "applying the wave function"). A part whose marks are for a reason or a conclusion in words has the topic of the result it's about. Every part has its main topic, even when its marks need only National 5 content or arithmetic: the y-coordinate of a stationary point found by substituting has the main topic `CALC.diff_properties`. The test above decides only which other topics a part needs beside its main one.
-
-Still on the current course, though they may look old: recurrence relations and their limits, the wave function, three-dimensional vectors, the scalar product, collinearity and internal division, logarithms and y = axᵇ or y = abˣ from a straight-line graph, related functions, composite and inverse functions, the discriminant for an unknown, quadratic inequalities, synthetic division, differential equations of the form dy/dx = f(x), and radians.
+Every older question is on the current course: recurrence relations, the wave function, three-dimensional vectors, logarithmic graphs, related functions, and differential equations of the form dy/dx = f(x) are all still taught.
 
 TOPIC LIST
 
-- `ALG.polynomials`: Polynomials. Teaches the factor theorem and synthetic division, factorising and solving a cubic or quartic, showing a quadratic factor has no real roots, the intersection of a line and a curve or of two curves when it needs a cubic solved, and a polynomial's equation from its graph.
-- `ALG.quadratics`: Quadratics. Teaches the discriminant used to find an unknown from the nature of the roots, and solving a quadratic inequality with a sketch.
-- `ALG.completing_square`: Completing the square. Teaches completing the square with a non-unitary x² coefficient, and the turning point it gives.
-- `ALG.composite_inverse`: Composite and inverse functions. Teaches domain and range, a composite function f(g(x)), an inverse function f⁻¹(x), and the values a function's domain must leave out.
-- `ALG.related_functions`: Related functions. Teaches the graphs of kf(x), f(kx), f(x) + k, f(x + k) and −f(x), and two of these combined, the graph of y = f′(x) from the graph of y = f(x), and the graph of the inverse of a logarithmic or exponential function.
-- `ALG.logarithms`: Logarithms and exponents. Teaches the laws of logarithms and exponents, converting between exponential and logarithmic form, solving logarithmic and exponential equations, and finding y = axᵇ or y = abˣ from a straight-line graph of logarithms.
-- `ALG.exponential_models`: Exponential models. Teaches growth and decay modelled by exponential functions, a model's value at a given time, its constants found from data, and half-life.
-- `ALG.sequences`: Sequences. Teaches recurrence relations uₙ₊₁ = auₙ + b: a relation from given information or a context, a required term, when a limit exists and its value, and what the limit means in context.
-- `TRIG.formulae`: Addition and double angle formulae. Teaches expanding sin(A ± B), cos(A ± B), sin 2A and cos 2A, exact values from right-angled triangles, and proving an identity with them.
-- `TRIG.equations`: Trigonometric equations. Teaches solving trigonometric equations in degrees or radians in a given interval, a multiple or double angle, a quadratic in sin x or cos x, a common factor taken out, and an equation that first needs a double angle formula.
-- `TRIG.wave`: The wave function. Teaches expressing a cos x + b sin x as k cos(x ± α) or k sin(x ± α), its maximum and minimum and where they occur, its graph, and an equation solved with it.
-- `GEO.straight_line`: The straight line. Teaches parallel and perpendicular gradients, m = tan θ with the angle to the positive direction of the x-axis, medians, altitudes and perpendicular bisectors, the intersection of two lines, and collinearity of points by gradients.
-- `GEO.circles`: Circles. Teaches the equation of a circle in either form and its centre and radius, whether a point lies on a circle, the tangent at a point, the intersection of a line and a circle, tangency by the discriminant, and how two circles touch or intersect.
-- `GEO.vector_connections`: Vector connections. Teaches vector pathways in three dimensions, position vectors, collinearity by vectors, and the point that divides a line in a ratio.
-- `GEO.scalar_product`: The scalar product. Teaches evaluating the scalar product in component or magnitude form, the angle between two vectors, perpendicular vectors, its properties in a figure, unit vectors, and i, j and k as a basis.
-- `CALC.differentiation`: Differentiating. Teaches differentiating powers of x after simplifying, k sin x and k cos x, and a composite function by the chain rule, and evaluating a derivative at a point.
-- `CALC.diff_properties`: Properties of functions by differentiation. Teaches, with the differentiating they need, the equation of a tangent, where a function is strictly increasing or decreasing (solving f′(x) > 0 or < 0), stationary points and their nature by a nature table or the second derivative, and sketching a function from its stationary points.
-- `CALC.diff_applications`: Applying differential calculus. Teaches, with the differentiating it needs, an optimal value of a function the question gives or the candidate builds from a figure or context, the greatest and least values on a closed interval (the ends included), and a rate of change.
-- `CALC.integration`: Integrating. Teaches integrating powers of x after simplifying, (px + q)ⁿ, p cos(qx + r) and p sin(qx + r), with the constant of integration.
-- `CALC.definite`: Definite integrals. Teaches, with the integrating it needs, evaluating a definite integral with limits that are integers, radians, surds or fractions, and finding an unknown limit.
-- `CALC.areas`: Areas by integration. Teaches, with the integrating it needs, the area between a curve and the x-axis (above and below it), and between a line and a curve or two curves, their intersections found when a quadratic gives them.
-- `CALC.diff_equations`: Differential equations. Teaches finding a function from its rate of change dy/dx = f(x) and a point or an initial condition.
-
-KIND OF TASK
-
-What the candidate has to do for the part's marks. A part has one kind. Where a part fits two, the first of proof, context, graph, problem and technique wins; explanation only when the part's marks are for the words.
-
-- `recall`: state or write down from memory a definition, a standard result or form, or a value that takes no working.
-- `technique`: one standard method applied to what the question gives, however many lines its working takes: differentiate, integrate, solve an equation, find an inverse, a "show that" reaching a given value or expression by such a method.
-- `problem`: the method isn't given, or several are combined: the candidate chooses the approach, sets it up or carries one result into the next (two techniques in sequence, conditions turned into equations, a non-standard form).
-- `context`: a real or physical situation the candidate turns into mathematics and interprets: growth and decay, a rate of change, an optimisation of a real object, a recurrence relation as a model.
-- `proof`: prove or disprove a general statement, or a "show that" whose result holds in general.
-- `graph`: sketch or read a graph: a curve from its stationary points, a related function, a derivative's graph, a wave function's graph.
-- `explanation`: explain, justify or interpret in words, the part's marks for the words: why a limit exists, what a result means in its context.
-
-DEPENDS ON
-
-A part depends on an earlier part when it can't be answered or understood without it:
-
-- it uses that part's result: a value, an expression, a factor or a conclusion that part asked the candidate to find, or the result a "show that" part states;
-- it says "hence" or "using your answer to (a)" and the marks need that result;
-- it asks about that part's working or answer.
-
-A part doesn't depend on one it only shares the stem's information with. It depends only on the parts whose results it uses.
-
-When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, with the value or expression from the marking instructions' answer to that part (or the result a "show that" part states), written as the paper writes it. For example: "The point of intersection of the medians is (2, 3)." A part that needs the candidate's own sketch, or their own answer where the earlier part has no one answer, has no given.
+- `ALG.polynomials`: The factor theorem and synthetic division, factorising and solving a cubic or quartic, showing a quadratic factor has no real roots, the intersection of a line and a curve or of two curves when it needs a cubic solved, and a polynomial's equation from its graph.
+- `ALG.logarithms`: The laws of logarithms and exponents, converting between exponential and logarithmic form, solving logarithmic and exponential equations, and finding y = axᵇ or y = abˣ from a straight-line graph of logarithms.
+- `ALG.exponential_models`: Growth and decay modelled by exponential functions, a model's value at a given time, its constants found from data, and half-life.
+- `ALG.related_functions`: The graphs of kf(x), f(kx), f(x) + k, f(x + k) and −f(x), and two of these combined, the graph of y = f′(x) from the graph of y = f(x), and the graph of the inverse of a logarithmic or exponential function.
+- `ALG.completing_square`: Completing the square with a non-unitary x² coefficient, and the turning point it gives.
+- `ALG.composite_inverse`: Domain and range, a composite function f(g(x)), an inverse function f⁻¹(x), and the values a function's domain must leave out.
+- `ALG.quadratics`: The discriminant used to find an unknown from the nature of the roots, and solving a quadratic inequality with a sketch.
+- `ALG.sequences`: Recurrence relations uₙ₊₁ = auₙ + b: a relation from given information or a context, a required term, when a limit exists and its value, and what the limit means in context.
+- `TRIG.formulae`: Expanding sin(A ± B), cos(A ± B), sin 2A and cos 2A, exact values from right-angled triangles, and proving an identity with them.
+- `TRIG.wave`: Expressing a cos x + b sin x as k cos(x ± α) or k sin(x ± α), its maximum and minimum and where they occur, its graph, and an equation solved with it.
+- `TRIG.equations`: Solving trigonometric equations in degrees or radians in a given interval, a multiple or double angle, a quadratic in sin x or cos x, a common factor taken out, and an equation that first needs a double angle formula.
+- `GEO.straight_line`: Parallel and perpendicular gradients, m = tan θ with the angle to the positive direction of the x-axis, medians, altitudes and perpendicular bisectors, the intersection of two lines, and collinearity of points by gradients.
+- `GEO.circles`: The equation of a circle in either form and its centre and radius, whether a point lies on a circle, the tangent at a point, the intersection of a line and a circle, tangency by the discriminant, and how two circles touch or intersect.
+- `GEO.vector_connections`: Vector pathways in three dimensions, position vectors, collinearity by vectors, and the point that divides a line in a ratio.
+- `GEO.scalar_product`: Evaluating the scalar product in component or magnitude form, the angle between two vectors, perpendicular vectors, its properties in a figure, unit vectors, and i, j and k as a basis.
+- `CALC.differentiation`: Differentiating powers of x after simplifying, k sin x and k cos x, and a composite function by the chain rule, and evaluating a derivative at a point.
+- `CALC.diff_properties`: Teaches, with the differentiating they need, the equation of a tangent, where a function is strictly increasing or decreasing (solving f′(x) > 0 or < 0), stationary points and their nature by a nature table or the second derivative, and sketching a function from its stationary points.
+- `CALC.diff_applications`: Teaches, with the differentiating it needs, an optimal value of a function the question gives or the candidate builds from a figure or context, the greatest and least values on a closed interval (the ends included), and a rate of change.
+- `CALC.integration`: Integrating powers of x after simplifying, (px + q)ⁿ, p cos(qx + r) and p sin(qx + r), with the constant of integration.
+- `CALC.definite`: Teaches, with the integrating it needs, evaluating a definite integral with limits that are integers, radians, surds or fractions, and finding an unknown limit.
+- `CALC.areas`: Teaches, with the integrating it needs, the area between a curve and the x-axis (above and below it), and between a line and a curve or two curves, their intersections found when a quadratic gives them.
+- `CALC.diff_equations`: Finding a function from its rate of change dy/dx = f(x) and a point or an initial condition.
 
 CHALLENGING
-
-A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. A standard closed-interval check or graph sketch can be challenging, and a long standard procedure isn't.
 
 Usually not challenging:
 - Standard practised procedures: differentiating and integrating powers of x (negative/fractional included), tangents, cubic stationary points, standard areas above the x-axis, optimisation Part 2 once the function is given, completing the square, discriminant conditions (including their quadratic inequality), synthetic division and factorising cubics, composite and inverse functions, single log/exponential evaluations, given recurrence relations and limits, single graph transformations, straight-line equations (medians, altitudes, bisectors, intersections), standard circle centre/radius/tangent/intersection, single addition-formula/wave-function/double-angle quadratic trig equations, scalar product, and labelled 2D vector pathways.
@@ -83,7 +49,3 @@ Challenging (verified multi-year patterns and traps):
 - Trigonometry beyond a single formula: chained double-angle and addition identities, equations needing a common factor where dividing loses solutions (sin 2x = cos x), wave-function equations in radians or follow-up max/min/sketch/phase steps, chain-rule differentiation of trig composites, or exact non-calculator definite integrals of sin/cos with a coefficient of x.
 - Geometry and vectors with a twist: section/ratio division, unfamiliar 3D vector pathways, collinearity conclusions in words (common point and parallel vectors), m = tan θ where the given angle isn't to the positive x-axis, or circle equations from geometric conditions (touching circles, centre on an earlier line, through given points).
 - Calculus and algebra traps: greatest/least values on a closed interval (checking endpoints), areas partly below the x-axis, building an optimisation function from a figure or context (Part 1), definite integrals in radians, building a recurrence relation from context or explaining why a limit doesn't exist, and standalone quadratic inequalities or showing a quadratic factor has no real roots.
-
-A trap counts only where the part's marks turn on it and the part doesn't lead the candidate past it.
-
-THE QUESTION

@@ -5,7 +5,7 @@
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CLASSIFICATION_DIR, load_index, load_parts_index, is_mcq, catalogue, question_id, alternatives, load_paper_index
-import taxonomy
+import decision_prompt, taxonomy
 
 problems = []
 
@@ -24,6 +24,10 @@ def main():
         problem(f"relationships.json: no LaTeX or words for {c}")
     for c in sorted(shown - codes):
         problem(f"relationships.json: {c} is no taxonomy code")
+    try:
+        decision_prompt.course_sections()
+    except SystemExit as e:
+        problem(e)
     labelled = {}
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
         paper = os.path.basename(path)[:-len(".json")]

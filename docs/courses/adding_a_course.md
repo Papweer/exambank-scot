@@ -35,6 +35,7 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 | `classification/identical.json` | Questions set again: `{"merged": {dropped id: kept id}}` | hand | yes |
 | `additional.json` | Diagrams a paper offers again: `{question id: [{part, from, object, kind, line}]}`. `site/build.py` checks each | hand | yes |
 | `taxonomy.md`, `relationships.json` | The classification vocabulary; relationships as printed | hand | yes |
+| `decision.md` | Gemini Decision 2's instructions for the course ([decision.md](decision.md#the-prompt)) | hand | yes |
 | `moved.json` | Codes that have left the vocabulary, each with those that replaced it: `{"ODU.old": ["ODU.new"], "vectors": []}` | hand | yes |
 | `reports/prose.json` | Prose reports read by hand | hand | yes |
 | `course_reports.json`, `item_stats.json` | What the reports and item statistics say | `tools/reports.py`, `tools/itemstats.py` | yes |
@@ -188,7 +189,8 @@ again. A question merged in `identical.json` stops converting and keeps its old 
 The Python tools take `COURSE=<course>`, required. Tools, files and checks: [classification.md](classification.md).
 
 1. `taxonomy.md` from the specification: units (`### CODE — Name`), topics (``- `UNIT.topic` — Name``), `OFF`,
-   `SKILLS`; relationships, a code a line, with LaTeX or words in `relationships.json`.
+   `SKILLS`; relationships, a code a line, with LaTeX or words in `relationships.json`. `decision.md`: what each topic teaches and where one ends and
+   another begins.
 2. Course reports: `tools/reports.py`, prose reports by hand, `tools/itemstats.py`.
 3. `identical.json`, the newest kept.
 4. Each part's judged fields by hand in the classification files, each listed in `fixed` (`review_run.py read` prints

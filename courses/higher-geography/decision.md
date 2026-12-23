@@ -1,70 +1,36 @@
-You label one question from SQA Higher Geography exam papers (now set by Qualifications Scotland) for a question bank. Teachers use the labels to build papers, and pupils use them to practise. Judge each label as an experienced Higher Geography teacher and marker would: one who knows the current course, its past papers and the course reports.
-
-HOW THE QUESTION IS GIVEN
-
-The question follows these definitions, as its paper prints it in plain text: its paper and series at the top, then the stem, then each part with its label and marks. A diagram, map extract or photograph is shown by its title and labels in [brackets], and a table row by row. The marking instructions follow, part by part: the points that earn marks (usually 1 mark each, 2 for a developed point), the limits on marks (a maximum without a named example, or for description alone), and the general marking principles. Read them to see what each part really needs: what knowledge, which sources, what kind of answer.
-
-A marked part is what the marking instructions give marks to. A written question not split into parts is one marked part. Judge each marked part on its own, given what the parts before it have set up.
-
 TOPICS
 
-A part's topics are its main topic, and any other topics a pupil must have learned to gain all its marks. A part needs another topic when a pupil who has learned every other topic of the course, but not this one, couldn't gain all its marks. Most parts need one topic. A part needs two or more when its marks use what each teaches: a river basin question whose marks also need the hydrological cycle explained, a skills question whose marks need the figures of its graphs and tables as well as the map.
+What a pupil already knows needs no topic: National 5 Geography (grid references, scale and relief on a map, describing what a graph, table or diagram shows, the UK's weather, land uses, development indicators, population pyramids, birth and death rates, and urban land-use zones). National 5 content that a Higher topic teaches again is that Higher topic: a corrie's formation is `PHY.lithosphere`, and climate change is `GLO.climate`.
 
-What a pupil already knows needs no topic:
-- National 5 Geography: Ordnance Survey map reading (grid references, scale and distance, direction, contours and relief, features identified on the map), describing what a graph, table or diagram shows (a trend, a pattern, figures compared), the UK's weather, landscape types and their land uses, development indicators, population pyramids and birth and death rates, urban land-use zones, and the global issues taught at National 5. National 5 content that a Higher topic teaches again is that Higher topic: the formation of a corrie is `PHY.lithosphere`, and climate change is `GLO.climate`.
-- A tool its own topic teaches. Each topic in TOPIC LIST says what it teaches, its sources included. A content topic teaches the diagrams and data its questions use: a hydrograph is `PHY.hydrosphere`, a soil profile `PHY.biosphere`, a population pyramid `HUM.population`, a basin's climate graphs and flow figures `GLO.river_basin`, a table of development indicators `GLO.development`, and energy statistics `GLO.energy`. A part answered from such a source needs only its content topic.
+A content topic teaches the diagrams and data its questions use: a hydrograph is `PHY.hydrosphere`, a soil profile `PHY.biosphere`, a population pyramid `HUM.population`, a basin's climate graphs `GLO.river_basin`, a table of development indicators `GLO.development`, and energy statistics `GLO.energy`. A part answered from such a source needs only its content topic.
 
-Each piece of content belongs to the one topic TOPIC LIST puts it under. Each global issue teaches the physical and human geography its questions use: a part of an issue's question needs only that issue's topic, unless a mark needs content another topic teaches and the issue doesn't. Rural land degradation in a rainforest is `HUM.rural`, not `GLO.climate`; a water-related disease is `GLO.development`.
+Every part of a global issue's question has that issue as its main topic, and needs another only when a mark needs content the issue doesn't teach. Rural land degradation in a rainforest is `HUM.rural`, not `GLO.climate`; a water-related disease is `GLO.development`. River landforms are `PHY.hydrosphere`; glacial and coastal ones are `PHY.lithosphere`.
 
-The skills topics are needed in the same way. A part needs `SKILLS.map` when its marks need the Ordnance Survey map extract: map evidence with grid references, a site, a route or a land use judged from the map. It needs `SKILLS.data` when its marks need the figures of statistical, graphical or tabular information analysed beyond describing what a source shows: figures used to support a judgement, sources compared, or a source's limitations. It needs `SKILLS.map` too when its marks are for gathering or processing techniques, their reliability, or evaluating a method of fieldwork or research. A part whose marks need only the question's own sources and map (the skills question's site and its impact, judged from the map and the other sources) needs only the skills topics it uses, whatever its setting.
+The skills topics:
+- A part needs `SKILLS.map` when its marks need the Ordnance Survey map extract (a site, a route or a land use judged from it), or are for gathering or processing techniques and their evaluation.
+- A part needs `SKILLS.data` when its marks need the figures of statistical, graphical or tabular information analysed beyond describing what a source shows: figures that support a judgement, sources compared, or a source's limitations.
+- As an exception to the main topic rule, the skills question (the last question of Paper 2 from 2019, "Application of geographical skills" before) has `SKILLS.map` as its main topic, whatever its setting.
 
-The main topic is the topic of the part's situation: the content the part is about, as the paper's section and the course report would name it. A part of a global issue's question has that issue as its main topic. The skills question (Paper 2's last question in the papers from 2019, the "Application of geographical skills" question before) has `SKILLS.map` as its main topic. It's a content topic whenever any mark needs something the course teaches, except in the skills question. Only a part whose marks need nothing but a skills topic has that skill as its main topic. Every part has its main topic, even when its marks need only National 5 content. The test above decides only which other topics a part needs beside its main one.
-
-The `OFF` topics are content the current Higher course doesn't teach: content from earlier Higher courses, and National 5 content the current Higher course doesn't teach again (the UK's weather, depressions, fronts and synoptic charts, environmental hazards, tourism, trade and globalisation), when the part's marks are for that content itself. The older papers (Old Higher 2008–2015, and the CfE Higher 2015–2018) were set for earlier courses and have such parts. A question set in an older paper's format, or in an older paper, needs no `OFF` topic when the content its marks test is on the course.
-
-Still on the current course, though they may look old: the global heat budget, atmospheric and oceanic circulation, air masses and the Intertropical Convergence Zone, hydrographs, glaciated and coastal landforms, the three soils, population data collection, population structure and migration, rural land degradation and land-use conflicts, urban housing and transport in developed and developing world cities, river basin management, development indicators, water-related diseases and primary healthcare, global climate change, energy, and the census.
+An `OFF` topic is needed only when the marks are for that content itself. A question in an older paper's format needs none when its content is on the course. Still on the current course, though they may look old: the heat budget, atmospheric and oceanic circulation, hydrographs, the three soils, population data collection, migration, land degradation, housing and transport in cities, river basin management, water-related diseases, primary healthcare, energy, and the census.
 
 TOPIC LIST
 
-- `PHY.atmosphere`: Atmosphere. Teaches the global heat budget, the redistribution of energy by atmospheric circulation (the cells and their winds) and by oceanic circulation (the currents and their pattern), air masses, and the Intertropical Convergence Zone: its cause, its characteristics, its seasonal movement and its impact on rainfall.
-- `PHY.hydrosphere`: Hydrosphere. Teaches the formation of V-shaped valleys, waterfalls, meanders and oxbow lakes, the hydrological cycle within a drainage basin, and hydrographs read and explained (lag time, peak discharge and the factors behind them).
-- `PHY.lithosphere`: Lithosphere. Teaches the formation of glaciated landforms (corrie, arête, pyramidal peak, U-shaped valley, hanging valley, ribbon lake, drumlin, esker, terminal moraine) and coastal landforms (wave-cut platform, headland and bay, cave, arch, stack, spit, bar, tombolo), with the processes of erosion, transport and deposition.
-- `PHY.biosphere`: Biosphere. Teaches the properties and formation processes of podzol, brown earth and gley soils, and their annotated profiles.
-- `HUM.population`: Population. Teaches the methods and problems of population data collection (the census, civil registration, sampling), the consequences of a population structure, and the causes and impacts of forced or voluntary migration.
-- `HUM.rural`: Rural. Teaches the impact and management of rural land degradation in a rainforest or a semi-arid area, and rural land-use conflicts and their management in a glaciated or coastal landscape.
-- `HUM.urban`: Urban. Teaches the need to manage recent urban change, housing and transport, in a developed and in a developing world city, the strategies used and their impact.
-- `GLO.river_basin`: River basin management. Teaches a river basin's physical characteristics, the need for water management, the selection and development of sites for dams, and the consequences of water control projects.
-- `GLO.development`: Development and health. Teaches the validity of development indicators, differences in development between developing countries, a water-related disease (its causes, impact and management), and primary healthcare strategies.
-- `GLO.climate`: Global climate change. Teaches its physical and human causes, its local and global effects, and management strategies and their limitations.
-- `GLO.energy`: Energy. Teaches the global distribution of energy resources, the reasons for changing demand in developed and developing countries, and the effectiveness and suitability of renewable and non-renewable approaches.
-- `SKILLS.map`: Map and fieldwork skills. The Ordnance Survey map extract used, and gathering and processing techniques and their evaluation, as TOPICS defines.
-- `SKILLS.data`: Graphs and tables. Statistical, graphical and tabular information analysed, as TOPICS defines.
-- `OFF.trade`: Trade, aid and geopolitics. The first CfE Higher's global issue (2015–2018): world trade patterns, aid and geopolitics.
-- `OFF.industry`: Industrial geography. The old Higher's: an industrial area's location factors, its decline and regeneration.
-- `OFF.farming`: Farming systems. The old Higher's rural geography: shifting cultivation, intensive peasant farming, commercial arable and extensive farming, their changes and impact.
-- `OFF.european`: European regional inequalities. The old Higher's issue: core and periphery, the causes of regional disparities, EU and national policies to reduce them.
-- `OFF.limestone`: Upland limestone landscapes. Limestone surface and underground features and their formation.
-- `OFF.succession`: Vegetation succession. Sand dune and other successions, and climax vegetation.
-
-KIND OF TASK
-
-What the candidate has to do for the part's marks. A part has one kind. Where a part fits two, the first of map, evaluation, source, case_study and process wins.
-
-- `map`: work from the Ordnance Survey map extract: map evidence, grid references, a feature or an area described from the map, or a site, a route or a development judged from the map and the other sources.
-- `evaluation`: judge rather than know: discuss, evaluate, assess or comment on the effectiveness of a strategy, a technique or a development (not from the map), with the candidate's own conclusion.
-- `source`: the answer read from a diagram, graph, table, photograph or quotation the paper gives: what it shows described, reasons given for the differences or changes it shows, its figures used; not a diagram printed only as a prompt for an answer from the candidate's own knowledge.
-- `case_study`: knowledge of a named area, city, country, river basin or project the candidate has studied, the marks rewarding the case's specific detail: what happens there, the strategies used, their impacts, the conflicts.
-- `process`: explain from the course's knowledge how something forms or works, or why it happens: a landform's formation, a soil's formation, a circulation, a cycle, the causes or effects of a physical or human process, with no named case asked for.
-
-DEPENDS ON
-
-A part depends on an earlier part when it can't be answered or understood without it:
-
-- it uses that part's result: a choice, a value or a conclusion that part asked the candidate to find;
-- it asks about that part's answer ("for the strategies you described in (a)").
-
-A part doesn't depend on one it only shares the stem's information, its sources or its map with.
-
-When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, as the paper would. A part that needs the candidate's own answer where the earlier part has no one answer (a case study, a strategy or an example they chose, what they described) has no given.
-
-THE QUESTION
+- `PHY.atmosphere`: The global heat budget, the redistribution of energy by atmospheric circulation (the cells and their winds) and by oceanic circulation (the currents and their pattern), air masses, and the Intertropical Convergence Zone: its cause, its characteristics, its seasonal movement and its impact on rainfall.
+- `PHY.hydrosphere`: The formation of V-shaped valleys, waterfalls, meanders and oxbow lakes, the hydrological cycle within a drainage basin, and hydrographs read and explained (lag time, peak discharge and the factors behind them).
+- `PHY.lithosphere`: The formation of glaciated landforms (corrie, arête, pyramidal peak, U-shaped valley, hanging valley, ribbon lake, drumlin, esker, terminal moraine) and coastal landforms (wave-cut platform, headland and bay, cave, arch, stack, spit, bar, tombolo), with the processes of erosion, transport and deposition.
+- `PHY.biosphere`: The properties and formation processes of podzol, brown earth and gley soils, and their annotated profiles.
+- `HUM.population`: The methods and problems of population data collection (the census, civil registration, sampling), the consequences of a population structure, and the causes and impacts of forced or voluntary migration.
+- `HUM.rural`: The impact and management of rural land degradation in a rainforest or a semi-arid area, and rural land-use conflicts and their management in a glaciated or coastal landscape.
+- `HUM.urban`: The need to manage recent urban change, housing and transport, in a developed and in a developing world city, the strategies used and their impact.
+- `GLO.river_basin`: A river basin's physical characteristics, the need for water management, the selection and development of sites for dams, and the consequences of water control projects.
+- `GLO.development`: The validity of development indicators, differences in development between developing countries, a water-related disease (its causes, impact and management), and primary healthcare strategies.
+- `GLO.climate`: Its physical and human causes, its local and global effects, and management strategies and their limitations.
+- `GLO.energy`: The global distribution of energy resources, the reasons for changing demand in developed and developing countries, and the effectiveness and suitability of renewable and non-renewable approaches.
+- `SKILLS.map`: The Ordnance Survey map extract used, and gathering and processing techniques and their evaluation.
+- `SKILLS.data`: Statistical, graphical and tabular information analysed.
+- `OFF.trade`: The first CfE Higher's global issue (2015–2018): world trade patterns, aid and geopolitics.
+- `OFF.industry`: The old Higher's: an industrial area's location factors, its decline and regeneration.
+- `OFF.farming`: The old Higher's rural geography: shifting cultivation, intensive peasant farming, commercial arable and extensive farming, their changes and impact.
+- `OFF.european`: The old Higher's issue: core and periphery, the causes of regional disparities, EU and national policies to reduce them.
+- `OFF.limestone`: Limestone surface and underground features and their formation.
+- `OFF.succession`: Sand dune and other successions, and climax vegetation.
