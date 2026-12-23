@@ -98,14 +98,14 @@ web("a long list of units is under its sections' names", { at: "n5-history/brows
 });
 
 // 40 of the 248 questions ask an old course topic, 18 of them with parts still on the course
-// No question asks about Aesthetics or People in Design, or about Society in Impact, whose other topic is Environment
-web("every topic offered has questions, and a unit says how many before it's chosen", { at: "ah-design-and-manufacture/browse" }, async page => {
-  await page.click('[data-act="f-unit-open"][data-v="DES"]');
-  const topics = await page.locator('.b-unit[data-unit="DES"] label').allInnerTexts();
+// No question asks about Logic, or about Systems analysis, whose unit's only other topic is Energy
+web("every topic offered has questions, and a unit says how many before it's chosen", { at: "ah-engineering-science/browse" }, async page => {
+  await page.click('[data-act="f-unit-open"][data-v="DIGITAL"]');
+  const topics = await page.locator('.b-unit[data-unit="DIGITAL"] label').allInnerTexts();
   assert.ok(topics.length && topics.every(t => /[1-9]\d*$/.test(t.trim())), `each with its questions: ${topics}`);
-  const unit = page.locator('[data-act="f-unit"][data-v="IMP"]');
-  await page.click('[data-act="f-unit-open"][data-v="IMP"]');
-  await page.click('label:has([data-topic="IMP.environment"])');
+  const unit = page.locator('[data-act="f-unit"][data-v="SYS"]');
+  await page.click('[data-act="f-unit-open"][data-v="SYS"]');
+  await page.click('label:has([data-topic="SYS.energy"])');
   assert.equal(await unit.getAttribute("aria-checked"), "true", "all of its topics chosen is the unit chosen");
   await unit.click();
   assert.equal(await unit.getAttribute("aria-checked"), "false", "and one press clears it");
