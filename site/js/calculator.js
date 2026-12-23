@@ -26,7 +26,7 @@ const calcRoot = x => `<span class="calc-root"><svg viewBox="3 3.3 10 17.4" fill
 // with nothing over its symbol has the shape drawn exactly in the middle); gold what SHIFT gives, [what it draws, its name,
 // what it does], zoom and small the two's sizes once they have changed places; cap the words under an icon
 const calcKey = (label, name, does, { fs = 28, dy = 0, gold = null, zoom, small, cap = "", cls = "" } = {}) =>
-  `<button type="button" class="${cls}" data-key="${esc(does)}" aria-label="${esc(name)}"${gold ? ` data-alt="${esc(gold[2])}" data-name="${esc(name)}" data-gold="${esc(gold[1])}"` : ""} style="--fs:${fs};--dy:${dy}${zoom ? `;--zoom:${zoom}` : ""}${small ? `;--small:${small}` : ""}">${
+  `<button type="button" class="${cls}" data-key="${esc(does)}" aria-label="${esc(name)}"${gold ? ` data-alt="${esc(gold[2])}" data-name="${esc(name)}" data-gold="${esc(gold[1])}"` : ""}${CALC.off ? " disabled" : ""} style="--fs:${fs};--dy:${dy}${zoom ? `;--zoom:${zoom}` : ""}${small ? `;--small:${small}` : ""}">${
     gold ? `<small>${gold[0]}</small>` : ""}<span>${label}</span>${cap ? `<b>${cap}</b>` : ""}</button>`;
 function calcHtml() {
   const B = CALC_BOX, it = x => `<em>${x}</em>`, cap = (label, name, cls = "") => calcKey(label, name, name.toLowerCase(), { cap: name.toUpperCase(), dy: -11, cls });
@@ -59,6 +59,7 @@ function calcHtml() {
 // `seen` the one shown (past's length: none, a new one), draft the row left to look back at them. ins: the next thing typed takes in what is after the cursor
 // set: its settings; menu: the lists open over the calculation, each from a row of the one before (calcMenuKey); vars, fns: what
 // its letters and f(x) and g(x) stand for; fill: the one being typed, {name, was: the calculation left for it}; undo: what was there before the last change
+// off: why it can't be used here, shown instead (calcOff)
 const calcNew = () => { const row = []; return { row, in: row, i: 0, answer: null, as: "standard", error: "", ins: false, across: 0 }; };
 // A setting: its name, what it can be and what it is at first, all a Casio's; only those changed are stored
 const CALC_SETTINGS = {
@@ -77,7 +78,7 @@ const calcSettings = () => { const kept = store.get("calc-settings", {}); return
 const CALC_NONE = { x: 0, e: { p: 0, t: [] } };
 const calcMemory = () => { const { ans, vars = {} } = store.get("calc-memory", {}); return { ans: CM.kept(ans ?? CALC_NONE), vars: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, CM.kept(v)])) }; };
 const calcKeep = () => store.set("calc-memory", { ans: CM.keep(CALC.ans), vars: Object.fromEntries(Object.entries(CALC.vars).map(([k, v]) => [k, CM.keep(v)])) });
-const CALC = { ...calcNew(), set: calcSettings(), menu: [], shift: false, held: false, past: [], seen: 0, draft: null, fns: {}, fill: null, undo: null, ...calcMemory() };
+const CALC = { ...calcNew(), set: calcSettings(), menu: [], shift: false, held: false, past: [], seen: 0, draft: null, fns: {}, fill: null, undo: null, off: "", ...calcMemory() };
 const CALC_SLOTS = { frac: 2, mixed: 3, root: 1, nroot: 2, pow: 1, log: 2, e10: 1, abs: 1, rec: 1, diff: 2, int: 3, sum: 3 };
 const CALC_OF_X = new Set(["diff", "int", "sum"]);
 const CALC_IN_LINE = { frac: "⌟", mixed: "⌟", root: "√(", nroot: "ˣ√(", pow: "^(", e10: "⏨", log: "", abs: "Abs(", diff: "d/dx(", int: "∫(", sum: "Σ(" };   // what a key types in one line: log□ nothing, as on a Casio
@@ -215,11 +216,17 @@ function calcDo(does) {
   if (CALC.past === past && CALC.fill === fill && (!CALC.answer !== !answer || JSON.stringify(CALC.row) !== JSON.stringify(was.row))) CALC.undo = was;
   calcDraw();
 }
-const calcShifted = () => CALC.shift || CALC.held && !CALC.menu.length;   // (the SHIFT key's lasts for one key, the keyboard's Shift while it is held)
+const calcShifted = () => !CALC.off && (CALC.shift || CALC.held && !CALC.menu.length);   // (the SHIFT key's lasts for one key, the keyboard's Shift while it is held)
 function calcHold(held) {
   const was = calcShifted();
   CALC.held = held;
   if (calcShifted() !== was) calcDraw();
+}
+function calcOff(why) {                                    // (all that is on it is kept)
+  if (CALC.off === why) return;
+  CALC.off = why;
+  for (const b of $$(".calc [data-key]")) b.disabled = !!why;
+  calcDraw();
 }
 const calcPress = k => calcDo(() => calcPressed(k));
 function calcPressed(k) {
@@ -418,6 +425,7 @@ function calcRow(row, { on = false, spaced = false, before = "", dots = false } 
 }
 const calcMarked = row => CALC.set.mark === "Comma" ? row.map(k => k === "." ? "," : k) : row;
 function calcScreen() {
+  if (CALC.off) return `<p class="calc-why">${CALC.off}</p>`;
   if (CALC.menu.length) return calcMenuHtml();
   const { row, answer, as, error, past, seen, draft, set, fill } = CALC, line = calcInLine(), format = set.number, title = fill && (/[fg]/.test(fill.name) ? `${fill.name}(x)=` : `${fill.name}=`);
   let shown = answer ? [CM.show(answer, { as, format, line, mixed: set.fraction === "Mixed Number" })] : [];
@@ -439,7 +447,7 @@ function calcDraw() {
   screen.innerHTML = calcScreen();
   screen.classList.toggle("line", calcInLine());
   screen.classList.toggle("small", CALC.set.font === "Small Font");
-  $(".sr", el).textContent = $(".calc-item.on", el)?.textContent ?? $(".calc-out", el)?.ariaLabel ?? "";
+  $(".sr", el).textContent = $(".calc-item.on, .calc-why", el)?.textContent ?? $(".calc-out", el)?.ariaLabel ?? "";
   calcScroll();
 }
 function calcScroll() {                                    // what is typed made smaller where it is tall, or its answer would lie over it, then moved to show the cursor
@@ -489,7 +497,7 @@ document.addEventListener("keydown", ev => { if (calcShiftKey(ev) && !ev.target.
 document.addEventListener("keyup", ev => { if (calcShiftKey(ev) || !ev.shiftKey) calcHold(false); }, true);
 window.addEventListener("blur", () => calcHold(false));
 document.addEventListener("keydown", ev => {
-  if (!ev.target.closest?.(".calc") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (CALC.off || !ev.target.closest?.(".calc") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const { key } = ev, on = ev.target.closest("button");
   if (on && (key === "Enter" || key === " ")) return;
   const k = key === "Escape" && (CALC.menu.length || CALC.fill) ? "back" : ev.shiftKey && !CALC.menu.length && (key.length > 1 || !calcTyped(key)) ? calcGold(key, ev.code) : calcTyped(key);

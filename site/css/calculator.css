@@ -96,6 +96,9 @@
 .calc-num button > small { color: var(--calc-gold-num); }
 .calc-num button:last-child > small { color: inherit; }
 .calc small > svg { width: 1.05em; height: 1.05em; }
+/* on a non-calculator question (calcOff) */
+.calc > :not(.calc-grip) button:disabled { opacity: .4; cursor: default; }
+.calc-why { margin: auto; font-size: calc(34 * var(--u)); }
 /* SHIFT on: each key's two labels change places, and the keys with nothing under SHIFT fade */
 .calc.shifted .calc-shift { background: #f5c25e; box-shadow: 0 0 0 calc(3 * var(--u)) var(--calc-body), 0 0 0 calc(7 * var(--u)) #e0b355; }
 .calc.shifted :is(.calc-menu button:not(.calc-shift), :is(.calc-fn, .calc-num) button:not([data-alt])) > * { opacity: .45; }

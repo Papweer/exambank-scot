@@ -967,6 +967,8 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
     }
   });
   if (floats) { const el = winEl("calc"); if (el.parentElement !== work) work.append(el); }   // (never moved while it is dragged: that ends a finger's drag)
+  const asked = prShown();
+  calcOff(asked.length && asked.every(it => sectionOf(C.byId[it.id]) === "noncalc") ? `Non-calculator question${asked.length > 1 ? "s" : ""}` : "");
   calcFit();
   work.classList.toggle("wins", open.length > 0);
   work.classList.toggle("drags", open.length > 0 && prWide());

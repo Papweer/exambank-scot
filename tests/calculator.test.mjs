@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import fs from "node:fs";
-import { web, shows, reload, assert, PHONE } from "./site.mjs";
+import { web, shows, gone, until, visit, reload, assert, PHONE } from "./site.mjs";
 
 // The answers are those the fx-991CW+ UK's manual prints for the same calculation, or sums done by hand
 
@@ -456,6 +456,52 @@ web("the catalog, letters and f(x) are typed into a calculation, and letters are
   await type(page, "⏎␡");
   await pick(page, "function", "2");
   await reads(page, "3⏎", "g(3", "17");
+});
+
+// Higher Mathematics 2024: a calculator question, a non-calculator one and another calculator one
+const MIXED = "higher-mathematics/practice#s-AxJAwBAxC!!";
+const locked = async (page, why) => {                      // no key of it works, pressed or typed
+  await shows(page, "Non-calculator", ".calc-screen");
+  const face = await page.locator(".calc-screen").innerHTML();
+  await page.click('.calc [data-key="7"]', { force: true });
+  await page.click(".calc-screen");
+  await page.keyboard.press("8");
+  await page.keyboard.press("Shift");
+  assert.equal(await page.locator(".calc-screen").innerHTML(), face, why);
+};
+
+web("the calculator can't be used on a non-calculator question, and is as it was left on the next", { at: `${MIXED}1` }, async page => {
+  const box = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector(".calc").getBoundingClientRect(); return [x, y, width, height]; });
+  await open(page);
+  await reads(page, "1+2", "1+2");
+  await tap(page, "settings down");
+  const was = await box(), at = await menu(page);
+  await page.click('.pr-onebar [data-dir="1"]');
+  await locked(page, "at a non-calculator question");
+  assert.deepEqual(await box(), was, "where it was");
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Your marks");
+  await locked(page, "beside the marking scheme");
+  await page.click('[data-act="pr-calcgrip"]');
+  await locked(page, "docked");
+  await page.click(OPEN);
+  await gone(page, ".calc");
+  await page.click(OPEN);
+  await locked(page, "opened there");
+  await page.keyboard.press("ArrowRight");                 // (the page's own keys, though the calculator was clicked)
+  await until(page, () => document.querySelector(".calc-list"));
+  assert.deepEqual(await menu(page), at, "its menu still open");
+  await tap(page, "ac");
+  await page.click(".calc-screen");
+  await reads(page, "⏎", "1+2", "3");
+});
+
+web("a paper has the calculator unless all its questions are non-calculator", { at: `${MIXED}p` }, async page => {
+  await open(page);
+  await reads(page, "1+2⏎", "1+2", "3");
+  await visit(page, "higher-mathematics/practice#s-AwBAwC!!p");
+  await open(page);
+  await locked(page, "all non-calculator");
 });
 
 web("a long calculation and a tall one keep what is typed on a phone's screen", { at: SET, ...PHONE }, async page => {

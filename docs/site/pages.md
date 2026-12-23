@@ -635,6 +635,9 @@ as Casio's fx-991CW+ UK does in its Calculate app, with that calculator's settin
   large as the screen allows. Its handle only drags down: let go past `CALC_SHUT` px, or flicked, it slides off and closes, and otherwise it goes back
   (`calcDropped`). A tap on the handle closes it too, as does the button on its top
   right corner (`.calc-close`), which only a phone has. Opening the sheets closes it there, as the next question does.
+- **On a non-calculator question** (`noncalc`) it's disabled where it is (`calcOff`): its keys fade and its screen says why. What's typed, its
+  menus and its history are kept for the next calculator question. It can still be moved, docked, opened and closed, and the page's own
+  keys work though it has the focus. The marking scheme doesn't enable it. As a paper, it's disabled only if every question is non-calculator.
 
 What's typed and worked out:
 
