@@ -190,6 +190,40 @@ web("what is typed stays the same size once its answer is shown, and clear of it
   assert.ok(wide.clear && wide.whole, "a wide one is clear of its answer");
 });
 
+web("what is above or below the line is whole, and moves the line down to make room", { at: SET }, async page => {
+  await open(page);
+  const measure = () => page.evaluate(() => {              // (a digit's ink: about 0.36 em either side of its middle)
+    const ink = el => {
+      const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange(), at = { top: Infinity, foot: -Infinity };
+      while (texts.nextNode()) {
+        range.selectNodeContents(texts.currentNode);
+        const b = range.getBoundingClientRect(), mid = (b.top + b.bottom) / 2, half = 0.36 * parseFloat(getComputedStyle(texts.currentNode.parentNode).fontSize);
+        Object.assign(at, { top: Math.min(at.top, mid - half), foot: Math.max(at.foot, mid + half) });
+      }
+      return at;
+    };
+    const row = document.querySelector(".calc-in > .calc-row"), box = document.querySelector(".calc-in").getBoundingClientRect(), all = ink(row);
+    return { apart: [...row.querySelectorAll(".calc-frac")].every(f => ink(f.firstElementChild).foot < ink(f.lastElementChild).top), whole: all.top >= box.top && all.foot <= box.bottom, base: row.firstElementChild.getBoundingClientRect().bottom };
+  });
+  await type(page, "x");
+  const { base } = await measure();
+  await type(page, "^2");
+  assert.ok(Math.abs((await measure()).base - base) < 0.5, "a digit as a power moves nothing");
+  for (const keys of ["x^1f2", "x^2^1f2", "(1f2→)^3f4", "r2^1f2"]) {
+    await type(page, `␡${keys}`);
+    const at = await measure();
+    assert.ok(at.apart && at.whole, `${keys}: ${JSON.stringify(at)}`);
+    if (keys[0] === "x") assert.ok(at.base > base + 2, `${keys}: the line is no lower`);
+  }
+  for (const key of ["log", "shift nroot"]) {
+    await type(page, "␡");
+    await tap(page, key);
+    await type(page, "1f2");
+    const at = await measure();
+    assert.ok(at.apart && at.whole, `${key}: ${JSON.stringify(at)}`);
+  }
+});
+
 web("a mistake brings the calculation back with the cursor at it", { at: SET }, async page => {
   await open(page);
   await type(page, "14÷0*2⏎");

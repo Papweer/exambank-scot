@@ -639,8 +639,8 @@ What's typed and worked out:
 - **In one line** (Input/Output's `LineI` settings, `calcInLine`), a row has signs only: `⌟` for a fraction, `√(`, `ˣ√(`, `^(` and `⏨`
   for ×10□. `log□` types nothing. The calculation goes on to more lines, with its answer under it. The answer is a fraction only when
   fractions and no decimals were typed (a value's `typed`), and never has a root or π. The catalog leaves out what can only be drawn. SHIFT then `DEL` types over what's there.
-- **On the screen** (`calcRow`), a tall calculation is drawn smaller, and a long one moves sideways with the cursor. It keeps its
-  size once its answer is shown, unless the answer would lie over it (`calcScroll`).
+- **On the screen** (`calcRow`), what is tall in a power moves the line down to make room. A calculation taller than the screen is
+  drawn smaller, and a long one moves sideways with the cursor. It keeps its size once its answer is shown, unless the answer would lie over it (`calcScroll`).
 - **SHIFT** lasts for one key. Each key's two labels change places (`.shifted`); a key with nothing under SHIFT does its own job.
   The keyboard's Shift does the same for as long as it's held (`calcHold`), whether or not the calculator is selected, for clicks and for typing (`calcGold`): Shift and S is sin⁻¹.
   A character that Shift types, such as "(", "+" or "A", stays that character.

@@ -396,7 +396,7 @@ function calcRow(row, { on = false, spaced = false, before = "", dots = false } 
       case "mixed": return box(a) + frac(b, c);
       case "root": return root(a);
       case "nroot": return `<sup class="calc-index">${box(a)}</sup>${root(b)}`;
-      case "log": return `log<sub>${box(a)}</sub>${wrap(b)}`;
+      case "log": return `log<sub class="calc-base">${box(a)}</sub>${wrap(b)}`;
       case "abs": return wrap(a, "||");
       case "rec": return a.length ? calcRow(a, { ...how, before: "", dots: true }) : box(a);
       case "diff": return `<span class="calc-frac"><span>d</span><i></i><span>d<em>x</em></span></span>${wrap(a)}<span class="calc-bracket"${tall(Math.max(1.6, calcTallest(a)))}>|</span><sub class="calc-at"><em>x</em>=${box(b)}</sub>`;

@@ -23,9 +23,15 @@
 .calc-row .calc-root { position: relative; display: inline-block; height: auto; margin: 0 .02em; padding: 0 0 0 .5em; }
 .calc-row .calc-root > svg { position: absolute; left: 0; top: .04em; width: .52em; height: calc(100% - .08em); stroke-width: calc(2.6 * var(--u)); }
 .calc-row .calc-root > span { display: inline-block; margin: 0; padding: .05em .08em 0 .06em; border-top: calc(2.6 * var(--u)) solid; }
-.calc-row .calc-index { margin: 0 -.45em 0 0; font-size: .55em; vertical-align: .75em; }
-.calc-row .calc-up { margin-left: .06em; font-size: .62em; vertical-align: calc((var(--h, 1) - 1) * .9em + .62em); }
+/* a power and a root's index stand on their foot, and a logarithm's base hangs from its top, so that what is tall in one makes
+   the line taller: the empty ::before gives each its baseline there */
+.calc-row :is(.calc-up, .calc-index, .calc-base) { display: inline-flex; align-items: flex-end; line-height: 1.08; }
+.calc-row :is(.calc-up, .calc-index, .calc-base)::before { content: ""; }
+.calc-row .calc-index { margin: -.14em -.45em 0 0; font-size: .55em; vertical-align: .48em; }
+.calc-row .calc-up { margin: -.14em 0 0 .06em; font-size: .62em; vertical-align: calc((var(--h, 1) - 1) * .9em + .35em); }
+.calc-row :is(.calc-up, .calc-index):has(.calc-frac) { margin-top: .1em; }
 .calc-row sup:not([class]) { vertical-align: .62em; } .calc-row sub { vertical-align: -.35em; }
+.calc-row .calc-base { align-items: flex-start; margin-bottom: -.14em; vertical-align: .46em; }
 .calc-bracket { display: inline-block; transform: scaleY(var(--h, 1)); transform-origin: 50% 56%; }
 .calc-row .calc-at { font-size: .55em; line-height: 1.08; vertical-align: -1em; }
 .calc-int, .calc-sum { display: inline-flex; vertical-align: middle; line-height: 1; } .calc-sum { flex-direction: column; align-items: center; margin: 0 .06em; }
