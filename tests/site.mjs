@@ -154,10 +154,11 @@ export async function screen(page) {
 }
 
 // Fingers put down together, each drawn from one point to another, and lifted: real touches, which Playwright sends in
-// Chromium only (browser: "chromium").
+// Chromium only (browser: "chromium"). Each has its own time, a frame after the last, so a flick is one on a busy machine.
 export async function touches(page, fingers, steps = 4) {
   const cdp = await page.context().newCDPSession(page);
-  const send = (type, k) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] :
+  let timestamp = Date.now() / 1000;
+  const send = (type, k) => cdp.send("Input.dispatchTouchEvent", { type, timestamp: timestamp += .016, touchPoints: type === "touchEnd" ? [] :
     fingers.map(([[x1, y1], [x2, y2]], id) => ({ id, x: x1 + (x2 - x1) * k / steps, y: y1 + (y2 - y1) * k / steps })) });
   await send("touchStart", 0);
   for (let k = 1; k <= steps; k++) await send("touchMove", k);
