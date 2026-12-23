@@ -327,7 +327,6 @@ def write_questions(data, index, out, sheet, page, gone=(), missing=None):
             q["additional"] = extra[qid]
             raw += json.dumps(extra[qid]).encode()       # (its version with what it brings)
         e["v"] = version(raw)
-        q["meta"].pop("spec_notes", None)
         if letters := sorted(k[7:] for k in q.get("pieces", {}) if k.startswith("source:")):
             e["sources"] = letters                       # (and how tall they are together, pt: short ones shown one after
             e["sources_h"] = round(sum(q["pieces"][f"source:{n}"].get("h", 0) for n in letters))   #  another, app.js)
