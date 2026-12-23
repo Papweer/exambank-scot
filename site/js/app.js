@@ -128,7 +128,7 @@ function topicAlone(t) {
   return u && soloUnit(u) ? C.unit[u]?.name || name : C.topicNames[name] > 1 ? `${name} (${unitShort(u)})` : name;
 }
 const unitShort = u => C.unit[u]?.short || u;
-const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || (k === "formula" && !hasRels() ? "One-step calculation" : KIND_NAMES[k]) || capFirst(k);
+const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || KIND_NAMES[k] || capFirst(k);
 const hasRels = () => Object.keys(C.tax.formulas || {}).length > 0;   // (biology's and environmental science's courses have no relationships sheet)
 // The exam's section a question is from (the index's `section`, a key of the course's exam): multiple choice or written
 // in the sciences, without or with a calculator in Mathematics (its Paper 1 and Paper 2; its older papers allowed one).

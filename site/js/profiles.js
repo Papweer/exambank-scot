@@ -27,8 +27,8 @@ const CV_FIELDS = {
 };
 const CV_CUSTOM_W = 181;                                   // (a custom detail's box)
 
-const KIND_NAMES = { recall: "Recall", formula: "Use a relationship", graph: "Graph", calculation: "Calculation",
-                     explanation: "Explanation", experimental: "Experimental", open: "Open-ended" };
+const KIND_NAMES = { recall: "Recall", formula: "One-step calculation", graph: "Graph", calculation: "Longer calculation",
+                     explanation: "Explain", experimental: "Experiments", open: "Open-ended" };
 
 // A paper's supplementary sheets, a booklet of their own with its own cover, where its questions use any (bdRecipes):
 // Graphic Communication's layouts, AH Biology's passage
@@ -305,8 +305,8 @@ const FAMILIES = {
     commands: [["state", "State, name or identify"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain or justify"],
                ["discuss", "Discuss or evaluate"], ["compare", "Compare"], ["calculate", "Calculate"], ["draw", "Sketch, draw or annotate"],
                ["complete", "Complete"]],
-    kinds: { drawing: "Drawing", reading: "Read a drawing", procedure: "Procedure", calculation: "Calculation", analysis: "Analysis",
-             explanation: "Explanation", recall: "Recall", program: "Program" },
+    kinds: { drawing: "Draw", reading: "Read a drawing", procedure: "Procedure", calculation: "Calculate", analysis: "Analyse",
+             explanation: "Explain", recall: "Recall", program: "Program" },
     booklet: {
       ...IN_PAPER, ...both([BOTH_BOOK, SUPPS_BOOK]), sectionNames: false,
       cover: { answers: [FILL_IN, TOTAL_LINE, ["sections", "The sections", techSections], ...TECH_GC, PAPER_SHEETS, WRITE_HERE, INK_LINE, LEAVE_HERE], supps: SUPPS_COVER },
@@ -327,8 +327,8 @@ const FAMILIES = {
     commands: [["write", "Write or correct code"], ["design", "Design or refine"], ["complete", "Complete"],
                ["calculate", "Calculate or convert"], ["state", "State, name or identify"], ["describe", "Describe"],
                ["explain", "Explain or justify"], ["compare", "Compare"]],
-    kinds: { code: "Write code", design: "Design", testing: "Test and evaluate", trace: "Read code", analysis: "Analysis",
-             calculation: "Calculation", explanation: "Explanation", recall: "Recall" },
+    kinds: { code: "Write code", design: "Design", testing: "Test and evaluate", trace: "Read code", analysis: "Analyse",
+             calculation: "Calculate", explanation: "Explain", recall: "Recall" },
     booklet: {
       single: true, numbering: "throughout",               // (one booklet, its questions numbered on through the sections)
       ...both([{ ...BOTH_BOOK, pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] }]),
@@ -347,7 +347,7 @@ const FAMILIES = {
                ["state", "State or write down"], ["sketch", "Sketch or plot"], ["explain", "Explain or justify"],
                ["use", "Use a given method"]],
     kinds: { recall: "Recall", technique: "Standard technique", problem: "Problem solving", context: "In context", proof: "Proof",
-             graph: "Graphs and diagrams", explanation: "Explanation" },
+             graph: "Graphs and diagrams", explanation: "Explain" },
     rels: { group: "Formulae list", used: "From the formulae list" },
     booklet: {
       two: [
@@ -384,14 +384,14 @@ const FAMILIES = {
                ["evidence", "Give map evidence"], ["advantages", "Advantages and disadvantages"],
                ["discuss", "Discuss, evaluate or comment"], ["analyse", "Analyse"], ["suggest", "Suggest"],
                ["state", "Give, state or identify"]],
-    kinds: { map: "Map work", evaluation: "Evaluation", source: "Use a source", case_study: "Case study", process: "Explain a process" },
+    kinds: { map: "Map work", evaluation: "Evaluate", source: "Use a source", case_study: "Case study", process: "Explain a process" },
     booklet: { ...SOCIAL_BOOKLET, ...GEOGRAPHY_MS },
   },
   history: {
     commands: [["describe", "Describe"], ["explain", "Explain the reasons"], ["judgement", "To what extent / How important"],
                ["usefulness", "Evaluate the usefulness"], ["compare", "Compare"], ["fully", "How fully"],
                ["interpretations", "How much do sources reveal"], ["analyse", "Analyse or in what ways"]],
-    kinds: { describe: "Describe", explain: "Explain", judgement: "Short essay (judgement)", usefulness: "Usefulness of a source",
+    kinds: { describe: "Describe", explain: "Explain", judgement: "Judgement essay", usefulness: "Usefulness of a source",
              compare: "Compare", how_fully: "How fully", interpretations: "Interpretations", source_analysis: "Analyse a source", analyse: "Analyse" },
     booklet: { ...SOCIAL_BOOKLET, ...HISTORY_MS },
   },
@@ -400,7 +400,7 @@ const FAMILIES = {
                ["compare", "Compare or distinguish"], ["discuss", "Discuss, evaluate or analyse"], ["justify", "Justify"],
                ["calculate", "Calculate"], ["draw", "Draw"]],
     kinds: { read: "Read the material", recall: "Recall", describe: "Describe", explain: "Explain", compare: "Compare", discuss: "Discuss",
-             justify: "Justify", calculate: "Calculation", diagram: "Diagram" },
+             justify: "Justify", calculate: "Calculate", diagram: "Diagram" },
     ...WRITTEN_BOOKLETS,
   },
   social: {
@@ -413,7 +413,7 @@ const FAMILIES = {
   food_textiles: {
     commands: [["identify", "Identify, state or give"], ["describe", "Describe"], ["explain", "Explain"], ["evaluate", "Evaluate"],
                ["analyse", "Analyse"], ["calculate", "Calculate"]],
-    kinds: { recall: "Recall", describe: "Describe", explain: "Explain", evaluate: "Evaluate", analyse: "Analyse", calculate: "Calculation" },
+    kinds: { recall: "Recall", describe: "Describe", explain: "Explain", evaluate: "Evaluate", analyse: "Analyse", calculate: "Calculate" },
     ...WRITTEN_BOOKLETS,
   },
   expressive: {
@@ -426,14 +426,14 @@ const FAMILIES = {
   english: {
     commands: [["identify", "Identify"], ["summarise", "Summarise"], ["explain", "Explain"], ["analyse", "Analyse"],
                ["evaluate", "Evaluate"], ["discuss", "Discuss"]],
-    kinds: { understanding: "Understanding", analysis: "Analysis", link: "Link", evaluation: "Evaluation",
+    kinds: { understanding: "Understanding", analysis: "Analyse", link: "Link", evaluation: "Evaluate",
              comparison: "Compare the passages", wider_text: "Wider text", essay: "Critical essay" },
     ...WRITTEN_BOOKLETS,
   },
   languages: {
     commands: [["identify", "Identify or give"], ["describe", "Describe"], ["explain", "Explain"], ["suggest", "Suggest"],
                ["analyse", "Analyse"], ["evaluate", "Evaluate"], ["discuss", "Discuss"], ["translate", "Translate"], ["write", "Write"]],
-    kinds: { understanding: "Understanding", analysis: "Analysis", evaluation: "Evaluation", background: "The Roman world",
+    kinds: { understanding: "Understanding", analysis: "Analyse", evaluation: "Evaluate", background: "The Roman world",
              extended: "Extended response", translation: "Translation", writing: "Writing" },
     ...WRITTEN_BOOKLETS,
   },
