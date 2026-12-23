@@ -16,7 +16,7 @@ TOPIC LIST
 - `ARGUMENTS.structure`: Identifying premises and conclusions; presenting an argument in standard form.
 - `ARGUMENTS.validity`: Analysing simple arguments: identifying valid and invalid arguments.
 - `ARGUMENTS.fallacies`: Attacking the person, false dilemma, illegitimate appeal to authority, slippery slope, and others the papers set.
-- `KNOWLEDGE.tripartite`: The tripartite theory.
+- `KNOWLEDGE.tripartite`: Knowing how and knowing that; knowledge as justified, true belief (the tripartite theory).
 - `KNOWLEDGE.empiricism`: All knowledge of the world depends on experience (Locke's blank sheet of paper).
 - `KNOWLEDGE.rationalism`: Some knowledge gained through reason and innate ideas (Leibniz's block of marble).
 - `KNOWLEDGE.scepticism`: Sceptical arguments; infinite regress of justification.

@@ -1,0 +1,96 @@
+TOPICS
+
+The question's context names its part of the paper, and the topic is one of that part's unit. The topic is the key issue the question asks about: read what comes after "Explain the reasons why", "Describe" or "To what extent", and what the marking instructions credit. A question about a source has the topic of what the source is evidence of.
+
+Every question is on the current course. These rules decide between close topics:
+
+- Causes and events go with the key issue whose dates they fall in. A result belongs to the event it follows, not to the next issue.
+- Migration: why people came to Scotland is `MIGR.immigration` and what their lives were like is `MIGR.immigrants`; why Scots left is `MIGR.emigration` and what they did where they settled is `MIGR.abroad`.
+- The Great War: women's war work is `GWAR.economy`, other changes in women's lives are `GWAR.society`, and votes for women and the rent strikes are `GWAR.politics`.
+- The Three Kingdoms: Charles I's character, policies and court are `THREE.charles`; resistance to them, such as ship money, the prayer book and the Covenant, is `THREE.challenges`; anything from the Short Parliament on is `THREE.cromwell`.
+- The trade in enslaved people: capture, the "factories" and the Middle Passage are `SLAVE.triangular`; life, punishment and resistance on the plantations are `SLAVE.captives`; what sugar and the trade did for Britain and the islands is `SLAVE.caribbean`.
+- Nazi Germany: how Hitler became Chancellor and then dictator is `NAZI.rise`; terror, persecution and opposition are `NAZI.control`; the economy, the young and women are `NAZI.policies`.
+- Appeasement: what Hitler did and wanted is `APPEASE.nazi`; how Britain and France responded, and why, is `APPEASE.appeasement`. Anything after the Munich agreement is `APPEASE.final`.
+
+TOPIC LIST
+
+- `WARS.succession`: The death of Alexander III, the Treaty of Birgham, the death of the Maid of Norway, the appeal to Edward I, Norham, and the Great Cause between Bruce and Balliol.
+- `WARS.balliol`: Edward as overlord, King John's reign, the treaty with France, the sack of Berwick, Dunbar, and Balliol's defeat and Edward's control of Scotland.
+- `WARS.wallace`: Wallace's rebellion, Stirling Bridge and its effects, Wallace as Guardian, Falkirk, and his capture and death.
+- `WARS.bruce`: Bruce's ambitions, the killing of Comyn, his victory over Scottish opponents and the English, Bannockburn, the Declaration of Arbroath and the Treaty of Edinburgh-Northampton.
+- `MARY.early`: Scotland and its Church in the 1540s, the Rough Wooing, Mary's move to France and marriage there, and her claim to the English throne.
+- `MARY.reformation`: The growth of Protestantism, Wishart and Knox, the Lords of the Congregation, Mary of Guise, the Treaty of Edinburgh, and the Kirk under the regents and the young James VI.
+- `MARY.reign`: Mary's return to Scotland, her relations with Elizabeth, Moray and the nobles, Darnley, Riccio and Bothwell, and her abdication, escape and defeat at Langside.
+- `MARY.england`: Mary's imprisonment in England, the Catholic plots, and her trial and execution.
+- `UNION.relations`: Tension between Scotland and England: the Navigation Acts, wars, famine, the Darien Scheme, the Worcester incident, the Act of Security and the Aliens Act.
+- `UNION.arguments`: Reasons Scots supported or opposed the Union, and the attitudes of burghs, clergy and landowners.
+- `UNION.passing`: How the Scottish Parliament passed the Treaty: Queensberry, Hamilton, Fletcher, the Squadrone Volante, unrest, bribery and other reasons for the vote.
+- `UNION.impact`: The terms of the Treaty, its economic, political, religious and legal effects, and the causes of the 1715 Jacobite rebellion.
+- `MIGR.immigration`: Why Irish, Lithuanian, Jewish and Italian people came to Scotland, where they settled, and the effect of the Empire on Scotland's industry.
+- `MIGR.immigrants`: Immigrants' living conditions and work, their communities and religion, relations with Scots, and their effect on Scotland.
+- `MIGR.emigration`: Why Scots left: poverty, the Highland Clearances, emigration societies and government schemes, and the attraction of new lands.
+- `MIGR.abroad`: Where Scots settled, what life was like, and what they contributed to the Empire and their new countries.
+- `GWAR.front`: Recruitment, life in the trenches, battles and tactics, and weapons such as gas, tanks, machine guns, aircraft and artillery.
+- `GWAR.society`: The Defence of the Realm Act, rationing, propaganda, conscription and conscientious objectors, deaths, and changes in women's role.
+- `GWAR.economy`: War work, women's included, reserved occupations, the decline of heavy industry after the war, fishing and agriculture, and new industries.
+- `GWAR.politics`: The campaigns for women's suffrage, the rent strikes, the extension of the vote, and homes fit for heroes.
+- `MEDI.normans`: William's claim, Hastings, how he kept control, the Harrying of the North, castles, the feudal system, and the Normans in Scotland under David I.
+- `MEDI.henry`: Henry II's problems as king, his legal and administrative reforms, his quarrel with Becket and its results, and the Great Rebellion.
+- `MEDI.church`: The importance of religion and the Church in society, priests and monks, and saints, relics and pilgrimage.
+- `MEDI.decline`: The Black Death and its effects, the Peasants' Revolt, and the growth of towns and trade.
+- `THREE.political`: James VI and I's personality and rule, the Divine Right of Kings, the Union of the Crowns, and arguments with Parliament over money and religion.
+- `THREE.charles`: Charles I's character, court and early years, his Personal Rule, his policies on religion, politics, money and foreign affairs, and the Bishops' Wars.
+- `THREE.challenges`: Conflict with Parliament, Buckingham, Strafford, ship money and Hampden in England; Laud, the prayer book, the St Giles riot and the Covenant in Scotland.
+- `THREE.cromwell`: The Short and Long Parliaments, the steps to war, why people chose sides, the battles, the New Model Army, Cromwell, and the King's trial and execution.
+- `SLAVE.triangular`: How the trade was organised, its effects on British ports and African societies, the slave "factories", and the Middle Passage.
+- `SLAVE.caribbean`: Sugar and other plantation crops, British influence in the Caribbean, and the trade's effects on Britain's economy and on the islands.
+- `SLAVE.captives`: Living and working conditions on the plantations, punishments, other forms of slave labour, resistance, and owners' fear of it.
+- `SLAVE.abolition`: The abolitionists, Wilberforce, Clarkson and Equiano, their arguments and methods, the arguments for the trade, and why abolition succeeded.
+- `CHANGE.health`: Overcrowding, poor housing and disease, and improvements in housing, medicine, water supply and public health.
+- `CHANGE.industry`: Technology and working conditions in textile factories and coal mines, and the Factory and Mines Acts.
+- `CHANGE.transport`: Canals and their decline, the building of the railways, and the railways' effects on society and the economy.
+- `CHANGE.reform`: Peterloo, the radicals, Chartism, and the causes and effects of the 1832, 1867 and 1884 Reform Acts.
+- `MODERN.divided`: Poverty around 1900, self-help and voluntary help, the surveys of Booth and Rowntree, and changing attitudes.
+- `MODERN.liberal`: The Liberal reforms for the young, old, sick and unemployed, their reasons, and how successful they were.
+- `MODERN.wartime`: How bombing, rationing and evacuation changed attitudes to poverty, and the Beveridge Report and the Five Giants.
+- `MODERN.labour`: National Insurance and Assistance, the National Health Service, education, housing, nationalisation, and how successful Labour's reforms were.
+- `CRUS.knights`: Knights' role, training, weapons and equipment, castles, battle tactics and sieges.
+- `CRUS.first`: Why the First Crusade was called, why people joined, the People's Crusade, Emperor Alexius, the cities captured, and why it succeeded.
+- `CRUS.jerusalem`: The Crusaders' problems after the First Crusade, the Templars, Saladin, divisions among the Crusaders, Baldwin IV and Guy, Hattin, and the loss of Jerusalem.
+- `CRUS.third`: Richard I and Saladin, the siege of Acre, Richard's quarrel with Philip, and the negotiations.
+- `AMER.tension`: British authority, the Stamp Act and other taxes, colonists' resistance, the Boston Massacre, the Gaspee and the Boston Tea Party.
+- `AMER.independence`: The outbreak of war, Lexington, Concord and Bunker Hill, loyalists, and British sympathisers such as Burke and Paine.
+- `AMER.war`: How the war spread, the nature of the fighting, and soldiers' experience in both armies.
+- `AMER.victory`: Washington, the Continental Congresses, the Declaration of Independence, Saratoga, French help, Yorktown, and why Britain lost.
+- `USA.westward`: Manifest Destiny, why settlers went West, the problems of the journey, and homesteaders' lives.
+- `USA.civilwar`: Enslaved people's lives, attitudes to enslavement, relations between the states, the Republican Party, Lincoln's election, secession and the outbreak of war.
+- `USA.reconstruction`: Rights for Black Americans, the Freedmen's Bureau, the Black Codes, the Ku Klux Klan, and Southern reaction.
+- `USA.plains`: Conflict between settlers and Indigenous Americans, the reservations, Sand Creek and the Little Bighorn.
+- `NAZI.weimar`: The end of the war, the Treaty of Versailles, the Weimar Republic and its problems, the Spartacist Revolt, the Beer Hall Putsch, and hyperinflation.
+- `NAZI.rise`: Discontent with the Republic, the appeal of Hitler and the Nazis, the Depression, Hitler becoming Chancellor, the Reichstag fire, and taking full power.
+- `NAZI.control`: The Nazi state, the Gestapo and SS, intimidation, the treatment of Jews and other minorities, and opposition.
+- `NAZI.policies`: Nazi economic policies, militarism, youth movements and education, women, and the Nuremberg rallies.
+- `RUSS.imperial`: The Tsar's government, the Church, class divisions, backward farming and industry, the grievances of peasants and workers, and Russification.
+- `RUSS.first_revolution`: Revolutionary groups, the causes and events of the 1905 Revolution, Bloody Sunday, the Dumas and Stolypin's reforms.
+- `RUSS.february`: The effects of the First World War, Rasputin, the February Revolution, and the failure of the Provisional Government.
+- `RUSS.october`: Lenin's return, the April Theses, why the October Revolution succeeded, the Civil War and why the Bolsheviks won it.
+- `ITALY.power`: Weak governments, resentment of the Peace Settlement, the appeal of the Fascists, economic and social problems, the March on Rome, and opponents' mistakes.
+- `ITALY.policies`: Social controls, propaganda, the cult of Il Duce, youth policies, and the Fascist economy.
+- `ITALY.foreign`: Fascist aims abroad, Abyssinia, the Spanish Civil War, and relations with the Papacy, the League, Britain, France and Germany.
+- `ITALY.opposition`: The Fascist state, and how opposition was crushed by fear and intimidation.
+- `CIVIL.immigration`: Why people came to the USA, immigrants' experience, changing attitudes to them, and the end of the Open Door.
+- `CIVIL.separate`: The Jim Crow laws, lynching, the Ku Klux Klan, migration to the North, and Black Americans in the Second World War.
+- `CIVIL.campaigns`: The campaigns from Brown v Topeka and the bus boycott to Selma, Martin Luther King, the authorities' response, and the results.
+- `CIVIL.ghettos`: Life in Northern ghettos, the riots, Stokely Carmichael and Black Power, Malcolm X, the Nation of Islam and the Black Panthers.
+- `APPEASE.treaties`: The Treaty of Versailles and its effect on Germany, and the League of Nations: its aims, organisation, weaknesses, successes and failures.
+- `APPEASE.nazi`: Hitler's aims, rearmament, the Rhineland, the Anschluss, and the Czech crisis and Munich as steps in his policy.
+- `APPEASE.appeasement`: How Britain and France responded to Germany and why, Chamberlain, reaction in Britain, and how well appeasement worked.
+- `APPEASE.final`: The occupation of Czechoslovakia, the Polish guarantee, the Pact of Steel, the Nazi-Soviet Pact, the Polish crisis, and the end of appeasement.
+- `WORLD.expansion`: The invasion of Poland, Blitzkrieg, the fall of western Europe, Dunkirk, the Battle of Britain, and Operation Barbarossa up to Stalingrad.
+- `WORLD.japan`: Pearl Harbor, Singapore, the Doolittle raid, the Coral Sea, Midway, and prisoners of the Japanese.
+- `WORLD.occupied`: Nazi control of occupied countries, forced labour, the treatment of Jews and others, the camps, resistance and collaboration.
+- `WORLD.victories`: The Normandy landings, Market Garden, the Soviet advance on Berlin, Iwo Jima, Hiroshima, Nagasaki, and Japan's surrender.
+- `COLD.emergence`: Different political beliefs, suspicion and military rivalry, NATO and the Warsaw Pact, nuclear weapons, and the Korean War.
+- `COLD.flashpoints`: The Hungarian revolution, Berlin and the Wall, and the Cuban Missile Crisis: their causes, events and effects.
+- `COLD.vietnam`: Why the USA got involved in Vietnam, why it couldn't win, changing views at home, and the war's effects.
+- `COLD.relations`: Détente and its reasons, Mutually Assured Destruction, the cost of the arms race, SALT and other agreements, Glasnost and Perestroika.

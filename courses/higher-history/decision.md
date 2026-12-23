@@ -1,0 +1,119 @@
+TOPICS
+
+The question's context names its part of the paper, and the topic is one of that part's unit. The topic is the key issue the question asks about. An essay's title usually names one factor, such as the economy or a leader, and asks how important it was: the key issue is what the factor is said to have caused, not the factor.
+
+Every question is on the current course. These rules decide between close topics:
+
+- Why something happened and how well it worked are separate issues: why the Liberals passed reforms or how far they helped, why the Civil Rights campaign grew or what it won, why Britain became more democratic or how democratic it was.
+- Before and after power are separate: how the Nazis or the Fascists came to power, and how they stayed there.
+- For Germany and Italy to 1850, why nationalism grew, how far it had grown, and what stood in the way of unification are three topics. How unification came about is a fourth.
+- Appeasement: why Britain chose it is `APPEASE.appeasement`; whether it contained Germany and Italy is `APPEASE.containing`; judging the Munich agreement is `APPEASE.munich`.
+- The Great War: the rent strikes are `GWAR.society`; Red Clydeside, radicalism and the parties are `GWAR.politics`.
+- Migration: why Scots moved, within Scotland or abroad, is `MIGR.migration`; what they did in the Empire is `MIGR.emigrants`. How immigrants lived and were treated is `MIGR.immigrants`; what they added to Scotland, and what the Empire did for it, is `MIGR.effects`.
+
+TOPIC LIST
+
+- `WARS.succession`: The Guardians, the death of the Maid of Norway, the appeal to Edward I and Norham, and the Great Cause and Edward's decision.
+- `WARS.balliol`: Balliol's rule, Edward's overlordship, the Scottish response and alliance with France, and the subjugation of Scotland in 1296.
+- `WARS.wallace`: Scottish resistance, Wallace and Andrew Murray, Stirling Bridge, Falkirk, and continuing resistance to 1305.
+- `WARS.bruce`: Bruce's conflict with his Scottish opponents, Bannockburn, continuing hostilities, the Declaration of Arbroath, and the peace treaties of 1328.
+- `REFORM.reformation`: The weaknesses of the Catholic Church, the growth of Protestantism, relations with England and France, and the Reformation of 1560.
+- `REFORM.mary`: Mary's religious policy, her relations with her nobles, her gender and marriages, and her relations with England and France.
+- `REFORM.kirk`: James VI's and Andrew Melville's views of who should control the Kirk, and relations between Crown and Kirk to 1603.
+- `REFORM.impact`: Social, cultural, educational and economic change brought by the Reformation.
+- `UNION.relations`: Scotland's economic problems, famine, the Darien Scheme, and the incidents that worsened relations with England.
+- `UNION.arguments`: Religious, economic and identity arguments about Union, and the different attitudes in Scotland towards it.
+- `UNION.passing`: England's changing attitude, the debate over federal or incorporating union, the negotiations, and passing the Union in the Scottish Parliament.
+- `UNION.effects`: The Union's effects on agriculture, manufacture, trade and politics, Jacobite unrest included.
+- `MIGR.migration`: The push and pull factors that made Scots emigrate or move within Scotland.
+- `MIGR.immigrants`: The experience of Irish, Jewish, Lithuanian and Italian immigrants: work, housing, religion and relations with Scots.
+- `MIGR.emigrants`: What Scots did in Canada, Australia, New Zealand and India, and their effect on native societies.
+- `MIGR.effects`: Immigrants' contribution to Scottish society, economy and culture, and the effects of the Empire on Scotland.
+- `GWAR.front`: Why so many Scots volunteered, Loos and the Somme, and Scottish leadership in the war.
+- `GWAR.society`: Pacifism and conscientious objection, women's changing role, the rent strikes, and commemoration.
+- `GWAR.economy`: The war's effects on industry, agriculture and fishing, and post-war emigration.
+- `GWAR.politics`: Radicalism, Red Clydeside, the growth of the Labour Party in Scotland, and the Scottish Unionist Party.
+- `FEUDAL.society`: The role and importance of landowners, peasants, the king, knights and clergy in feudal society.
+- `FEUDAL.church`: The religious, political, social and economic roles of the secular and the regular Church.
+- `FEUDAL.david`: David I's successes and failures in religion, landholding, the army, law and the economy.
+- `FEUDAL.henry`: Why Henry II increased royal power: the nobility, the cost of war, the economy, law and order, and foreign influence.
+- `FEUDAL.john`: King John's attempts to increase his authority: the loss of Normandy, taxation, his personality, the nobility and the Church.
+- `FEUDAL.decline`: The Black Death, the Peasants' Revolt, the growth of towns and trade, and changing social attitudes.
+- `REVOL.james`: James's problems over politics, the Divine Right of Kings, religion, the law and money.
+- `REVOL.charles`: Charles I's policies in Scotland, the Prayer Book, the National Covenant and the Bishops' Wars.
+- `REVOL.civil_war`: James's legacy, religion, politics and money, and the actions of Charles and Parliament after 1640.
+- `REVOL.alternative`: Why no lasting government was found: Cromwell's dominance, the army, Parliament, foreign issues and unpopular laws.
+- `REVOL.settlement`: Why the Revolution Settlement came about: Charles II, James VII and II, religion, politics and Parliament.
+- `REVOL.changes`: What the Settlement changed in religion, law, politics and finance, and the loopholes it left.
+- `TRADE.development`: Why the trade grew: war, the Caribbean colonies, a shortage of labour, racist attitudes and religion.
+- `TRADE.economy`: The trade's importance to Britain's economy: tropical crops, navigation, manufacturing, industry, ports and merchants.
+- `TRADE.relations`: What shaped relations between owners and enslaved Africans: humanitarian, religious and financial concerns, fear of resistance, and racism.
+- `TRADE.africa`: The trade's effects in Africa: sellers and "factories", states built on it, societies destroyed, colonies, and African leaders' part in it.
+- `TRADE.obstacles`: What delayed abolition: St Domingue, the French Revolution, the trade's economic importance, propaganda and British governments.
+- `TRADE.abolition`: Why abolition succeeded in 1807: doubts about its economic value, enslaved Africans' resistance, war, the abolitionist campaign and Wilberforce.
+- `BRITAIN.democracy`: Why Britain became more democratic: industrialisation, pressure groups, examples abroad, party advantage and the First World War.
+- `BRITAIN.how_democratic`: How democratic Britain had become: the franchise, distribution of seats, corruption, membership of the Commons, the Lords, and women.
+- `BRITAIN.vote`: Why some women got the vote in 1918: changing attitudes, the Suffragists, the Suffragettes, war work and examples abroad.
+- `BRITAIN.liberal`: Why the Liberals passed reforms: the surveys of Booth and Rowntree, municipal socialism, national security, New Liberalism and the rise of Labour.
+- `BRITAIN.liberal_effect`: How far the Liberal reforms met the needs of the young, the old, the sick, the unemployed and the employed.
+- `BRITAIN.labour`: How far Labour's reforms tackled want, disease, squalor, ignorance and idleness.
+- `IRELAND.tension`: The Irish Cultural Revival, Republicanism, economic and religious differences, Redmond, and responses to the Home Rule Bill.
+- `IRELAND.war`: Irish attitudes to the war, the Easter Rising, the campaign against conscription, the decline of the Nationalist Party and the rise of Sinn Fein.
+- `IRELAND.treaty`: Obstacles to peace from 1918 to 1921: attitudes to British rule, the Dail, Ulster Unionists, the British government and the IRA.
+- `IRELAND.civil_war`: Why civil war broke out: the Anglo-Irish Treaty, the British government, divisions among republicans, Collins and De Valera.
+- `IRELAND.crisis`: Unionist power, cultural and political differences, economic issues, the IRA and civil rights in Northern Ireland.
+- `IRELAND.peace`: Obstacles to peace from 1968 to 1985: religious differences, British policies, terrorism, the British Army and the Irish government.
+- `CRUSADES.calling`: Why the Pope called the First Crusade: the threat to Byzantium, Islamic expansion, trade, church and state, and knights' aggression.
+- `CRUSADES.motives`: Why people of different classes went: religion, land, fame and riches, overpopulation and famine, and adventure.
+- `CRUSADES.success`: Why the First Crusade succeeded: the knights' power, divisions among the Islamic states, Byzantine aid and religious zeal.
+- `CRUSADES.jerusalem`: Why Jerusalem fell in 1187: Baldwin IV's death, divided Crusaders, few resources, Saladin, and Hattin.
+- `CRUSADES.third`: Why the Third Crusade ended as it did: Richard's and Saladin's fighting and diplomacy, and rivalry between the Crusaders.
+- `CRUSADES.decline`: How far the crusading ideal declined: coexistence, corruption, trade, the Fourth Crusade and Venice.
+- `AMERICA.resentment`: Why colonists resented Britain by 1763: the old colonial system, the Navigation Acts, George III, political differences and neglect.
+- `AMERICA.independence`: Why the colonists moved towards independence: taxation, the Boston Massacre, the punishment of Massachusetts, the fighting of 1775 and the Olive Branch Petition.
+- `AMERICA.opinion`: Views in Britain of the conflict: George III, Parliament, Burke, Chatham and Paine.
+- `AMERICA.global`: The French, Dutch and Spanish part in the war, the League of Armed Neutrality, and control of the seas.
+- `AMERICA.victory`: Why the colonists won: British military inefficiency, Washington, French entry, control of the seas, and local knowledge.
+- `AMERICA.impact`: The Revolution's political results: the Constitution, the Presidency, Congress, the Supreme Court and the experience of British rule.
+- `FRANCE.threats`: What threatened the Ancien Regime before 1789: finance, taxation, the royal family, the clergy and nobility, and the Third Estate's grievances.
+- `FRANCE.revolution`: Why revolution came in 1789: money, the Enlightenment, the American Revolution, the crisis of 1788 to 1789, and Louis XVI.
+- `FRANCE.monarchy`: Why constitutional monarchy failed: Louis XVI, the Civil Constitution of the Clergy, the National Assembly, the émigrés and war.
+- `FRANCE.terror`: Why the Terror happened: war, counter-revolution, rivalries, Robespierre and the Committee of Public Safety.
+- `FRANCE.consulate`: Why the Consulate was set up: the Constitution of 1795, instability, the army, Sieyès and Bonaparte.
+- `FRANCE.impact`: The Revolution's effects on peasants, urban workers, the bourgeoisie, the nobility and the clergy.
+- `GERMANY.nationalism`: Why nationalism grew: economic and cultural factors, military weakness, the French Revolution and Napoleonic Wars, and the Liberals.
+- `GERMANY.extent`: How far nationalism had grown by 1850: its supporters and opponents, the 1840s, the Frankfurt Parliament and its collapse.
+- `GERMANY.obstacles`: What prevented unification: divided nationalists, Austria, the princes, religion and the indifference of the masses.
+- `GERMANY.unification`: Why Germany was unified by 1871: Prussia's army and economy, Austria's decline, Bismarck and other countries.
+- `GERMANY.nazi_power`: Why the Nazis came to power: Weimar's weaknesses, Versailles, economic difficulties, Hitler's appeal and opponents' mistakes.
+- `GERMANY.nazi_rule`: Why the Nazis kept power: the totalitarian state, terror, propaganda, and economic and social policies.
+- `ITALY.nationalism`: Why nationalism grew: cultural and economic factors, military weakness, the French Revolution and Napoleonic Wars, and resentment of Austria.
+- `ITALY.extent`: How far nationalism had grown by 1850: its supporters and opponents, the rulers, the Papacy and the failed revolutions of 1848.
+- `ITALY.obstacles`: What prevented unification: economic and cultural differences, divided nationalists, Austria, the rulers and the indifference of the masses.
+- `ITALY.unification`: Why Italy was unified by 1870: Piedmont, Cavour, Garibaldi, Austria's decline and foreign powers.
+- `ITALY.fascist_power`: Why the Fascists came to power: weak governments, the Peace Settlement, Mussolini's appeal, social and economic divisions, and opponents' mistakes.
+- `ITALY.fascist_rule`: Why the Fascists kept power: the Fascist state, fear, propaganda, foreign policy, and economic and social policies.
+- `RUSSIA.security`: How secure the Tsarist state was: the Tsar, the army and Okhrana, the Church, Russification and political opposition.
+- `RUSSIA.revolution`: What caused the 1905 revolution: discontented workers and peasants, political problems, defeat by Japan and Bloody Sunday.
+- `RUSSIA.tsarism`: How well Tsarism was strengthened after 1905: the October Manifesto, the Duma, repression, Stolypin's reforms and the Fundamental Laws.
+- `RUSSIA.february`: Why the February Revolution happened: Nicholas II, Alexandra, discontented workers and peasants, and the First World War.
+- `RUSSIA.october`: Why the October Revolution succeeded: dual power, continuing the war, political discontent, land, and Lenin and the Bolsheviks.
+- `RUSSIA.civil_war`: Why the Reds won: their strengths, the Whites' disunity, Lenin, Trotsky and foreign intervention.
+- `USA.immigration`: Why attitudes to immigration changed in the 1920s: isolationism, fear of revolution, racism, and social and economic fears.
+- `USA.obstacles`: What stood in the way of civil rights to 1941: the law, prejudice, the Ku Klux Klan, lack of political influence and divisions.
+- `USA.crisis`: What caused the economic crisis: Republican policies, overproduction, weak banks, international problems and the Wall Street Crash.
+- `USA.new_deal`: How well the New Deal worked: Roosevelt and confidence, banking, agriculture, industry and society.
+- `USA.campaign`: Why the Civil Rights campaign grew after 1945: prejudice, Black servicemen's experience, organisations, Martin Luther King and other leaders.
+- `USA.movement`: How far the movement met Black Americans' needs by 1968: its organisations, King, federal policy, change achieved, and Black radicalism.
+- `APPEASE.aggression`: Why Germany and Italy were aggressive: the 1919 settlement, Fascist ideology, economic difficulties, the weak League and appeasement.
+- `APPEASE.methods`: How Germany and Italy pursued their aims: diplomacy, military action and threat, pacts, and Hitler and Mussolini.
+- `APPEASE.appeasement`: Why Britain chose appeasement: the economy, public opinion, lack of allies, military weakness and Chamberlain.
+- `APPEASE.containing`: How well British policy contained aggression: Abyssinia, the Rhineland, the Naval Agreement, non-intervention in Spain and the Anschluss.
+- `APPEASE.munich`: Arguments for and against the Munich agreement, for Czechoslovakia, Britain, Germany, France and the wider world.
+- `APPEASE.outbreak`: Why war came in 1939: changing British attitudes, the end of Czechoslovakia, relations with the Soviet Union, the Nazi-Soviet Pact and Poland.
+- `COLDWAR.emergence`: Why the Cold War began: tensions in the wartime alliance, the arms race, ideology, Germany and Korea.
+- `COLDWAR.eastern_europe`: How well the Soviet Union controlled Eastern Europe: de-Stalinisation, Poland, Hungary and Berlin.
+- `COLDWAR.cuba`: Why the Cuban Missile Crisis happened: Castro, US policy, Khrushchev's position and view of Kennedy, and the arms race.
+- `COLDWAR.vietnam`: Why the US lost in Vietnam: military difficulties, the North's strengths, the South's weaknesses, public opinion and isolation.
+- `COLDWAR.managing`: Why the superpowers tried to manage the Cold War: Mutually Assured Destruction, the lesson of Cuba, cost, surveillance and détente.
+- `COLDWAR.end`: Why the Cold War ended: Afghanistan, the failure of Communism, economic differences, Gorbachev and Reagan.
