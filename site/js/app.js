@@ -462,7 +462,8 @@ const suppShorter = s => suppShort(s).replace(/^Supplementary (\w)/, (_, c) => c
 // upright, its box the crop's shape turned. The pages zoom together in their frame, as a PDF reader's do (zoomview.js
 // frSheet). Over each page, its text where it has a layer (sheetText). A page that
 // is a large picture (an Ordnance Survey map) is drawn from a smaller copy until it is drawn larger (fullCheck).
-const sheetImg = (s, { src, full, text, crop: [x0, y0, x1, y1] }, k) => `<div class="sp-img" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">
+// Each box has its height before its picture loads, as a question's lines are placed and scrolled to by it (toLines)
+const sheetImg = (s, { src, full, text, crop: [x0, y0, x1, y1] }, k) => `<div class="sp-img" style="width: ${100 / (x1 - x0)}%; height: ${100 / (y1 - y0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">
   <img src="${src}"${full ? ` data-full="${full}"` : ""} alt="${text ? "" : `${esc(s.title)}, page ${k + 1}`}" loading="lazy">${text ? `<div class="sp-text" data-text="${text}"></div>` : ""}</div>`;
 // A large picture's copy gives way to the picture once it is drawn wider than the copy's pixels (zoomed in, full
 // screen), the picture swapped in when it has loaded: a map's 5-8 MB only for those who look closer

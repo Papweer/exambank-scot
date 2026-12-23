@@ -337,6 +337,99 @@ web("a paper's sources are told apart by the questions they are for", { at: "n5-
   assert.deepEqual(await names(), ["Q1–3 Passage", "Q4 Passage"], "a passage several questions share");
 });
 
+const finish = async page => { await page.click('[data-act="pr-finish"]'); await page.click('[data-dlg="1"]'); await page.waitForSelector(".pr-msdesk .sheet"); };
+
+// 2026 Questions 2, 3 and 7: Sources A and B, then Source C, then the next part's Sources A and B
+web("a paper's sources can be read as it is marked, and stay open or closed from question to question", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3~modern_2026_p1_q7!!p" }, async page => {
+  const names = () => page.locator('.pr-whead [role="tab"]').allInnerTexts(), sources = '[data-act="pr-sheet"][data-v="sides"]';
+  const sourceTabs = async () => (await names()).filter(n => /Source/.test(n));
+  await page.click('[data-act="pr-start"]');
+  await page.click(sources);
+  await shows(page, "Q3 Sources A and B", ".pr-whead");
+  await finish(page);
+  await still(page);
+  assert.deepEqual(await sourceTabs(), [], "the marking starts with the sources closed");
+  await page.click(sources);
+  await shows(page, "Sources A and B", ".pr-whead");
+  await page.waitForSelector(".pr-win .src-desk .sheet");
+  await still(page);
+  assert.deepEqual(await sourceTabs(), ["Sources A and B"], "the sources of the question being marked, and no others");
+  assert.ok((await names()).includes("Marking scheme"), "the marking scheme is still there");
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "Source C", ".pr-whead");
+  assert.deepEqual(await sourceTabs(), ["Source C"], "the next question's open in their place");
+  await page.click(sources);
+  await still(page);
+  assert.deepEqual(await sourceTabs(), [], "the button closes them");
+  await page.keyboard.press("ArrowRight");
+  await still(page);
+  assert.deepEqual(await sourceTabs(), [], "closed, they stay closed");
+});
+
+web("on a phone a paper's passage is a tap away as it is marked, and another goes back to the scheme", { at: "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2!!p", ...PHONE }, async page => {
+  const scheme = () => box(page, '.pr-win[aria-label="Marking scheme"]'), flip = () => page.tap('.pr-onefoot [data-act="pr-sheet"]');
+  await page.tap('[data-act="pr-start"]');
+  await finish(page);
+  await still(page);
+  assert.ok((await scheme()).shown, "the marking starts on the scheme");
+  await flip();
+  await page.waitForSelector(".pr-win .src-desk .sheet");
+  await still(page);
+  assert.ok(!(await scheme()).shown, "the passage is in the scheme's place");
+  await flip();
+  await still(page);
+  assert.ok((await scheme()).shown, "the same button goes back to the scheme");
+});
+
+web("on an iPad each question of a paper is marked with its scheme in front, its sources a tab beside it", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3!!p", viewport: { width: 1180, height: 708 } }, async page => {
+  const front = () => page.locator('.pr-whead [aria-selected="true"]').innerText();
+  await page.click('[data-act="pr-start"]');
+  await finish(page);
+  await page.click('[data-act="pr-sheet"][data-v="sides"]');
+  await still(page);
+  assert.equal(await front(), "Sources A and B", "the sources come to the front when asked for");
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "Source C", ".pr-whead");
+  assert.equal(await front(), "Marking scheme", "the next question starts on its scheme");
+});
+
+// 2026 Questions 1 to 3, about one passage
+web("a paper's passage is not highlighted while it is answered, and only for its question as it is marked", { at: "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2~modern_2026_p1_q3!!p" }, async page => {
+  const sources = '[data-act="pr-sheet"][data-v="sides"]';
+  const marked = () => page.locator(".pr-win:not(.behind) .ln-mark").evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(), v = el.closest(".zm-view, .pr-scroll").getBoundingClientRect(); return { top: el.style.top, seen: r.height > 0 && r.top >= v.top && r.top < v.bottom }; }));
+  await page.click('[data-act="pr-start"]');
+  await page.click(sources);
+  await page.waitForSelector(".pr-win .src-desk .sheet");
+  await still(page);
+  assert.deepEqual(await marked(), [], "nothing is highlighted in the paper");
+  await finish(page);
+  await page.click(sources);
+  await page.waitForSelector(".pr-win .ln-mark");
+  await still(page);
+  const first = await marked();
+  await page.keyboard.press("ArrowRight");
+  await page.click('[data-act="pr-tab"][data-v^="src:"]');
+  await until(page, was => (m => m && m.style.top !== was)(document.querySelector(".pr-win:not(.behind) .ln-mark")), first[0].top);
+  await still(page);
+  const second = await marked();
+  assert.ok(first[0].seen && second[0].seen, `each question's lines are in view: ${JSON.stringify([first, second])}`);
+  assert.ok(!second.some(m => first.some(f => f.top === m.top)), "Question 1's lines are not highlighted for Question 2");
+});
+
+// 2026 Paper 1 Question 3, about lines half way down the third page of its text
+web("a prescribed text opens at the lines asked about, however slowly its pages load", { at: "higher-latin/practice#s-~modern_2026_p1_q3!!1" }, async page => {
+  let load;
+  const held = new Promise(done => { load = done; });
+  await page.route("**/*", async route => { if (route.request().resourceType() === "image") await held; await route.continue(); });
+  await page.click('[data-act="pr-start"]');
+  await page.waitForSelector(".pr-win .ln-mark", { state: "attached" });
+  load();
+  await still(page);
+  await until(page, () => document.querySelector(".pr-win .ln-mark").parentElement.querySelector("img").naturalWidth);
+  const [mark, view] = [await box(page, ".pr-win .ln-mark"), await box(page, ".pr-win .zm-view")];
+  assert.ok(mark.top >= view.top && mark.bottom <= view.bottom, `the lines are at ${mark.top} to ${mark.bottom}, the text's window at ${view.top} to ${view.bottom}`);
+});
+
 web("a question's heading is on one line beside its marking scheme", { at: "higher-french/practice#s-~modern_2026_p2_q1!!1", viewport: { width: 1366, height: 768 } }, async page => {
   await page.click('[data-act="pr-start"]');
   await page.click('[data-act="pr-scheme"]');

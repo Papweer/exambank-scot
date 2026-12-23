@@ -516,8 +516,10 @@ carries them ([My library](#my-library)).
   shown and Your marks under it. A section's multiple choice is one step (`prSteps`): the question shown, with the
   answer grid beside it (`mcGridHtml`), a row of letters for each question, your answer red where it's wrong and the
   answer green. A question's number shows it. One not answered on screen has its letters, to give the answer written;
-  a tick-box question has its line, or Correct (`markedState`, `mcOk`). See the results is in place of End and Finish,
-  and the sheets are not offered.
+  a tick-box question has its line, or Correct (`markedState`, `mcOk`). See the results is in place of End and Finish.
+  The question's own sources and sheets have their button, closed at first; opened or closed, they stay so for the next
+  question (`suppClosed`), its scheme in front. On a phone they close with each question. The course's sheets and the
+  calculator are not offered.
 
 ### The results (`renderResults`)
 
@@ -675,8 +677,8 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
   of whose parts has `material` has it open.
 - **The lines a question names** (its `lines`, the parts drawn's) are marked on its passage with a highlighter band,
   on a sheet's pages or its extract, once the question is in (`lineBoxes`, `fillLines`, `fillSource`), and what scrolls
-  the passage brings the first a quarter of the way down (`toLines`): Practice's panel (the question shown, or every
-  question of a paper), Browse's window and the question's page in full screen.
+  the passage brings the first a quarter of the way down (`toLines`): Practice's panel (one at a time and marking, never
+  a paper being answered), Browse's window and the question's page in full screen.
 - **Drawn as printed** (`drawSource`), zooming as a question does.
 - **In a built paper** each question's sources print above it; one a part names (`part`) prints above that part and goes
   with it.

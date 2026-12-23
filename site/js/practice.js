@@ -72,9 +72,10 @@ const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = section => { const x = C.profile.exam?.[section]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
 const bySection = list => courseSections().flatMap(([k]) => list.filter(e => sectionOf(e) === k));   // (Section 1, then 2; Paper 1, then 2)
 const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : id?.startsWith("src:") ? sourceById(id) : C.sheets.find(s => s.id === id);
-// the sources and supplementary sheets of the questions on the screen: the one shown (one at a time), or the set's
-// (as a paper)
-const prShown = () => { const R = PR.run; return !R || state.arg !== "do" ? [] : (R.mode === "one" ? [R.items[R.i]] : R.items).filter(Boolean).map(it => ({ id: it.id, keep: withRevealed(it.id, it.parts) })); };
+const prSingle = () => PR.run.mode === "one" || marking(); // (one question on the screen, not a paper's pages)
+// the sources and supplementary sheets of the questions on the screen: the one shown (one at a time, or marking), or the
+// set's (as a paper)
+const prShown = () => { const R = PR.run; return !R || state.arg !== "do" && !marking() ? [] : (prSingle() ? [R.items[R.i]] : R.items).filter(Boolean).map(it => ({ id: it.id, keep: withRevealed(it.id, it.parts) })); };
 function ctxSupps() {                                      // (nums: the numbers, in the set shown, of the questions each is for)
   const seen = new Map();                                  // (a case study several share, one's copy: the
   const same = s => s.n === "case" ? `${s.paper}:${caseOf(C.byId[s.q])}` : s.id;   //  paper's, each question holding it)
@@ -347,20 +348,23 @@ const barName = s => s.title === "Relationships sheet" ? "Relationships" : s.tit
 const sheetBtn = (name, v, ic = "book") => btn(name, ic, { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${v}" aria-pressed="${winsOn(v)}" title="${esc(name)}"` });
 const sheetsBtn = () => winIds("all").length ? sheetBtn(C.sheets.length ? "Sheets" : paneName(ctxSupps()), "all") : "";
 const calcBtn = () => hasCalculator() ? sheetBtn("Calculator", "calc", "calculator") : "";
-const sheetBtns = () => C.sheets.map(s => sheetBtn(barName(s), s.id)).join("") + (ctxSupps().length ? sheetBtn(sidesName(ctxSupps()), "sides") : "");
+const sidesBtn = () => ctxSupps().length ? sheetBtn(sidesName(ctxSupps()), "sides") : "";
+const sheetBtns = () => C.sheets.map(s => sheetBtn(barName(s), s.id)).join("") + sidesBtn();
 // One at a time, a question's sources and supplementary sheets open with it (closed by hand, they stay closed for the set;
 // those that only set the scene stay closed, their button the tab), and those of the question before close. A phone shows
 // what is open in the question's place, so there each question opens with everything closed, its marking scheme too
+// (but not as a paper is marked)
 function suppFollow() {                                   // (open only on a set's own pages, where its buttons are: never over the
-  const R = PR.run, mine = ctxSupps();                     //  setup's, the results' or the marking's)
-  if (!R || R.finished || state.arg !== "do") { PR.wins = []; return; }
-  if (R.mode === "one" && state.mode === "phone") {
+  const R = PR.run, mine = ctxSupps();                     //  setup's or the results')
+  if (!prShowsQuestions()) { PR.wins = []; return; }
+  if (prSingle() && state.mode === "phone") {
     PR.wins = [];
-    if (schemeShown()) R.hid[R.items[R.i].id] = true;
+    if (!marking() && schemeShown()) R.hid[R.items[R.i].id] = true;
     return;
   }
   PR.wins = PR.wins.filter(id => !isSide(id) || mine.some(s => s.id === id));
-  if (R.mode === "one" && mine.length && !PR.wins.some(isSide) && !R.suppClosed && !mine[0].closed) winsAdd(winIds("sides"));
+  if (prSingle() && mine.length && !PR.wins.some(isSide) && !R.suppClosed && !mine[0].closed) winsAdd(winIds("sides"));
+  if (marking()) winToFront("ms");
 }
 
 // ---------- the setup ----------
@@ -456,7 +460,7 @@ function renderOne(main) {
   const prev = btn("Previous", "left", { attrs: `data-act="pr-go" data-dir="-1" data-i="${steps[s - 1]?.[0] ?? 0}" ${s ? "" : "disabled"}` });
   const next = !last ? btn("Next", "right", { kind: "primary", attrs: `data-act="pr-go" data-dir="1" data-i="${steps[s + 1][0]}" title="Next question (→)"` })
     : mark ? results("primary") : btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' });
-  const tools = mark ? fullBtn() + (last ? "" : results())
+  const tools = mark ? sidesBtn() + fullBtn() + (last ? "" : results())
     : `${sheetBtns()}${calcBtn()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}`;
   main.innerHTML = `<div class="pr-onepage" data-zarea><h1 class="sr">${mark ? "Marking" : "Practice"}: ${esc(R.name)}</h1>
     <div class="pr-runbar pr-onebar">${prev}
@@ -467,7 +471,7 @@ function renderOne(main) {
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
         <div class="pr-scroll" data-zarea tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
       ${C.byId[R.items[R.i].id].type === "mcq" ? `<div class="pr-answer" id="pr-answer">${answerHtml()}</div>` : ""}
-    </div><div class="pr-onefoot">${prev}<span class="pr-footmid">${mark ? "" : sheetsBtn() + calcBtn()}</span>${next}</div></div>`;
+    </div><div class="pr-onefoot">${prev}<span class="pr-footmid">${mark ? sidesBtn() : sheetsBtn() + calcBtn()}</span>${next}</div></div>`;
   winEls.delete("ms"); winEls.delete("mp");                // (drawn again with its question)
   drawDesks(main);
   $(".pr-gridrow[aria-current]", main)?.scrollIntoView({ block: "nearest" });
@@ -837,7 +841,7 @@ const schemeOpen = () => (marking() || state.arg === "do" && PR.run.mode === "on
 const rulesOpen = () => schemeOpen() && ownRules(C.q[PR.run.items[PR.run.i].id] || {});
 const winFront = g => PR.recent.find(id => g.includes(id)) ?? g[0];
 // the answer's column, for the styles (mcq, or grid as it is marked)
-const workCls = () => `${PR.run.mode === "one" || marking() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}`;
+const workCls = () => `${prSingle() ? C.byId[PR.run.items[PR.run.i].id].type === "mcq" ? marking() ? " grid" : " mcq" : "" : ""}`;
 // Where each kind of window goes (winAt, kept in the browser): the sections in order, each its tabs in order, the
 // closed in their places too, and the question ("q") a section among them, never shared. A kind is the scheme, a sheet
 // of the course or a question's first, second… sheet, so that the next question's go where these were put
@@ -903,6 +907,7 @@ function winsToggle(v) {
   if (winsOn(v)) return winsClose(winIds(v));
   if (state.mode === "phone" && v !== "calc") PR.wins = PR.wins.filter(id => id !== "calc");   // (it would cover them)
   winsAdd(winIds(v));
+  if (marking()) PR.run.suppClosed = false;                // (the next question's open too)
   renderWins();
 }
 function showScheme(on) {                                  // (hidden, the marks are kept)
@@ -916,7 +921,7 @@ const SCHEME_WINS = { ms: "Marking scheme", mp: "Marking principles" };
 function winEl(id) {                                       // a window, drawn unless it is as it was
   if (isCalc(id)) return calcEl(id);
   const s = SCHEME_WINS[id] ? null : sheetOf(id), was = winEls.get(id);
-  const key = s ? `${sheetNote(s)}<div class="pr-scroll">${sheetPages(s, prShown())}</div>` : `${id}:${PR.run.id}:${PR.run.i}`;
+  const key = s ? `${sheetNote(s)}<div class="pr-scroll">${sheetPages(s, prSingle() ? prShown() : [])}</div>` : `${id}:${PR.run.id}:${PR.run.i}`;
   if (was?._key === key) return was;
   was?.remove();
   const el = html(`<section class="panel pr-win" aria-label="${s ? esc(s.title) : SCHEME_WINS[id]}">${s ? key : id === "ms" ? schemeHtml() : rulesHtml()}</section>`).firstChild;
@@ -931,7 +936,7 @@ function renderWins({ still, dropped } = {}) {             // (still: nothing sl
   if (!work) return winEls.clear();
   winsSettle();
   if (work._open && !still && prWide() && !matchMedia("(prefers-reduced-motion: reduce)").matches) winsFrom ??= { parts: winsLook(work), dropped };
-  const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), paper = PR.run?.mode === "paper";
+  const groups = winGroups(), qAt = groups.findIndex(isQ), open = groups.flat().filter(id => id !== "q"), supps = ctxSupps(), paper = PR.run && !prSingle();
   const name = (id, tab) => { const s = SCHEME_WINS[id] ? { title: SCHEME_WINS[id] } : isCalc(id) ? { title: "Calculator" } : supps.find(x => x.id === id) || sheetOf(id);
     return isSide(id) ? (paper && s.nums ? `Q${numRanges(s.nums)} ${suppShorter(s)}` : suppShort(s)) : tab ? s.title.replace(/ sheet$/, "") : barName(s); };
   const kept = prWide() ? [] : [...C.sheets, ...supps].map(s => s.id);   // (closed, a sheet keeps its scroll and zoom: a wide page's slide restyles it)
@@ -1479,7 +1484,7 @@ document.addEventListener("click", ev => {
     case "pr-pause": { if (R.pausedAt) { R.paused += Date.now() - R.pausedAt; R.pausedAt = null; } else R.pausedAt = Date.now(); return tick(); }
     case "pr-finish": return dialog("Finish and mark?", `<p>You'll mark your answers against the marking scheme next${R.limit && elapsed() < R.limit ? `, with ${clock(R.limit - elapsed())} still on the clock` : ""}.</p>`,
       [["Keep going", "", null], ["Finish and mark", "primary", () => {
-        R.used = elapsed(); R.finished = true; R.i = 0;
+        R.used = elapsed(); R.finished = true; R.i = 0; R.suppClosed = true; PR.wins = [];
         for (const it of R.items) noteScore(it);
         go("practice", "mark");
       }]]);
