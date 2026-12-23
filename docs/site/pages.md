@@ -300,9 +300,9 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
 | Unit and topic | A tree. A unit counts questions picking it; a topic with none, in the bank or your own, is left out (`topicsOfUnit`). The off-course unit (`OFF`) exists only where a question is off the course (`readCourse`), and its count is what choosing it lists. Nine units or more (`UNITS_GROUPED`), each in one section of the exam, are under their sections' names (`unitSections`, `unitGroups`) | What it covers | Always (sidebar) |
-| Question type / Section / Calculator (`sectionHead`) | Chips | The question | Several sections, unless they find the same questions as the units (sidebar) |
+| Section / Calculator / Paper (`sectionHead`) | Chips | The question | Several sections, unless they find the same questions as the units (sidebar) |
 | Difficulty | Chips, info tip | The question | The course labels challenging (sidebar) |
-| Kind of question | Chips | The question | Several kinds, unless they find the same questions as the sections (last in sidebar) |
+| Question type (`kind`) | Chips | The question | Several kinds, unless they find the same questions as the sections (last in sidebar) |
 | Marks | Lowest and highest, two lists of the marks questions are worth. By the whole question, not its parts | The question | Always |
 | Years | Lowest and highest, two lists of the years there are papers for, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
 | Relationships used | Typeset chips, a column per unit, a find box | Along All filters' bottom | The course has relationships |

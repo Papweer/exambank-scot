@@ -72,7 +72,7 @@ the site's bar (none on a touch screen)
 │ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ─────────────────── Layout ▾ │ ┌ This question ▾ ──────┐
 │   typing, in its place: B I U x² x₂ │ √ Ω │ Aa ≡▾ ─────── Esc ends            │ │ Part (b)(i)    − 2 +  │
 └───────────────────────────────────────────────────────────────────────────────┘ │ Topic [Selecting … ▾] │
-┌ the sheets ───────────────────────────────────────────────────────┐            │ Kind  [Analysis    ▾] │
+┌ the sheets ───────────────────────────────────────────────────────┐            │ Type  [Analyse     ▾] │
 │ Question text   [the stem's sheet]                                │            │ ☐ Challenging         │
 │ (a) ↑ ↓ + ↳ ⋯   [(a)'s sheet]                                     │            │ More ⌄ Relationships  │
 │ Marking (a)     [the header and (a)'s marking row]                │            └───────────────────────┘

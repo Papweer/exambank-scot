@@ -52,6 +52,16 @@ The Python tools take `COURSE=<course>`, required.
 | `material` | question or part | the model or hand | the material open beside it, or a closed tab |
 | unit, topics, kind, relationships | question | from its parts (`labelsOf`) | Browse |
 
+Some fields have another name in the exported questions and on the site:
+
+| Classification | Exported question (`meta`) | Browse's address | On the site |
+|---|---|---|---|
+| `topic`, `secondary_topics`, `skills` | the same on a part, `topics` on a question | `topic` | Unit and topic |
+| `kind` | `kind` | `kind` | Question type |
+| `relationships` | `formulas` | `rel` | the course's word for them (`rels` in `profiles.js`) |
+| `challenging` | `challenging` | `hard` | Difficulty: Challenging or Normal |
+| `on_course` | `in_spec` | none | the off-the-course topics |
+
 A course may leave challenging out (`unlabelled`): `merge` drops it, `report` is silent, `challenging` refuses, and the
 site does not offer it.
 
@@ -81,8 +91,9 @@ What each label means and which codes it takes:
 
 `taxonomy.md` (`tools/taxonomy.py`):
 
-- `## Topics`: `### CODE — Name` units, ``- `UNIT.topic` — Name`` topics; `OFF` for content no longer on the course
-  (with `OFF.other`), `SKILLS` for skills beside content.
+- `## Topics`: `### CODE — Name` units, ``- `UNIT.topic` — Name`` topics; `OFF` for content no longer on the course,
+  each topic named for what it held (`OFF.other` only where a course has a remainder with no name), and `SKILLS` for
+  skills beside content.
   - A topic's name is what the site shows: everything before the first bracket. Before a colon or semicolon is the short
     name on cards and chips, the whole name in the filters.
   - The specification's wording goes in the bracket after the name, which the site does not show.
