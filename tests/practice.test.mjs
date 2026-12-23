@@ -191,6 +191,61 @@ web("languages' writing takes only its grid's marks, and a translation is marked
   await shows(page, "23 / 30");
 });
 
+// 2022 Paper 2 Question 1 (20 marks), then 2015 Paper 2 Question 3, whose (c) is 24
+web("every mark of a long question is on a phone's screen, in rows that line up", { at: "higher-geography/practice#s-~modern_2022_p2_q1~old_higher_2015_p2_q3!!1", ...PHONE }, async page => {
+  const lined = async (part, most) => {
+    const ns = await boxes(page, `[data-act="pr-pmark"][data-part="${part}"]`), [panel] = await boxes(page, ".pr-marks-panel");
+    assert.equal(ns.length, most + 1, "a number for every mark");
+    assert.ok(ns.every(b => b.left >= panel.left && b.right <= panel.right), `the last ends at ${Math.max(...ns.map(b => b.right))} of ${panel.right}`);
+    assert.ok(ns.every(b => b.width >= 28), `one is ${Math.min(...ns.map(b => b.width))} px wide`);
+    for (let k = 11; k <= most; k++) assert.ok(Math.abs(ns[k].left - ns[k - 10].left) <= 1 && ns[k].top >= ns[k - 10].bottom, `${k} is under ${k - 10}`);
+  };
+  await page.tap('[data-act="pr-start"]');
+  await page.tap('[data-act="pr-scheme"]');
+  await page.tap('[data-act="pr-mfold"]');
+  await settled(page);
+  await lined("q", 20);
+  await mark(page, { q: 20 }, "tap");
+  await shows(page, "20 / 20", ".pr-marks-panel");
+  await page.tap('.pr-onefoot [data-dir="1"]');
+  await page.waitForSelector('[data-act="pr-star"][data-id="old_higher_2015_p2_q3"]', { state: "attached" });
+  await page.tap('[data-act="pr-scheme"]');
+  await settled(page);
+  await lined("c", 24);
+});
+
+// 2022 Paper 2 Question 1
+web("a long question's marks stay on one line where there is room", { at: "higher-geography/practice#s-~modern_2022_p2_q1!!1" }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await page.click('[data-act="pr-scheme"]');
+  await settled(page);
+  const ns = await boxes(page, ".pr-num");
+  assert.equal(ns.length, 21, "a number for every mark");
+  assert.ok(ns.every(b => Math.abs(b.top - ns[0].top) <= 1), "on one line");
+});
+
+// 2026 Paper 1 Question 1 (3, 3, 6, 6 and 4 marks), then 2014 Paper 1 Question 1, whose argument's 10 marks are in bands
+web("an essay's marks are all in view on an iPad, and none is cut off on a phone", { at: "higher-history/practice#s-~modern_2026_p2_q1~old_higher_2014_p1_q1!!1", ...IPAD }, async page => {
+  await page.tap('[data-act="pr-start"]');
+  await page.tap('[data-act="pr-scheme"]');
+  await settled(page);
+  const [panel] = await boxes(page, ".pr-marks-panel"), bars = await boxes(page, ".pr-nums");
+  assert.equal(bars.length, 5, "a bar for each criterion");
+  assert.ok(bars.every(b => inside(b, panel)), `the last ends at ${bars.at(-1).bottom} of ${panel.bottom}`);
+  await mark(page, { c1: 2, c5: 4 }, "tap");
+  await shows(page, "6 / 22", ".pr-marks-panel .panel-head");
+  await page.setViewportSize(PHONE.viewport);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector('[data-act="pr-star"][data-id="old_higher_2014_p1_q1"]', { state: "attached" });
+  await page.tap('[data-act="pr-scheme"]');
+  await page.tap('[data-act="pr-mfold"]');
+  await settled(page);
+  for (const [k, bar] of (await boxes(page, ".pr-nums")).entries()) {
+    assert.ok(bar.left >= 0 && bar.right <= PHONE.viewport.width, `bar ${k + 1} ends at ${bar.right}`);
+    assert.ok(bar.height < 50, `bar ${k + 1} is on one line: ${bar.height} px`);
+  }
+});
+
 // 2026 Paper 2 Questions 1 and 2
 web("the marks fold away to leave the scheme the window, and stay as they were", { at: "higher-physics/practice#s-A1BA1C!!1" }, async page => {
   await page.click('[data-act="pr-start"]');

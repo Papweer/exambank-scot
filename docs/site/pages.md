@@ -480,9 +480,11 @@ carries them ([My library](#my-library)).
     them to one line, their total and Full marks, on a phone folded to start with (`marksOpen`).
 - **Marks** go part by part, a joined bar of numbers (`numsHtml`), with Full marks (F while the scheme is shown). The
   parts go down as many columns as fit, each as wide as the question's longest bar, with the total under them
-  (`partsMarkHtml`). A series' `halves` goes in halves.
-- **An essay** with `criteria` has a bar per criterion, named, the names in a column (`markParts`: parts `c1`…; one
-  criterion is the question's own `q`). A criterion's `bands` split its bar into a short bar per band (`bandsOf`).
+  (`partsMarkHtml`). A series' `halves` goes in halves. A bar too long for the panel goes in rows of ten, 11 under 1
+  (`practice.css`, the `marks` container).
+- **An essay** with `criteria` has a bar per criterion (`markParts`: parts `c1`…; one criterion is the question's own
+  `q`), each name over its bar, as many side by side as fit (`.named`), with the total in the panel's heading. A
+  criterion's `bands` split its bar into a short bar per band (`bandsOf`).
 - **Languages' marks.** A question with `pegs` has only those marks on its bar (`markSteps`). One with `units`, a
   translation, has a bar per unit ("Unit 1"…), in the parts' columns.
 - **An either/or question** is worth one alternative's marks (`partsMarks`). Every alternative has its bars, and the

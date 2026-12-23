@@ -562,9 +562,9 @@ function totalHtml(i) {
   return `<span class="pr-mark-label">Total</span> ${got == null ? `<span class="dim">– / ${itemMarks(it)}</span>` : `<b>${markStr(got)}</b> <span class="dim">/ ${itemMarks(it)}${open ? ` · ${plural(open, "part")} not marked` : ""}</span>`}`;
 }
 function partsMarkHtml(i) {                                // one at a time: each part's mark, in a panel under the scheme
-  const ps = markParts(PR.run.items[i]), most = of => Math.max(...ps.map(of));
-  return `<div class="pr-pmarks${ps.some(p => p.name) && !C.byId[PR.run.items[i].id].units ? " named" : ""}" style="--nums:${most(p => markSteps(i, p).length)};--chars:${most(p => markName(p).length)}"><div class="pr-parts">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${esc(markName(p))}</span>${numsHtml(i, p)}</div>`).join("")}</div>
-    ${ps.length > 1 ? `<div class="pr-pmark pr-total" id="pr-total-${i}">${totalHtml(i)}</div>` : ""}</div>`;
+  const ps = markParts(PR.run.items[i]), most = of => Math.max(...ps.map(of)), named = ps.some(p => p.name) && !C.byId[PR.run.items[i].id].units;
+  return `<div class="pr-pmarks${named ? " named" : ""}" style="--nums:${most(p => markSteps(i, p).length)};--chars:${most(p => markName(p).length)}"><div class="pr-parts">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${esc(markName(p))}</span>${numsHtml(i, p)}</div>`).join("")}</div>
+    ${ps.length > 1 && !named ? `<div class="pr-pmark pr-total" id="pr-total-${i}">${totalHtml(i)}</div>` : ""}</div>`;
 }
 function setPartMark(i, part, v) {
   const R = PR.run, it = R.items[i], m = R.pgot[it.id] ||= {};

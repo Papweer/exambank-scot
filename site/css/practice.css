@@ -180,34 +180,44 @@ body.pr-dragging, body.pr-dragging * { cursor: grabbing !important; }
 .pr-gridrow[aria-current] .pr-gridnum { border-color: var(--accent); }
 .pr-gridmark { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 /* marks, part by part: one joined bar of numbers from 0, filled from the left up to your mark in its colour */
-.pr-nums { --mark-c: var(--accent); --mark-on: var(--on-accent); display: inline-flex; max-width: 100%; }
+.pr-nums { --mark-c: var(--accent); --mark-on: var(--on-accent); display: inline-flex; grid-template-columns: repeat(11, minmax(0, var(--num))); row-gap: 4px; max-width: 100%; }
 .pr-nums[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--base); }
 .pr-nums[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--base); }
 .pr-nums[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--base); }
 .pr-nums[data-off="true"] { opacity: .5; filter: grayscale(1); }   /* (an either/or's alternative not counted: still there to mark) */
-.pr-num { flex: 1 1 auto; min-width: 22px; width: var(--num); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--surface0); border-radius: 0;
+.pr-num { flex: 1 1 auto; min-width: 22px; width: var(--w, var(--num)); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--surface0); border-radius: 0;
           background: var(--base); color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s, border-color .12s; }
+.pr-num:nth-child(10n + 11) { border-radius: 0 var(--turn, 0) var(--turn, 0) 0; }
+.pr-num:nth-child(10n + 12) { --line: var(--seam); grid-column: 2; border-radius: var(--turn, 0) 0 0 var(--turn, 0); }
 .pr-num:first-child { margin-left: 0; border-radius: var(--r-btn) 0 0 var(--r-btn); }
-.pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
+.pr-num:last-child { border-top-right-radius: var(--r-btn); border-bottom-right-radius: var(--r-btn); }
 .pr-num:hover { position: relative; z-index: 1; border-color: var(--overlay1); }
 .pr-num[data-fill="true"] { position: relative; z-index: 1; background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
-.pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--base) 80%, transparent); }   /* (a light line between the marks) */
+.pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset var(--line, 1.5px) 0 0 color-mix(in srgb, var(--base) 80%, transparent); }   /* (a light line between the marks) */
 .pr-nums.halves .pr-num { min-width: 20px; padding: 0 3px; }   /* (half marks: twice as many numbers) */
 .pr-nums.banded { display: flex; flex-wrap: wrap; gap: 6px; }   /* (an essay's bands: a short bar each, a gap between) */
-.pr-band { display: inline-flex; }
-.pr-nums.banded .pr-num { flex: none; }
+.pr-band { display: inline-flex; max-width: 100%; }
+.pr-nums.banded .pr-num { flex: 0 1 auto; }
 .pr-mark-label { font-weight: 600; }
 /* down columns as wide as the longest bar (--nums: its numbers; --chars: the longest name's letters), the total under them */
-.pr-pmarks { --num: calc(var(--ctl-sm) + 4px); --name: calc(var(--chars) * 1ch); flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
+.pr-pmarks { --num: calc(var(--ctl-sm) + 4px); --name: calc(var(--chars) * 1ch); container: marks / inline-size; flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 .pr-parts { columns: calc(var(--name) + 10px + var(--nums) * var(--num)); column-gap: 20px; margin-block: -3px; }
 .pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .pr-parts > .pr-pmark { break-inside: avoid; padding-block: 3px; }
-.named > .pr-parts { columns: auto; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: end; margin: 0; }   /* (criteria: names in a column, the bars' 0s lined up) */
-.named > .pr-parts > .pr-pmark { display: contents; }
-.named .pr-plabel { min-width: 0; padding-bottom: 5px; }
-.named .pr-nums { justify-self: start; }
 .pr-plabel { min-width: var(--name); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-total { font-variant-numeric: tabular-nums; }
+/* criteria: each name over its bar, as many side by side as fit, their total in the panel's heading */
+.named { --num: 30px; }
+.named > .pr-parts { columns: auto; display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0; }
+.named .pr-pmark { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 3px; max-width: 100%; padding: 0; }
+.named .pr-plabel { min-width: 0; font-size: 13px; line-height: 17px; }
+.named .pr-nums.banded { gap: 4px; }
+.pr-marks-panel:has(.named) .pr-mtotal { display: inline; }
+.pr-marks-panel:has(.named) .pr-opt { display: none; }
+/* a bar whose numbers would be under about 28px wide: rows of ten, 11 under 1 */
+@container marks (max-width: 475px) { .pr-nums:has(> :nth-child(14)) { display: grid; --w: auto; --turn: var(--r-btn); --seam: 0px; } }
+@container marks (max-width: 590px) { .pr-nums:has(> :nth-child(18)) { display: grid; --w: auto; --turn: var(--r-btn); --seam: 0px; } }
+@container marks (max-width: 730px) { .pr-nums:has(> :nth-child(22)) { display: grid; --w: auto; --turn: var(--r-btn); --seam: 0px; } }
 
 /* ---------- a paper: its bar, the clock in the corner ---------- */
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
