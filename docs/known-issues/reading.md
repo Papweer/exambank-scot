@@ -39,8 +39,6 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
 
 ## Furniture and faces in figures
 
-- A sentence just above a scheme's first table goes with the table's titles: Higher Drama's "The play must be different
-  from the selected text in Sections 1 and 2." (Q7, 2019 and 2021 to 2024).
 - A table's own titles read as a scheme's column titles go with the furniture: the modern languages' grids of pegged
   marks lose their header row ("Mark | Content | Accuracy | Language resource"), old Higher French 2016's its
   drawings too, and AH History's essay grid "Mark range" on its second page on. A fix must keep Higher History's and old Higher Chemistry's, which their questions' scheme heads show.

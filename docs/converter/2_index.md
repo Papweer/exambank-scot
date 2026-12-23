@@ -534,7 +534,8 @@ shading; null where none. With no header marked, a wordless shaded band ending a
 `scheme.head`.
 
 **No row runs on into the next question's head** (`clearHeads()`): regions end where another question's head begins
-inside them.
+inside them. A scheme also ends at a section heading (`sectionHeads()`) printed over the next question's header, so
+the introduction between the two is in no question's scheme (Higher Drama's "Section 3 — Performance analysis").
 
 ### A scheme's columns
 

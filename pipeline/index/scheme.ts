@@ -16,7 +16,7 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { Furn } from "../measures/furn.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import { empty, inkTop, inNotes, linesOf, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { empty, inkTop, inNotes, linesOf, rowRuleAbove, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { alternativesOf } from "./labels.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
@@ -85,13 +85,18 @@ function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] 
 /** the first fifteen words of a page, in reading order */
 const opening = (pg: IxPage) => textWords(pg).sort((a, b) => Math.round(a.box[1] / 4) - Math.round(b.box[1] / 4) || a.box[0] - b.box[0]).slice(0, 15).map((w) => w.text).join(" ");
 
-/** the first section heading ("Section C", "Section C: Animal Behaviour") at a line's start after a place, or null */
+/** a page's section headings ("Section C", "Section C: Animal Behaviour"), each at a line's start, top to bottom */
+function sectionHeads(pg: IxPage): IxWord[] {
+  const ws = textWords(pg);
+  return ws.filter((w) => /^section$/i.test(w.text) && w.box[0] < pg.w * 0.16
+    && !ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])).sort((a, b) => a.box[1] - b.box[1]);
+}
+
+/** the first section heading after a place, or null */
 function sectionHead(ix: IxDoc, after: { page: number; y: number }): { page: number; y: number } | null {
   for (let p = after.page; p < ix.pages; p++) {
-    const pg = ix.page(p), ws = textWords(pg);
-    const heads = ws.filter((w) => /^section$/i.test(w.text) && w.box[0] < pg.w * 0.16 && (p > after.page || w.box[1] > after.y)
-      && !ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])).sort((a, b) => a.box[1] - b.box[1]);
-    if (heads.length) return { page: p, y: heads[0]!.box[1] };
+    const head = sectionHeads(ix.page(p)).find((w) => p > after.page || w.box[1] > after.y);
+    if (head) return { page: p, y: head.box[1] };
   }
   return null;
 }
@@ -268,6 +273,9 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
           const ds = ix.doc.page(p).drawings, ruled = Array.from({ length: ds.n }, (_, d) => d).some((d) => ds.kind[d] === DrawKind.V && ds.box[4 * d + 1]! < end && ds.box[4 * d + 3]! > y0);
           const print = Math.min(end, ...textWords(pg).filter((w) => w.box[1] >= y0).map((w) => w.box[1]));   // (from its first line: a page's top can stand well over it, old Higher Geography 2015's "Question 6: Biosphere")
           if (p !== a.page && hy === end && end - print < STRIP && !ruled) end = y0;
+          // (nor is what a section's heading opens over that header: the next section's, Higher Drama 2024's "Section 3 — Performance analysis")
+          const section = sectionHeads(pg).find((w) => w.furn === Furn.FIXED && (p !== a.page || w.box[1] > a.y) && w.box[1] < end);
+          if (section) end = Math.max(y0, section.box[1]);
         }
         if (end > y0 + 0.5 && !(segs.length && empty(ix, p, [0, y0, W, end], false))) segs.push({ page: p, rect: [0, y0, W, end] });   // (G4: a
                                                     // continuation holding something is kept however short)

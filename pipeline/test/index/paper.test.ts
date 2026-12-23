@@ -72,6 +72,13 @@ test("a short strip over the next question's header, no upright through it, is n
   assert.ok(q.scheme!.regions.every((r) => r.page !== 25), JSON.stringify(q.scheme!.regions));
 });
 
+test("a scheme ends at the next section's heading over the next question's header; the introduction under it is no question's (Higher Drama 2018 and 2024)", () => {
+  const scheme = (paper: string, q: number) => indexed("higher-drama", paper).file.questions.find((e) => e.q === q)!.scheme!;
+  assert.ok(scheme("modern_2024", 7).regions.every((r) => r.page < 12), JSON.stringify(scheme("modern_2024", 7).regions));
+  assert.equal(scheme("modern_2024", 8).regions[0]!.page, 12);
+  assert.ok(scheme("modern_2018", 6).regions.every((r) => r.page < 10), JSON.stringify(scheme("modern_2018", 6).regions));
+});
+
 test("a scheme's last row atop the next question's page, its part's label first, is its own; a note there is the next one's", () => {
   const { file } = indexed("higher-biology", "revised_higher_2012"), scheme = (q: number) => file.questions.find((e) => e.part === 2 && e.q === q)!.scheme!;
   assert.ok("c.iii" in scheme(3).rows, Object.keys(scheme(3).rows).join());
