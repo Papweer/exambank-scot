@@ -115,7 +115,7 @@ SCRIPTS_HELD = {*range(0x600, 0x700), *range(0x750, 0x780), *range(0x870, 0x900)
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.*.js", "edit.*", "build.*", "app.*.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches by its hash: kept a year (_headers)
-INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
+INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "challenging", "in_spec",
               "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h",
               "case_at", "faces", "criteria", "pegs", "units"]
 # The characters each face's first file holds, the one a page fetches with the face: Latin, punctuation and spaces, the

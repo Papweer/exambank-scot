@@ -45,15 +45,14 @@ The Python tools take `COURSE=<course>`, required.
 | `kind` | part | the model or hand | Browse, the booklets |
 | `relationships` | part | the model or hand | Browse |
 | `depends_on`, `given` | part | the model or hand | Practice, the builder |
-| `routine` | part | the model or hand | Browse, Practice, the builder |
 | `challenging` | part | the model or hand, then statistics and reports | Browse, Practice |
 | `on_course`, `course_note` | question | the model or hand | Browse |
 | `dated`, `dated_note` | question | the model or hand, where content dates | a note on the question |
 | `material` | question or part | the model or hand | the material open beside it, or a closed tab |
 | unit, topics, kind, relationships | question | from its parts (`labelsOf`) | Browse |
 
-A course may leave routine and challenging out (`unlabelled`): `merge` drops them, `report` is silent, `challenging`
-refuses, and the site does not offer them.
+A course may leave challenging out (`unlabelled`): `merge` drops it, `report` is silent, `challenging` refuses, and the
+site does not offer it.
 
 ## Parts and questions
 
@@ -62,8 +61,8 @@ A marked part is what the scheme gives marks to. Multiple choice, or a written q
 one's (`alternatives()`).
 
 A question's labels follow from its parts' (`labelsOf`): topics its parts' main topics, secondary topics and skills, unit the content unit with
-most marks (`SKILLS` only with no other), kind the kind with most, relationships every part's. Routine and challenging
-stay the parts' own, unless it is one part. Whether it is on the course is judged whole.
+most marks (`SKILLS` only with no other), kind the kind with most, relationships every part's. Challenging stays
+the parts' own, unless it is one part. Whether it is on the course is judged whole.
 
 ## The definitions
 
@@ -91,7 +90,6 @@ What each label means and which codes it takes:
     as short as a topic's ("The Russian Revolution, 1894–1921", on a card "Russian Revolution").
 - `## Relationships`: ``Group name: `code`, `code` …``, continued on lines starting with a backtick. A group's name has
   no digits.
-- `## Routine or non-routine`: standard tasks and the steps beyond, with the reports' evidence.
 - `## Challenging`: what most manage, what few do, and the traps.
 
 When a topic, unit, relationship or kind code goes or is renamed, add it to the course's `moved.json` with the codes that
@@ -107,8 +105,6 @@ Facts about results, used to check labels, never their prose.
 | `item_stats.json` | `tools/itemstats.py` | `{"<id>:<label>": {year, pct}}`: Section 1's share choosing the key and, from 2022, Section 2's average marks. Some schemes print none |
 | `course_reports.json` | `tools/reports.py` | `{"<id>:<label>": [{year, band, list, broad}]}`: `band` "most", "many", "some" or "a few" from the comment's opening; `list` "performed well" or "found demanding"; `broad` when its heading named more than the part |
 | `reports/prose.json` | hand | `true` found demanding, `false` did well |
-| `reports/intended.json` | hand | What parts were meant to be |
-| `reports/dynamicmaths.json` | hand | A check on non-routine share; read by no tool |
 
 From 2022 reports define "most" over 70%, "many" 50-69%, "some" 25-49%, "a few" under 25%. The reader expects headings
 naming parts ("Question 2(a)(i)", "Questions 3(a), (b)(ii)") inside "Question paper 1 / 2", "Section 1 / 2" or "Question
@@ -123,9 +119,9 @@ latest into the classification files. A course with no answers is labelled by ha
 - **The prompts** (`prompt --out DIR`): `instructions.md`, `schema.json` and `q/<id>.txt` for each question not labelled
   nor answered in every part (`--force`: those too).
   - **The instructions** (`system()`): the task, `fields.md`, kinds, Topics, Relationships, the specification's assessed
-    content (`reference/course_spec.txt`: the key areas, not the support notes), Routine, Challenging.
+    content (`reference/course_spec.txt`: the key areas, not the support notes), Challenging.
   - **The answer's form** (`schema()`) fixes the vocabulary. A course without `SKILLS` is not asked for skills, nor one
-    without relationships. Per part: labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
+    without relationships. Per part: labels, `depends_on`, `given`, `challenging` with
     `challenging_sure` and `challenging_why`; `material` where the course has `materials`; per question `on_course`,
     `course_note`, and `dated`, `dated_note` where content dates.
   - **A question as text** (`question_text`): source label, series, type, marks; its context and unit by rule
@@ -133,7 +129,7 @@ latest into the classification files. A course with no answers is labelled by ha
     formulas as `$LaTeX$`, a diagram by its labels, tables by row, a picture as `[picture]`; the marking instructions;
     the parts to label.
   - **A review** (`--review`): each question also carries its labels and what `check.py` finds wrong, answering every
-    field with a `review_note`. `--lean` leaves routine and challenging out, keeping each part's.
+    field with a `review_note`. `--lean` leaves challenging out, keeping each part's.
 - **Which questions a review reads** (`select`): older series, those off the course, repeats whose labels disagree
   (`REPEAT`), and a fixed `SAMPLE`; never one labelled by hand or already reviewed.
 - **Checking off-the-course calls** (`offcheck`): each partial or no in a review run, the rarer words of its note the
@@ -155,7 +151,7 @@ latest into the classification files. A course with no answers is labelled by ha
  "parts": [{"label": "a.iii", "marks": 3, "topic": "PW.charged_particles", "skills": [], "kind": "formula",
             "relationships": ["v²=u²+2as"], "depends_on": ["a.ii"],
             "given": "The maximum speed of an electron as it reaches the anode is 2.90 × 10⁷ m s⁻¹.",
-            "routine": true, "challenging": false}, …]}
+            "challenging": false}, …]}
 ```
 
 - Facts are the index's, written the first time a question is indexed (a paper bound in later added to its file in
@@ -181,8 +177,7 @@ After `merge`, `challenging` lists labels they contradict:
 
 ## The checks
 
-All free. `classify.py report`: non-routine share, unsure parts, challenging parts; challenging against statistics and
-reports; routine against intended; a tagged relationship written in its part's instructions, and one in the main method
+All free. `classify.py report`: challenging parts; challenging against statistics and reports; a tagged relationship written in its part's instructions, and one in the main method
 not tagged; a given's number in the answer it depends on; `depends_on` earlier only; labels marked wrong.
 
 `tools/check.py`:

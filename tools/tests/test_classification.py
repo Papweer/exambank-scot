@@ -21,23 +21,22 @@ def _paper(tmp_path, entries):
 def test_merge_keeps_the_fixed_fields_and_drops_what_the_course_leaves_out(tmp_path, monkeypatch):
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "fixed": ["marks"], "parts": [
         {"label": "a", "marks": 1, "topic": "OLD", "fixed": ["topic"]},
-        {"label": "b", "marks": 2, "routine": True, "sure": True, "why": "", "fixed": ["routine"]}]}])
+        {"label": "b", "marks": 2, "challenging": True, "fixed": ["challenging"]}]}])
     answers = {"modern_2024_p1_q1": {"on_course": True, "marks": 9},
-               "modern_2024_p1_q1:a": {"topic": "NEW", "kind": "calc", "challenging": False},
+               "modern_2024_p1_q1:a": {"topic": "NEW", "kind": "calc"},
                "modern_2024_p1_q1:b": {"topic": "T2", "kind": "explain", "challenging": True}}
     monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
     monkeypatch.setattr(classify, "COURSE_DIR", str(tmp_path))
     monkeypatch.setattr(classify, "store", lambda: {"parts": answers, "runs": []})
     monkeypatch.setattr(classify, "catalogue", lambda: [{"id": "modern_2024_p1_q1"}])
-    monkeypatch.setattr(classify, "DROPPED", {"routine", "sure", "why"})
-    monkeypatch.setattr(classify, "LABELS", ["topic", "kind", "challenging"])
+    monkeypatch.setattr(classify, "DROPPED", {"challenging"})
+    monkeypatch.setattr(classify, "LABELS", ["topic", "kind"])
     classify.merge()
     e = json.loads((d / "modern_2024_paper.json").read_text())[0]
     assert (e["marks"], e["on_course"]) == (3, True)  # (marks fixed by hand: kept)
     a, b = e["parts"]
-    assert (a["topic"], a["kind"], a["challenging"]) == ("OLD", "calc", False)   # (topic fixed)
-    assert (b["topic"], b["challenging"], "routine" in b, "fixed" in b) == ("T2", True, False, False)   # (routine left out,
-                                                                                                    #  its fixed with it)
+    assert (a["topic"], a["kind"]) == ("OLD", "calc")   # (topic fixed)
+    assert (b["topic"], "challenging" in b, "fixed" in b) == ("T2", False, False)   # (challenging left out, its fixed with it)
 
 
 def test_merge_lists_a_skills_topic_among_its_parts_skills(tmp_path, monkeypatch):

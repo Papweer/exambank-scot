@@ -112,7 +112,7 @@ def _challenging_from_taxonomy(vocab):
     lead = (
         "A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course "
         "reports' 'some' or 'a few' candidates. Judge from the task and the traps its marks turn on, not from length "
-        "or an unusual setting. Challenging is separate from routine. Standard practised tasks stay not challenging."
+        "or an unusual setting. Standard practised tasks stay not challenging."
     )
     return lead + ("\n\n" + "\n\n".join(kept) if kept else "")
 

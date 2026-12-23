@@ -139,7 +139,7 @@ const prParts = (e, match) => PR.src?.parts ? (PR.src.parts[e.id] ? keptParts(e,
 const shownMarks = (e, match) => keptMarks(e, prParts(e, match));
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
-                m.rels?.length && `using ${m.rels.map(relText).join(", ")}`, m.demand?.length && m.demand.map(d => DEMAND_NAMES[d].toLowerCase()).join(" or "),
+                m.rels?.length && `using ${m.rels.map(relText).join(", ")}`,
                 m.hard?.length && m.hard.map(h => h === "yes" ? "challenging" : "not challenging").join(" or ")].filter(Boolean);
   return bits.join("; ");
 }

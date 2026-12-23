@@ -453,7 +453,7 @@ web("a shared paper opens the same in another browser", { at: paperAt(FOUR, { co
 });
 
 web("the marks breakdown is in view however long the paper, and opens over it", { at: paperAt(codes("A0", 25) + codes("A1", 6)) }, async page => {
-  const breakdown = page.locator('[data-act="bd-balance"]'), dynamics = page.locator(".bd-left").getByText("Routine or non-routine");
+  const breakdown = page.locator('[data-act="bd-balance"]'), dynamics = page.locator(".bd-left").getByRole("heading", { name: "Type" });
   const inside = async (what, name) => {
     const b = await what.boundingBox();
     assert.ok(b && b.y >= 0 && b.y + b.height <= 900, `${name} is on the screen (${JSON.stringify(b)})`);

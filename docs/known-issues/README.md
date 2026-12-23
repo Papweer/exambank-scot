@@ -14,7 +14,7 @@ should know about.
 | Stage 6: what the checks miss, false alarms, verdicts | [checks.md](checks.md) |
 | The run's tools and tests | [tools.md](tools.md) |
 | Courses: hand fixes, sheets, repeats | [courses.md](courses.md) |
-| Topic, kind, routine and challenging labels | [classification.md](classification.md) |
+| Topic, kind and challenging labels | [classification.md](classification.md) |
 | Papers and reports not in the bank | [sources.md](sources.md) |
 | The website | [site.md](site.md) |
 

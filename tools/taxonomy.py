@@ -17,7 +17,7 @@ def load():
     units, topics, formulas, group, section = {}, {}, {}, None, None
     for line in open(os.path.join(COURSE_DIR, "taxonomy.md")):
         if line.startswith("## "):
-            section = line[3:].split()[0]                  # (Topics, Relationships, Routine, Challenging)
+            section = line[3:].split()[0]                  # (Topics, Relationships, Challenging)
             continue
         m = _UNIT_LINE.match(line)
         if m and section == "Topics":

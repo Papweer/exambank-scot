@@ -36,7 +36,7 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 | `additional.json` | Diagrams a paper offers again: `{question id: [{part, from, object, kind, line}]}`. `site/build.py` checks each | hand | yes |
 | `taxonomy.md`, `relationships.json` | The classification vocabulary; relationships as printed | hand | yes |
 | `moved.json` | Codes that have left the vocabulary, each with those that replaced it: `{"ODU.old": ["ODU.new"], "vectors": []}` | hand | yes |
-| `reports/prose.json`, `reports/intended.json`, `reports/dynamicmaths.json` | Prose reports read by hand; what parts were meant to be; a check of routine labels | hand | yes |
+| `reports/prose.json` | Prose reports read by hand | hand | yes |
 | `course_reports.json`, `item_stats.json` | What the reports and item statistics say | `tools/reports.py`, `tools/itemstats.py` | yes |
 | `answer_space.json` | A booklet course's space per part, where the booklet is not lined paper | `tools/answer_space.py` | yes |
 | `index_overrides.json`, `credit_overrides.json` | What the index cannot read | hand | yes |
@@ -87,7 +87,7 @@ as `profile.json`.
 | `id`, `name` | The folder's name; the full name |
 | `level`, `subject` | "National 5", "Higher" or "Advanced Higher"; the subject as the picker names it |
 | `family` | `sciences`, `mathematics`, `computing`, `technologies`, `geography`, `history`, `business`, `social`, `food_textiles` or `expressive` |
-| `unlabelled` | Part labels left out: `["routine", "challenging"]` or `["routine"]`  |
+| `unlabelled` | Part labels left out: `["challenging"]` |
 | `series` | The versions, newest first |
 | `share_codes` | Folders in the order share links pack them. Add a new one at the end: the export stops if the order changes |
 | `options` | The letters, `"ABCD"` or `"ABCDE"`: required with multiple choice, with no default |

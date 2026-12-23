@@ -222,7 +222,7 @@ def read(ids):
     ids = ids or list(why)
     index = {e["id"]: e for e in classify.catalogue()}
     q_fields = ["on_course", "course_note"] + (["dated", "dated_note"] if classify.DATES else [])
-    shown = [f for f in classify.LABELS if f not in classify.LEAN_DROPS]
+    shown = [f for f in classify.LABELS if f not in classify.CHALLENGING]
     for q in ids:
         e = classify.current(q)
         print(f"\n######## {q}{' (' + why[q] + ')' if q in why else ''}")

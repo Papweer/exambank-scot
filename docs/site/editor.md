@@ -73,7 +73,7 @@ the site's bar (none on a touch screen)
 │   typing, in its place: B I U x² x₂ │ √ Ω │ Aa ≡▾ ─────── Esc ends            │ │ Part (b)(i)    − 2 +  │
 └───────────────────────────────────────────────────────────────────────────────┘ │ Topic [Selecting … ▾] │
 ┌ the sheets ───────────────────────────────────────────────────────┐            │ Kind  [Analysis    ▾] │
-│ Question text   [the stem's sheet]                                │            │ ☐ Non-routine ☐ Chall.│
+│ Question text   [the stem's sheet]                                │            │ ☐ Challenging         │
 │ (a) ↑ ↓ + ↳ ⋯   [(a)'s sheet]                                     │            │ More ⌄ Relationships  │
 │ Marking (a)     [the header and (a)'s marking row]                │            └───────────────────────┘
 │ (b) …                                                             │            ┌ Parts  8 marks ───────┐
@@ -509,8 +509,8 @@ the panel from the start (`dtWholeHtml`), under what is missing and, for multipl
 question; what is missing, each a click from its part; and every part in a table, with ⌄ for other topics, skills,
 relationships and parts it uses. A label the course lacks (`unlabelled`) has no column.
 
-**The fields** (`dtFieldsHtml`): the part's name with its marks, − n + (the number alone); topic; type; Non-routine and
-Challenging, two ticks on a line (unticked Non-routine is routine). Under More, folded (`ed-dtmore`) and naming those
+**The fields** (`dtFieldsHtml`): the part's name with its marks, − n + (the number alone); topic; type; and a
+tick for Challenging. Under More, folded (`ed-dtmore`) and naming those
 set: other topics, skills, relationships, the parts it uses and what a paper prints when they are left out (`given`,
 `dtGivens`, `givenFrame`).
 
@@ -520,8 +520,8 @@ set: other topics, skills, relationships, the parts it uses and what a paper pri
   `dtRelsPop`). The lists with a search are made by `dtFindPop`.
 
 **Derived labels** (`dtDerive`): marks the marked parts' sum; topics their main topics, secondary topics and skills; unit
-the content unit with most marks; kind the kind with most; relationships all; routine when every part is; challenging when
-any is. A part's marks set its row's max mark (`dtSetMarks`).
+the content unit with most marks; kind the kind with most; relationships all; challenging when any
+is. A part's marks set its row's max mark (`dtSetMarks`).
 
 **Marks** are stepped or typed (`numStepper`, `dtMarksFrom`), up to `DT_MAX`. An essay of several `criteria`
 (`dtCriteria`) has a row for each, and its marks are their sum. A criterion's `bands`, or a whole question's `bands`,

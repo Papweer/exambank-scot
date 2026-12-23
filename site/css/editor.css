@@ -454,7 +454,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ea-side .dt-fields > .ed-fld:not(:has(.chips, .hint, [data-dt-act="topic"])), .ea-side .dt-fields > .ed-fld:has(.dt-deps) {
   display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }   /* (a name and its control on a line; the topic's
    long names its whole width, under its name) */
-.dt-flags { display: flex; flex-wrap: wrap; gap: 4px 18px; }   /* (non-routine and challenging: two ticks on a line) */
 .dt-rare > summary { display: flex; align-items: center; gap: 4px; list-style: none; }   /* (the rarer fields, folded: those set named) */
 .dt-rare > summary::-webkit-details-marker { display: none; }
 .dt-rare > summary .caret { flex: none; width: 12px; height: 12px; }

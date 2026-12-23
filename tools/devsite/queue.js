@@ -59,7 +59,7 @@ export function marked(e) {
     const secondary_topics = rest.filter(t => !t.startsWith("SKILLS."));
     const skills = rest.filter(t => t.startsWith("SKILLS."));
     return [{ label: "q", marks: e.marks, topic: e.topics[0], ...(secondary_topics.length ? { secondary_topics } : {}), skills, kind: e.kind, formulas: e.formulas,
-              routine: e.routine, challenging: e.challenging, depends_on: [], given: null }];
+              challenging: e.challenging, depends_on: [], given: null }];
   }
   return e.parts.filter(p => p.marks != null);
 }

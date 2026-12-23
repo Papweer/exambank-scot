@@ -18,12 +18,13 @@ test("command words: at a sentence's start or after a lead-in, in the family's o
   assert.deepEqual(commandWords("mathematics").ask(piece(text("Use the Euclidean algorithm to find x."))), ["find", "use"]);   // (after "to")
 });
 
-test("a question's labels come from its parts': the content unit and the kind with most marks, routine only when one part", () => {
+test("a question's labels come from its parts': the content unit and the kind with most marks, challenging only when one part", () => {
   const p = (label: string, marks: number, topic: string, kind: string, extra = {}) => ({ label, marks, topic, kind, skills: [], relationships: [], ...extra });
   const e = { parts: [p("a", 1, "DYN.motion", "recall", { relationships: ["v=u+at"] }), p("b", 4, "SKILLS.graphs", "analysis"), p("c", 2, "ELEC.circuits", "recall", { skills: ["SKILLS.graphs"] })] } as unknown as Entry;
   assert.deepEqual(labelsOf(e), { unit: "ELEC", kind: "analysis", topics: ["DYN.motion", "SKILLS.graphs", "ELEC.circuits"], relationships: ["v=u+at"] });
-  const one = { parts: [p("q", 2, "DYN.motion", "recall", { routine: true, challenging: false })] } as unknown as Entry;
-  assert.equal(labelsOf(one).routine, true);
+  const one = { parts: [p("q", 2, "DYN.motion", "recall", { challenging: false })] } as unknown as Entry;
+  assert.equal(labelsOf(one).challenging, false);
+  assert.equal("challenging" in labelsOf(e), false);
   assert.equal(labelsOf({ parts: [p("q", 2, "DYN.motion", "recall", { material: "context" })] } as unknown as Entry).material, "context");
   assert.deepEqual(labelsOf({ parts: [{ label: "q", marks: 2 }] } as unknown as Entry), {});
 });

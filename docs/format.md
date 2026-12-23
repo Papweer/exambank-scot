@@ -52,7 +52,7 @@ Every question in the bank and every user-created or edited question uses format
            "spec_notes": "", "formulas": ["z=v/c", "v=H0d"], "commands": ["calculate", "explain", "show"]},
   "parts": [
     {"label": "a", "marks": 2, "space": 86.43, "meta": {"topic": "PW.spectra", "skills": [], "kind": "explanation",
-     "formulas": [], "routine": true, "challenging": true, "commands": ["explain"]}},
+     "formulas": [], "challenging": true, "commands": ["explain"]}},
     {"label": "b", "marks": null, "space": 14.38, "meta": {"topic": null, "…": "…"}},
     {"label": "b.i", "parent": "b", "marks": 2, "space": 186.92, "meta": {"…": "…"}}
   ],
@@ -106,7 +106,7 @@ Every question in the bank and every user-created or edited question uses format
 | `meta.material` | Relationship between the part and its `source:` piece or supplementary sheet: `uses` (required to answer), `helps` (optional but helpful), or `context` (background only). The interface opens `uses` and `helps` materials alongside the question, and displays `context` in a closed tab. |
 | `space` | Answer space in points on the paper. In booklet courses or series, this comes from `answer_space.json` or falls back to `marks` multiplied by the per-mark allowance, capped at `690` pt. None in a course answered on lined paper. |
 | `space_style` | Ruling definition: `{k: "lines", first, pitch, x0, x1}`, `{k: "box", top, pad, x0, x1}`, or `{k: "grid", first, pitch, cols, rowH, x0, x1}`. Omitted in booklet courses and series (except questions with a printed character grid). |
-| `meta` | Classification labels for the part: `topic`, `secondary_topics` (omitted when empty), `skills`, `kind`, `formulas` (relationships used), `routine`, `challenging`, and `commands` (taken from the part's own text, or inherited from its nearest ancestor). Lead-in parts have `null` or empty values. |
+| `meta` | Classification labels for the part: `topic`, `secondary_topics` (omitted when empty), `skills`, `kind`, `formulas` (relationships used), `challenging`, and `commands` (taken from the part's own text, or inherited from its nearest ancestor). Lead-in parts have `null` or empty values. |
 | `depends_on` | Labels of earlier parts that this part relies on. |
 | `given` | Given values printed for omitted earlier parts, stored as text runs (such as `[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`) or formula runs (`{"tex": "y=2e^{5x}"}`) drawn from `maths` at the question's text size. |
 
@@ -119,7 +119,7 @@ The export script (`pipeline/tools/sitequestion.ts`) computes question-level `me
 | `unit` | Content unit with the most marks across parts (falling back to skills only when no content unit exists). |
 | `topics` | All main topics, secondary topics and skills across parts. |
 | `kind` | Task kind with the most marks. |
-| `routine`, `challenging`, `material` | Present only on single-part questions, mirroring the single part's values; on multi-part questions, these live on the marked parts. |
+| `challenging`, `material` | Present only on single-part questions, mirroring the single part's values; on multi-part questions, these live on the marked parts. |
 | `in_spec`, `spec_notes` | Copied from the classification's `on_course` and `course_note` fields. The site build leaves `spec_notes` out. |
 | `formulas` | All relationships used across parts (the classification's `relationships`). |
 | `commands` | Command words used across the question, ordered by the course family's list. |
@@ -360,7 +360,7 @@ Running `node pipeline/run/cli.ts export-site --course C` (`pipeline/tools/expor
 | `site/data/<course>/res/<sheet>.json` and `res/<sheet>/` | Reference sheets (such as data or relationships sheets) structured as `{format, course, id, title, pages: [{w, h, text, objects: [img]}], edition?, older?}`, where each page is a vector SVG without page numbers alongside its text layer file. |
 | `site/data/<course>/res/<paper>-supp.json` and `res/<paper>-supp/` | Paper supplementary sheets structured as `{format, course, paper, title, sheets: [{n, title, for: [{q, parts}], spread, credits?, pages: [{src, w, h, turn, head?}]}]}`, where `turn` is `90` or `270` for rotated pages, `head` locates the heading box, `credits` holds booklet acknowledgements (`[{text, what?}]`), each page SVG omits footers ([converter/5_assembly.md](converter/5_assembly.md)), and `text` points to a reading-order text layer (`{format, w, h, runs: [{s, x, y, size, w, a?}]}`). |
 
-Each entry in `index.json` includes `id`, `source`, `also_in`, `type`, `section` (`mcq`, `written`, `calc`, `noncalc`, or a course-named section), `marks`, question `meta` fields (`unit`, `topics`, `kind`, `routine`, `challenging`, `in_spec`, `spec_notes`, `formulas`, `commands`), `answer`, optional `alternatives` and `criteria`, `parts` (with `label`, `parent`, `marks`, `space`, `meta`, `depends_on`, and `given`), and `supp` (numbers of linked supplementary sheets).
+Each entry in `index.json` includes `id`, `source`, `also_in`, `type`, `section` (`mcq`, `written`, `calc`, `noncalc`, or a course-named section), `marks`, question `meta` fields (`unit`, `topics`, `kind`, `challenging`, `in_spec`, `spec_notes`, `formulas`, `commands`), `answer`, optional `alternatives` and `criteria`, `parts` (with `label`, `parent`, `marks`, `space`, `meta`, `depends_on`, and `given`), and `supp` (numbers of linked supplementary sheets).
 
 During the site build, `site/build.py` bundles each course into a `course.json` (containing the index, taxonomy, relationships, profile, sheets, supplementary sheets, and question hashes), a `search.<v>.json` of its search text fetched when Browse's search is first used, plus individual full question files and figures. The bundled index trims unused fields and adds `v`, a hash of the question file ([site/overview.md](site/overview.md#the-build)).
 

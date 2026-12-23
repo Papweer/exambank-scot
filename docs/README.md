@@ -37,7 +37,7 @@ The public repository omits the exam papers and all files generated from them. S
 | Items are lost or duplicated, a table or figure is split incorrectly, or line breaks, spacing, and tracking are wrong. | [converter/3_structure.md](converter/3_structure.md) |
 | A formula is misread or renders differently from the printed paper. | [converter/4_formulas.md](converter/4_formulas.md) |
 | An element is misaligned relative to the print, re-set text overflows its space, marking scheme columns are wrong, or options are not boxed. | [converter/5_assembly.md](converter/5_assembly.md) |
-| A question's topic, kind, routine, or challenging classification is wrong. | [courses/classification.md](courses/classification.md#review-and-fixes-by-hand) |
+| A question's topic, kind or challenging classification is wrong. | [courses/classification.md](courses/classification.md#review-and-fixes-by-hand) |
 | The underlying data is correct, but the page renders it incorrectly. | [site/rendering.md](site/rendering.md) |
 | An item is flagged on the review page. | [converter/6_checks.md](converter/6_checks.md) |
 

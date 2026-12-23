@@ -1,5 +1,5 @@
 // Browse: finding questions to practise or to put in a paper, and a question's own page. The filters are in a sidebar,
-// the main ones there (unit and topic as a tree, type, routine or not, difficulty, kind: chips with counts; the labels a
+// the main ones there (unit and topic as a tree, type, difficulty, kind: chips with counts; the labels a
 // course has: labelled) under All
 // filters, a window with every filter (marks and years as a bar with two handles) in fixed columns by group and the
 // relationships (typeset as printed) along the bottom by unit; the search box above the results; the results as cards
@@ -32,10 +32,6 @@ function browseFilters() {
     ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates got it right"], ["no", "Normal", "Most candidates got it right"]],   // (an estimate where a year has no report)
       info: "How well candidates performed on a part. If more than 50% lost marks, it is marked as challenging.", infoSub: "Difficulties for questions without a course report are estimated and may be inaccurate." }] : []),
-    ...(labelled("routine") ? [{ id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
-      opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
-             ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
-      info: "Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." }] : []),
     { id: "marks", name: "Marks", group: "question", ctl: "range", unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", ctl: "range", unit: "", get: e => [e, ...copiesOf(e)].map(year) },   // (a copy's years too)
     ...(hasRels() ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
@@ -511,7 +507,7 @@ function renderModal() {
 // than those made has them in their place, nothing else chosen (a start page's topic's link: that topic's questions);
 // an address asking none keeps what was chosen (the bar's Browse). As they change the address follows, in place (no
 // step in history). Its names and values are kept as they are: links people have shared use them
-const ADDRESS_KEY = { demand: "routine", series: "version" };
+const ADDRESS_KEY = { series: "version" };
 const keyOf = f => ADDRESS_KEY[f.id] || f.id;
 const SORTS = ["new", "old", "marks", "fewest", "topic", "shuffle"];
 // a relationship by a code made from it, letters and digits as they are (Ek=½mv²: Ek-half-mv2, dsinθ=mλ:
@@ -721,7 +717,6 @@ function renderQuestion(main, id) {
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       ${sectioned() && shownSection(e) ? `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>` : ""}
       <div><dt>Type</dt><dd>${esc(kindName(e.kind))}</dd></div>
-      ${parts.length || !labelled("routine") ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>`}
       ${parts.length || !labelled("challenging") ? "" : `<div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td class="q-plabel">${label(p.label)}</td><td>${esc([p.meta?.topic, ...(p.meta?.secondary_topics || [])].filter(Boolean).map(shortTopic).join(", ") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
@@ -771,13 +766,13 @@ const schemeWords = (e, q) => `<section class="q-scheme-words" hidden aria-label
 // The filters a part matches, by its name in a match, its filter, and its values (a part with no topic is classified as
 // its question is; the question: e itself, if one part)
 const PART_FILTERS = [["topics", "topic", (p, e) => p.topic ? [p.topic, ...(p.secondary_topics || []), ...(p.skills || [])] : e.topics], ["kinds", "kind", (p, e) => [p.kind || e.kind]],
-  ["rels", "rel", (p, e) => (p.topic ? p.formulas : e.formulas) || []], ["demand", "demand", p => [demandOf(p)]], ["hard", "hard", p => [hardOf(p)]]];
+  ["rels", "rel", (p, e) => (p.topic ? p.formulas : e.formulas) || []], ["hard", "hard", p => [hardOf(p)]]];
 const filterMatch = (st = B, skip = null) => {             // what the parts shown must match: the part filters in use
   const m = Object.fromEntries(PART_FILTERS.filter(([, f]) => f !== skip && st.sel[f]?.size).map(([k, f]) => [k, [...st.sel[f]]]));
   return Object.keys(m).length ? m : null;
 };
-// a marked part of e matches (each list optional): its topic or a skill, its kind, a relationship, routine or not,
-// challenging or not
+// a marked part of e matches (each list optional): its topic or a skill, its kind, a relationship, challenging or
+// not
 const partFits = (p, m, e) => PART_FILTERS.every(([k, , of]) => !m[k]?.length || of(p, e).some(v => m[k].includes(v)));
 // The parts of a question to show (their labels, lead-ins among them; null: all of it): those matching the part filters
 // (match), less those off the current course (onCourse); a part another builds on stays only where that one's result
@@ -833,7 +828,7 @@ document.addEventListener("click", ev => {
 });
 const filterOnCourse = (st = B) => !offChosen(st);   // (off-course parts hidden unless a topic off the course is chosen)
 const browseKeep = e => partsShown(e, filterMatch(), filterOnCourse());
-const partTags = p => `${p.routine === false ? ` <span class="tag demand" data-g="non">Non-routine</span>` : ""}${p.challenging ? ` <span class="tag">Challenging</span>` : ""}`;
+const partTags = p => p.challenging ? ` <span class="tag">Challenging</span>` : "";
 // ---------- Select mode: a click (or tap) anywhere on a question picks it; shift-click picks the run from the last
 // one picked; a press dragged across the results, with a mouse or a finger, picks the run from where it started to
 // where it is, as in Photos (on touch a sideways swipe starts it, an up or down one scrolls; a mouse drag starts any

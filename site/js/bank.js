@@ -227,12 +227,12 @@ function bkEntry(q) {                                       // an index entry, a
   const m = q.meta || {}, created = new Date(q.created), bank = C?.byId[q.derived_from?.id], srcs = Object.keys(q.pieces || {}).filter(k => k.startsWith("source:"));
   const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
     ...(p.meta?.secondary_topics?.length ? { secondary_topics: p.meta.secondary_topics } : {}),
-    skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], routine: p.meta?.routine ?? null, challenging: p.meta?.challenging ?? null,
+    skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], challenging: p.meta?.challenging ?? null,
     ...(p.meta?.material ? { material: p.meta.material } : {}), depends_on: p.depends_on || [], given: p.given ?? null }));
   return { id: q.id, local: true, from: q.derived_from?.id ?? null, modified: q.modified,
            source: q.source || { paper: `local_${created.getFullYear()}`, section: "", q: 1, label: "" }, type: q.type, marks: q.marks || 0,
            section: q.section ?? C?.byId[q.derived_from?.id]?.section ?? null,
-           unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
+           unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, challenging: m.challenging ?? null,
            in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], ...(m.dated_note ? { dated_note: m.dated_note } : {}),
            ...(m.material ? { material: m.material } : {}), ...(q.alternatives ? { alternatives: q.alternatives } : {}),
            ...(q.criteria && !q.parts?.length && sum(q.criteria, c => c.marks) === q.marks   // (an essay's, while its marks are the scheme's; a criterion's bands while its own are)

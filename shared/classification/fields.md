@@ -1,7 +1,7 @@
 # Classification fields (every course)
 
 What each question and each marked part of it is labelled with, in every course of the bank. A course's own vocabulary
-(its topics, its relationships, what routine and challenging look like in it, from its papers and course reports) is
+(its topics, its relationships, what challenging looks like in it, from its papers and course reports) is
 its `courses/<course>/taxonomy.md`; its kinds of task are its subject family's (`kinds/<family>.md` here, the family
 named in its `course.json`). `tools/classify.py prompt` gives these sections with the course's;
 `docs/courses/classification.md` says how a course is classified, a new one included.
@@ -10,7 +10,7 @@ A multiple-choice question, or a written question not split into parts, is one m
 judged on its own, given what the parts before it have set up. A question's labels follow from its parts' (its topics
 are its parts' topics and skills, its unit the content unit with most marks, its kind the kind with most marks, its
 relationships all its parts' relationships), except whether it is on the course, which is judged for the whole
-question. Routine and challenging stay the parts' own: the site finds a question by its parts and shows which match.
+question. Challenging stays the parts' own: the site finds a question by its parts and shows which match.
 
 ## Topic, and skills
 `topic`: the main topic of the course's list whose content the part's marks test. `secondary_topics` (optional, omitted
@@ -59,28 +59,15 @@ paper's format, as a type of question the current papers no longer set (an older
 older version of the course, is on the course when what it tests is; its kind says its type. A course whose topics
 have no off-the-course code has every question on it.
 
-## Routine or non-routine
-The level of demand of the task a part sets, as the SQA designs its papers: a routine part is one a candidate working
-at grade C is expected to manage; a non-routine part asks for what marks out a grade A candidate (the SQA's grade A
-marks: "the level of demand of a question rather than the difficulty candidates may have"). Judge the demand of the
-task, not how many candidates get it right: a routine part can be one many get wrong (a definition, a sign
-convention, a unit), and a non-routine part can be short and worth one mark. The course's section says what each
-looks like in it. Whatever a kind of question needs every time it is set is routine, pointed out or not; a learnt
-answer is routine however demanding it is to learn; an open-ended question is always non-routine. A question from an
-older course is judged against the course it was set for: a task that course drilled is routine even if the current
-course no longer teaches it. A part the course's section leaves borderline is decided by how candidates do on that
-kind of task in the course reports: a kind most candidates manage when it is set is routine; one only some or a few
-manage, year after year, is non-routine.
-
 ## Challenging
 Whether fewer than half of candidates get the part right: the course reports' "some" (25–49%) or "a few" (under 25%).
 It is a judgement for a typical year's candidates, from the kind of task the part sets and what the course reports find
 candidates get wrong year after year, not one question's own result: one year's candidates can do a little better or
-worse. It is a label apart from routine: a routine part can be challenging (a definition, a standard experiment, a
-precise sketch) and a non-routine part not. The course's section, built from its reports, lists the kinds of task most
+worse. A practised task can be challenging (a definition, a standard experiment, a precise sketch) and an unusual one
+not. The course's section, built from its reports, lists the kinds of task most
 candidates manage and the kinds and traps only some or a few do. A part is challenging when it is one of the
 challenging kinds or its marks turn on one of the traps; a calculation, a reading or a recall of a kind most manage
-stays not challenging, long or non-routine as it may be. A trap counts only where the part turns on it.
+stays not challenging, however long or unusual it is. A trap counts only where the part turns on it.
 
 ## Material
 For a part of a question printed with material (a case study, an article, sources, a booklet of them): what the part

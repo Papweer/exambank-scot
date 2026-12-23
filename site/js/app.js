@@ -130,8 +130,6 @@ function topicAlone(t) {
 const unitShort = u => C.unit[u]?.short || u;
 const kindName = k => !k ? "No type yet" : C.profile.kinds[k] || (k === "formula" && !hasRels() ? "One-step calculation" : KIND_NAMES[k]) || capFirst(k);
 const hasRels = () => Object.keys(C.tax.formulas || {}).length > 0;   // (biology's and environmental science's courses have no relationships sheet)
-// routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
-const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 // The exam's section a question is from (the index's `section`, a key of the course's exam): multiple choice or written
 // in the sciences, without or with a calculator in Mathematics (its Paper 1 and Paper 2; its older papers allowed one).
 // Yours: as you set it, else as the question it was copied from, else your type's (or the exam's last: a calculator)
@@ -170,10 +168,9 @@ const twoPapers = () => calcCourse() || paperCourse();      // (a built paper's 
 // one, though it's still filed under one of them (sectionOf) for its timing and a built paper
 const shownSection = e => paperCourse() && !e.local && e.source && (seriesOf(e).parts < 2 || seriesOf(e).part_name) ? null : sectionOf(e);
 const calcNote = e => calcCourse() ? ` · ${sectionName(e)}` : "";   // (said beside a question wherever it is shown alone)
-const demandOf = p => p.routine === false ? "non" : "routine";
 const hardOf = p => p.challenging ? "yes" : "no";
-// whether the course's parts carry a label ("routine", "challenging"): not where its profile names it unlabelled (either
-// or both: docs/courses/classification.md, Decisions), its filters, fields and breakdown then left out
+// whether the course's parts carry a label ("challenging"): not where its profile names it unlabelled
+// (docs/courses/classification.md, Decisions), its filter and fields then left out
 const labelled = k => !C.profile.unlabelled?.includes(k);
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
 const partsByLabel = q => Object.fromEntries((q.parts || []).map(p => [p.label, p]));

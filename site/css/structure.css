@@ -161,7 +161,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--text); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }   /* (a unit's colour) */
-.tag.demand[data-g="non"] { color: var(--text); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */
 .panel { min-width: 0; background: var(--mantle); border-radius: var(--r-panel); }

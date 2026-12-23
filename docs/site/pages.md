@@ -277,7 +277,7 @@ fetched from another site); fonts with licences.
 Code: `browse.js`, `browse.css`. Address: `/<course>/browse`. State `B`, per course. No heading: the search box says how
 many. The choices are in the address too, so a link or a reload shows them (`choicesAddress`):
 
-- each filter on the questions themselves by its id (`demand` as `routine`, `series` as `version`), a list
+- each filter on the questions themselves by its id (`series` as `version`), a list
   comma-separated (`topic=ODU.motion,ODU.forces`), a unit whose every topic is chosen by its id (`topic=ODU`), a
   range as `lo-hi` (`marks=4-8`), open where it reaches the course's highest (`year=2018-`), a relationship by a code
   made from it (`relCodes`: `Ek=½mv²` as `Ek-half-mv2`); then the search (`q`) and the order (`sort`, not the
@@ -302,7 +302,6 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 | Unit and topic | A tree. A unit counts questions picking it; a topic with none, in the bank or your own, is left out (`topicsOfUnit`). The off-course unit (`OFF`) exists only where a question is off the course (`readCourse`), and its count is what choosing it lists. Nine units or more (`UNITS_GROUPED`), each in one section of the exam, are under their sections' names (`unitSections`, `unitGroups`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | Several sections, unless they find the same questions as the units (sidebar) |
 | Difficulty | Chips, info tip | The question | The course labels challenging (sidebar) |
-| Routine or non-routine | Chips, info tip | The question | The course labels routine (sidebar) |
 | Kind of question | Chips | The question | Several kinds, unless they find the same questions as the sections (last in sidebar) |
 | Marks | Lowest and highest, two lists of the marks questions are worth. By the whole question, not its parts | The question | Always |
 | Years | Lowest and highest, two lists of the years there are papers for, quick chips. A question in several papers is found by each year (`copiesOf`) | Where it comes from | Always |
@@ -320,11 +319,11 @@ The choices are kept in the browser for each course, so a reload finds them (`ke
 - **The filters in use** are chips above the results, each removing itself.
 - **A filter not offered** (`hidden`) still works from an address or a kept choice, and is under Other filters in use.
 
-Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts, each result
+Challenging, kind, topic and relationships belong to a part, so they find a question by its parts, each result
 listing its matching ones (`partsLine`; the question opened lists every part, the matching ones marked). With several of them chosen, one part must match them all (`PART_FILTERS`,
 `partFits`), and their counts count only such parts. A part with no topic takes its question's topics.
 
-A label a profile names `unlabelled` has no filter, details line, breakdown group or editor field (`labelled`).
+A label a profile names `unlabelled` has no filter, details line or editor field (`labelled`).
 
 ### Results
 
@@ -724,7 +723,7 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
   check them (`bdRefs`). One whose passage is printed again, because others stand between it and the question before
   that shares it, has a warning (`bdPassagesApart`). The marks
   breakdown under it (`bdBalance`), in view while the contents scroll, folded to its title and bar as last chosen
-  (`bdbalance`): by unit and topic, by kind, routine (each part's own, so both choices of a section count). An either/or question's alternatives share its marks.
+  (`bdbalance`): by unit and topic, by kind (each part's own, so both choices of a section count). An either/or question's alternatives share its marks.
 - **Middle: the pages** as they will print, opening as wide as fits. A dashed Add questions stands under the last end
   marker, on screen only (`bdPlaceAddSlot`).
 - **Right: the paper's panel** (`bdPaperPanel`): its name, which renames it; saved state and Save (Ctrl+S); summary (`bdSummaryMarks`: of two chosen sections, the larger, with both

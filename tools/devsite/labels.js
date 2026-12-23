@@ -1,6 +1,6 @@
 // A question's labels as the site has them (site/data/<course>/index.json, after tools/classify.py merge and
 // export-site): its unit and whether it is on the course, and for each marked part its topic and skills, kind,
-// relationships, routine or not and challenging or not, with the model's reasons and doubts
+// relationships and whether it is challenging, with the model's reasons and doubts
 // (classification/runs.json) and the course reports' results (course_reports.json). A wrong label is fixed in the paper's
 // classification file (docs/courses/classification.md).
 import { course, marked, reportHard } from "./queue.js";
@@ -23,7 +23,6 @@ function partHtml(it, p) {
   const a = course.answers[`${it.id}:${p.label}`] ?? {}, rs = course.reports[`${it.id}:${p.label}`];
   const said = rs ? ` <span class="note">reports: ${rs.map(r => `${r.year} ${esc(r.band)}`).join(", ")}${reportHard(rs) ? " (under half)" : ""}</span>` : "";
   const uses = p.depends_on?.length ? `${p.depends_on.map(printed).join(", ")}${p.given?.length ? ` · given: ${runs(p.given)}` : ""}` : "";
-  const routine = p.routine ? `<span class="tag rou">Routine</span>` : `<span class="tag non">Non-routine</span>`;
   const challenging = p.challenging ? `<span class="tag hard">Challenging</span>` : `<span class="tag easy">Not challenging</span>`;
   return `<div class="part"><span class="lab">${printed(p.label)}<br><span class="note">${p.marks} mark${p.marks === 1 ? "" : "s"}</span></span>
     ${field("Topic", topic(p.topic))}
@@ -31,8 +30,6 @@ function partHtml(it, p) {
     ${p.skills?.length ? field("Skills", p.skills.map(topic).join("; ")) : ""}
     ${field("Kind", esc(p.kind || "–"))}
     ${field("Relationships", p.formulas?.length ? p.formulas.map(relationship).join("") : `<span class="note">none</span>`)}
-    ${field("Demand", p.routine == null ? none : routine + doubt(a.sure))}
-    ${a.why ? `<div class="why">${esc(a.why)}</div>` : ""}
     ${field("Challenging", p.challenging == null ? none : challenging + doubt(a.challenging_sure) + said)}
     ${a.challenging_why ? `<div class="why">${esc(a.challenging_why)}</div>` : ""}
     ${uses ? field("Uses", uses) : ""}</div>`;

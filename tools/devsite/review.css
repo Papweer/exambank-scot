@@ -137,8 +137,6 @@ body.no-marks .conv .miss { display: none; }           /* (the text under them s
 .labels .field { color: var(--muted); font-size: 12px; margin-right: 4px; }
 .labels .why { color: var(--muted); font-size: 12px; margin: 1px 0 3px; }
 .labels .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600; }
-.labels .tag.rou { background: #e3f1e7; color: var(--ok); }
-.labels .tag.non { background: #fbeedd; color: var(--warn); }
 .labels .tag.hard { background: #fbe4e2; color: var(--bad); }
 .labels .tag.easy { background: #eceff3; color: var(--muted); }
 .labels .unsure { color: var(--bad); font-size: 12px; font-weight: 600; }

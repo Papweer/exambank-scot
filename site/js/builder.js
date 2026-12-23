@@ -138,36 +138,33 @@ function bdRowPreview(row) {
   Object.assign(box.style, { left: `${side.right + 12}px`, top: `${clamp(r.top - 12, 8, innerHeight - box.offsetHeight - 8)}px` });
 }
 
-// ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own; an either/or
-// question's alternatives share its marks equally, half each of two) ----------
+// ---------- the marks breakdown: by unit and topic, by kind (an either/or question's alternatives share its
+// marks equally, half each of two) ----------
 function bdTally() {
-  const units = {}, kinds = {}, demand = { routine: 0, non: 0 };
+  const units = {}, kinds = {};
   let total = 0;
   for (const id of paperItems().all) {
     const e = C.byId[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
-    for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind, routine: e.routine }]) {
+    for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind }]) {
       const t = p.topic || e.topics[0], u = unitOfTopic(t) ?? e.unit, k = p.kind || e.kind || "", n = p.label && altOf(e, p.label) ? p.marks / e.alternatives.length : p.marks;
       (units[u] ||= { marks: 0, topics: {} }).marks += n;
       units[u].topics[t] = (units[u].topics[t] || 0) + n;
       kinds[k] = (kinds[k] || 0) + n;
-      demand[demandOf(p)] += n;
       total += n;
     }
   }
-  return { units, kinds, demand, total };
+  return { units, kinds, total };
 }
 const bdBalanceOpen = () => store.get("bdbalance") === "open";
 function bdBalance() {                                     // its bar, and the rest where unfolded
   const open = bdBalanceOpen();
-  const { units, kinds, demand, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
+  const { units, kinds, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const fig = n => { const h = Math.round(n * 2) / 2; return Math.abs(n - h) < 1e-6 ? markStr(h) : n.toFixed(1); };   // (an alternative's share: ½, or a third to a tenth)
   const row = (l, n, cls = "bd-brow", dot = "") => `<div class="${cls}"><span>${dot}<span class="oneline">${l}</span></span><b>${fig(n)}</b><small>${Math.round(100 * n / total)}%</small></div>`;
   const body = `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${fig(units[u].marks)} mark${units[u].marks === 1 ? "" : "s"}"></i>`).join("")}</div>${!open ? "" : `
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(esc(unitShort(u)), units[u].marks, "bd-brow", '<i class="dot"></i>')}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
-    <h3 class="fgroup-title">Type</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
-    ${labelled("routine") ? `<h3 class="fgroup-title">Routine or non-routine</h3>
-    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>` : ""}`}`;
+    <h3 class="fgroup-title">Type</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>`}`;
   return panel(`<button class="bd-examfold" data-act="bd-balance" aria-expanded="${open}">Marks breakdown${icon(open ? "down" : "up")}</button>`, body, { cls: "bd-panel bd-balance scrolls" });
 }
 

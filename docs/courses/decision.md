@@ -7,7 +7,7 @@ vocabulary parsing live in `tools/decision_prompt.py`; sampling, reporting, esca
 `tools/decision_eval.py`.
 
 It labels topics (main topic, skills and secondary topics), kind, the parts depended on, existing givens, material
-(where configured), dated (where configured) and challenging (where labelled). Relationships and routine aren't asked:
+(where configured), dated (where configured) and challenging (where labelled). Relationships aren't asked:
 their labels stay as the recorded model answers made them.
 
 Contents:
