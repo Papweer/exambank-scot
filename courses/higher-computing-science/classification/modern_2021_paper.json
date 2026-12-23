@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -48,7 +46,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -62,7 +59,6 @@
      "a"
     ],
     "given": "One other method of improving processor performance is to increase the number of cores.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -84,7 +80,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -106,7 +101,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -128,7 +122,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -150,7 +143,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -162,7 +154,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -184,7 +175,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -198,7 +188,6 @@
      "a.i"
     ],
     "given": "A record structure called competitorData has been defined with the fields name, club, event and distance.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -210,7 +199,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -225,7 +213,6 @@
      "a.ii"
     ],
     "given": "The results are stored in an array of 800 records called competitors, each record having the fields name, club, event and distance.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -247,7 +234,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -261,7 +247,6 @@
      "a"
     ],
     "given": "The data flow for step 3 is IN: randPos1, randPos2, randPos3 and OUT: valid.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -273,7 +258,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -285,7 +269,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -297,7 +280,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -309,7 +291,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -321,7 +302,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -343,7 +323,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -355,7 +334,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -367,7 +345,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -379,7 +356,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -391,7 +367,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -403,7 +378,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -425,7 +399,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -447,7 +420,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -469,7 +441,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -481,7 +452,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -493,7 +463,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -505,7 +474,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -527,7 +495,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -539,7 +506,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -551,7 +517,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -573,7 +538,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -587,7 +551,6 @@
      "a"
     ],
     "given": "A JavaScript function displayBlack(my_text) changes the colour of the text passed to it to black.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -609,7 +572,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -631,7 +593,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -645,7 +606,6 @@
      "a.i"
     ],
     "given": "The essential form element missing from the form is a submit button.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -657,7 +617,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -669,7 +628,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -681,7 +639,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -693,7 +650,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -715,7 +671,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -727,7 +682,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -739,7 +693,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -751,7 +704,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -763,7 +715,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

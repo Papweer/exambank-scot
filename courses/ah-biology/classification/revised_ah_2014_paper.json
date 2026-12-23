@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -36,7 +35,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -58,7 +56,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -80,7 +77,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -102,7 +98,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -126,7 +121,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -148,7 +142,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -172,7 +165,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -194,7 +186,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -218,7 +209,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -240,7 +230,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -262,7 +251,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -284,7 +272,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -306,7 +293,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -330,7 +316,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -352,7 +337,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -374,7 +358,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -399,7 +382,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -421,7 +403,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -443,7 +424,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -467,7 +447,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -489,7 +468,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -511,7 +489,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -533,7 +510,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -557,7 +533,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -581,7 +556,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -595,7 +569,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -609,7 +582,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -623,7 +595,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -637,7 +608,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -651,7 +621,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -663,7 +632,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -685,7 +653,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -697,7 +664,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -709,7 +675,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -721,7 +686,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -733,7 +697,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -755,7 +718,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -767,7 +729,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -779,7 +740,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -791,7 +751,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -813,7 +772,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -825,7 +783,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -839,7 +796,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -851,7 +807,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -865,7 +820,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -887,7 +841,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -901,7 +854,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -913,7 +865,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -927,7 +878,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -939,7 +889,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -961,7 +910,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -975,7 +923,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -987,7 +934,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -999,7 +945,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -1021,7 +966,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1033,7 +977,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1045,7 +988,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1057,7 +999,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1069,7 +1010,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1083,7 +1023,6 @@
      "d.i"
     ],
     "given": "Antibodies against Pfs25 reach the mosquito gut when the mosquito bites, and they prevent the zygotes from escaping from the gut and moving to the salivary glands.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -1095,7 +1034,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -1117,7 +1055,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1129,7 +1066,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1141,7 +1077,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -1163,7 +1098,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1177,7 +1111,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1191,7 +1124,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1203,7 +1135,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -1225,7 +1156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1237,7 +1167,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1249,7 +1178,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1261,7 +1189,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

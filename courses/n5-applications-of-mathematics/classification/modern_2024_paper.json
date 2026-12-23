@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -58,7 +56,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -82,7 +79,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -107,7 +103,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -121,7 +116,6 @@
      "a.i"
     ],
     "given": "For this data, the median is 19, the lower quartile is 11 and the upper quartile is 24.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -135,7 +129,6 @@
      "a.i"
     ],
     "given": "For this data, the lower quartile is 11 and the upper quartile is 24.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -154,7 +147,6 @@
      "b.i"
     ],
     "given": "The interquartile range for the number of films Megan downloaded is 13.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -176,7 +168,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -200,7 +191,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -222,7 +212,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -246,7 +235,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -271,7 +259,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -293,7 +280,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -307,7 +293,6 @@
      "a"
     ],
     "given": "A scale drawing of the journey has been drawn with a scale of 1 cm : 10 km: the first leg is 6 cm on a bearing of 227° and the second leg is 4.5 cm on a bearing of 152°.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -329,7 +314,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -353,7 +337,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -367,7 +350,6 @@
      "a"
     ],
     "given": "The volume of the snooker ball is 73.62 cm³.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -389,7 +371,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -413,7 +394,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -438,7 +418,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -452,7 +431,6 @@
      "a"
     ],
     "given": "Akira's annual National Insurance payment is £2770.32.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -478,7 +456,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -500,7 +477,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -514,7 +490,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -526,7 +501,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -540,7 +514,6 @@
      "c.i"
     ],
     "given": "The completed diagram shows the tasks and their times: A (7), then F (18), then E (15) and G (11), then C (9), then D (8) and H (6), then I (1); B (10) follows A and leads to I.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -552,7 +525,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -574,7 +546,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -590,7 +561,6 @@
      "a.i"
     ],
     "given": "The mean number of visitors to the Stirling shop on a Sunday is 39.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -607,7 +577,6 @@
      "a.ii"
     ],
     "given": "For the Stirling shop the mean number of visitors was 39 and the standard deviation was 9.48 (to 2 decimal places).",
-    "routine": true,
     "challenging": true
    },
    {
@@ -619,7 +588,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -631,7 +599,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -653,7 +620,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -665,7 +631,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -679,7 +644,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -691,7 +655,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

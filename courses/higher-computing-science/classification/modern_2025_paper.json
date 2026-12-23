@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -48,7 +46,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -73,7 +70,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -95,7 +91,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -117,7 +112,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -129,7 +123,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -143,7 +136,6 @@
      "b.i"
     ],
     "given": "A manufacturer could increase the number of cores in the processor.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -165,7 +157,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -177,7 +168,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -199,7 +189,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -211,7 +200,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -223,7 +211,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -245,7 +232,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -259,7 +245,6 @@
      "a.i"
     ],
     "given": "A record structure called player has been defined with the fields name, email, attemptID and time.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -274,7 +259,6 @@
      "a.ii"
     ],
     "given": "A record structure player has the fields name, email, attemptID and time, and the array allPlayers stores 10 000 player records.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -286,7 +270,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -298,7 +281,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -310,7 +292,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -324,7 +305,6 @@
      "d.i"
     ],
     "given": "The variable position holds the location of the '@' character in the variable email.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -346,7 +326,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -358,7 +337,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -370,7 +348,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -382,7 +359,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -394,7 +370,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -406,7 +381,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -420,7 +394,6 @@
      "e.i"
     ],
     "given": "The code does not produce the correct output because the array newList is declared with one element fewer than the original array, so it cannot hold all the values when the number to be removed is not present.",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -435,7 +408,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -457,7 +429,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -479,7 +450,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -501,7 +471,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -513,7 +482,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -528,7 +496,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -550,7 +517,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -562,7 +528,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -574,7 +539,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -588,7 +552,6 @@
      "c.i"
     ],
     "given": "A query that displays the average appointment cost with the heading 'Average cost' has been saved as 'avgCost'.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -600,7 +563,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -622,7 +584,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -634,7 +595,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -656,7 +616,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -678,7 +637,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -700,7 +658,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -712,7 +669,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -724,7 +680,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -736,7 +691,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -748,7 +702,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -770,7 +723,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -782,7 +734,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -794,7 +745,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -806,7 +756,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -818,7 +767,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -832,7 +780,6 @@
      "d.i"
     ],
     "given": "The code is corrected so that the four images display in a grid in a full screen browser.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -844,7 +791,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

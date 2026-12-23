@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -28,7 +27,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -40,7 +38,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -52,7 +49,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -64,7 +60,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -89,7 +84,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -106,7 +100,6 @@
      "a.i"
     ],
     "given": "When a is constant, v = u + at.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -120,7 +113,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -136,7 +128,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -148,7 +139,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -160,7 +150,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -185,7 +174,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -202,7 +190,6 @@
      "a.i"
     ],
     "given": "The angular frequency of the oscillation of the board is 4·8 rad s⁻¹.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -217,7 +204,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -231,7 +217,6 @@
      "b.i"
     ],
     "given": "The approximate moment of inertia of the diver, calculated by treating the body as two uniform rods each rotating about one end, is 18·6 kg m².",
-    "routine": false,
     "challenging": true
    },
    {
@@ -248,7 +233,6 @@
      "b.ii"
     ],
     "given": "The diver's true moment of inertia about point G is 10·25 kg m².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -265,7 +249,6 @@
      "b.iii"
     ],
     "given": "The diver's true moment of inertia about point G is 10·25 kg m². The angular velocity of the diver in the new position is 0·74 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -279,7 +262,6 @@
      "c.i"
     ],
     "given": "The rotational kinetic energy of the diver increases by 0·54 J between the two positions.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -304,7 +286,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -320,7 +301,6 @@
      "a"
     ],
     "given": "The gravitational field strength at the surface of Pluto, mass $M_{p}$, is given by $g=\\dfrac{GM_{p}}{r^{2}}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -334,7 +314,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -348,7 +327,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -370,7 +348,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -384,7 +361,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -400,7 +376,6 @@
      "b.i"
     ],
     "given": "The electric field strength between the plates is 1·2 × 10⁵ V m⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -417,7 +392,6 @@
      "b.ii"
     ],
     "given": "The electrostatic force acting on the sphere due to the electric field is 1·7 × 10⁻² N.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -429,7 +403,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -451,7 +424,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -466,7 +438,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -482,7 +453,6 @@
      "a.ii"
     ],
     "given": "The charge to mass ratio of the particle is given by q/m = v/rB, where the symbols have their usual meaning.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -497,7 +467,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -513,7 +482,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -525,7 +493,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -541,7 +508,6 @@
      "a.ii"
     ],
     "given": "The charge to mass ratio of a particle is given by q/m = v/rB, where the symbols have their usual meaning.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -565,7 +531,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -577,7 +542,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -589,7 +553,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -603,7 +566,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -618,7 +580,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -636,7 +597,6 @@
      "b.ii"
     ],
     "given": "The inductance L is 3·0 H.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -651,7 +611,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -675,7 +634,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -687,7 +645,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -702,7 +659,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -719,7 +675,6 @@
      "b.ii"
     ],
     "given": "The force per unit length acting on each conductor can be written as F/l = 5·0 × 10⁻⁶ I / r.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -741,7 +696,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -753,7 +707,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -769,7 +722,6 @@
      "a.i"
     ],
     "given": "The wavelength of the wave is 0·25 m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -785,7 +737,6 @@
      "a.i"
     ],
     "given": "The wavelength of the wave is 0·25 m.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -803,7 +754,6 @@
      "a.iii"
     ],
     "given": "The wavelength of the wave is 0·25 m, its amplitude is 0·58 m and its frequency is 5·0 Hz.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -819,7 +769,6 @@
      "a.ii"
     ],
     "given": "The amplitude of the wave is 0·58 m.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -844,7 +793,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -856,7 +804,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -872,7 +819,6 @@
      "a.i"
     ],
     "given": "The velocity of the helicopter when t = 2·0 s is 16 m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -899,7 +845,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -913,7 +858,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -927,7 +871,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -941,7 +884,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

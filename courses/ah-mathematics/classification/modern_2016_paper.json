@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -28,7 +27,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -40,7 +38,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -62,7 +59,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -78,7 +74,6 @@
      "a"
     ],
     "given": "The common ratio of the geometric sequence is 1/3.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -92,7 +87,6 @@
      "a"
     ],
     "given": "The common ratio of the geometric sequence is 1/3.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -116,7 +110,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -125,7 +118,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -152,7 +144,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -174,7 +165,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -199,7 +189,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -221,7 +210,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -233,7 +221,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -247,7 +234,6 @@
      "b"
     ],
     "given": "A² = A + 2I, so p = 1 and q = 2.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -269,7 +255,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -281,7 +266,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -297,7 +281,6 @@
      "b"
     ],
     "given": "$w=2a\\left(\\cos\\left(-\\dfrac{\\pi}{6}\\right)+i\\sin\\left(-\\dfrac{\\pi}{6}\\right)\\right)$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -321,7 +304,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -343,7 +325,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -365,7 +346,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -387,7 +367,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -399,7 +378,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -423,7 +401,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -445,7 +422,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -457,7 +433,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -481,7 +456,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -507,7 +481,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

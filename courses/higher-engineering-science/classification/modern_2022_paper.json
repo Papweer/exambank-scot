@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -38,7 +36,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -50,7 +47,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -78,7 +74,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -92,7 +87,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -104,7 +98,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -129,7 +122,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -156,7 +148,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -170,7 +161,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -185,7 +175,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -207,7 +196,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -229,7 +217,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -254,7 +241,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -270,7 +256,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -286,7 +271,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -298,7 +282,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -313,7 +296,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -338,7 +320,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -353,7 +334,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -371,7 +351,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -383,7 +362,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -407,7 +385,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -421,7 +398,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -438,7 +414,6 @@
      "b.i"
     ],
     "given": "The base current to the transistor when the op-amp saturates positively is 1.3 mA.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -452,7 +427,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -464,7 +438,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -476,7 +449,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -488,7 +460,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -505,7 +476,6 @@
      "e.i"
     ],
     "given": "The control produced by this circuit is proportional control.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -527,7 +497,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -539,7 +508,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -551,7 +519,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -566,7 +533,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -583,7 +549,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -600,7 +565,6 @@
      "d.i"
     ],
     "given": "The resistance of the solenoid is 3.0 Ω.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -629,7 +593,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -644,7 +607,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -659,7 +621,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -688,7 +649,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

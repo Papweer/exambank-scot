@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -28,7 +27,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -50,7 +48,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -72,7 +69,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -94,7 +90,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -108,7 +103,6 @@
      "a"
     ],
     "given": "For the curve $y^{3}+4y=2xy+1$, $\\dfrac{dy}{dx}=\\dfrac{2y}{3y^{2}+4-2x}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -124,7 +118,6 @@
      "a"
     ],
     "given": "For the curve $y^{3}+4y=2xy+1$, $\\dfrac{dy}{dx}=\\dfrac{2y}{3y^{2}+4-2x}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -148,7 +141,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -164,7 +156,6 @@
      "a"
     ],
     "given": "The Maclaurin expansion of $e^{-4x}$, up to and including the term in $x^{3}$, is $1-4x+8x^{2}-\\dfrac{32}{3}x^{3}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -186,7 +177,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -198,7 +188,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -220,7 +209,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -234,7 +222,6 @@
      "a"
     ],
     "given": "The exact value of $\\int_0^5 \\dfrac{4y}{\\sqrt{y^{2}+1}}dy$ is $4(\\sqrt{26}-1)$.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -246,7 +233,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -262,7 +248,6 @@
      "c"
     ],
     "given": "$\\dfrac{y^{2}}{y^{2}+1}=1-\\dfrac{1}{y^{2}+1}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -284,7 +269,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -308,7 +292,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -330,7 +313,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -352,7 +334,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -374,7 +355,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -398,7 +378,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -412,7 +391,6 @@
      "a"
     ],
     "given": "The common difference of this sequence is 2x − 3.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -428,7 +406,6 @@
      "a"
     ],
     "given": "The common difference of this sequence is 2x − 3.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -450,7 +427,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -464,7 +440,6 @@
      "a"
     ],
     "given": "The second root of $z^{2}-6z+a=0$ is $3-i$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -478,7 +453,6 @@
      "b"
     ],
     "given": "The value of $a$ is 10.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -502,7 +476,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -518,7 +491,6 @@
      "a"
     ],
     "given": "The derivative of $x\\ln x-x$ with respect to $x$ is $\\ln x$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -540,7 +512,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -564,7 +535,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "relationships"
@@ -591,7 +561,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -618,7 +587,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -632,7 +600,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -647,7 +614,6 @@
      "b"
     ],
     "given": "$z^{4}=\\cos4θ+i\\sin4θ$ and $(\\cos θ+i\\sin θ)^{4}=\\cos^{4}θ+4i\\cos^{3}θ\\sin θ-6\\cos^{2}θ\\sin^{2}θ-4i\\cos θ\\sin^{3}θ+\\sin^{4}θ$.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -663,7 +629,6 @@
      "c.i"
     ],
     "given": "$z^{4}=\\cos4θ+i\\sin4θ$, $(\\cos θ+i\\sin θ)^{4}=\\cos^{4}θ+4i\\cos^{3}θ\\sin θ-6\\cos^{2}θ\\sin^{2}θ-4i\\cos θ\\sin^{3}θ+\\sin^{4}θ$ and $\\cos4θ=8\\cos^{4}θ-8\\cos^{2}θ+1$.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -687,7 +652,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -705,7 +669,6 @@
      "a.i"
     ],
     "given": "dθ/dt = π/6 radians per second.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -717,7 +680,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -733,7 +695,6 @@
      "a.ii"
     ],
     "given": "It can be shown that x = 10 tan θ and that dx/dt = 5π/3 sec²θ metres per second.",
-    "routine": false,
     "challenging": true
    }
   ],

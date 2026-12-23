@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -30,7 +29,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -52,7 +50,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -64,7 +61,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -86,7 +82,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -100,7 +95,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +118,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -146,7 +139,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -158,7 +150,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -173,7 +164,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -199,7 +189,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -225,7 +214,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -243,7 +231,6 @@
      "a"
     ],
     "given": "The vertical reactions at both supports A and B are 32·5 kN.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -257,7 +244,6 @@
      "b"
     ],
     "given": "The bending moments at 0, 1, 2, 2·5, 3, 4 and 5 m from end A are 0, 30, 35, 35·6, 35, 32·5 and 0 kNm.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -283,7 +269,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -299,7 +284,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -313,7 +297,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false
    },
    {
@@ -328,7 +311,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -345,7 +327,6 @@
      "d"
     ],
     "given": "The output of the integrator is V_A = −t + 0·05t² volts, where t is the time in seconds.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -361,7 +342,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -386,7 +366,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -400,7 +379,6 @@
      "a"
     ],
     "given": "The tangential (horizontal) component of the gear force is 6 kN and the radial (vertical) component is 2·2 kN, with the gear force balancing the torque of the loads on the pulley.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -417,7 +395,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -431,7 +408,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic"
@@ -448,7 +424,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -460,7 +435,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -472,7 +446,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

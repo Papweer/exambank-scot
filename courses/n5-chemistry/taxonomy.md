@@ -1,9 +1,9 @@
 # National 5 Chemistry: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`CCS`, `NC`, `CIS`); its skills are the `SKILLS` topics it also tests,
@@ -129,120 +129,17 @@ Chemistry in society: `half-life` (a half-life from a graph or data; the time, t
 Skills: `mean` (the mean of concordant titres or repeated results, rogue ones left out), `given-relationship` (a relationship or a worked method supplied in the question: relative atomic mass from isotopes' abundances, density, bond energies, a cell potential, an energy unit's conversion, a ratio it states)
 Use `[]` for pure recall/explanation questions.
 
-## Routine or non-routine — in National 5 Chemistry
-Non-routine parts come to about a fifth of a paper's marks at most: the open-ended questions (two a paper, 3 marks
-each) and the parts that need a step, an insight or reasoning of their own. The question paper brief puts grade A marks
-at about 30% (25% from 2026–27) and "applying knowledge and understanding of chemistry to new situations, interpreting
-information and solving problems" at about 40%, but most of that applying is the practised kind the papers set every
-year: information selected from a passage, a table or a graph, a pattern continued, a worked example or a rule the
-question gives followed for a like case. A learnt method or answer used in a new context stays routine, and so does a
-demanding answer candidates learn. The reports (2022–2026) state no single part's intended demand. Section 1's
-multiple-choice questions are cited "S1 Q…", Section 2's parts by their numbers.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: state or define a term the course specification uses (isotope, homologous series, hydrocarbon, isomer,
-  saturated and unsaturated, exothermic and endothermic, fuel, catalyst, base, neutralisation, spectator ion,
-  electrolyte, electrolysis, standard solution, concordant, half-life, diatomic, solvent, solute and solution); a type
-  of reaction (addition, hydrogenation, hydration, addition polymerisation, combustion, neutralisation, precipitation,
-  redox, oxidation, reduction); a functional group, a shape, a type of bonding and structure; the tests for oxygen,
-  hydrogen, carbon dioxide and unsaturation with their results; a flame colour from the data booklet; the Haber and
-  Ostwald processes, their products and catalysts; the elements plants need; how a metal is extracted from its
-  reactivity; alpha, beta and gamma radiation's properties; why the noble gases are unreactive.
-- Naming and drawing by the course's rules: systematic names, structures and molecular formulae of alkanes,
-  cycloalkanes, alkenes, alcohols and carboxylic acids (up to eight carbons), shortened and full structural formulae,
-  isomers, the products of an alkene's addition reactions, a polymer section from its monomer and a monomer or a
-  repeating unit from a polymer, a salt's name from its acid and base, a diagram showing all outer electrons in a
-  simple molecule, an electron arrangement, nuclide notation.
-- Formulae and equations: formulae by valency, from Roman numerals, prefixes and the data booklet's group ions, ionic
-  formulae showing charges; balancing; an equation written with symbols and formulae from a description; neutralisation
-  equations and equations without spectator ions; ion-electron equations from the data booklet, completed with
-  electrons and combined into a redox equation; a nuclear equation completed and its element named.
-- A calculation the course teaches, whatever its context: an average rate, or a volume or a time from one; a gram
-  formula mass; moles, masses, concentrations and volumes of solutions, the mass of solute for a standard solution;
-  reacting masses or moles through a balanced equation with any mole ratio ("Candidates should be prepared to meet
-  calculations with a mole ratio other than 1:1, 1:2 or 2:1", every report); a titration; a percentage by mass;
-  Eh = cmΔT for any of its quantities, other liquids included; half-life: the time, the number of half-lives, the
-  fraction or percentage remaining or decayed, a half-life from a graph or from two masses; the mean of concordant
-  titres or repeated results. A calculation the question breaks into steps for the candidate is routine however long
-  it is.
-- The steps such a calculation always takes, pointed out or not: the mole ratio from the equation, gram formula masses
-  from the data booklet's relative atomic masses, cm³ to litres and grams to kilograms, a temperature change or a mass
-  of fuel burned from initial and final readings, the mean of the concordant titres only, the fraction decayed as one
-  less the fraction remaining, a diatomic element's formula, the final answer rounded, information the calculation
-  does not need.
-- Numeracy set in a chemical context (a proportion, a percentage, a cost, a quantity scaled up or per gram), however
-  many steps: the reports find calculations and numeracy improving year on year (2022–2024).
-- A relationship or a worked method the question gives, used by substitution or followed step by step: relative atomic
-  mass from isotopes' abundances, density (2024 Q3(f): most), bond energies (2024 Q10(b)(i)–(ii): many), a cell
-  potential (2026 Q9(c)(i): many), an enthalpy change from a potential energy diagram (2025 Q11(d)(ii)(A): many),
-  kilocalories, the isoprene units in a terpene.
-- A reaction, a naming rule or a classification the question shows by example, followed for a like case: the products
-  of ozonolysis (2024 Q7(d): many), a cycloalkane from reforming (2024 Q10(c)(ii): most), a ketone from two carboxylic
-  acids (2023 S1 Q13: most), an amine classified (2024 S1 Q15: many), a complex's metal named (2026 S1 Q25: most), an
-  ester's alcohol and acid (2026 Q10(c)(iii): many), a general formula from members of a family (2024 S1 Q11, 2025 S1
-  Q11: most), an alcohol classified by the rule the question gives.
-- Reading values, trends and relationships from passages, tables, graphs and the data booklet; a general statement or
-  a prediction from a pattern; plotting line graphs and bar charts; a curve the course teaches added to a graph (a
-  powder, a higher temperature, a catalyst, half the reactant).
-- An explanation candidates learn as an answer, a 2-mark "explain" included: boiling points along a homologous series
-  from the strength of the forces between molecules, and a covalent molecular substance's low boiling point; why ionic
-  compounds conduct when molten or in solution, and why electrolysis needs a d.c. supply; why metals and graphite
-  conduct; what an ion bridge does; why the noble gases are unreactive; how temperature, concentration, particle size
-  and a catalyst change a rate, and why a rate decreases; why an alpha emitter cannot pass through paper or the skin;
-  why a half-life is unchanged by chemical or physical conditions; why a fertiliser must be soluble; why a process
-  recycles a substance.
-- Practical work the course specifies: its apparatus named, chosen and drawn; its techniques described (filtration,
-  evaporation, a balance, collecting a gas, safe heating, preparing a salt, a titration, measuring the heat from a fuel,
-  testing conductivity, setting up a cell); knowing when a reaction has finished; a variable to keep the same; an
-  improvement candidates are taught (a draught shield, a metal can, insulation or a lid, a pipette or a burette for a
-  measuring cylinder, repeating to concordance).
-- A multiple-choice question asking for any of these.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- An open-ended question ("Using your knowledge of chemistry, comment on …", or "… describe how a student could …",
-  "… suggest experiment(s) …"): always non-routine.
-- A rule, a reaction or a convention the question introduces, applied where the new case differs from the example in
-  a way the candidate must see: the product of an alkene and an alkane laid out unlike the example (2026 Q7(c)(ii)), a
-  chiral carbon among shortened groups (2025 Q4(c)), an isomer with another alcohol classification (2022 Q10(b)(iii)),
-  a reaction run backwards to its reactant, two given reactions in sequence. A value taken from such information, or a
-  formula substituted, stays routine.
-- A step or an insight particular to this question that it does not lead the candidate to: sulfuric acid's two
-  hydrogen ions giving twice the gas, or a faster reaction, than hydrochloric acid of the same concentration (2025
-  Q1(b)(iii), 2020 Q2(c)(iii), 2018 Q1(c)); heavy water's gram formula mass from deuterium's mass number rather than
-  the data booklet's (2026 Q1(b)(iii)(A)); a product's mass from a mole of reactant and the hydrogen it adds (2026
-  Q2(c)(ii)); why a series of decays must include alpha decay (2026 Q8(d)); why a titration needs no indicator, from
-  the ions' colours (2026 Q11(c)(ii)(B)). A diatomic element counted as its molecule (its formula, its gram formula
-  mass, its electrons) is a step the course always takes, not one of these.
-- Reasoning that links ideas the course teaches apart, rather than a learnt answer: why glucose solution cannot be a
-  cell's electrolyte, from its covalent bonding (2024 Q6(c)(ii)); the effect of a change on a system the course does
-  not teach.
-- Evaluating or designing an experiment the course does not teach: choosing which data make a fair test of a
-  hypothesis when more than the variable named differs (the hydrocarbons whose octane numbers test chain length, 2014
-  S1 Q11), finding a relationship in unfamiliar data rather than reading one.
-- A calculation whose route neither the question nor the course's practice sets out: quantities to combine that the
-  question has not linked, a quantity to work out that it neither gives nor names.
-- A multiple-choice question that needs any of these: options only a candidate who takes the further step judges right.
-
-The older course is the first National 5 (2014–2017); a part is judged against the course it was set for (its esters
-and condensation polymers were routine for it). For a part these lists leave borderline, the reports (2022–2026) find
-that most or many candidates manage the course's calculations in their usual form (average rate, percentage by mass,
-Eh = cmΔT, a standard solution, half-life), numeracy in a chemical context, a relationship given in the question and a
-worked example followed for a like case; only some or a few manage a step particular to the question (another acid's
-volume of gas, an isotope's mass in a gram formula mass), reasoning that links two ideas, or a given rule applied to a
-case unlike its example.
-
 ## Challenging — in National 5 Chemistry
-Most of the parts the reports find challenging are routine tasks (definitions, formulae and equations, practical work,
-titration and reacting-mass calculations), and some non-routine parts are not challenging. The reports (2022–2026;
+Most of the parts the reports find challenging are standard tasks (definitions, formulae and equations, practical work,
+titration and reacting-mass calculations), and some unfamiliar parts are not challenging. The reports (2022–2026;
 courses/n5-chemistry/reports/; part by part: course_reports.json, tools/reports.py) name, for Section 2, about 12–21
-parts a year that only some or a few candidates managed (a quarter to a third of its parts) and 32–41 that most or
-many managed; for Section 1, 3–5 of its 25 questions a year that only some answered ("a few" once, 2026 S1 Q4), and
-18–22 that most or many did. They define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a
-few" (2026: "few" or "a few") under 25%. A part's band is for its full marks: "some candidates gained 2 marks" of a
-2-mark part makes it challenging, and so does "many gained 2 marks … few gained all 3" of a 3-mark one; a comment only
-on partial marks ("most accessed 2 of the marks") leaves it to its kind, as does a part they do not name. They judge
-whole sections ("Section 2 was more demanding than intended", 2022–2024; "less demanding than intended for stronger
+parts a year that only some or a few candidates managed (a quarter to a third of its parts) and 32–41 that most or many
+managed; for Section 1, 3–5 of its 25 questions a year that only some answered ("a few" once, 2026 S1 Q4), and 18–22
+that most or many did. They define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few"
+(2026: "few" or "a few") under 25%. A part's band is for its full marks: "some candidates gained 2 marks" of a 2-mark
+part makes it challenging, and so does "many gained 2 marks … few gained all 3" of a 3-mark one; a comment only on
+partial marks ("most accessed 2 of the marks") leaves it to its kind, as does a part they do not name. They judge whole
+sections ("Section 2 was more demanding than intended", 2022–2024; "less demanding than intended for stronger
 candidates", 2025; Section 1 more demanding than intended, 2026), boundaries adjusted, but never a single part's
 intended demand: how candidates did is not what was intended. There are no reports before 2022 (2014–2020's labels rest
 on the kinds below).

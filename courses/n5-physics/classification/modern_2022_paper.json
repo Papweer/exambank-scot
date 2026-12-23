@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -63,7 +61,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -85,7 +82,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -113,7 +109,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -138,7 +133,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -160,7 +154,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -182,7 +175,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -204,7 +196,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -230,7 +221,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -254,7 +244,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -279,7 +268,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -303,7 +291,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -328,7 +315,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -353,7 +339,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -377,7 +362,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -405,7 +389,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -433,7 +416,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -455,7 +437,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -479,7 +460,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -504,7 +484,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -526,7 +505,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -550,7 +528,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -572,7 +549,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -599,7 +575,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -623,7 +598,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -637,7 +611,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -656,7 +629,6 @@
      "a.i"
     ],
     "given": "The magnitude of the displacement from Aberdeen to Glasgow is 190 km.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -674,7 +646,6 @@
      "a.ii"
     ],
     "given": "The average speed of the aeroplane from Glasgow to Aberdeen is 110 m s⁻¹. The direction of the displacement from Aberdeen to Glasgow is a bearing of 223.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -698,7 +669,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -717,7 +687,6 @@
      "a.i"
     ],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -731,7 +700,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -748,7 +716,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -764,7 +731,6 @@
      "b.i"
     ],
     "given": "Another variable that may affect the horizontal range of the marble is the mass of the marble.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -788,7 +754,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -800,7 +765,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -819,7 +783,6 @@
      "a.i"
     ],
     "given": "The weight of the spaceship on Mars is 4.8 × 10^{6} N.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -831,7 +794,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -856,7 +818,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -880,7 +841,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -892,7 +852,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -909,7 +868,6 @@
      "a.ii"
     ],
     "given": "The distance from Rigel to Earth is 8·1 × 10¹⁸ m. The speed of the debris is 1·5 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -921,7 +879,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -936,7 +893,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -951,7 +907,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -976,7 +931,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -990,7 +944,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1004,7 +957,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1016,7 +968,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1041,7 +992,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1058,7 +1008,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1070,7 +1019,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1085,7 +1033,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1097,7 +1044,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1124,7 +1070,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1138,7 +1083,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1152,7 +1096,6 @@
      "b.i"
     ],
     "given": "The maximum temperature calculated for the soleplate is 237 °C.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -1178,7 +1121,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -1195,7 +1137,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1209,7 +1150,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1224,7 +1164,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1249,7 +1188,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1263,7 +1201,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1283,7 +1220,6 @@
      "a.ii"
     ],
     "given": "The wavelength of the waves is 0·020 m. The frequency of the waves is 15 Hz.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1295,7 +1231,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -1317,7 +1252,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1329,7 +1263,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1341,7 +1274,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1355,7 +1287,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -1379,7 +1310,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1393,7 +1323,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1408,7 +1337,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -1430,7 +1358,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1444,7 +1371,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1456,7 +1382,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1471,7 +1396,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -1493,7 +1417,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1507,7 +1430,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -1519,7 +1441,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"

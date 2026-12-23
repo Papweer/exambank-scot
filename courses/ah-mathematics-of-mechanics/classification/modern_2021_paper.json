@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -72,7 +69,6 @@
      "a"
     ],
     "given": "The tension in the string is T = mg/(2 sin θ), where θ is the angle the string makes with the horizontal.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -94,7 +90,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -108,7 +103,6 @@
      "a"
     ],
     "given": "The particles have the same speed at time t = 3 seconds.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -130,7 +124,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -152,7 +145,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -166,7 +158,6 @@
      "a"
     ],
     "given": "The initial speed of the first particle is 6g = 58·8 m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -188,7 +179,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -202,7 +192,6 @@
      "a.i"
     ],
     "given": "The work done against friction as the particle moves from A to B is 8·575 J.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -217,7 +206,6 @@
      "a.ii"
     ],
     "given": "The work done against friction from A to B is 8·575 J, and the particle comes to rest at B, 3·5 m from A along the slope, with the vertical height of B above A being 2·1 m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -239,7 +227,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -253,7 +240,6 @@
      "a"
     ],
     "given": "At t = π/6 seconds, dx/dt = π/6 + √3/2 and dy/dt = -3 (metres per second).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -275,7 +261,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -289,7 +274,6 @@
      "a.i"
     ],
     "given": "The boats are closest to each other after 0·52 hours, when the relative position vector is (4t, 10t − 6).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -303,7 +287,6 @@
      "a.i"
     ],
     "given": "The boats are closest to each other after 0·52 hours (31 minutes), and the relative position vector of A from B at time t hours is (4t, 10t − 6).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -325,7 +308,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -349,7 +331,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -371,7 +352,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -395,7 +375,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -407,7 +386,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -422,7 +400,6 @@
      "b"
     ],
     "given": "The skydiver's velocity is v = √(g(1−e^(−2kx))/k), where x metres is the distance fallen, and k = 0·00348... (from the terminal velocity of 53 m s⁻¹).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -444,7 +421,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -458,7 +434,6 @@
      "a"
     ],
     "given": "The particles collide after t seconds, with h = t(u_Q sin β − u_P sin α) and d = t(u_P cos α + u_Q cos β).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -482,7 +457,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -496,7 +470,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -512,7 +485,6 @@
      "a.ii"
     ],
     "given": "The value of α is π/6.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -534,7 +506,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -548,7 +519,6 @@
      "a"
     ],
     "given": "The mass hangs in equilibrium at B, where AB = 5l/4, so the extension at equilibrium is l/4 metres.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -562,7 +532,6 @@
      "b.i"
     ],
     "given": "The acceleration of the mass is given by $\\ddot{x}=-\\dfrac{4g}{l}x$, where $x$ metres is the displacement from the equilibrium position.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -584,7 +553,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -596,7 +564,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -621,7 +588,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -637,7 +603,6 @@
      "a"
     ],
     "given": "The centre of mass of the earring is 1·23 mm from the mid-point of PQ, on the triangle's side.",
-    "routine": false,
     "challenging": true
    }
   ],

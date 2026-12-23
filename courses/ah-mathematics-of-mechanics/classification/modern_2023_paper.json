@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -37,7 +36,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -59,7 +57,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -73,7 +70,6 @@
      "a"
     ],
     "given": "The maximum height, H metres, reached by a projectile launched from level ground with speed U m s⁻¹ at an angle θ to the horizontal is given by H = U² sin²θ/(2g).",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -95,7 +91,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -109,7 +104,6 @@
      "a"
     ],
     "given": "The velocity of the particle at time t seconds is 2i + 6tj − 10tk m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -131,7 +125,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -155,7 +148,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -169,7 +161,6 @@
      "a"
     ],
     "given": "The amplitude of the motion is 0·125 m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -191,7 +182,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -213,7 +203,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -227,7 +216,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -251,7 +239,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -265,7 +252,6 @@
      "a"
     ],
     "given": "The displacement of the particle at time t seconds is f(t) = ln(2t² + 17t + 8) + ln(1/2) metres, with f(0) = ln 4.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -287,7 +273,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -303,7 +288,6 @@
      "a"
     ],
     "given": "The initial speed of D is 8.43 m s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -325,7 +309,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -339,7 +322,6 @@
      "a"
     ],
     "given": "The work done by the force F is 6.8 J.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -361,7 +343,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -385,7 +366,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -407,7 +387,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -429,7 +408,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -451,7 +429,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -465,7 +442,6 @@
      "a"
     ],
     "given": "The coefficient of friction between the box and the slope is 0·571.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -487,7 +463,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -501,7 +476,6 @@
      "a"
     ],
     "given": "An integral of x sin 2x is $-\\dfrac{1}{2}x\\cos2x+\\dfrac{1}{4}\\sin2x+c$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -523,7 +497,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -535,7 +508,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -551,7 +523,6 @@
      "b.i"
     ],
     "given": "The tension in the string becomes zero at the point where cos θ = −2/3.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -573,7 +544,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -585,7 +555,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

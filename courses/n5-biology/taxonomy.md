@@ -1,10 +1,10 @@
 # National 5 Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The topics follow the key areas of the course specification (Version 5.0, valid
-from 2026–27); the course has no relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
+(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
+codes exactly. The topics follow the key areas of the course specification (Version 5.0, valid from 2026–27); the course
+has no relationships sheet, so no relationships are asked for.
 
 ## Topics
 A part's topic is the content its marks test (`CELL`, `MULTI`, `LIFE`); its skills are the `SKILLS` topics it also
@@ -65,51 +65,12 @@ biological control, indicator species, keys, speciation. A context the paper exp
 a technique the question describes) is on the course when the answer needs only course content and the question's
 information.
 
-## Routine or non-routine — in National 5 Biology
-Non-routine parts are a small share of a paper's marks, about a tenth at most: the parts that need a step, an insight
-or a line of reasoning of their own. The question paper brief puts grade A marks at about a quarter and applying
-knowledge to new situations, interpreting information and solving problems at a large share of the paper, but most of
-that applying is the practised kind the papers set every year. A learnt answer or method used in a new context stays
-routine. Section 1's multiple-choice questions are cited "S1 Q…", Section 2's parts by their numbers.
-
-Routine (`true`): the standard task, done as the course practises it, whether or not many candidates manage it.
-- Recall: a term the specification defines or uses (diffusion, osmosis, active transport, gene, allele, genotype,
-  phenotype, homozygous, haploid, diploid, niche, interspecific and intraspecific competition, biotic and abiotic
-  factors, indicator species, transpiration, mutation, species, biodiversity, population, producer, consumer, the
-  types of variation); a structure's name or function (organelles, parts of the heart, the brain, the leaf, the
-  villus, a neuron); the stages of genetic engineering, mitosis, respiration, photosynthesis, a reflex arc; the
-  products of fermentation; what a hormone does; why energy is lost along a food chain; what fertilisers and
-  pesticides do downstream.
-- Standard explanations the course teaches: osmosis in cells in a stronger or weaker solution, why enzymes are
-  specific, denaturation, why the reflex is fast, why an absorbing surface works, why veins have valves, how a
-  limiting factor limits, how isolation leads to speciation, why intraspecific competition is more intense, why
-  predicted ratios are not achieved, how an algal bloom leads to low oxygen.
-- Genetics in the practised form: a monohybrid cross through F1 and F2 with a Punnett square, genotypes and phenotypes
-  and their ratio, a given key of alleles.
-- Data and numeracy in the usual forms, however many steps: values read from a graph or table; a trend described with
-  its values; the average; a percentage, percentage change or increase, ratio in its simplest form; a rate; a value
-  from a proportion; a graph drawn; a pyramid drawn to scale; a key followed.
-- Experimental design in the usual forms: the variable altered, a variable to control, a control's purpose, why repeat
-  (reliability), how to improve validity, an error when using a quadrat or meter and how to minimise it.
-
-Non-routine (`false`): the part needs reasoning the course does not practise as a set task.
-- Applying course content to an unfamiliar situation the question sets up with a step of its own: predicting the
-  result of an experiment not seen before from first principles, explaining an unexpected result, linking two areas
-  of the course the question does not link (why a heart muscle cell stops contracting when its artery is blocked, why
-  insulin affects only some organs, which cell needs most mitochondria for a process).
-- Data handled in an unusual way that needs insight, not a practised method: a graph whose quantity is the reverse of
-  the usual one (protein remaining in place of enzyme activity), a calculation whose route the question does not
-  give and that combines several pieces of information (the yield had 20% not been lost, eggs per female per day from
-  totals), a conclusion that needs two data sets combined.
-- A design point beyond the standard list: why a step of an unfamiliar method was done (why the starch was removed
-  first), why a study as described is invalid when the answer is not one of the standard controlled variables.
-
 ## Challenging — in National 5 Biology
 A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
 courses/n5-biology/reports/; part by part) define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some"
 25–49%, "a few" under 25%, and name each year the parts many or most candidates could not do; the item statistics
-measure Section 1 and, from 2022, Section 2. Most challenging parts are routine tasks, and some non-routine ones are
-not challenging.
+measure Section 1 and, from 2022, Section 2. Most challenging parts are standard tasks, and some unfamiliar ones are not
+challenging.
 
 Challenging (`true`), typically:
 - Experimental design and evaluation: identifying the variable altered, a variable to control "to ensure validity",

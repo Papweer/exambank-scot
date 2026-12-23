@@ -1,9 +1,9 @@
 # Higher Chemistry: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`CCS`, `NC`, `CIS`); its skills are the `SKILLS` topics it also tests,
@@ -115,103 +115,16 @@ Chemistry in society: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c2
 Skills: `mean` (the mean of concordant titres or repeated results, rogue ones left out), `given-relationship` (a relationship supplied in the question: % alcohol by volume, an Rf value, salinity, a boiling-point rise)
 Use `[]` for pure recall/explanation questions.
 
-## Routine or non-routine — in Higher Chemistry
-Non-routine parts come to about a fifth of a paper's marks at most: the open-ended questions (two a paper, 3 marks
-each) and the parts that need a step, an insight or reasoning of their own. The question paper brief puts grade A marks
-at about 30% (25% from 2026–27) and "applying knowledge and understanding of chemistry to new situations, interpreting
-information and solving problems" at about 45%, but most of that applying is the practised kind: a learnt method or
-answer used in a new context stays routine, and so does a demanding answer candidates learn. The reports (2022–2026)
-state no single part's intended demand.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: state, name or define a term the course specification uses (first ionisation energy, electronegativity, an
-  ionic bond, an enzyme, an essential amino acid, a free radical, dynamic equilibrium, the activated complex, a standard
-  solution, concordant titres, hard water, rancid, denaturing); a type of reaction (addition, condensation, hydrolysis,
-  oxidation, neutralisation), a functional group, an intermolecular force, a class of compound, a use; a colour change
-  the course lists (dichromate orange to green, copper(II) oxide black to brown, Fehling's blue to brick red, Tollens'
-  silver mirror, permanganate purple to colourless, bromine decolourised); the effect of a catalyst on equilibrium.
-- Naming and drawing by the course's rules: systematic names and structural formulae of alcohols, carboxylic acids,
-  aldehydes, ketones and esters (up to eight carbons), isomers, the products of an ester's hydrolysis, glycerol,
-  isoprene, amino acids from a section of protein and a section or a dipeptide from amino acids; primary, secondary and
-  tertiary alcohols classified; isoprene units identified and counted; the ionic formula or the name of a salt.
-- Equations: balancing; the equation for an ionisation energy; an ion-electron equation completed with water, hydrogen
-  ions and electrons; two ion-electron equations combined into a redox equation; a free radical step written from the
-  species given; the oxidising or reducing agent identified.
-- A calculation the course teaches, whatever its context: moles from masses, solutions and gas volumes; reacting
-  quantities through a balanced equation; the limiting reactant and the excess; percentage yield, used forwards or to
-  find a reactant's mass or cost; atom economy; a titration; Eh = cmΔT and an enthalpy of combustion from it; the energy
-  for a given amount from ΔH; Hess's law from given equations; a bond enthalpy estimate, or a bond enthalpy found from
-  ΔH; successive ionisation energies added; relative rate; ΔH and activation energy from a potential energy diagram. A
-  calculation the question breaks into steps for the candidate is routine however long it is.
-- The steps such a calculation always takes, pointed out or not: the mole ratio from the equation, gram formula masses
-  from the data booklet's relative atomic masses, the data booklet's values (bond enthalpies, enthalpies of combustion,
-  ionisation energies), equations reversed and multiplied in Hess's law, ΔH negative when heat is released, the mean of
-  the concordant titres only, cm³ to litres and to kilograms of water, kilograms to grams, information the calculation
-  does not need.
-- Numeracy set in a chemical context (a proportion, a percentage, a dose per kilogram of body mass, a cost, a quantity
-  scaled up or per mole), however many steps: the reports find it "generally" done well every year.
-- A relationship given in the question used by substitution, rearranged or not (% alcohol by volume, 2023 Q5(a)(ii):
-  most; an Rf value, salinity, a boiling-point rise).
-- Reading values, trends and relationships from tables, graphs, chromatograms and the data booklet; a general statement
-  linking a property to structure from given data; a value read from a calibration graph; plotting results; a curve or
-  line the course teaches (an energy distribution at a higher temperature, a potential energy diagram from given Ea and
-  ΔH, a catalyst's lower activation energy, an exothermic equilibrium's yield against temperature).
-- An explanation candidates learn as an answer, "explain fully" included: trends in covalent radius, ionisation energy
-  and electronegativity; why a second ionisation energy is much higher; boiling points down a group or a series in
-  terms of London dispersion forces and electrons; how London dispersion forces and hydrogen bonds arise; why a molecule
-  is polar; solubility from polarity and hydrogen bonding; a covalent network's high melting point; fats against oils;
-  cleansing action; how emulsifiers work; denaturing; collision theory (concentration, surface area, temperature, a
-  catalyst); equilibrium shifts with temperature, pressure and concentration; why an alcohol is secondary or cannot be
-  oxidised; why an experimental enthalpy of combustion is low; an industrial choice from the factors the course lists.
-- Practical work the course specifies: its apparatus named, chosen and drawn; its techniques described (a standard
-  solution, a pipette and a burette, weighing by difference, collecting a gas, filtration, distillation, safe heating); a
-  variable to keep the same; an improvement candidates are taught (insulation, a lid, a draught shield, titrating to
-  concordance).
-- A multiple-choice question asking for any of these.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- An open-ended question ("Using your knowledge of chemistry, …"): always non-routine.
-- A convention, a rule or a reaction the question introduces, applied to a new case: a name from naming rules the
-  question gives (a haloalkane, 2023 Q9(e)), a skeletal formula drawn or read (2025 Q12), the product when a reaction
-  shown for one compound is applied to another, a reaction worked backwards (the hydroxycarboxylic acid that forms a
-  given cyclic ester, 2023 Q3(a)(iii)), an unfamiliar technique's results interpreted (a compound named from its NMR
-  spectrum, a spectrum drawn for another, 2024 Q10(b)–(c)). A value taken from such data, or a formula substituted, stays
-  routine.
-- A step or an insight particular to this question that it does not lead the candidate to: the alcohol from the
-  hydrolysis of an isomeric ester, worked out from the carbons (2022 Q4(a)(iii)); a structure deduced from several clues
-  (a haloalkane from its conversion and a negative Tollens' test, 2023 Q9(d)); why two components give one spot (2024
-  Q4(b)(ii)); why two substances suit a comparison (the same number of electrons, 2026 Q2(b)); a reason only this
-  situation has (water condensing when a gas equilibrium is cooled, 2025 Q7(b)); a yield over two steps worked back to
-  one step's (2025 P1 Q20).
-- Reasoning that links ideas the course teaches apart, rather than a learnt answer: which antioxidant suits fatty foods,
-  from the structures' polarity (2024 Q5(d)(iv)(B)); why disulfide bonds make a protein resist heat (2026 Q8(c)); why a
-  reagent must be acidified, from its ion-electron equation (2022 Q5(b)(ii)); the effect of a change on a system the
-  course does not teach.
-- Evaluating or designing an experiment the course does not teach, choosing which data make a fair test of a
-  prediction (the hydrocarbons whose octane numbers to compare, 2026 P1 Q24), or finding a relationship in unfamiliar
-  data rather than reading one.
-- A calculation whose route neither the question nor the course's practice sets out: quantities to combine that the
-  question has not linked, a quantity to work out that it neither gives nor names.
-- A multiple-choice question that needs any of these: options only a candidate who takes the further step judges right.
-
-The older courses are the CfE (2015–2018), Revised (2012–2015) and old (2007–2015) Highers; a part is judged against the
-course it was set for (the old Higher's pH, electrolysis and half-life calculations were routine for it). For a part
-these lists leave borderline, the reports (2022–2026) find that most candidates manage the course's calculations
-(percentage yield, atom economy, Hess's law, bond enthalpies, titrations, molar volume), numeracy in a chemical context
-and a formula given in the question; only some or a few manage a convention the question gives applied to a new case,
-an unfamiliar spectrum interpreted, or reasoning that links two ideas.
-
 ## Challenging — in Higher Chemistry
-Most of the parts the reports find challenging are routine tasks (definitions, practical work, explanations, formulae),
-and some non-routine parts are not challenging. The reports (Qualifications Scotland, 2022–2026; courses/higher-chemistry/
-reports/; part by part: course_reports.json, tools/reports.py) name, for Paper 2, 14–25 parts a year that only some or
-a few candidates managed (a fifth to two fifths of its parts) and 8–22 that most or many managed; for Paper 1, 2–6 of
-its 25 questions a year that only some answered (never "a few"), and 5–14 that most did. They define "most" as over 70%
-(70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" (or "few") under 25%. Their "some candidates gained 2
-marks" counts full marks. A part they do not name is judged by its kind. They judge whole papers ("more demanding than
-intended", boundaries adjusted) but never a single part's demand: a paper's adjustment says nothing about its parts.
-There are no reports before 2022 (2007–2020's labels rest on the kinds below).
+Most of the parts the reports find challenging are standard tasks (definitions, practical work, explanations, formulae),
+and some unfamiliar parts are not challenging. The reports (Qualifications Scotland, 2022–2026;
+courses/higher-chemistry/reports/; part by part: course_reports.json, tools/reports.py) name, for Paper 2, 14–25 parts
+a year that only some or a few candidates managed (a fifth to two fifths of its parts) and 8–22 that most or many
+managed; for Paper 1, 2–6 of its 25 questions a year that only some answered (never "a few"), and 5–14 that most did.
+They define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" (or "few") under 25%.
+Their "some candidates gained 2 marks" counts full marks. A part they do not name is judged by its kind. They judge
+whole papers ("more demanding than intended", boundaries adjusted) but never a single part's demand: a paper's
+adjustment says nothing about its parts. There are no reports before 2022 (2007–2020's labels rest on the kinds below).
 
 Not challenging (`false`): what most candidates manage, year after year.
 - The course's calculations in their usual form: percentage yield (2023 Q2(b)(ii), 2024 Q1(d)(i), 2026 Q10(a)(iii)),

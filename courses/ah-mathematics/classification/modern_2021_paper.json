@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -30,7 +29,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -52,7 +50,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -64,7 +61,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -86,7 +82,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -108,7 +103,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -130,7 +124,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -154,7 +147,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -168,7 +160,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -190,7 +181,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -204,7 +194,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -219,7 +208,6 @@
      "a.ii"
     ],
     "given": "The graph of y = f(x) has vertical asymptote x = 2 and non-vertical asymptote y = x + 2.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -233,7 +221,6 @@
      "b"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -247,7 +234,6 @@
      "c.i"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -271,7 +257,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -295,7 +280,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -317,7 +301,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -331,7 +314,6 @@
      "a"
     ],
     "given": "Integers $a=11$ and $b=-16$ satisfy $105a+72b=3$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -353,7 +335,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -378,7 +359,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -392,7 +372,6 @@
      "a"
     ],
     "given": "For the curve, $\\dfrac{dx}{dt}=\\dfrac{2}{\\sqrt{1-4t^{2}}}$ and $\\dfrac{dy}{dt}=\\dfrac{1}{1+t^{2}}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -414,7 +393,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -426,7 +404,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -451,7 +428,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -475,7 +451,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -489,7 +464,6 @@
      "a"
     ],
     "given": "The binomial expansion of $z^{3}$ simplifies to $a^{3}-12a+(6a^{2}-8)i$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -513,7 +487,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -529,7 +502,6 @@
      "a"
     ],
     "given": "For the curve $x^{2}y^{3}+e^{2y}=5$, $\\dfrac{dy}{dx}=\\dfrac{-2xy^{3}}{3x^{2}y^{2}+2e^{2y}}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -551,7 +523,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -567,7 +538,6 @@
      "a"
     ],
     "given": "$\\dfrac{1}{x(5-x)}=\\dfrac{1}{5x}+\\dfrac{1}{5(5-x)}$",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -589,7 +559,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic",
@@ -598,7 +567,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -625,7 +593,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -639,7 +606,6 @@
      "a.i"
     ],
     "given": "The common difference is −6.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -654,7 +620,6 @@
      "a.ii"
     ],
     "given": "The common difference is −6 and x = −4.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -669,7 +634,6 @@
      "b.i"
     ],
     "given": "The common difference is −6 and the first term is 115.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -681,7 +645,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -697,7 +660,6 @@
      "c"
     ],
     "given": "The two possible values are y = 5 with common ratio −1/2 and y = −8 with common ratio 5/3.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -714,7 +676,6 @@
      "c"
     ],
     "given": "The value of y is 5 and the associated geometric series has common ratio −1/2.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -738,7 +699,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -752,7 +712,6 @@
      "a"
     ],
     "given": "The Cartesian equation of $π_{1}$ is $x-2y+3z=28$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -766,7 +725,6 @@
      "a"
     ],
     "given": "The Cartesian equation of $π_{1}$ is $x-2y+3z=28$.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -781,7 +739,6 @@
      "c.i"
     ],
     "given": "The equation of $π_{2}$ is $x-2y+3z=0$. Parametric equations for the line AQ are $x=4+t$, $y=-2t$, $z=8+3t$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -803,7 +760,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -819,7 +775,6 @@
      "a"
     ],
     "given": "−1 = cos π + i sin π.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -831,7 +786,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -845,7 +799,6 @@
      "c"
     ],
     "given": "z₂ = cos 3π/5 + i sin 3π/5.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -860,7 +813,6 @@
      "d"
     ],
     "given": "z₂ = cos 3π/5 + i sin 3π/5, and z₃, z₄ and z₅ are cos(−π/5) + i sin(−π/5), cos(−3π/5) + i sin(−3π/5) and cos π + i sin π.",
-    "routine": true,
     "challenging": false
    }
   ],

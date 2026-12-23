@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -39,7 +38,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -61,7 +59,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -75,7 +72,6 @@
      "a"
     ],
     "given": "The median of the temperatures is 3.4, the lower quartile is 3.2 and the upper quartile is 3.9.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -89,7 +85,6 @@
      "a"
     ],
     "given": "The lower quartile is 3.2 and the upper quartile is 3.9.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -105,7 +100,6 @@
      "c"
     ],
     "given": "The interquartile range of the restaurant fridge temperatures is 0.7 degrees Celsius.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -127,7 +121,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -141,7 +134,6 @@
      "a"
     ],
     "given": "The completed precedence diagram shows the tasks and times: C (6 hours) and F (2 hours) lead to G (45 minutes), then D (3 hours), I (1 hour 45 minutes), then A (5 hours), then B (1 hour 30 minutes) and H (2 hours 15 minutes). E (3 hours) follows I.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -163,7 +155,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -185,7 +176,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -209,7 +199,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -234,7 +223,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -258,7 +246,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -285,7 +272,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -309,7 +295,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -333,7 +318,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -355,7 +339,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -377,7 +360,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -393,7 +375,6 @@
      "a.i"
     ],
     "given": "The mean price of the lambs sold in September is £70.50.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -410,7 +391,6 @@
      "a.ii"
     ],
     "given": "The mean price of the lambs sold in September is £70.50 and the standard deviation is £3.62.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -432,7 +412,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -454,7 +433,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -466,7 +444,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -478,7 +455,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -490,7 +466,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -512,7 +487,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -524,7 +498,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -536,7 +509,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -548,7 +520,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -570,7 +541,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -582,7 +552,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -594,7 +563,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -606,7 +574,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -628,7 +595,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -642,7 +608,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -660,7 +625,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

@@ -1,10 +1,10 @@
 # Advanced Higher Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The topics follow the key areas of the course specification (valid from 2026–27);
-the course has no relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
+(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
+codes exactly. The topics follow the key areas of the course specification (valid from 2026–27); the course has no
+relationships sheet, so no relationships are asked for.
 
 ## Topics
 A part's topic is the content its marks test (`CELLS`, `ORG`, `INV`); its skills are the `SKILLS` topics it also tests,
@@ -68,40 +68,11 @@ Hardy-Weinberg, the Red Queen hypothesis, X inactivation, leks, retroviruses, th
 threshold, randomised block designs, placebos, in vivo and in vitro studies. A context the paper explains is on the
 course when the answer needs only course content and the question's information.
 
-## Routine or non-routine — in Advanced Higher Biology
-Non-routine parts are a larger share at AH than at Higher, perhaps a sixth of a paper's marks: the data-handling and
-experimental design questions set in unfamiliar research contexts ask for reasoning of the candidate's own. Most
-recall, the extended responses and the standard techniques stay routine. Section 1's multiple-choice questions are
-cited "S1 Q…", Section 2's parts by their numbers.
-
-Routine (`true`): the standard task, done as the course practises it, whether or not many candidates manage it.
-- Recall of the specification's terms, processes and techniques: the lab techniques' principles, protein structure,
-  allostery and phosphorylation, membrane transport and the sodium-potassium pump, signalling pathways, the nerve
-  impulse, the eye, the cell cycle and its checkpoints, apoptosis, field techniques, drift and selection, meiosis, sex
-  determination, mating systems and parental investment, niches, parasite life cycles, viruses, the immune response
-  and evasion, epidemiology, and Investigative biology's definitions (null hypothesis, pilot study, confounding
-  variable, positive and negative controls, placebo, in vivo and in vitro, the three Rs, informed consent).
-- The extended responses ("Discuss", "Write notes on", "Describe"), however long: marked by the specification's points.
-- Standard calculations: a dilution series, a standard curve read, a haemocytometer count, mark and recapture with
-  N = MC/R, Hardy-Weinberg frequencies, relative and absolute fitness, a mean, a percentage or percentage change,
-  Rf values, a magnification.
-- Experimental design in the usual forms: the independent and dependent variables, a confounding variable, a control,
-  why a pilot study, why repeat, an improvement to reliability or validity, overlapping error bars read.
-
-Non-routine (`false`): reasoning the course does not practise as a set task.
-- Data handling in an unfamiliar research context that needs a line of reasoning of its own: a conclusion that must
-  weigh several data sets, a result explained by a mechanism the question does not give, a statistical judgement
-  beyond overlapping error bars, a prediction from a model the question introduces.
-- Experimental design for a novel study: a whole procedure planned, a specific confounding variable for an unusual
-  set-up and how to control it, a limitation of a research method only that study has.
-- Applying content to an unfamiliar organism or molecule with a step of its own (a new signalling pathway, a parasite's
-  unusual life cycle, a mutation's effect on a protein's binding).
-
 ## Challenging — in Advanced Higher Biology
 A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
 courses/ah-biology/reports/; part by part) define "most" as over 70%, "many" 50–69%, "some" 25–49%, "a few" under 25%;
-the item statistics measure Section 1 and, from 2022, Section 2. Most challenging parts are routine tasks; the
-data-handling and experimental questions are often both.
+the item statistics measure Section 1 and, from 2022, Section 2. Most challenging parts are standard tasks; the
+data-handling and experimental questions are often challenging too.
 
 Challenging (`true`), typically:
 - Experimental design and evaluation in a research context: confounding variables named precisely, why a feature of a

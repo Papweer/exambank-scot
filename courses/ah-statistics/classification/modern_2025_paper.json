@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -31,7 +30,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -43,7 +41,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -57,7 +54,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -69,7 +65,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -81,7 +76,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -97,7 +91,6 @@
      "d"
     ],
     "given": "The correct expected frequency for the 5+ category is 7.69.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -116,7 +109,6 @@
      "f.ii"
     ],
     "given": "The test has 3 degrees of freedom after combining the categories for 0 and 1, and the correct test statistic is 0.331.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -131,7 +123,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -153,7 +144,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -167,7 +157,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -181,7 +170,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -195,7 +183,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -207,7 +194,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -226,7 +212,6 @@
      "d"
     ],
     "given": "The 99% prediction interval for Katarina's sprint time is (22.5224, 25.7508).",
-    "routine": true,
     "challenging": true
    },
    {
@@ -240,7 +225,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -254,7 +238,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -276,7 +259,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -292,7 +274,6 @@
      "a"
     ],
     "given": "The variance of X is 113/48 = 2·35417.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -317,7 +298,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -332,7 +312,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -356,7 +335,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -380,7 +358,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -394,7 +371,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -408,7 +384,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -435,7 +410,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -463,7 +437,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -487,7 +460,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -504,7 +476,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -526,7 +497,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -541,7 +511,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -557,7 +526,6 @@
      "b"
     ],
     "given": "The test in part (b) found evidence that centre A has a lower pass rate than centre B, using samples from centre A and centre B taken in different months.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -582,7 +550,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -598,7 +565,6 @@
      "a"
     ],
     "given": "The error Y, in centimetres, has mean 0.254 and variance 0.403225, so Y ~ N(0.254, 0.635²).",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -626,7 +592,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -643,7 +608,6 @@
      "a"
     ],
     "given": "The consumer in part (a) used a t-test for a population mean, because the population variance was unknown and was estimated from the sample.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -665,7 +629,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -680,7 +643,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -696,7 +658,6 @@
      "a.i"
     ],
     "given": "The lower 1-sigma limit is 0.8705 and the lower 3-sigma limit is 0.7715, and the lower 2-sigma limit is 0.821.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -720,7 +681,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -739,7 +699,6 @@
      "a"
     ],
     "given": "The 98% confidence interval for the mean bounce height is (139.03, 139.97) cm.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -761,7 +720,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -778,7 +736,6 @@
      "a"
     ],
     "given": "P(Ā∩B) = 0.25.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -795,7 +752,6 @@
      "a"
     ],
     "given": "P(Ā∩B) = 0.25.",
-    "routine": true,
     "challenging": false
    }
   ],

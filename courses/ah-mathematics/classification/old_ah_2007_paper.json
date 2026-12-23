@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -40,7 +39,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -54,7 +52,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -78,7 +75,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -102,7 +98,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +119,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -138,7 +132,6 @@
      "a"
     ],
     "given": "The product AB is $\\begin{pmatrix} x & x & x \\\\ -6 & 6 & -1 \\\\ 0 & 0 & 8 \\end{pmatrix}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -162,7 +155,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -184,7 +176,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -208,7 +199,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -232,7 +222,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -254,7 +243,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -276,7 +264,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -298,7 +285,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -320,7 +306,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -336,7 +321,6 @@
      "a"
     ],
     "given": "For this curve, $\\dfrac{dy}{dx}=-\\cot 2t$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -360,7 +344,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -376,7 +359,6 @@
      "a"
     ],
     "given": "The solution of the differential equation is $G=25k(1-e^{-t/25})$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -393,7 +375,6 @@
      "b"
     ],
     "given": "The solution of the differential equation is $G=25k(1-e^{-t/25})$, where $k\\approx0{\\cdot}132$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -410,7 +391,6 @@
      "b"
     ],
     "given": "The solution of the differential equation is $G=25k(1-e^{-t/25})$, where $k\\approx0{\\cdot}132$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -432,7 +412,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -446,7 +425,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -460,7 +438,6 @@
      "b"
     ],
     "given": "The line $L_{3}$ has parametric equations $x=1-2u,\\ y=1-u,\\ z=3-u$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -474,7 +451,6 @@
      "c"
     ],
     "given": "The point Q where $L_{3}$ and $L_{2}$ intersect is (−1, 0, 2).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -496,7 +472,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -511,7 +486,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -525,7 +499,6 @@
      "b"
     ],
     "given": "The area between f(x), the x-axis and the lines x = 0, x = ½ is π/8 − ¼ ln 2.",
-    "routine": true,
     "challenging": true
    }
   ],

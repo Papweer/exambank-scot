@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -29,7 +28,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -53,7 +51,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -75,7 +72,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -100,7 +96,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -124,7 +119,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -148,7 +142,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -170,7 +163,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -182,7 +174,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -204,7 +195,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -226,7 +216,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -248,7 +237,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -272,7 +260,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -288,7 +275,6 @@
      "a"
     ],
     "given": "The derivative of sin⁻¹x is 1/√(1 − x²).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -310,7 +296,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -332,7 +317,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -354,7 +338,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -370,7 +353,6 @@
      "a"
     ],
     "given": "The system reduces to the augmented matrix with rows (4 0 6 | 1), (0 4 −2 | 3) and (0 0 8 + 4λ | 6).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -386,7 +368,6 @@
      "a"
     ],
     "given": "The solution of the system is x = (λ − 7)/(4(2 + λ)), y = (3λ + 9)/(4(2 + λ)), z = 3/(2(2 + λ)).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -408,7 +389,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -424,7 +404,6 @@
      "a"
     ],
     "given": "$\\dfrac{1}{(x-1)(x+2)^{2}}=\\dfrac{1}{9}\\left(\\dfrac{1}{x-1}-\\dfrac{1}{x+2}-\\dfrac{3}{(x+2)^{2}}\\right)$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -446,7 +425,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -460,7 +438,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

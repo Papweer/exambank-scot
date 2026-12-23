@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -46,7 +44,6 @@
      "b"
     ],
     "given": "The acceleration of the vehicle is given by a = 16.26t + 15.4, where a is measured in m s⁻² and t in s.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -71,7 +68,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -87,7 +83,6 @@
      "a.i"
     ],
     "given": "The minimum constant angular velocity required for all of the water to remain in the bucket at its maximum height is 3.06 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -99,7 +94,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -114,7 +108,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -129,7 +122,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -153,7 +145,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -167,7 +158,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -184,7 +174,6 @@
      "b.i"
     ],
     "given": "The total moment of inertia of the lawnmower cutting unit is 8·2 × 10⁻³ kg m². The average angular acceleration of the lawnmower cutting unit is 22 rad s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -201,7 +190,6 @@
      "b.ii"
     ],
     "given": "The average angular acceleration of the lawnmower cutting unit is 22 rad s⁻², produced by an average unbalanced torque of 0·18 N m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -225,7 +213,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -241,7 +228,6 @@
      "a.i"
     ],
     "given": "The relationship between the mean radius of orbit and orbital period is T² = 3·12 × 10⁻¹⁶ × r³, where T is the orbital period in seconds and r is the mean radius of orbit.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -253,7 +239,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -268,7 +253,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -282,7 +266,6 @@
      "b.ii"
     ],
     "given": "The change in potential energy of Juice with respect to Jupiter when it travels from Callisto to Ganymede is −3·07 × 10¹¹ J.",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -307,7 +290,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -322,7 +304,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -336,7 +317,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -348,7 +328,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -372,7 +351,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -389,7 +367,6 @@
      "a.i"
     ],
     "given": "The luminosity of Proxima Centauri is 6.01 × 10²³ W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -403,7 +380,6 @@
      "a.i"
     ],
     "given": "The luminosity of Proxima Centauri is 6.01 × 10²³ W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -415,7 +391,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -441,7 +416,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -456,7 +430,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -475,7 +448,6 @@
      "a.i"
     ],
     "given": "In the Bohr model of the hydrogen atom, 2πr = nλ, where the symbols have their usual meaning.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -489,7 +461,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -501,7 +472,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -526,7 +496,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -542,7 +511,6 @@
      "a.i"
     ],
     "given": "The de Broglie wavelength for an electron accelerated through a potential difference V is given by the relationship λ = 1·228 × 10⁻⁹/√V.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -557,7 +525,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -579,7 +546,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -595,7 +561,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -611,7 +576,6 @@
      "a.ii"
     ],
     "given": "The velocity of the bungee jumper at t = 0.72 s is 4.5 m s⁻¹.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -628,7 +592,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -642,7 +605,6 @@
      "b.i"
     ],
     "given": "The maximum potential energy in the bungee cord is 5.7 × 10³ J.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -664,7 +626,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -676,7 +637,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -690,7 +650,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -705,7 +664,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -719,7 +677,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -741,7 +698,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -763,7 +719,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -780,7 +735,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -797,7 +751,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -813,7 +766,6 @@
      "b.i"
     ],
     "given": "Brewster's angle for sea water is 53.3°.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -835,7 +787,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -850,7 +801,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -870,7 +820,6 @@
      "b.i"
     ],
     "given": "The electrical potential energy for an electron at an orbital radius of 4.76 × 10⁻¹⁰ m is −4.84 × 10⁻¹⁹ J.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -889,7 +838,6 @@
      "b.i"
     ],
     "given": "The electrical potential energy of the electron is −4.84 × 10⁻¹⁹ J at the higher orbital radius and −10.9 × 10⁻¹⁹ J at the lower orbital radius.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -904,7 +852,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -930,7 +877,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -949,7 +895,6 @@
      "a.i"
     ],
     "given": "The approximate random uncertainty in the mean value of time is 0.6 s.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -964,7 +909,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -978,7 +922,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -995,7 +938,6 @@
      "b.i"
     ],
     "given": "The electric field strength between the plates is 1.17 × 10⁴ V m⁻¹.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1012,7 +954,6 @@
      "b.ii"
     ],
     "given": "The magnitude of the charge on the drop is 8.0 × 10⁻¹⁹ C.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1039,7 +980,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1055,7 +995,6 @@
      "a.i"
     ],
     "given": "The magnitude of the force experienced by one wire of the coil on the rotor side PQ is 1.1 × 10⁻³ N.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -1067,7 +1006,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1082,7 +1020,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1097,7 +1034,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1109,7 +1045,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -1133,7 +1068,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1145,7 +1079,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1157,7 +1090,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1174,7 +1106,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1188,7 +1119,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1200,7 +1130,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -1224,7 +1153,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

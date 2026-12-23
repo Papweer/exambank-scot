@@ -1,6 +1,6 @@
 # Higher History: classification vocabulary
 
-This file defines Higher History's topic codes. Routine and challenging aren't labelled (`unlabelled` in `course.json`). For shared field rules, see `shared/classification/fields.md`; for task kinds, see `shared/classification/kinds/history.md`; for how classification works, see `docs/courses/classification.md`. The course has no relationships sheet, so `relationships` is always empty. Use the codes exactly.
+This file defines Higher History's topic codes. Challenging isn't labelled (`unlabelled` in `course.json`). For shared field rules, see `shared/classification/fields.md`; for task kinds, see `shared/classification/kinds/history.md`; for how classification works, see `docs/courses/classification.md`. The course has no relationships sheet, so `relationships` is always empty. Use the codes exactly.
 
 ## Topics
 

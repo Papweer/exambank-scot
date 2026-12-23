@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -78,7 +75,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -100,7 +96,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -125,7 +120,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -150,7 +144,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -162,7 +155,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -179,7 +171,6 @@
      "a.ii"
     ],
     "given": "In the diagram, sin r = 1/√10 and sin q = 3/√13.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -201,7 +192,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -225,7 +215,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -247,7 +236,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -259,7 +247,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -281,7 +268,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -305,7 +291,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -330,7 +315,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -344,7 +328,6 @@
      "a.i"
     ],
     "given": "The quotient on dividing $x^{3}-2x^{2}-20x-24$ by $(x+2)$ is $x^{2}-4x-12$, so $(x+2)$ is a factor of $f(x)$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -358,7 +341,6 @@
      "a.ii"
     ],
     "given": "The roots of $f(x)=0$ are $x=-2$ and $x=6$, the root $-2$ being repeated.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -385,7 +367,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -399,7 +380,6 @@
      "a.i"
     ],
     "given": "The centre of C_1 is (7, −5) and its radius is 10.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -416,7 +396,6 @@
      "a.ii"
     ],
     "given": "The centre of C_1 is (7, −5) and its radius is 10. The distance from P to the centre of C_1 is 15.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -438,7 +417,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -450,7 +428,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -465,7 +442,6 @@
      "b"
     ],
     "given": "The altitude through C has equation y = x − 4 and the median through B has equation y = 5x − 14.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -487,7 +463,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -511,7 +486,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -525,7 +499,6 @@
      "a"
     ],
     "given": "Expressed in the form $k\\sin(x+a)$, $4\\sin x+5\\cos x=\\sqrt{41}\\sin(x+0.896)$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -547,7 +520,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -564,7 +536,6 @@
      "a"
     ],
     "given": "The shaded area above the x-axis is 63/4 square units.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -589,7 +560,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -601,7 +571,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -616,7 +585,6 @@
      "a.ii"
     ],
     "given": "The composite functions are f(g(x)) = (3x+5)² − 2 and g(f(x)) = 3(x² − 2) + 5.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -638,7 +606,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -660,7 +627,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -682,7 +648,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -696,7 +661,6 @@
      "a"
     ],
     "given": "The area of the pond, A square metres, is given by $A\\left(x\\right)=156-2x-\\dfrac{450}{x}$.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -721,7 +685,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -738,7 +701,6 @@
      "a"
     ],
     "given": "The line y = 3x + 7 intersects the circle x² + y² − 4x − 6y − 7 = 0 at the points P(−2, 1) and Q(0, 7).",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -760,7 +722,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -772,7 +733,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

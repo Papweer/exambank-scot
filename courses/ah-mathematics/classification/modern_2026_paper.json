@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -30,7 +29,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -52,7 +50,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -74,7 +71,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -90,7 +86,6 @@
      "a"
     ],
     "given": "In polar form, $z=2\\left(\\cos\\dfrac{π}{6}+i\\sin\\dfrac{π}{6}\\right)$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -114,7 +109,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -136,7 +130,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -150,7 +143,6 @@
      "a"
     ],
     "given": "The determinant of A is 3x + 10.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -162,7 +154,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -184,7 +175,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -198,7 +188,6 @@
      "a"
     ],
     "given": "$\\int x(x-1)^{4}dx=\\dfrac{1}{6}(x-1)^{6}+\\dfrac{1}{5}(x-1)^{5}+c$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -220,7 +209,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -234,7 +222,6 @@
      "a"
     ],
     "given": "A second root of the equation is $2-i$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -258,7 +245,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -282,7 +268,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -306,7 +291,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -320,7 +304,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -337,7 +320,6 @@
      "a.ii"
     ],
     "given": "The Maclaurin expansion of $e^{3x}$, up to and including the term in $x^{3}$, is $1+3x+\\dfrac{9}{2}x^{2}+\\dfrac{9}{2}x^{3}$, and that of $\\ln(1+x)$ is $x-\\dfrac{x^{2}}{2}+\\dfrac{x^{3}}{3}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -359,7 +341,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -373,7 +354,6 @@
      "a"
     ],
     "given": "The greatest common divisor of 1428 and 567 is 21, found by the Euclidean algorithm: 1428 = 2×567 + 294, 567 = 1×294 + 273, 294 = 1×273 + 21, 273 = 13×21.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -397,7 +377,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -419,7 +398,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -433,7 +411,6 @@
      "a.i"
     ],
     "given": "The common difference of the arithmetic sequence is $\\dfrac{1}{2}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -450,7 +427,6 @@
      "a.ii"
     ],
     "given": "The arithmetic sequence has first term 5 and common difference $\\dfrac{1}{2}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -462,7 +438,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -476,7 +451,6 @@
      "b.i"
     ],
     "given": "The common ratio of the geometric sequence is $\\dfrac{3}{2}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -493,7 +467,6 @@
      "b.ii"
     ],
     "given": "The geometric sequence has first term 8 and common ratio $\\dfrac{3}{2}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -508,7 +481,6 @@
      "b.iii"
     ],
     "given": "The sum of the first 109 terms of the arithmetic sequence is 3488. The sum of the first $n$ terms of the geometric sequence is $16\\left(\\left(\\dfrac{3}{2}\\right)^{n}-1\\right)$.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -532,7 +504,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -546,7 +517,6 @@
      "a"
     ],
     "given": "For the curve, $\\dfrac{dy}{dx}=\\dfrac{(1-t)(2t+1)}{6}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -568,7 +538,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -590,7 +559,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -614,7 +582,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -630,7 +597,6 @@
      "a"
     ],
     "given": "For the curve $x^{2}e^{6y}+x^{2}+y^{5}=50$, $\\dfrac{dy}{dx}=\\dfrac{-2xe^{6y}-2x}{5y^{4}+6x^{2}e^{6y}}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -655,7 +621,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -677,7 +642,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -699,7 +663,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -715,7 +678,6 @@
      "a"
     ],
     "given": "$\\dfrac{x+3}{(x+7)(x+5)}=\\dfrac{2}{x+7}-\\dfrac{1}{x+5}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -739,7 +701,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -753,7 +714,6 @@
      "a"
     ],
     "given": "The Cartesian equation of π is x + 2y − z = 12.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -767,7 +727,6 @@
      "a"
     ],
     "given": "The Cartesian equation of π is x + 2y − z = 12.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -789,7 +748,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -803,7 +761,6 @@
      "a"
     ],
     "given": "The contrapositive of the statement is: If √r is rational then r is rational.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -827,7 +784,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -843,7 +799,6 @@
      "a"
     ],
     "given": "Given $y=\\ln(\\cos x)$, $0\\le x<\\frac{\\pi}{2}$, $\\frac{dy}{dx}=-\\tan x$.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -857,7 +812,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

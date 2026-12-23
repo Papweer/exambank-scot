@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
      "a"
     ],
     "given": "The speed of the object after the force has been applied for 1.2 seconds is 9·75 m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -48,7 +46,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -70,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -82,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -104,7 +99,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -120,7 +114,6 @@
      "a"
     ],
     "given": "The period of the motion is 16 seconds.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -142,7 +135,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -164,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -178,7 +169,6 @@
      "a"
     ],
     "given": "The velocity of the body after t seconds is v = u + at m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -200,7 +190,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -222,7 +211,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -244,7 +232,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -266,7 +253,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -280,7 +266,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -294,7 +279,6 @@
      "a"
     ],
     "given": "The speed of the particle at B is 3.63 m s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -319,7 +303,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -341,7 +324,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -355,7 +337,6 @@
      "a"
     ],
     "given": "The coefficient of friction between the box and the slope is μ = 0.109, found from μ = (2tanθ° − 1)/(2 − tanθ°) with θ = 30.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -380,7 +361,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -396,7 +376,6 @@
      "a"
     ],
     "given": "It is shown that f'(x) = f(x)((tan x − 1)/(tan x + 1)), where f(x) = sec x/(tan x + 1).",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -418,7 +397,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -432,7 +410,6 @@
      "a"
     ],
     "given": "The particle reaches its maximum speed at a displacement of 3 m from O.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -446,7 +423,6 @@
      "b.i"
     ],
     "given": "The work done in reaching the maximum speed is 157.5 J.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -468,7 +444,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -480,7 +455,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -494,7 +468,6 @@
      "a.i"
     ],
     "given": "The speed of the jet at this time is 843 km h⁻¹.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -509,7 +482,6 @@
      "b.i"
     ],
     "given": "The position of the jet at this time is (108, 0, 11.6) km, and its resultant velocity after this time, allowing for the wind, is (832.6, -50, 0) km h⁻¹.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -531,7 +503,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -543,7 +514,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -557,7 +527,6 @@
      "b"
     ],
     "given": "The particle has a velocity of (4, 5) m s⁻¹ at a height of 18.3 metres.",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "skills"

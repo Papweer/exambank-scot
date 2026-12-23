@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -48,7 +46,6 @@
      "a"
     ],
     "given": "The scattergraph of age of elephant against shoulder height has been drawn with the five points plotted.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -62,7 +59,6 @@
      "b"
     ],
     "given": "A line of best fit has been drawn on the scattergraph of age against shoulder height.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -86,7 +82,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -108,7 +103,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -130,7 +124,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -142,7 +135,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -164,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -180,7 +171,6 @@
      "a"
     ],
     "given": "The inter-quartile range of the money spent on lunch by Mr Kenneth's class is £1·90.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -202,7 +192,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -224,7 +213,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -236,7 +224,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -258,7 +245,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -280,7 +266,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -296,7 +281,6 @@
      "a"
     ],
     "given": "The completed precedence diagram shows the tasks A to M with their times in minutes, and the critical path is A, B, C, D, E, J, K, M.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -320,7 +304,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -342,7 +325,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -366,7 +348,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -382,7 +363,6 @@
      "a"
     ],
     "given": "The gradient of John's slope is 3/16.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -404,7 +384,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -426,7 +405,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -450,7 +428,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -474,7 +451,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -486,7 +462,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -508,7 +483,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -532,7 +506,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -546,7 +519,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -568,7 +540,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -582,7 +553,6 @@
      "a"
     ],
     "given": "Paula's annual national insurance payment is £5061·96.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -604,7 +574,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -619,7 +588,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -643,7 +611,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -657,7 +624,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -673,7 +639,6 @@
      "b.i"
     ],
     "given": "The area of the 10 inch pizza is 78·5 square inches and the area of the 12 inch pizza is 113·09 square inches.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -685,7 +650,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -707,7 +671,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -719,7 +682,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -733,7 +695,6 @@
      "b.i"
     ],
     "given": "The scale drawing shows the start point, flag A at 3·5 cm on a bearing of 055° from the start, and flag B at 6·3 cm on a bearing of 170° from flag A.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -747,7 +708,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -769,7 +729,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -785,7 +744,6 @@
      "a.i"
     ],
     "given": "The mean number of sweets in a packet is 40.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -802,7 +760,6 @@
      "a.ii"
     ],
     "given": "For the original machine the mean number of sweets is 40 and the standard deviation is 2·5 (to 1 decimal place).",
-    "routine": true,
     "challenging": true
    },
    {
@@ -814,7 +771,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -828,7 +784,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

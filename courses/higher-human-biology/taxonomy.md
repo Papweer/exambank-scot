@@ -1,10 +1,10 @@
 # Higher Human Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The topics follow the key areas of the course specification (valid from 2026–27);
-the course has no relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
+(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
+codes exactly. The topics follow the key areas of the course specification (valid from 2026–27); the course has no
+relationships sheet, so no relationships are asked for.
 
 ## Topics
 A part's topic is the content its marks test (`CELLS`, `PHYS`, `NEURO`); its skills are the `SKILLS` topics it also
@@ -67,39 +67,10 @@ cholesterol and statins, the glucose tolerance test, BMI, the working memory mod
 immunity, clinical trials. A context the paper explains is on the course when the answer needs only course content
 and the question's information.
 
-## Routine or non-routine — in Higher Human Biology
-Non-routine parts come to about a tenth of a paper's marks: the parts that need a step, an insight or a line of
-reasoning of their own. Most of the applying the papers set is the practised kind. A learnt answer, method or
-extended response stays routine in a new context. Paper 1's (Section 1's) multiple-choice questions are cited "P1 Q…",
-Paper 2's parts by their numbers.
-
-Routine (`true`): the standard task, done as the course practises it, whether or not many candidates manage it.
-- Recall of the specification's terms and processes: mitosis and meiosis, stem cells, DNA, replication and PCR,
-  transcription and translation, mutation types, inhibition, respiration's stages, lactate metabolism, muscle fibres,
-  the testes and ovaries, the hormones of the menstrual cycle, fertility treatments and contraception, screening
-  techniques, vessels and tissue fluid, the cardiac cycle and conducting system, atherosclerosis and thrombosis,
-  cholesterol, diabetes, the nervous system's divisions and pathways, the cortex, memory, synapses and drugs, the
-  immune response, vaccination, herd immunity and trials.
-- The extended responses ("Describe", "Explain", "Write notes on"), however long: marked by the specification's
-  points.
-- Standard calculations and data: cardiac output, stroke volume or heart rate from the other two, a percentage or
-  percentage change, an average, a ratio, a value read from a graph, a pedigree's genotypes and probabilities, BMI
-  from its formula.
-- Experimental design in the usual forms: the independent variable, controls, repeats, validity and reliability.
-
-Non-routine (`false`): reasoning the course does not practise as a set task.
-- Applying content to an unfamiliar situation with a step of its own: a drug's effect on a pathway or synapse the
-  question introduces, predicting the result of an unusual hormone treatment, explaining an unexpected trial result,
-  linking two key areas the question does not link.
-- Data needing insight: combining two graphs or data sets for one conclusion, a calculation whose route the question
-  does not give, an unusual pedigree requiring the inheritance pattern to be deduced from several clues.
-- A design point beyond the standard list: why a feature of an unfamiliar study was used, a limitation of a
-  conclusion that needs thought about the method.
-
 ## Challenging — in Higher Human Biology
 A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
 courses/higher-human-biology/reports/; part by part) define "most" as over 70%, "many" 50–69%, "some" 25–49%, "a few"
-under 25%; the item statistics measure Paper 1 and, from 2022, Paper 2. Most challenging parts are routine tasks.
+under 25%; the item statistics measure Paper 1 and, from 2022, Paper 2. Most challenging parts are standard tasks.
 
 Challenging (`true`), typically:
 - Experimental design and evaluation, and conclusions that must use all the data.

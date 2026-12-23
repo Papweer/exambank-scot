@@ -18,7 +18,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -33,7 +32,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -52,7 +50,6 @@
      "b.i"
     ],
     "given": "The tangential speed v of point X is 0·10 m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -64,7 +61,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -76,7 +72,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -100,7 +95,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -118,7 +112,6 @@
      "a"
     ],
     "given": "The central force acting on the plane is 2·5 N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -130,7 +123,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -154,7 +146,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -169,7 +160,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -190,7 +180,6 @@
      "b"
     ],
     "given": "The mass falls a distance of 1·3 m in the first 0·55 seconds.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -212,7 +201,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -226,7 +214,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -244,7 +231,6 @@
      "b.i"
     ],
     "given": "The angular momentum of the student and rotating platform is 11 kg m² s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -261,7 +247,6 @@
      "b.ii"
     ],
     "given": "The angular velocity of the student and platform just after the mass has been grasped is 2·2 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -276,7 +261,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -300,7 +284,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -316,7 +299,6 @@
      "a"
     ],
     "given": "The angular frequency ω of the oscillation is 54 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -333,7 +315,6 @@
      "b"
     ],
     "given": "The displacement of the tin is given by y = 0·012 sin 54t.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -349,7 +330,6 @@
      "a"
     ],
     "given": "The angular frequency ω of the oscillation is 54 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -373,7 +353,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -385,7 +364,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -399,7 +377,6 @@
      "b.i"
     ],
     "given": "The correct graph is Student A's.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -413,7 +390,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -430,7 +406,6 @@
      "c.i"
     ],
     "given": "The magnitude of the force acting on the sphere due to charge Q₁ is 3·02 × 10⁻⁷ N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -446,7 +421,6 @@
      "c.ii"
     ],
     "given": "The vertical component of the force on the sphere due to charge Q₁ is 2·20 × 10⁻⁷ N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -462,7 +436,6 @@
      "c.iii"
     ],
     "given": "The resultant electrostatic force on the sphere due to the whole array is 8·80 × 10⁻⁷ N.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -484,7 +457,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -499,7 +471,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -516,7 +487,6 @@
      "b"
     ],
     "given": "The speed of the protons is 6·0 × 10⁶ m s⁻¹ and the magnetic induction is 0·75 T.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -533,7 +503,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -549,7 +518,6 @@
      "d.i"
     ],
     "given": "The distance of closest approach, r, to the copper nucleus is given by r = qQ/(2πε₀mv²).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -561,7 +529,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -576,7 +543,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -602,7 +568,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -614,7 +579,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -626,7 +590,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -642,7 +605,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -660,7 +622,6 @@
      "c.i"
     ],
     "given": "The speed of the electrons as they pass through the anode is 2·90 × 10⁷ m s⁻¹. The vertical acceleration between the plates is 1·76 × 10¹⁵ m s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -672,7 +633,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -696,7 +656,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -711,7 +670,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -726,7 +684,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -748,7 +705,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -763,7 +719,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -780,7 +735,6 @@
      "b"
     ],
     "given": "For near normal incidence, the thinnest coating that is non-reflecting for light of wavelength λ has thickness d = λ/4n, where n is the refractive index of the coating material.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -795,7 +749,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -809,7 +762,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -824,7 +776,6 @@
      "d.ii"
     ],
     "given": "The momentum of a rubidium atom before the lasers are switched on is 3·43 × 10⁻²³ kg m s⁻¹. The momentum of each photon in the laser beams is 8·50 × 10⁻²⁸ kg m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -846,7 +797,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -858,7 +808,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -875,7 +824,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

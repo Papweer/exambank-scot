@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -46,7 +44,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -70,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -97,7 +93,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -119,7 +114,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -141,7 +135,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -153,7 +146,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -179,7 +171,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -201,7 +192,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -223,7 +213,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -245,7 +234,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -269,7 +257,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -291,7 +278,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -305,7 +291,6 @@
      "a"
     ],
     "given": "The minimum speed at which a motorcyclist can ride around the bend without slipping is v = √(gr)/10 m s⁻¹, and the coefficient of friction is μ = (100 tan θ° − 1)/(tan θ° + 100).",
-    "routine": false,
     "challenging": true
    },
    {
@@ -320,7 +305,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false
    }
   ],
@@ -342,7 +326,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -356,7 +339,6 @@
      "a"
     ],
     "given": "The body comes to rest after travelling a distance of $s=\\dfrac{V^{2}}{2g(μ\\cos θ+\\sin θ)}$ metres up the slope.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -378,7 +360,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -392,7 +373,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -406,7 +386,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -430,7 +409,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -444,7 +422,6 @@
      "a"
     ],
     "given": "The ball just touches the ceiling at its highest point, so that sin θ = √(6g)/u.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -460,7 +437,6 @@
      "b.i"
     ],
     "given": "The range of the ball is 12√((u²-6g)/(6g)) metres.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -482,7 +458,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -496,7 +471,6 @@
      "a"
     ],
     "given": "The rower should steer at an angle of 101·1° (or 78·9°) to the bank, so that the rower travels directly from A to B.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -510,7 +484,6 @@
      "b.i"
     ],
     "given": "After one minute the rower is 591 m from B, and the rower's speed in still water is then 3 m s^{-1}, steering to keep the same course AB.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -534,7 +507,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -550,7 +522,6 @@
      "a"
     ],
     "given": "The integral of $e^{t}\\sec^{2}(e^{t})$ with respect to $t$ is $\\tan(e^{t})+c$.",
-    "routine": false,
     "challenging": true
    }
   ],

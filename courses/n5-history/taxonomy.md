@@ -1,10 +1,10 @@
 # National 5 History: classification vocabulary
 
-The course's own vocabulary for the classification: its topics (routine and challenging are not labelled in History:
-`unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the history family's
-(`shared/classification/kinds/history.md`); `docs/courses/classification.md` says how a course is classified. The course
-has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics (challenging is not labelled in History: `unlabelled` in
+its course.json). The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds
+of task are the history family's (`shared/classification/kinds/history.md`); `docs/courses/classification.md` says how a
+course is classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes
+exactly.
 
 ## Topics
 The units are the course's twenty contexts (the papers' "Part A — …" in each of their three sections, a candidate

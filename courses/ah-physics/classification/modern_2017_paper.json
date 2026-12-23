@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -31,7 +30,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -53,7 +51,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -65,7 +62,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -79,7 +75,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -93,7 +88,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -105,7 +99,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -117,7 +110,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -141,7 +133,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -155,7 +146,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -172,7 +162,6 @@
      "b.i"
     ],
     "given": "The moment of inertia of the disc is 0·017 kg m². The torque applied to the pulley is 0·060 N m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -189,7 +178,6 @@
      "b.ii"
     ],
     "given": "The angular acceleration of the disc is 3·5 rad s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -206,7 +194,6 @@
      "a"
     ],
     "given": "The moment of inertia of the disc is 0·017 kg m².",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -230,7 +217,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -247,7 +233,6 @@
      "a.i"
     ],
     "given": "The tangential velocity of Dawn in this orbit is 135 m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -259,7 +244,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -273,7 +257,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -295,7 +278,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -317,7 +299,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -329,7 +310,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -341,7 +321,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -355,7 +334,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -369,7 +347,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -391,7 +368,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -405,7 +381,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -421,7 +396,6 @@
      "b.i"
     ],
     "given": "The minimum uncertainty in the energy of a photon emitted is 1·1 × 10⁻²⁹ J.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -443,7 +417,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -459,7 +432,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -479,7 +451,6 @@
      "b.i"
     ],
     "given": "The frequency of the oscillation is given by $f=\\dfrac{1}{2π}\\sqrt{\\dfrac{k}{m}}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -497,7 +468,6 @@
      "b.ii"
     ],
     "given": "The frequency of the oscillation is given by $f=\\dfrac{1}{2π}\\sqrt{\\dfrac{k}{m}}$. The spring constant of the original spring is 31 N m⁻¹.",
-    "routine": false,
     "challenging": false
    },
    {
@@ -509,7 +479,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false
    }
   ],
@@ -533,7 +502,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -550,7 +518,6 @@
      "a.i"
     ],
     "given": "The frequency of the wave is 147 Hz.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -564,7 +531,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -578,7 +544,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -590,7 +555,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -602,7 +566,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -624,7 +587,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -638,7 +600,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -655,7 +616,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -674,7 +634,6 @@
      "c.i"
     ],
     "given": "The wavelength of the light from the LED is 6·6 × 10⁻⁷ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -691,7 +650,6 @@
      "c.ii"
     ],
     "given": "The percentage uncertainties are 3·85% in the fringe separation, 2·44% in the slit separation and 0·123% in the slit–screen distance.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -713,7 +671,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -728,7 +685,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -744,7 +700,6 @@
      "b.i"
     ],
     "given": "The magnitude of the electric field strength at position A is 3·5 × 10³ N C⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -756,7 +711,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -773,7 +727,6 @@
      "b.ii"
     ],
     "given": "The magnitude of the force acting on the +1·9 nC charge at position A is 6·7 × 10⁻⁶ N.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -795,7 +748,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -809,7 +761,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -823,7 +774,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -840,7 +790,6 @@
      "b"
     ],
     "given": "The speed of the ³⁵Cl⁺ ions that pass through the apparatus without being deflected is 2·17 × 10⁵ m s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -864,7 +813,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -878,7 +826,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -892,7 +839,6 @@
      "a"
     ],
     "given": "The time constant for this charging circuit is 1·0 × 10³ s.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -906,7 +852,6 @@
      "a"
     ],
     "given": "The time constant for this charging circuit is 1·0 × 10³ s.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -921,7 +866,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -943,7 +887,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -955,7 +898,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -969,7 +911,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -986,7 +927,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -998,7 +938,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

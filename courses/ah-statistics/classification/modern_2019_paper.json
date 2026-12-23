@@ -15,7 +15,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -29,7 +28,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -51,7 +49,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -63,7 +60,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -80,7 +76,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -104,7 +99,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -116,7 +110,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -142,7 +135,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -167,7 +159,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -179,7 +170,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -201,7 +191,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -216,7 +205,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -232,7 +220,6 @@
      "b"
     ],
     "given": "A 95% confidence interval for the population mean kWh produced is (2376, 2824).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -250,7 +237,6 @@
      "b"
     ],
     "given": "The sample mean is 2599·5 and the sample standard deviation is 313·22, from 10 samples.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -272,7 +258,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -284,7 +269,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -308,7 +292,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -325,7 +308,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -340,7 +322,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -352,7 +333,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -376,7 +356,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -400,7 +379,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -418,7 +396,6 @@
      "a"
     ],
     "given": "The test in part (a) is a one-tailed z-test of H0: μ = 50 against H1: μ < 50 for a sample of 25 with σ = 4, at the 5% and 1% levels of significance, with critical values -1·64 and -2·33.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -432,7 +409,6 @@
      "a"
     ],
     "given": "Part (a) tested for a decrease in mean wingspan using a z-test with known population variance and a sample of 25 seabirds.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -454,7 +430,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -470,7 +445,6 @@
      "a"
     ],
     "given": "The proportion of Instructor A's drivers who will have passed after one or two attempts is 0·8425.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -485,7 +459,6 @@
      "b"
     ],
     "given": "Instructor A's drivers who fail twice have probability 0·1575 (0·45 × 0·35) and Instructor B's drivers who fail twice have probability 0·13 (1 − 0·87).",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -509,7 +482,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -525,7 +497,6 @@
      "a"
     ],
     "given": "The expected value of the player's profit for one low stakes game is E(X) = -0·1029 dollars and the standard deviation is SD(X) = 4·8562 dollars.",
-    "routine": false,
     "challenging": true
    }
   ],

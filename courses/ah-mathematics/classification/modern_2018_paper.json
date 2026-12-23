@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -30,7 +29,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -42,7 +40,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -66,7 +63,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -90,7 +86,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -106,7 +101,6 @@
      "a"
     ],
     "given": "The general term in the binomial expansion of $\\left(2x+\\dfrac{5}{x^{2}}\\right)^{9}$ is $\\begin{pmatrix}9 \\\\ r\\end{pmatrix}2^{9-r}5^{r}x^{9-3r}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -128,7 +122,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -142,7 +135,6 @@
      "a"
     ],
     "given": "$z_{1}\\bar{z}_{2}=(2p-18)+(3p+12)i$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -164,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -188,7 +179,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -210,7 +200,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -222,7 +211,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -236,7 +224,6 @@
      "b.i"
     ],
     "given": "The determinant of D is k + 3.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -258,7 +245,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -280,7 +266,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -292,7 +277,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -314,7 +298,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -338,7 +321,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -350,7 +332,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -365,7 +346,6 @@
      "b"
     ],
     "given": "The matrix associated with an anticlockwise rotation of π/3 radians about the origin is $A=\\begin{pmatrix}\\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ \\frac{\\sqrt{3}}{2} & \\frac{1}{2}\\end{pmatrix}$ and the matrix associated with a reflection in the x-axis is $B=\\begin{pmatrix}1 & 0 \\\\ 0 & -1\\end{pmatrix}$.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -383,7 +363,6 @@
      "c"
     ],
     "given": "The matrix associated with an anticlockwise rotation of π/3 radians about the origin followed by reflection in the x-axis is $P=\\begin{pmatrix}\\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ -\\frac{\\sqrt{3}}{2} & -\\frac{1}{2}\\end{pmatrix}$.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -405,7 +384,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic",
@@ -414,7 +392,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -443,7 +420,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -457,7 +433,6 @@
      "a"
     ],
     "given": "The vertical height is given by $h=\\sqrt{2500-x^{2}}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -479,7 +454,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -491,7 +465,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -505,7 +478,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -519,7 +491,6 @@
      "b.i"
     ],
     "given": "The common difference of this arithmetic sequence is −16.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -535,7 +506,6 @@
      "b.i"
     ],
     "given": "The common difference of this arithmetic sequence is −16.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -557,7 +527,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -573,7 +542,6 @@
      "a"
     ],
     "given": "$\\int x\\sin3x\\,dx=-\\dfrac{x}{3}\\cos3x+\\dfrac{1}{9}\\sin3x+c$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -595,7 +563,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -609,7 +576,6 @@
      "a"
     ],
     "given": "When a = 8, Gaussian elimination reduces the augmented matrix to [1 −2 1 | −4; 0 1 −5 | 13; 0 0 0 | 0].",
-    "routine": true,
     "challenging": true
    },
    {
@@ -621,7 +587,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -635,7 +600,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -660,7 +624,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -675,7 +638,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -692,7 +654,6 @@
      "b.i"
     ],
     "given": "The third derivative of g(x) = tan x is given by g'''(x) = 2sec⁴x + 4tan²x sec²x.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -707,7 +668,6 @@
      "b.ii"
     ],
     "given": "The Maclaurin expansion for e^{2x} up to and including the term in x³ is 1 + 2x + 2x² + (4/3)x³, and the Maclaurin expansion for tan x up to and including the term in x³ is x + (1/3)x³.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -721,7 +681,6 @@
      "c"
     ],
     "given": "The Maclaurin expansion for e^{2x} tan x up to and including the term in x³ is x + 2x² + (7/3)x³.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"

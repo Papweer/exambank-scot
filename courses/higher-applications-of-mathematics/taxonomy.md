@@ -1,9 +1,9 @@
 # Higher Applications of Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the mathematics
+family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`MOD`, `STAT`, `FIN`, `PLAN`); its skills are the `SKILLS` topics it also
@@ -50,25 +50,6 @@ says are completed on software (spreadsheets and R); the rest of each paper is 3
 Cross-cutting: tested beside a content topic.
 - `SKILLS.interpret` — Interpreting a result in its context (what a value, a graph, a p-value or a model means for the situation, in words the part's marks are for)
 - `SKILLS.justify` — Justifying a decision or a judgement (a choice, a comparison or a limitation given with its reason)
-
-## Routine or non-routine — in Higher Applications of Mathematics
-Non-routine parts are a minority: about one marked part in eight, most of them the last parts of a long question. The
-whole course is real contexts: a context alone does not make a part non-routine, and nor does the data booklet's
-information. Reasons and interpretations in words are common and mostly learnt forms.
-
-Routine (`true`): the standard method, applied as the course practises it: effective rates and accumulated values,
-a repayment schedule's steps, deductions from a salary with the booklet's tax bands, a Venn or tree diagram, a
-probability from it, describing a distribution, comparing two distributions, a stated null and alternative hypothesis,
-interpreting a p-value by the usual form, a confidence interval's meaning, a correlation's meaning, an activity
-network's critical path and least time, an expected cost, the limits of a compound measure, a unit made consistent. A
-question broken into steps: each step routine however long the whole.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- The candidate must find the way: the steps of a finance problem left to them (whether an amount is affordable,
-  whether savings keep pace with inflation), or a condition worked backwards (the time that keeps a project on track).
-- A model or a graph judged in a way the course does not practise as such: its form chosen from a graph, its limits
-  reasoned from the situation.
-- Results brought together from the booklet and the question in a way the question does not lay out.
 
 ## Challenging — in Higher Applications of Mathematics
 The reports name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a few"

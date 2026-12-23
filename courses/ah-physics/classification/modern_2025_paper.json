@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -70,7 +67,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -84,7 +80,6 @@
      "a.ii"
     ],
     "given": "The unbalanced torque required to produce an acceleration of 0.12 rad s⁻² during the test is 2900 N m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -96,7 +91,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -120,7 +114,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -134,7 +127,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -146,7 +138,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -164,7 +155,6 @@
      "b"
     ],
     "given": "The angular velocity of PSR B1919+21 is 4.69 rad s⁻¹ and its moment of inertia is 1.1 × 10³⁸ kg m².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -176,7 +166,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -200,7 +189,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -212,7 +200,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -226,7 +213,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -238,7 +224,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -262,7 +247,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -276,7 +260,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -290,7 +273,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -304,7 +286,6 @@
      "a"
     ],
     "given": "The surface temperature of Sirius B is 2.5 × 10⁴ K.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -326,7 +307,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -338,7 +318,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -350,7 +329,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -366,7 +344,6 @@
      "b.i"
     ],
     "given": "The temperature of the black-body radiator is 340 K.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -382,7 +359,6 @@
      "b.ii"
     ],
     "given": "The power per unit area calculated in (b)(ii) for a black-body radiator at 340 K, using P/A = σT⁴, is 760 W m⁻².",
-    "routine": false,
     "challenging": true
    },
    {
@@ -396,7 +372,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -408,7 +383,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -430,7 +404,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -442,7 +415,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -456,7 +428,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -470,7 +441,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -492,7 +462,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -517,7 +486,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -533,7 +501,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -547,7 +514,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -561,7 +527,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -576,7 +541,6 @@
      "b.iii"
     ],
     "given": "The period of the motion of the child is 2.9 s. The maximum vertical velocity of the child is 0.73 m s⁻¹.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -591,7 +555,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -616,7 +579,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -631,7 +593,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -643,7 +604,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -665,7 +625,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -679,7 +638,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -696,7 +654,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -708,7 +665,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -720,7 +676,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -738,7 +693,6 @@
      "b.i.B"
     ],
     "given": "A light wave reflecting at A and a light wave reflecting at B each undergo a phase change of π radians.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -752,7 +706,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -768,7 +721,6 @@
      "c.i"
     ],
     "given": "The minimum thickness of the layer of ice required is 1·21 × 10⁻⁷ m.",
-    "routine": false,
     "challenging": false
    }
   ],
@@ -790,7 +742,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -807,7 +758,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -821,7 +771,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -846,7 +795,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -860,7 +808,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -875,7 +822,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -892,7 +838,6 @@
      "c.i"
     ],
     "given": "The electric field strength at a distance of 0·15 m from the centre of the fixed sphere is 4800 N C⁻¹. The magnitude of the electrostatic force acting on the suspended sphere is 1·4 × 10⁻² N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -906,7 +851,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -931,7 +875,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -948,7 +891,6 @@
      "a.i"
     ],
     "given": "The velocity v of an ion passing undeflected through the velocity selector is given by the relationship v = E/B.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -962,7 +904,6 @@
      "a.i"
     ],
     "given": "The velocity v of an ion passing undeflected through the velocity selector is given by the relationship v = E/B.",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -982,7 +923,6 @@
      "a.ii"
     ],
     "given": "The velocity of an ion that passes through the velocity selector undeflected is 2.13 × 10⁶ m s⁻¹.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -997,7 +937,6 @@
      "b"
     ],
     "given": "The velocity v of an ion passing undeflected through the velocity selector is given by v = E/B. In the deflection field the ions follow semicircular paths of radius r = mv/qB.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1022,7 +961,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1037,7 +975,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1053,7 +990,6 @@
      "a.ii"
     ],
     "given": "The self-inductance of inductor L is 1.8 H.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1065,7 +1001,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1080,7 +1015,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -1107,7 +1041,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1127,7 +1060,6 @@
      "a"
     ],
     "given": "The value of Young's modulus obtained is 1.9 × 10¹¹ Pa.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1141,7 +1073,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

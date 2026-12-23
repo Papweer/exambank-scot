@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -48,7 +46,6 @@
      "a"
     ],
     "given": "The earliest completion time of the job, the length of its critical path, is 29 hours.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "given"
@@ -65,7 +62,6 @@
      "a"
     ],
     "given": "The earliest start times in hours are A 0, B 3, C 10, D 14, E 14, F 15, G 16, H 20, I 26, J 26, and the job takes 29 hours.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -87,7 +83,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -104,7 +99,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -116,7 +110,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -130,7 +123,6 @@
      "c"
     ],
     "given": "A z-test for two proportions is used to determine whether there is a difference in flea infestations between urban and rural areas.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -144,7 +136,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -169,7 +160,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -186,7 +176,6 @@
      "a"
     ],
     "given": "The balance in Zac's account at the end of 2020 is £1556.30.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -239,7 +228,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -253,7 +241,6 @@
      "a"
     ],
     "given": "The overall percentage increase in the average price of petrol from March 2018 to March 2021 is 4.66...%.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -307,7 +294,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -319,7 +305,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -333,7 +318,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -377,7 +361,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -391,7 +374,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

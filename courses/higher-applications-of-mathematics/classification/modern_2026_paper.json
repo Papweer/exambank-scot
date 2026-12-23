@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -46,7 +44,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -58,7 +55,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -108,7 +104,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -122,7 +117,6 @@
      "a"
     ],
     "given": "A Venn diagram shows that 45 candidates passed only the verbal reasoning test, 33 passed only the numerical reasoning test, 42 passed both tests and 20 passed neither, out of 140 candidates.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -176,7 +170,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -190,7 +183,6 @@
      "a"
     ],
     "given": "The monthly effective rate of interest is 0.124...%.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -212,7 +204,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -227,7 +218,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -241,7 +231,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -283,7 +272,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -297,7 +285,6 @@
      "a.i"
     ],
     "given": "The probabilities of the four combined outcomes are: both delays 0.0375, manufacturing delay only 0.2125, delivery delay only 0.1125, no delay 0.6375.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -314,7 +301,6 @@
      "a.ii"
     ],
     "given": "The probability that one or both of these delays will happen is 0.3625.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -326,7 +312,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -338,7 +323,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -355,7 +339,6 @@
      "b.ii"
     ],
     "given": "The expected cost of delay using only control measure 1 is £38,000 and using only control measure 2 is £42,500.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -380,7 +363,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -396,7 +378,6 @@
      "a"
     ],
     "given": "Deirdre must deposit £6654.57 now to have £8175 in three years' time.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -410,7 +391,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -437,7 +417,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -451,7 +430,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -465,7 +443,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

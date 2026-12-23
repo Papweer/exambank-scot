@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -48,7 +46,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -60,7 +57,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -74,7 +70,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -98,7 +93,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -110,7 +104,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -132,7 +125,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -146,7 +138,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -162,7 +153,6 @@
      "a.ii"
     ],
     "given": "The sample of 20 gannets has mean age 7·1 years and standard deviation 2·43 years (variance 5·893).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -186,7 +176,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -202,7 +191,6 @@
      "a.i"
     ],
     "given": "A 90% confidence interval for the population mean yield of tomatoes per plant is (4·61, 5·19) kg.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -216,7 +204,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -238,7 +225,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -252,7 +238,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -264,7 +249,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -276,7 +260,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -292,7 +275,6 @@
      "d"
     ],
     "given": "The number of operations performed each month was 975.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -314,7 +296,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -328,7 +309,6 @@
      "a"
     ],
     "given": "The probability that an individual selected at random from this group is infected with the virus is 1/3, and 50 of the 150 people have the virus.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -342,7 +322,6 @@
      "a"
     ],
     "given": "The probability that an individual selected at random from this group is infected with the virus is 1/3.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -357,7 +336,6 @@
      "c.i"
     ],
     "given": "The probability that an individual selected at random from this group is infected with the virus is 1/3. The probability that a person selected at random reacts positively is 0·36.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -383,7 +361,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -397,7 +374,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -419,7 +395,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -434,7 +409,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -448,7 +422,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -462,7 +435,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -484,7 +456,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -496,7 +467,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -510,7 +480,6 @@
      "b"
     ],
     "given": "The mean of Y is 8/5 (1·6) and the variance of Y is 6/25 (0·24).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -534,7 +503,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -550,7 +518,6 @@
      "a"
     ],
     "given": "The paired t-test in part (a) found no evidence at the 5% significance level that cross-pollinated offspring are taller than self-pollinated offspring.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -564,7 +531,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -592,7 +558,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -608,7 +573,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -625,7 +589,6 @@
      "b"
     ],
     "given": "The product moment correlation coefficient of x and y for the 70 results is 0·4001.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -642,7 +605,6 @@
      "c"
     ],
     "given": "The product moment correlation coefficient is 0·4001, indicating a weak association, and the test in (c) gave t = 3·6 with 68 degrees of freedom, which is greater than the critical value 1·96.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -658,7 +620,6 @@
      "b"
     ],
     "given": "The product moment correlation coefficient of x and y is 0·4001, indicating a weak linear association.",
-    "routine": true,
     "challenging": false
    }
   ],

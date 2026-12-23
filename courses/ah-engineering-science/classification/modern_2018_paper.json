@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
      "a"
     ],
     "given": "The critical path of the project is B, C, E, F; stages A and D each have 1 week of float.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -50,7 +48,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -64,7 +61,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -90,7 +86,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -114,7 +109,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -128,7 +122,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -145,7 +138,6 @@
      "b"
     ],
     "given": "The base current is 10 µA and the base voltage is 1·6 V.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -169,7 +161,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -181,7 +172,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -206,7 +196,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -224,7 +213,6 @@
      "a"
     ],
     "given": "The reaction at the left-hand end of the beam is 29·6 kN.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -236,7 +224,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -263,7 +250,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -280,7 +266,6 @@
      "a"
     ],
     "given": "The second moment of area of the beam's hollow rectangular cross-section is 378·24 × 10³ mm⁴.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -296,7 +281,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -314,7 +298,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -331,7 +314,6 @@
      "d"
     ],
     "given": "The circuit has Rx = 4·17 kΩ and R1 = 200 kΩ, so that Vin = 5 ((10 × ΣVload) − 0·2) and the self-weight of 200 kg gives a total sensor signal of 20 mV.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -356,7 +338,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic"
@@ -376,7 +357,6 @@
      "a"
     ],
     "given": "The tangential force on the rack from the pinion is 444 N.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic"
@@ -395,7 +375,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -407,7 +386,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -419,7 +397,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

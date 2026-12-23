@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -48,7 +46,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -70,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -92,7 +88,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -116,7 +111,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -130,7 +124,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -152,7 +145,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -174,7 +166,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -196,7 +187,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -218,7 +208,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -234,7 +223,6 @@
      "a"
     ],
     "given": "The value of m is 1/4.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -248,7 +236,6 @@
      "a"
     ],
     "given": "The value of m is 1/4.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -270,7 +257,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -284,7 +270,6 @@
      "a"
     ],
     "given": "The shaded area is $\\frac{8}{3}$ square units.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -306,7 +291,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -328,7 +312,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -350,7 +333,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -374,7 +356,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -388,7 +369,6 @@
      "a"
     ],
     "given": "The expression √3 sin x° − cos x° can be written as 2 sin(x − 30)°.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -410,7 +390,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -424,7 +403,6 @@
      "a"
     ],
     "given": "It is known that h(x) = f(x − 5) + 3.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -438,7 +416,6 @@
      "a"
     ],
     "given": "It is known that h(x) = f(x − 5) + 3.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -460,7 +437,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -472,7 +448,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -487,7 +462,6 @@
      "b"
     ],
     "given": "The equation of the perpendicular bisector of BC is y = 3x − 19, and the equation of AB is y = x − 3.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -509,7 +483,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -523,7 +496,6 @@
      "a"
     ],
     "given": "The cubic $f(x)=2x^{3}-5x^{2}+x+2$ has $(x-1)$ as a factor.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -545,7 +517,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -567,7 +538,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -579,7 +549,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -596,7 +565,6 @@
      "b"
     ],
     "given": "The expression 3x² + 24x + 50 can be written as 3(x + 4)² + 2, and the derivative of f(x) = x³ + 12x² + 50x − 11 is f′(x) = 3x² + 24x + 50.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -618,7 +586,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -630,7 +597,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -648,7 +614,6 @@
      "b"
     ],
     "given": "PQ = -3i - 4j + 5k and PS = i - j + 4k.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -672,7 +637,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -694,7 +658,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -708,7 +671,6 @@
      "a"
     ],
     "given": "The stationary point of the curve with equation $y=6x-2\\sqrt{x^{3}}$ is at $x=4$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -730,7 +692,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -744,7 +705,6 @@
      "a"
     ],
     "given": "It is given that $u_{2}=5k^{2}-20k-20$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -766,7 +726,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -788,7 +747,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -806,7 +764,6 @@
      "a"
     ],
     "given": "The points A(−7, −2), B(2, 1) and C(17, 6) are collinear.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -830,7 +787,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -844,7 +800,6 @@
      "a"
     ],
     "given": "The expression sin2x/(2cos x) − sin x cos²x is equal to sin³x, where 0 < x < π/2.",
-    "routine": true,
     "challenging": false
    }
   ],

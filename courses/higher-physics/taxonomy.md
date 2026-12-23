@@ -1,9 +1,9 @@
 # Higher Physics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`ODU`, `PW`, `ELEC`); its skills are the `SKILLS` topics it also tests,
@@ -75,73 +75,11 @@ Electricity: `V=IR`, `P=IV`, `P=I²R`, `P=V²/R`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`, 
 Skills: `mean`, `random-uncertainty`, `percentage-uncertainty`, `density=m/V`, `given-relationship` (a relationship supplied in the question)
 Use `[]` for pure recall/explanation questions.
 
-## Routine or non-routine — in Higher Physics
-Non-routine parts come to roughly a fifth of a paper's marks: the SQA's grade A marks are about 30%, but those that ask
-for a demanding answer candidates learn stay routine here.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: state, name or define a law, a definition, a unit, a particle or a classification the course teaches as a
-  fact; identify a standard effect, mode or component.
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation of a kind
-  the papers use again and again: components and times of a projectile, Newton's second law on a slope or for
-  connected bodies, momentum and impulse in a collision, work, energy and power, gravitational force, time dilation
-  and length contraction, the Doppler effect, redshift and Hubble's law, photon energy, photoelectric emission, energy
-  levels and spectra, interference and gratings, refraction and critical angle, irradiance, resistor networks, EMF and
-  internal resistance, potential dividers, capacitors, peak and r.m.s. values, mean and uncertainties. A calculation
-  the question breaks into steps for the candidate ("Calculate: (i) … (ii) …") is routine however long it is.
-- The steps such a calculation always takes, pointed out or not: a capacitor's voltage as the supply's less the
-  resistor's, the kinetic energy at the start added to the work done, a value taken from the data sheet, given
-  information the calculation does not need.
-- "Show that" a given value follows from such a calculation.
-- A relationship given in the question (one not on the relationships sheet) used by substitution, with whatever
-  rearranging it needs: every paper sets one, and the course reports find most candidates manage it every year.
-- Reading a value, a gradient, an intercept or an area from a graph of a kind the course teaches, even when its axes
-  do not start at zero; plotting results; sketching or choosing a graph whose shape the course teaches.
-- An explanation, description or experimental method candidates learn as an answer: why there is a threshold
-  frequency, how an LED emits light in terms of bands, how to measure the acceleration down a slope, how to reduce the
-  uncertainty in a standard experiment; establishing a proportional or inverse-square relationship from a table of
-  data.
-- The effect of a change, with its justification, when that answer is itself learnt (a larger grating spacing gives
-  smaller angles; a larger internal resistance gives more lost volts).
-- A multiple-choice question asking for any of these.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- An open-ended question ("Using your knowledge of physics, comment on …"): always non-routine.
-- A step or an insight particular to this question that it does not lead the candidate to, before a standard
-  calculation can start or finish: a quantity measured from somewhere other than where the standard relationship
-  measures it, a quantity to work out that the question neither gives nor names, a choice of which of several
-  quantities a relationship needs, results to combine that the question has not linked, a condition or an assumption
-  to spot.
-- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two effects,
-  or seeing that a quantity does not change when something it seems to depend on does, and why (the work done on a
-  charge, QV, so its final speed, does not depend on the plates' separation).
-- A justification or explanation the candidate must build from more than one idea rather than recall: the effect of a
-  change when it is not a learnt answer, how an observation supports a model when the link takes more than one step,
-  why a result comes out as it does.
-- Reasoning beyond the model the course teaches (what air resistance does to a projectile's velocity graphs).
-- An unfamiliar situation, apparatus, model or analogy, where the candidate must decide which physics applies; a
-  familiar relationship used in an unfamiliar way.
-- A relationship given in the question that must be combined with another relationship or a further step, or matched
-  to a graph's gradient or intercept to find a constant; a graph with axes the course does not use whose gradient or
-  intercept must be interpreted.
-- Evaluating a claim, a conclusion or an experimental design; suggesting an improvement, an alteration or a further
-  investigation for an experiment the course does not teach; interpreting unfamiliar data.
-- A multiple-choice question that needs any of these: options or statements that only a candidate who sees the
-  further step judges right.
-
-The older courses are the Revised and old Highers (2007–2015). For a part these lists leave borderline, the course
-reports (2019, 2022–2025) find that most candidates manage one-step calculations with the sheet's relationships,
-"show that" calculations, a given relationship substituted or rearranged, and the standard graphs of EMF and internal
-resistance, axes not starting at zero included. Only some or a few manage a given relationship matched to a graph's
-gradient to find a constant, and suggesting an improvement or an alteration to an experiment.
-
 ## Challenging — in Higher Physics
-Two thirds of the parts the reports find challenging are routine tasks, and many non-routine parts are not
-challenging. On the papers the reports cover part by part (2022–2025) about a third of the parts are
-challenging, multiple-choice questions a little less often (about a quarter). Built from the course reports for 2007,
-2015–2019 and 2022–2025 (courses/higher-physics/reports/; their part-by-part results: course_reports.json,
-tools/reports.py).
+Two thirds of the parts the reports find challenging are standard tasks, and many unfamiliar parts are not challenging.
+On the papers the reports cover part by part (2022–2025) about a third of the parts are challenging, multiple-choice
+questions a little less often (about a quarter). Built from the course reports for 2007, 2015–2019 and 2022–2025
+(courses/higher-physics/reports/; their part-by-part results: course_reports.json, tools/reports.py).
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - A calculation with the relationships sheet in a standard situation: equations and graphs of motion, a projectile's

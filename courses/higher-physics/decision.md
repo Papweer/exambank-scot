@@ -85,7 +85,7 @@ When a paper leaves out the parts a part depends on, it prints a sentence in the
 
 CHALLENGING
 
-A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. Challenging is separate from routine: a routine definition, experiment or sketch can be challenging, and a long non-routine chain can be one most candidates manage.
+A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. A standard definition, experiment or sketch can be challenging, and a long unfamiliar chain can be one most candidates manage.
 
 Usually not challenging:
 - Standard calculations using the relationships sheet (including multi-step chains when every step is routine), "show that" calculations, or substituting into a relationship printed in the question. Standard cases of traps stay not challenging (weight component down a slope on its own, grating spacing from lines per millimetre).

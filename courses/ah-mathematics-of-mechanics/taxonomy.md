@@ -1,9 +1,9 @@
 # Advanced Higher Mathematics of Mechanics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
-`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`FEM`, `MOT`, `TECH`); its skills are the `SKILLS` topics it also tests,
@@ -83,33 +83,6 @@ Centre of mass: `triangle-centre`, `semicircle-centre`, `lamina-x`, `lamina-y`
 Standard derivatives: `d/dx(tanx)`, `d/dx(cotx)`, `d/dx(secx)`, `d/dx(cosecx)`, `d/dx(lnx)`, `d/dx(eˣ)`
 Standard integrals: `∫sec²(ax)dx`, `∫(1/x)dx`, `∫eᵃˣdx`
 A part needing none of these has an empty list.
-
-## Routine or non-routine — in Advanced Higher Mathematics of Mechanics
-Non-routine parts are a minority: about one marked part in ten. Each paper has its share of pure techniques, nearly
-always routine, and of standard mechanics problems. A long working or a real context does not make a part
-non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it.
-- The techniques: differentiation by the rules, implicit and parametric first derivatives, partial fractions, a given
-  substitution, integration by parts, a volume of revolution, a separable or second-order differential equation.
-- The standard mechanics: uniform acceleration, variable acceleration integrated, resolving on an inclined plane, a
-  moment about a point, conservation of momentum, the work-energy principle, a projectile's time, range and height,
-  horizontal circular motion, banking, Newton's inverse square law for a satellite, a lamina's centre of mass, relative
-  velocity and nearest approach, Hooke's law for an equilibrium, showing a motion is simple harmonic when the question
-  leads to it, the equations of simple harmonic motion.
-- The steps such a problem always takes: resolving both ways, the friction's direction, the sign of a magnitude, a
-  constant of integration from a starting condition.
-- Deriving the results the specification lists (the equations of motion, a projectile's range and trajectory).
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- The way is the candidate's to find: a situation whose forces or stages the question does not lay out, two bodies with
-  different start times, a motion in several phases, a relative-velocity problem set up from a description.
-- An unfamiliar form of a practised problem: a differential equation of motion formed from a description of the
-  forces, a quartic reached in a trajectory, a slope that is part of a circle in an energy problem, a gravitational
-  context needing the law applied at two places.
-- Results from several areas brought together: energy with circular motion for a leaving point, simple harmonic motion
-  with elasticity for a string that goes slack.
-- Reasoning beyond the learnt forms: a condition for a motion to continue, a limit of a model.
 
 ## Challenging — in Advanced Higher Mathematics of Mechanics
 The reports list what candidates did well and found demanding. From 2022 the words are defined: "most" (over 70%),

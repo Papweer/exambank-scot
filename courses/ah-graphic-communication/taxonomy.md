@@ -1,19 +1,18 @@
 # Advanced Higher Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the technologies family's
-(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
-the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
-always empty.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
+family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
+and skills are always empty.
 
 ## Topics
 A part's topic is the content its marks test (`OWN`, `CAD`, `ILL`, `DRAW`, `BUILD`, `ENG`, `DTP`, `PRINT`, `ANIM`,
 `SOC`), and a question's unit is the content unit with most of its marks. The course has no `SKILLS` topics: the
 question paper's areas (techniques and practices; interpreting and justifying graphics for their purpose and audience;
-the use and impact of graphic technologies; graphics' impact on the environment and society) cut across every topic,
+the use and impact of graphic technologies; graphics' impact on the environment and society) cut across every topic, and
 what the candidate does with a graphic (reads it, describes a process, calculates, judges it, explains, recalls) is the
-part's kind, and planning a solution of one's own is what the routine label measures.
+part's kind.
 
 The marks decide, not the context: every question is set around a product, a building project or a campaign, and its
 parts range over the course. A vacuum cleaner's question can carry freeform modelling (`CAD.freeform`), surface
@@ -181,7 +180,7 @@ wireframe (2019 Q5(a), a planning strategy); the architectural technician's use 
 Q4(b)(ii), a professional the specification lists for the project). A part on one of these is on the course.
 
 ## Challenging — in Advanced Higher Graphic Communication
-Most of the parts the reports find challenging are routine tasks taken to Advanced Higher depth or tied to the
+Most of the parts the reports find challenging are standard tasks taken to Advanced Higher depth or tied to the
 question's context (a format's specific advantages, a printing method's process, surface and freeform modelling terms,
 the Advanced Higher design principles, a survey's or a professional's precise role), and the higher-tariff modelling
 descriptions are often challenging for their full marks. The reports (2022–2026; courses/ah-graphic-communication/

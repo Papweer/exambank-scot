@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -54,7 +52,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -68,7 +65,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -82,7 +78,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -97,7 +92,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -113,7 +107,6 @@
      "b.i"
     ],
     "given": "The maximum speed at which the car can cross the raised section without losing contact is given by the relationship $v_{max}=\\sqrt{gr}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -127,7 +120,6 @@
      "b.ii"
     ],
     "given": "The maximum speed at which the first car can cross the raised section without losing contact with the track is 2·5 m s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -151,7 +143,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -167,7 +158,6 @@
      "a"
     ],
     "given": "The maximum angular velocity of the wheel is 26 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -183,7 +173,6 @@
      "a"
     ],
     "given": "The maximum angular velocity of the wheel is 26 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -200,7 +189,6 @@
      "c.i"
     ],
     "given": "The moment of inertia of the wheel is 1·3 kg m². The angular acceleration of the wheel during the braking process is −3·8 rad s⁻².",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -225,7 +213,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -239,7 +226,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -255,7 +241,6 @@
      "a.ii"
     ],
     "given": "The mass of star HD 69830 is 1·7 × 10³⁰ kg.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -277,7 +262,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -291,7 +275,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -305,7 +288,6 @@
      "b.i"
     ],
     "given": "The Schwarzschild radius of the Sun is 3·0 × 10³ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -321,7 +303,6 @@
      "b.i"
     ],
     "given": "The Schwarzschild radius of the Sun is 3·0 × 10³ m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -343,7 +324,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -365,7 +345,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -379,7 +358,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -391,7 +369,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -406,7 +383,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -418,7 +394,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -440,7 +415,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -452,7 +426,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -464,7 +437,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -478,7 +450,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -490,7 +461,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -502,7 +472,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -514,7 +483,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -538,7 +506,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -553,7 +520,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -570,7 +536,6 @@
      "a.ii"
     ],
     "given": "The angular frequency of the ball-bearing is 3·8 rad s⁻¹. The horizontal displacement x of the ball-bearing from position P at time t is given by x = −0·2cos(3·8t).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -588,7 +553,6 @@
      "a.iii"
     ],
     "given": "The maximum speed of the ball-bearing during its motion is 0·76 m s⁻¹.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -603,7 +567,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -628,7 +591,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -640,7 +602,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -655,7 +616,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -671,7 +631,6 @@
      "b.i"
     ],
     "given": "The speed of the electromagnetic wave in this optical fibre is 2·03 × 10⁸ m s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -693,7 +652,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -707,7 +665,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -721,7 +678,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -735,7 +691,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -757,7 +712,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -769,7 +723,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -783,7 +736,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -795,7 +747,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -817,7 +768,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -831,7 +781,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -847,7 +796,6 @@
      "b.i"
     ],
     "given": "The electric force between the charges is 5·66 × 10⁻⁴ N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -864,7 +812,6 @@
      "b.ii"
     ],
     "given": "The distance between the centres of the spheres is 0·088 m.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -888,7 +835,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -904,7 +850,6 @@
      "a"
     ],
     "given": "The magnitude of the magnetic field strength in the centre of the apparatus is 9·2 × 10⁻⁴ T.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -924,7 +869,6 @@
      "b.i"
     ],
     "given": "The charge to mass ratio of the electron is 1·5 × 10¹¹ C kg⁻¹.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -940,7 +884,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -954,7 +897,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -978,7 +920,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -992,7 +933,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1009,7 +949,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1024,7 +963,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

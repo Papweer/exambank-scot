@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -70,7 +67,6 @@
      "a"
     ],
     "given": "The scattergraph of the heights and weights of the 8 children has been drawn.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -84,7 +80,6 @@
      "b"
     ],
     "given": "A line of best fit has been drawn on the scattergraph of height and weight.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -106,7 +101,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -128,7 +122,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -152,7 +145,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -174,7 +166,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -188,7 +179,6 @@
      "a"
     ],
     "given": "Gavin receives 6750 Bolivian boliviano for £750.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -210,7 +200,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -234,7 +223,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -256,7 +244,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -270,7 +257,6 @@
      "a"
     ],
     "given": "David achieved 28 marks out of 35 in Paper 1.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -294,7 +280,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -316,7 +301,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -330,7 +314,6 @@
      "a"
     ],
     "given": "The helicopter flew 82 km on a bearing of 042° from Aberdeen airport to oil rig 1, then 46 km on a bearing of 194° to oil rig 2, shown on a scale drawing using 1 cm : 10 km.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -354,7 +337,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -376,7 +358,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -402,7 +383,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -424,7 +404,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -436,7 +415,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -458,7 +436,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -472,7 +449,6 @@
      "a"
     ],
     "given": "The median of the data is 19, the lower quartile is 11 and the upper quartile is 24.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -497,7 +473,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -519,7 +494,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -531,7 +505,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -555,7 +528,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -569,7 +541,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -591,7 +562,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -616,7 +586,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -640,7 +609,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -654,7 +622,6 @@
      "a"
     ],
     "given": "The minimum total cost of the frame and parts is £2960·39.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -666,7 +633,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -680,7 +646,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -697,7 +662,6 @@
      "c.ii"
     ],
     "given": "On the new bike Scott's mean top speed is 59·6 km/h and the standard deviation is 1·08 km/h.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -719,7 +683,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -735,7 +698,6 @@
      "a"
     ],
     "given": "The completed precedence diagram has the tasks in order: C and F start the process; A follows C, H follows A, E follows F, B follows H and E, I follows B, D follows I and G follows D.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -747,7 +709,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -759,7 +720,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -781,7 +741,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -795,7 +754,6 @@
      "a.i"
     ],
     "given": "Fiona's annual National Insurance payment is £4060·32.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -809,7 +767,6 @@
      "a.ii"
     ],
     "given": "Fiona's monthly net pay is £2429·31.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -823,7 +780,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -845,7 +801,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -859,7 +814,6 @@
      "a"
     ],
     "given": "The total area of the walkway is 64·5 square metres.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -873,7 +827,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

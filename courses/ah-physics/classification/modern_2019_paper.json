@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -34,7 +33,6 @@
      "a"
     ],
     "given": "The acceleration of the spacecraft is 24 m s⁻² at time 2·7 s.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -58,7 +56,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -70,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -82,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -94,7 +89,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -121,7 +115,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -133,7 +126,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -150,7 +142,6 @@
      "a"
     ],
     "given": "The moment of inertia of the gymnast around the bar in the straight position is 93 kg m².",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -172,7 +163,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -194,7 +184,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -208,7 +197,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -224,7 +212,6 @@
      "b"
     ],
     "given": "The gravitational potential at point B is −7·50 × 10⁸ J kg⁻¹.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -246,7 +233,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -258,7 +244,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -270,7 +255,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -284,7 +268,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -298,7 +281,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -312,7 +294,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -334,7 +315,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -346,7 +326,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -358,7 +337,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -372,7 +350,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -388,7 +365,6 @@
      "b.i"
     ],
     "given": "The luminosity of Betelgeuse is 7·5 × 10³¹ W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -400,7 +376,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -424,7 +399,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -439,7 +413,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -453,7 +426,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -475,7 +447,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -499,7 +470,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -515,7 +485,6 @@
      "a.i.A"
     ],
     "given": "The magnitude of the magnetic force acting on an alpha particle is 2·7 × 10⁻¹² N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -530,7 +499,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -542,7 +510,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -554,7 +521,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -578,7 +544,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -594,7 +559,6 @@
      "a.i"
     ],
     "given": "The angular frequency ω of the tin is 61 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -608,7 +572,6 @@
      "a.ii"
     ],
     "given": "The maximum kinetic energy of the tin is 1·2 J.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -620,7 +583,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -637,7 +599,6 @@
      "b.i"
     ],
     "given": "The angular frequency ω of the tin is 61 rad s⁻¹. When the coin just loses contact with the lid, the acceleration of the tin is 9·8 m s⁻² downwards.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -662,7 +623,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -674,7 +634,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -688,7 +647,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -707,7 +665,6 @@
      "b.i"
     ],
     "given": "The value calculated for the speed of sound in air is 370 m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -724,7 +681,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -743,7 +699,6 @@
      "b.ii"
     ],
     "given": "The value obtained in (b) is (370 ± 8) m s⁻¹.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -760,7 +715,6 @@
      "c.i"
     ],
     "given": "The value obtained in (b) is 370 m s⁻¹ and the graphical method gives 330 m s⁻¹.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -774,7 +728,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -798,7 +751,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -812,7 +764,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -826,7 +777,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -840,7 +790,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -859,7 +808,6 @@
      "c.i"
     ],
     "given": "The optical path difference between reflected ray 1 and reflected ray 2 at Y is 9·90 × 10⁻⁶ m.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -883,7 +831,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -899,7 +846,6 @@
      "a.i"
     ],
     "given": "The electrical potential at P due to the positive charge is 2·4 × 10⁻³ V.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -911,7 +857,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -936,7 +881,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -952,7 +896,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -968,7 +911,6 @@
      "b.i"
     ],
     "given": "The drift velocity is given by the relationship $v_{d}=\\dfrac{V}{Bd}$ where $V$ is the potential difference between the top and bottom of the metal plate, $B$ is the magnetic induction and $d$ is the height of the metal plate.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -980,7 +922,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -1004,7 +945,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1016,7 +956,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1032,7 +971,6 @@
      "a.ii"
     ],
     "given": "The time constant of this circuit is 0·55 s.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1046,7 +984,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1058,7 +995,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

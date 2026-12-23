@@ -1,9 +1,9 @@
 # National 5 Engineering Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the technologies' (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md`
-says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the technologies' (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 The units are the course specification's areas: the systems approach, energy and efficiency, engineering roles and
@@ -67,40 +67,6 @@ Structures: `σ=F/A`, `ε=Δl/l`
 Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form R1R2/(R1+R2)), `It=I1+I2` (Kirchhoff's first law: currents in parallel branches), `Vt=V1+V2` (Kirchhoff's second law: voltages round a series circuit), `V1/V2=R1/R2` (voltage divider)
 Methods: `given-relationship` (a relationship supplied in the question), `prefixes` (a value turned from one decimal prefix to another as the part's marks require)
 Use `[]` for parts answered without a relationship.
-
-## Routine or non-routine — in National 5 Engineering Science
-Non-routine parts are few but every paper has some: about a tenth of a paper's marks, as in the sciences of the bank
-(National 5 Physics 10%), usually in the later parts of its long questions. The paper is built from a few set tasks that
-come back every year. Judge whether the candidate meets the task as one of the course's set tasks, not whether the
-question spells out its steps: a set task stays routine however long it is, and whether the question breaks it down or
-leaves the route to them. The words "unfamiliar", "not broken down" and "no steps given" are no reason for non-routine
-here: every question has a new context. What a grade A candidate shows here is below.
-
-Routine (`true`): the course's set tasks, in any context.
-- Recall: a component, a symbol, a type of motion or energy, a type of gear train or loop, a logic gate, a flowchart
-  symbol, an engineer's role, an impact of a given product, a material's property.
-- Calculations, however many steps they take: the data booklet's relationships; energy, work done and power; efficiency
-  and energy audits; series and parallel resistors; Ohm's law; a voltage divider; a gear train's velocity ratio and
-  output speed; moments and a simply supported beam's reactions; a triangle of forces; pressure, force and a piston's
-  area; stress and strain.
-- Logic: a truth table, a logic diagram or a Boolean expression, from a circuit, a table or a worded specification.
-- Programs: a flowchart or a control program completed or written from a worded specification, with its loops, time
-  delays and decisions; what a given program does.
-- Pneumatics: how a circuit operates, stage by stage, its AND or OR control and time delays.
-- Circuits: how a voltage divider, transistor and relay circuit operates, its stages in turn; why a component is there.
-- Systems: a system diagram completed; closed-loop control described for the system in the question.
-- Reading a value from a graph or a table; a material chosen from a table and justified from it.
-
-Non-routine (`false`): what marks out a grade A candidate, more than a set task carried out as practised.
-- Reasoning for this system rather than a learnt account: the effect of a change on a voltage, a current or a speed,
-  with its reason; why a choice suits this context (a compound gear fitting the space it has); what a component must be,
-  from what it has to do, where the question does not name it.
-- A set method turned round or two joined where the question does not lead there: an input found from an output, one
-  relationship's result the start of another, a quantity found by working back.
-- A Boolean expression or a logic design from a specification that takes more than one gate's reading.
-- A design of their own: a component's value worked out to meet a specification, a modification so that a system does
-  something new.
-- An insight particular to this question: a condition it depends on and never states.
 
 ## Challenging — in National 5 Engineering Science
 Most candidates manage: naming components and symbols, stating an engineer's role, calculating a velocity ratio or a

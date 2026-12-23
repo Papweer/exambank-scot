@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -50,7 +48,6 @@
      "a"
     ],
     "given": "The partial fractions are $\\dfrac{2}{1+x}+\\dfrac{3}{2-x}-\\dfrac{4}{3+x}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -72,7 +69,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -96,7 +92,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -118,7 +113,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -140,7 +134,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -164,7 +157,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -182,7 +174,6 @@
      "a"
     ],
     "given": "The second time at which the particle is 4 metres from A is t = 3·84 seconds.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -204,7 +195,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -226,7 +216,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -240,7 +229,6 @@
      "a"
     ],
     "given": "The horizontal range of a projectile launched with speed $v$ m s^{−1} at an angle $θ$ to the horizontal is $R=\\dfrac{v^{2}\\sin2θ}{g}$ metres.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -256,7 +244,6 @@
      "b.i"
     ],
     "given": "The initial speed of the balls is 25·8 m s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -280,7 +267,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -294,7 +280,6 @@
      "a"
     ],
     "given": "The centre of mass of the lamina is 3·846 cm along AB from A and 0·208 cm from line AB, on the side of the semicircular hole.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -316,7 +301,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -332,7 +316,6 @@
      "a"
     ],
     "given": "The velocities of boats A and B are $\\mathbf{v}_{\\mathrm{A}}=48\\mathbf{i}+14\\mathbf{j}$ and $\\mathbf{v}_{\\mathrm{B}}=-8\\mathbf{i}+15\\mathbf{j}$ km h^{−1}.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -347,7 +330,6 @@
      "b.i"
     ],
     "given": "The boats collide at time t = 0·6 hours, with boat A moving with velocity 48i + 14j km h^{−1} from (1·2, 1·6).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -369,7 +351,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -383,7 +364,6 @@
      "a"
     ],
     "given": "The speed of the child at the lower end of the zip wire is 5·25 m s⁻¹.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -405,7 +385,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -427,7 +406,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -449,7 +427,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -463,7 +440,6 @@
      "a"
     ],
     "given": "The displacement of the block from its rest position at time t seconds is x = 1·5e^{-0·2t} − 0·2te^{-0·2t} metres.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -487,7 +463,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -499,7 +474,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -515,7 +489,6 @@
      "a.ii"
     ],
     "given": "P has decelerated for 0·75 seconds before the baton change.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -539,7 +512,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

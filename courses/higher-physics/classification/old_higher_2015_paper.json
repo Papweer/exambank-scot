@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -74,7 +73,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -99,7 +97,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -121,7 +118,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -155,7 +151,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -201,7 +196,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -223,7 +217,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -245,7 +238,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -317,7 +309,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -339,7 +330,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -361,7 +351,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -370,7 +359,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -387,7 +375,6 @@
      "a.i.A"
     ],
     "given": "The release speed of the shot at this angle is 11·6 m s⁻¹.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -396,7 +383,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -413,7 +399,6 @@
      "a.i.A"
     ],
     "given": "The release speed of the shot at this angle is 11·6 m s⁻¹.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -422,7 +407,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -437,7 +421,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "topic",
@@ -446,7 +429,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -464,7 +446,6 @@
      "a.ii.A"
     ],
     "given": "The horizontal component of the initial velocity of the shot is 8·9 m s⁻¹. The total time between the shot being released and hitting the ground is 1·7 s.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -473,7 +454,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -488,7 +468,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -497,7 +476,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -562,7 +540,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -574,7 +551,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -586,7 +562,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -610,7 +585,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -625,7 +599,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -642,7 +615,6 @@
      "a.ii"
     ],
     "given": "The potential difference across the load resistor in Student A's design is 3·5 V.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -667,7 +639,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -683,7 +654,6 @@
      "a.i"
     ],
     "given": "The resistance of the lamp is 12 Ω at this current.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -695,7 +665,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -709,7 +678,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -725,7 +693,6 @@
      "b.ii.A"
     ],
     "given": "The forward voltage across the LED is 3·5 V.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -737,7 +704,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -779,7 +745,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -791,7 +756,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -803,7 +767,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -815,7 +778,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -829,7 +791,6 @@
      "b.ii"
     ],
     "given": "The reading on voltmeter V2 for the original value of R_f of 45 kΩ is −5·4 V.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -851,7 +812,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -866,7 +826,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -881,7 +840,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -896,7 +854,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -918,7 +875,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic",
@@ -927,7 +883,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -942,7 +897,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -951,7 +905,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -967,7 +920,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -976,7 +928,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -991,7 +942,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic",
@@ -1000,7 +950,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -1029,7 +978,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1041,7 +989,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1055,7 +1002,6 @@
      "b.i"
     ],
     "given": "The equivalent dose rate during the mission is 22 µSv h⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],

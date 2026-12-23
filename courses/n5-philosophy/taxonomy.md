@@ -1,9 +1,9 @@
 # National 5 Philosophy: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and which parts are challenging (routine is not labelled: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the social family's (`shared/classification/kinds/social.md`);
-`docs/courses/classification.md` says how a course is classified. The course has no relationships sheet, so a part's
-relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and which parts are challenging. The fields themselves
+are defined for every course in `shared/classification/fields.md`, and the kinds of task are the social family's
+(`shared/classification/kinds/social.md`); `docs/courses/classification.md` says how a course is classified. The course
+has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 The units are the paper's three areas of study, printed as sections from 2018 and as Question 1, 2 and 3 before, and a question's

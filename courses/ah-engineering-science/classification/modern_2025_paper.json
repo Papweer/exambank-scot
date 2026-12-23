@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
      "a.i"
     ],
     "given": "The completed activity network has precedence arrows: D and E follow B and C; F follows D and E; G follows E; H follows G; I follows F and H.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -43,7 +41,6 @@
      "a.ii"
     ],
     "given": "The floats of the stages are: A 0, B 4, C 0, D 15, E 0, F 15, G 0, H 0, I 0 months.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -55,7 +52,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -84,7 +80,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -108,7 +103,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -130,7 +124,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -145,7 +138,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -157,7 +149,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -179,7 +170,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -193,7 +183,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -213,7 +202,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -237,7 +225,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -251,7 +238,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -263,7 +249,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -287,7 +272,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -304,7 +288,6 @@
      "a"
     ],
     "given": "The magnitude of the UDL required to balance the weight of the person is 400 N m⁻¹.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -326,7 +309,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -355,7 +337,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -371,7 +352,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -385,7 +365,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -400,7 +379,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -412,7 +390,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -429,7 +406,6 @@
      "e.i"
     ],
     "given": "The two devices specified to produce the AC to DC conversion are a step-down transformer and a full wave rectifier.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -445,7 +421,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -469,7 +444,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -487,7 +461,6 @@
      "a"
     ],
     "given": "The second moment of area of part A is 367 × 10^6 mm^4.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -502,7 +475,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -516,7 +488,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -537,7 +508,6 @@
      "d"
     ],
     "given": "The gate-source voltage at the Q-point is 3.95 V.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -551,7 +521,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -565,7 +534,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

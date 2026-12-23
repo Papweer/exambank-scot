@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
      "a"
     ],
     "given": "The NAND equivalent circuit uses only NAND gates, of a single type of gate, in place of the original circuit's mix of gate types.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -50,7 +48,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -62,7 +59,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -74,7 +70,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -100,11 +95,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 3,
@@ -125,11 +116,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": false,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": false
    }
   ],
   "q": 4,
@@ -153,7 +140,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -175,7 +161,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -199,7 +184,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -214,7 +198,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -226,7 +209,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -241,7 +223,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -253,7 +234,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -268,11 +248,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 7,
@@ -295,7 +271,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -309,7 +284,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -325,7 +299,6 @@
      "b.i"
     ],
     "given": "The base current for transistor A when op-amp A is saturated positive is 0·0026 A.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -341,11 +314,7 @@
      "a"
     ],
     "given": "The reference voltage V_refA is 3·3 V.",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    },
    {
     "label": "d",
@@ -356,7 +325,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -378,7 +346,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -390,7 +357,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -405,11 +371,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 9,
@@ -434,7 +396,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -448,7 +409,6 @@
      "a.i"
     ],
     "given": "The factor of safety of the piston rod is 0·45.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -464,7 +424,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -480,7 +439,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -497,11 +455,7 @@
      "b.i"
     ],
     "given": "The magnitude of the force in the cylinder, F_CYLINDER, is 170 kN.",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 10,
@@ -522,11 +476,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    },
    {
     "label": "b",
@@ -539,11 +489,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 11,
@@ -564,11 +510,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    },
    {
     "label": "b",
@@ -581,11 +523,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    },
    {
     "label": "c",
@@ -596,7 +534,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -610,7 +547,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -626,7 +562,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

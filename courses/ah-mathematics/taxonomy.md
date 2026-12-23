@@ -1,9 +1,9 @@
 # Advanced Higher Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
-`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`CALC`, `ALG`, `MVC`); its skills are the `SKILLS` topics it also tests,
@@ -84,8 +84,7 @@ arrangements (units Mathematics 1, 2 and 3 (AH)), whose content, as those papers
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic. Two, chosen from the specification's "reasoning skills to interpret
 information and complex mathematical models" and "provide justification": proof is content here (`ALG.proof`,
-`ALG.induction`), and problem solving is what the routine label already measures (a part needing a step of its own is
-non-routine), so neither has a skill code.
+`ALG.induction`) and problem solving is not labelled, so neither has a skill code.
 - `SKILLS.justify` — Reasoning and justification (a reason, a conclusion or an interpretation in words that the part's marks are for: why a series has a sum to infinity, why a matrix has no inverse, whether a function is odd or even, that a point is a point of inflection, what the outcome of an elimination means, how two planes are related, the geometric meaning of a result, whether a value is possible, a comment on ill-conditioning; not a proof, and not a "show that" reached by calculation alone)
 - `SKILLS.modelling` — Modelling in context (the mathematics formed from a real situation the question describes: a differential equation from a stated rate, a volume or a length from a shape, rates the question does not relate; or a result interpreted in its context: a long-term value, whether a claim holds, when a tank empties, the time something happened)
 
@@ -130,104 +129,6 @@ Vector product: `a×b(determinant)` (a vector product worked in components: a pl
 Matrix transformation: `rotation-matrix` (an anticlockwise rotation's matrix written down, used or recognised)
 A part needing none of these has an empty list.
 
-## Routine or non-routine — in Advanced Higher Mathematics
-Non-routine parts are few: about one marked part in eight, fewer on Paper 1 (without a calculator: about one in
-twenty) and more on Paper 2 (about one in six); the CfE papers about one in ten, the old AH's about one in seven. A
-paper usually has two to six, most of them the later parts of its longer questions. The specification's question
-paper brief puts "approximately 65% of marks" at level 'C' and uses "a stepped approach", but the marks beyond 'C' are
-mostly in parts that apply a practised technique to a harder case, which stay routine; non-routine is kept for a part
-that asks for a step, an insight or a combination the course does not practise as such. The demanding
-techniques candidates learn stay routine: the reports call the standard differentiation and integration "standard
-questions" (old AH 2014) and Gaussian elimination, second-order differential equations, the Euclidean algorithm,
-partial fractions and binomial expansions "established techniques and routines" (2023–2025), whatever their length;
-induction, the contrapositive and transformation matrices are practised every year, though many get them wrong.
-Contexts are common (seals, a spotlight, a salt tank, the decathlon, a reservoir): a context alone does not make a part
-non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Statements the course teaches: a standard derivative or integral, the conjugate as a second root, the condition for
-  a sum to infinity, the matrix of a rotation, a reflection or a dilatation, the general form of odd, even or
-  consecutive integers with its source set, the contrapositive or the negation of a statement, the equations of
-  asymptotes found by division, a counterexample to a simple statement with its conclusion.
-- A technique applied as the course practises it: differentiation by the chain, product and quotient rules and the
-  listed derivatives; implicit and parametric first derivatives and tangents; logarithmic differentiation when the
-  question directs it; related rates with the relationship given or from a standard shape (sphere, cone, cylinder,
-  ladder); velocity and acceleration from displacement; standard integrals, f′(x)/f(x), a given substitution with its
-  limits changed, integration by parts once or twice; areas and volumes of revolution about either axis; separable
-  and integrating-factor equations with an initial condition; second-order equations with each kind of root and a
-  polynomial, exponential or trigonometric particular integral (the 2017 report: they "have appeared in recent course
-  and unit assessments"); partial fractions of each kind; asymptotes; odd and even functions by f(−x); a binomial
-  expansion, its general term and a particular term; the nth term, the sum and the sum to infinity of arithmetic and
-  geometric sequences; the summation formulae with numerical limits; Maclaurin series from the derivatives or a
-  standard series, combined when the question says "hence"; induction for sums, divisibility and matrix powers;
-  direct proof of a parity or divisibility statement; the Euclidean algorithm, the divisor as a linear combination
-  and its multiple, a number in another base; Gaussian elimination for a unique solution, inconsistency or
-  redundancy with a parameter; matrix products, transposes, determinants and inverses, a singular matrix's parameter;
-  powers and the inverse from A² = pA + qI (2016, 2021, 2025: the 2025 report asks centres to practise it);
-  transformation matrices and their composition; the vector and scalar triple products; the equations, intersections
-  and angles of lines and planes; complex arithmetic, square roots, the roots of a polynomial given one complex root;
-  polar form; de Moivre's theorem for powers and roots; a multiple-angle formula when the question leads through the
-  binomial expansion; a circle or a perpendicular bisector as a locus.
-- The steps such a technique always takes, pointed out or not: the constant of integration and its evaluation, the
-  limits changed with the variable, exact values without a calculator, simplification, the unit of a rate, two
-  differences or two ratios checked to show a sequence is arithmetic or geometric, the source set of an integer's
-  general form, the hypothesis and the conclusion of an induction, the division that finds a polynomial's remaining
-  factor, the principal argument.
-- "Show that" a given result follows from such a technique; the derivations the specification lists: the derivatives
-  of tan x, cot x, sec x and cosec x, and 1 + tan²x = sec²x ("a simple, and commonly encountered, proof": 2022 P2
-  Q13(b)).
-- A question broken into steps: each step routine however long the whole; a "hence" using the part before as it was
-  set up to be used (the volume from 2019 Q16(a)'s integral; the area as an integral the question has set up).
-- An explanation or justification learnt as an answer: a geometric series has a sum to infinity because |r| < 1, a
-  matrix has no inverse because its determinant is zero, a function is odd because f(−x) = −f(x), a system is
-  inconsistent or redundant from its last row, two planes are parallel because their normals are multiples, a zero
-  scalar triple product means coplanar vectors, a point of inflection needs a change of concavity.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A method the question does not direct where the course's questions usually do: logarithmic differentiation
-  undirected (2023 P2 Q10, "intended to be challenging because it did not direct candidates to use logarithmic
-  differentiation").
-- A step or an insight particular to the question that it does not lead the candidate to: vertical tangents where
-  dy/dx is undefined (2019 Q10(b)); the end points and every solution considered for the greatest and least values
-  (old AH 2014 Q13); the angle of a combined rotation used to find the least n with (AB)ⁿ = I (2023 P1 Q9(c)); an area
-  seen as twice the integral just found (2022 P1 Q7(b)); a second solution of a geometric sequence's equation and its
-  ratio found to verify a given equation (2019 Q17(c)).
-- Results from several earlier parts or areas brought together in one part: the spotlight's rate (2022 P2 Q13(c),
-  "this very challenging question ... much reading and interpretation was required"); a differential equation solved
-  with the partial fractions and the integral of the parts before (2024 P2 Q13(c)); a line through two points found in
-  earlier parts (2025 P1 Q8(c)); an identity combining de Moivre's theorem and the binomial expansion (2022 P2
-  Q12(c)(i)). The old AH 2014 report: candidates "often have great difficulty in applying, in the same question,
-  techniques from more than one area of mathematics".
-- An unfamiliar or abstract form of a familiar task: y found from a given dy/dx and x(t) (2022 P2 Q11, "an unfamiliar
-  style of question"); a limit of integration found from a given volume (2024 P2 Q8, "the unusual form of a volume of
-  revolution question"); integration by parts with a function the question leaves unnamed (2026 P2 Q16); a matrix M
-  with AM = B (2024 P1 Q4(b)); related rates with an inflow and an outflow combined (2025 P2 Q17); z + iz̄ worked in x
-  and y and its argument (2025 P2 Q18(a)); a Maclaurin expansion from a given derivative (2023 P2 Q15).
-- Cyclic integration by parts (2025 P2 Q16, among "the more challenging questions"; old AH 2014 Q15, where many
-  "were stymied by the circular nature of the Integration by Parts", though its (a) counted as a standard question) and
-  a substitution whose trigonometric manipulation is less familiar (2024 P1 Q8, "the more challenging elements of
-  integration by substitution").
-- A partial sum with a limit in terms of a variable (2017 Q10(b), "expected to be challenging"); the least n for a sum
-  to pass a value found algebraically (2024 P2 Q9(c)).
-- Reasoning beyond the learnt forms: a function's derivative or range reasoned from its symmetry and asymptote (2017
-  Q12(c), "a high degree of understanding and precision"); why a matrix is not a rotation (2018 Q11(d)); whether a
-  value is possible for a sum to infinity (2021 P2 Q11(d)(ii)).
-- A model the question does not give: a differential equation formed from a description of rates, a relationship
-  found from an unfamiliar figure before it is differentiated (the sphere, cone, cylinder and ladder aside), a
-  context's result interpreted where the question leaves the reading to the candidate.
-
-The older courses: the CfE AH (2016–2019) had the current content; the old AH (2007–2015) marked some content [A/B]
-("the depth of treatment appropriate to grades A and B": second derivatives by implicit and parametric
-differentiation, repeated integration by parts, an irreducible quadratic factor, de Moivre's theorem with fractional
-indices and for multiple angles, systems without a unique solution, second-order equations with equal or complex
-roots, the divisor as a linear combination), but its papers set that content every year and the 2014 report finds
-candidates "confident and well-drilled on Vector Geometry, Differential Equations and other aspects of Calculus": it is
-routine there too. For a part these lists leave borderline, the reports find that most candidates manage a technique
-applied as practised, a "show that" by calculation and a given substitution; only some or a few manage, year after
-year, a step the question does not point to, results from different areas combined, and a method the question leaves
-them to choose.
-
 ## Challenging — in Advanced Higher Mathematics
 Most Advanced Higher candidates have practised the routines thoroughly ("most seem to have thoroughly practised
 routine techniques and procedures": 2017, 2019; the lists of "established techniques and routines" many used,
@@ -241,14 +142,14 @@ well. Built from the course reports for the old AH 2014 and for 2017–2019 and 
 (courses/ah-mathematics/reports/); no 2016 report was found, and the old AH's other years have none.
 
 How the reports' words read: from 2022 they define "most" (over 70%; 2025: 70% or more), "many" (50–69%), "some"
-(25–49%) and "a few" (under 25%). The earlier reports use the words undefined, with "the majority" for many or most;
-"a minority", "only a minority", "relatively few", "few" and "very few" for some or a few; and "several", "a number
-of" and "a significant minority" for a minority's error. A comment that many or most made an error means fewer than
-half got the part right ("Most candidates made errors in stating the required subtraction": 2023 P1 Q7(b)); one that
-some or a few made an error means most or many did not ("A few candidates attempted to process a geometric sequence
-as if it were arithmetic": 2024 P1 Q3). Challenging is how candidates did, not what the setters meant: 2023 P2 Q10,
-"intended to be challenging", had many good responses; 2017 Q9, a separable equation "assessed at unit level" with its
-integral on the formula sheet, many "did not handle well". A non-routine part is not challenging for that alone.
+(25–49%) and "a few" (under 25%). The earlier reports use the words undefined, with "the majority" for many or most; "a
+minority", "only a minority", "relatively few", "few" and "very few" for some or a few; and "several", "a number of" and
+"a significant minority" for a minority's error. A comment that many or most made an error means fewer than half got the
+part right ("Most candidates made errors in stating the required subtraction": 2023 P1 Q7(b)); one that some or a few
+made an error means most or many did not ("A few candidates attempted to process a geometric sequence as if it were
+arithmetic": 2024 P1 Q3). Challenging is how candidates did, not what the setters meant: 2023 P2 Q10, "intended to be
+challenging", had many good responses; 2017 Q9, a separable equation "assessed at unit level" with its integral on the
+formula sheet, many "did not handle well". An unfamiliar part is not challenging for that alone.
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Differentiation by the chain, product and quotient rules and the listed derivatives, inverse trigonometric functions

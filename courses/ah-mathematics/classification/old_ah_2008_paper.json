@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -40,7 +39,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -54,7 +52,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -76,7 +73,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -100,7 +96,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -122,7 +117,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -144,7 +138,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -156,7 +149,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -178,7 +170,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -202,7 +193,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -227,7 +217,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -249,7 +238,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -261,7 +249,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -283,7 +270,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -308,7 +294,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -332,7 +317,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -356,7 +340,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -372,7 +355,6 @@
      "a"
     ],
     "given": "The plane π₁ has equation 2x + y = 3.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -386,7 +368,6 @@
      "a"
     ],
     "given": "The plane π₁ has equation 2x + y = 3.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -410,7 +391,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -424,7 +404,6 @@
      "a"
     ],
     "given": "For $f(x)=\\dfrac{x}{\\ln x}$, $f'(x)=\\dfrac{\\ln x-1}{(\\ln x)^{2}}$ and $f''(x)=\\dfrac{2-\\ln x}{x(\\ln x)^{3}}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -438,7 +417,6 @@
      "a"
     ],
     "given": "For $f(x)=\\dfrac{x}{\\ln x}$, $f''(x)=\\dfrac{2-\\ln x}{x(\\ln x)^{3}}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -462,7 +440,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

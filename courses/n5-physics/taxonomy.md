@@ -1,9 +1,9 @@
 # National 5 Physics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DYN`, `SPACE`, `ELEC`, `MATTER`, `WAVES`, `RAD`); its skills are the
@@ -87,72 +87,6 @@ Waves: `f=N/t`, `v=fλ`, `T=1/f`
 Radiation: `A=N/t`, `D=E/m`, `H=Dwr`, `Ḣ=H/t`, `half-life` (a half-life from a graph or data, or what remains after a number of half-lives)
 Skills: `mean`, `given-relationship` (a relationship supplied in the question), `geometry` (the sheet's additional relationships: a circle's or a sphere's area, a sphere's volume)
 Use `[]` for pure recall/explanation questions.
-
-## Routine or non-routine — in National 5 Physics
-Non-routine parts come to about a fifth of a paper's marks at most: the open-ended questions (two a paper) and the
-parts that need a step, an insight or reasoning of their own. The demanding answers candidates learn stay routine. The
-reports since 2018 say every year that "questions requiring justifications, descriptions or explanations are intended
-to be more demanding": that is why so many of them are challenging, not a reason to call a learnt explanation
-non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: state, name or define a definition, a unit, a law, a component, a band of the electromagnetic spectrum, a
-  radiation or an object in space the course teaches as a fact (a vector, half-life, a transverse wave, ionisation, an
-  exoplanet, fission); identify a component from its symbol, a radiation from its properties, the elements in a star
-  from its spectrum.
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation the papers
-  use again and again: a resultant of two perpendicular vectors and its direction as a bearing, average speed and
-  velocity, acceleration, a distance from the area under a velocity–time graph, F = ma, weight on another planet, work
-  done, potential and kinetic energy and their conservation, a projectile launched horizontally, light-years, charge
-  and current, Ohm's law, resistors in series and parallel, potential dividers, electrical power and energy, specific
-  heat capacity and latent heat, pressure and the gas laws, wave speed, frequency and period, echoes, activity,
-  absorbed and equivalent dose and dose rate, half-life. A calculation the question breaks into steps for the
-  candidate is routine however long it is.
-- The steps such a calculation always takes, pointed out or not: units and prefixes converted (minutes to seconds,
-  kilometres to metres, degrees Celsius to kelvin, milli- and micro-), an echo's time halved, a value taken from the
-  data sheet, the p.d. across a resistor in series with an LED as the supply's less the LED's, the unbalanced force
-  found before F = ma (thrust less weight, push less friction), the energy to heat a liquid to its boiling point added
-  to the energy to boil it, given information the calculation does not need.
-- "Show that" a given value follows from such a calculation.
-- A relationship given in the question (one not on the relationships sheet) used by substitution, with whatever
-  rearranging it needs: most candidates manage it every year (the multiple-choice question on one, 2018–2025).
-- Reading a value from a graph or a table of a kind the course teaches; drawing a graph from results (scales, labels,
-  plotting, a line of best fit); sketching a graph or path whose shape the course teaches (the velocity–time graph of
-  a standard motion, the path of a horizontally launched projectile).
-- An explanation, description or method candidates learn as an answer: the kinetic model's account of a gas law, why
-  heating takes longer in practice (heat lost to the surroundings), how the course's standard switching circuit
-  switches on (a sensor's resistance and its p.d., the transistor switching on), measuring an average or
-  instantaneous speed or an acceleration with light gates, a half-life with a Geiger–Müller tube, why measurements are
-  repeated, an improvement candidates are taught (insulating a block, repeating and averaging).
-- The effect of a change, with its justification, when that answer is itself learnt (a longer wire has a greater
-  resistance, so a smaller current; a higher orbit has a longer period).
-- A multiple-choice question asking for any of these.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- An open-ended question ("Using your knowledge of physics, comment on …"): always non-routine.
-- A step or an insight particular to this question that it does not lead the candidate to: a quantity to work out
-  that the question neither gives nor names (the mass left once propellant is used: 2016's four-mark acceleration,
-  "an extra stage … over and above a standard three-mark calculation"), a detail of the situation that changes the
-  calculation, a choice of which of several quantities a relationship needs.
-- Several effects to combine, or a chain of reasoning to build: a change in a circuit justified through its total
-  resistance, the current and a component's p.d. or power; a folded wire's resistance (two halves in parallel: 2019,
-  "intended to be a challenging question"); seeing that a quantity does not change when it seems it should, and why.
-- A circuit, a model or a piece of apparatus that differs from the standard one: how a circuit switches something off
-  (with a relay: 2016, "testing the A grade criteria"), which current–voltage graph is an LED's (2015, an "A" mark).
-- Reasoning beyond the model the course teaches; an unfamiliar situation, analogy or context where the candidate must
-  decide which physics applies; a familiar relationship used in an unfamiliar way.
-- A relationship given in the question that must be combined with another relationship or a further step.
-- Evaluating a claim, a conclusion or an experimental design; suggesting an improvement or a further investigation
-  for an experiment the course does not teach; interpreting unfamiliar data.
-- A multiple-choice question that needs any of these: options or statements that only a candidate who sees the
-  further step judges right.
-
-The older course is the first National 5 (2014–2017 papers). For a part these lists leave borderline, the course
-reports (2014–2019, 2022–2025) find that most candidates manage a relationship chosen from the sheet and used, a "show
-that" with a standard relationship, a given relationship substituted, and plotting and reading the standard graphs.
-Only some or a few manage a change in a circuit justified through its total resistance, a relationship established
-from data, or an improvement specific to the apparatus.
 
 ## Challenging — in National 5 Physics
 On the papers the reports cover part by part (2022–2025), about half the written parts are challenging and about a

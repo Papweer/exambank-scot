@@ -1,10 +1,10 @@
 # National 5 ESOL: classification vocabulary
 
-The course's own vocabulary for the classification: its units and topics (routine and challenging aren't labelled:
-`unlabelled` in `course.json`). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the languages family's
-(`shared/classification/kinds/languages.md`); `docs/courses/classification.md` says how a course is classified. The
-course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its units and topics (challenging isn't labelled: `unlabelled` in
+`course.json`). The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds
+of task are the languages family's (`shared/classification/kinds/languages.md`); `docs/courses/classification.md` says
+how a course is classified. The course has no relationships sheet, so a part's relationships are always empty. Use the
+codes exactly.
 
 ## Topics
 The units are the specification's three contexts, each with one topic. A reading text's topic is the context of its

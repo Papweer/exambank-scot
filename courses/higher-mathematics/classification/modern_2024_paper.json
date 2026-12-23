@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -48,7 +46,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -60,7 +57,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -82,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -104,7 +99,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -126,7 +120,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -150,7 +143,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -164,7 +156,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -184,7 +175,6 @@
      "a.ii"
     ],
     "given": "It is given that sin 2p = 4/5 and cos 2p = 3/5.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -206,7 +196,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -230,7 +219,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -252,7 +240,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -274,7 +261,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -288,7 +274,6 @@
      "a"
     ],
     "given": "The quartic $2x^{4}+3x^{3}-4x^{2}-3x+2$ has $(x-1)$ as a factor, and dividing by it gives the cubic $2x^{3}+5x^{2}+x-2$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -312,7 +297,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -326,7 +310,6 @@
      "a"
     ],
     "given": "The expression cos x° + √3 sin x° can be written as 2cos(x − 60)°.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -348,7 +331,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -373,7 +355,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -391,7 +372,6 @@
      "a"
     ],
     "given": "The equation of the perpendicular bisector of PQ is 4y = x + 19.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -413,7 +393,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -425,7 +404,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -440,7 +418,6 @@
      "b"
     ],
     "given": "The median through B has equation y = 2x − 4 and the line L has equation y = −2x + 22.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -462,7 +439,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -484,7 +460,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -500,7 +475,6 @@
      "a"
     ],
     "given": "The vectors are ED = (1, −4, 6) and EF = (2, 1, 3).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -517,7 +491,6 @@
      "b.i"
     ],
     "given": "ED = (1, −4, 6), EF = (2, 1, 3) and ED.EF = 16.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -539,7 +512,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -551,7 +523,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -575,7 +546,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -600,7 +570,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -622,7 +591,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -644,7 +612,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -658,7 +625,6 @@
      "a"
     ],
     "given": "The expression for f(g(x)) is 2(x+1)^2 − 18.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -680,7 +646,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -694,7 +659,6 @@
      "a"
     ],
     "given": "The stationary points on the curve with equation $y=\\frac{1}{3}x^{3}-x^{2}-3x+1$ are $\\left(-1,\\frac{8}{3}\\right)$ and $\\left(3,-8\\right)$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -718,7 +682,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -734,7 +697,6 @@
      "a"
     ],
     "given": "The centre of C_1 is (−9, 1) and its radius is √90 (3√10).",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -756,7 +718,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -768,7 +729,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -792,7 +752,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -817,7 +776,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

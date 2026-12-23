@@ -18,7 +18,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -70,7 +67,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -86,7 +82,6 @@
      "a.ii.A"
     ],
     "given": "The angular velocity of the turntable after 1·5 s is 4·7 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -105,7 +100,6 @@
      "a.ii.A"
     ],
     "given": "The moment of inertia of the turntable is 6·8 × 10⁻³ kg m². The angular velocity of the turntable at 45 revolutions per minute is 4·7 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -119,7 +113,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -133,7 +126,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -157,7 +149,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -173,7 +164,6 @@
      "a.i"
     ],
     "given": "The magnitude of the gravitational force between the Earth and the Moon is 2·0 × 10²⁰ N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -185,7 +175,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -199,7 +188,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -216,7 +204,6 @@
      "a.iv"
     ],
     "given": "The tangential speed of the Moon in its orbit is 1·0 × 10³ m s⁻¹ and the potential energy of the Moon in its orbit is −7·6 × 10²⁸ J.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -232,7 +219,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -246,7 +232,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -268,7 +253,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -283,7 +267,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -299,7 +282,6 @@
      "b"
     ],
     "given": "The displacement of the piston from its central position is given by y = 0·050 cos 628t, where y is in metres and t in seconds.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -315,7 +297,6 @@
      "c"
     ],
     "given": "The maximum acceleration of the piston is 2·0 × 10⁴ m s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -331,7 +312,6 @@
      "b"
     ],
     "given": "The displacement of the piston from its central position is given by y = 0·050 cos 628t, where y is in metres and t in seconds.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -355,7 +335,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -371,7 +350,6 @@
      "a.i"
     ],
     "given": "The potential at point A is 230 V.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -383,7 +361,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -395,7 +372,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -411,7 +387,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -425,7 +400,6 @@
      "c.ii"
     ],
     "given": "The charge on the oil drop is 1·92 × 10⁻¹⁸ C.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -437,7 +411,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -461,7 +434,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -477,7 +449,6 @@
      "a"
     ],
     "given": "The component of the Earth's magnetic field perpendicular to the Earth's surface is 4·7 × 10⁻⁵ T.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -489,7 +460,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -503,7 +473,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -517,7 +486,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -529,7 +497,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -551,7 +518,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -565,7 +531,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -581,7 +546,6 @@
      "a.ii"
     ],
     "given": "The current in the circuit is 0·25 A.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -593,7 +557,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -605,7 +568,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -629,7 +591,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -643,7 +604,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -655,7 +615,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -671,7 +630,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -689,7 +647,6 @@
      "b.i"
     ],
     "given": "The component of the electron's velocity perpendicular to the magnetic field is 8·2 × 10⁷ m s⁻¹ and the radius of the helix is 2·1 × 10⁻³ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -706,7 +663,6 @@
      "b.ii"
     ],
     "given": "The component of the electron's velocity parallel to the magnetic field is 4·8 × 10⁷ m s⁻¹ and the time for one complete revolution is 1·6 × 10⁻¹⁰ s.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -718,7 +674,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -743,7 +698,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -759,7 +713,6 @@
      "a"
     ],
     "given": "The equation of the wave is y = 0·05 sin 2π(3t − x/0·02).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -773,7 +726,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -795,7 +747,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -809,7 +760,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -821,7 +771,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -835,7 +784,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -851,7 +799,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -875,7 +822,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -894,7 +840,6 @@
      "a"
     ],
     "given": "The wave speed is 75 m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -908,7 +853,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -923,7 +867,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

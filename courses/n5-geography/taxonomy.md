@@ -1,10 +1,9 @@
 # National 5 Geography: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the geography family's
-(`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course is classified. The
-course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the geography
+family's (`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course is classified.
+The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test, and a question's unit is the content unit with most of its marks. The

@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -58,7 +56,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -80,7 +77,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -94,7 +90,6 @@
      "a"
     ],
     "given": "The completed precedence diagram shows tasks A (4 hours), then D (8) and E (2), then F (7), B (6), H (10) and J (5), then C (3), I (24) and G (12).",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -116,7 +111,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -130,7 +124,6 @@
      "a"
     ],
     "given": "The median of the data is 17.5, the lower quartile is 10 and the upper quartile is 26.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -144,7 +137,6 @@
      "a"
     ],
     "given": "The lower quartile is 10 and the upper quartile is 26.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -168,7 +160,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -190,7 +181,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -212,7 +202,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -226,7 +215,6 @@
      "a"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -240,7 +228,6 @@
      "b"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -262,7 +249,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -284,7 +270,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -308,7 +293,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -332,7 +316,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -356,7 +339,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -378,7 +360,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -402,7 +383,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -424,7 +404,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -441,7 +420,6 @@
      "a"
     ],
     "given": "Lee's annual National Insurance payment is £2353.28.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -463,7 +441,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -475,7 +452,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -487,7 +463,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -501,7 +476,6 @@
      "c.i"
     ],
     "given": "Shehbaz's scale drawing shows Glasgow, Barcelona and Istanbul: 5.6 cm at a bearing of 161° from Glasgow, then 7.5 cm at a bearing of 082° from Barcelona.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -525,7 +499,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -539,7 +512,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -551,7 +523,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -563,7 +534,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -585,7 +555,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -599,7 +568,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -615,7 +583,6 @@
      "b"
     ],
     "given": "The mean number of spades sold per month is 29 and the standard deviation is 7.85.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -627,7 +594,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -649,7 +615,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -664,7 +629,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -680,7 +644,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -695,7 +658,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

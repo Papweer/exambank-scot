@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
      "a"
     ],
     "given": "The activity network has been completed, with earliest and latest start and finish times and float for each stage: stages C, E and G have zero float.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -38,7 +36,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -50,7 +47,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -72,7 +68,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -84,7 +79,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -99,7 +93,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -124,7 +117,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -139,7 +131,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -153,7 +144,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -181,7 +171,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -200,7 +189,6 @@
      "a"
     ],
     "given": "While the input is +3.3 V, the output voltage is given by V_out = 9 − 100t.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -215,7 +203,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -244,7 +231,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -266,7 +252,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -283,7 +268,6 @@
      "a"
     ],
     "given": "The depth of the hexagonal hole, d, is 80 mm.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -311,7 +295,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -328,7 +311,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -358,7 +340,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -376,7 +357,6 @@
      "a"
     ],
     "given": "The reaction at support A is 102 kN and the reaction at support B is 68 kN.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -393,7 +373,6 @@
      "b"
     ],
     "given": "The bending moment for the range 9 < x ≤ 24 is M = −2.5x² + 67x − 228 (kN m), with x in metres from the left-hand end.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -411,7 +390,6 @@
      "c"
     ],
     "given": "The shear force diagram has zero shear force at x = 4 m (support A), x = 13.4 m and x = 24 m (support B); the maximum bending moment between supports is 221 kN m at x = 13.4 m.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -425,7 +403,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -446,7 +423,6 @@
      "e"
     ],
     "given": "The strain gauges RG1 and RG3 are on the upper half of the beam and RG2 and RG4 are on the lower half of the beam, so RG2 and RG4 increase in resistance and RG1 and RG3 decrease in tension.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -461,7 +437,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -475,7 +450,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -489,7 +463,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -515,7 +488,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -531,7 +503,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -548,7 +519,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -565,7 +535,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -577,7 +546,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -591,7 +559,6 @@
      "e.i"
     ],
     "given": "The variable 'interval' is 500000 (Arduino) or 50000 (PBasic), and 'speed' is calculated as interval divided by length, the pulse length, using integer variables.",
-    "routine": false,
     "challenging": true
    }
   ],

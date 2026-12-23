@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -60,7 +59,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -85,7 +83,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -110,7 +107,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -132,7 +128,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -157,7 +152,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -183,7 +177,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -209,7 +202,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -231,7 +223,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -253,7 +244,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -275,7 +265,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -311,7 +300,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -333,7 +321,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -367,7 +354,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -389,7 +375,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -411,7 +396,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -435,7 +419,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -454,7 +437,6 @@
      "a"
     ],
     "given": "The displacement of checkpoint B from checkpoint A is 350 m at 038.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -471,7 +453,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -487,7 +468,6 @@
      "a"
     ],
     "given": "The displacement of checkpoint B from checkpoint A is 350 m at 038.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -515,7 +495,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -534,7 +513,6 @@
      "a"
     ],
     "given": "The component of weight of the child and raft down the slope is 220 N.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -553,7 +531,6 @@
      "b"
     ],
     "given": "The acceleration of the child and raft down the slope is 0·67 m s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -567,7 +544,6 @@
      "c"
     ],
     "given": "The speed of the child and raft at the bottom of the slope is 8·2 m s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -589,7 +565,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -603,7 +578,6 @@
      "a"
     ],
     "given": "The total volume of the helium gas when it is at a pressure of 125 kPa is 0·48 m³.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -617,7 +591,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -642,7 +615,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -658,7 +630,6 @@
      "a"
     ],
     "given": "The work done on the alpha particle as it moves from plate A to plate B is 8·1 × 10⁻¹⁵ J.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -674,7 +645,6 @@
      "a"
     ],
     "given": "The increase in kinetic energy of the alpha particle as it moves from plate A to plate B is 8·1 × 10⁻¹⁵ J.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -696,7 +666,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -712,7 +681,6 @@
      "a"
     ],
     "given": "The e.m.f. of the power supply is 12 V.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -728,7 +696,6 @@
      "b.i"
     ],
     "given": "The reading on the ammeter after switch S is closed is 1·2 A.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -747,7 +714,6 @@
      "b.ii"
     ],
     "given": "The e.m.f. of the power supply is 12 V. The resistance of resistor R is 8 Ω.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -771,7 +737,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -785,7 +750,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -799,7 +763,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -821,7 +784,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -833,7 +795,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -845,7 +806,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -857,7 +817,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -882,7 +841,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -898,7 +856,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -914,7 +871,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -933,7 +889,6 @@
      "b.i.B"
     ],
     "given": "The mean value of distance AB is 1·10 m with an approximate random uncertainty of 0·01 m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -953,7 +908,6 @@
      "b.ii"
     ],
     "given": "The mean value of distance AB is 1·10 m. Distance BC is measured as (270 ± 10) mm, and the percentage uncertainty in BC (3·7%) is larger than that in AB (0·9%).",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -977,7 +931,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -994,7 +947,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1006,7 +958,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1034,7 +985,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1050,7 +1000,6 @@
      "a"
     ],
     "given": "The work function of this metal is 3·29 × 10⁻¹⁹ J.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1062,7 +1011,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -1086,7 +1034,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1098,7 +1045,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"

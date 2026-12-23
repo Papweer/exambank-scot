@@ -1,9 +1,9 @@
 # National 5 Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
-`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`NUM`, `ALG`, `GEO`, `TRIG`, `STAT`); its skills are the `SKILLS` topics
@@ -102,53 +102,11 @@ Volumes: `volume-of-sphere`, `volume-of-cone`, `volume-of-pyramid`
 Statistics: `standard-deviation` (either form)
 A part needing none of these has an empty list.
 
-## Routine or non-routine — in National 5 Mathematics
-Non-routine parts are few: about one marked part in ten, a little fewer on Paper 1 and more on Paper 2, most of them
-the last parts of the paper's longer questions or a question set in an unfamiliar situation. Most of each paper is a
-single skill of the specification set plainly, and the reports name each question by that skill ("reverse percentage",
-"completing the square"), so a skill candidates find hard, a long working or an awkward fraction does not make a part
-non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it.
-- A single skill set plainly: expanding, factorising, completing the square, an algebraic fraction, surds and indices,
-  a linear equation or inequation, changing the subject, a line's equation from two points, simultaneous equations
-  (written from a short statement too), the quadratic formula, the discriminant and the nature of the roots.
-- The standard calculations: a reverse percentage, compound interest and depreciation, arc length and sector area, the
-  volume of a sphere, cone or pyramid, the sine and cosine rules, the area of a triangle, a bearing's distance by the
-  cosine rule, a related angle, a basic trigonometric equation, the identities, the standard deviation and a comparison
-  of two sets by a measure of centre and of spread, a line of best fit and an estimate from it, the magnitude of a
-  vector, vector pathways on a practised figure.
-- The graphs the course practises: a, b or c of y = a sin bx + c or the equation of a parabola read from its graph,
-  sketching a parabola from its factors or turning point, the axis of symmetry.
-- A familiar kind of problem however long its working: a window or a shape cut from a circle, a composite solid whose
-  parts are named, similar shapes with their scale factor, Pythagoras' theorem for a chord with the perpendicular from
-  the centre given in the figure, a shape's area as an expression, forming a quadratic where the question leads to it.
-- The steps such a technique always takes, pointed out or not: rounding to the figures asked, a unit, the reversal of
-  an inequality's sign, both solutions of a quadratic or a trigonometric equation.
-- A comparison or conclusion the course practises in words: lower on average and less varied, in the question's
-  context; whether a value meets a limit after calculating it.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- The candidate must find the way: the question gives no steps and the method has to be built from several skills (a
-  loan's or a tank's problem with several unlisted stages; a depth of liquid in a cylinder from a chord; an extension's
-  width from a total area with no diagram of the equation).
-- A skill set in an unfamiliar form: a trigonometric equation or identity in an unusual arrangement, a percentage
-  worked backwards through two changes, a composite solid whose parts the candidate must find (a truncated cone from
-  similar cones), a vector pathway through a new figure.
-- Results brought together from several areas in one part: a sector's area used with a similar shape, the sine rule
-  followed by a right-angled triangle when the question does not lead there, a volume equated to a second solid's to
-  find an unknown length.
-- A reason or comparison that needs understanding beyond the practised wording.
-
-The older papers (2014–2021) are set the same way; the longer 2018–2021 papers hold a few more problem-solving parts
-at their ends. For a part these lists leave borderline, most candidates manage a skill set plainly; only some or a few
-manage, year after year, a method the question leaves them to build.
-
 ## Challenging — in National 5 Mathematics
 The reports from 2022 name nearly every question by the skill it tests and define "most" (over 70%), "many" (50–69%),
 "some" (25–49%) and "a few" (under 25%). Candidates attempt most questions and show their working. Challenging is how
-candidates did, not what the setters meant: a question can prove less demanding than intended, and a non-routine part
-is not challenging for that alone.
+candidates did, not what the setters meant: a question can prove less demanding than intended, and an unfamiliar part is
+not challenging for that alone.
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Expanding brackets and simplifying; multiplying or adding mixed numbers; a reverse percentage (a few slip by adding

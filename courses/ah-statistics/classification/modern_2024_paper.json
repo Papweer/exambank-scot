@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -28,7 +27,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -40,7 +38,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -52,7 +49,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -64,7 +60,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -76,7 +71,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -93,7 +87,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -107,7 +100,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -121,7 +113,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -148,7 +139,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -160,7 +150,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -174,7 +163,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -195,7 +183,6 @@
      "b.i"
     ],
     "given": "The hypotheses are H0: the median viral load of the population under standard treatment equals that under new treatment; H1: the two population medians are not equal.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -207,7 +194,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -223,7 +209,6 @@
      "c"
     ],
     "given": "The missing rank in Output 2 is 6.5.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -239,7 +224,6 @@
      "d"
     ],
     "given": "The test statistic is W = 18, with n = 15 non-zero differences, for a two-tailed test.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -260,7 +244,6 @@
      "e.i"
     ],
     "given": "The p-value of the test statistic W = 18 lies between 0.01 and 0.02.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -282,7 +265,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -304,7 +286,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -318,7 +299,6 @@
      "a"
     ],
     "given": "The probability that the commuter is late for work on any given day is 0.226.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -342,7 +322,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -356,7 +335,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -381,7 +359,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -405,7 +382,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -420,7 +396,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -437,7 +412,6 @@
      "b.i"
     ],
     "given": "The least squares regression equation for the transformed data is 1/y = −0.115 + 0.0815x.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -462,7 +436,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -478,7 +451,6 @@
      "a"
     ],
     "given": "The 99% confidence interval for the proportion of Christmas crackers that work properly is (0.436, 0.964).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -502,7 +474,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -527,7 +498,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -552,7 +522,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -568,7 +537,6 @@
      "a"
     ],
     "given": "The number of failures of the specific component during the rally is modelled by a Poisson distribution with parameter 2.5.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -584,7 +552,6 @@
      "a"
     ],
     "given": "The number of failures of the specific component during the rally is modelled by a Poisson distribution with parameter 2.5.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -608,7 +575,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -633,7 +599,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -645,7 +610,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -657,7 +621,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -672,7 +635,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -696,7 +658,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -713,7 +674,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -738,7 +698,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -752,7 +711,6 @@
      "a"
     ],
     "given": "The 2-sigma limits for the x-bar chart are 101.88 and 102.12.",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -777,7 +735,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -789,7 +746,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -803,7 +759,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -820,7 +775,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

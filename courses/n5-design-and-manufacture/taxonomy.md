@@ -1,18 +1,16 @@
 # National 5 Design and Manufacture: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the technologies family's
-(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. The
-course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
+family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DES`, `WSM`, `COM`, `IMP`), and a question's unit is the content unit
 with most of its marks. The course has no skills codes, so a part's skills are always empty: the skills its
 specification names (analysing information, applying knowledge of design factors, techniques, tools, materials and
 processes) are content here, topics in each area; what the candidate does (names, describes a process, judges the
-product shown, explains in general) is the part's kind, and the reasoning the papers reward is what the routine label
-measures.
+product shown, explains in general) is the part's kind.
 
 The units are the question paper's three areas. Design (30 marks: the questions of Section 1 after the first) is
 `DES`; workshop-based manufacture (30 marks: Question 1, a product designed and made in the school workshop) is `WSM`;
@@ -167,21 +165,21 @@ benefits; a product's environmental impact, a long lifespan and sustainably sour
 on the course.
 
 ## Challenging — in National 5 Design and Manufacture
-Most of the parts the reports find challenging are routine: workshop processes and tools that must be named or
-described exactly, the commercial processes candidates seem not to have met, the course's terms, and answers that
-must keep to what the question asks. The reports (Qualifications Scotland, 2022–2026, the 2026 one under its own
-headings; courses/n5-design-and-manufacture/reports/; part by part: course_reports.json, tools/reports.py) name 10–12
-parts a year that most candidates answered well and 5–10 that they found demanding. They define "most" as over 70%
-(70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. "Many candidates found this demanding",
-"many did not", "many appeared to be unfamiliar" and "most did not gain marks" mean fewer than half managed the part;
-a part's band is for its full marks, so "most gained 1 mark ..., but many struggled to gain the second" makes it
-challenging (2025 Q7(c), 2026 Q1(a)(vi)); "some candidates appeared to be unfamiliar" leaves most managing (2026 Q7(b)),
-and a part the reports do not name is left to its kind. The schemes print no item statistics, and there is no report
-in the course's folder before 2022: the labels of 2014–2021 rest on the kinds below. Each year's paper was judged as a
-whole too: in 2022 "some were more demanding than intended", in 2024 Q5(b), Q7(b) and Q8(a) "were less demanding than
-anticipated", in 2025 the paper "performed slightly better than expected", and in 2026 it "was more demanding than
-intended". Every report since 2022 warns that a single word does not answer "outline", "describe" or "explain", and
-since 2023 that unqualified "quick", "easy" and "cheap" earn nothing.
+Most of the parts the reports find challenging are standard: workshop processes and tools that must be named or
+described exactly, the commercial processes candidates seem not to have met, the course's terms, and answers that must
+keep to what the question asks. The reports (Qualifications Scotland, 2022–2026, the 2026 one under its own headings;
+courses/n5-design-and-manufacture/reports/; part by part: course_reports.json, tools/reports.py) name 10–12 parts a year
+that most candidates answered well and 5–10 that they found demanding. They define "most" as over 70% (70% or more from
+2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. "Many candidates found this demanding", "many did not", "many
+appeared to be unfamiliar" and "most did not gain marks" mean fewer than half managed the part; a part's band is for its
+full marks, so "most gained 1 mark ..., but many struggled to gain the second" makes it challenging (2025 Q7(c), 2026
+Q1(a)(vi)); "some candidates appeared to be unfamiliar" leaves most managing (2026 Q7(b)), and a part the reports do not
+name is left to its kind. The schemes print no item statistics, and there is no report in the course's folder before
+2022: the labels of 2014–2021 rest on the kinds below. Each year's paper was judged as a whole too: in 2022 "some were
+more demanding than intended", in 2024 Q5(b), Q7(b) and Q8(a) "were less demanding than anticipated", in 2025 the paper
+"performed slightly better than expected", and in 2026 it "was more demanding than intended". Every report since 2022
+warns that a single word does not answer "outline", "describe" or "explain", and since 2023 that unqualified "quick",
+"easy" and "cheap" earn nothing.
 
 Not challenging (`false`): what most candidates manage, year after year.
 - Materials named and justified: a softwood (2022 Q1(a)(i), 2023 Q1(a)(i)), a hardwood (2022 Q1(e)(i), 2024 Q1(d)(i),

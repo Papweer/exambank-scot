@@ -1,18 +1,17 @@
 # National 5 Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the technologies family's
-(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
-the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
-always empty.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
+family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
+and skills are always empty.
 
 ## Topics
 A part's topic is the content its marks test (`CAD`, `ILL`, `VIEWS`, `DRAW`, `BUILD`, `DTP`, `TYPES`, `TECH`, `SOC`),
 and a question's unit is the content unit with most of its marks. The course has no `SKILLS` topics: the skills its
 specification names (spatial awareness, visual literacy, interpreting graphics, creativity) are exercised inside every
-area, what the candidate does with a graphic (draws on it, reads it, describes a process, calculates, judges it,
-explains, recalls) is the part's kind, and planning a solution of one's own is what the routine label measures.
+area, and what the candidate does with a graphic (draws on it, reads it, describes a process, calculates, judges it,
+explains, recalls) is the part's kind.
 
 The marks decide, not the context: every question is set around a product, a building or a publication, and its parts
 range over the course. Packaging can carry a modelling description (`CAD.modelling`), a surface development
@@ -153,9 +152,9 @@ of sale graphics, postcards, billboards and webpages judged against a specificat
 edited through its order of features (2016 Q3(d)); colour mixing (2017 Q3(a)). A part on one of these is on the course.
 
 ## Challenging — in National 5 Graphic Communication
-Most of the parts the reports find challenging are routine tasks (alignment described, constraints named, rendering
+Most of the parts the reports find challenging are standard tasks (alignment described, constraints named, rendering
 techniques named, 3D printing's and CAD's advantages explained, tertiary colours), and the higher-tariff modelling
-descriptions, non-routine as they are, are nearly always challenging for their full marks. The reports (2022–2026;
+descriptions are nearly always challenging for their full marks. The reports (2022–2026;
 courses/n5-graphic-communication/reports/; part by part; 2026's is Qualifications Scotland's) name each year the parts
 candidates performed well in and the parts they found demanding. They define "most" as over 70% (70% or more from 2025),
 "many" 50–69%, "some" 25–49%, "a few" under 25%. The band word decides, not the list a part is under: 2025's "performed

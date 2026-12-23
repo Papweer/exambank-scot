@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false
    },
    {
@@ -29,7 +28,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -44,7 +42,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -59,7 +56,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -84,7 +80,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -100,7 +95,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -112,7 +106,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -134,7 +127,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -156,7 +148,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -168,7 +159,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -180,7 +170,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -202,7 +191,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -214,7 +202,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -228,7 +215,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -240,7 +226,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -252,7 +237,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -267,7 +251,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -281,7 +264,6 @@
      "e.ii"
     ],
     "given": "The mass of hydrogen lost per second in the Sun is 4·2 × 10⁹ kg.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -295,7 +277,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -317,7 +298,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -339,7 +319,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -354,7 +333,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -370,7 +348,6 @@
      "b.i"
     ],
     "given": "The amplitude of the motion is 0·29 m and the angular frequency of the motion is 2·1 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -387,7 +364,6 @@
      "b.i"
     ],
     "given": "The amplitude of the motion is 0·29 m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -411,7 +387,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -423,7 +398,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -435,7 +409,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -449,7 +422,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -473,7 +445,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -489,7 +460,6 @@
      "a"
     ],
     "given": "The wavelength of the wave in part (a) is 0·50 m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -503,7 +473,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -527,7 +496,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -544,7 +512,6 @@
      "a"
     ],
     "given": "The speed of the electron in orbit number 3 is 7·2 × 10⁵ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -558,7 +525,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -570,7 +536,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -594,7 +559,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -608,7 +572,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -622,7 +585,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -646,7 +608,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -665,7 +626,6 @@
      "a"
     ],
     "given": "The value of the point charge Q is 1·5 × 10⁻¹⁰ C.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -687,7 +647,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -703,7 +662,6 @@
      "a"
     ],
     "given": "The time constant of the circuit is 9·5 ms.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -727,7 +685,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -741,7 +698,6 @@
      "a.i"
     ],
     "given": "The current rises gradually from zero to a maximum of 0·5 A after switch S is closed.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -755,7 +711,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -780,7 +735,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -796,7 +750,6 @@
      "a"
     ],
     "given": "The resonant frequency is given by $f_{0}=\\dfrac{1}{2\\pi\\sqrt{LC}}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -812,7 +765,6 @@
      "a"
     ],
     "given": "The resonant frequency is given by $f_{0}=\\dfrac{1}{2\\pi\\sqrt{LC}}$.",
-    "routine": false,
     "challenging": false
    }
   ],
@@ -834,7 +786,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -846,7 +797,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

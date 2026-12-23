@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -28,7 +27,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -52,7 +50,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -74,7 +71,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -98,7 +94,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +119,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -148,7 +142,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -170,7 +163,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -194,7 +186,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -218,7 +209,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -240,7 +230,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -262,7 +251,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -274,7 +262,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -290,7 +277,6 @@
      "a"
     ],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -314,7 +300,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -340,7 +325,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -362,7 +346,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -379,7 +362,6 @@
      "a"
     ],
     "given": "The infinite series for $\\dfrac{1}{2-3r}$ is $\\dfrac{1}{2}\\left(1+\\dfrac{3r}{2}+\\dfrac{9r^{2}}{4}+\\dots\\right)$, valid for $|r|<\\dfrac{2}{3}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -403,7 +385,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -417,7 +398,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -431,7 +411,6 @@
      "b"
     ],
     "given": "For n ≠ 0, $\\int e^{x}\\cos nx\\,dx = \\dfrac{e^{x}}{n^{2}+1}(n\\sin nx + \\cos nx) + c$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -455,7 +434,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -467,7 +445,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -482,7 +459,6 @@
      "b"
     ],
     "given": "The solutions of $z^{4}+1=0$ are $z=\\pm\\dfrac{1}{\\sqrt{2}}\\pm\\dfrac{1}{\\sqrt{2}}i$ and the solutions of $z^{4}-1=0$ are $z=\\pm1,\\ \\pm i$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -494,7 +470,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -510,7 +485,6 @@
      "d"
     ],
     "given": "The solutions of $z^{4}+1=0$ are $z=\\pm\\dfrac{1}{\\sqrt{2}}\\pm\\dfrac{1}{\\sqrt{2}}i$ and the solutions of $z^{4}-1=0$ are $z=\\pm1,\\ \\pm i$; all eight are solutions of $z^{8}-1=0$.",
-    "routine": false,
     "challenging": true
    }
   ],

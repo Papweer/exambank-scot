@@ -1,10 +1,10 @@
 # National 5 Drama: classification vocabulary
 
-The course's own vocabulary for the classification: its topics (routine and challenging are not labelled: `unlabelled`
-in its course.json). The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the expressive family's (`shared/classification/kinds/expressive.md`); `docs/courses/classification.md`
-says how a course is classified. The course has no relationships sheet, so a part's relationships are always empty. Use
-the codes exactly.
+The course's own vocabulary for the classification: its topics (challenging is not labelled: `unlabelled` in its
+course.json). The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of
+task are the expressive family's (`shared/classification/kinds/expressive.md`); `docs/courses/classification.md` says
+how a course is classified. The course has no relationships sheet, so a part's relationships are always empty. Use the
+codes exactly.
 
 ## Topics
 The units are the paper's two sections: evaluating own and others' work (`EVALUATION`) and devising a drama from a

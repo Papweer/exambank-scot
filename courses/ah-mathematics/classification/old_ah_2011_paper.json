@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -40,7 +39,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -64,7 +62,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -76,7 +73,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -98,7 +94,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -110,7 +105,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -134,7 +128,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -156,7 +149,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -180,7 +172,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -205,7 +196,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -229,7 +219,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -251,7 +240,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -275,7 +263,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -289,7 +276,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -311,7 +297,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -335,7 +320,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false
    }
   ],
@@ -359,7 +343,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -381,7 +364,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -395,7 +377,6 @@
      "a"
     ],
     "given": "The value of k for which L₁ and L₂ intersect is 2.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -417,7 +398,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -431,7 +411,6 @@
      "a"
     ],
     "given": "Integration by parts gives $I_{n}=\\dfrac{1}{2^{n}}+2n\\int_{0}^{1}\\dfrac{x^{2}}{(1+x^{2})^{n+1}}\\,dx$.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -447,7 +426,6 @@
      "b"
     ],
     "given": "$I_{n+1}=\\dfrac{1}{n\\times2^{n+1}}+\\dfrac{2n-1}{2n}I_{n}$, where $I_{n}=\\int_{0}^{1}\\dfrac{1}{(1+x^{2})^{n}}\\,dx$.",
-    "routine": true,
     "challenging": false
    }
   ],

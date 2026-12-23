@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -80,7 +77,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -102,7 +98,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +119,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -148,7 +142,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -170,7 +163,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -192,7 +184,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -214,7 +205,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -236,7 +226,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -258,7 +247,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -280,7 +268,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -304,7 +291,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -326,7 +312,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -348,7 +333,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -370,7 +354,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -394,7 +377,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -416,7 +398,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -438,7 +419,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -460,7 +440,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -474,7 +453,6 @@
      "a"
     ],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -483,7 +461,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -506,7 +483,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -520,7 +496,6 @@
      "a"
     ],
     "given": "The values are a = -1 and b = -2, so the polynomial is $6x^{3}+7x^{2}-x-2$, and x + 1 is a factor.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -542,7 +517,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -558,7 +532,6 @@
      "a"
     ],
     "given": "The points of intersection of the line and the circle are P(1, −2) and Q(3, 4).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -575,7 +548,6 @@
      "b"
     ],
     "given": "The points of intersection of the line and the circle are P(1, −2) and Q(3, 4), T is the centre (−1, 2) of C₁, and angle PTQ is a right angle.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -597,7 +569,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -619,7 +590,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -633,7 +603,6 @@
      "a"
     ],
     "given": "The equation of the perpendicular bisector of AB is $y = -x + 5$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -647,7 +616,6 @@
      "b"
     ],
     "given": "The point of intersection of the median from A and the perpendicular bisector of AB is T(1, 4).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -669,7 +637,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -691,7 +658,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -705,7 +671,6 @@
      "a"
     ],
     "given": "The expression for f(g(x)) is (x+3)(x+2)+q, that is x²+5x+6+q.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -727,7 +692,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -741,7 +705,6 @@
      "a"
     ],
     "given": "The coordinates of C are (11, 12, 6) and the coordinates of D are (8, 8, 4).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -758,7 +721,6 @@
      "b"
     ],
     "given": "The vectors are CB = (0, -8, -4) and CD = (-3, -4, -2), in components.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -780,7 +742,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -804,7 +765,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -826,7 +786,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -838,7 +797,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -862,7 +820,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -886,7 +843,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -902,7 +858,6 @@
      "a"
     ],
     "given": "The acceleration of the object t seconds after the start of the motion is a(t) = -16 sin(2t - π/2).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -916,7 +871,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

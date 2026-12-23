@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -39,7 +38,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -53,7 +51,6 @@
      "a.i"
     ],
     "given": "The Gantt chart shows stage F starting in week 7 and finishing at the end of week 12, with stage H starting in week 13.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -67,7 +64,6 @@
      "a.i"
     ],
     "given": "The Gantt chart for stages A to H has been drawn, showing the timing of each stage without floats.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -79,7 +75,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -105,7 +100,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -131,7 +125,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -147,7 +140,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -171,7 +163,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -187,7 +178,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -209,7 +199,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -226,7 +215,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -252,7 +240,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -266,7 +253,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -280,7 +266,6 @@
      "a"
     ],
     "given": "The bending moment for the Forth Road Bridge model is positive (sagging) along its left-hand half, with a maximum of 400 kNm; the Queensferry Crossing model has a negative (hogging) bending moment with a maximum of 400 kNm.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -296,7 +281,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -322,7 +306,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "relationships"
@@ -342,7 +325,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -356,7 +338,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "topic",
@@ -372,7 +353,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

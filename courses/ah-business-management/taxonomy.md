@@ -1,6 +1,6 @@
 # Advanced Higher Business Management: classification vocabulary
 
-This file defines Advanced Higher Business Management's topic codes. Routine and challenging aren't labelled (`unlabelled` in `course.json`). For shared field rules, see `shared/classification/fields.md`; for task kinds, see `shared/classification/kinds/business.md`; for how classification works, see `docs/courses/classification.md`. The course has no relationships sheet, so `relationships` is always empty. Use the codes exactly.
+This file defines Advanced Higher Business Management's topic codes. Challenging isn't labelled (`unlabelled` in `course.json`). For shared field rules, see `shared/classification/fields.md`; for task kinds, see `shared/classification/kinds/business.md`; for how classification works, see `docs/courses/classification.md`. The course has no relationships sheet, so `relationships` is always empty. Use the codes exactly.
 
 ## Topics
 

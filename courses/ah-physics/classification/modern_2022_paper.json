@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -44,7 +42,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -68,7 +65,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -84,7 +80,6 @@
      "a.i"
     ],
     "given": "The angular acceleration of the merry-go-round is 0·029 rad s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -98,7 +93,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -112,7 +106,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -137,7 +130,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -151,7 +143,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -168,7 +159,6 @@
      "b.i"
     ],
     "given": "The moment of inertia of the wheel is 9.7 × 10⁻³ kg m². The torque exerted on the wheel by the 1.2 N force is 0.17 N m.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -183,7 +173,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -207,7 +196,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -222,7 +210,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -242,7 +229,6 @@
      "b"
     ],
     "given": "The gravitational potential energy of the satellite in this orbit is −1·4 × 10¹¹ J. The speed of the satellite in this orbit is 7750 m s⁻¹.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -254,7 +240,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -268,7 +253,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -292,7 +276,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -304,7 +287,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -320,7 +302,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -335,7 +316,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -357,7 +337,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -369,7 +348,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -383,7 +361,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -405,7 +382,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -430,7 +406,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -444,7 +419,6 @@
      "a.i"
     ],
     "given": "The de Broglie wavelength of the electrons used is 4.16 × 10⁻¹¹ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -461,7 +435,6 @@
      "a.i"
     ],
     "given": "The de Broglie wavelength of the electrons used is 4.16 × 10⁻¹¹ m.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -473,7 +446,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -497,7 +469,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -511,7 +482,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -527,7 +497,6 @@
      "a.ii"
     ],
     "given": "The component of the velocity of the proton perpendicular to the magnetic field is 2.38 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -544,7 +513,6 @@
      "b.i"
     ],
     "given": "The component of the velocity of the proton perpendicular to the magnetic field is 2.38 × 10⁷ m s⁻¹. The magnetic force experienced by the proton is 8.8 × 10⁻¹⁷ N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -562,7 +530,6 @@
      "b.ii.A"
     ],
     "given": "The component of the velocity of the proton perpendicular to the magnetic field is 2.38 × 10⁷ m s⁻¹. The radius of the circular motion is 1.1 × 10⁴ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -579,7 +546,6 @@
      "b.ii.B"
     ],
     "given": "The component of the velocity of the proton parallel to the magnetic field is 1.38 × 10⁷ m s⁻¹. The period of the circular motion is 2.9 × 10⁻³ s.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -594,7 +560,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -616,7 +581,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -630,7 +594,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -645,7 +608,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -661,7 +623,6 @@
      "c.i"
     ],
     "given": "The angular frequency of the mass is 5.7 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -675,7 +636,6 @@
      "c.ii"
     ],
     "given": "The maximum acceleration of the mass is 1.2 m s⁻².",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -702,7 +662,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -716,7 +675,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -733,7 +691,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -760,7 +717,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -779,7 +735,6 @@
      "a.i"
     ],
     "given": "The fringe separation calculated from the student's measurements is 4.0 × 10⁻³ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -795,7 +750,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -814,7 +768,6 @@
      "b"
     ],
     "given": "The fringe separation calculated from the student's measurements in (a) is (4.0 ± 0.11) × 10⁻³ m. The fringe separation determined in (b) is (3.90 ± 0.03) mm.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -831,7 +784,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -856,7 +808,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -870,7 +821,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -886,7 +836,6 @@
      "b.i"
     ],
     "given": "The values of cos²θ for θ = 30·0°, 40·0°, 45·0°, 60·0° and 80·0° are 0·75, 0·59, 0·50, 0·25 and 0·03.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -908,7 +857,6 @@
      "b.ii"
     ],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -924,7 +872,6 @@
      "b.ii"
     ],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -943,7 +890,6 @@
      "b.ii"
     ],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -957,7 +903,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -974,7 +919,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -999,7 +943,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1014,7 +957,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1026,7 +968,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1040,7 +981,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1061,7 +1001,6 @@
      "d.i"
     ],
     "given": "The vertical acceleration of the electrons between the parallel deflection plates is 1.8 × 10^{16} m s^{−2}.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1088,7 +1027,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1104,7 +1042,6 @@
      "a.i"
     ],
     "given": "The magnetic induction at cable 2 due to the current in cable 1 is 1.2 × 10⁻⁵ T.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1121,7 +1058,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1146,7 +1082,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1161,7 +1096,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1177,7 +1111,6 @@
      "b.i"
     ],
     "given": "The resonant frequency of the LC circuit is given by $f_{0}=\\dfrac{1}{2\\pi\\sqrt{LC}}$.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1194,7 +1127,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1208,7 +1140,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

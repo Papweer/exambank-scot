@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -70,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -82,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -106,7 +101,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -130,7 +124,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -152,7 +145,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -164,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -186,7 +177,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -200,7 +190,6 @@
      "a"
     ],
     "given": "The vector FH is $\\mathbf{i}+3\\mathbf{j}-4\\mathbf{k}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -222,7 +211,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -244,7 +232,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -258,7 +245,6 @@
      "a"
     ],
     "given": "The stationary points of the graph of $y=f(x)$, where $f(x)=x^{3}+3x^{2}-24x$, are at $x=-4$ and $x=2$, and $f'(x)=3x^{2}+6x-24$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -280,7 +266,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -302,7 +287,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -314,7 +298,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -336,7 +319,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -350,7 +332,6 @@
      "a"
     ],
     "given": "The function h is given by $h(x)=2x^{2}-8x+11$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -374,7 +355,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -396,7 +376,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -410,7 +389,6 @@
      "a"
     ],
     "given": "The value of $\\log_{5}25$ is 2.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -432,7 +410,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -448,7 +425,6 @@
      "a"
     ],
     "given": "The graph of y = f(x), where f(x) = k(x − a)(x − b)², has a minimum turning point at (−5, 0) and a maximum turning point at (1, 9), and cuts the x-axis at x = 4.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -470,7 +446,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -484,7 +459,6 @@
      "a.i"
     ],
     "given": "The midpoint of QR is M(2, 4).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -498,7 +472,6 @@
      "a.i"
     ],
     "given": "The midpoint of QR is M(2, 4).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -512,7 +485,6 @@
      "b"
     ],
     "given": "The line L has equation y = -x + 6.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -534,7 +506,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -556,7 +527,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -570,7 +540,6 @@
      "a.i"
     ],
     "given": "$(x+1)$ is a factor of $2x^{3}-9x^{2}+3x+14$, and dividing by it gives the quotient $2x^{2}-11x+14$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -584,7 +553,6 @@
      "a.ii"
     ],
     "given": "The solutions of $2x^{3}-9x^{2}+3x+14=0$ are $x=-1,\\ 2,\\ 3{\\cdot}5$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -598,7 +566,6 @@
      "b.i"
     ],
     "given": "The curve $y=2x^{3}-9x^{2}+3x+14$ cuts the $x$-axis at A$(-1,0)$ and B$(2,0)$, and the shaded area lies between A and B above the $x$-axis.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -623,7 +590,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -637,7 +603,6 @@
      "a"
     ],
     "given": "Circle C_1 has centre (-5, 6) and radius 3, and circle C_2 has centre (3, 0) and radius 5.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -659,7 +624,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -676,7 +640,6 @@
      "a"
     ],
     "given": "The vectors AB = (-8, 16, 2) and AC = (-2, -8, 16) in component form.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -698,7 +661,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -710,7 +672,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -732,7 +693,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -746,7 +706,6 @@
      "a"
     ],
     "given": "The total length of fencing, in metres, is given by $L(x)=9x+\\dfrac{144}{x}$ where $x$ metres is the width of each plot.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -770,7 +729,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -784,7 +742,6 @@
      "a"
     ],
     "given": "Expressed in the form k cos(x + a), 5cos x − 2sin x = √29 cos(x + 0·38).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -806,7 +763,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -828,7 +784,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -842,7 +797,6 @@
      "a"
     ],
     "given": "The derivative of $y=(x^{2}+7)^{\\frac{1}{2}}$ is $\\dfrac{dy}{dx}=\\dfrac{1}{2}(x^{2}+7)^{-\\frac{1}{2}}\\times 2x$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -867,7 +821,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -884,7 +837,6 @@
      "a"
     ],
     "given": "It is shown that sin2x tan x = 1 − cos2x.",
-    "routine": true,
     "challenging": false
    }
   ],

@@ -1,9 +1,9 @@
 # Advanced Higher Chemistry: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`INORG`, `PHYS`, `ORG`); its skills are the `SKILLS` topics
@@ -159,116 +159,9 @@ Researching chemistry: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c
 Given in the question: `given-relationship` (a relationship supplied in the question: the Rydberg relationship, a dipole moment, a Scoville heat value, an Arrhenius expression, specific rotation, PV = nRT, ΔG° = −2.30RT log K)
 Use `[]` for pure recall/explanation questions.
 
-## Routine or non-routine — in Advanced Higher Chemistry
-Non-routine parts come to about a fifth of a paper's marks at most: the open-ended questions (two a paper of 3 marks
-each from the Revised AH on; the old AH had none) and the parts that need a step, an insight or reasoning of their own.
-The question paper brief puts grade A marks at about 25% (30% in its 2025–26 edition) and "applying knowledge and
-understanding of chemistry to new situations, interpreting information and solving problems" at about 46%, but most of
-that applying is the practised kind. Unfamiliar contexts are the rule at Advanced Higher (a drug, a pigment, a mineral,
-a synthesis from the literature): a context alone does not make a part non-routine, and nor does a reaction or a
-technique the question explains and asks only to be used as explained. The reports call statements straight from the
-course specification "low demand" that "do not involve any higher-order thinking" (2024) and ΔG told from ΔG° "one of
-the less-demanding questions" (2026 Q3(a)(i)(B)); the setters meant a percentage by mass from a concentration, a type of
-question not set before, "to be challenging" (2022 Q3(b)(ii)), and X's formula by subtraction not to be (2022 Q8(a)).
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: state, name or define what the course specification states (the aufbau principle, Hund's rule, the Pauli
-  exclusion principle, a transition metal, a ligand, the coordination number, heterogeneous and homogeneous catalysts,
-  the second and third laws, a feasible reaction, an enthalpy of formation, the order of a reaction, the
-  rate-determining step, a weak acid, a Brønsted–Lowry base, amphoteric, a buffer, a conjugated system, a chromophore,
-  homolytic and heterolytic fission, a nucleophile, an electrophile, optical and geometric isomers, a racemic mixture,
-  an agonist, an antagonist, an enzyme inhibitor, a primary standard); a reagent, a condition or a type of reaction the
-  course lists; the radiation a spectrum uses; a reason the specification gives (several small extractions, a mixture
-  from homolytic fission, impurities lowering a melting point), however exactly it must be worded.
-- Writing and drawing by the course's rules: electronic configurations and quantum numbers, oxidation numbers, complexes'
-  names and formulae (a Latin name the question gives included), shapes, electron dot diagrams, systematic names and
-  formulae (a molecular formula from a skeletal one: most, 2025 Q5(a)(i)), isomers, sigma and pi bonds counted, chiral
-  centres; rate equations from orders or a slow step; K, Ka and KIn expressions; balanced equations, a missing product
-  found by its atoms (2022 Q8(a)); ion-electron and redox equations; the course's mechanisms with curly arrows (SN1, SN2,
-  electrophilic addition and substitution, homolytic fission) and their intermediates and transition states.
-- A calculation with the data booklet's Advanced Higher relationships, whatever its context: an energy from a wavelength
-  or back (most: 2022, 2024, 2025), pH, pOH and Kw, a weak acid's pH, concentration or [H3O⁺] (most: 2022, 2024, 2025), a
-  buffer's pH (most: 2024 and 2025 P1), an indicator's range, K from equilibrium concentrations or from initial amounts
-  and one equilibrium amount, an extraction's K and the amounts in each layer, ΔH°, ΔS° and ΔG° from standard values,
-  feasibility at a temperature and the temperature where it changes (most: 2022 Q2(a), 2025 Q4(a)(i)(C)), free energy or
-  enthalpy changes combined from given equations, orders from initial rates and the rate constant with its units (most:
-  2023, 2025).
-- Stoichiometry the course specifies, in as many steps as the analysis needs: moles from masses, solutions and gas
-  volumes; mole ratios through one equation or several; acid–base, redox and complexometric titrations and back
-  titrations; gravimetric analyses; dilutions; percentage yield, forwards or backwards; percentage by mass, ppm, g l⁻¹ and
-  mg l⁻¹; empirical and molecular formulae. A calculation the question breaks into steps is routine however long it is.
-- The steps such a calculation always takes, pointed out or not: joules to kilojoules and per mole, nanometres to metres,
-  cm³ to litres, milligrams to grams, ppm as milligrams per kilogram or per litre, the mean of concordant titres, an
-  aliquot scaled up to its standard flask, a precipitate's formula written for its gram formula mass, the ions a formula
-  unit gives, data booklet values, information the calculation does not need.
-- A relationship given in the question used by substitution, rearranged or not, with the unit conversions it needs (the
-  Rydberg relationship, 2022 Q1(c); a dipole moment, 2023 Q10(c)(ii); a Scoville heat value, 2024 Q2(b); an Arrhenius
-  expression, 2026 Q6(b)(iii); specific rotation, 2026 Q10(c)(ii)(B); PV = nRT, 2020 Q10(a)(i)).
-- Reading spectra and data the course teaches: a bond from the infrared correlation table (most: 2022, 2025, 2026), an
-  NMR environment, shift, integration and splitting, environments counted, a low-resolution spectrum sketched, a parent
-  ion and a fragment, a colour from an absorption spectrum and the colour wheel, an indicator from a titration curve, a
-  concentration from a calibration graph, an order from a rate graph; a compound from one spectrum; a conclusion or a
-  trend from a table of given data (acid strength and structure, 2025 Q2(b)(i)); values read from an unfamiliar diagram
-  (a phase diagram, 2025 Q12(b): most).
-- An explanation the course teaches as an answer, "explain fully" included: an emission line and a series of lines; an
-  ionisation energy anomaly; d-orbital splitting and a complex's colour; colour from conjugation and the HOMO–LUMO gap;
-  why zinc is not a transition metal; bond angles from lone pairs; catalysis; temperature and K; why a salt's solution is
-  acidic or alkaline; how a buffer or an indicator works; feasibility from ΔG; the rate-determining step; Markovnikov's
-  product from carbocation stability; SN1 or SN2 from steric hindrance and inductive stabilisation, applied to the
-  molecule the question shows (2026 Q7(c)(ii)); geometric and optical isomerism; boiling points and solubility from
-  hydrogen bonding; why benzene resists addition; why a pi bond breaks first (most, 2026 Q7(a)(ii)(A)(II)); how NMR
-  peaks arise ("straight from the course specification", 2022 Q4(c)(iii)); how a drug binds; why hydrogen ions added to a
-  weak acid's salt re-form the acid ("not beyond the expected level", 2022 Q4(a)(ii)).
-- Practical work the course specifies: its apparatus; its techniques' steps (a standard solution by weighing or by
-  dilution, weighing by difference, heating to constant mass, a precipitation completed and tested, vacuum filtration,
-  reflux with anti-bumping granules, distillation, recrystallisation, solvent extraction and its improvement, melting
-  and mixed melting points, TLC, colorimetry with standards, a blank and a calibration graph, standardising, a back
-  titration); a primary standard chosen; a control experiment; why a yield or a result falls short for a reason the
-  course lists.
-- Following a reaction or a convention the question shows when the answer follows by direct analogy: a crown ether named
-  from the example (2023 Q8(a)(i): most), the other alcohol from the ring the question shows being opened (2026
-  Q7(c)(i): most, "a skills question as details of the unfamiliar reaction are given").
-- A multiple-choice question asking for any of these.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- An open-ended question ("Using your knowledge of chemistry, …"): always non-routine.
-- A reaction or a definition the question introduces, used to build or judge something it has not shown: a given
-  reaction's product on a different compound whose structure must be worked out (a cyclic addition, 2023 Q10(a)(iii); a
-  cyclic diol's single oxidation product, 2023 Q6(c); an aldol product, 2025 Q11(b)(ii)(A)), the reaction worked
-  backwards (the ester that gives two named alcohols, 2026 Q7(b)), the structure curly arrows lead to (2023
-  Q11(a)(ii)(B)), the equation that fits a definition given (disproportionation, 2022 P1 Q5: "expected to be a
-  challenging question").
-- A structure or an identity deduced from several clues the question has not linked: a structure from all the
-  analytical evidence (2026 Q12(e)), an ester from its carbon-13 and proton NMR spectra (2024 Q6(c)), an alcohol from its
-  reactions (2026 P1 Q17), why two isomers form (two different α-hydrogens, 2025 Q11(b)(ii)(B)(I)).
-- A step or an insight particular to this question that it does not lead the candidate to: why chlorine forms when
-  permanganate is acidified with hydrochloric acid (2025 Q6(a)(iii)), why separately weighed samples give no concordant
-  titres (2024 Q11(a)(iii)), why restricted rotation puts two hydrogens in different NMR environments (2024 Q6(b)(ii)),
-  why a covalently bound inhibitor's effect lasts (2026 Q11(a)(ii)), why absorptions above 3000 cm⁻¹ cannot be assigned
-  (2023 Q11(e)(i)(B)), why optical activity falls through an enol (2016 Q7(b)(ii)).
-- Reasoning that links ideas the course teaches apart, or goes beyond its model: metals separated from a furnace by their
-  densities and boiling points (2017 Q3(b)), why distillation alone cannot give pure ethanol (2018 Q8(b)), why a
-  volumetric method suits a dilute sample better than a gravimetric one (2016 Q4(c)).
-- Evaluating or designing an experiment the course does not teach (two buffers' capacities compared, 2020 Q8(c); why an
-  apparatus suits one liquid but not another, 2020 Q10(b)), choosing which data test a claim, or finding a relationship
-  in unfamiliar data rather than reading one.
-- A calculation whose route neither the question nor the course's practice sets out: a type no paper has set (a
-  percentage by mass from a concentration, 2022 Q3(b)(ii): "intended to be challenging"), quantities to combine that the
-  question has not linked, a quantity it neither gives nor names. A back titration, a gravimetric analysis or a chain of
-  mole calculations the course practises stays routine however long.
-- A multiple-choice question that needs any of these: options only a candidate who takes the further step judges right.
-
-The older courses are the CfE (2016–2019), Revised (2013–2015) and old (2007–2015) AH; a part is judged against the
-course it was set for (the old AH's Born–Haber cycles, cell emfs, partition coefficients and PPAs were routine for it).
-For a part these lists leave borderline, the reports (2022–2026) find that most candidates manage the data booklet's
-Advanced Higher relationships ("generally well done", 2023), the course's spectra read and a reaction the question
-shows followed by direct analogy; only some or a few manage a given reaction applied to a structure they must work out,
-a structure from several clues, or an explanation particular to the question.
-
 ## Challenging — in Advanced Higher Chemistry
-Most of the parts the reports find challenging are routine tasks (statements from the specification, practical
-techniques, colour, mechanisms, multi-step stoichiometry), and some non-routine parts are not challenging. The reports
+Most of the parts the reports find challenging are standard tasks (statements from the specification, practical
+techniques, colour, mechanisms, multi-step stoichiometry), and some unfamiliar parts are not challenging. The reports
 (Qualifications Scotland, 2022–2026; courses/ah-chemistry/reports/; part by part: course_reports.json, tools/reports.py)
 name, for Section 2, 17–31 parts a year that only some or a few candidates managed (a quarter to nearly half of its
 62–68 parts) and 7–16 that most managed; for Section 1, 2–7 of its 25 questions a year that only some answered and 5–12
@@ -279,26 +172,26 @@ so about half a paper's parts are challenging. The reports define "most" as over
 candidates did not do: "most did not" leaves under 30% who did, "many did not" under half; both are challenging. Their
 "few candidates gained 2 marks" counts full marks. A part they do not name is judged by its kind. They judge whole
 papers (Section 2 more demanding than intended or expected every year, boundaries adjusted) and list parts that "proved
-more challenging than intended" (2022): how candidates did. There are no reports before 2022 (2007–2020's labels rest
-on the kinds below).
+more challenging than intended" (2022): how candidates did. There are no reports before 2022 (2007–2020's labels rest on
+the kinds below).
 
-The measured shares put the line lower than the reports' words suggest: a part that looks standard is often under
-half at Advanced Higher. In Section 2 a part not named in the lists below is challenging unless it is one of the kinds
-most candidates manage; in Section 1 a quarter of the questions are challenging, most often a statement about standard
+The measured shares put the line lower than the reports' words suggest: a part that looks standard is often under half
+at Advanced Higher. In Section 2 a part not named in the lists below is challenging unless it is one of the kinds most
+candidates manage; in Section 1 a quarter of the questions are challenging, most often a statement about standard
 content set against close distractors (measured under half: an indicator chosen for a titration, CfE 2017 P1 Q6;
 feasibility judged from the signs of ΔG°, ΔH° and ΔS°, 2017 P1 Q8; an order read from a rate graph, 2024 P1 Q13; a weak
 acid's equilibrium shifted, 2024 P1 Q7; a mechanism's intermediates, 2024 P1 Q18; configurations and blocks, 2017 P1
-Q1). Also measured under half though they look routine: an NMR shift read from the correlation chart and environments
+Q1). Also measured under half though they look standard: an NMR shift read from the correlation chart and environments
 counted (2024 Q6(b)(i), (iii)), an indicator chosen from a titration curve (2024 Q11(a)(ii)), a product drawn by analogy
 with a reaction shown (2024 Q2(d)(iii), Q12(b)(ii)), sigma and pi bonds explained by their overlap (2024 Q4(b)), and a
 two-step mass and percentage calculation with every value given (2024 Q2(c)(ii)). Practical steps asked "in full" are
 less often missed than the reports' words suggest when the scheme credits the main step (2024 Q3(d)(ii), Q9(b)(i)(A):
 over half).
 
-Challenging is how candidates did, not what the setters meant (that is routine's question): a part meant to be easy can
-be done badly (2022 Q8(a), "not intended to be challenging but it was"; 2026 Q3(a)(i)(B), "one of the less-demanding
-questions", few; the specification's statements, "low demand", missed every year), and "expected to be challenging"
-says nothing of how candidates did until the report says it.
+Challenging is how candidates did, not what the setters meant: a part meant to be easy can be done badly (2022 Q8(a),
+"not intended to be challenging but it was"; 2026 Q3(a)(i)(B), "one of the less-demanding questions", few; the
+specification's statements, "low demand", missed every year), and "expected to be challenging" says nothing of how
+candidates did until the report says it.
 
 Not challenging (`false`): what most candidates manage, year after year.
 - The data booklet's Advanced Higher calculations in their usual form: an energy from a wavelength or back (2022
@@ -406,8 +299,8 @@ Challenging (`true`): the kinds of task the reports find only some or a few cand
   lowest pH (2025 P1 Q10): some; why hydrogen ions added to a salt re-form the weak acid (2022 Q4(a)(ii), a few); a shift
   turned into its effect on a concentration (2023 Q7(a): explained, the conclusion wrong); a sample inactive because it
   is racemic (2024 Q1(b)(ii)).
-- The non-routine reactions and deductions (above): few or some every time (2023 Q6(c), Q10(a)(iii) and Q11(a)(ii)(B);
-  2024 Q6(c); 2025 Q6(a)(iii) and Q11(b)(ii)(A) and (B)(I); 2026 Q7(b), Q11(a)(ii), Q12(e) and P1 Q17).
+- The unfamiliar reactions and deductions: few or some every time (2023 Q6(c), Q10(a)(iii) and Q11(a)(ii)(B); 2024
+  Q6(c); 2025 Q6(a)(iii) and Q11(b)(ii)(A) and (B)(I); 2026 Q7(b), Q11(a)(ii), Q12(e) and P1 Q17).
 - A question that looks like a familiar one but asks something else, answered with the familiar answer: the ion and not
   the atom (zinc, 2024 Q9(a)), the explanation and not the rule (Markovnikov, the rate-determining step), a
   concentration and not the element's identity (2026 Q2(c)), a definition related to the diagram or equation given

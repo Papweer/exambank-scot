@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -58,7 +56,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -82,7 +79,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -104,7 +100,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -120,7 +115,6 @@
      "a"
     ],
     "given": "The completed precedence diagram shows tasks A (12), B (2), C (3), D (4), E (1), F (5), G (3), H (2), I (1) and J (1) with their precedences.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -144,7 +138,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -166,7 +159,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -190,7 +182,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -214,7 +205,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -238,7 +228,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -254,7 +243,6 @@
      "a"
     ],
     "given": "The average gradient between Kilsyth and the highest point of Tak-Ma-Doon Road is $\\dfrac{1}{18}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -276,7 +264,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -290,7 +277,6 @@
      "a"
     ],
     "given": "The percentage growth in the population of Scotland from 2014 to 2015 was 0·4%.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -312,7 +298,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -336,7 +321,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -358,7 +342,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -372,7 +355,6 @@
      "a.i"
     ],
     "given": "The scale used in the diagram is 1:100 000.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -386,7 +368,6 @@
      "a.ii"
     ],
     "given": "The ferry travels 0·6 km North and then 9·6 km on the second part of its journey, so the complete ferry journey is 10·2 km.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -408,7 +389,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -424,7 +404,6 @@
      "a.i"
     ],
     "given": "The total cost of all six attractions if Fiona buys Card 1 is $183.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -438,7 +417,6 @@
      "a.ii"
     ],
     "given": "The cheapest price Fiona could pay for entry to her six chosen attractions is $157.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -460,7 +438,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -476,7 +453,6 @@
      "a.i"
     ],
     "given": "The mean of Fraser's lap times on Goodhold tyres is 81·1 seconds.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -493,7 +469,6 @@
      "a.ii"
     ],
     "given": "For Goodhold tyres the mean lap time is 81·1 seconds and the standard deviation is 0·72 seconds.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -505,7 +480,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -527,7 +501,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -541,7 +514,6 @@
      "a"
     ],
     "given": "Grace's net pay for January is £1100.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -553,7 +525,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -570,7 +541,6 @@
      "b.ii"
     ],
     "given": "Grace's monthly surplus for January is £418. Her rent increases from £245 to £260 per month.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -594,7 +564,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -608,7 +577,6 @@
      "a"
     ],
     "given": "Brendan can make a maximum of 32 candles.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -625,7 +593,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

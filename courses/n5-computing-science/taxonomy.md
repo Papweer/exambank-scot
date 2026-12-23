@@ -1,15 +1,15 @@
 # National 5 Computing Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-computing family's (`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is
-classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the computing
+family's (`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is classified.
+The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`SDD`, `CS`, `DDD`, `WDD`). The course has no skills codes, so a part's
 skills are always empty: the specification's skills (analysis, design, implementation, testing, evaluation) are content
-here, topics in each area; the kind of task says what the candidate does, and the problem solving the papers reward is
-what the routine label measures. A question's unit is the unit with most of its marks.
+here, topics in each area; the kind of task says what the candidate does. A question's unit is the unit with most of its
+marks.
 
 The marks decide, not the context: code that checks a booking's input is `SDD.input_validation` whether the scenario is
 a database, a website or a game; SQL is `DDD` and HTML, CSS and JavaScript are `WDD` wherever they appear; a computer
@@ -179,165 +179,25 @@ and a video format for a page's media; how sampling rate, resolution and colour 
 wireframes and low-fidelity prototypes; consistency and testing of websites; firewalls and encryption; energy use. A
 part on one of these is on the course.
 
-## Routine or non-routine — in National 5 Computing Science
-The three Computing Science courses (National 5, Higher, Advanced Higher) apply one principle, the bank's rule in
-`fields.md`. Whatever a kind of question needs every time it is set is routine, and a learnt answer is routine however
-demanding it is to learn: writing, designing or tracing a standard algorithm the course teaches, applied in the
-question's context, is routine however many marks the part carries and however many candidates lose marks on it, as a
-long calculation the question leads the candidate through is routine in the sciences. A part is non-routine when the
-candidate must devise logic the course does not teach as a whole: two standard algorithms combined in one loop or one
-query; a condition, a data structure or a step particular to this question that the question does not lead to; an unseen
-problem-solving task, one whose process the course has not taught; a judgement weighing several effects (a performance
-or a security trade-off reasoned from the scenario); reasoning about given code or a design that needs a step beyond
-tracing it, to find a logic error or what an output shows. An explanation of learnt content stays routine, applied to
-the question's context or not. Where a report states a part's intent, it decides: a part it calls an 'A' discriminator
-or an 'A'-level question, designed or intended to be challenging, testing the A grade criteria, or an unseen task is
-non-routine; a part it calls a 'C'-level question, or whose marks proved less accessible to grade C candidates than
-intended, is routine. That a higher-tariff part mixes 'C' and 'A' marks, that a report calls it problem solving where it
-applies a standard algorithm, or that few candidates gain its full marks does not by itself make it non-routine, and
-neither does a new context: every question sets one.
-
-National 5's standard algorithms are the specification's three: input validation, a running total within a loop (a count
-and an average included) and traversing a 1-D array; the constructs they are built from (assignment, arithmetic and
-concatenation, selection with simple and complex conditions, fixed and conditional loops, the predefined functions
-round, random and length) are taught as wholes too. The specification puts about 30% of the course assessment's marks at
-grade A ("'A' type, primarily in the context-based questions") and about 50% at grade C. Each section of the question
-paper opens with short stand-alone questions, "predominantly 'C' mark questions, presented in a clear and concise way,
-in a simple and/or familiar context", followed by context-based questions with several parts. Their higher-tariff design
-and coding parts "are designed to assess problem solving skills and contain a mixture of more accessible C marks, and
-more challenging A marks" (2022 report), with "full marks being accessed by A candidates and some marks being accessed
-by C candidates" (2024; the same in 2025, whose higher-tariff problem-solving questions were Q9(b), Q10(b) and Q11(a));
-the problem solving they mean is to "apply the standard algorithms to unfamiliar contexts" and "determine which standard
-algorithm they need to use" (2024, 2025; 2023 likewise). National 5 draws the line between those two: a part that names
-the standard algorithm or describes its steps (validate this input, total these values, find how many) is routine,
-however many marks it carries; a design or code part of 4 marks or more that leaves the candidate to work out the
-solution from the scenario's own rules (which algorithm, which loop and conditions, what is kept and in what order),
-the higher-tariff problem-solving part of a context-based question, is non-routine: its full marks are what "A
-candidates" gain (2022, 2024, 2025). This gives about a tenth of the 80 marks a candidate sits, as the other courses of
-the bank have (a 4- or 5-mark design or program in most papers, two in some: 2025 Q9(b), Q10(b) and Q11(a) as its
-report names them), and on the older papers the parts their reports name as designed or intended to be challenging
-besides. Nearly all are in Software design and development; the database and website sections have almost none, their
-SQL and HTML written from a description being routine. There is no multiple choice in this course.
-
-Routine (`true`): the course's practised tasks, applied in the question's context. Whatever a kind of question needs
-every time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: a data type or structure; a design technique, a loop's type or a logical operator named from an example; the
-  processor's parts and what they do, the data and address buses; interpreter or compiler from a described effect;
-  firewalls and encryption; ways to reduce energy use; a vector object and its attributes, the mantissa and the
-  exponent; the types of test data and of error; a validation, an attribute type, a file format for a stated feature
-  (animation, transparency, a photograph), the Copyright, Designs and Patents Act, a JavaScript mouse event, a link's
-  type or addressing; the predefined function a task needs.
-- Data representation: binary and denary converted both ways; the bits a word or a password needs in extended ASCII, or
-  the characters a number of bits holds, however the question is asked (2024 Q8, "asked in a different way").
-- Reading given code, a design, SQL, HTML and CSS: the value or the output for given inputs, a design followed with test
-  inputs (2024 Q10(c)), the input that makes given conditions true, nested and negated ones included (2022 Q6(a)), what
-  a line, a construct or a variable does, which line holds an error, the output of an SQL statement on one table (2022
-  Q12(a), 2025 Q16(b)), the records an UPDATE or a DELETE changes, a page drawn or described from its HTML and CSS, the
-  rule that wins when an ID or a class and an element rule disagree and what is inherited from the body or a div
-  included (2022 Q19(a)(i), 2024 Q20(a), 2025 Q21(e), 2026 Q21(a)).
-- Code of one statement or a few lines that need no loop or selection built, however many marks: a calculation (2023
-  Q8(a), 2024 Q9(b), 2026 Q9(b)), an output joining text and variables, an assignment, a predefined function with its
-  parameters (round, 2023 Q10(c), 2024 Q11(e)(i), 2026 Q2; random, 2025 Q7(b), 2026 Q11(f), and as an array's index,
-  2023 Q11(d)), a password's input and length (2026 Q8(c)); a line completed in a given algorithm (the end of a
-  validation loop, 2019 Q13(e)).
-- The standard algorithms and the constructs, designed or written in the question's context, however many marks (3–5 in
-  a context-based question) and however few candidates gain them all: input validation for a range, a length, a list of
-  allowed values or another input (2022 Q9(b)(i), 2023 Q11(b)(ii), 2024 Q11(a)(i), 2026 Q9(a), and in the
-  older papers 2015 Q21(a), 2016 Q16(a), 2017 Q17(a), 2018 Q19(d)); a running total, a count or an average over inputs
-  or an array (2022 Q10(c), 2023 Q10(b), 2024 Q9(d), 2026 Q10(b)(ii), 2018 Q17(a)(ii)); code implementing a
-  given design, its loop working through an array with a random number (2022 Q8(c)(ii)); a selection or a loop for rules
-  the question states (a bag charged for each passenger who wants one, 2022 Q8(b); a score three or more over par
-  adjusted, 2023 Q9(c); a status from two scores' thresholds, 2026 Q11(a); a
-  fine halved within 14 days, 2024 Q4; a refund of 25%, 2022 Q4(b); ticket prices with a discount for two conditions,
-  2018 Q21(a); a discount and a rounded output, 2019 Q13(f); a door opened when a sensor reads empty, 2019 Q16(c)); a
-  fixed loop that repeats an input or stores inputs in an array (2016 Q12, 2017 Q19(a)). "Candidates must be prepared to
-  apply a standard algorithm to an unfamiliar context" (2022) and "consider how they will adapt the standard algorithm
-  they have learned to the context of the question" (2024, 2025): what such a part needs every time it is set.
-- Changes to given code of the kinds the course practises, written or described: repeated lines replaced by a loop and
-  an array (2022 Q10(c)); separate IFs rewritten as ELSE IF or nested IFs (2024 Q11(c)(ii)); a loop's fixed limit
-  replaced by a number the user enters, so that any number of stages is processed (2024 Q11(b)); a program edited to
-  pick by a whiteness reading of at least 9 (2021 Q13(c)); an error's type and its correction.
-- Analysis: a program's inputs, processes and outputs; a database's or a website's end-user and functional requirements
-  from a scenario or users' comments, and why a request is one or the other (2022 Q19(e), "more demanding than
-  intended").
-- Designs of the usual kinds: a user interface (2022 Q10(a), 2025 Q11(g), 2026 Q10(a)), a wireframe or a navigational
-  structure from requirements (2019 Q18(a), "less accessible for C grade candidates than intended"), an
-  entity-relationship diagram's keys, attributes and named relationship, a query design, a data dictionary's types,
-  sizes and validations.
-- SQL written or completed from a description, however many clauses: SELECT with an equi-join, AND and OR conditions and
-  ORDER BY on two fields (2022 Q13(b)(ii), 2023 Q14(b)(i), 2024 Q16(c)(i), 2025 Q15(b), 2026 Q16(a)), the ORDER BY of a
-  sorted output (2023 Q13, 2024 Q14(a), 2025 Q13), INSERT with the scenario's values (2022 Q14(c), 2023 Q15(b), 2026
-  Q15(c)), UPDATE and DELETE (2024 Q14(b), 2025 Q16(c), 2026 Q16(b)); a statement that changes or removes the wrong
-  records, explained and rewritten (2018 Q10, 2019 Q17(c), 2023 Q15(c), 2024 Q15(b)–(c), 2026 Q12).
-- HTML and CSS written: elements, lists, media with their sources and paths, a hyperlink, a CSS rule for a stated style,
-  a class created and applied (2023 Q20(c)).
-- An explanation or a description candidates learn, applied to the question's context: why a stage is returned to, why a
-  program is compiled, how a bit-mapped graphic or a real number is stored, why encryption, why an array or a data type,
-  how indentation or meaningful names make given code readable (2022 Q9(c)(i)), why a primary or a foreign key, why
-  referential integrity refuses a record (2023 Q14(c), 2025 Q16(d)), why the UK GDPR applies or does not, why wireframes
-  and low-fidelity prototypes are used, why an external style sheet, what a file format offers, how a sound file is made
-  smaller.
-- Testing and evaluation as the course practises them: test data and test tables, how an SQL statement is tested,
-  another test for a website, why an interface, a page or a statement is not fit for purpose, an inefficient step of a
-  given design (2021 Q10(b)(iii)), why a range check does not suit scores that take only some values (2019 Q19(c)(i)).
-
-Non-routine (`false`): the part asks for more than a practised task applied.
-- A part the reports call designed or intended to be challenging, or testing the A grade criteria, each needing a step
-  the question does not lead to: the validation a field has, read from an error message (2017 Q14(d)(ii)); a sort on two
-  fields described, in the first course (2017 Q14(e)); why a page does not show the styles its CSS seems to give (2018
-  Q18(d)); the output of a query that joins two tables, selects and sorts, written with its headings in order (2019
-  Q17(d)(i)); a design that meets a game's four rules, its loop ending when the score reaches 50 or the balls run out,
-  the balls counted down and the prize given only at exactly 50 (2019 Q19(b)(ii)); and the three parts of 2025 Q12: ten
-  rounds' repeated code made efficient with a loop inside a loop and the round totals kept in an array (a), what a total
-  of 180.60 shows about the program's data types and validation (b), why a loop never runs (c).
-- Reasoning about given code or a design that needs a step beyond tracing it: why a design grows less efficient as seats
-  fill (2022 Q8(c)(iii)); how to correct a design whose averages divide each film's total by every customer (2021
-  Q10(c)); why a random choice misses some of the 20 words (2021 Q11(c)(iii)).
-- A design or a program of 4 marks or more worked out from the scenario's rules, the question naming no algorithm and
-  setting out no steps: a sweatshirt's cost from its message's length, designed (2024 Q10(d)(i)); a booking's discounts
-  for each purpose (2025 Q9(b)); the parts the 2025 report names as its higher-tariff problem solving (Q10(b),
-  Q11(a)); two standard algorithms combined in one loop, or a condition, a data structure or a step particular to the
-  question that it does not lead to.
-- Their familiar versions stay routine: one line completing a given validation loop, a calculation inside a given loop,
-  the output of a query on one table, a page drawn from its HTML and CSS, a rule the question states written as a
-  selection, a learnt explanation applied to the scenario.
-
-The older courses: a part is judged against the course it was set for. The first course (2014–2017) set its Information
-System Design and Development content every year (hardware, storage and networks, security risks, the Computer Misuse,
-Communications, Data Protection and Copyright Acts, file-size calculations, flat files and linked tables, a website's
-navigation, media and interface): those parts are routine for it, a file size from a graphic's dimensions and colour
-depth included (2016 Q17(e)(iii): candidates "have grown in confidence in calculation questions"). Its "Using pseudocode
-or a programming language of your choice" parts follow the rules above: input validation, a program of inputs,
-calculations and outputs (2014 Q16(b)) and a loop that stores inputs (2016 Q12) are routine. Its report names as an
-intended A-grade step the second field of a two-field sort described (2017 Q14(e), "intended to be a more challenging
-question"); the current course sets the sort every year and many manage it (2023 Q13, 2025 Q13), so it is routine from
-2018 on. The revised course (2018–2019) had the current content with all four areas compulsory. For a part these lists
-leave borderline, the reports find that most or many candidates manage recall, data representation, reading code and
-following a design, code of one statement, query designs, entity-relationship diagrams, SQL written from a description,
-CSS rules and navigational structures; only some or a few manage, year after year, reasoning about given code that needs
-a step beyond tracing it. A standard algorithm or a stated rule written in context is not borderline: it is routine,
-though only some candidates gain its full marks (Challenging, below).
-
 ## Challenging — in National 5 Computing Science
-Most of the parts the reports find challenging are routine tasks (explanations that must be tied to the question's
+Most of the parts the reports find challenging are standard tasks (explanations that must be tied to the question's
 context, the purpose of what candidates do in practical work, predefined functions with their parameters, addressing,
-CSS classes, referential integrity, SQL insertions), and the higher-tariff problem-solving parts, routine as they are,
-are nearly always challenging for their full marks. The part-by-part reports (2022–2025;
-courses/n5-computing-science/reports/; part by part: course_reports.json, tools/reports.py) name, for 2022–2024, 13–16
-parts a year that only some or a few candidates managed (about a quarter of the parts they name) and 39–44 that most or
-many did; 2025's speaks of groups of questions ("the 1-mark questions on computer systems", "the higher tariff
-problem-solving questions"). They define "most" as over 70% (70% or more in 2025), "many" 50–69%, "some" 25–49%, "a few"
-under 25%. A part's band is for its full marks: "most accessed marks …, but only some … the maximum" makes it
-challenging (2024 Q4, Q10(d)(i)), and so does "few achieved 2, 3 or 4 marks" (2024 Q9(d)); a comment only on partial
-marks ("most accessed 2 or 3 marks", 2024 Q19(b)(i)) leaves it to its kind, as does a part they do not name. A comment
-that some candidates found a part demanding, or that several made an error, means most or many managed it (2025 Q16(c);
-2019 Q14(c)–(d)). The older reports (2016–2019, read by hand) use the words undefined: "most" and "the majority" for
-many or most, "many could not" and "few" for some or a few, "several" and "a significant number" for a minority's error,
-and "candidates either knew … or they did not" (2016) for a fact about half missed. No report for 2014 or 2015 could be
-found, there is none for 2021 (no exam) and 2026's is not yet published, and the marking instructions print no item
-statistics: those papers' labels rest on the kinds below. How candidates did is not what was intended: some gained full
-marks in 2019 Q17(d)(i), "designed to be challenging", and most could not answer 2022 Q19(e), which proved "more
-demanding than intended".
+CSS classes, referential integrity, SQL insertions), and the higher-tariff problem-solving parts are nearly always
+challenging for their full marks. The part-by-part reports (2022–2025; courses/n5-computing-science/reports/; part by
+part: course_reports.json, tools/reports.py) name, for 2022–2024, 13–16 parts a year that only some or a few candidates
+managed (about a quarter of the parts they name) and 39–44 that most or many did; 2025's speaks of groups of questions
+("the 1-mark questions on computer systems", "the higher tariff problem-solving questions"). They define "most" as over
+70% (70% or more in 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. A part's band is for its full marks: "most
+accessed marks …, but only some … the maximum" makes it challenging (2024 Q4, Q10(d)(i)), and so does "few achieved 2, 3
+or 4 marks" (2024 Q9(d)); a comment only on partial marks ("most accessed 2 or 3 marks", 2024 Q19(b)(i)) leaves it to
+its kind, as does a part they do not name. A comment that some candidates found a part demanding, or that several made
+an error, means most or many managed it (2025 Q16(c); 2019 Q14(c)–(d)). The older reports (2016–2019, read by hand) use
+the words undefined: "most" and "the majority" for many or most, "many could not" and "few" for some or a few, "several"
+and "a significant number" for a minority's error, and "candidates either knew … or they did not" (2016) for a fact
+about half missed. No report for 2014 or 2015 could be found, there is none for 2021 (no exam) and 2026's is not yet
+published, and the marking instructions print no item statistics: those papers' labels rest on the kinds below. How
+candidates did is not what was intended: some gained full marks in 2019 Q17(d)(i), "designed to be challenging", and
+most could not answer 2022 Q19(e), which proved "more demanding than intended".
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Data representation: binary and denary converted (2018 Q22(a)(i), 2022 Q1, 2023 Q8(c), 2024 Q2, 2025 Q1(a): most;

@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -58,7 +56,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -80,7 +77,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -102,7 +98,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +119,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -146,7 +140,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -160,7 +153,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -182,7 +174,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -196,7 +187,6 @@
      "a"
     ],
     "given": "The coefficient of friction between the box and the slope is 0·338.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -218,7 +208,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -240,7 +229,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -252,7 +240,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -264,7 +251,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -286,7 +272,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -300,7 +285,6 @@
      "a"
     ],
     "given": "The modulus of elasticity of the spring is 49 N.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -322,7 +306,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -344,7 +327,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -366,7 +348,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -380,7 +361,6 @@
      "a"
     ],
     "given": "The velocity-time graph rises uniformly from 0 to 30 m s⁻¹ in time T, stays at 30 m s⁻¹ for 40 s, then falls uniformly to 10 m s⁻¹ at time 4T.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -404,7 +384,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -426,7 +405,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -440,7 +418,6 @@
      "a.i"
     ],
     "given": "The angle the rope makes with the pole is 76·0°.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -452,7 +429,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -466,7 +442,6 @@
      "b.i"
     ],
     "given": "It is shown that tan a = r/√(0.36 − r²).",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -488,7 +463,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -500,7 +474,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -517,7 +490,6 @@
      "b.i"
     ],
     "given": "The partial fractions are 12/(9−4x²) = 2/(3+2x) + 2/(3−2x). The equation of motion of the toy is dv/dt = (9−4v²)/12.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -541,7 +513,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -555,7 +526,6 @@
      "a"
     ],
     "given": "The object moves with simple harmonic motion modelled by the equation $\\ddot{x}=-\\lambda x$, where $x$ metres is the displacement from the equilibrium position and $\\lambda$ newtons is the modulus of elasticity of the springs.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -574,7 +544,6 @@
      "b"
     ],
     "given": "The modulus of elasticity of the springs is 64 newtons, so the angular frequency of the oscillation is ω = 8 rad s⁻¹.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -591,7 +560,6 @@
      "a"
     ],
     "given": "The object moves with simple harmonic motion modelled by the equation $\\ddot{x}=-\\lambda x$, where $x$ metres is the displacement from the equilibrium position and $\\lambda$ newtons is the modulus of elasticity of the springs; for the 5 kg object this equation holds with the springs of modulus 64 newtons.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -616,7 +584,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -630,7 +597,6 @@
      "a"
     ],
     "given": "The centre of mass of the lamina, taking A as the origin, has coordinates (2.34, 7.47).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -652,7 +618,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -666,7 +631,6 @@
      "a"
     ],
     "given": "The modulus of elasticity of the string is 325 N.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -684,7 +648,6 @@
      "b.i"
     ],
     "given": "The modulus of elasticity of the string is 325 N and the elastic potential energy in the string before the particle is released is 144 J.",
-    "routine": true,
     "challenging": true
    }
   ],

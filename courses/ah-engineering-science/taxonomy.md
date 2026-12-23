@@ -1,9 +1,9 @@
 # Advanced Higher Engineering Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the technologies' (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md`
-says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the technologies' (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 The units are the course specification's themes and areas: the systems approach and energy, engineering project
@@ -71,35 +71,6 @@ Oscillators: `f=1/2πRC` (Wien bridge), `555-mark` (T1 = 0·7(R1 + R2)C), `555-s
 Transformers: `V2/V1=N2/N1` (the ideal transformer's voltages, currents and turns)
 Methods: `given-relationship` (a relationship supplied in the question), `trigonometry` (resolving forces, or finding an angle or a direction), `simultaneous` (simultaneous equations), `quadratic` (a quadratic equation solved), `calculus` (integration or differentiation), `binary` (a binary value turned to a quantity, or back)
 Use `[]` for parts answered without a relationship.
-
-## Routine or non-routine — in Advanced Higher Engineering Science
-Non-routine parts come to about a sixth of a paper's marks. The paper is built from set tasks that come back every
-year; Section 2's structured questions integrate them. Judge whether the candidate meets the task as one of the
-course's set tasks, not whether the question spells out its steps: a set task stays routine however long it is, and
-whether the question breaks it down or leaves the route to them. The words
-"unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a new
-context, and Advanced Higher candidates are expected to find the route through a set task.
-
-Routine (`true`): the course's set tasks, in any context.
-- Project management: an activity network or Gantt chart from a precedence table, the critical path, float, classifying
-  costs, a project's stages.
-- Calculations, however many steps they take: efficiency and energy audits with their costs; a beam's reactions, shear
-  force and bending moment diagrams; forces in two orthogonal planes, a bearing's reaction; second moment of area,
-  hollow sections and sections from the booklet's tables; bending stress, a section selected for it; deflection from
-  the booklet's table; forces, torque and power in a drive; nodal analysis of a circuit; a transistor's biasing, its
-  load line and Q-point; op-amp gains; a 555's or Wien bridge's frequency, mark and space; A–D and D–A conversion.
-- Circuits and programs: how a stage operates; a program or a flowchart completed, written or corrected from a
-  specification; interfacing a device to a microcontroller by a standard stage.
-- Recall and description the course teaches as an answer: base and peak load, a transformer's function, a busbar and a
-  circuit breaker, why transmission uses high voltage, a rectifier and the stages of a power supply.
-
-Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
-- A design of their own beyond a standard stage: a chain of stages chosen to meet a specification (an integrator with
-  the inverter it needs), a conditioning circuit worked out for a sensor.
-- An insight particular to this question: a formula new to the candidate manipulated to a design value, a condition it
-  depends on and never states.
-- An analysis that has to be built for this system: the effect of a change through a whole system, a critical comment
-  on a design.
 
 ## Challenging — in Advanced Higher Engineering Science
 Most candidates manage: critical path analysis and Gantt charts (the network, the critical path, most of the

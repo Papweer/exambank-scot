@@ -5,9 +5,6 @@
  "subject": "Environmental Science",
  "family": "sciences",
  "materials": true,
- "unlabelled": [
-  "routine"
- ],
  "answer_space": "ruled",
  "unknown_faces": "drawn",
  "series": [

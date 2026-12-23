@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -54,7 +52,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -66,7 +63,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -80,7 +76,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -96,7 +91,6 @@
      "b.i.A"
     ],
     "given": "The angular velocity of the ball is 3·5 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -113,7 +107,6 @@
      "b.i.B"
     ],
     "given": "The magnitude of the centripetal force acting on the ball is 0·35 N.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -125,7 +118,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -149,7 +141,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -164,7 +155,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -178,7 +168,6 @@
      "b.i"
     ],
     "given": "The gravitational field strength at the surface of the comet is 1·4 × 10⁻⁴ N kg⁻¹.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -205,7 +194,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -221,7 +209,6 @@
      "a"
     ],
     "given": "The luminosity of Epsilon Eridani is 1·30 × 10²⁶ W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -235,7 +222,6 @@
      "b"
     ],
     "given": "The surface temperature of Epsilon Eridani was calculated from its luminosity and radius using L = 4πr²σT⁴.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -257,7 +243,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -269,7 +254,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -281,7 +265,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -293,7 +276,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -305,7 +287,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -327,7 +308,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -351,7 +331,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -365,7 +344,6 @@
      "a.i"
     ],
     "given": "The peak wavelength of the radiation emitted by Earth is 1·0 × 10⁻⁵ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -377,7 +355,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -389,7 +366,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -411,7 +387,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -423,7 +398,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -437,7 +411,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -451,7 +424,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -463,7 +435,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -488,7 +459,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -503,7 +473,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -521,7 +490,6 @@
      "b.i"
     ],
     "given": "The radius of the circular path of the particle is given by r = mv/Bq. The speed of the deuteron is 1·20 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -538,7 +506,6 @@
      "a"
     ],
     "given": "The radius of the circular path of the particle is given by r = mv/Bq.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -563,7 +530,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -579,7 +545,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -594,7 +559,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -610,7 +574,6 @@
      "b.i"
     ],
     "given": "The angular frequency ω of the mass is 5·2 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -626,7 +589,6 @@
      "b.i"
     ],
     "given": "The angular frequency ω of the mass is 5·2 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -638,7 +600,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -650,7 +611,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -675,7 +635,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -690,7 +649,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -712,7 +670,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -726,7 +683,6 @@
      "a"
     ],
     "given": "The transmission axes of the two polarising filters on the projectors are at 90° to each other.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -738,7 +694,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -752,7 +707,6 @@
      "a"
     ],
     "given": "The transmission axes of the two polarising filters on the projectors are at 90° to each other.",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -779,7 +733,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -795,7 +748,6 @@
      "a"
     ],
     "given": "The electrical potential at point Y due to Q₁ is +360 V.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -812,7 +764,6 @@
      "b.i"
     ],
     "given": "The charge of Q₂ is −1·6 × 10⁻⁸ C.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -826,7 +777,6 @@
      "b.i"
     ],
     "given": "The charge of Q₂ is −1·6 × 10⁻⁸ C.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -850,7 +800,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -866,7 +815,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -883,7 +831,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -904,7 +851,6 @@
      "b.ii"
     ],
     "given": "The current in the wire is 2·5 A. The percentage uncertainty in the measurement of r is 2% and the percentage uncertainty in the measurement of B is 2·5%.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -919,7 +865,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -946,7 +891,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -965,7 +909,6 @@
      "a.i"
     ],
     "given": "The value calculated for the permittivity of free space is 9·2 × 10⁻¹² F m⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -979,7 +922,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -1003,7 +945,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1017,7 +958,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1039,7 +979,6 @@
      "b.i"
     ],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1057,7 +996,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

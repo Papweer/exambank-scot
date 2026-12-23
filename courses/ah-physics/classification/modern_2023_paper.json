@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -70,7 +67,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -82,7 +78,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -97,7 +92,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -121,7 +115,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -139,7 +132,6 @@
      "a"
     ],
     "given": "The moment of inertia of the turntable is 9.2 × 10⁻³ kg m².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -157,7 +149,6 @@
      "b.i"
     ],
     "given": "The moment of inertia of the turntable is 9.2 × 10⁻³ kg m². The angular velocity of the system after the ring is dropped onto it is 11 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -169,7 +160,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -196,7 +186,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -212,7 +201,6 @@
      "a"
     ],
     "given": "The gravitational potential at the lower orbit, an altitude of 2.5 × 10⁵ m above the surface of Mars, is −1.18 × 10⁷ J kg⁻¹.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -229,7 +217,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -241,7 +228,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -258,7 +244,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -273,7 +258,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -295,7 +279,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -317,7 +300,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -331,7 +313,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -345,7 +326,6 @@
      "b.i"
     ],
     "given": "The luminosity of the Sun was calculated using L = 4πr²σT⁴ with the Sun's radius and surface temperature of 5800 K.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -357,7 +337,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -372,7 +351,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -384,7 +362,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -406,7 +383,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -420,7 +396,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -436,7 +411,6 @@
      "a.ii"
     ],
     "given": "The minimum uncertainty in the photon energy is 4·4 × 10⁻²² J.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -452,7 +426,6 @@
      "a.iii"
     ],
     "given": "The minimum uncertainty in the frequency of the emitted photon is 6·6 × 10¹¹ Hz.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -476,7 +449,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -494,7 +466,6 @@
      "a.i"
     ],
     "given": "The radius of the orbit of the electron in the ground state is 5·31 × 10⁻¹¹ m.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -509,7 +480,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -525,7 +495,6 @@
      "b.i"
     ],
     "given": "The tangential speed v of the electron orbiting the nucleus at radius r is given by $v=\\sqrt{\\dfrac{Q_{1}Q_{2}}{4\\pi\\varepsilon_{0}rm}}$.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -549,7 +518,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -561,7 +529,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -576,7 +543,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -591,7 +557,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -613,7 +578,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -627,7 +591,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -643,7 +606,6 @@
      "b.i"
     ],
     "given": "The angular frequency of the coil and cone is 346 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -660,7 +622,6 @@
      "b.ii"
     ],
     "given": "The maximum acceleration of the coil and cone is 986 m s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -675,7 +636,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -689,7 +649,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -701,7 +660,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -723,7 +681,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -735,7 +692,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -752,7 +708,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -764,7 +719,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -779,7 +733,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -801,7 +754,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -819,7 +771,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -837,7 +788,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -852,7 +802,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -864,7 +813,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -888,7 +836,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -903,7 +850,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -920,7 +866,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -936,7 +881,6 @@
      "c.i"
     ],
     "given": "The magnitude of the force acting on one of the charges is 7.91 × 10⁻¹⁷ N.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -951,7 +895,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -975,7 +918,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -992,7 +934,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1012,7 +953,6 @@
      "b.i"
     ],
     "given": "In (a) the value of μ0 was calculated from a single measurement of magnetic induction and current; in (b)(i) it was found from the gradient of a graph of magnetic induction against current for a range of currents.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1032,7 +972,6 @@
      "b.i"
     ],
     "given": "The value of μ0 obtained from the gradient of the graph is 1.2 × 10⁻⁶ H m⁻¹.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1046,7 +985,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -1068,7 +1006,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1082,7 +1019,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1098,7 +1034,6 @@
      "b.i"
     ],
     "given": "The time constant for the circuit is 0.23 s.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1110,7 +1045,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1126,7 +1060,6 @@
      "b.i"
     ],
     "given": "The time constant for the circuit is 0.23 s.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1140,7 +1073,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1165,7 +1097,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

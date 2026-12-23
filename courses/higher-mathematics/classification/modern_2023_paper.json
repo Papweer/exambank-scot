@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -78,7 +75,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -94,7 +90,6 @@
      "a"
     ],
     "given": "cos p = 3/5 and cos q = 3/√45 (= 1/√5), with sin p = 4/5 and sin q = 6/√45 read from the diagram.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -116,7 +111,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -138,7 +132,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -160,7 +153,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -172,7 +164,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -194,7 +185,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -216,7 +206,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -238,7 +227,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -252,7 +240,6 @@
      "a"
     ],
     "given": "(x + 5) is a factor of x^4 + 3x^3 − 7x^2 + 9x − 30, and x^4 + 3x^3 − 7x^2 + 9x − 30 = (x + 5)(x^3 − 2x^2 + 3x − 6).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -277,7 +264,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -294,7 +280,6 @@
      "a"
     ],
     "given": "The value of the integral of 5 sin x − 3 cos x from x = π/2 to x = π is 8.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -316,7 +301,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -338,7 +322,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -350,7 +333,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -362,7 +344,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -379,7 +360,6 @@
      "b.i"
     ],
     "given": "The expression f(g(x)) = 2 sin 2x, and sin p = 1/6.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -401,7 +381,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -413,7 +392,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -435,7 +413,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -459,7 +436,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -481,7 +457,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -503,7 +478,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -525,7 +499,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -549,7 +522,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -571,7 +543,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -595,7 +566,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -609,7 +579,6 @@
      "a"
     ],
     "given": "7cos x° − 3sin x° can be written as √58 sin(x + 113·19…)°.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -626,7 +595,6 @@
      "a"
     ],
     "given": "7cos x° − 3sin x° can be written as √58 sin(x + 113·19…)°.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -648,7 +616,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -676,7 +643,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -695,7 +661,6 @@
      "a"
     ],
     "given": "The distance between the centres of C_1 and C_2 is $\\sqrt{50}$ (5√2, 7.07...).",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -717,7 +682,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -739,7 +703,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -751,7 +714,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -776,7 +738,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false
    },
    {
@@ -790,7 +751,6 @@
      "a.i"
     ],
     "given": "The area of the net is $A=6x^{2}+10xh$ cm^{2}.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -804,7 +764,6 @@
      "a.ii"
     ],
     "given": "The volume of the box, $V$ cm^{3}, is given by $V=4320x-\\dfrac{18}{5}x^{3}$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -826,7 +785,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

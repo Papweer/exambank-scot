@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -72,7 +69,6 @@
      "a.i"
     ],
     "given": "The angular velocity of the flywheel is 19 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -86,7 +82,6 @@
      "a.ii"
     ],
     "given": "In (a)(ii), the flywheel, starting at 19 rad s⁻¹ with a constant angular acceleration of −2·4 rad s⁻², made 11 revolutions in 5·5 s.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -100,7 +95,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +118,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -136,7 +129,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -153,7 +145,6 @@
      "a"
     ],
     "given": "The moment of inertia of the rotating disc is 1·02 × 10⁻² kg m².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -165,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -187,7 +177,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -199,7 +188,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -211,7 +199,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -223,7 +210,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -237,7 +223,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -259,7 +244,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -281,7 +265,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -295,7 +278,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -312,7 +294,6 @@
      "b.i"
     ],
     "given": "The luminosity of HD 209458 is 6·74 × 10²⁶ W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -326,7 +307,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -342,7 +322,6 @@
      "c.i"
     ],
     "given": "The angular velocity of the planet is 2·1 × 10⁻⁵ rad s⁻¹.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -364,7 +343,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -378,7 +356,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -395,7 +372,6 @@
      "b.i"
     ],
     "given": "The speed of an electron in the second orbit is 1·09 × 10⁶ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -409,7 +385,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -431,7 +406,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -445,7 +419,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -460,7 +433,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -475,7 +447,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -493,7 +464,6 @@
      "c.i.B"
     ],
     "given": "The speed of an alpha particle with kinetic energy 8·8 MeV is 2·1 × 10⁷ m s⁻¹. The speed v of a particle travelling straight through the velocity selector is given by v = E/B.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -509,7 +479,6 @@
      "c.i.A"
     ],
     "given": "The speed of an alpha particle with kinetic energy 8·8 MeV is 2·1 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -521,7 +490,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -543,7 +511,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -560,7 +527,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -576,7 +542,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -592,7 +557,6 @@
      "c.i"
     ],
     "given": "The angular frequency of the bungee jumper is 1·4 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -609,7 +573,6 @@
      "c.ii"
     ],
     "given": "The angular frequency of the bungee jumper is 1·4 rad s⁻¹ and the amplitude of the motion is 13 m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -621,7 +584,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -638,7 +600,6 @@
      "c.i"
     ],
     "given": "The angular frequency of the bungee jumper during the first jump is 1·4 rad s⁻¹.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -660,7 +621,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -672,7 +632,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -684,7 +643,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -698,7 +656,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -710,7 +667,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -725,7 +681,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -739,7 +694,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -761,7 +715,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -773,7 +726,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -787,7 +739,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -799,7 +750,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -823,7 +773,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -847,7 +796,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -863,7 +811,6 @@
      "a"
     ],
     "given": "The charge Q₁ is +2·56 × 10⁻⁹ C.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -879,7 +826,6 @@
      "b"
     ],
     "given": "The electrical potential at position Y is +57·5 V.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -901,7 +847,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -916,7 +861,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -932,7 +876,6 @@
      "b.i"
     ],
     "given": "The speed of a proton at point Y is given by $v=\\dfrac{qBr}{m}$ where the symbols have their usual meaning.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -944,7 +887,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -966,7 +908,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -981,7 +922,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -998,7 +938,6 @@
      "a.ii"
     ],
     "given": "The self-inductance of inductor L is 2·3 H.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1010,7 +949,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -1037,7 +975,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1055,7 +992,6 @@
      "a.i"
     ],
     "given": "The value of the gravitational field strength obtained from the graph is 11·2 N kg⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -1069,7 +1005,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -1083,7 +1018,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -1097,7 +1031,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

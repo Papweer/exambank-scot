@@ -1,9 +1,9 @@
 # National 5 Health and Food Technology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and which parts are challenging (routine is not labelled: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the food_textiles family's (`shared/classification/kinds/food_textiles.md`);
-`docs/courses/classification.md` says how a course is classified. The course has no relationships sheet, so a part's
-relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and which parts are challenging. The fields themselves
+are defined for every course in `shared/classification/fields.md`, and the kinds of task are the food_textiles family's
+(`shared/classification/kinds/food_textiles.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 The units are the specification's areas. A question's scenario is the setting; a part's topic is what its marks test, a part

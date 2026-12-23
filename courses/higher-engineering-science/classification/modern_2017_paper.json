@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -24,7 +23,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -36,7 +34,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -61,7 +58,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -87,7 +83,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -111,7 +106,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -125,7 +119,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -142,7 +135,6 @@
      "b"
     ],
     "given": "The current flowing through the LDR is 1·15 mA and the current flowing through the variable resistor is 1·6 mA.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -164,7 +156,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -176,7 +167,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -198,7 +188,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -210,7 +199,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -232,7 +220,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -244,7 +231,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -256,7 +242,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -268,7 +253,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -280,7 +264,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -292,7 +275,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -314,7 +296,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -329,7 +310,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -346,7 +326,6 @@
      "b"
     ],
     "given": "The value of V1 required to make the drone hover is 1·25 V.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -360,7 +339,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -372,11 +350,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    },
    {
     "label": "f",
@@ -389,11 +363,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 8,
@@ -416,7 +386,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -432,7 +401,6 @@
      "a.i"
     ],
     "given": "The working stress of the beam is 2·25 N mm⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -448,7 +416,6 @@
      "a.i"
     ],
     "given": "The working stress of the beam is 2·25 N mm⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -462,7 +429,6 @@
      "a.iii"
     ],
     "given": "The factor of safety of the beam is 191.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -476,7 +442,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -492,7 +457,6 @@
      "b.i"
     ],
     "given": "The torque produced by the drive shaft to overcome the total wind resistance is 7280 Nm.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -509,7 +473,6 @@
      "b.ii"
     ],
     "given": "The mechanical power required by the motor is 4580 W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -523,7 +486,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -539,11 +501,7 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 9,
@@ -564,11 +522,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    },
    {
     "label": "a.ii",
@@ -579,7 +533,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -591,11 +544,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "routine"
-    ]
+    "challenging": true
    }
   ],
   "q": 10,

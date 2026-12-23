@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -78,7 +75,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -100,7 +96,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -122,7 +117,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -144,7 +138,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -166,7 +159,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -188,7 +180,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -210,7 +201,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -232,7 +222,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -256,7 +245,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -280,7 +268,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -304,7 +291,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -326,7 +312,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -348,7 +333,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -370,7 +354,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -392,7 +375,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -414,7 +396,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -436,7 +417,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -458,7 +438,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -472,7 +451,6 @@
      "a"
     ],
     "given": "The equation of diagonal BD is y = 3x − 9.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -486,7 +464,6 @@
      "b"
     ],
     "given": "The diagonals intersect at the point E(5, 6).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -508,7 +485,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "label"
@@ -523,7 +499,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -537,7 +512,6 @@
      "b"
     ],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -546,7 +520,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging",
      "label"
     ]
@@ -572,7 +545,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -586,7 +558,6 @@
      "a"
     ],
     "given": "The solutions of cos 2x° − 3cos x° + 2 = 0 for 0 ≤ x < 360 are x = 0, 60 and 300.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -608,7 +579,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -622,7 +592,6 @@
      "a"
     ],
     "given": "B is the point (4, 4, 0).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -639,7 +608,6 @@
      "b"
     ],
     "given": "The vectors DB and DM have components (2, 2, -6) and (0, -2, -6) respectively.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -661,7 +629,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -675,7 +642,6 @@
      "a"
     ],
     "given": "g(f(x)) = 3x³ − 2.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -687,7 +653,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -702,7 +667,6 @@
      "c.ii"
     ],
     "given": "g(f(x)) + xh(x) = 3x³ + 4x² − 5x − 2, which factorises fully as (x − 1)(3x + 1)(x + 2).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -724,7 +688,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -736,7 +699,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -752,7 +714,6 @@
      "b"
     ],
     "given": "The second sequence is generated by the recurrence relation v_{n+1} = 2v_n − 3 with v_1 = 4, so p = 2 and q = −3.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -774,7 +735,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -796,7 +756,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -820,7 +779,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "topic",
@@ -829,7 +787,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    },
@@ -847,7 +804,6 @@
      "a"
     ],
     "given": "",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "topic",
@@ -856,7 +812,6 @@
      "relationships",
      "depends_on",
      "given",
-     "routine",
      "challenging"
     ]
    }
@@ -882,7 +837,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],

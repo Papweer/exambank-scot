@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -38,7 +36,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -52,7 +49,6 @@
      "c.i"
     ],
     "given": "An object called sales of the WorkMeeting class has been instantiated, with its participants array empty and its index set to 0.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -64,7 +60,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -76,7 +71,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -88,7 +82,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -100,7 +93,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -122,7 +114,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -134,7 +125,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -148,7 +138,6 @@
      "b"
     ],
     "given": "The Tour table has the fields tourID, fullName, contactNo, tripDate, tripTime and guideID.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -162,7 +151,6 @@
      "c.i"
     ],
     "given": "The query in (c)(i), saved as ci, displays each guideID with the number of tours that guide completed on 16/04/2019 as [Number of Tours].",
-    "routine": true,
     "challenging": false
    },
    {
@@ -174,7 +162,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -189,7 +176,6 @@
      "d.i"
     ],
     "given": "The Tour table has the fields tourID (auto increment), fullName, contactNo, tripDate, tripTime and guideID; the database connection is stored in $conn.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -201,7 +187,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -223,7 +208,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -235,7 +219,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -247,7 +230,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -259,7 +241,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -271,7 +252,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -283,7 +263,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -297,7 +276,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -321,7 +299,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -333,7 +310,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -347,7 +323,6 @@
      "b.i"
     ],
     "given": "A record structure called seatInfo has been defined with the fields name, contactNumber, cost and sold.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -362,7 +337,6 @@
      "b.ii"
     ],
     "given": "A record structure seatInfo stores a seat's information: name, contactNumber, cost and sold. seatingPlan is a 2-D array of seatInfo records with 13 rows and 4 columns.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -378,7 +352,6 @@
      "c"
     ],
     "given": "A record structure seatInfo stores a seat's information: name, contactNumber, cost and sold. seatingPlan is a 2-D array of seatInfo records with 13 rows and 4 columns, initialised so that every seat is \"Empty\", \"Null\", 0.0, false except the toilet seats, which are \"Toilet\", \"Null\", 0.0, true.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -390,7 +363,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -404,7 +376,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

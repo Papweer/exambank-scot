@@ -1,17 +1,15 @@
 # Higher Design and Manufacture: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the technologies family's
-(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. The
-course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
+family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`DES`, `COM`, `IMP`), and a question's unit is the content unit with
-most of its marks. The course has no skills codes, so a part's skills are always empty: the skills its specification
-names (researching and evaluating products, applying design factors, selecting materials and processes, planning
-production) are content here, topics in each area; what the candidate does is the part's kind, and the reasoning the
-papers reward is what the routine label measures.
+A part's topic is the content its marks test (`DES`, `COM`, `IMP`), and a question's unit is the content unit with most
+of its marks. The course has no skills codes, so a part's skills are always empty: the skills its specification names
+(researching and evaluating products, applying design factors, selecting materials and processes, planning production)
+are content here, topics in each area; what the candidate does is the part's kind.
 
 The units are the question paper's three areas: design (30–50 marks, `DES`), materials and manufacture (26–42 marks,
 `COM`) and the impact of design and manufacturing technologies on society, the environment and the world of work (4–8
@@ -141,22 +139,22 @@ pull; planned obsolescence; a product's market share through its life; composite
 environment's influence on products. A part on one of these is on the course.
 
 ## Challenging — in Higher Design and Manufacture
-Most of the parts the reports find challenging are routine: learnt answers that must be described "in sufficient
-detail for a question paper at Higher level" rather than named, the course's terms applied to products, and answers
-that must keep to what the question asks. The reports (Qualifications Scotland, 2022–2026, the 2026 one under its own
-headings; courses/higher-design-and-manufacture/reports/; part by part: course_reports.json, tools/reports.py) name
-8–15 parts a year that candidates answered well and 3–9 that they found demanding; the CfE reports of 2016 and 2018
-(read by hand) name about ten each way. From 2022 "most" is over 70% (70% or more from 2025), "many" 50–69%, "some"
-25–49%, "a few" under 25%; the 2016 and 2018 reports use the words undefined ("answered poorly", "many candidates did
-not"). "Answered poorly by many candidates", "many did not" and "most demonstrated a limited knowledge" mean fewer than
-half managed the part; "answered reasonably well by most", "most were able to access at least 1 mark" or "most gained
-at least half of the marks" speak of partial marks and leave the part to its kind, as does a part the reports do not
-name. The reports number a few parts wrongly (2024's "Question 1(d)" among the parts done well is Q1(e), CAD). The
-schemes print no item statistics, and there is no report in the course's folder for 2015, 2017, 2019 or 2021: those
-labels rest on the kinds below. Each year's paper was judged as a whole too: 2016 and 2018 "in line with expectations",
-2022 to 2025 "as expected", the mean mark rising in 2024 and 2025, and in 2026 "overall performance was lower than
-expected". Every report asks for detailed descriptions and explanations ("a four-mark question generally means ...
-four different correct statements ... or an extended response").
+Most of the parts the reports find challenging are standard: learnt answers that must be described "in sufficient detail
+for a question paper at Higher level" rather than named, the course's terms applied to products, and answers that must
+keep to what the question asks. The reports (Qualifications Scotland, 2022–2026, the 2026 one under its own headings;
+courses/higher-design-and-manufacture/reports/; part by part: course_reports.json, tools/reports.py) name 8–15 parts a
+year that candidates answered well and 3–9 that they found demanding; the CfE reports of 2016 and 2018 (read by hand)
+name about ten each way. From 2022 "most" is over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few"
+under 25%; the 2016 and 2018 reports use the words undefined ("answered poorly", "many candidates did not"). "Answered
+poorly by many candidates", "many did not" and "most demonstrated a limited knowledge" mean fewer than half managed the
+part; "answered reasonably well by most", "most were able to access at least 1 mark" or "most gained at least half of
+the marks" speak of partial marks and leave the part to its kind, as does a part the reports do not name. The reports
+number a few parts wrongly (2024's "Question 1(d)" among the parts done well is Q1(e), CAD). The schemes print no item
+statistics, and there is no report in the course's folder for 2015, 2017, 2019 or 2021: those labels rest on the kinds
+below. Each year's paper was judged as a whole too: 2016 and 2018 "in line with expectations", 2022 to 2025 "as
+expected", the mean mark rising in 2024 and 2025, and in 2026 "overall performance was lower than expected". Every
+report asks for detailed descriptions and explanations ("a four-mark question generally means ... four different correct
+statements ... or an extended response").
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Section 1's materials explained (2016, 2018, 2022 Q1(a): most; 2024, 2025 Q1(a): many; 2026 Q1(a): most; though in

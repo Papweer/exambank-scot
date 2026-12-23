@@ -62,7 +62,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -78,7 +77,6 @@
      "a.i"
     ],
     "given": "The radius of the orbit can be given by the relationship $r^{3}=\\dfrac{GM_{s}T^{2}}{4\\pi^{2}}$.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -93,7 +91,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -105,7 +102,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -119,7 +115,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -167,7 +162,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -184,7 +178,6 @@
      "a.i"
     ],
     "given": "The speed of the electron in orbit number 3 is 7·2 × 10⁵ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -196,7 +189,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -211,7 +203,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -236,7 +227,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -253,7 +243,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -270,7 +259,6 @@
      "a.ii"
     ],
     "given": "The maximum speed of the protons as they hit the target is 2·8 × 10⁷ m s⁻¹. The distance of closest approach is given by r = qQ/(2πε0mv²).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -284,7 +272,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -296,7 +283,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -318,7 +304,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -332,7 +317,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -346,7 +330,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -360,7 +343,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -375,7 +357,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -387,7 +368,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -409,7 +389,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -421,7 +400,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -437,7 +415,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -461,7 +438,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -480,7 +456,6 @@
      "a"
     ],
     "given": "The electrostatic potential at the surface of the metal sphere is −2·1 × 10⁵ V.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -494,7 +469,6 @@
      "a"
     ],
     "given": "The electrostatic potential at the surface of the metal sphere is −2·1 × 10⁵ V.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -580,7 +554,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -592,7 +565,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -604,7 +576,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -618,7 +589,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

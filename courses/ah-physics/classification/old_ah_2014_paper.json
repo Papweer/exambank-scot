@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -32,7 +31,6 @@
      "a.i"
     ],
     "given": "The angular velocity of the blades is 1·1 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -47,7 +45,6 @@
      "a.ii"
     ],
     "given": "The angular velocity of the blades was calculated from the tip speed and the blade length as 1·1 rad s⁻¹, and the total moment of inertia of the rotating parts from the rotational kinetic energy as 1·7 × 10⁸ kg m².",
-    "routine": true,
     "challenging": true
    },
    {
@@ -65,7 +62,6 @@
      "a.ii"
     ],
     "given": "The angular velocity of the blades is 1·1 rad s⁻¹. The total moment of inertia of the rotating parts of the HS1000 is 1·7 × 10⁸ kg m².",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -189,7 +185,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -205,7 +200,6 @@
      "a.i"
     ],
     "given": "The magnitude of the force exerted on charge A due to charge P is 0·015 N.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -219,7 +213,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -231,7 +224,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -257,7 +249,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -273,7 +264,6 @@
      "a.i"
     ],
     "given": "The charge to mass ratio q/m is given by q/m = v²/2V.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -291,7 +281,6 @@
      "a.ii.A"
     ],
     "given": "The values of q/m obtained are 1·72 × 10¹¹ C kg⁻¹, 1·73 × 10¹¹ C kg⁻¹, 1·70 × 10¹¹ C kg⁻¹, 1·74 × 10¹¹ C kg⁻¹ and 1·64 × 10¹¹ C kg⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -310,7 +299,6 @@
      "a.i"
     ],
     "given": "The charge to mass ratio q/m is given by q/m = v²/2V.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -326,7 +314,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -346,7 +333,6 @@
      "b.i"
     ],
     "given": "The speed of an electron on reaching the anode is 2·70 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -358,7 +344,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -383,7 +368,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -399,7 +383,6 @@
      "a.i"
     ],
     "given": "For a charged particle of mass m, charge q and velocity v in a field of magnetic induction B the radius of rotation is given by r = mv/qB.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -416,7 +399,6 @@
      "a.ii"
     ],
     "given": "The magnetic induction required to constrain the deuterium ion within the maximum permitted diameter is 2·0 T.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -430,7 +412,6 @@
      "a.iii"
     ],
     "given": "The maximum period of rotation of the deuterium ion moving at 2·4 × 10⁷ m s⁻¹ perpendicular to the magnetic field is 6·5 × 10⁻⁸ s.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -447,7 +428,6 @@
      "a.iii"
     ],
     "given": "The period of rotation of the deuterium ion is 6·5 × 10⁻⁸ s.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -469,7 +449,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -481,7 +460,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -495,7 +473,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -510,7 +487,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -522,7 +498,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -534,7 +509,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -558,7 +532,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -572,7 +545,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -587,7 +559,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -629,7 +600,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -643,7 +613,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -662,7 +631,6 @@
      "b.i"
     ],
     "given": "The fringe separation observed on the screen when the green LED is used is 4·3 × 10⁻³ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -678,7 +646,6 @@
      "b.ii"
     ],
     "given": "The percentage uncertainties are 0·40% in the wavelength, 2% in the distance from the slits to the screen and 3·3% in the slit separation.",
-    "routine": true,
     "challenging": false
    }
   ],

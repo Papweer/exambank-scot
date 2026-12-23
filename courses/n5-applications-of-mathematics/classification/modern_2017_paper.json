@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -48,7 +46,6 @@
      "a"
     ],
     "given": "Anna's gross salary for April is £2600.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -70,7 +67,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -84,7 +80,6 @@
      "a"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -98,7 +93,6 @@
      "b"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +118,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -146,7 +139,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -160,7 +152,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -182,7 +173,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -204,7 +194,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -220,7 +209,6 @@
      "a"
     ],
     "given": "The area of the front of each badge is 20 cm².",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -244,7 +232,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -269,7 +256,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -283,7 +269,6 @@
      "a"
     ],
     "given": "The perimeter of each plate is 27·42 cm.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -308,7 +293,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -330,7 +314,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -342,7 +325,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -364,7 +346,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -386,7 +367,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -398,7 +378,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -410,7 +389,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -432,7 +410,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -446,7 +423,6 @@
      "a"
     ],
     "given": "The distance from Villefranche to Livorno is 240 kilometres.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -458,7 +434,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -470,7 +445,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -482,7 +456,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -504,7 +477,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -516,7 +488,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -538,7 +509,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -554,7 +524,6 @@
      "a.i"
     ],
     "given": "The mean of the typical monthly temperatures in Durban is 19·5 °C.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -571,7 +540,6 @@
      "a.ii"
     ],
     "given": "The mean of the typical monthly temperatures in Durban is 19·5 °C and the standard deviation is 2·88 °C.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -583,7 +551,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -607,7 +574,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -621,7 +587,6 @@
      "a"
     ],
     "given": "The short sides of the cut-off triangle are each 500 mm and the length of the side where the door will go is 707 mm.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -639,7 +604,6 @@
      "b"
     ],
     "given": "The area of the pentagonal shower tray is 685 000 mm².",
-    "routine": true,
     "challenging": true
    }
   ],

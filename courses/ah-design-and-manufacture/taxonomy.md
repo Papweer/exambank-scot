@@ -1,17 +1,16 @@
 # Advanced Higher Design and Manufacture: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the technologies family's
-(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. The
-course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
+family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DES`, `COM`, `IMP`, `EVO`), and a question's unit is the content unit
 with most of its marks. The course has no skills codes, so a part's skills are always empty: the skills its
 specification names (analysing and evaluating products, researching a product's evolution, applying design factors,
-selecting materials, processes and production systems) are content here, topics in each area; what the candidate does
-is the part's kind, and the reasoning the papers reward is what the routine label measures.
+selecting materials, processes and production systems) are content here, topics in each area; what the candidate does is
+the part's kind.
 
 The question paper samples four areas: product evolution (10–20 marks), product analysis (10–20), design (15–30) and
 manufacture (15–30). Design is `DES`, manufacture `COM`, the impact of design and manufacturing technologies on
@@ -147,23 +146,23 @@ specification does not name.
 - `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 ## Challenging — in Advanced Higher Design and Manufacture
-Most of the parts the reports find challenging are routine: the course's knowledge asked in depth, which candidates
+Most of the parts the reports find challenging are standard: the course's knowledge asked in depth, which candidates
 answer from general knowledge instead ("many were unable to answer the range of questions to the depth required at
 Advanced Higher level", 2023; "many did not answer the range of questions to the depth required", 2024; likewise 2025
 and 2026), the processes and features particular to the course, the coursework of Section 1 described in detail, and
 answers that must keep to the product and to every bullet of the question. The reports (Qualifications Scotland,
-2023–2026, the 2026 one under its own headings; courses/ah-design-and-manufacture/reports/) comment on nearly every
-part in 2023 and on 7–11 parts a year since. They define "most" as over 70% (70% or more from 2025), "many" 50–69%,
-"some" 25–49%, "a few" under 25%. "Some candidates were able to ...", "many were unable to", "many did not" and "a few
-... to the depth required" mean fewer than half managed the part; "many outlined at least two valid points" speaks of
-partial marks, and a part the reports do not name is left to its kind. The 2023 report (the modified paper: 65 marks,
-either Question 1 or Question 2) comments on every part and finds only some candidates managing most of them, most
-only on Q3(b); the later reports name fewer parts, and where they name the same kind (product evolution, the product
-analysis, conflicts, the course's processes and features) they agree with it, so 2023's findings stand for the kinds
-they do not name; a part the later reports find went well is not challenging by its kind alone (the "though" notes
-below). The schemes print no item statistics, and there is no report for 2022: its labels rest on
-the kinds below. Each year's report names the part "slightly more demanding than anticipated for some candidates":
-2023 Q3(c), 2024 Question 2, 2025 Q5(b), 2026 Q7(a).
+2023–2026, the 2026 one under its own headings; courses/ah-design-and-manufacture/reports/) comment on nearly every part
+in 2023 and on 7–11 parts a year since. They define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some"
+25–49%, "a few" under 25%. "Some candidates were able to ...", "many were unable to", "many did not" and "a few ... to
+the depth required" mean fewer than half managed the part; "many outlined at least two valid points" speaks of partial
+marks, and a part the reports do not name is left to its kind. The 2023 report (the modified paper: 65 marks, either
+Question 1 or Question 2) comments on every part and finds only some candidates managing most of them, most only on
+Q3(b); the later reports name fewer parts, and where they name the same kind (product evolution, the product analysis,
+conflicts, the course's processes and features) they agree with it, so 2023's findings stand for the kinds they do not
+name; a part the later reports find went well is not challenging by its kind alone (the "though" notes below). The
+schemes print no item statistics, and there is no report for 2022: its labels rest on the kinds below. Each year's
+report names the part "slightly more demanding than anticipated for some candidates": 2023 Q3(c), 2024 Question 2, 2025
+Q5(b), 2026 Q7(a).
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Materials: the issues that influenced the selection of a product's materials (2023 Q3(b): most; 2025 Q4(b): most), a

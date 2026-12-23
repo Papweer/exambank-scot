@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -50,7 +48,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -72,7 +69,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -96,7 +92,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -118,7 +113,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -140,7 +134,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -162,7 +155,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -186,7 +178,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -208,7 +199,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -222,7 +212,6 @@
      "a"
     ],
     "given": "The work done on the body in the first 10 metres of its motion from P is 946 J.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -244,7 +233,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -266,7 +254,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -288,7 +275,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -304,7 +290,6 @@
      "a"
     ],
     "given": "The extension in the string when the body hangs in equilibrium is 0·0245 m (2·45 cm).",
-    "routine": true,
     "challenging": true
    },
    {
@@ -320,7 +305,6 @@
      "b.i"
     ],
     "given": "The body moves with simple harmonic motion with acceleration $\\ddot{x}=-400x$, where $x$ metres is the displacement from the equilibrium position.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -336,7 +320,6 @@
      "a"
     ],
     "given": "The extension in the string when the body hangs in equilibrium is 0·0245 m (2·45 cm).",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -360,7 +343,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -374,7 +356,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -398,7 +379,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -412,7 +392,6 @@
      "a.i"
     ],
     "given": "The unit vectors i and j point due east and due north respectively.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -426,7 +405,6 @@
      "a.ii"
     ],
     "given": "The position of boat A relative to boat B, t hours after A has left the harbour, is (10√3 t − 12)i − 10t j kilometres.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -448,7 +426,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -464,7 +441,6 @@
      "a"
     ],
     "given": "The velocity v m s⁻¹ and displacement x m of the car satisfy dv/dx = (6P − mkv³)/(6mv²).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -488,7 +464,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -510,7 +485,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -524,7 +498,6 @@
      "a"
     ],
     "given": "The distance AB is 150/((3-√7μ)g) metres, where μ is the coefficient of friction between the body and the plane.",
-    "routine": false,
     "challenging": true
    }
   ],

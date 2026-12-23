@@ -1,9 +1,9 @@
 # Higher Administration and IT: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and what challenging looks like in it (routine is not labelled: `unlabelled` in its course.json). The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-business family's (`shared/classification/kinds/business.md`); `docs/courses/classification.md` says how a course is
-classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the business
+family's (`shared/classification/kinds/business.md`); `docs/courses/classification.md` says how a course is classified.
+The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 The units are the course specification's areas. Section 1's questions rest on a scenario, each part taking the topic its marks test, not of the scenario. The course's practical work (word processing, spreadsheets, databases) is in the assignment, but the paper asks about it. A part's topic is the content its marks test; a part whose marks reach across two takes the one with most of

@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -37,7 +36,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -53,7 +51,6 @@
      "a"
     ],
     "given": "The partial fractions of (7-2x)/((2x-1)(x+1)) are 4/(2x-1) - 3/(x+1).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -75,7 +72,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -97,7 +93,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -121,7 +116,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -145,7 +139,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -167,7 +160,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -189,7 +181,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -203,7 +194,6 @@
      "a"
     ],
     "given": "The path of the projectile has equation $y=x\\tan θ-\\dfrac{gx^{2}}{2u^{2}\\cos^{2}θ}$ where $x$ and $y$ are measured in metres.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -227,7 +217,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -249,7 +238,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -276,7 +264,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -298,7 +285,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -314,7 +300,6 @@
      "a"
     ],
     "given": "The velocity-time graph rises linearly from 0 to 40 m/s at 15 s, then follows the exponential decay until the particle stops at 35 s.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -338,7 +323,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -362,7 +346,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -376,7 +359,6 @@
      "a"
     ],
     "given": "The integral of $3\\sec3x\\tan3x$ with respect to $x$ is $\\sec3x+c$.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -398,7 +380,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -415,7 +396,6 @@
      "a"
     ],
     "given": "The car has travelled 10 metres after 5 seconds, when the motorbike starts.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -429,7 +409,6 @@
      "b"
     ],
     "given": "The motorbike takes 10 seconds to draw level with the car, so the car has been moving for 15 seconds.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -451,7 +430,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -475,7 +453,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -497,7 +474,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -514,7 +490,6 @@
      "a"
     ],
     "given": "The coefficient of friction between the box and the plane is 0.327.",
-    "routine": false,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -539,7 +514,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -553,7 +527,6 @@
      "a.i"
     ],
     "given": "The velocity of P is (-12.8, 19.3) km h⁻¹ in components east and north, so its speed is 23.2 km h⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -567,7 +540,6 @@
      "a.i"
     ],
     "given": "The velocity of P is (-12.8, 19.3) km h⁻¹ in components east and north, so its speed is 23.2 km h⁻¹ on a bearing of 326.4°.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -589,7 +561,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -603,7 +574,6 @@
      "a"
     ],
     "given": "The engine power on the horizontal track satisfies P = mV(a + 0.1g).",
-    "routine": true,
     "challenging": false
    }
   ],

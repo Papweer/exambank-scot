@@ -1,9 +1,9 @@
 # Higher Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
-`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`ALG`, `TRIG`, `GEO`, `CALC`); its skills are the `SKILLS` topics it also
@@ -97,53 +97,12 @@ Standard derivatives: `d/dx(sinax)`, `d/dx(cosax)`
 Standard integrals: `∫sinax dx`, `∫cosax dx`
 A part needing none of these has an empty list.
 
-## Routine or non-routine — in Higher Mathematics
-Non-routine parts are a minority: about one marked part in seven, fewer on Paper 1 than on Paper 2, most of them the
-later parts of the longer questions. Most marks go on the specification's techniques, practised thoroughly; the
-reports name each question by the skill it tests ("using the discriminant", "applying the wave function"). A long
-working, a difficult skill or an awkward context does not make a part non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it.
-- A technique applied as the course practises it: differentiating and integrating powers, sines and cosines and
-  composites by the chain rule; the equation of a tangent; stationary points and their nature; where a function is
-  increasing; a definite integral; the area between curves with their intersections found first; the wave function
-  and its equation; a trigonometric equation with a double angle; the addition formulae with a right-angled triangle's
-  exact values; synthetic division and a cubic's factors; logarithmic and exponential equations; y = axᵇ from a straight
-  line; the discriminant for a condition on an unknown; a quadratic inequality; a composite function and an inverse;
-  completing the square; a recurrence relation's terms and limit; medians, altitudes and perpendicular bisectors; a
-  circle's equation, tangency by the discriminant; vectors, collinearity, internal division, the scalar product and
-  the angle between vectors.
-- Graph transformations of the kinds listed, the graph of the derivative and the inverse of a log or exponential.
-- A familiar kind of problem however long: an optimisation with the function given, a closed interval's greatest and
-  least values, a rate of change, a limit found and interpreted, the area enclosed by two given curves.
-- The steps such a technique always takes, pointed out or not: the constant of integration, the nature table, radians
-  or degrees as the interval says, both solutions in the interval, exact values without a calculator.
-- "Show that" a given result follows from such a technique; a question broken into steps, each step routine however
-  long the whole; a "hence" as it was set up to be used.
-- An explanation learnt as an answer: a limit exists because −1 < a < 1; a tangent because the discriminant is zero;
-  a stationary point's nature from the signs.
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A method the question does not direct, or a step particular to the question it does not lead to: an unknown in a
-  polynomial's factors found through its graph, a vector relationship worked from a figure with no coordinates, a
-  circle's centre found from two tangents, a function's domain restricted by a logarithm's argument.
-- Results from several areas brought together in one part: the wave function with calculus, a trigonometric equation
-  in a composite function, circles and the scalar product, an optimisation whose function must first be built from a
-  figure.
-- An unfamiliar form of a familiar task: a recurrence relation worked backwards or with an unknown in its limit, an
-  exponential model whose constants need logarithms in an unusual form, the graph of a composite or a transformed
-  derivative, the integral of a function known only through its derivative.
-- A model the question does not give, or a reason beyond the learnt forms.
-
-The CfE and old papers are set the same way. For a part these lists leave borderline, most candidates manage a
-technique applied as practised; only some or a few manage, year after year, a step the question does not point to.
-
 ## Challenging — in Higher Mathematics
 The reports from 2022 name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a
-few" (under 25%). Challenging is how candidates did, not what the setters meant, and a non-routine part is not
+few" (under 25%). Challenging is how candidates did, not what the setters meant, and an unfamiliar part is not
 challenging for that alone. Candidates are well drilled in the standard routines; the parts fewer than half get right
-are mostly trigonometry beyond a single formula, logarithms in graphs, functions, vectors in figures, and the last
-parts of the longer questions.
+are mostly trigonometry beyond a single formula, logarithms in graphs, functions, vectors in figures, and the last parts
+of the longer questions.
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Differentiating and integrating powers and simple composites; the equation of a tangent; stationary points of a

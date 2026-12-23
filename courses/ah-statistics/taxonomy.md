@@ -1,9 +1,9 @@
 # Advanced Higher Statistics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
-`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DATA`, `INF`, `TEST`); its skills are the `SKILLS` topics it also tests,
@@ -78,33 +78,6 @@ Bivariate data: `S-sums`, `correlation-coefficient`, `regression-coefficients`, 
 Test statistics: `z-two-means`, `t-pooled`, `z-two-proportions`, `chi-squared-statistic`, `wilcoxon-normal`, `mann-whitney-normal`, `slope-test`, `correlation-test`
 Tables: `binomial-table`, `poisson-table`, `normal-table`, `normal-percentage-points`, `t-table`, `chi-squared-table`, `wilcoxon-table`, `mann-whitney-table`
 A part needing none of these has an empty list.
-
-## Routine or non-routine — in Advanced Higher Statistics
-Non-routine parts are a minority: about one marked part in eight. Most of each paper is a named procedure carried out
-in a practised way, and the words of a conclusion or an assumption are learnt: a context alone does not make a part
-non-routine. Paper 1's report extract is read closely, but most of its parts ask for practised critique.
-
-Routine (`true`): the standard method, applied as the course practises it.
-- A named test or interval carried out: hypotheses, the statistic, a critical value or p-value, the conclusion in
-  context; the assumptions of that test; a confidence interval; a chi-squared test's expected frequencies, degrees of
-  freedom and pooling of small cells; a control chart's limits and a Western Electric rule; a least squares line, the
-  correlation coefficient, a residual, a prediction interval.
-- A distribution's probability by table or formula, the mean and variance of a discrete random variable, the laws of
-  expectation and variance, a normal approximation with its continuity correction, conditional probability with a tree
-  or a Bayes' calculation.
-- The steps such a procedure always takes: a one- or two-tailed choice from the wording, the continuity correction, the
-  pooled estimate, stating the distribution with its parameters.
-- Practised words: outliers, a sampling method's name and meaning, what a residual plot shows, why the central limit
-  theorem applies, what a prediction interval means, a comment on extrapolation.
-
-Non-routine (`false`): the part asks for more than the procedure applied as practised.
-- The test or method is the candidate's to choose among several with reasons, the question not naming it, in an
-  unusual setting; or an assumption must be reasoned from the data rather than stated.
-- A procedure in an unfamiliar form: a sample size from a required interval width, a distribution's parameter found
-  from a given probability, a combination of independent variables built from a description, a test on a statistic
-  worked backwards.
-- A critique of a report's method or conclusion that goes beyond the practised flaws, or an analysis that brings
-  several parts of the question together.
 
 ## Challenging — in Advanced Higher Statistics
 The reports name nearly every part and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a few" (under

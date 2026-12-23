@@ -1,9 +1,9 @@
 # Advanced Higher Computing Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-computing family's (`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is
-classified. Computing has no relationships sheet: every part's relationships are `[]`. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the computing
+family's (`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is classified.
+Computing has no relationships sheet: every part's relationships are `[]`. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test, from the three areas of study (`SDD`, `DDD`, `WDD`); its skills are the
@@ -125,13 +125,12 @@ methodologies, big data and the legal, ethical, social and environmental implica
 - `WDD.sessions` — Sessions (session_start and session_destroy, $_SESSION variables: data kept across three or more pages, a login and the logged-in user's details, a value from one page shown or used in a query on a later one; why $_GET or $_POST is enough between two pages)
 
 ### SKILLS — Analysis, testing and evaluation
-Cross-cutting: the specification's analysis, testing and evaluation, set out once for all three areas and asked in
-every section (the question paper brief: analysis 3–8, testing 2–8 and evaluation 0–5 of the 55 marks, beside design
-and implementation). A part on one of them usually tests nothing else and takes it as its topic too; a part whose marks
-test an area's content beside it has both (the impact of a data dictionary's types on testing, 2026 Q6(a)). Design and
-implementation are each area's content and have no skills code; neither has problem solving, which the routine label
-measures, nor integration, which the part's topic shows (an HTML form in Section 2 is `WDD`'s, an SQL query in
-Section 3 `DDD`'s).
+Cross-cutting: the specification's analysis, testing and evaluation, set out once for all three areas and asked in every
+section (the question paper brief: analysis 3–8, testing 2–8 and evaluation 0–5 of the 55 marks, beside design and
+implementation). A part on one of them usually tests nothing else and takes it as its topic too; a part whose marks test
+an area's content beside it has both (the impact of a data dictionary's types on testing, 2026 Q6(a)). Design and
+implementation are each area's content and have no skills code; neither has problem solving, nor integration, which the
+part's topic shows (an HTML form in Section 2 is `WDD`'s, an SQL query in Section 3 `DDD`'s).
 - `SKILLS.requirements` — Requirements (a problem's purpose, inputs, processes and outputs; end-user and functional requirements told apart and stated for a scenario, functional ones about its processing and data; scope, boundaries and constraints; requirement specifications)
 - `SKILLS.feasibility` — Feasibility studies and user surveys (economic, time, legal and technical feasibility: the type a scenario shows, named and justified, and why one must be considered before development; user surveys: their uses at analysis, their benefits to developers and to users)
 - `SKILLS.planning` — Project planning (scheduling, resources and Gantt charts: a Gantt chart drawn with durations and concurrent tasks, or claims about its use for efficiency, deadlines and resources judged from the chart shown)
@@ -162,146 +161,23 @@ testing with stubs and drivers (2017 Q3(c)); usability testing with a test case 
 users, the current course's end-user testing (2019 Q3(d)); perfective and adaptive maintenance (2018 Q3(e)(i), 2019
 Q4(f)); two interface designs judged for a smartphone, an evaluation of usability (2016 Q1(b)(i)).
 
-## Routine or non-routine — in Advanced Higher Computing Science
-The three Computing Science courses (National 5, Higher, Advanced Higher) apply one principle, the bank's rule in
-`fields.md`. Whatever a kind of question needs every time it is set is routine, and a learnt answer is routine however
-demanding it is to learn: writing, designing or tracing a standard algorithm the course teaches, applied in the
-question's context, is routine however many marks the part carries and however many candidates lose marks on it, as a
-long calculation the question leads the candidate through is routine in the sciences. A part is non-routine when the
-candidate must devise logic the course does not teach as a whole: two standard algorithms combined in one loop or one
-query; a condition, a data structure or a step particular to this question that the question does not lead to; an unseen
-problem-solving task, one whose process the course has not taught; a judgement weighing several effects (a performance
-or a security trade-off reasoned from the scenario); reasoning about given code or a design that needs a step beyond
-tracing it, to find a logic error or what an output shows. An explanation of learnt content stays routine, applied to
-the question's context or not. Where a report states a part's intent, it decides: a part it calls an 'A' discriminator
-or an 'A'-level question, designed or intended to be challenging, testing the A grade criteria, or an unseen task is
-non-routine; a part it calls a 'C'-level question, or whose marks proved less accessible to grade C candidates than
-intended, is routine. That a higher-tariff part mixes 'C' and 'A' marks, that a report calls it problem solving where it
-applies a standard algorithm, or that few candidates gain its full marks does not by itself make it non-routine, and
-neither does a new context: every question sets one.
-
-Advanced Higher's standard algorithms are binary search, insertion sort and bubble sort, on arrays of records, 2-D
-arrays and arrays of objects, with Higher's (linear search, minimum and maximum, count occurrences, running totals,
-input validation) on the same structures; linked lists, classes and objects, inheritance and polymorphism, a database
-reached from a program or from PHP, and sessions are taught as wholes too, as the CfE course's stacks and queues,
-recursion and quicksort were for it. The specification puts about 30% of the question paper's marks at grade A ("'A'
-type (primarily in context-based questions)") and about 50% at grade C, and describes the paper: each section begins
-with short stand-alone questions, "predominantly 'C' mark questions … in a simple and/or familiar context", followed by
-"more challenging, context-based questions with multiple subparts" with both kinds of mark, some "designed to be more
-challenging and feature higher-order Advanced Higher concepts, such as the integration of technologies or understanding
-and/or designing solutions to complex, unfamiliar problems". The reports say the same every year ("the C-level questions
-at the start of each section … before tackling the more demanding problem-solving questions that followed") and name the
-unseen ones: "problem-solving questions with challenging, unseen programming tasks" (2022 Q5(a)(iii), (b), (c)),
-questions that "required them to design algorithms for unseen tasks and processes" (2023 Q5(a)(i), (a)(iii), (b); 2024
-Q6). So non-routine parts are mostly the designs and code for an unseen process in Section 1's last question, with a few
-steps or insights particular to a question: about a seventh of the 55 marks a candidate sits on the 2022–2026 papers,
-from 2 (2026) to 13 (2023, about a quarter: its three named unseen designs), 11 in 2022 and 6–8 in 2024 and 2025, and
-about 5 of 60 on the 2017 and 2018 CfE papers, fewer on 2016's and 2019's. Most of the other grade A marks are in long
-tasks the course practises (a standard algorithm written in full on an Advanced Higher structure, an entity-relationship
-diagram, a class explained in its terms, the integration of technologies the specification lists), which stay routine.
-Every question has a new scenario (a game, a booking system, a sensor network): a scenario alone does not make a part
-non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every time
-it is set is routine, even when the question does not point it out and many candidates miss it.
-- Terms and explanations the course teaches, applied to the question's scenario as it asks ("by referring to the UML
-  class diagram", "with reference to the use case diagram"): single and double linked lists, nodes, head and pointers;
-  class, object, instantiation, constructor, encapsulation, inheritance, overriding, polymorphism; strong and weak
-  entities, participation, cardinality, surrogate keys; media queries; sessions and why a login needs them; the types of
-  feasibility, testing and maintenance; include and extend; personas and test cases. A learnt answer is routine however
-  exactly it must be worded.
-- Standard algorithms and structures worked by hand: an insertion sort's iteration or a bubble sort's pass or steps
-  (2022 Q3, 2026 Q1(b)), an insertion sort's trace table (2026 Q3(c)), a binary search's comparisons for a target and
-  the most it needs (2024 Q1, 2025 Q2(b)), why a list cannot be searched (2022 Q2(b)), a linked list's pointers and head
-  after an addition, a removal or a sort (2023 Q2(b), 2024 Q2); the output of given code or of a query on given data
-  (2024 Q5(b)(ii), Q8(f); 2026 Q3(a)(ii)).
-- The standard algorithms written, completed or designed on an Advanced Higher structure, in ascending or descending
-  order, however many marks: binary search with its complex condition, insertion sort with its complex condition and its
-  moves, bubble sort with its swapped flag, on an array of records by a field (2023 Q5(a)(ii), 2024 Q6(b)(i)), a 2-D
-  array by a column, moving whole rows (2025 Q4(b)(i)), or an array of objects through its getters (2023 Q4(c)(ii), 2024
-  Q5(d), 2025 Q3(f), with the top three displayed after); a given design's errors corrected (2025 Q2(c)). The reports
-  ask centres to practise them on every Advanced Higher structure (2024, 2025): however long, routine.
-- A Higher standard algorithm (a count, a total or an average, a maximum, a linear search) applied to an Advanced Higher
-  structure as the question specifies: the planes due a service counted through a method (2022 Q4(d)(iii),
-  "problem-solving" the report calls it, solved "by applying standard algorithms to arrays of objects", a kind it asks
-  centres to keep practising), an average value for a town (2018 Q3(d)), a month's expenses totalled (2019 Q1(d)(ii)), a
-  player found on a board (2026 Q4(d)(i)), the first unsold seat found in a 2-D array of records and priced by its row
-  (2019 Q4(d)); a small design that follows given rules step by step (points by finishing place, 2025 Q10(b)(iii); a
-  ladder's pointer followed, 2026 Q4(d)(iii); a bounce back from the last square, 2026 Q4(d)(ii); query results
-  processed by a salon's rules, 2026 Q8(d)(i)).
-- Declarations and definitions: a 2-D array with its dimensions and type, a record structure, an array of records or of
-  objects, a class's or a subclass's first line, a method using the class's properties (2023 Q4(b)), an override (2026
-  Q3(b)(i)), an object instantiated, an element assigned; and the steps such code always takes, pointed out or not: the
-  data type stated (the reports ask for it every year), getters for private properties, the array's size, indexes from
-  zero.
-- Object-oriented code read as the course teaches: an instantiation's effect and the values its constructor assigns,
-  defaults included; a method call's effect; why a private property cannot be set directly; overriding in given code;
-  why a superclass array can hold subclass objects and why its element cannot call a subclass's method (2024 Q5(c)(ii),
-  2025 Q3(c) and (e)(i), 2026 Q3(b)(ii): the reports teach it since 2024); a class diagram completed from a description
-  (2026 Q3(d)).
-- Database design and SQL: an entity-relationship diagram from the scenario's rules or an entity-occurrence diagram;
-  strong and weak entities; a key's problem and a surrogate key's benefits; a data dictionary; CREATE TABLE with its
-  constraints, or a faulty one corrected (2022 Q6); a query design completed; queries using the Advanced Higher operator
-  the stated condition calls for (BETWEEN for a range of dates, IN for a list, ANY, IN or EXISTS with a subquery, NOT
-  EXISTS for customers absent from one), HAVING for a condition on groups, written, completed or explained; a WHERE
-  clause rewritten with them (2023 Q7(d)); INSERT, UPDATE and DELETE.
-- Web: a media query explained or a layout adapted for print (2022 Q11(e), 2025 Q9(a)); forms with their action, method,
-  names and values, a drop-down list (2023 Q10(c)(i)); $_GET and $_POST; mysqli_connect with given details,
-  mysqli_query, mysqli_fetch_array, mysqli_num_rows, die and mysqli_close in their usual pattern, and errors in them
-  found (2024 Q11(e)(ii)); table rows echoed; sessions explained for a login or for data kept across pages (2022 Q10,
-  2024 Q11(d)(i), 2025 Q10(a)(i)); a server-side design's missing step (2024 Q11(c)(i)) or its purpose (2024 Q11(f)(i)).
-- Analysis, testing and evaluation: requirements stated for a scenario; the feasibility a scenario shows, with a reason;
-  user surveys' uses; a use case diagram drawn from a description or its errors found; a Gantt chart drawn or judged;
-  the testing a scenario shows and how personas and test cases are used; why integrative testing is needed; the evidence
-  that a sort works; a maintenance type with its reason; fitness for purpose judged from the evidence given.
-- The integration the specification lists for each option, done as the course teaches it: a form's action and method or
-  its submit button in the database section (2024 Q8(g), 2025 Q7(d)(i)), an INSERT, UPDATE or COUNT query in the web
-  section (2024 Q11(c)(iii), 2025 Q10(b)(v), 2026 Q8(d)(ii)), a database table read into an array of records by a
-  program (2024 Q6(a)), a choice made on the first of three pages shown on the third through a session (2023
-  Q10(c)(ii)), a drop-down list's options generated from a query's results (2023 Q10(c)(iv)).
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A design or code for an unseen process: several steps the candidate must devise, or standard algorithms combined in
-  one loop, beyond one standard algorithm applied as the question directs or the obvious use of its result. The reports'
-  "unseen tasks": six robots placed at random empty cells (2022 Q5(a)(iii)), a player moved up the board (2022 Q5(b)), a
-  robot's move with its collisions and captures (2022 Q5(c)), the unique local authorities extracted (2023 Q5(a)(i)), a
-  rounded average for each authority (2023 Q5(a)(iii)), four searches driving a bar chart of asterisks (2023 Q5(b)),
-  rows moved down an array of records to make room (2024 Q6(b)(ii)), each new reading matched with the previous one for
-  a percentage fall (2024 Q6(b)(iii)); and like them, earthquake clusters counted (2025 Q4(c)) and positions numbered
-  along a board that turns at each row (2026 Q4(c)(ii)); in the CfE papers, 40 random numbers each used exactly ten
-  times (2017 Q4(b)), tickets allocated at random to between 3997 and 4000 (2018 Q4(c)).
-- A step or an insight particular to the question that it does not lead the candidate to: why the superclass of three
-  order types needs no constructor (2025 Q3(a)), how an extra item could still be added to the order (2025 Q3(e)(ii)),
-  why the competitors are sorted in ascending order of time (2025 Q10(b)(i)), a loop's index that may not be an existing
-  climber's ID (2024 Q11(f)(ii)).
-
-The older course is the CfE AH (2016–2019); a part is judged against the course it was set for: its stacks and queues,
-recursion and the call stack, quicksort, threads and the implications of computing were routine for it, as were its
-standard algorithms on records, 2-D arrays and objects (2016 Q4(a)(ii), 2017 Q3(b), 2018 Q1(d) and Q4(b)). For a part
-these lists leave borderline, the reports (2022–2025) find that most or many candidates manage a standard algorithm
-traced or completed, a design with one missing step, a connection from given details, a session explained and a course
-term applied; most gain only some of the marks of an unseen design ("statistical evidence shows that most candidates
-receive partial marks", 2023, 2024), and only some or a few manage, year after year, reasoning particular to the
-question's code. The integration the specification lists (data carried across several pages in a session, query results
-turned into HTML) is not borderline: it is routine, though only some or a few manage it (Challenging, below).
-
 ## Challenging — in Advanced Higher Computing Science
-Most of the parts the reports find challenging are routine: a course term that must be exact (double linked list,
-final testing, adaptive maintenance), a standard algorithm written in full, object-oriented code tied to the class
-diagram, the Advanced Higher SQL operator a condition needs, the mysqli function a step needs; and some non-routine
-parts are not challenging. The reports (2022–2025; courses/ah-computing-science/reports/; part by part:
-course_reports.json, tools/reports.py) comment on most parts of each paper, naming 10–22 a year that only some or a
-few candidates managed and 10–24 that most or many managed, a question both options share counted in each. They define
-"most" as over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%, and they also say what
-many or most "failed to" or "did not" do: "many failed" leaves under half who did, "most did not" under 30%; both are
-challenging. A part's band is for its full marks: "most identified the use of BETWEEN, and some … HAVING" of a 2-mark
-part (2022 Q8(c)) makes it challenging; a comment only on partial marks ("most candidates were able to achieve marks
-for answers that were partially correct", the long designs) leaves it to its kind, as does a part they do not name. A
-part praised under one heading can be faulted under another (2025 Q3(b): many used the right terms, only a few said
-why the inherited method was changed): the lower band holds. They judge whole papers too ("some were more demanding
-than intended", 2022; the integrated questions, 2024), boundaries adjusted. The schemes print no item statistics. There
-are no reports for 2016–2019 to be had (the CfE reports are on the Wayback Machine only, offline when looked for in
-October 2026) and none yet for 2026: those papers' labels rest on the kinds below.
+Most of the parts the reports find challenging are standard: a course term that must be exact (double linked list, final
+testing, adaptive maintenance), a standard algorithm written in full, object-oriented code tied to the class diagram,
+the Advanced Higher SQL operator a condition needs, the mysqli function a step needs; and some unfamiliar parts are not
+challenging. The reports (2022–2025; courses/ah-computing-science/reports/; part by part: course_reports.json,
+tools/reports.py) comment on most parts of each paper, naming 10–22 a year that only some or a few candidates managed
+and 10–24 that most or many managed, a question both options share counted in each. They define "most" as over 70% (70%
+or more from 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%, and they also say what many or most "failed to" or
+"did not" do: "many failed" leaves under half who did, "most did not" under 30%; both are challenging. A part's band is
+for its full marks: "most identified the use of BETWEEN, and some … HAVING" of a 2-mark part (2022 Q8(c)) makes it
+challenging; a comment only on partial marks ("most candidates were able to achieve marks for answers that were
+partially correct", the long designs) leaves it to its kind, as does a part they do not name. A part praised under one
+heading can be faulted under another (2025 Q3(b): many used the right terms, only a few said why the inherited method
+was changed): the lower band holds. They judge whole papers too ("some were more demanding than intended", 2022; the
+integrated questions, 2024), boundaries adjusted. The schemes print no item statistics. There are no reports for
+2016–2019 to be had (the CfE reports are on the Wayback Machine only, offline when looked for in October 2026) and none
+yet for 2026: those papers' labels rest on the kinds below.
 
 Challenging is how candidates did, not what the setters meant: the reports' "more challenging" unseen designs went
 better than the words suggest where they were mostly a standard algorithm (2023 Q5(b): most gained the binary search's
@@ -373,7 +249,7 @@ Challenging (`true`): the kinds of task and the traps only some or a few manage,
   field), on a 2-D array in descending order (2025 Q4(b)(i): a bubble sort for an insertion sort, ascending order,
   wrong indexing or iterations); a binary search's three comparisons (2024 Q1, many did not); a sorted linked list's
   head (2024 Q2(a), many did not).
-- Unseen designs and code (the non-routine designs above): most candidates gain some marks, few a complete solution,
+- Unseen designs and code (designs unlike the standard ones): most candidates gain some marks, few a complete solution,
   every year (2022 Q5(a)(iii), (b) and (c); 2023 Q5(a)(i) and (a)(iii); 2024 Q6(b)(ii) and (iii); 2025 Q4(c)).
 - Databases:
   - an entity-relationship diagram with every participation right (2022 Q8(b), very few full marks), though many

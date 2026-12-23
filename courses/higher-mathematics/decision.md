@@ -79,7 +79,7 @@ When a paper leaves out the parts a part depends on, it prints a sentence in the
 
 CHALLENGING
 
-A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. Challenging is separate from routine: a routine closed-interval check or graph sketch can be challenging, and a long standard procedure isn't.
+A part is challenging when fewer than half of a typical year's candidates would gain its marks: the course reports' "some" or "a few" candidates. Decide from the kind of task and the traps its marks turn on, not from length, marks, or an unusual setting. A standard closed-interval check or graph sketch can be challenging, and a long standard procedure isn't.
 
 Usually not challenging:
 - Standard practised procedures: differentiating and integrating powers of x (negative/fractional included), tangents, cubic stationary points, standard areas above the x-axis, optimisation Part 2 once the function is given, completing the square, discriminant conditions (including their quadratic inequality), synthetic division and factorising cubics, composite and inverse functions, single log/exponential evaluations, given recurrence relations and limits, single graph transformations, straight-line equations (medians, altitudes, bisectors, intersections), standard circle centre/radius/tangent/intersection, single addition-formula/wave-function/double-angle quadratic trig equations, scalar product, and labelled 2D vector pathways.

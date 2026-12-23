@@ -16,7 +16,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -31,7 +30,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -48,7 +46,6 @@
      "b.i"
     ],
     "given": "The moment of inertia of the flywheel is 0·72 kg m². The angular acceleration of the flywheel after the string leaves it is −1·6 rad s⁻².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -60,7 +57,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -74,7 +70,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -91,7 +86,6 @@
      "d.i"
     ],
     "given": "The moment of inertia of the KERS flywheel is 0·19 kg m².",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -113,7 +107,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -125,7 +118,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -139,7 +131,6 @@
      "b.i"
     ],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -151,7 +142,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -175,7 +165,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -191,7 +180,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -213,7 +201,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -235,7 +222,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -251,7 +237,6 @@
      "a.i"
     ],
     "given": "The luminosity of Gliese 725 B is 3·9 × 10²⁴ W.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -267,7 +252,6 @@
      "a.ii"
     ],
     "given": "The radius of Gliese 725 B, 3 × 10⁸ m, was calculated from the luminosity and temperature read from the logarithmic scales of Figure 5A.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -281,7 +265,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -296,7 +279,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -310,7 +292,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -332,7 +313,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -348,7 +328,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -360,7 +339,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -375,7 +353,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -391,7 +368,6 @@
      "b.i"
     ],
     "given": "The angular frequency of the oscillation is 12·6 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -403,7 +379,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -429,7 +404,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -443,7 +417,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -457,7 +430,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -479,7 +451,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -493,7 +464,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -512,7 +482,6 @@
      "a.ii"
     ],
     "given": "The wavelength of the light from the source is 6·5 × 10⁻⁷ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -528,7 +497,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -550,7 +518,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -565,7 +532,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -577,7 +543,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -592,7 +557,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -604,7 +568,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -620,7 +583,6 @@
      "a.ii"
     ],
     "given": "The radius of the path of a proton moving with speed v in a magnetic field of induction B is given by r = 1·05 × 10⁻⁸ v/B.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -642,7 +604,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -659,7 +620,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -675,7 +635,6 @@
      "a.ii"
     ],
     "given": "The electric field strength between the plates is 25 000 V m⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -689,7 +648,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -704,7 +662,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -726,7 +683,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -750,7 +706,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -764,7 +719,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -776,7 +730,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -790,7 +743,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -802,7 +754,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -818,7 +769,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -834,7 +784,6 @@
      "c.i"
     ],
     "given": "At the frequency f0 at which the impedance of the circuit is a minimum, f0 = 1/(2π√(LC)).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -850,7 +799,6 @@
      "c.i"
     ],
     "given": "At the frequency f0 at which the impedance of the circuit is a minimum, the inductive and capacitive reactances are equal.",
-    "routine": true,
     "challenging": false
    }
   ],

@@ -1,7 +1,6 @@
 # Higher Environmental Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and what challenging looks like in it (routine is not
-labelled: `unlabelled` in its course.json, its marks mostly Describe, Explain, Discuss and Justify). The fields
+The course's own vocabulary for the classification: its topics and what challenging looks like in it. The fields
 themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
 (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. The
 course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.

@@ -14,7 +14,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -28,7 +27,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -42,7 +40,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -67,7 +64,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -81,7 +77,6 @@
      "a.i"
     ],
     "given": "The completed activity network diagram shows the precedence arrows for stages A and C to I.",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -98,7 +93,6 @@
      "a.ii"
     ],
     "given": "The float of stages A, D, F, H and J is zero; the other stages have positive float.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -110,7 +104,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -135,7 +128,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -157,7 +149,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -172,7 +163,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -188,7 +178,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -216,7 +205,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -240,7 +228,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -256,7 +243,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -281,7 +267,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -298,7 +283,6 @@
      "a"
     ],
     "given": "The reaction at A is 500 kN.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -320,7 +304,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false,
     "fixed": [
      "challenging"
@@ -340,7 +323,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -352,7 +334,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -369,7 +350,6 @@
      "c.i"
     ],
     "given": "The equation for the output of the first integrator is V2 = -2t.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -385,7 +365,6 @@
      "c.ii"
     ],
     "given": "The equation for V3 in terms of time, t, is V3 = 0.61t² (V3 = 20t²/33).",
-    "routine": true,
     "challenging": true
    },
    {
@@ -402,7 +381,6 @@
      "c.i"
     ],
     "given": "The output of the first integrator is V2 = -2t.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -414,7 +392,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -426,7 +403,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -450,7 +426,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -467,7 +442,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -483,7 +457,6 @@
      "b"
     ],
     "given": "The deflection at the point where the point load acts is given by δ = FL³/(24EI).",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -500,7 +473,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -516,7 +488,6 @@
      "d.i"
     ],
     "given": "The resolution of the ADC is 2.49 mV.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -528,7 +499,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -544,7 +514,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

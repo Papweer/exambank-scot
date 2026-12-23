@@ -14,7 +14,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -36,7 +35,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -60,7 +58,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -84,7 +81,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -106,7 +102,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -128,7 +123,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -154,7 +148,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -181,7 +174,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -203,7 +195,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -217,7 +208,6 @@
      "a"
     ],
     "given": "The minimum total cost of the computer system, buying each item from the cheapest retailer, is £360.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -241,7 +231,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -255,7 +244,6 @@
      "a"
     ],
     "given": "The area of the floor in the hotel's function room is 237·12 m².",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -277,7 +265,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -291,7 +278,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -313,7 +299,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -327,7 +312,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -349,7 +333,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -361,7 +344,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -378,7 +360,6 @@
      "b"
     ],
     "given": "The estimate for the replacement slates is £1100. The labour costs are £836.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -400,7 +381,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -414,7 +394,6 @@
      "a"
     ],
     "given": "The scale drawing shows the seaplane's outward route: 5·1 cm on a bearing of 050°, then 10·2 cm on a bearing of 190°.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -428,7 +407,6 @@
      "b"
     ],
     "given": "The distance of the airport from the seaplane is 142 miles.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -450,7 +428,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -464,7 +441,6 @@
      "a.i"
     ],
     "given": "The median of the weekly takings is £17·50, the lower quartile is £9·50 and the upper quartile is £21. The lowest takings are £5 and the highest are £34.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -476,7 +452,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -492,7 +467,6 @@
      "b.i"
     ],
     "given": "The mean monthly profit is £20.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -509,7 +483,6 @@
      "b.ii"
     ],
     "given": "The mean monthly profit is £20 and the standard deviation is £3·16.",
-    "routine": true,
     "challenging": true
    },
    {
@@ -525,7 +498,6 @@
      "b.i"
     ],
     "given": "The mean monthly profit is £20.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -549,7 +521,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -565,7 +536,6 @@
      "a"
     ],
     "given": "Cheryl's mean score, after discarding the highest and lowest raw scores, is 8·6.",
-    "routine": false,
     "challenging": true
    },
    {
@@ -579,7 +549,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    },
    {
@@ -595,7 +564,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],

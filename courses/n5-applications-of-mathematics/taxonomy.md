@@ -1,9 +1,9 @@
 # National 5 Applications of Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
-`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`NUM`, `FIN`, `STAT`, `MEAS`, `GEO`, `DATA`); its skills are the `SKILLS`
@@ -93,30 +93,6 @@ Volumes: `volume-of-cylinder`, `volume-of-prism`, `volume-of-cone`, `volume-of-s
 Statistics: `standard-deviation` (either form)
 Gradient: `gradient`
 A part needing none of these has an empty list.
-
-## Routine or non-routine — in National 5 Applications of Mathematics
-Non-routine parts are few, about one marked part in twenty, and a paper can have none: most of them are the end of a
-long question or a decision the question leaves open. The whole course is real-life contexts: a context alone never makes a part non-routine, nor does
-a long multi-stage task of a kind the course practises. The reports name each question by its skill ("critical path",
-"calculating net pay").
-
-Routine (`true`): the standard method, applied as the course practises it.
-- A task of a practised kind, however long: gross and net pay, National Insurance and income tax from a table, commission,
-  a budget, a best deal from three products, a loan's total, compound interest, a multi-stage currency conversion, a
-  precedence table and critical path, a time plan across time zones, a container packing, a navigation course by
-  bearings and scale, a tolerance's limits, a gradient against a limit, a composite shape's area, a standard deviation
-  and a comparison of two sets, a boxplot or line of best fit, a probability read from a table.
-- The steps such a task always takes, pointed out or not: rounding up to whole items, converting a unit, a decision
-  stated with its reason, the units of the answer.
-- A question broken into steps, each routine however long the whole.
-
-Non-routine (`false`): the part asks for more than the practised task.
-- The candidate must find the way: the question gives no steps, and the stages are the candidate's to choose (working
-  backwards from a net pay to a gross, a material's quantity from several rates with a wastage, a schedule whose start
-  time is to be found).
-- A familiar task in an unfamiliar form: an interest calculation worked backwards, an inverse proportion hidden in a
-  story, a solid whose fractional part must be seen.
-- A decision with several conditions to check that the question does not list.
 
 ## Challenging — in National 5 Applications of Mathematics
 The reports from 2022 name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a

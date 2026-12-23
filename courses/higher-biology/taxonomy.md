@@ -1,10 +1,10 @@
 # Higher Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The topics follow the key areas of the course specification (valid from 2026–27);
-the course has no relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
+(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
+codes exactly. The topics follow the key areas of the course specification (valid from 2026–27); the course has no
+relationships sheet, so no relationships are asked for.
 
 ## Topics
 A part's topic is the content its marks test (`DNA`, `MET`, `SUS`); its skills are the `SKILLS` topics it also tests,
@@ -71,45 +71,10 @@ migration, growth phases, recombinant yeast, field trials, F1 hybrids, animal we
 habitat corridors, invasive species. A context the paper explains is on the course when the answer needs only course
 content and the question's information.
 
-## Routine or non-routine — in Higher Biology
-Non-routine parts come to about a tenth of a paper's marks: the parts that need a step, an insight or a line of
-reasoning of their own. The question paper brief puts grade A marks at about a quarter, and applying knowledge to new
-situations and the skills at a large share, but most of that is the practised kind every paper sets. A learnt
-answer, method or extended response stays routine in a new context. Paper 1's (Section 1's) multiple-choice
-questions are cited "P1 Q…", Paper 2's parts by their numbers.
-
-Routine (`true`): the standard task, done as the course practises it, whether or not many candidates manage it.
-- Recall of the specification's terms and processes: the structure of DNA, replication and PCR, transcription,
-  splicing and translation, the types of mutation, selection types, speciation, the three domains, glycolysis, the
-  citric acid cycle and the electron transport chain, fermentation, inhibition, the circulations, conformers and
-  regulators, thermoregulation, dormancy and migration, growth phases, recombinant DNA's enzymes and vectors, the
-  light reactions and the Calvin cycle, breeding, pesticides' problems, welfare indicators, parasitism, kin selection,
-  primate behaviour, the components of biodiversity and its threats.
-- The extended responses ("Write notes on", "Describe", "Explain", "Give an account of"), however long: they ask for
-  the specification's content and are marked by points.
-- Standard explanations: why a mutation changes a protein, why inhibitors slow a reaction and how substrate
-  concentration affects each kind, why regulators have higher metabolic costs, why F1 hybrids are not bred together,
-  why invasive species spread.
-- Data and numeracy in the usual forms: values read from a graph or table, a trend described with values, an average,
-  percentage, percentage change or ratio, the number of DNA molecules after n PCR cycles, a doubling time, a graph
-  drawn.
-- Experimental design in the usual forms: the independent variable, variables to control, a control, why repeat,
-  validity and reliability, a source of error.
-
-Non-routine (`false`): reasoning the course does not practise as a set task.
-- Applying content to an unfamiliar situation with a step of its own: predicting the effect of a change on a pathway
-  the question introduces, explaining an unexpected experimental result, linking two key areas the question does not
-  link, interpreting a novel diagram (a pathway with several inhibitors, a phylogenetic tree read for an unusual
-  relationship).
-- Data needing insight: combining two graphs or data sets for one conclusion, a calculation whose route the question
-  does not give, a graph whose quantity is the reverse of the usual one.
-- A design point beyond the standard list: why a specific step of an unfamiliar method was done, a limitation of a
-  conclusion that needs thought about the method.
-
 ## Challenging — in Higher Biology
 A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
 courses/higher-biology/reports/; part by part) define "most" as over 70%, "many" 50–69%, "some" 25–49%, "a few" under
-25%; the item statistics measure Paper 1 and, from 2022, Paper 2. Most challenging parts are routine tasks.
+25%; the item statistics measure Paper 1 and, from 2022, Paper 2. Most challenging parts are standard tasks.
 
 Challenging (`true`), typically:
 - Experimental design and evaluation: why a particular step or control was used, how to improve validity, the

@@ -1,9 +1,9 @@
 # Advanced Higher Physics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
-look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
+it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
+the sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`ROT`, `QW`, `EM`); its skills are the `SKILLS` topics it also tests,
@@ -101,105 +101,6 @@ Methods: `differentiation` (incl. the sheet's standard derivatives of sin ax and
 `given-relationship` (a relationship supplied in the question)
 Use `[]` for pure recall/explanation questions.
 
-## Routine or non-routine — in Advanced Higher Physics
-Non-routine parts come to about a fifth of a paper's marks at most: the open-ended questions (two a paper of 3 marks
-each from the Revised AH on; the old AH had none) and the parts that need a step, an insight or reasoning of their own.
-The demanding answers candidates learn stay routine: the prose reports (2016–2019) say the setters meant tasks such as
-the forces on a sphere in a vertical circle, a star placed on an H-R diagram from its luminosity and radius, the
-uncertainty principle's implications and a moment of inertia's fall explained by mass moving towards the axis to be
-straightforward, though many candidates got them wrong. Unfamiliar contexts are the rule at Advanced Higher (wind
-turbines, pulsars, spacecraft, paint mixers): a context alone does not make a part non-routine.
-
-Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
-time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Recall: state, name or define a definition, a principle or a classification the course teaches as a fact (SHM,
-  gravitational and electrical potential, field strength, escape velocity, moment of inertia, the conservation of
-  angular momentum, the equivalence principle, the Schwarzschild radius, the uncertainty principle, quantum
-  tunnelling, the time constant, inductance and back EMF, capacitive and inductive reactance, ferromagnetism,
-  plane-polarised light, coherence, the electronvolt); name the proton–proton chain or its particles, the ultraviolet
-  catastrophe, a type of star or of damping; identify a star on an H-R diagram; state an assumption the course's
-  model makes (a star as a black body, no energy lost).
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation of a kind
-  the papers use again and again: differentiating or integrating a given velocity to find an acceleration or a
-  displacement (every paper's first question), the angular equations of motion, revolutions per minute in rad s⁻¹,
-  centripetal acceleration and force, a moment of inertia from the sheet's shapes (several parts added), torque and
-  τ = Iα with a frictional torque, conservation of angular momentum, rotational and translational kinetic energy (a
-  body rolling down a slope, a falling mass turning a flywheel), potential and kinetic energy equated (a release height
-  from a maximum speed), circular orbits (a speed, a period, a central mass),
-  gravitational potential and potential energy and their change between orbits, escape velocity, the Schwarzschild
-  radius, luminosity, apparent brightness, radius, surface temperature and distance, photon energy, the Bohr model's
-  angular momentum, the de Broglie wavelength, minimum uncertainties from the uncertainty principle, a charged
-  particle in a magnetic field (the force, the radius, period and pitch of its path), SHM (angular frequency, maximum
-  speed and acceleration, energy, a spring constant, a period), the travelling-wave equation (frequency, wavelength,
-  speed, phase difference), a wave's amplitude from its energy, optical path difference, thin films, wedges and
-  non-reflecting coatings, Young's slits, Brewster's angle, Coulomb's law and the field and potential of point
-  charges, uniform electric fields and charged particles moving in them, the magnetic induction of a wire and the
-  force on a wire, the time constant, reactances, back EMF and the energy in an inductor, the speed of light from ε0
-  and μ0, combining uncertainties. A calculation the question breaks into steps for the candidate is routine however
-  long it is.
-- The steps such a calculation always takes, pointed out or not: an orbit's radius as the body's radius plus the
-  altitude, a distance in light-years or astronomical units or an energy in electronvolts converted, the unbalanced
-  torque as the applied torque less the frictional one, a velocity resolved parallel and perpendicular to a field, a
-  change in potential energy as the final value less the initial one with the signs kept, a value from the data sheet,
-  given information the calculation does not need.
-- "Show that" a given value follows from such a calculation; a derivation the course specifies or practises (the
-  equations of motion by calculus, escape velocity, r = mv/qB from the magnetic force as the centripetal force, v = E/B
-  for a velocity selector, an orbit's period from the gravitational force, showing by calculus that y = A sin ωt
-  satisfies SHM, v = ±ω√(A² − y²) and the SHM energies, d = λ/4n for a coating, n = tan i_p).
-- A relationship given in the question (one not on the relationships sheet) used by substitution, with whatever
-  rearranging and unit conversion it needs: nearly every paper sets several, and the reports find most candidates
-  manage them (2019, 2022–2025).
-- Reading a value, a gradient, an intercept or a tangent from a graph of a kind the course teaches (a time constant
-  from a charging or discharging curve, an initial rate of change of current); a relationship given in the question
-  matched to the gradient of the experimental question's line to find a constant (ε0 from capacitance against 1/d:
-  2016, meant to be straightforward; Young's modulus, g, a moment of inertia); drawing a graph from data with a line of
-  best fit; sketching a graph whose shape the course teaches (displacement, velocity, acceleration or energy in SHM,
-  damped oscillations, a capacitor charging, current growing in an inductor, a world line).
-- An explanation, description or method candidates learn as an answer: the forces on a body moving in a circle named
-  and drawn, why it accelerates at constant speed, why the moment of inertia falls when mass moves towards the axis,
-  the helical path from the velocity's two components, how a stationary wave forms, why a coating is non-reflecting,
-  how polarising sunglasses cut glare, how back EMF arises, why a capacitor passes high frequencies and an inductor low
-  ones, how to test light for polarisation, why many fringe separations or oscillations are measured, which
-  uncertainty dominates.
-- The effect of a change, with its justification, when that answer is itself learnt (a shorter wavelength gives closer
-  fringes, the slits and screen unchanged; a body further from the axis has a greater tangential speed at the same
-  angular velocity; without its iron core an inductor's current rises faster; at the same luminosity a cooler star is
-  larger; a wider spread of photon energies means a shorter lifetime in the excited state).
-
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- An open-ended question ("Using your knowledge of physics, comment on …"): always non-routine.
-- A step or an insight particular to this question that it does not lead the candidate to: a condition to spot
-  (contact lost when the downward acceleration reaches g; a rope's tension zero at the top of a vertical circle when
-  the question has not said so), a quantity to work out that the question neither gives nor names, results to
-  combine that the question has not linked (the separation of two ions from their two radii).
-- Scaling by a relationship without new values: a period when the spring constant doubles (2017, meant as an 'A'
-  question), a radius or a frequency when two quantities change at once.
-- Seeing that a quantity does not change when it seems it should, and why: the speed a velocity selector passes
-  depends on neither charge nor mass, a Hall plate's drift velocity, a capacitor's charging time when the supply
-  voltage is halved, an angular velocity when mass flies off tangentially.
-- Reasoning beyond the model the course teaches: the field strength falling with height, so a bounce goes higher than
-  a constant-g calculation says (2016, meant to be challenging); motion that is no longer SHM; a real black body
-  emitting less than the ideal one.
-- Quantities identified from how they relate, with no values to go on: which of three graphs of one SHM shows the
-  displacement, the velocity and the acceleration, from their phases (2017, an 'A' question).
-- An unfamiliar situation, apparatus, model or analogy where the candidate must decide which physics applies (a
-  rotating space habitat's clocks, a magnetic bottle, a picket-fence analogy for polarisation); a familiar relationship
-  used in an unfamiliar way.
-- A relationship given in the question that must be combined with another relationship or a further step the question
-  does not lead to (the speed after a gravity assist from the gain the given relationship yields: 2025).
-- Evaluating a claim, a conclusion or an experimental design; judging an uncertainty for real apparatus (why a
-  reading uncertainty is larger than half a division: 2016, an 'A' question); why a measured value differs from the
-  stated one; suggesting an improvement, a source of systematic uncertainty or a further investigation for an
-  experiment the course does not teach; interpreting unfamiliar data.
-
-The older courses are the CfE AH (2016–2019) and the Revised AH (2013–2015), whose content is the current course's,
-and the old AH (2007–2015), whose papers drilled relativistic mass and energy, the Doppler effect and charging by
-induction (routine there). For a part these lists leave borderline, the course reports (2016–2019, 2022–2025) find
-that most candidates manage calculus with a given expression, a relationship chosen from the sheet and used, a "show
-that", a given relationship substituted and the uncertainty in a product or quotient. Only some or a few manage a
-justification that needs more than one learnt link, a step after a standard result that the question does not point
-to (two ions' separation from the radii of their paths) and a source of systematic uncertainty in unfamiliar apparatus.
-
 ## Challenging — in Advanced Higher Physics
 Most Advanced Higher candidates calculate well: the parts fewer than half get right are mostly explanations,
 definitions, sketches and practical work, and a calculation only when it turns on a trap or a step beyond the standard
@@ -209,11 +110,11 @@ whose candidates had done little practical work), so about 30 of a paper's 70 or
 (2016–2019) and 2023's name fewer parts, the same kinds. Built from the course reports for 2016–2019 and 2022–2025
 (courses/ah-physics/reports/).
 
-Challenging is how candidates did, not what the setters meant (that is routine's question): a part meant to be
-demanding can be done well (2016 Q3(b), the field strength falling with height: marks higher than expected; 2017's
-period when the spring constant doubles, meant as an 'A' question, which many got right), and one meant to be
-straightforward done badly (2017's forces on a sphere in a vertical circle and its star placed on the H-R diagram). A
-non-routine part is not challenging for that alone.
+Challenging is how candidates did, not what the setters meant: a part meant to be demanding can be done well (2016
+Q3(b), the field strength falling with height: marks higher than expected; 2017's period when the spring constant
+doubles, meant as an 'A' question, which many got right), and one meant to be straightforward done badly (2017's forces
+on a sphere in a vertical circle and its star placed on the H-R diagram). An unfamiliar part is not challenging for that
+alone.
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Calculus with a given expression: an acceleration by differentiating a given velocity, a displacement by

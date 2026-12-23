@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -26,7 +25,6 @@
      "a"
     ],
     "given": "The monthly effective rate of interest is 2.20% (to 3 significant figures).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -48,7 +46,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -62,7 +59,6 @@
      "a"
     ],
     "given": "The Venn diagram shows 31 students study all three languages, 34 French only, 7 Spanish only, 13 Arabic only, 20 French and Spanish only, 29 Spanish and Arabic only, 32 French and Arabic only, and 14 study no languages.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -84,7 +80,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -98,7 +93,6 @@
      "a"
     ],
     "given": "The earliest start times of the tasks are A 0, B 2, C 2, D 2, E 10, F 26, G 26, H 26, I 40, J 46 hours, with the durations in the table.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -112,7 +106,6 @@
      "a"
     ],
     "given": "The PERT chart has earliest start and latest completion times for every task, from forward and backward scans.",
-    "routine": true,
     "challenging": true,
     "fixed": [
      "challenging"
@@ -130,7 +123,6 @@
      "c"
     ],
     "given": "The critical path is A C F I J and the minimum time to complete the job is 54 hours.",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -172,7 +164,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -184,7 +175,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -238,7 +228,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -252,7 +241,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -274,7 +262,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -286,7 +273,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -298,7 +284,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -315,7 +300,6 @@
      "b.ii"
     ],
     "given": "The expected cost of a delay using only control measure 1 is £33,750, and using only control measure 2 is £23,500.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -365,7 +349,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -377,7 +360,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -393,7 +375,6 @@
      "b"
     ],
     "given": "The rate at which each can is filled is 110 millilitres per second.",
-    "routine": false,
     "challenging": true
    }
   ],

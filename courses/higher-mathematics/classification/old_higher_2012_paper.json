@@ -12,7 +12,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -34,7 +33,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -56,7 +54,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -78,7 +75,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -102,7 +98,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -124,7 +119,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -148,7 +142,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -170,7 +163,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -192,7 +184,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -214,7 +205,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -236,7 +226,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -258,7 +247,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -280,7 +268,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -302,7 +289,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -324,7 +310,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -348,7 +333,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -372,7 +356,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -394,7 +377,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -416,7 +398,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -438,7 +419,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -460,7 +440,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -474,7 +453,6 @@
      "a.iii"
     ],
     "given": "The curve crosses the x-axis at P(−1, 0), Q(2, 0) and R(4, 0).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -498,7 +476,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -512,7 +489,6 @@
      "a"
     ],
     "given": "The expression cos x − √3 sin x can be written in the form k cos(x + a) with k = 2 and a = π/3, that is, 2cos(x + π/3).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -534,7 +510,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -548,7 +523,6 @@
      "a"
     ],
     "given": "The gradient of PQ is -3.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -563,7 +537,6 @@
      "b"
     ],
     "given": "The line ℓ₁ has equation y - 3 = (1/3)(x - 1), which is x - 3y = -8, and the line ℓ₂ has equation y + 2 = -3(x - 1), which is 3x + y = 1.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -580,7 +553,6 @@
      "c"
     ],
     "given": "The midpoint of PQ is (1, 3), and ℓ₁ meets ℓ₂ at the point (-1/2, 5/2).",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -602,7 +574,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -616,7 +587,6 @@
      "a.ii"
     ],
     "given": "The expressions are f(g(x)) = (x + 4)² + 3 and g(f(x)) = x² + 7.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -638,7 +608,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -655,7 +624,6 @@
      "a"
     ],
     "given": "The line 2x – y + 5 = 0 meets the circle x² + y² – 6x – 2y – 30 = 0 at the points P(−3, −1) and Q(1, 7).",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -677,7 +645,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -699,7 +666,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -713,7 +679,6 @@
      "a"
     ],
     "given": "The graph of y = h'(x) is a cubic passing through the origin with negative gradient there, touching the x-axis at (2, 0) where it has a point of inflection.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -738,7 +703,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -752,7 +716,6 @@
      "a.ii"
     ],
     "given": "It is shown that cos ABC = 3/√(2(k²+6k+14)).",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -776,7 +739,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -790,7 +752,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": false,
     "challenging": true
    }
   ],
@@ -812,7 +773,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -826,7 +786,6 @@
      "a"
     ],
     "given": "The x-coordinate of T is $\\dfrac{\\log_{a}9}{\\log_{a}12}$.",
-    "routine": true,
     "challenging": false
    }
   ],

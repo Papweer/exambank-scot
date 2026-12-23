@@ -17,7 +17,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -33,7 +32,6 @@
      "a.i"
     ],
     "given": "The vertical velocity of the shuttle is given by v = 6·2t + 4·1.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -50,7 +48,6 @@
      "a.i"
     ],
     "given": "The vertical velocity of the shuttle is given by v = 6·2t + 4·1.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -62,7 +59,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -74,7 +70,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -90,7 +85,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -106,7 +100,6 @@
      "b.iii"
     ],
     "given": "The escape velocity at the surface of a star of mass M and radius r is given by v = √(2GM/r).",
-    "routine": true,
     "challenging": false
    },
    {
@@ -122,7 +115,6 @@
      "b.iv"
     ],
     "given": "The maximum radius of the black hole is 6·8 × 10³ m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -147,7 +139,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -165,7 +156,6 @@
      "a.i"
     ],
     "given": "At a constant windspeed of 5·8 m s⁻¹ the angular velocity of the anemometer is 28 rad s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -179,7 +169,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -195,7 +184,6 @@
      "b.i"
     ],
     "given": "The moment of inertia of one rod about the axis is 2·1 × 10⁻⁵ kg m².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -212,7 +200,6 @@
      "b.ii"
     ],
     "given": "The angular acceleration of the anemometer during the second test is −2·7 rad s⁻². The total moment of inertia of all the rotating parts is 6·4 × 10⁻⁵ kg m².",
-    "routine": true,
     "challenging": false
    },
    {
@@ -224,7 +211,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -249,7 +235,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -265,7 +250,6 @@
      "a.i"
     ],
     "given": "The displacement, in metres, of the brush head on setting 1 is given by y = 2·1 × 10⁻³ sin 210t.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -280,7 +264,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -296,7 +279,6 @@
      "b"
     ],
     "given": "The amplitude of the oscillation on setting 2 is 1·2 × 10⁻³ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -311,7 +293,6 @@
      "c.i"
     ],
     "given": "The amplitude of the oscillation on setting 2 is 1·2 × 10⁻³ m and the maximum kinetic energy of the particle of toothpaste is 1·1 × 10⁻⁸ J.",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -333,7 +314,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -345,7 +325,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -360,7 +339,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -372,7 +350,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -384,7 +361,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -396,7 +372,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -420,7 +395,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -437,7 +411,6 @@
      "a"
     ],
     "given": "The velocity of the alpha particle is 2·3 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -453,7 +426,6 @@
      "a"
     ],
     "given": "The velocity of the alpha particle is 2·3 × 10⁷ m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -465,7 +437,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -489,7 +460,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -501,7 +471,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -513,7 +482,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -530,7 +498,6 @@
      "a.i"
     ],
     "given": "The steady current in the inductor after the switch is closed is 0·1 A.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -544,7 +511,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -558,7 +524,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -570,7 +535,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -582,7 +546,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    }
   ],
@@ -606,7 +569,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -620,7 +582,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -636,7 +597,6 @@
      "a.ii"
     ],
     "given": "The linear momentum of the electron in this orbit is 2·0 × 10⁻²⁴ kg m s⁻¹.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -648,7 +608,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -660,7 +619,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -684,7 +642,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -696,7 +653,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -710,7 +666,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -732,7 +687,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -746,7 +700,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -764,7 +717,6 @@
      "a.ii"
     ],
     "given": "The thickness of the paper d is found from the wedge fringe separation Δx, the wavelength λ and the length of the glass plate l, using Δx = λl/2d. 10 fringe separations = (6·0 ± 0·5) × 10⁻⁴ m, wavelength λ = 580 nm ± 10 nm, length of glass plate l = (4·0 ± 0·1) × 10⁻² m. The thickness of the paper is 1·9 × 10⁻⁴ m.",
-    "routine": true,
     "challenging": false
    },
    {
@@ -776,7 +728,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": true
    },
    {
@@ -790,7 +741,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -806,7 +756,6 @@
      "b.ii"
     ],
     "given": "The optical path difference produced by the film at position X is 1·16 × 10⁻⁵ m.",
-    "routine": true,
     "challenging": false
    }
   ],
@@ -828,7 +777,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -840,7 +788,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -852,7 +799,6 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    },
    {
@@ -866,7 +812,6 @@
     ],
     "depends_on": [],
     "given": "",
-    "routine": true,
     "challenging": false
    }
   ],

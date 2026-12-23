@@ -1,19 +1,17 @@
 # Higher Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
-labelled here: `unlabelled` in its course.json). The fields themselves are defined for every course in
-`shared/classification/fields.md`, and the kinds of task are the technologies family's
-(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
-the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
-always empty.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
+themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
+family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
+classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
+and skills are always empty.
 
 ## Topics
 A part's topic is the content its marks test (`CAD`, `ILL`, `VIEWS`, `DRAW`, `BUILD`, `DTP`, `TYPES`, `TECH`, `SOC`),
 and a question's unit is the content unit with most of its marks. The course has no `SKILLS` topics: the skills its
 specification names (spatial awareness, visual literacy, interpreting graphics with complex features, creativity) are
-exercised inside every area, what the candidate does with a graphic (draws on it, reads it, describes a process,
-calculates, judges it, explains, recalls) is the part's kind, and planning a solution of one's own is what the routine
-label measures.
+exercised inside every area, and what the candidate does with a graphic (draws on it, reads it, describes a process,
+calculates, judges it, explains, recalls) is the part's kind.
 
 The marks decide, not the context: every question is set around a product, a building, an event or a publication, and
 its parts range over the course. A record player's question can carry a modelling description (`CAD.modelling`), cloud
@@ -165,19 +163,18 @@ several languages, typefaces across devices, colour picking and drop caps (2018 
 course.
 
 ## Challenging — in Higher Graphic Communication
-Most of the parts the reports find challenging are routine tasks ('explain' answers, the Higher design principles,
-tangency, constraints named in the course's terms, file types explained), and the higher-tariff modelling descriptions,
-non-routine as they are, are often challenging for their full marks, though less often than at National 5 once the
-reports find the CAD questions done "very well" (2025, 2026). The reports (2022–2026;
-courses/higher-graphic-communication/reports/; 2026's is Qualifications Scotland's) name parts less often than the
-National 5 and Advanced Higher ones: a few each year, and in 2025 and 2026 mostly groups of questions. They define
-"most" as over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. "Many candidates did not …"
-and "most candidates did not …" mean fewer than half managed the part; a comment that some candidates found a group of
-questions very demanding (2025's digital technology questions) means most or many managed them. The marking instructions
-print no item statistics, and no report before 2022 was to hand: the labels of 2015–2021 rest on the kinds below. Every
-report since 2022 finds 'explain' answers weak: "In an 'explain' response, candidates must give cause and effect, or a
-link between two things" (2026); answers in a DTP context "must refer to something they see in the related graphic item"
-(2024).
+Most of the parts the reports find challenging are standard tasks ('explain' answers, the Higher design principles,
+tangency, constraints named in the course's terms, file types explained), and the higher-tariff modelling descriptions
+are often challenging for their full marks, though less often than at National 5 once the reports find the CAD questions
+done "very well" (2025, 2026). The reports (2022–2026; courses/higher-graphic-communication/reports/; 2026's is
+Qualifications Scotland's) name parts less often than the National 5 and Advanced Higher ones: a few each year, and in
+2025 and 2026 mostly groups of questions. They define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some"
+25–49%, "a few" under 25%. "Many candidates did not …" and "most candidates did not …" mean fewer than half managed the
+part; a comment that some candidates found a group of questions very demanding (2025's digital technology questions)
+means most or many managed them. The marking instructions print no item statistics, and no report before 2022 was to
+hand: the labels of 2015–2021 rest on the kinds below. Every report since 2022 finds 'explain' answers weak: "In an
+'explain' response, candidates must give cause and effect, or a link between two things" (2026); answers in a DTP
+context "must refer to something they see in the related graphic item" (2024).
 
 Not challenging (`false`): what most or many candidates manage, year after year.
 - CAD modelling and modelling concepts: the main arm modelled (2024 Q2(a): most), a sweep or extrusion along a path
