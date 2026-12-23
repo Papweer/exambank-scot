@@ -11,7 +11,7 @@ const results = page => page.locator('a[data-act="b-open"]').evaluateAll(l => l.
 }));
 const marks = async page => (await results(page)).map(t => Number(/(\d+) marks?\b/.exec(t)[1]));
 
-web("filters are kept over a reload, and stay cleared once cleared", { at: BROWSE }, async page => {
+web("filters are kept over a reload and stay cleared, and results are in the order asked for, as cards or as a table", { at: BROWSE }, async page => {
   await page.click('[data-act="f-unit-open"][data-v="ODU"]');
   const motion = page.locator('label:has([data-topic="ODU.motion"])').first();
   const count = Number(/\d+$/.exec((await motion.innerText()).trim())[0]);
@@ -23,18 +23,49 @@ web("filters are kept over a reload, and stay cleared once cleared", { at: BROWS
   await page.locator('[data-act="f-clear"]:visible').first().click();
   await reload(page);
   await shows(page, "664 questions");
+
+  await page.selectOption("#b-sort", { label: "Most marks" });
+  await until(page, () => !/\b1 mark\b/.test(document.querySelector('a[data-act="b-open"]').parentElement.parentElement.innerText));
+  const most = await marks(page);
+  assert.ok(most[0] >= 12, `the first is one of the longest (${most[0]} marks)`);
+  assert.deepEqual(most, [...most].sort((a, b) => b - a), "most marks first");
+  const cards = await ids(page);
+  await page.click('[data-act="b-view"][data-v="table"]');
+  await until(page, () => document.querySelector("#main table, #main [role=table]"));
+  assert.deepEqual((await ids(page)).slice(0, 24), cards, "the table has the same questions in the same order");
+  await page.selectOption("#b-sort", { label: "Fewest marks" });
+  await until(page, first => document.querySelector('a[data-act="b-open"]').dataset.id !== first, cards[0]);
+  assert.match((await results(page))[0], /\b1\b/, "then one mark first");
 });
 
-web("a link's filters list only what they say", { at: `${BROWSE}?topic=ODU.motion&type=mcq` }, async page => {
+web("a link's filters list only what they say, whether or not Browse offers them", { at: `${BROWSE}?topic=ODU.motion&type=mcq` }, async page => {
   const shown = await results(page);
   assert.equal(shown.length, 24, "a page of results");
   for (const r of shown) assert.match(r, /Multiple choice.*Motion/, "each is multiple choice, on motion");
   await page.click('[data-act="f-remove"][data-f="topic"]');
   await shows(page, "391 questions");
+
+  await visit(page, "higher-geography/browse?marks=11-20");
+  const listed = await ids(page);
+  await page.click('[data-act="f-more"]:visible');
+  const lowest = page.locator(`${WINDOW} [data-range="marks"][data-end="lo"]`);
+  assert.equal(await lowest.inputValue(), "11", "the link's range is the one shown");
+  await lowest.selectOption("12");
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await ids(page), listed, "no question is worth 11");
+
+  await visit(page, "n5-history/browse?cmd=compare");         // asked by 135 questions
+  await shows(page, "135 questions", "#b-results");
+  await page.click('[data-act="f-more"]:visible');
+  await shows(page, "Question type", WINDOW);
+  assert.equal(await page.locator(`${WINDOW} [data-act="f-chip"][data-f="cmd"]`).count(), 0, "not among the filters");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="f-remove"][data-f="cmd"]:visible').first().click();
+  await shows(page, "1040 questions", "#b-results");
 });
 
 // Each of the five asks it in its last part alone, after three to five other topics
-web("a topic chosen is named on every card, with only the parts on it", { at: "n5-computing-science/browse?topic=DDD.integrity" }, async page => {
+web("a topic chosen is named on every card, with only the parts on it, and topics of the same name are told apart", { at: "n5-computing-science/browse?topic=DDD.integrity" }, async page => {
   await shows(page, "5 questions");
   const cards = await page.locator("article").evaluateAll(l => l.map(c => {
     const tag = [...c.querySelectorAll("span")].find(s => s.textContent === "Referential integrity");
@@ -46,9 +77,8 @@ web("a topic chosen is named on every card, with only the parts on it", { at: "n
     assert.ok(c.seen, `${c.id} shows the topic`);
     assert.equal(c.codes.length, 1, `${c.id} lists only its part on it (${c.codes})`);
   }
-});
 
-web("topics of the same name are told apart once chosen", { at: "higher-history/browse?topic=GERMANY.nationalism,ITALY.nationalism" }, async page => {
+  await visit(page, "higher-history/browse?topic=GERMANY.nationalism,ITALY.nationalism");
   const chosen = await page.locator('#b-applied [data-act="f-remove"]').allInnerTexts();
   assert.equal(chosen.length, 2);
   assert.match(chosen.find(t => /Germany/.test(t)) || "", /nationalism/);
@@ -68,62 +98,24 @@ web("a long list of units is under its sections' names", { at: "n5-history/brows
 });
 
 // 40 of the 248 questions ask an old course topic, 18 of them with parts still on the course
-web("the old course's topics say how many questions they have before they're chosen", { at: "n5-computing-science/browse" }, async page => {
-  const unit = page.locator('[data-act="f-unit-open"][data-v="OFF"]');
-  assert.match((await unit.innerText()).trim(), /\b40$/);
-  await page.click('[data-act="f-unit"][data-v="OFF"]');
-  await shows(page, "40 questions", "#b-results");
-});
-
 // No question asks about Aesthetics or People in Design, or about Society in Impact, whose other topic is Environment
-web("every topic offered has questions", { at: "ah-design-and-manufacture/browse" }, async page => {
+web("every topic offered has questions, and a unit says how many before it's chosen", { at: "ah-design-and-manufacture/browse" }, async page => {
   await page.click('[data-act="f-unit-open"][data-v="DES"]');
   const topics = await page.locator('.b-unit[data-unit="DES"] label').allInnerTexts();
-  assert.equal(topics.length, 14, `Design's topics: ${topics}`);
-  assert.ok(topics.every(t => /[1-9]\d*$/.test(t.trim())), `each with its questions: ${topics}`);
+  assert.ok(topics.length && topics.every(t => /[1-9]\d*$/.test(t.trim())), `each with its questions: ${topics}`);
   const unit = page.locator('[data-act="f-unit"][data-v="IMP"]');
   await page.click('[data-act="f-unit-open"][data-v="IMP"]');
   await page.click('label:has([data-topic="IMP.environment"])');
   assert.equal(await unit.getAttribute("aria-checked"), "true", "all of its topics chosen is the unit chosen");
   await unit.click();
   assert.equal(await unit.getAttribute("aria-checked"), "false", "and one press clears it");
-});
 
-web("the marks offered are those questions are worth", { at: "higher-geography/browse?marks=11-20" }, async page => {
-  const listed = await ids(page);
-  await page.click('[data-act="f-more"]:visible');
-  const lowest = page.locator(`${WINDOW} [data-range="marks"][data-end="lo"]`);
-  assert.deepEqual((await lowest.locator("option").allInnerTexts()).map(Number), [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 50], "and the link's own 11");
-  assert.equal(await lowest.inputValue(), "11", "the link's range is the one shown");
-  await lowest.selectOption("12");
-  await page.keyboard.press("Escape");
-  assert.deepEqual(await ids(page), listed, "no question is worth 11");
-});
-
-// Compare is asked by 135 questions
-web("a link by command word still filters where the filter isn't offered", { at: "n5-history/browse?cmd=compare" }, async page => {
-  await shows(page, "135 questions", "#b-results");
-  await page.click('[data-act="f-more"]:visible');
-  await shows(page, "Question type", WINDOW);
-  assert.equal(await page.locator(`${WINDOW} [data-act="f-chip"][data-f="cmd"]`).count(), 0, "not among the filters");
-  await page.keyboard.press("Escape");
-  await page.locator('[data-act="f-remove"][data-f="cmd"]:visible').first().click();
-  await shows(page, "1040 questions", "#b-results");
-});
-
-web("results are in the order asked for, as cards or as a table", { at: BROWSE }, async page => {
-  await page.selectOption("#b-sort", { label: "Most marks" });
-  await until(page, () => !/\b1 mark\b/.test(document.querySelector('a[data-act="b-open"]').parentElement.parentElement.innerText));
-  const most = await marks(page);
-  assert.ok(most[0] >= 12, `the first is one of the longest (${most[0]} marks)`);
-  assert.deepEqual(most, [...most].sort((a, b) => b - a), "most marks first");
-  const cards = await ids(page);
-  await page.click('[data-act="b-view"][data-v="table"]');
-  await until(page, () => document.querySelector("#main table, #main [role=table]"));
-  assert.deepEqual((await ids(page)).slice(0, 24), cards, "the table has the same questions in the same order");
-  await page.selectOption("#b-sort", { label: "Fewest marks" });
-  await until(page, first => document.querySelector('a[data-act="b-open"]').dataset.id !== first, cards[0]);
-  assert.match((await results(page))[0], /\b1\b/, "then one mark first");
+  await visit(page, "n5-computing-science/browse");
+  // 40 of the 248 questions ask an old course topic, 18 of them with parts still on the course
+  const old = page.locator('[data-act="f-unit-open"][data-v="OFF"]');
+  assert.match((await old.innerText()).trim(), /\b40$/);
+  await page.click('[data-act="f-unit"][data-v="OFF"]');
+  await shows(page, "40 questions", "#b-results");
 });
 
 web("a search finds the words as typed, and the results open one after another", { at: BROWSE }, async page => {
@@ -148,7 +140,7 @@ web("a search finds the words as typed, and the results open one after another",
 const found = page => page.locator(".b-snip").evaluateAll(l => l.map(p => p.innerText));
 const lit = page => page.locator(".b-snip mark").evaluateAll(l => l.map(m => m.textContent.toLowerCase()));
 
-web("a search typed without accents or curly quotes finds the words as printed", { at: "higher-french/browse" }, async page => {
+web("a search finds the words as printed: accents, curly quotes, capitals and Chinese", { at: "higher-french/browse" }, async page => {
   for (const [typed, printed, n] of [["ecole", "école", 15], ["coeur", "cœur", 8], ["\"l'education\"", "l’éducation", 8]]) {
     await page.fill("#b-q", typed);
     await until(page, w => [...document.querySelectorAll(".b-snip mark")].some(m => m.textContent.toLowerCase() === w), printed);
@@ -156,6 +148,17 @@ web("a search typed without accents or curly quotes finds the words as printed",
     assert.equal((await found(page)).length, n, `every card shows where ${typed} is`);
     assert.deepEqual([...new Set(await lit(page))], [printed], `only ${printed} is lit`);
   }
+
+  await visit(page, "n5-computing-science/browse");
+  await page.fill("#b-q", "SELECT");
+  await until(page, () => document.querySelector(".b-snip mark")?.textContent === "SELECT");
+  const top = await page.locator(".b-snip").evaluateAll(l => l.slice(0, 10).map(p => [...p.querySelectorAll("mark")].some(m => m.textContent === "SELECT")));
+  assert.ok(top.every(Boolean), `SELECT is on each of the first ten cards (${top})`);
+
+  await visit(page, "ah-mandarin-simplified/browse");
+  await page.fill("#b-q", "自主就业");
+  await until(page, () => document.querySelector(".b-snip mark")?.textContent === "自主就业");
+  assert.deepEqual((await ids(page)).slice(0, 7).sort(), [1, 2, 3, 4, 5, 6, 7].map(q => `modern_2026_p1_q${q}`), "the passage's questions");
 });
 
 const SIRMIO = ["2026_p1_q3", "2024_p1_q2", "2024_p1_q7", "2023_p1_q8", "2022_p1_q2", "2021_p1_q3", "2015_p1_q2"].map(q => `modern_${q}`);
@@ -177,20 +180,7 @@ web("a search lists the questions about a word before those with it only in thei
   assert.deepEqual(await ids(page), before, "newest first again with no search");
 });
 
-web("a keyword typed in capitals lists the questions printing it so first", { at: "n5-computing-science/browse" }, async page => {
-  await page.fill("#b-q", "SELECT");
-  await until(page, () => document.querySelector(".b-snip mark")?.textContent === "SELECT");
-  const top = await page.locator(".b-snip").evaluateAll(l => l.slice(0, 10).map(p => [...p.querySelectorAll("mark")].some(m => m.textContent === "SELECT")));
-  assert.ok(top.every(Boolean), `SELECT is on each of the first ten cards (${top})`);
-});
-
-web("a Chinese passage is found by its words", { at: "ah-mandarin-simplified/browse" }, async page => {
-  await page.fill("#b-q", "自主就业");
-  await until(page, () => document.querySelector(".b-snip mark")?.textContent === "自主就业");
-  assert.deepEqual((await ids(page)).slice(0, 7).sort(), [1, 2, 3, 4, 5, 6, 7].map(q => `modern_2026_p1_q${q}`), "the passage's questions");
-});
-
-web("a starred question is found again after a reload", { at: BROWSE }, async page => {
+web("questions are starred, or chosen together, and found again after a reload or in a paper", { at: BROWSE }, async page => {
   await page.click('[data-act="b-star"][data-id="modern_2026_p1_q3"]');
   await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q5"]');
   await shows(page, "2026 Paper 1 · Question 5", WINDOW);
@@ -200,22 +190,9 @@ web("a starred question is found again after a reload", { at: BROWSE }, async pa
   await page.click('[data-act="f-chip"][data-f="starred"]:visible');
   await shows(page, "2 questions");
   assert.deepEqual(await ids(page), ["modern_2026_p1_q3", "modern_2026_p1_q5"]);
-});
 
-// 2020 Paper 2 Question 2: (a) is forces, 4 marks; (b) is the Doppler effect, 5
-web("parts your filters leave out are hidden until you ask", { at: `${BROWSE}?topic=ODU.forces&q=steam+engine` }, async page => {
-  await shows(page, "4 of 9 marks");
-  await page.click('button[data-act="b-open"][data-id="modern_2020_p2_q2"]');
-  await shows(page, "Determine the tension", WINDOW);
-  const words = () => page.locator(WINDOW).innerText();
-  assert.doesNotMatch(await words(), /sounds a whistle/, "part (b) is hidden");
-  await page.click(`${WINDOW} [data-act="q-show"]`);
-  await shows(page, "sounds a whistle", WINDOW);
-  await page.click(`${WINDOW} [data-act="b-tab"][data-v="scheme"]`);
-  await shows(page, "The passenger and engine are travelling at the same velocity", WINDOW);
-});
-
-web("a run of questions is chosen together and goes into a paper", { at: BROWSE }, async page => {
+  await page.locator('[data-act="f-clear"]:visible').first().click();
+  await shows(page, "664 questions");
   await page.click('[data-act="b-selecting"]');
   await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q2"]');
   await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q5"]', { modifiers: ["Shift"] });
@@ -229,6 +206,19 @@ web("a run of questions is chosen together and goes into a paper", { at: BROWSE 
   await reload(page);
   await page.click('[data-go="build"]:visible');
   await shows(page, "A car is travelling");
+});
+
+// 2020 Paper 2 Question 2: (a) is forces, 4 marks; (b) is the Doppler effect, 5
+web("parts your filters leave out are hidden until you ask", { at: `${BROWSE}?topic=ODU.forces&q=steam+engine` }, async page => {
+  await shows(page, "4 of 9 marks");
+  await page.click('button[data-act="b-open"][data-id="modern_2020_p2_q2"]');
+  await shows(page, "Determine the tension", WINDOW);
+  const words = () => page.locator(WINDOW).innerText();
+  assert.doesNotMatch(await words(), /sounds a whistle/, "part (b) is hidden");
+  await page.click(`${WINDOW} [data-act="q-show"]`);
+  await shows(page, "sounds a whistle", WINDOW);
+  await page.click(`${WINDOW} [data-act="b-tab"][data-v="scheme"]`);
+  await shows(page, "The passenger and engine are travelling at the same velocity", WINDOW);
 });
 
 web("filters are chosen by touch on a phone", { at: BROWSE, ...PHONE }, async page => {

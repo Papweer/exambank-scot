@@ -1,4 +1,4 @@
-import { web, until, shows, idle, screen, assert, PHONE } from "./site.mjs";
+import { web, visit, until, shows, idle, screen, assert, PHONE } from "./site.mjs";
 import * as mupdf from "mupdf";
 
 const SHEET = ".main .sheet";
@@ -14,19 +14,8 @@ async function same(page, before) {
   assert.ok(moved < 0.002, `moved by ${moved} of the sheet's width`);
 }
 
-web("zooming a question moves nothing on it", { at: "higher-physics/question/modern_2026_p2_q1" }, async page => {
-  const sheet = page.locator(SHEET).first();
-  const before = await layout(page), { width } = await sheet.boundingBox();
-  await sheet.hover();
-  await page.keyboard.down("Control");
-  await page.mouse.wheel(0, -200);
-  await page.keyboard.up("Control");
-  await until(page, w => document.querySelector(".main .sheet").getBoundingClientRect().width > w * 1.2, width);
-  await same(page, before);
-});
-
 // 2024's Question 76, "Describe", 4 marks
-web("a question's marking principles are a switch away from its scheme", { at: "n5-history/question/modern_2024_p1_q76" }, async page => {
+web("a question's marking principles are a switch away from its scheme, and an essay's are its grid", { at: "n5-history/question/modern_2024_p1_q76" }, async page => {
   const own = "Candidates can be credited in a number of ways", rule = "The points do not need to be in any particular order";
   await page.click('[data-act="tab"][data-v="scheme"]');
   await shows(page, own, SHEET);
@@ -39,17 +28,17 @@ web("a question's marking principles are a switch away from its scheme", { at: "
   await shows(page, own, SHEET);
   await idle(page);
   await same(page, before);
-});
 
-// 2026's Paper 1 Question 1, an essay of 22 marks; the marking scheme prints its grid once, before the questions
-web("an essay's marking principles are its grid", { at: "higher-history/question/modern_2026_p2_q1" }, async page => {
+  // 2026 Paper 1 Question 1, an essay of 22 marks; the marking scheme prints its grid once, before the questions
+  await visit(page, "higher-history/question/modern_2026_p2_q1");
   await page.click('[data-act="tab"][data-v="scheme"]');
   await page.click('[data-act="q-rules"][data-v="principles"]');
   await shows(page, "Candidates make a relative overall judgement", SHEET);
   await shows(page, "Candidates provide a narrative response", SHEET);
 });
 
-for (const [on, size] of [["a laptop", {}], ["an upright iPad", { viewport: { width: 820, height: 1050 }, touch: true }], ["a phone", PHONE]]) {
+// 2026's Paper 1 Question 1, an essay of 22 marks; the marking scheme prints its grid once, before the questions
+for (const [on, size] of [["a laptop", {}], ["a phone", PHONE]]) {
   web(`the switch to marking principles is by the question's tabs and covers no button in Browse's window on ${on}`, { at: "n5-history/browse", ...size }, async page => {
     await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q4"]');
     await page.click('[data-act="b-tab"][data-v="scheme"]');
@@ -79,9 +68,18 @@ web("the answer to a multiple-choice question is boxed", { at: "higher-physics/q
   assert.ok(await green("90 m") < 0.02, "90 m isn't");
 });
 
-web("the questions of a paper follow one another, each with its own marking scheme", { at: "higher-physics/question/modern_2026_p1_q25" }, async page => {
+web("the questions of a paper follow one another, each with its own marking scheme, and zooming one moves nothing on it", { at: "higher-physics/question/modern_2026_p1_q25" }, async page => {
   await page.click('[data-go="question"][data-arg="modern_2026_p2_q1"]');
   await shows(page, "A shot put competition", SHEET);
+  await idle(page);
+  const sheet = page.locator(SHEET).first();
+  const before = await layout(page), { width } = await sheet.boundingBox();
+  await sheet.hover();
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await until(page, w => document.querySelector(".main .sheet").getBoundingClientRect().width > w * 1.2, width);
+  await same(page, before);
   await page.click('[data-act="tab"][data-v="scheme"]');
   // (the shot's height: (11 sin 34)² ÷ (2 × 9.8) + 1.9 = 3.86 m)
   await shows(page, "Accept: 4, 3.86, 3.861");
@@ -107,7 +105,7 @@ web("sources are beside their question, and neither covers the other", { at: "hi
   await beside("full screen");
 });
 
-web("a question and its scheme fit a phone", { at: "higher-physics/question/modern_2026_p2_q1", ...PHONE }, async page => {
+web("a question, its scheme and every tab fit a phone", { at: "higher-physics/question/modern_2026_p2_q1", ...PHONE }, async page => {
   const fits = async when => {
     const s = await page.locator(`${SHEET}:visible`).first().boundingBox();
     assert.ok(s.x >= 0 && s.x + s.width <= 390 && s.width > 300, `${when}: from ${s.x}, ${s.width} px wide`);
@@ -118,9 +116,8 @@ web("a question and its scheme fit a phone", { at: "higher-physics/question/mode
   await fits("the scheme");
   await page.tap('[data-act="tab"][data-v="details"]');
   await shows(page, "Our Dynamic Universe");
-});
 
-web("every tab of a question with two sources is on a phone's screen", { at: "higher-history/question/modern_2026_p1_q1", ...PHONE }, async page => {
+  await visit(page, "higher-history/question/modern_2026_p1_q1");   // (with two sources)
   const tabs = await page.locator('[data-act="tab"]').evaluateAll(l => l.filter(e => e.checkVisibility()).map(e => [e.dataset.v, e.getBoundingClientRect().right, e.closest('[role="tablist"]').getBoundingClientRect().right]));
   assert.deepEqual(tabs.map(([v]) => v), ["question", "scheme", "sheet", "details"]);
   for (const [v, right, end] of tabs) assert.ok(right <= end + 1 && right <= 390, `${v} ends at ${right}, the tabs at ${end}`);

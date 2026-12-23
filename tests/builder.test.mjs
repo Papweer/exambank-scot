@@ -75,7 +75,18 @@ web("a whole exam prints with every question, mark, picture and answer", { at: p
 
 // Higher French 2026's Directed Writing: two upright pages of marking principles, then a grid of four columns printed
 // across three pages
-web("a marking grid printed across the page is all there, at its printed size", { at: paperAt("~modern_2026_p2_q2", {}, "Writing", "higher-french") }, async page => {
+web("a marking grid printed across the page is all there, where it's printed and at its size", { at: paperAt("~old_2018_p3_q1", {}, "Writing", "higher-french") }, async page => {
+  await page.click('[data-act="bd-jump"][data-v="ms"]');
+  const turned = page.locator("#main .bd-land"), content = turned.first().getByText("Content", { exact: true }).first();
+  await content.scrollIntoViewIfNeeded();
+  const [at, sheet] = [await content.boundingBox(), await turned.first().boundingBox()], left = (at.x - sheet.x) * 842 / sheet.width;
+  assert.ok(Math.abs(left - 194.8) < 1.5, `the grid's first heading is ${left} pt across`);
+  const inScheme = '#main .bd-mspage [data-item="old_2018_p3_q1"]';
+  await page.locator(inScheme).scrollIntoViewIfNeeded();
+  await shows(page, "1. Use the general marking principles. 10", inScheme);
+
+  await visit(page, paperAt("~modern_2026_p2_q2", {}, "Writing", "higher-french"));
+  await page.click('[role="dialog"] [data-dlg="1"]');          // (in place of the first paper)
   await page.click('[data-act="bd-jump"][data-v="ms"]');
   const heading = page.locator("#main").getByText(/^Language resource/).first();
   await heading.scrollIntoViewIfNeeded();
@@ -135,17 +146,9 @@ web("typed Urdu and Chinese are in the PDF, where the page has them", { at: "hig
 });
 
 // Higher Photography prints each paper's photographs for Questions 11 and 12 on a sheet each, 1 and 2
-web("a question brings only its own photograph's sheet, under its number in the paper", { at: paperAt("~modern_2019_p1_q12~modern_2025_p1_q12", {}, "Photographs", "higher-photography") }, async page => {
-  await page.click('[data-act="bd-jump"][data-v="2"]');
-  const sheets = page.locator('#main img[src*="-supp-"]');
-  await shows(page, "Supplementary sheet 1 for use with question 1");
-  assert.deepEqual(await sheets.evaluateAll(l => l.map(i => [i.src.match(/modern_\d+-supp-\d+/)[0], i.parentElement.textContent.trim()])),
-    [["modern_2019-supp-2", "Supplementary sheet 1 for use with question 1"], ["modern_2025-supp-2", "Supplementary sheet 2 for use with question 2"]]);
-});
-
 // 2026 Paper 1's Questions 1 to 3 are about one article, 2025's about another
 const passages = page => page.locator('#main [data-key="source:case"]').evaluateAll(l => l.map(e => e.dataset.item));
-web("questions together share one printing of their passage, and those kept apart are marked", { at: paperAt("~modern_2026_p1_q1~modern_2026_p1_q2~modern_2025_p1_q1~modern_2026_p1_q3", {}, "Reading", "higher-french") }, async page => {
+web("questions bring their passage once and only their own photographs, under their numbers in the paper", { at: paperAt("~modern_2026_p1_q1~modern_2026_p1_q2~modern_2025_p1_q1~modern_2026_p1_q3", {}, "Reading", "higher-french") }, async page => {
   await until(page, () => document.querySelectorAll('#main [data-item="modern_2026_p1_q3"][data-key]').length > 1);
   assert.deepEqual(await passages(page), ["modern_2026_p1_q1", "modern_2025_p1_q1", "modern_2026_p1_q3"], "printed again only after another article");
   const apart = page.locator(".bd-capart");
@@ -154,24 +157,29 @@ web("questions together share one printing of their passage, and those kept apar
   await fromMenu(page, "modern_2025_p1_q1", "bd-remove");
   await until(page, () => document.querySelectorAll('#main [data-key="source:case"]').length === 1);
   assert.equal(await apart.count(), 0, "nothing to mark once they are together");
+
+  // Higher Photography prints each paper's photographs for Questions 11 and 12 on a sheet each, 1 and 2
+  await visit(page, paperAt("~modern_2019_p1_q12~modern_2025_p1_q12", {}, "Photographs", "higher-photography"));
+  await page.click('[data-act="bd-jump"][data-v="2"]');
+  const sheets = page.locator('#main img[src*="-supp-"]');
+  await shows(page, "Supplementary sheet 1 for use with question 1");
+  assert.deepEqual(await sheets.evaluateAll(l => l.map(i => [i.src.match(/modern_\d+-supp-\d+/)[0], i.parentElement.textContent.trim()])),
+    [["modern_2019-supp-2", "Supplementary sheet 1 for use with question 1"], ["modern_2025-supp-2", "Supplementary sheet 2 for use with question 2"]]);
 });
 
-web("a question's own words call it by its number in the paper", { at: paperAt("~modern_2026_p1_q4~modern_2026_p1_q3", {}, "Rivers", "higher-geography") }, async page => {
+web("a question's own words and its marking scheme call it by its number in the paper", { at: paperAt("~modern_2026_p1_q4~modern_2026_p1_q3~modern_2016_p1_q10", {}, "Rivers", "higher-geography") }, async page => {
+  const named = async () => [...new Set((await page.locator("#main .bd-page").allInnerTexts()).join(" ").match(/Diagram Q\d+/g))].filter(q => !/Q[123]$/.test(q));
   await shows(page, "Study Diagram Q1");
   await shows(page, "Look at Diagram Q2");
-  const named = (await page.locator("#main .bd-page").allInnerTexts()).join(" ").match(/Diagram Q\d/g);
-  assert.deepEqual([...new Set(named)].sort(), ["Diagram Q1", "Diagram Q2"], "none by its number in the exam");
-});
-
-web("a marking scheme calls its question by its number in the paper", { at: paperAt("~modern_2016_p1_q10", {}, "Roads", "higher-geography") }, async page => {
+  assert.deepEqual(await named(), [], "none by its number in the exam");
   await page.click('[data-act="bd-jump"][data-v="ms"]');
-  await shows(page, "Diagram Q1C makes it clear");
-  const named = (await page.locator("#main .bd-page").allInnerTexts()).join(" ").match(/Diagram Q\d+/g);
-  assert.deepEqual([...new Set(named)], ["Diagram Q1"], "none by its number in the exam");
+  await row(page, "modern_2016_p1_q10").click();
+  await shows(page, "Diagram Q3C makes it clear");
+  assert.deepEqual(await named(), [], "nor in the marking scheme");
 });
 
 // ---------- changing a paper ----------
-web("a moved question stays where it's put, and can be put back", { at: paperAt(FOUR) }, async page => {
+web("a question moved, or removed on its own page, can be put back as it was", { at: paperAt(FOUR) }, async page => {
   const [first, second, ...rest] = await contents(page);
   assert.equal(first, "modern_2026_p1_q1");
   await row(page, first).click();
@@ -183,8 +191,20 @@ web("a moved question stays where it's put, and can be put back", { at: paperAt(
   assert.deepEqual(await contents(page), [second, first, ...rest], "the same after a reload");
   await row(page, first).dragTo(row(page, second), { targetPosition: { x: 60, y: 4 } });
   await until(page, id => document.querySelector('[data-act="bd-qmenu"]').dataset.id === id, first);
-  await page.click('[data-act="bd-undo"][data-d="-1"]');
+  await page.keyboard.press("Control+z");
   await until(page, id => document.querySelector('[data-act="bd-qmenu"]').dataset.id === id, second);
+
+  const all = await contents(page);
+  await leaveOutA(page);
+  await fromMenu(page, TRAIN, "open");
+  const add = page.locator(`[data-add="${TRAIN}"]:visible`);
+  await add.click();
+  await until(page, id => document.querySelector(`[data-add="${id}"]`).getAttribute("aria-pressed") === "false", TRAIN);
+  await page.locator(".toast button", { hasText: "Undo" }).last().click();
+  await until(page, id => document.querySelector(`[data-add="${id}"]`).getAttribute("aria-pressed") === "true", TRAIN);
+  await page.click('[data-go="build"]:visible');
+  await shows(page, "4 questions · 21 marks");
+  assert.deepEqual(await contents(page), all, "in its old place");
 });
 
 async function leaveOutA(page) {                   // by keyboard
@@ -224,19 +244,26 @@ web("a part left out leaves the paper, its marks and its scheme, and comes back"
   await shows(page, "3·0759");
 });
 
-web("a removed question comes back with Undo", { at: paperAt(FOUR) }, async page => {
-  const all = await contents(page);
-  await fromMenu(page, TRAIN, "bd-remove");
-  await shows(page, "3 questions · 16 marks");
-  await page.keyboard.press("Control+z");
-  await shows(page, "4 questions · 25 marks");
-  assert.deepEqual(await contents(page), all, "in its old place");
-});
+web("an answer space and a page break set by hand move only what's under them, go with their question, and come back with Undo", { at: paperAt("A1BApC") }, async page => {
+  await row(page, TRAIN).click();
+  const width = () => page.locator(`#main [data-item="${TRAIN}"][data-key="stem"]`).first().evaluate(e => e.getBoundingClientRect().width);
+  const small = await tops(page, TRAIN), was = await width();
+  await page.click('[data-act="bd-zoom"][data-d="1"]');
+  await until(page, ([id, w]) => document.querySelector(`#main [data-item="${id}"][data-key="stem"]`).getBoundingClientRect().width > w * 1.05, [TRAIN, was]);
+  const large = await tops(page, TRAIN);
+  for (const key in small) assert.ok(Math.abs(large[key] - small[key]) < 0.002, `(${key}) moved by ${large[key] - small[key]} of the page's width`);
 
-web("a question removed takes its answer space and page break with it, and Undo brings them back", { at: paperAt("A1BApC") }, async page => {
+  const before = await tops(page, TRAIN);
   await fromMenu(page, TRAIN, "bd-spaces");
-  await page.click(`[data-act="bd-sp"][data-key="${TRAIN}|b.i"][data-d="1"]`);
+  const add = page.locator(`[data-act="bd-sp"][data-key="${TRAIN}|b.i"][data-d="1"]`);
+  await add.click();
+  await add.click();
   await page.click('[role="dialog"] [data-dlg="0"]');
+  await gone(page, '[role="dialog"]');
+  const after = await tops(page, TRAIN), moved = key => after[key] - before[key];
+  for (const key of ["a", "b", "b.i"]) assert.ok(Math.abs(moved(key)) < 0.002, `(${key}) stays where it was (${moved(key)})`);
+  assert.ok(moved("b.ii") > 0.03, `(b.ii) is further down (${moved("b.ii")})`);
+
   await fromMenu(page, TRAIN, "bd-break");
   const set = page.locator('[data-act="bd-spaceall"]'), broken = row(page, TRAIN).locator(".bd-cflag").first();
   await set.waitFor();
@@ -259,36 +286,11 @@ web("a question removed takes its answer space and page break with it, and Undo 
   assert.deepEqual(await contents(page), all, "in their old places");
 });
 
-web("a question removed on its own page goes back with Undo as it was", { at: paperAt(FOUR) }, async page => {
-  const all = await contents(page);
-  await leaveOutA(page);
-  await fromMenu(page, TRAIN, "open");
-  const add = page.locator(`[data-add="${TRAIN}"]:visible`);
-  await add.click();
-  await until(page, id => document.querySelector(`[data-add="${id}"]`).getAttribute("aria-pressed") === "false", TRAIN);
-  await page.locator(".toast button", { hasText: "Undo" }).last().click();
-  await until(page, id => document.querySelector(`[data-add="${id}"]`).getAttribute("aria-pressed") === "true", TRAIN);
-  await page.click('[data-go="build"]:visible');
-  await shows(page, "4 questions · 21 marks");
-  assert.deepEqual(await contents(page), all, "in its old place");
-});
-
-web("a taller answer space moves only what's under it", { at: paperAt("ApC") }, async page => {
-  const before = await tops(page, TRAIN);
-  await fromMenu(page, TRAIN, "bd-spaces");
-  const add = page.locator(`[data-act="bd-sp"][data-key="${TRAIN}|b.i"][data-d="1"]`);
-  await add.click();
-  await add.click();
-  await page.click('[role="dialog"] [data-dlg="0"]');
-  await gone(page, '[role="dialog"]');
-  const after = await tops(page, TRAIN), moved = key => after[key] - before[key];
-  for (const key of ["a", "b", "b.i"]) assert.ok(Math.abs(moved(key)) < 0.002, `(${key}) stays where it was (${moved(key)})`);
-  assert.ok(moved("b.ii") > 0.03, `(b.ii) is further down (${moved("b.ii")})`);
-});
-
-web("questions numbered throughout have the same numbers in the marking scheme", { at: paperAt(FOUR) }, async page => {
-  const number = n => until(page, ([id, n]) => document.querySelector(`#main [data-item="${id}"][data-first]`)?.innerText.match(/^\s*(\d+)\./m)?.[1] === n, [TRAIN, String(n)]);
+web("a paper's sections are lit as they're reached, and questions numbered throughout are in the marking scheme too", { at: paperAt(FOUR) }, async page => {
   await toSection2(page);
+  await until(page, id => document.querySelector('[role="listitem"][data-inview="true"]')?.dataset.id === id, TRAIN);
+
+  const number = n => until(page, ([id, n]) => document.querySelector(`#main [data-item="${id}"][data-first]`)?.innerText.match(/^\s*(\d+)\./m)?.[1] === n, [TRAIN, String(n)]);
   await number(1);
   await page.click('[data-act="bd-set"][data-k="numbering"][data-v="throughout"]');
   await number(3);
@@ -297,21 +299,7 @@ web("questions numbered throughout have the same numbers in the marking scheme",
   await number(3);
 });
 
-web("a cover's words and boxes are kept", { at: paperAt(FOUR, { cover: true }) }, async page => {
-  await toSection2(page);
-  await shows(page, "Scottish candidate number");
-  await page.click('[data-act="cv-open"]');
-  await page.locator('[data-cv="date"]:visible').first().click();
-  await page.keyboard.type("Friday 13 November");
-  await page.locator('label:has([data-act="cv-field"][data-v="scn"])').click();
-  await page.click('[data-act="cv-done"]');
-  await reload(page);
-  await toSection2(page);
-  await shows(page, "Friday 13 November", "#bd-book-2");
-  assert.doesNotMatch(await page.locator("#bd-book-2").innerText(), /Scottish candidate number/, "the box taken off");
-});
-
-web("the time is typed in hours and minutes, printed on the cover and kept", { at: paperAt("ApCA1B", { cover: true }) }, async page => {
+web("a paper of one section has its total and no section number, and the time typed is on its cover and kept", { at: paperAt("ApCA1B", { cover: true }) }, async page => {
   const hours = '[data-bd-time="h"]', mins = '[data-bd-time="m"]';
   await page.locator(hours).fill("1");
   await page.locator(mins).click();                          // from one straight to the other
@@ -331,6 +319,14 @@ web("the time is typed in hours and minutes, printed on the cover and kept", { a
   await reload(page);
   await shows(page, "57 minutes", ".bd-page");
   assert.deepEqual([await page.locator(hours).inputValue(), await page.locator(mins).inputValue()], ["0", "57"]);
+
+  const read = [await words(page, cover(1)), await words(page, '#bd-book-1 .bd-page[data-kind="questions"]')];
+  for (const text of read) assert.match(text, /Total marks — 23 Attempt ALL questions/, "the total, over what to attempt");
+  assert.equal(await page.locator('[data-act="bd-set"][data-k="booklets"]').count(), 0, "no choice of one or two booklets, which would change nothing");
+  await page.click('[data-act="bd-jump"][data-v="ms"]');
+  read.push(await words(page, "#main .bd-mspage:has([data-item])"));
+  assert.match(read[2], /Marking instructions for each question/);
+  for (const text of read) assert.doesNotMatch(text, /section \d/i, "no section is numbered");
 });
 
 // ---------- what a paper's headings, covers and marking scheme say ----------
@@ -343,17 +339,30 @@ async function words(page, sel) {                   // a page's, brought into vi
 const cover = n => `#bd-book-${n} .bd-page[data-kind="cover"]`;
 const setLayout = (page, k) => page.locator(`label:has([data-bd-set="${k}"])`).click();
 
-web("a test of one section prints its total, and no section number", { at: paperAt("ApCA1B", { cover: true }) }, async page => {
-  const read = [await words(page, cover(1)), await words(page, '#bd-book-1 .bd-page[data-kind="questions"]')];
-  for (const text of read) assert.match(text, /Total marks — 23 Attempt ALL questions/, "the total, over what to attempt");
-  assert.equal(await page.locator('[data-act="bd-set"][data-k="booklets"]').count(), 0, "no choice of one or two booklets, which would change nothing");
-  await page.click('[data-act="bd-jump"][data-v="ms"]');
-  read.push(await words(page, "#main .bd-mspage:has([data-item])"));
-  assert.match(read[2], /Marking instructions for each question/);
-  for (const text of read) assert.doesNotMatch(text, /section \d/i, "no section is numbered");
-});
+web("a cover's boxes are whole, its words are kept, and it says where Section 1 is answered", { at: paperAt(FOUR, { cover: true }) }, async page => {
+  await toSection2(page);
+  await shows(page, "Scottish candidate number");
+  await page.click('[data-act="cv-open"]');
+  await page.locator(".cv-win .cv-answers .cv-digits").waitFor();
+  const boxes = await page.locator(".cv-win .cv-answers :is(.cv-box, .cv-cells)").evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+  const { rgb } = await screen(page), ink = pts => Math.min(...pts.map(([x, y]) => rgb(x, y)[0]));
+  const near = v => [-2, -1, 0, 1].map(d => Math.floor(v) + d);
+  assert.ok(boxes.length > 8, "the boxes are there");
+  for (const [k, [l, t, r, b]] of boxes.entries()) {
+    const x = l + 5, y = (t + b) / 2;
+    const sides = { top: near(t).map(v => [x, v]), bottom: near(b).map(v => [x, v]), left: near(l).map(v => [v, y]), right: near(r).map(v => [v, y]) };
+    for (const [side, pts] of Object.entries(sides)) assert.ok(ink(pts) < 215, `box ${k + 1} has no ${side} line (${ink(pts)})`);
+  }
 
-web("the covers say where Section 1 is answered, as the answer grid is put in and taken out", { at: paperAt(FOUR, { cover: true }) }, async page => {
+  await page.locator('[data-cv="date"]:visible').first().click();
+  await page.keyboard.type("Friday 13 November");
+  await page.locator('label:has([data-act="cv-field"][data-v="scn"])').click();
+  await page.click('[data-act="cv-done"]');
+  await reload(page);
+  await toSection2(page);
+  await shows(page, "Friday 13 November", "#bd-book-2");
+  assert.doesNotMatch(await page.locator("#bd-book-2").innerText(), /Scottish candidate number/, "the box taken off");
+
   const both = async () => [await words(page, cover(1)), await words(page, cover(2))];
   let [first, second] = await both();
   assert.match(first, /circle your answer/i, "without a grid, the question paper has the answers circled");
@@ -387,42 +396,8 @@ web("worksheets have boxes for the candidate's name, and are handed in", { at: p
 
 // Higher French (old) 2018's Writing, marked by the general principles alone: its printed grid's "Content" is 194.8 pt
 // from the turned page's edge
-web("a question marked by the general principles is in the scheme, its grid where it's printed", { at: paperAt("~old_2018_p3_q1", {}, "Writing", "higher-french") }, async page => {
-  await page.click('[data-act="bd-jump"][data-v="ms"]');
-  const across = page.locator("#main .bd-land"), heading = across.first().getByText("Content", { exact: true }).first();
-  await heading.scrollIntoViewIfNeeded();
-  const [at, sheet] = [await heading.boundingBox(), await across.first().boundingBox()], left = (at.x - sheet.x) * 842 / sheet.width;
-  assert.ok(Math.abs(left - 194.8) < 1.5, `the grid's first heading is ${left} pt across`);
-  const row = '#main .bd-mspage [data-item="old_2018_p3_q1"]';
-  await page.locator(row).scrollIntoViewIfNeeded();
-  await shows(page, "1. Use the general marking principles. 10", row);
-});
-
 const LONG = "Higher Physics Unit 1 and Unit 2 revision assessment for all classes in the fourth, fifth and sixth years, with questions on motion, forces, energy, momentum, gravitation, special relativity and the stars";
-web("a long title is clear of everything round it, on the page and in the PDF", { at: paperAt("ApC", { cover: true }, LONG) }, async page => {
-  const boxes = await page.locator("#main .cv-cover").first().evaluate(c => {
-    const top = c.getBoundingClientRect(), pt = 842 / top.height;
-    return Object.fromEntries(["title", "when", "name"].map(k => {
-      const r = document.createRange();
-      r.selectNodeContents(c.querySelector(`.cv-${k}`));
-      const b = [...r.getClientRects()];
-      return [k, { left: Math.min(...b.map(r => r.left - top.left)) * pt, right: Math.max(...b.map(r => r.right - top.left)) * pt, top: Math.min(...b.map(r => r.top - top.top)) * pt, bottom: Math.max(...b.map(r => r.bottom - top.top)) * pt }];
-    }));
-  });
-  const clear = ({ title, when, name }, where) => {
-    assert.ok(title.bottom <= when.top + 1, `${where}, the title ends at ${title.bottom}, the time starts at ${when.top}`);
-    assert.ok(when.bottom < 274, `${where}, the time ends at ${when.bottom}, over the rule at 274`);
-    assert.ok(title.right < name.left, `${where}, the title reaches ${title.right}, the booklet's name starts at ${name.left}`);
-  };
-  clear(boxes, "on the page");
-  await page.click('[data-act="bd-printwin"]');
-  await page.click('[data-act="bd-pdffiles"][data-v="one"]');
-  const [{ lines }] = readPdf((await download(page, () => page.click('[data-act="bd-pdfgo"]'))).path);
-  const last = lines.findLast(l => /relativity|stars/.test(l.text)), when = lines.find(l => /^Time allowed/.test(l.text)), name = lines.find(l => /^Question and answer/.test(l.text));
-  clear({ title: { ...last, right: Math.max(...lines.filter(l => l.top >= 157 && l.bottom <= last.bottom && l.left < 100).map(l => l.right)) }, when, name }, "in the PDF");
-});
-
-web("on a touch screen the cover's pencil covers none of its words", { at: paperAt("~modern_2026_p1_q1~modern_2026_p1_q3~modern_2026_p1_q5~modern_2026_p1_q8", { cover: true }, "Geography", "higher-geography"), ...IPAD }, async page => {
+web("on an iPad the cover's words are clear of each other and its pencil, and the paper's panel fits its buttons", { at: paperAt("~modern_2026_p1_q1~modern_2026_p1_q3~modern_2026_p1_q5~modern_2026_p1_q8", { cover: true }, "Geography", "higher-geography"), ...IPAD }, async page => {
   const over = await page.locator("#main .bd-page[data-kind=cover]").first().evaluate(cover => {
     const p = cover.querySelector(".bd-coveredit").getBoundingClientRect(), walk = document.createTreeWalker(cover.querySelector(".cv-cover"), NodeFilter.SHOW_TEXT), out = [];
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -433,33 +408,35 @@ web("on a touch screen the cover's pencil covers none of its words", { at: paper
     return p.width ? out : ["no pencil"];
   });
   assert.deepEqual(over, []);
+
+  await visit(page, paperAt("ApC", { cover: true }, LONG));
+  const boxes = await page.locator("#main .cv-cover").first().evaluate(c => {
+    const top = c.getBoundingClientRect(), pt = 842 / top.height;
+    return Object.fromEntries(["title", "when", "name"].map(k => {
+      const r = document.createRange();
+      r.selectNodeContents(c.querySelector(`.cv-${k}`));
+      const b = [...r.getClientRects()];
+      return [k, { left: Math.min(...b.map(r => r.left - top.left)) * pt, right: Math.max(...b.map(r => r.right - top.left)) * pt, top: Math.min(...b.map(r => r.top - top.top)) * pt, bottom: Math.max(...b.map(r => r.bottom - top.top)) * pt }];
+    }));
+  });
+  const { title, when, name } = boxes;
+  assert.ok(title.bottom <= when.top + 1, `the title ends at ${title.bottom}, the time starts at ${when.top}`);
+  assert.ok(when.bottom < 274, `the time ends at ${when.bottom}, over the rule at 274`);
+  assert.ok(title.right < name.left, `the title reaches ${title.right}, the booklet's name starts at ${name.left}`);
+
+  const button = page.locator('[data-act="bd-lay"]');
+  await button.tap();
+  const more = page.locator('[data-act="bd-more"]'), print = page.locator('[data-act="bd-printwin"]');
+  await more.waitFor();
+  const right = async l => { const b = await l.boundingBox(); return b.x + b.width; };
+  assert.ok(await right(more) <= await right(print) + 1, `its last button ends at ${await right(more)}, the one over it at ${await right(print)}`);
+  await page.keyboard.press("Escape");
+  await gone(page, '[data-act="bd-more"]');
+  assert.equal(await button.getAttribute("aria-pressed"), "false", "its button is not left pressed");
 });
 
 // Firefox leaves out a border thinner than a pixel on some of a scaled cover's boxes
-web("every box to fill in has all its lines", { at: paperAt(FOUR, { cover: true }) }, async page => {
-  await page.click('[data-act="cv-open"]');
-  await page.locator(".cv-win .cv-answers .cv-digits").waitFor();
-  const boxes = await page.locator(".cv-win .cv-answers :is(.cv-box, .cv-cells)").evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
-  const { rgb } = await screen(page), ink = pts => Math.min(...pts.map(([x, y]) => rgb(x, y)[0]));
-  const near = v => [-2, -1, 0, 1].map(d => Math.floor(v) + d);
-  assert.ok(boxes.length > 8, "the boxes are there");
-  for (const [k, [l, t, r, b]] of boxes.entries()) {
-    const x = l + 5, y = (t + b) / 2;
-    const sides = { top: near(t).map(v => [x, v]), bottom: near(b).map(v => [x, v]), left: near(l).map(v => [v, y]), right: near(r).map(v => [v, y]) };
-    for (const [side, pts] of Object.entries(sides)) assert.ok(ink(pts) < 215, `box ${k + 1} has no ${side} line (${ink(pts)})`);
-  }
-});
-
 // ---------- the page around it ----------
-web("zooming the pages moves nothing on them", { at: paperAt("ApC") }, async page => {
-  const width = () => page.locator(`#main [data-item="${TRAIN}"][data-key="stem"]`).first().evaluate(e => e.getBoundingClientRect().width);
-  const before = await tops(page, TRAIN), was = await width();
-  await page.click('[data-act="bd-zoom"][data-d="1"]');
-  await until(page, ([id, w]) => document.querySelector(`#main [data-item="${id}"][data-key="stem"]`).getBoundingClientRect().width > w * 1.05, [TRAIN, was]);
-  const after = await tops(page, TRAIN);
-  for (const key in before) assert.ok(Math.abs(after[key] - before[key]) < 0.002, `(${key}) moved by ${after[key] - before[key]} of the page's width`);
-});
-
 web("a shared paper opens the same in another browser", { at: paperAt(FOUR, { cover: true }) }, async (page, { elsewhere }) => {
   await leaveOutA(page);
   await row(page, "modern_2026_p1_q1").click();
@@ -473,11 +450,6 @@ web("a shared paper opens the same in another browser", { at: paperAt(FOUR, { co
   await toSection2(other);
   await shows(other, "Total marks — 21");
   assert.deepEqual(await contents(other), await contents(page), "the same questions in the same order");
-});
-
-web("the contents light the first question of the section jumped to", { at: paperAt(FOUR) }, async page => {
-  await toSection2(page);
-  await until(page, id => document.querySelector('[role="listitem"][data-inview="true"]')?.dataset.id === id, TRAIN);
 });
 
 web("the marks breakdown is in view however long the paper, and opens over it", { at: paperAt(codes("A0", 25) + codes("A1", 6)) }, async page => {
@@ -499,18 +471,6 @@ web("the marks breakdown is in view however long the paper, and opens over it", 
   await reload(page);
   await dynamics.waitFor();
   await inside(page.locator('.bd-left [role="listitem"]').first(), "the first question, the breakdown open");
-});
-
-web("on an iPad the paper's panel fits its buttons, and Escape closes it", { at: paperAt(FOUR), ...IPAD }, async page => {
-  const button = page.locator('[data-act="bd-lay"]');
-  await button.tap();
-  const more = page.locator('[data-act="bd-more"]'), print = page.locator('[data-act="bd-printwin"]');
-  await more.waitFor();
-  const right = async l => { const b = await l.boundingBox(); return b.x + b.width; };
-  assert.ok(await right(more) <= await right(print) + 1, `its last button ends at ${await right(more)}, the one over it at ${await right(print)}`);
-  await page.keyboard.press("Escape");
-  await gone(page, '[data-act="bd-more"]');
-  assert.equal(await button.getAttribute("aria-pressed"), "false", "its button is not left pressed");
 });
 
 web("a question is found, removed and brought back by touch on a phone", { at: paperAt(FOUR), ...PHONE }, async page => {

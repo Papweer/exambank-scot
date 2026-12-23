@@ -70,7 +70,14 @@ exact: "the drawing is within 1 px of where it was", not "there is a drawing".
 **Something that must not change** can be tested before the work starts, and passes then. It has to keep passing
 throughout.
 
-**A fault** gets a test that repeats what the person did. It fails until the fault is fixed.
+**A fault** gets a check in the test that already does that task, made before the fault is fixed, so that it fails first:
+
+1. Find the test by searching for the actions and the feature the fault is in.
+2. Add the step and the check where that test has the page in the right state. Rename the test if its name no longer
+   covers what it checks.
+3. Write a new test only if none does the task, or if the fault needs a page of its own, such as another screen.
+
+Leave the check out if the fault can't come back in a way a person would notice, such as a wrong word or a margin.
 
 **A feature that already exists** is tested the same way: from what the person should see, without reading its code. If
 the test fails, find out which is wrong, the test or the site.
@@ -104,18 +111,21 @@ Put a test at the size of screen where the fault would show:
 
 ## What not to test
 
-- **A copy of the code.** A test that works out its answer the way the site does passes when both are wrong.
+- **A copy of the code.** A test that works out its answer the way the site does passes when both are wrong. One that
+  repeats a list, a count or a setting from the code or the data fails only when somebody changes it on purpose.
 - **An internal function or variable.** It breaks when the code is tidied and passes when the page is broken. The
   exceptions are the rendering core, the calculator's working-out (`calcmaths.js`) and the build's files, which have
   exact outputs and need no page.
 - **The site's wording, or that a button or class exists.** Use the button and check what it does.
-- **Every paper or course.** Choose one question or paper that has the case. Print one exam at most in the whole suite.
+- **Every paper, course or screen.** Choose one question or paper that has the case, and the one screen where it's most
+  likely to fail, such as the narrowest. Add another only if the fault depends on it. Print one exam at most in the whole
+  suite.
 - **A stored screenshot.** It fails on every deliberate change of look. Compare the page with itself, before and after.
 - **What another test already covers.** Widen that test instead.
 
 ## Writing a test
 
-1. Name the test after what the person can rely on, in one short clause: "a drawing is kept over a reload".
+1. Name the test after what the person can rely on: "a drawing is kept over a reload".
 2. Open the page at its address with `at`. For a test further into a task, set up the earlier steps the quickest way,
    such as an address or `page.evaluate`, as long as another test does those steps by hand.
 3. Do what you're testing with real input: `page.click`, `page.mouse`, `page.keyboard`, `page.touchscreen`. Never call
@@ -141,11 +151,13 @@ rounding, such as 1 px.
 
 The tests must be fast enough to run after every change. A test that's slow for what it catches doesn't go in.
 
-- Keep a test under 2 seconds run alone, one area's tests under 10 seconds and the whole suite under 30.
-- A slower test needs a good reason, such as printing the one exam.
-- Share one page across the steps of a task. A new page, a reload or an address opened afresh costs about half a second,
-  and is most of what the suite takes. A click to another page of the site costs about a twentieth of that.
-- Don't put unrelated tasks in one test to save time. The first failure hides the rest.
+- Keep a test under 5 seconds run alone. A slower one needs a good reason, such as printing the one exam.
+- Before you add a test, look for one that opens the same page. A new page, a reload or an address opened afresh costs
+  about half a second, and is most of what a short test takes. A click to another page of the site costs about a
+  twentieth of that.
+- Check one feature's rules one after another in one test, with a blank line between them. Put the ones most likely to
+  fail alone in tests of their own: the first failure hides the rest.
+- Don't join tests of different features to save time.
 - Open a second page, or one `elsewhere()`, only when the test is about two of them, such as a shared link.
 
 ## An example

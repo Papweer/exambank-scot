@@ -29,7 +29,7 @@ web("a map is printed at its own size", { at: "higher-geography/question/modern_
 });
 
 // Its Paper 1 is British, European and world history, and its Paper 2 Scottish history, which the site puts first
-web("Higher History's sections go by name, since their numbers aren't its papers'", at("higher-history", "~modern_2026_p2_q1~modern_2026_p1_q1"), async page => {
+web("Higher History's sections go by name, since their numbers aren't its papers', and National 5's by number", at("higher-history", "~modern_2026_p2_q1~modern_2026_p1_q1"), async page => {
   const numbered = async where => assert.doesNotMatch(await page.locator("#main").innerText(), /section \d/i, `no section's number ${where}`);
   await shows(page, "SCOTTISH HISTORY —");
   await shows(page, "BRITISH HISTORY —");
@@ -41,9 +41,7 @@ web("Higher History's sections go by name, since their numbers aren't its papers
   await visit(page, "higher-history");
   await shows(page, "European and world");
   await numbered("on the start page");
-});
-
-web("a paper's sections keep the numbers the exam gives them", at("n5-history", "~modern_2026_p1_q1~modern_2026_p1_q26"), async page => {
+  await visit(page, paperAt("~modern_2026_p1_q1~modern_2026_p1_q26", { cover: true }, "Exam", "n5-history"));
   await shows(page, "SECTION 1 — SCOTTISH CONTEXTS —");
   await shows(page, "SECTION 2 — BRITISH CONTEXTS —");
 });

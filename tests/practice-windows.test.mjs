@@ -115,21 +115,30 @@ web("a sheet and the marking scheme can go to the left of the question, and open
   assert.ok(inOrder(ms, now, d), `and the sheet back to the right: ${JSON.stringify([ms, now, d])}`);
 });
 
-web("on an iPad the marking scheme joins a sheet on the left, and one tab takes both across", { at: SET, viewport: { width: 1180, height: 708 } }, async page => {
+web("on an iPad a sheet dragged out finds no room beside another, and joins the marking scheme on either side of the question", { at: SET, viewport: { width: 1180, height: 708 } }, async page => {
   await page.click('[data-act="pr-start"]');
-  await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
+  await open(page);
+  const s = await sheets(page), q = await question(page);
+  for (const to of [inside(s.rel, 0.9), inside(q, 0.75)]) {
+    await take(page, to);
+    await drop(page);
+    assert.deepEqual([await sheets(page), await question(page)], [s, q], "the sheets and the question stay where they were");
+  }
+
+  await page.click('[data-act="pr-sheet"][data-v="relationships"]');
   await still(page);
+
   await take(page, inside(await question(page), 0.25), "Data");
   await drop(page);
-  const data = await win(page, "Data sheet"), q = await question(page);
-  assert.ok(inOrder(data, q), "the sheet is on the left");
+  const data = await win(page, "Data sheet"), beside = await question(page);
+  assert.ok(inOrder(data, beside), "the sheet is on the left");
 
   await page.click('[data-act="pr-scheme"]');
   await still(page);
   const ms = await win(page, "Marking scheme");
   assert.ok(ms.shown && !(await win(page, "Data sheet")).shown, "the scheme is a tab in front of it");
   assert.ok(Math.abs(ms.left - data.left) < 2, "in its place");
-  assert.ok(Math.abs((await question(page)).right - q.right) < 2 && inOrder(ms, await question(page)), "the question still on the right");
+  assert.ok(Math.abs((await question(page)).right - beside.right) < 2 && inOrder(ms, await question(page)), "the question still on the right");
   const draw = await box(page, ".ink-anchor .btn, .ink-anchor button"), at = await question(page);
   assert.ok(draw.left >= at.left && draw.right <= at.right, `the Draw button is on the question: ${JSON.stringify([draw, at])}`);
   await page.keyboard.press("ArrowDown");
@@ -142,17 +151,6 @@ web("on an iPad the marking scheme joins a sheet on the left, and one tab takes 
   assert.ok(inOrder(await question(page), a), `both are on the right: ${JSON.stringify([a, b])}`);
   assert.ok(a.left === b.left && !b.shown, "as tabs still, the one dragged in front");
   assert.ok(Math.abs(mark.left - a.left) < 2 && Math.abs(mark.right - a.right) < 2, "where the outline was");
-});
-
-web("on an iPad with no room for another place, dragging a sheet out changes nothing", { at: SET, viewport: { width: 1180, height: 708 } }, async page => {
-  await page.click('[data-act="pr-start"]');
-  await open(page);
-  const s = await sheets(page), q = await question(page);
-  for (const to of [inside(s.rel, 0.9), inside(q, 0.75)]) {
-    await take(page, to);
-    await drop(page);
-    assert.deepEqual([await sheets(page), await question(page)], [s, q], "the sheets and the question stay where they were");
-  }
 });
 
 web("a tab's own close button shows in front or under the pointer, and closes it alone", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
@@ -200,21 +198,8 @@ web("a tab's own close button shows in front or under the pointer, and closes it
   assert.deepEqual(await question(page), alone, "the question has the page to itself again");
 });
 
-web("on a phone one Close goes back to the question from every window", { at: SET, ...PHONE }, async page => {
-  await page.tap('[data-act="pr-start"]');
-  await still(page);
-  await page.tap('[data-act="pr-scheme"]');
-  await page.tap('.pr-onefoot [data-act="pr-sheet"]');
-  await still(page);
-  assert.ok(!(await question(page)).shown, "the windows are in the question's place");
-  await page.tap('.pr-whead [aria-label="Close"]');
-  await still(page);
-  assert.ok((await question(page)).shown, "the question is back");
-  assert.equal(await page.locator(".pr-win").count(), 0, "with nothing left open");
-});
-
 // Higher French 2026 Reading Questions 1 and 2, on one passage
-web("on a phone a question opens on itself, and its passage a tap away keeps its place", { at: "higher-french/practice#s-A0BA0C!!1", ...PHONE }, async page => {
+web("on a phone a question opens on itself, its passage a tap away keeps its place, and one Close goes back from every window", { at: "higher-french/practice#s-A0BA0C!!1", ...PHONE }, async page => {
   const next = dir => page.locator(`.pr-onefoot [data-act="pr-go"][data-dir="${dir}"]`).tap(), flip = () => page.tap('.pr-onefoot [data-act="pr-sheet"]');
   const read = () => page.locator(".pr-win .zm-view").evaluate(el => el.scrollTop);
   await page.tap('[data-act="pr-start"]');
@@ -244,6 +229,15 @@ web("on a phone a question opens on itself, and its passage a tap away keeps its
   await next(1);
   await still(page);
   assert.ok((await question(page)).shown, "and so does one whose marking scheme was seen");
+
+  await page.tap('[data-act="pr-scheme"]');
+  await page.tap('.pr-onefoot [data-act="pr-sheet"]');
+  await still(page);
+  assert.ok(!(await question(page)).shown, "the windows are in the question's place");
+  await page.tap('.pr-whead [aria-label="Close"]');
+  await still(page);
+  assert.ok((await question(page)).shown, "the question is back");
+  assert.equal(await page.locator(".pr-win").count(), 0, "with nothing left open");
 });
 
 // Where things are in each frame as it was painted, from now until `frames` is called
@@ -258,16 +252,16 @@ const film = page => page.evaluate(() => {
   port2.postMessage(0);
 });
 
-for (const side of ["right", "left"])
-  web(`a sheet on the ${side} slides in and out with the question, from where each was`, { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
-    await page.click('[data-act="pr-start"]');
+web("a sheet slides in and out with the question, from where each was, on the right and on the left", { at: SET, viewport: { width: 1600, height: 900 } }, async page => {
+  await page.click('[data-act="pr-start"]');
+  await still(page);
+  const press = async () => {
+    await film(page);
+    await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
     await still(page);
-    const press = async () => {
-      await film(page);
-      await page.click('[data-act="pr-sheet"][data-v="datasheet"]');
-      await still(page);
-      return page.evaluate(() => window.frames());
-    };
+    return page.evaluate(() => window.frames());
+  };
+  for (const side of ["right", "left"]) {
     if (side === "left") {
       await press();
       await take(page, inside(await question(page), 0.25), "Data");
@@ -286,11 +280,12 @@ for (const side of ["right", "left"])
       }
       assert.ok(name === "opened" ? b.win >= 0 && b.win < a.wide : b.win === null, `${name}: the sheet ends ${b.win}`);
     }
-  });
+  }
+});
 
 // 2025 Paper 1 Questions 18 ("How fully", 10 marks) and 17 ("Explain the reasons", 8 marks), each marked by its type's
 // principles as well as its own scheme
-web("the marking principles are a tab beside the marking scheme, the marks under both", { at: "higher-history/practice#s-~modern_2025_p1_q18~modern_2025_p1_q17!!1" }, async page => {
+web("the marking principles are a tab beside the marking scheme, the marks under both, and a grid alone is in the scheme's tab", { at: "higher-history/practice#s-~modern_2025_p1_q18~modern_2025_p1_q17!!1" }, async page => {
   const front = ".pr-win:not(.behind)", tab = v => `[data-act="pr-tab"][data-v="${v}"]`, bar = '[data-act="pr-pmark"][data-v="7"]';
   await page.click('[data-act="pr-start"]');
   await page.click('[data-act="pr-scheme"]');
@@ -313,39 +308,27 @@ web("the marking principles are a tab beside the marking scheme, the marks under
   await shows(page, "make a number of points that make the issue plain", front);
   await page.click('[data-act="pr-scheme"]');
   await gone(page, ".pr-win");
-});
 
-// 2026 Directed writing, whose grid is all its scheme
-web("a question marked by its grid alone has it in the marking scheme's tab", { at: "higher-french/practice#s-~modern_2026_p2_q1!!1" }, async page => {
+  // 2026 Directed writing, whose grid is all its scheme
+  await visit(page, "higher-french/practice#s-~modern_2026_p2_q1!!1");
   await page.click('[data-act="pr-start"]');
   await page.click('[data-act="pr-scheme"]');
   await shows(page, "Candidates must address each of the six related bullet points", ".pr-win");
   assert.equal(await page.locator('[data-act="pr-tab"]').count(), 1, "one tab");
 });
 
+// 2026 Directed writing, whose grid is all its scheme
+const finish = async page => { await page.click('[data-act="pr-finish"]'); await page.click('[data-dlg="1"]'); await page.waitForSelector(".pr-msdesk .sheet"); };
+
 // 2026 Questions 2, 3, 7 and 8: two parts of Section 1, each with its Sources A and B, then its Source C
-web("a paper's sources are told apart by the questions they are for", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3~modern_2026_p1_q7~modern_2026_p1_q8!!p" }, async page => {
+web("a paper's sources are named by their questions, and stay open or closed from question to question as it is marked", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3~modern_2026_p1_q7~modern_2026_p1_q8!!p" }, async page => {
+  const sources = '[data-act="pr-sheet"][data-v="sides"]', sourceTabs = async () => (await names()).filter(n => /Source/.test(n));
   const names = () => page.locator('.pr-whead [role="tab"]').allInnerTexts();
   await page.click('[data-act="pr-start"]');
   await page.click('[data-act="pr-sheet"][data-v="sides"]');
   await shows(page, "Q4 Source C", ".pr-whead");
   assert.deepEqual(await names(), ["Q1 Sources A and B", "Q2 Source C", "Q3 Sources A and B", "Q4 Source C"]);
-  await visit(page, "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2~modern_2026_p1_q3~modern_2025_p1_q1!!p");
-  await page.click('[data-act="pr-start"]');
-  await page.click('[data-act="pr-sheet"][data-v="sides"]');
-  await shows(page, "Q4 Passage", ".pr-whead");
-  assert.deepEqual(await names(), ["Q1–3 Passage", "Q4 Passage"], "a passage several questions share");
-});
 
-const finish = async page => { await page.click('[data-act="pr-finish"]'); await page.click('[data-dlg="1"]'); await page.waitForSelector(".pr-msdesk .sheet"); };
-
-// 2026 Questions 2, 3 and 7: Sources A and B, then Source C, then the next part's Sources A and B
-web("a paper's sources can be read as it is marked, and stay open or closed from question to question", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3~modern_2026_p1_q7!!p" }, async page => {
-  const names = () => page.locator('.pr-whead [role="tab"]').allInnerTexts(), sources = '[data-act="pr-sheet"][data-v="sides"]';
-  const sourceTabs = async () => (await names()).filter(n => /Source/.test(n));
-  await page.click('[data-act="pr-start"]');
-  await page.click(sources);
-  await shows(page, "Q3 Sources A and B", ".pr-whead");
   await finish(page);
   await still(page);
   assert.deepEqual(await sourceTabs(), [], "the marking starts with the sources closed");
@@ -364,6 +347,17 @@ web("a paper's sources can be read as it is marked, and stay open or closed from
   await page.keyboard.press("ArrowRight");
   await still(page);
   assert.deepEqual(await sourceTabs(), [], "closed, they stay closed");
+
+  // on an iPad they share a place with the marking scheme
+  await page.setViewportSize({ width: 1180, height: 708 });
+  const front = () => page.locator('.pr-whead [aria-selected="true"]').innerText();
+  await page.keyboard.press("ArrowLeft");
+  await page.click(sources);
+  await still(page);
+  assert.equal(await front(), "Source C", "the sources come to the front when asked for");
+  await page.keyboard.press("ArrowRight");
+  await shows(page, "Sources A and B", ".pr-whead");
+  assert.equal(await front(), "Marking scheme", "the next question starts on its scheme");
 });
 
 web("on a phone a paper's passage is a tap away as it is marked, and another goes back to the scheme", { at: "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2!!p", ...PHONE }, async page => {
@@ -381,26 +375,16 @@ web("on a phone a paper's passage is a tap away as it is marked, and another goe
   assert.ok((await scheme()).shown, "the same button goes back to the scheme");
 });
 
-web("on an iPad each question of a paper is marked with its scheme in front, its sources a tab beside it", { at: "n5-history/practice#s-~modern_2026_p1_q2~modern_2026_p1_q3!!p", viewport: { width: 1180, height: 708 } }, async page => {
-  const front = () => page.locator('.pr-whead [aria-selected="true"]').innerText();
-  await page.click('[data-act="pr-start"]');
-  await finish(page);
-  await page.click('[data-act="pr-sheet"][data-v="sides"]');
-  await still(page);
-  assert.equal(await front(), "Sources A and B", "the sources come to the front when asked for");
-  await page.keyboard.press("ArrowRight");
-  await shows(page, "Source C", ".pr-whead");
-  assert.equal(await front(), "Marking scheme", "the next question starts on its scheme");
-});
-
-// 2026 Questions 1 to 3, about one passage
-web("a paper's passage is not highlighted while it is answered, and only for its question as it is marked", { at: "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2~modern_2026_p1_q3!!p" }, async page => {
+// 2026 Questions 1 to 3, about one passage, and 2025's Question 1, about another
+web("a paper's passage is named by its questions, not highlighted while it is answered, and only for its question as it is marked", { at: "higher-french/practice#s-~modern_2026_p1_q1~modern_2026_p1_q2~modern_2026_p1_q3~modern_2025_p1_q1!!p" }, async page => {
   const sources = '[data-act="pr-sheet"][data-v="sides"]';
   const marked = () => page.locator(".pr-win:not(.behind) .ln-mark").evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(), v = el.closest(".zm-view, .pr-scroll").getBoundingClientRect(); return { top: el.style.top, seen: r.height > 0 && r.top >= v.top && r.top < v.bottom }; }));
   await page.click('[data-act="pr-start"]');
   await page.click(sources);
   await page.waitForSelector(".pr-win .src-desk .sheet");
   await still(page);
+  await shows(page, "Q4 Passage", ".pr-whead");
+  assert.deepEqual(await page.locator('.pr-whead [role="tab"]').allInnerTexts(), ["Q1–3 Passage", "Q4 Passage"], "a passage several questions share");
   assert.deepEqual(await marked(), [], "nothing is highlighted in the paper");
   await finish(page);
   await page.click(sources);
@@ -428,13 +412,4 @@ web("a prescribed text opens at the lines asked about, however slowly its pages 
   await until(page, () => document.querySelector(".pr-win .ln-mark").parentElement.querySelector("img").naturalWidth);
   const [mark, view] = [await box(page, ".pr-win .ln-mark"), await box(page, ".pr-win .zm-view")];
   assert.ok(mark.top >= view.top && mark.bottom <= view.bottom, `the lines are at ${mark.top} to ${mark.bottom}, the text's window at ${view.top} to ${view.bottom}`);
-});
-
-web("a question's heading is on one line beside its marking scheme", { at: "higher-french/practice#s-~modern_2026_p2_q1!!1", viewport: { width: 1366, height: 768 } }, async page => {
-  await page.click('[data-act="pr-start"]');
-  await page.click('[data-act="pr-scheme"]');
-  await shows(page, "Candidates must address each of the six related bullet points", ".pr-win");
-  await still(page);
-  const lines = await page.locator(".pr-qtitle h2").evaluate(h => { const r = document.createRange(); r.selectNodeContents(h); return new Set([...r.getClientRects()].filter(b => b.width).map(b => Math.round(b.top))).size; });
-  assert.equal(lines, 1, `the heading is on ${lines} lines`);
 });

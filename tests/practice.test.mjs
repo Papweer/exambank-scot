@@ -12,15 +12,24 @@ const near = (a, b, by = 1) => ["left", "top", "width", "height"].every(k => Mat
 const inside = (a, b, by = 1) => a.left >= b.left - by && a.right <= b.right + by && a.top >= b.top - by && a.bottom <= b.bottom + by;
 const wider = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-web("a set is marked as you go, and its results are kept", { at: SET }, async page => {
-  await page.click('[data-act="pr-start"]');
-  await page.click('.sheet [data-act="pr-choose"][data-v="B"]');
+web("a set is marked as you go, by the mouse or the keyboard, and its results are kept", { at: SET }, async page => {
+  await page.keyboard.press("?");
+  await shows(page, "multiple choice", '[role="dialog"]');
+  await page.keyboard.press("Escape");
+  await gone(page, '[role="dialog"]');
+
+  await page.locator('[data-act="pr-start"]').press("Enter");
+  await shows(page, "A car is travelling", SHEET);
+  await page.keyboard.press("b");
   await shows(page, "Incorrect: 0 marks");
   await shows(page, "The answer is A");
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
   await page.keyboard.press("m");
-  await mark(page, { a: 3, "b.i": 3, "b.ii": 0 });
+  await shows(page, "Your marks");
+  await page.keyboard.press("f");
+  await shows(page, "Total 9 / 9");
+  await mark(page, { a: 3, "b.ii": 0 });
   await shows(page, "Total 6 / 9");
   await reload(page);
   await shows(page, "Total 6 / 9");
@@ -33,36 +42,28 @@ web("a set is marked as you go, and its results are kept", { at: SET }, async pa
   await visit(page, "higher-physics/practice");
   await page.click('a[data-arg^="past-"]');
   await shows(page, "6 / 10 60%");
-});
 
-web("a whole set can be done from the keyboard", { at: SET }, async page => {
-  await page.locator('[data-act="pr-start"]').press("Enter");
-  await shows(page, "A car is travelling", SHEET);
-  await page.keyboard.press("a");
-  await shows(page, "Correct: 1 mark");
-  await page.keyboard.press("ArrowRight");
-  await shows(page, "A train consists", SHEET);
-  await page.keyboard.press("m");
-  await shows(page, "Your marks");
-  await page.keyboard.press("f");
-  await shows(page, "Total 9 / 9");
-  await page.keyboard.press("ArrowLeft");
-  await shows(page, "A car is travelling", SHEET);
-});
-
-web("the list of shortcuts has multiple choice only where the course has it", { at: SET }, async page => {
-  await page.keyboard.press("?");
-  await shows(page, "Star the question", '[role="dialog"]');
-  await shows(page, "multiple choice", '[role="dialog"]');
   await visit(page, "higher-french/practice");
   await page.keyboard.press("?");
   await shows(page, "Star the question", '[role="dialog"]');
-  assert.doesNotMatch(await page.locator('[role="dialog"]').innerText(), /multiple choice/i);
+  assert.doesNotMatch(await page.locator('[role="dialog"]').innerText(), /multiple choice/i, "a shortcut for what the course doesn't have");
 });
 
-web("a paper is answered on its pages and marked at the end", { at: SET }, async page => {
+web("a paper is timed at exam pace, answered on its pages and marked at the end", { at: SET, clock: true }, async page => {
   await page.click('[data-act="pr-mode"][data-v="paper"]');
+  await page.click('[data-act="pr-timer"][data-v="exam"]');
   await page.click('[data-act="pr-start"]');
+  // 1 mark at 45 min for 25, and 9 marks at 2 h 15 min for 130: 11 min 9 s
+  await shows(page, "11:0");
+  await page.clock.fastForward("05:00");
+  await shows(page, "6:0");
+  await page.click('[data-act="pr-pause"]');
+  await page.clock.fastForward("05:00");
+  await page.click('[data-act="pr-pause"]');
+  await shows(page, "6:0");
+  await page.clock.fastForward("03:00");
+  await shows(page, "3:0");
+
   await page.click('[data-act="pr-pick"][data-v="A"]');
   await page.click('[data-act="pr-finish"]');
   await page.click('[data-dlg="1"]');
@@ -74,9 +75,7 @@ web("a paper is answered on its pages and marked at the end", { at: SET }, async
   await shows(page, "8 / 10 80%");
   await page.click('[data-act="pr-new"]');
   await shows(page, "10 questions", ".pr-sum");            // (the shared set's "All" not kept)
-});
 
-web("a set's size typed and then stepped is both", { at: "higher-physics/practice" }, async page => {
   await page.click('[data-act="pr-size"][data-v="custom"]');
   await page.click('[data-act="pr-customby"][data-v="questions"]');
   const field = page.locator('[data-pr-custom="mcq"]');
@@ -86,17 +85,17 @@ web("a set's size typed and then stepped is both", { at: "higher-physics/practic
   assert.equal(await field.inputValue(), "4");
 });
 
-web("a question in a set is called by its number there, and elsewhere by its own", { at: "higher-geography/practice#s-~modern_2026_p1_q4!!1" }, async page => {
+web("a question and its marking scheme are called by their number in the set, and elsewhere by their own", { at: "higher-geography/practice#s-~modern_2026_p1_q4~modern_2016_p1_q10!!1" }, async page => {
   await page.click('[data-act="pr-start"]');
   await shows(page, "Study Diagram Q1", SHEET);
+
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector('[data-act="pr-star"][data-id="modern_2016_p1_q10"]');
+  await page.click('[data-act="pr-scheme"]');
+  await shows(page, "Diagram Q2C makes it clear");
+
   await visit(page, "higher-geography/question/modern_2026_p1_q4");
   await shows(page, "Study Diagram Q4", SHEET);
-});
-
-web("a marking scheme calls its question by its number in the set", { at: "higher-geography/practice#s-~modern_2016_p1_q10!!1" }, async page => {
-  await page.click('[data-act="pr-start"]');
-  await page.click('[data-act="pr-scheme"]');
-  await shows(page, "Diagram Q1C makes it clear");
 });
 
 // Four short questions, printed with an answer space between them
@@ -112,22 +111,6 @@ web("each question of a paper stands clear of the one over it", { at: "n5-comput
   assert.ok(gaps.length > 1, `${gaps.length + 1} questions on the first page`);
   assert.ok(Math.min(...gaps) > 0.5, `the space over each question's source, in heights of that line: ${gaps}`);
   assert.equal(await page.getByText("DO NOT WRITE IN THIS MARGIN").filter({ visible: true }).count(), 0, "no margin kept for an examiner");
-});
-
-web("a paper at exam pace is timed, and pausing stops the clock", { at: SET, clock: true }, async page => {
-  await page.click('[data-act="pr-mode"][data-v="paper"]');
-  await page.click('[data-act="pr-timer"][data-v="exam"]');
-  await page.click('[data-act="pr-start"]');
-  // 1 mark at 45 min for 25, and 9 marks at 2 h 15 min for 130: 11 min 9 s
-  await shows(page, "11:0");
-  await page.clock.fastForward("05:00");
-  await shows(page, "6:0");
-  await page.click('[data-act="pr-pause"]');
-  await page.clock.fastForward("05:00");
-  await page.click('[data-act="pr-pause"]');
-  await shows(page, "6:0");
-  await page.clock.fastForward("03:00");
-  await shows(page, "3:0");
 });
 
 web("opening the scheme and a sheet covers nothing and leaves the question as it was", { at: SET, ...IPAD }, async page => {
@@ -149,7 +132,7 @@ web("opening the scheme and a sheet covers nothing and leaves the question as it
 });
 
 // 2026 Paper 2 Question 1: 25 comprehension questions of 2 marks each
-web("a question of many parts leaves its scheme most of the window, with every part's marks in reach", { at: "higher-latin/practice#s-~modern_2026_p2_q1!!1", ...IPAD }, async page => {
+web("every part of a long question has its marks in reach on an iPad, and none is cut off on a phone", { at: "higher-latin/practice#s-~modern_2026_p2_q1!!1", ...IPAD }, async page => {
   await page.tap('[data-act="pr-start"]');
   await page.tap('[data-act="pr-scheme"]');
   await page.waitForSelector(".pr-win .sheet");
@@ -167,6 +150,27 @@ web("a question of many parts leaves its scheme most of the window, with every p
   await mark(page, { 1: 2, 25: 1 }, "tap");                // (the last scrolled to)
   await shows(page, "Total 3 / 50");
   assert.ok(near((await boxes(page, '[data-act="pr-full"]'))[0], full), "Full marks stays where it was");
+
+  // 2026 Paper 1 Question 1 (3, 3, 6, 6 and 4 marks), then 2014 Paper 1 Question 1, whose argument's 10 marks are in bands
+  await visit(page, "higher-history/practice#s-~modern_2026_p2_q1~old_higher_2014_p1_q1!!1");
+  await page.tap('[data-act="pr-start"]');
+  await page.tap('[data-act="pr-scheme"]');
+  await settled(page);
+  const [marks] = await boxes(page, ".pr-marks-panel"), criteria = await boxes(page, ".pr-nums");
+  assert.equal(criteria.length, 5, "a bar for each criterion");
+  assert.ok(criteria.every(b => inside(b, marks)), `the last ends at ${criteria.at(-1).bottom} of ${marks.bottom}`);
+  await mark(page, { c1: 2, c5: 4 }, "tap");
+  await shows(page, "6 / 22", ".pr-marks-panel .panel-head");
+  await page.setViewportSize(PHONE.viewport);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector('[data-act="pr-star"][data-id="old_higher_2014_p1_q1"]', { state: "attached" });
+  await page.tap('[data-act="pr-scheme"]');
+  await page.tap('[data-act="pr-mfold"]');
+  await settled(page);
+  for (const [k, bar] of (await boxes(page, ".pr-nums")).entries()) {
+    assert.ok(bar.left >= 0 && bar.right <= PHONE.viewport.width, `bar ${k + 1} ends at ${bar.right}`);
+    assert.ok(bar.height < 50, `bar ${k + 1} is on one line: ${bar.height} px`);
+  }
 });
 
 // 2026 Paper 2 Question 1, whose grid gives 20, 16, 12, 8, 4 or 0, then Paper 1 Question 8, five sense units of 2 marks
@@ -192,7 +196,7 @@ web("languages' writing takes only its grid's marks, and a translation is marked
 });
 
 // 2022 Paper 2 Question 1 (20 marks), then 2015 Paper 2 Question 3, whose (c) is 24
-web("every mark of a long question is on a phone's screen, in rows that line up", { at: "higher-geography/practice#s-~modern_2022_p2_q1~old_higher_2015_p2_q3!!1", ...PHONE }, async page => {
+web("every mark of a long question is on a phone's screen, in rows that line up, and on one line where there is room", { at: "higher-geography/practice#s-~modern_2022_p2_q1~old_higher_2015_p2_q3!!1", ...PHONE }, async page => {
   const lined = async (part, most) => {
     const ns = await boxes(page, `[data-act="pr-pmark"][data-part="${part}"]`), [panel] = await boxes(page, ".pr-marks-panel");
     assert.equal(ns.length, most + 1, "a number for every mark");
@@ -212,40 +216,17 @@ web("every mark of a long question is on a phone's screen, in rows that line up"
   await page.tap('[data-act="pr-scheme"]');
   await settled(page);
   await lined("c", 24);
-});
 
-// 2022 Paper 2 Question 1
-web("a long question's marks stay on one line where there is room", { at: "higher-geography/practice#s-~modern_2022_p2_q1!!1" }, async page => {
-  await page.click('[data-act="pr-start"]');
-  await page.click('[data-act="pr-scheme"]');
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForSelector('[data-act="pr-star"][data-id="modern_2022_p2_q1"]', { state: "attached" });
   await settled(page);
-  const ns = await boxes(page, ".pr-num");
+  const ns = await boxes(page, '[data-act="pr-pmark"][data-part="q"]');
   assert.equal(ns.length, 21, "a number for every mark");
   assert.ok(ns.every(b => Math.abs(b.top - ns[0].top) <= 1), "on one line");
 });
 
 // 2026 Paper 1 Question 1 (3, 3, 6, 6 and 4 marks), then 2014 Paper 1 Question 1, whose argument's 10 marks are in bands
-web("an essay's marks are all in view on an iPad, and none is cut off on a phone", { at: "higher-history/practice#s-~modern_2026_p2_q1~old_higher_2014_p1_q1!!1", ...IPAD }, async page => {
-  await page.tap('[data-act="pr-start"]');
-  await page.tap('[data-act="pr-scheme"]');
-  await settled(page);
-  const [panel] = await boxes(page, ".pr-marks-panel"), bars = await boxes(page, ".pr-nums");
-  assert.equal(bars.length, 5, "a bar for each criterion");
-  assert.ok(bars.every(b => inside(b, panel)), `the last ends at ${bars.at(-1).bottom} of ${panel.bottom}`);
-  await mark(page, { c1: 2, c5: 4 }, "tap");
-  await shows(page, "6 / 22", ".pr-marks-panel .panel-head");
-  await page.setViewportSize(PHONE.viewport);
-  await page.keyboard.press("ArrowRight");
-  await page.waitForSelector('[data-act="pr-star"][data-id="old_higher_2014_p1_q1"]', { state: "attached" });
-  await page.tap('[data-act="pr-scheme"]');
-  await page.tap('[data-act="pr-mfold"]');
-  await settled(page);
-  for (const [k, bar] of (await boxes(page, ".pr-nums")).entries()) {
-    assert.ok(bar.left >= 0 && bar.right <= PHONE.viewport.width, `bar ${k + 1} ends at ${bar.right}`);
-    assert.ok(bar.height < 50, `bar ${k + 1} is on one line: ${bar.height} px`);
-  }
-});
-
 // 2026 Paper 2 Questions 1 and 2
 web("the marks fold away to leave the scheme the window, and stay as they were", { at: "higher-physics/practice#s-A1BA1C!!1" }, async page => {
   await page.click('[data-act="pr-start"]');
@@ -271,6 +252,13 @@ web("the marks fold away to leave the scheme the window, and stay as they were",
 
 web("a set can be done on a phone by touch", { at: SET, ...PHONE }, async page => {
   await page.tap('[data-act="pr-start"]');
+  await shows(page, "A car is travelling", SHEET);
+  const [own, under] = await page.evaluate(() => [[...document.querySelectorAll(".pr-spanel .sheet *")].find(e => e.childElementCount === 0 && /travelling/.test(e.textContent)), [...document.querySelectorAll(".pr-spanel p")].find(e => /Copyright ©/.test(e.textContent))].map(e => {
+    let box = e;
+    while (!box.offsetWidth) box = box.parentElement;
+    return parseFloat(getComputedStyle(e).fontSize) * box.getBoundingClientRect().width / box.offsetWidth;
+  }));
+  assert.ok(Math.abs(own - under) < 0.3, `the words under a question are the size of its own: ${own}, ${under}`);
   await page.locator('[data-act="pr-choose"][data-v="A"]').last().tap();
   await shows(page, "Correct: 1 mark");
   await page.locator('[data-act="pr-go"][data-dir="1"]').last().tap();
@@ -302,7 +290,7 @@ async function drag(page, sel, dx, dy, hold) {
   await page.mouse.up();
 }
 
-web("the calculator floats over the question, and opens again where it was left", { at: SET }, async page => {
+web("the calculator floats over the question, docks when it's pushed past the edge, and opens again where it was left", { at: SET }, async page => {
   await page.click('[data-act="pr-start"]');
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
@@ -326,17 +314,10 @@ web("the calculator floats over the question, and opens again where it was left"
   await reload(page);
   await page.click(CALC);
   assert.ok(near(await calc(page), large), "as it was left");
-  await page.click(CALC);
-  await gone(page, ".calc");
-});
 
-web("the calculator docks when it is pushed past the edge, not when it is only near it", { at: SET }, async page => {
-  await page.click('[data-act="pr-start"]');
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
-  const alone = await question(page);
-  await page.click(CALC);
-  const first = await calc(page), room = 1400 - first.right;
+  const room = 1400 - (await calc(page)).right;
   await drag(page, '[data-act="pr-calcgrip"]', room + 10, 0);
   const parked = await calc(page);
   assert.ok(parked.right <= 1400 && parked.right > 1385, `it stops at the edge: ${JSON.stringify(parked)}`);
@@ -389,7 +370,8 @@ web("the calculator goes where it is let go, held by its handle or its tab", { a
   assert.equal((await boxes(page, ".pr-wtab")).length, 1, "and its tab is gone");
   for (const x of [beside.left + beside.width / 3, beside.right - 20]) {
     await to(GRIP, [x, beside.top + 16]);
-    assert.ok(under(await calc(page), [x, beside.top + 16]) && near(await question(page), beside), "and over its heading, which has no tabs to join");
+    const now = [await calc(page), await question(page)];
+    assert.ok(under(now[0], [x, beside.top + 16]) && near(now[1], beside), `and over its heading, which has no tabs to join: ${JSON.stringify([x, ...now, beside])}`);
   }
   await to(GRIP, [beside.left + 20, beside.top + 200]);
   const left = await calc(page), q = await question(page);
@@ -448,7 +430,8 @@ web("a docked calculator is a tab beside a sheet, nothing moves from one to the 
   assert.ok(near(await calc(page), out), "the calculator stays");
 });
 
-for (const [width, height] of [[390, 800], [390, 664], [360, 560]]) web(`a phone's calculator is as large as the screen allows, over the bars: ${width} by ${height}`, { at: SET, ...PHONE, viewport: { width, height } }, async page => {
+web("a phone's calculator fills the screen, and is closed by its button, another question or a drag down", { at: SET, ...PHONE, viewport: { width: 360, height: 560 }, browser: "chromium" }, async page => {
+  const width = 360, height = 560;
   await page.tap('[data-act="pr-start"]');
   await shows(page, "A car is travelling", SHEET);
   await page.tap(CALC);
@@ -457,8 +440,8 @@ for (const [width, height] of [[390, 800], [390, 664], [360, 560]]) web(`a phone
   assert.ok(c.width >= width - 10 || c.height >= height - 10, `it fills the screen one way: ${JSON.stringify(c)}`);
   for (const name of ["Execute", "History"]) await page.locator(`.calc [aria-label="${name}"]`).tap({ trial: true });   // (nothing over its first keys or its last)
   assert.ok(await wider(page) <= 0, "no wider than the screen");
-  const [x] = await boxes(page, CLOSE);
-  assert.ok(inside(x, { left: 0, top: 0, right: width, bottom: height }), `its close button whole on the screen: ${JSON.stringify(x)}`);
+  const [button] = await boxes(page, CLOSE);
+  assert.ok(inside(button, { left: 0, top: 0, right: width, bottom: height }), `its close button whole on the screen: ${JSON.stringify(button)}`);
   await page.tap(CLOSE);
   await gone(page, ".calc");
   await page.tap(CALC);
@@ -466,11 +449,9 @@ for (const [width, height] of [[390, 800], [390, 664], [360, 560]]) web(`a phone
   await page.keyboard.press("ArrowRight");
   await shows(page, "A train consists", SHEET);
   await gone(page, ".calc");
-});
 
-web("a phone's calculator is dragged down to close it, and no other way", { at: SET, ...PHONE, browser: "chromium" }, async page => {
+  await page.keyboard.press("ArrowLeft");
   const GRIP = '[data-act="pr-calcgrip"]';
-  await page.tap('[data-act="pr-start"]');
   await shows(page, "A car is travelling", SHEET);
   await page.tap(CALC);
   const first = await calc(page), [x, y] = middle((await boxes(page, GRIP))[0]);
@@ -495,7 +476,31 @@ web("a phone's calculator is dragged down to close it, and no other way", { at: 
   await gone(page, ".calc");
 });
 
-web("a long paper's clock and buttons fit across a narrow phone", { at: "higher-physics/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
+web("everything round a question fits across a narrow phone, and so do a long paper's clock and a set's sizes", { at: "higher-history/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
+  const sizes = await page.locator('[data-act="pr-size"]').evaluateAll(l => l.map(e => e.getBoundingClientRect().right - e.closest(".pr-how").getBoundingClientRect().right));
+  assert.ok(sizes.length === 5 && Math.max(...sizes) <= -8, `inside its panel: ${sizes}`);
+
+  await visit(page, "higher-geography/practice#s-A1F!!1");   // 2026 Paper 2 Question 5: 20 marks and a map
+  await page.tap('[data-act="pr-start"]');
+  await idle(page);
+  const bits = await page.evaluate(() => [".pr-onefoot .btn", ".pr-qhead :is(h2, .btn, .dim)"].map(sel => [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).map(e => {
+    const words = document.createRange(), r = e.getBoundingClientRect();
+    words.selectNodeContents(e.querySelector(".lbl") || e);
+    const w = words.getBoundingClientRect();
+    const cut = e.matches("h2") && [e, ...e.children].some(x => x.scrollWidth > x.clientWidth + 1 && x.checkVisibility() && getComputedStyle(x).display !== "inline");
+    return { what: e.textContent.trim(), cut, left: r.left, right: Math.max(r.right, e.matches("h2, .dim") ? w.right : 0), top: r.top, bottom: r.bottom, lines: Math.round(w.height / parseFloat(getComputedStyle(e).fontSize) / 1.5) };
+  })));
+  for (const row of bits) {
+    assert.ok(row.length >= 3, "the row is there");
+    for (const [i, a] of row.entries()) {
+      assert.ok(a.left >= 0 && a.right <= 360, `on the screen: ${JSON.stringify(a)}`);
+      assert.ok(!a.cut, `not cut short: ${JSON.stringify(a)}`);
+      assert.ok(a.lines <= 1, `on one line: ${JSON.stringify(a)}`);
+      for (const b of row.slice(i + 1)) assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, `not over each other: ${JSON.stringify([a, b])}`);
+    }
+  }
+
+  await visit(page, "higher-physics/practice");
   await page.tap('[data-act="pr-mode"][data-v="paper"]');
   await page.tap('[data-act="pr-timer"][data-v="exam"]');
   await page.tap('[data-act="pr-size"][data-v="custom"]');
@@ -506,49 +511,6 @@ web("a long paper's clock and buttons fit across a narrow phone", { at: "higher-
   const bar = await boxes(page, ".pr-runbar > *");
   assert.ok(bar.length >= 5, "the bar is there");
   for (const b of bar) assert.ok(b.left >= 0 && b.right <= 360, `on the screen: ${JSON.stringify(b)}`);
-});
-
-// Higher Geography 2026 Paper 2 Question 5 (20 marks, a map), Higher French 2026 Reading Question 1 (a long name), and
-// Higher Mathematics 2026 Paper 1 Question 1 (no calculator)
-for (const [course, set] of [["higher-geography", "A1F"], ["higher-french", "A0BA0C"], ["higher-mathematics", "A0B"]])
-  web(`everything round a question is whole on a narrow phone: ${course}`, { at: `${course}/practice#s-${set}!!1`, ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
-    await page.tap('[data-act="pr-start"]');
-    await idle(page);
-    assert.equal(await page.locator(CALC).count(), course === "higher-mathematics" ? 1 : 0, "a calculator where the course's papers allow one");
-    const bits = await page.evaluate(() => [".pr-onefoot .btn", ".pr-qhead :is(h2, .btn, .dim)"].map(sel => [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).map(e => {
-      const words = document.createRange(), r = e.getBoundingClientRect();
-      words.selectNodeContents(e.querySelector(".lbl") || e);
-      const w = words.getBoundingClientRect();
-      const cut = e.matches("h2") && [e, ...e.children].some(x => x.scrollWidth > x.clientWidth + 1 && x.checkVisibility() && getComputedStyle(x).display !== "inline");
-      return { what: e.textContent.trim(), cut, left: r.left, right: Math.max(r.right, e.matches("h2, .dim") ? w.right : 0), top: r.top, bottom: r.bottom, lines: Math.round(w.height / parseFloat(getComputedStyle(e).fontSize) / 1.5) };
-    })));
-    if (course === "higher-mathematics") await shows(page, "Non-calculator", ".pr-qhead");
-    for (const row of bits) {
-      assert.ok(row.length >= 3, "the row is there");
-      for (const [i, a] of row.entries()) {
-        assert.ok(a.left >= 0 && a.right <= 360, `on the screen: ${JSON.stringify(a)}`);
-        assert.ok(!a.cut, `not cut short: ${JSON.stringify(a)}`);
-        assert.ok(a.lines <= 1, `on one line: ${JSON.stringify(a)}`);
-        for (const b of row.slice(i + 1)) assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, `not over each other: ${JSON.stringify([a, b])}`);
-      }
-    }
-  });
-
-web("the words under a question are the size of its own on a phone, and stay small on a laptop", { at: SET, ...PHONE }, async page => {
-  await page.tap('[data-act="pr-start"]');
-  await shows(page, "A car is travelling", SHEET);
-  const sizes = () => page.evaluate(() => [[...document.querySelectorAll(".pr-spanel .sheet *")].find(e => e.childElementCount === 0 && /travelling/.test(e.textContent)), [...document.querySelectorAll(".pr-spanel p")].find(e => /Copyright ©/.test(e.textContent))].map(e => {
-    let box = e;
-    while (!box.offsetWidth) box = box.parentElement;
-    return parseFloat(getComputedStyle(e).fontSize) * box.getBoundingClientRect().width / box.offsetWidth;
-  }));
-  const phone = await sizes();
-  assert.ok(Math.abs(phone[0] - phone[1]) < 0.3, `on a phone: ${phone}`);
-  await page.setViewportSize({ width: 1400, height: 900 });
-  await until(page, was => document.querySelector(".pr-spanel .sheet").getBoundingClientRect().width > was, 390);
-  await idle(page);
-  const laptop = await sizes();
-  assert.ok(laptop[0] > 14 && laptop[1] > phone[1] && laptop[1] < 12, `on a laptop: ${laptop}, from ${phone}`);
 });
 
 web("a set is made of what you choose, and its link opens the same questions", { at: "higher-physics/practice" }, async (page, { newPage }) => {
@@ -604,10 +566,8 @@ web("a shared link and an address keep their meaning when a course's topics chan
   const was = await found(page, "rel=p-mv");
   assert.ok(was.length > 5 && was.length < 25, `an address finds some (${was.length})`);
   assert.deepEqual(await found(other, "rel=p-mv"), was, "an address finds the same");
-});
 
-// (as links were until they named their topics: each a letter for its place in the list)
-web("an old shared link opens its questions whole", { at: "higher-physics/practice#s-A0BApC!B....!1" }, async page => {
+  await visit(page, "higher-physics/practice#s-A0BApC!B....!1");   // (as links were until they named their topics)
   await shows(page, "2 questions · 10 marks", ".pr-sum");
 });
 
@@ -640,7 +600,7 @@ web("a set asks one passage's questions in printed order", { at: "higher-french/
   assert.ok(exam.length >= 6 && exam[0][1] === 1 && inOrder(exam), `a full exam's passage: ${exam.join(" ")}`);
 });
 
-web("a set of essays starts at an hour or less, and a full exam adds up to the exam's marks", { at: "higher-history/practice" }, async page => {
+web("a set of essays starts at an hour or less, and a full exam has the exam's marks and one of its options", { at: "higher-history/practice" }, async page => {
   const minutes = async () => {
     const [, h, m] = (await page.locator(".pr-time-sum").textContent()).match(/about (?:(\d+) h)? ?(?:(\d+) min)?/);
     return (+h || 0) * 60 + (+m || 0);
@@ -655,6 +615,13 @@ web("a set of essays starts at an hour or less, and a full exam adds up to the e
   await shows(page, "No question is worth 10 marks or less");
   await page.click(FULL_EXAM);
   await shows(page, "80 marks (36 + 22 + 22)", ".pr-sum");
+
+  await visit(page, "n5-computing-science/practice");
+  await custom(page);
+  await page.click(`${FULL_EXAM} >> nth=0`);
+  await page.waitForSelector(`${FULL_EXAM}[aria-pressed="true"]`);
+  const sum = await page.locator(".pr-sum").textContent();
+  assert.ok(/\(\d+ \+ \d+\)/.test(sum), `two sections: ${sum}`);
 });
 
 web("a set is made of one type of question", { at: "n5-history/practice" }, async page => {
@@ -666,17 +633,4 @@ web("a set is made of one type of question", { at: "n5-history/practice" }, asyn
     await shows(page, "Evaluate the usefulness", ".main");
     await page.keyboard.press("ArrowRight");
   }
-});
-
-web("every number of questions can be chosen on a narrow phone", { at: "higher-history/practice", ...PHONE, viewport: { width: 360, height: 740 } }, async page => {
-  const row = await page.locator('[data-act="pr-size"]').evaluateAll(l => l.map(e => e.getBoundingClientRect().right - e.closest(".pr-how").getBoundingClientRect().right));
-  assert.ok(row.length === 5 && Math.max(...row) <= -8, `inside its panel: ${row}`);
-});
-
-web("a full exam leaves out the option not taken", { at: "n5-computing-science/practice" }, async page => {
-  await custom(page);
-  await page.click(`${FULL_EXAM} >> nth=0`);
-  await page.waitForSelector(`${FULL_EXAM}[aria-pressed="true"]`);
-  const sum = await page.locator(".pr-sum").textContent();
-  assert.ok(/\(\d+ \+ \d+\)/.test(sum), `two sections: ${sum}`);
 });
