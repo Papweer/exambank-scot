@@ -4,8 +4,9 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 
 - The layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, label ranges, scheme headings) are
   tuned on the courses already in. A new subject's first papers will need general changes.
-- Unruled schemes' trailing rows go to the next part: old Higher Business Management 2007 Q2 (e), old Higher Geography 2010
-  Q3 (b), revised Higher Physics 2012 Q27 (c), N5 Engineering Science 2014 Q16 (b)(ii). Cause not traced.
+- A part's last scheme rows go to the next part: old Higher Business Management 2007 P2 Q2 (e), old Higher Geography 2010
+  P1 Q3 (b), Higher Environmental Science 2017 Q9 (B), old AH Mathematics 2007 Q13 (b) and Q14 (d), old AH Mechanics 2008
+  Q9 (b). Cause not traced.
 - A number's rule where a page prints no "Question" header: the top word of an unnumbered part can be taken for the
   question's number (AH 2024 Q1, Higher 2026 Q4). Others may exist.
 - A block heading inside a restatement's row stays text: old Higher Mathematics 2012 P2 Q5's "5(a)".

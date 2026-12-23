@@ -18,7 +18,6 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
 - Mark texts carry no printed letters, so nothing checks their letters.
 - Scheme words lost by a short region raise no reason: 9 of 9 seeded cuts stayed green.
 - Material a question's words name but it does not hold is unchecked.
-- One paper marks finding is still to read: old Higher Chemistry 2010 P2 Q1, "marks 2, printed 4".
 - Formula order and nesting are checked only as far as the level checks go.
 
 ## Flags and false alarms

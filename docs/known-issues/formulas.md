@@ -11,7 +11,6 @@ review page's Checks filter lists malformed sides first. No check confirms what 
 - Long division reads as fractions, drawn in place (Higher 2017 P2 Q2, 2016 P2 Q3).
 - Higher Human Biology 2019 Q14's underlined word over "OR" reads as a fraction.
 - Read apart: old AH 2015 Q18's `\dfrac{dV}{dt}` from "dh/dt =", revised AH Physics 2013 Q5's (…)^{1/4}.
-- An ∫ printed with its limits the wrong way round loses one (Higher 2022 P2 Q4).
 - Two lines of words under one root run together (AH Statistics 2023 Q2).
 - A formula is read across a table's upright (old Higher 2014's scheme Q21's nature table, set by hand): stopping at every
   upright would split graph labels a grid line crosses, so it waits until the reader is given the tables.

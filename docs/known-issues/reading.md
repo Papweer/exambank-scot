@@ -30,8 +30,7 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   scheme (15 clusters), AH Mathematics 2019 P1 Q13, N5 Physics 2014's R_T, AH Chemistry 2019's 3/2, N5 Chemistry 2019's
   four fractions, old Higher Chemistry 2012's 7.35×10⁻⁵/0.05.
 - Readings accepted unreviewed (`auto`) are still to be gone over on the Outlines tab: N5 Mathematics 351, Higher Mathematics
-  323, AH Engineering Science 35, Mechanics 33, N5 Applications 32, N5 Physics 10, Higher Physics 8, AH Mathematics 7. One is
-  wrong: Higher Mathematics 2025 P1 Q6's scheme has a print artefact as `\sin_{<}`.
+  323, AH Engineering Science 35, Mechanics 33, N5 Applications 32, N5 Physics 10, Higher Physics 8, AH Mathematics 7.
 - N5 Geography 2018 Q6's circled numbers are outlines, not yet accepted.
 - Text drawn as outlines in figures is not read (Higher Geography's 3,136 words).
 - A rule just outside its clip draws in print, whose renderer rounds the clip to whole pixels, and not on the site: AH
