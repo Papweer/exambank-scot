@@ -277,8 +277,9 @@ multiple-choice paper; assembly also reads them on a question's answer pages, in
   inside a box, framed, written on (`ON`), labelled (`LABEL`: a template), with an upright at an end or along it, or
   with code straight after it (`AFTER`). A unit after a line in the body's face keeps it answer space. Lines with the
   same ends within `STEP` are one run.
-- **Answer boxes:** a stroked rectangle or four rules, at least `MIN_BOX`, reaching `EDGE`, empty (of pictures too), not
-  framed. Blank lines ending `BESIDE` to its left and filling its height join its run.
+- **Answer boxes:** a stroked rectangle or four rules, at least `MIN_BOX`, reaching `EDGE`, empty, not framed. A
+  picture that reaches below the box's middle makes it a figure's frame; one in the upper half leaves it a box to write
+  in. Blank lines ending `BESIDE` to its left and filling its height join its run.
 - **Character-box grids:** rows of at least `MIN_GRID_COLS` empty, evenly spaced, roughly square stroked cells
   (`GRID_CELL`, `GRID_ASPECT`) with solid top and bottom edges, not framed. Consecutive rows with matching geometry and
   a gap within `GRID_GAP` are one `grid` run.

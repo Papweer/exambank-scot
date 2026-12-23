@@ -31,3 +31,13 @@ test("an answer line stands alone: a drawing's line an upright meets along it is
   assert.deepEqual(lines("modern_2015_paper", 15, [24, 67, 505, 235]), []);
   assert.deepEqual(lines("modern_2018_paper", 31, [24, 500, 505, 615]).length, 2);
 });
+
+test("a box with a picture at its top is written in below it; a frame a picture fills is none (AH Graphic Communication 2025 Q3 (a)(ii), (iii), N5 Graphic Communication 2018)", () => {
+  const boxes = (course: string, src: string, p: number) => {
+    const c = loadCourse(course), pg = loadDoc(c, src, buildNames(c)).page(p);
+    const all = Array.from({ length: pg.drawings.n }, (_, d) => d), glyphs = Array.from({ length: pg.glyphs.n }, (_, k) => k);
+    return runs(pg, true, [0, 0, pg.w, pg.h], glyphs, all, new Set()).filter((r) => r.k === "box").map((r) => Math.round(r.top));
+  };
+  assert.deepEqual(boxes("ah-graphic-communication", "modern_2025_paper", 10), [102, 440]);
+  assert.ok(!boxes("n5-graphic-communication", "modern_2018_paper", 31).includes(95));
+});
