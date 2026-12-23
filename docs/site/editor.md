@@ -69,7 +69,7 @@ and an editor's address says editing needs a bigger screen. While open it sets `
 the site's bar (none on a touch screen)
 ┌ way back · the question's name ─────────────────────────────────── ↶ ↷ │ Versions ⋯  saved state  Save ┐
 │ Text Formula Picture Table Answer space Part ─────── Several Group Ungroup Duplicate Delete │ Snap − % +   │
-│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ── Layout ▾ Duplicate Delete │ ┌ This question ▾ ──────┐
+│ what is picked: Text in (a)(ii) · Size · ≡ ≡ ≡ ≡ ─────────────────── Layout ▾ │ ┌ This question ▾ ──────┐
 │   typing, in its place: B I U x² x₂ │ √ Ω │ Aa ≡▾ ─────── Esc ends            │ │ Part (b)(i)    − 2 +  │
 └───────────────────────────────────────────────────────────────────────────────┘ │ Topic [Selecting … ▾] │
 ┌ the sheets ───────────────────────────────────────────────────────┐            │ Kind  [Analysis    ▾] │
@@ -126,21 +126,22 @@ parts, scale). A sheet changed on screen (a drag, a resize, a text typed in: `sf
 ### What is picked
 
 Its settings (`edPropsHtml`), the room kept whether or not something is picked, so nothing moves under a click. What it
-is and where, its main settings, then Layout ▾ (`ed-layout`), Reset to the original, Duplicate, Delete. A number typed
-in a field outside its limits becomes the nearest inside them (`edLimits`, `numTyped`), and one that can't be read is put
-back. The panels are drawn again only once the press that ended the typing is over (`edTyped`, `afterPress`), or what is
-pressed would be replaced under the pointer. A double click
-or Enter types in a text or an option's text, opens a formula or goes into a group (`edOpenObj`).
+is and where, its main settings, then Layout ▾ and Reset (to the original). Layout stays open until something else is
+picked (`ED.layout`). Group, Duplicate and Delete are the toolbar's. The picked thing's name is at its right
+(`.ed-tag`), kept inside the frame. A number typed in a field outside its limits becomes the nearest inside them
+(`edLimits`, `numTyped`), and one that can't be read is put back. The panels are drawn again only once the press that
+ended the typing is over (`edTyped`, `afterPress`), or what is pressed would be replaced under the pointer. A double
+click or Enter types in a text or an option's text, opens a formula or goes into a group (`edOpenObj`).
 
 | Picked | Fields |
 |---|---|
-| Anything | X and Y, Move by, Reset, Duplicate, Delete |
+| Anything | X and Y, Move by, Reset |
 | A text | Width, Turned, Size, Lines (`lf`), Paragraphs (`ps`), Alignment |
 | A picture or drawing | Width, Height, Turned, Keep its proportions |
-| A group | Width, Height (scaling what it holds), Turned; an option has no Turned, and has The right answer and Swap |
-| A table | Size, cells' width and height, Lines of, Walls ▾ (each side drawn or not, and its width), Merge, Split, Same widths (`tbGrids`, `tbSetGrids`) |
+| A group | Width, Height (scaling what it holds), Turned; an option has no Turned, and has The correct answer and Swap content with ▾ |
+| A table | Borders ▾ (all, outside, inside or none; each side drawn or not, and its thickness), Cells ▾ (Merge, Split, Equal widths), and in Layout the picked cells' width and height (`tbGrids`, `tbSetGrids`) |
 | A slot | A note: the paper fills it in |
-| Several things | Line them up, Move by, Group, Duplicate, Delete |
+| Several things | Line them up, Move by |
 
 A picked thing inside groups shows its path ("Table › Text").
 
@@ -597,7 +598,7 @@ gives it a row in the course's columns (`ptAddMarking`, `edSchemeModel`).
 
 The scripts are plain scripts in the shared scope, bundled as `edit.js` (`EDITOR` in build.py) and loaded on first open
 (`loadEditor`, `loadPart`). They use the core through `CORE` and the pages' helpers. localStorage: `ed-snap`, `ed-parts`,
-`ed-layout`, `ed-fxtab`, `ed-hidems`, `ed-trimsp`.
+`ed-fxtab`, `ed-hidems`, `ed-trimsp`.
 
 ## Tests
 

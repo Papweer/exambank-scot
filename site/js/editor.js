@@ -741,6 +741,9 @@ function edOverlay() {
       ${(one ? edHandles(one) : []).map(k => `<i class="ed-h ${k}" data-h="${k}"></i>`).join("")}</div>`).firstChild;
     sf.over.appendChild(box);
     tbOverlay(sf);                                          // (a picked table's lines, cells and bars, over its outline)
+    const tag = $(".ed-tag", box), desk = box.closest(".ed-desk"), edge = Math.max(sf.over.getBoundingClientRect().right, desk.getBoundingClientRect().left + desk.clientWidth);
+    const past = tag.getBoundingClientRect().right - edge;
+    if (past > 0) tag.style.left = `${tag.offsetLeft - past}px`;   // (it would widen what the frame scrolls)
   }
   spMark();                                                  // (the answer space picked: edspace.js)
   ptCellMark();                                              // (a marking row's cell: edparts.js)
@@ -765,7 +768,7 @@ function edSelect(refs, { keepInside = false, keepSpaces = false } = {}) {
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
   if (!keepInside) ED.inside = null;
-  if (!same) { ED.lastMerge = null; if (refs[0]) ED.part = ptPartOfFk(refs[0].fk); }   // (the part worked on: the part of what is picked)
+  if (!same) { ED.lastMerge = null; ED.layout = false; if (refs[0]) ED.part = ptPartOfFk(refs[0].fk); }   // (the part worked on: the part of what is picked)
   edOverlay();
   edPanels();
   edRefreshChrome();
@@ -943,7 +946,7 @@ function edKey(ev) {                                        // (in the capture p
   const at = document.activeElement, onPage = !at || at === document.body || !!at.closest("#ed-canvas") && !at.closest("button, a");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
-  if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.arming) return edArm(null);
+  if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.layout) { ED.layout = false; return edPanels(); } if (ED.arming) return edArm(null);
     if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } if (ED.cellSel) return edSelect([]); if (ED.spaces.length) { ED.spaces = []; if (!ED.sels.length) return edRefresh(); } return edUp(); }
   if (typing || ED.showOrig) return;
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
@@ -1373,18 +1376,19 @@ function edPath() {                                         // where the picked 
   if (!chain.length) return "";
   return `<nav class="ed-path">${chain.map(b => `<button class="btn ghost sm" data-ed="pickref" data-fk="${b.fk}" data-id="${b.id}">${esc(edKind(b.o))}</button><span>›</span>`).join("")}<b>${esc(edKind(edSelObj()))}</b></nav>`;
 }
+const edMenuBtn = (name, attrs) => `<button class="btn sm ed-menubtn" ${attrs} aria-haspopup="true">${name}${icon("down", "caret")}</button>`;
+// (Group, Duplicate, Delete: the toolbar's, over this row)
 function edPropsHtml() {
   if (ED.sels.length > 1) {
     const n = ED.sels.length;
     return `<div class="ed-props"><div class="ed-phead"><b>${n} items</b><span class="dim">in ${esc(edFrameName(ED.sels[0].fk))}</span></div>
       <div class="ed-fld"><span>Align</span><div class="ed-align">${[["l", "alignl", "Left edges"], ["c", "alignc", "Centres (horizontal)"], ["r", "alignr", "Right edges"], ["t", "alignt", "Tops"], ["m", "alignm", "Centres (vertical)"], ["b", "alignb", "Bottoms"]]
-        .map(([v, ic, t]) => iconbtn(ic, t, `data-ed="align" data-v="${v}"`)).join("")}</div></div>${edNudgePad()}
-      <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: `data-ed="group" ${edNoGroup() ? `disabled title="${esc(edNoGroup())}"` : ""}` })}${btn("Duplicate", "dup", { sm: true, attrs: `data-ed="dup" ${edCanDup() ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
+        .map(([v, ic, t]) => iconbtn(ic, t, `data-ed="align" data-v="${v}"`)).join("")}</div></div>${edNudgePad()}</div>`;
   }
   const o = edSelObj(), ref = edOne();
   if (!o) return "";
-  // what it is and says first; where it stands, its size and its spacing under Layout, folded until opened (kept open
-  // or folded as last left: ed-layout)
+  // what it is and says first; where it stands, its size and its spacing under Layout, open until something else is
+  // picked (ED.layout)
   let body = "", layout = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
     if (o.k !== "marks") body += `<p class="hint">Filled in when the question is added to a paper. It can be moved, not edited.</p>`;
@@ -1399,21 +1403,19 @@ function edPropsHtml() {
       <div class="ed-grid2">${edField("Rotation", "rot", edNum(o.rot || 0), "°")}</div>
       ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep proportions")}`;
   } else if (o.t === "group") {
-    const kids = o.children || [];
-    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and content.` : `${plural(kids.length, "item")} in it.`}</p>`;   // (gone into by a double click, Enter or its menu)
     layout += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>${o.role === "option" ? "" : `<div class="ed-grid2">${edField("Rotation", "rot", edNum(o.rot || 0), "°")}</div>`}`;
     if (o.role === "option" && ED.q.type === "mcq") {
       body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The correct answer");
       const others = optGroups().map(g => g.key).filter(k => k && k !== o.key);   // (its contents and another's swapped, the letters as printed)
-      if (others.length) body += `<div class="ed-fld"><span>Swap content with</span><div class="ed-btnrow">${others.map(k => `<button class="btn sm ed-swap" data-ed="swap" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>`;
+      if (others.length) body += edMenuBtn("Swap content with", 'data-ed="swapmenu"');
     }
   } else if (o.t === "table") {
-    body += tbPanelHtml(o);
+    body += tbPanelHtml();
+    layout = tbSizesHtml(o) + layout;
   }
-  const changed = edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
-    <details class="ed-fold" data-ed-fold="layout" ${store.get("ed-layout") ? "open" : ""}><summary>Layout${icon("down", "caret")}</summary><div class="ed-props">${layout}</div></details>
-    <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: `data-ed="dup" ${edCanDup() ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
+    <div class="ed-layout">${edMenuBtn("Layout", `data-ed="layout" aria-expanded="${!!ED.layout}"`)}${ED.layout ? `<div class="ed-props">${layout}</div>` : ""}</div>
+    ${edChanged(ref) ? btn("Reset", "reset", { sm: true, attrs: 'data-ed="reset" title="Reset to the original"' }) : ""}</div>`;
 }
 // The panels: at the right panel's top, the line of a question with parts (its window: eddetails.js), then the details
 // of the part worked on: the part picked by its name, or the part of what is picked, else the part last worked on
@@ -1437,7 +1439,7 @@ function edPanels() {                                       // every panel shown
   if (edPanelsBusy) { edPanelsAgain = true; return; }       // (a field's change fired by its own removal: drawn once more after)
   edPanelsBusy = true;
   try {
-    const at = document.activeElement, field = at?.matches?.("[data-ed-panel] input[inputmode], .dt-win input[inputmode]"), f = field || at?.matches?.(".stepper button") ? focusSelector(at) : null;
+    const at = document.activeElement, field = at?.matches?.("[data-ed-panel] input[inputmode], .dt-win input[inputmode]"), f = field || at?.matches?.('.stepper button, [data-ed="layout"]') ? focusSelector(at) : null;
     const typed = typedSince(at);
     for (const el of $$("[data-ed-panel]")) {               // (a panel whose HTML is the same: left as it is)
       const h = edPanelHtml(el.dataset.edPanel);
@@ -1550,6 +1552,11 @@ function edPop(anchor, content, cls = "") {                 // (one opened from 
   popBy(pop, anchor.getBoundingClientRect(), true);
   return pop;
 }
+function edRowMenu(t, content, cls) {                       // a menu of the settings' row, in place of an open Layout
+  const at = focusSelector(t);
+  if (ED.layout) { ED.layout = false; edPanels(); }
+  return edPop($(`.ea-pick ${at}`), content, cls);
+}
 function edPopClose() {                                    // (the formula editor's: its session ended, its change kept; another's
   if (FX?.pop.isConnected) return txFxEnd(true);            //  onClose: its own ending, the marks' stepper keeping its change)
   const layer = $(".ed-poplayer");
@@ -1595,6 +1602,8 @@ function edAction(t, ev) {
     case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();
     case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
     case "enter": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edEnter(b, null); return; }
+    case "layout": ED.layout = !ED.layout; return edPanels();
+    case "swapmenu": return edRowMenu(t, `<div class="pop-pad ed-btnrow">${optGroups().map(g => g.key).filter(k => k && k !== edSelObj().key).map(k => `<button class="btn sm ed-swap" data-ed="swap" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div>`, "ed-swappop");
     case "swap": return optSwap(d.v);
     case "pickref": { const ref = { fk: d.fk, id: d.id }, sf = edSurfaceOf(ref), b = sf && edBoxOf(sf, ref);
       ED.inside = b?.parent ? { fk: d.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }

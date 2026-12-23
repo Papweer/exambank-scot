@@ -73,6 +73,7 @@ function tbSpan(t, sel) {                                   // a range grown to 
   return { r0, c0, r1, c1 };
 }
 const tbWhole = t => ({ r0: 0, c0: 0, r1: t.rows.length - 1, c1: t.cols.length - 1 });
+const tbRange = P => ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : tbWhole(P.t);   // the picked cells, or every one
 
 // ---------- changing a table ----------
 function tbInsert(t, axis, k) {                             // a row ("r") or column ("c") before index k, as its neighbour
@@ -234,7 +235,7 @@ function tbOverlay(sf) {                                    // (edOverlay, after
   const right = G.cx[G.cx.length - 1], bottom = G.cy[G.cy.length - 1];   // (along its right side and its bottom: a column or a row added at the end)
   parts.push(`<button class="ed-tbadd col" data-tb="addcol" style="left:${right + 6}px;top:${G.cy[0]}px;height:${bottom - G.cy[0]}px" title="Add a column" aria-label="Add a column">${icon("plus")}</button>`,
              `<button class="ed-tbadd row" data-tb="addrow" style="left:${G.cx[0]}px;top:${bottom + 6}px;width:${right - G.cx[0]}px" title="Add a row" aria-label="Add a row">${icon("plus")}</button>`);
-  sf.over.querySelector(".ed-selbox")?.classList.add("ed-tbpicked");   // (its tag above the bars)
+  sf.over.querySelector(".ed-selbox")?.classList.add("ed-tbpicked");   // (its tag past the strip that adds a column)
   sf.over.insertAdjacentHTML("beforeend", parts.join(""));
 }
 
@@ -395,59 +396,58 @@ function tbMenu(r, axis) {                                  // a bar's menu (r: 
     ? `<div class="pop-list">${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}${item("evencols", "sliders", "Equal widths")}<div class="pop-sep"></div>${item("delcol", "trash", "Delete the column")}</div>`
     : `<div class="pop-list">${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("evenrows", "sliders", "Equal heights")}<div class="pop-sep"></div>${item("delrow", "trash", "Delete the row")}</div>`);
 }
+function tbJoinItems(P) {                                    // merging the picked cells; splitting the merged ones among them (or in the whole table)
+  const s = tbRange(P), merged = P.t.cells.some(c => tbInSel(s, c) && ((c.rs || 1) > 1 || (c.cs || 1) > 1));
+  return popItem('data-tb="merge"', "Merge cells", "group", { ok: !!ED.tbSel && !(s.r0 === s.r1 && s.c0 === s.c1) }) + popItem('data-tb="split"', "Split cells", "ungroup", { ok: merged });
+}
 function tbMenuItems() {                                    // the right-click menu's, for a picked table
   const P = tbPicked();
   if (!P) return "";
-  const s = ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null, merged = s && P.t.cells.some(c => tbInSel(s, c) && ((c.rs || 1) > 1 || (c.cs || 1) > 1));
+  const s = ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null;
   const item = (v, ic, l, dis = false) => `<button class="pop-item" data-tb="${v}" ${dis ? "disabled" : ""}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
   return `${item("above", "up", "Insert a row above")}${item("below", "down", "Insert a row below")}${item("left", "left", "Insert a column left")}${item("right", "right", "Insert a column right")}
-    ${item("delrow", "trash", "Delete the row", !s)}${item("delcol", "trash", "Delete the column", !s)}${item("merge", "group", "Merge the cells", !s || (s.r0 === s.r1 && s.c0 === s.c1))}${item("split", "ungroup", "Split the cell", !merged)}<div class="pop-sep"></div>`;
+    ${item("delrow", "trash", "Delete the row", !s)}${item("delcol", "trash", "Delete the column", !s)}${tbJoinItems(P)}<div class="pop-sep"></div>`;
 }
-// The picked cells' walls, a menu from Walls ▾ (the four stacked made the bars' row tall),
-// open while they are changed (tbWallsSync)
+// The borders of the picked cells, or of the whole table: a menu from Borders ▾, open while they are changed (tbWallsSync)
 const tbWhat = s => s.r0 === s.r1 && s.c0 === s.c1 ? `the cell in row ${s.r0 + 1}, column ${s.c0 + 1}` : `${(s.r1 - s.r0 + 1) * (s.c1 - s.c0 + 1)} cells`;
 function tbWallsHtml(o, s) {
-  return `<div class="ed-fld"><span>Borders of ${tbWhat(s)}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
+  const presets = [["all", "All"], ["outer", "Outside"], ["inner", "Inside"], ["none", "None"]].map(([v, l]) => `<button class="btn sm" data-tb="lines-${v}">${l}</button>`).join("");
+  return `<div class="ed-btnrow">${presets}</div><div class="ed-fld"><span>Borders of ${ED.tbSel ? tbWhat(s) : "the whole table"}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
     const w = tbWallOf(o, s, side);
     return `<div class="ed-wall">${checkbox(`data-tbwall="${side}" ${w.on ? "checked" : ""}`, l)}<span class="field ed-num"><input inputmode="decimal" data-tbwallw="${side}" value="${w.on !== false && w.w != null ? edNum(w.w) : ""}" placeholder="${w.on === null ? "some" : ""}" aria-label="${l} border thickness"><i>pt</i></span></div>`;
   }).join("")}</div></div>`;
 }
 function tbWallsSync(skip) {                                // the open menu's checks and thicknesses as the table now has them
-  const P = tbPicked(), s = P && ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null, pop = $(".ed-wallspop");
+  const P = tbPicked(), pop = $(".ed-wallspop");
   if (!pop) return;
-  if (!s) return edPopClose();
+  if (!P) return edPopClose();
+  const s = tbRange(P);
   for (const [side] of TB_WALLS) {
     const w = tbWallOf(P.t, s, side), c = pop.querySelector(`[data-tbwall="${side}"]`), n = pop.querySelector(`[data-tbwallw="${side}"]`);
     c.checked = !!w.on;
     if (n !== skip) { n.value = w.on !== false && w.w != null ? edNum(w.w) : ""; n.placeholder = w.on === null ? "some" : ""; }
   }
 }
-function tbPanelHtml(o) {                                   // the panel for a picked table
-  const s = ED.tbSel && edSame(ED.tbSel, edOne()) ? ED.tbSel : null, r = s || tbWhole(o);
-  const merged = o.cells.some(c => c.r >= r.r0 && c.r <= r.r1 && c.c >= r.c0 && c.c <= r.c1 && ((c.rs || 1) > 1 || (c.cs || 1) > 1));
-  const what = s ? tbWhat(s) : "the whole table";
-  const lines = [["all", "All"], ["outer", "Outside"], ["inner", "Inside"], ["none", "None"]].map(([v, l]) => `<button class="btn sm" data-tb="lines-${v}">${l}</button>`).join("");
+const tbPanelHtml = () => edMenuBtn("Borders", 'data-tb="walls"') + edMenuBtn("Cells", 'data-tb="cells"');   // the settings of a picked table
+function tbSizesHtml(o) {                                   // (in Layout: the picked cells' first column's width and row's height)
+  if (!ED.tbSel) return "";
+  const s = ED.tbSel;
   const field = (lbl, axis, k, v) => `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-tbsize="${axis}" data-k="${k}" value="${edNum(v)}"><i>pt</i></span></label>`;
-  const sizes = s ? `<div class="ed-grid2">${field(s.c0 === s.c1 ? `Column ${s.c0 + 1} width` : "Width", "c", s.c0, o.cols[s.c0])}${field(s.r0 === s.r1 ? `Row ${s.r0 + 1} height` : "Height", "r", s.r0, o.rows[s.r0])}</div>` : "";
-  const walls = s ? `<button class="btn sm ed-wallsbtn" data-tb="walls" aria-haspopup="true">Borders${icon("down", "caret")}</button>` : "";   // (its four in a menu: tbWallsHtml)
-  return `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}${o.rowkeys ? ", its rows the options A to E" : ""}. ${s ? `Selected: ${what}.` : "Click again to select a cell, or drag across cells to select several."} Tap a line to add or remove it, or drag it to resize.</p>
-    ${sizes}
-    <div class="ed-fld"><span>Lines</span><div class="ed-btnrow">${lines}</div></div>
-    ${walls}
-    <div class="ed-fld"><span>Cells</span><div class="ed-btnrow">${btn("Merge", "group", { sm: true, attrs: `data-tb="merge" ${s && !(s.r0 === s.r1 && s.c0 === s.c1) ? "" : "disabled"}` })}${btn("Split", "ungroup", { sm: true, attrs: `data-tb="split" ${merged ? "" : "disabled"}` })}
-      ${btn("Equal widths", "", { sm: true, attrs: 'data-tb="evencols"' })}</div></div>`;
+  return `<div class="ed-grid2">${field(s.c0 === s.c1 ? `Column ${s.c0 + 1} width` : "Width", "c", s.c0, o.cols[s.c0])}${field(s.r0 === s.r1 ? `Row ${s.r0 + 1} height` : "Height", "r", s.r0, o.rows[s.r0])}</div>`;
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-tb]");
   if (!t || t.disabled) return;
   ev.preventDefault();
-  edPopClose();
-  if (t.dataset.tb !== "walls") return tbAction(t.dataset.tb);
-  const P = tbPicked();                                     // (Walls ▾: its menu under it)
-  if (P && ED.tbSel && edSame(ED.tbSel, P.ref)) edPop(t, tbWallsHtml(P.t, ED.tbSel), "ed-wallspop");
+  const v = t.dataset.tb, P = tbPicked();
+  if (P && v === "walls") return edRowMenu(t, tbWallsHtml(P.t, tbRange(P)), "ed-wallspop");
+  if (P && v === "cells") return edRowMenu(t, `<div class="pop-list">${tbJoinItems(P)}${popItem('data-tb="evencols"', "Equal widths", "sliders")}</div>`);
+  if (!v.startsWith("lines-")) edPopClose();                // (the menu's own checks show what its lines became)
+  tbAction(v);
+  tbWallsSync();
 });
 document.addEventListener("change", ev => {                 // a picked block's wall drawn or not, or its thickness typed
-  const t = ev.target, side = t.dataset.tbwall || t.dataset.tbwallw, P = tbPicked(), s = P && ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null;
+  const t = ev.target, side = t.dataset.tbwall || t.dataset.tbwallw, P = tbPicked(), s = P && tbRange(P);
   if (!side || !s) return;
   const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : numTyped(t, 0.1, 12);
   if (value === null) return;

@@ -1,4 +1,4 @@
-import { web, visit, reload, shows, gone, until, idle, touches, paperAt, assert, IPAD } from "./site.mjs";
+import { web, visit, reload, shows, gone, until, idle, screen, touches, paperAt, assert, IPAD } from "./site.mjs";
 
 const TRAIN = "modern_2020_p2_q2";                // (a) 4 marks, (b)(i) 3, (b)(ii) 2; the text's last line is about friction
 const CAR = "modern_2026_p1_q1";                  // multiple choice, answer A
@@ -786,7 +786,7 @@ web("only the question types a course uses are offered", { ...STILL, at: "higher
 
 web("a number typed out of range keeps the text on its page and readable", { ...STILL, at: edit(TRAIN) }, async page => {
   await run(page, STEM, "A train consists").click();
-  if (!await page.locator('[data-ed-prop="x"]').isVisible()) await page.click('[data-ed-fold="layout"] summary');
+  await page.click('[data-ed="layout"]');
   const field = k => page.locator(`[data-ed-prop="${k}"]`);
   const type = async (k, v) => { await field(k).fill(v); await field(k).press("Enter"); await idle(page); };
   const lines = async () => (await words(page, STEM)).filter(w => /A train consists|accelerating along/.test(w.text));
@@ -936,6 +936,103 @@ web("another right answer is the one marked", { ...STILL, at: edit(CAR) }, async
   await until(page, () => document.querySelector(".answer-box"));
   const a = await page.locator(".answer-box").first().boundingBox(), c = await page.locator(`${QUESTION} .run`, { hasText: "90 m" }).locator("visible=true").first().boundingBox();
   assert.ok(a.y < c.y + c.height / 2 && a.y + a.height > c.y + c.height / 2, `90 m is boxed (the box is at ${a.y}, 90 m at ${c.y})`);
+});
+
+// ---------- the settings of what's selected ----------
+const NUCLEUS = "modern_2026_p2_q6", MASSES = part("a.ii");   // (a)(ii) has a table of two columns and three rows
+const SETTINGS = '[data-ed-panel="props"] > *';
+
+web("the settings of what's selected never cover the question on an iPad", { ...IPAD, ...STILL, at: edit(NUCLEUS) }, async page => {
+  const clear = async (what, named) => {
+    await shows(page, named, SETTINGS);
+    const row = await page.locator(SETTINGS).boundingBox(), desk = await page.locator(".ed-desk").boundingBox();
+    assert.ok(row.height > 20 && row.y + row.height <= desk.y, `${what}: the settings end at ${row.y + row.height}, the question starts at ${desk.y}`);
+  };
+  await press(page, run(page, MASSES, "The energy released"));
+  await page.click('[data-ed="prop"][data-p="align"][data-v="r"]');
+  await clear("a changed text", "Reset");
+  await page.keyboard.down("Shift");
+  await press(page, run(page, MASSES, "Calculate the mass"));
+  await page.keyboard.up("Shift");
+  await clear("two items", "2 items");
+  await page.keyboard.press("Escape");
+  await press(page, run(page, MASSES, /^Particle$/));
+  await clear("a table", "Table");
+  await press(page, run(page, MASSES, "Mass (kg)"));
+  await page.locator(".ed-tbsel").waitFor();
+  await clear("a table's cell", "Table");
+  await visit(page, edit(CAR));
+  await press(page, run(page, STEM, "83 m"));
+  await clear("an option", "Option B");
+});
+
+web("a table's sizes, borders and cells are changed from its settings", { ...STILL, at: edit(NUCLEUS) }, async page => {
+  const bars = () => page.locator(".ed-tbbar.col").evaluateAll(l => l.map(e => e.getBoundingClientRect().width));
+  await press(page, run(page, MASSES, /^Particle$/));
+  await press(page, run(page, MASSES, "Mass (kg)"));
+  const was = await bars();
+  await page.click('[data-ed="layout"]');
+  await page.locator('[data-tbsize="c"]').fill("220");
+  await page.keyboard.press("Enter");
+  await until(page, w => document.querySelectorAll(".ed-tbbar.col")[1].getBoundingClientRect().width > w + 20, was[1]);
+  await page.click('[data-tb="cells"]');
+  await page.click('.pop [data-tb="evencols"]');
+  await until(page, () => { const [a, b] = [...document.querySelectorAll(".ed-tbbar.col")].map(e => e.getBoundingClientRect().width); return Math.abs(a - b) < 1; });
+
+  await page.click('[data-tb="walls"]');
+  await page.click('.pop [data-tb="lines-none"]');
+  await until(page, () => document.querySelectorAll(".pop [data-tbwall]").length === 4 && !document.querySelector(".pop [data-tbwall]:checked"));
+  await page.click('.pop [data-tb="lines-outer"]');
+  await until(page, () => document.querySelectorAll(".pop [data-tbwall]:checked").length === 4);
+  await page.keyboard.press("Escape");
+
+  await page.click('[data-bar="r"][data-k="0"]');
+  await page.click('[data-tb="cells"]');
+  await page.click('.pop [data-tb="merge"]');
+  await until(page, () => document.querySelector(".ed-tbsel").getBoundingClientRect().width > 1.9 * document.querySelector(".ed-tbbar.col").getBoundingClientRect().width);
+});
+
+web("Layout stays open for one item, and closes for the next", { ...STILL, at: edit(NUCLEUS) }, async page => {
+  const X = '[data-ed-prop="x"]', one = run(page, MASSES, "The energy released"), other = run(page, MASSES, "Calculate the mass");
+  await press(page, one);
+  await page.click('[data-ed="layout"]');
+  const x = Number(await page.locator(X).inputValue());
+  for (let i = 0; i < 2; i++) await page.click('[data-ed="nudge"][data-x="1"]');
+  assert.equal(Number(await page.locator(X).inputValue()), Math.round((x + 1) * 100) / 100, "X after two moves of 0.5 pt");
+  await press(page, other);
+  await gone(page, X);
+  await press(page, one);
+  await gone(page, X);
+  await page.click('[data-ed="layout"]');
+  await page.locator(X).waitFor();
+  await reload(page);
+  await press(page, other);
+  await page.locator('[data-ed="layout"]').waitFor();
+  await gone(page, X);
+});
+
+web("what's selected hides nothing above it", { ...STILL, at: edit(CAR) }, async page => {
+  const dark = async at => (await screen(page)).share(await at.boundingBox(), ([r, g, b]) => r + g + b < 300);
+  const same = (now, was, what) => assert.ok(was > 0.03 && Math.abs(now - was) < 0.03, `${what}: ${now.toFixed(3)} of it is dark, ${was.toFixed(3)} before`);
+  const letter = run(page, STEM, /^A$/), a = await dark(letter);
+  await press(page, run(page, STEM, "83 m"));
+  same(await dark(letter), a, "option A's letter");
+  await visit(page, edit(NUCLEUS));
+  const sentence = run(page, MASSES, "The table shows");
+  await sentence.scrollIntoViewIfNeeded();
+  const s = await dark(sentence);
+  await press(page, run(page, MASSES, "Mass (kg)"));
+  same(await dark(sentence), s, "the sentence over the table");
+  const tag = await page.locator(".ed-selbox .ed-tag").boundingBox(), add = await page.locator('[data-tb="addcol"]').boundingBox();
+  assert.ok(tag.x >= add.x + add.width, "the table's name is clear of the button that adds a column");
+});
+
+web("the name of what's selected never makes the page wider", { ...IPAD, ...STILL, at: edit(NUCLEUS) }, async page => {
+  const wide = () => page.locator(".ed-desk").evaluate(e => e.scrollWidth);
+  const was = await wide(), texts = page.locator('.ed-block[data-ms="a.ii"] .run');
+  await press(page, texts.last());
+  await page.locator(".ed-selbox .ed-tag").waitFor();
+  assert.equal(await wide(), was, "the width scrolled");
 });
 
 // ---------- keeping work ----------

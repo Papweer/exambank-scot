@@ -55,6 +55,7 @@
 .ed-selone { position: absolute; border: 1px solid var(--accent); border-radius: 2px; opacity: .7; }
 .ed-tag { position: absolute; left: -1.5px; bottom: calc(100% + 4px); padding: 0 6px; border-radius: 5px; background: var(--accent); color: var(--on-accent);
           font: 600 11px/17px var(--font); white-space: nowrap; pointer-events: none; }
+.ed-selbox:not(.ed-cellsel) > .ed-tag { left: calc(100% + 12px); bottom: auto; top: 0; }   /* (above, it would hide what is printed there) */
 .ed-measure { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); padding: 0 6px; border-radius: 5px; background: var(--text); color: var(--base);
               font: 600 11px/18px var(--font); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 .ed-h { position: absolute; width: 9px; height: 9px; border: 1.5px solid var(--accent); border-radius: 2px; background: #fff; touch-action: none; }
@@ -66,7 +67,6 @@
 .ed-h.e::before { inset: -6px -8px -6px -1px; } .ed-h.w::before { inset: -6px -1px -6px -8px; }   /*  3 px out, so every point of the text is the text's) */
 .ed-h.rot { left: 50%; top: -30px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; cursor: grab; }
 .ed-h.rot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 15px; margin-left: -.75px; background: var(--accent); }
-.ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 36px); }
 @media (pointer: coarse) {
   .ed-h { width: 16px; height: 16px; border-radius: 50%; border-width: 2px; }
   .ed-h::before { inset: -14px; }
@@ -74,7 +74,6 @@
   .ed-h.e, .ed-h.w { width: 6px; height: 28px; margin-top: -14px; border-radius: 3px; } .ed-h.e { right: -3.75px; } .ed-h.w { left: -3.75px; }
   .ed-h.e::before { inset: -10px -20px -10px -.5px; } .ed-h.w::before { inset: -10px -.5px -10px -20px; }   /* (a target 26 px wide, all outside the text) */
   .ed-h.rot { top: -40px; width: 20px; height: 20px; margin-left: -10px; } .ed-h.rot::after { height: 20px; }
-  .ed-selbox:has(.ed-h.rot) .ed-tag { bottom: calc(100% + 46px); }
 }
 .ed-hover { position: absolute; border: 1px dashed var(--overlay1); border-radius: 3px; }
 /* a marking row's section under a dragged thing's pointer: lit, and named where it is another (edSecLight) */
@@ -174,7 +173,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tbmore .icon { width: 14px; height: 14px; }
 .ed-tbcorner { position: absolute; width: 20px; height: 20px; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move; border-radius: 4px;
                background: radial-gradient(circle, var(--subtext0) 1.2px, transparent 1.6px) 0 0 / 6px 6px var(--surface1); background-position: 1px 1px; }
-.ed-selbox.ed-tbpicked .ed-tag { bottom: calc(100% + 30px); }      /* (above the bars) */
+.ed-selbox.ed-tbpicked > .ed-tag { left: calc(100% + 32px); }      /* (past the strip that adds a column) */
 @media (pointer: coarse) {
   .ed-tbl { --hit: 12px; }
   .ed-tbbar.col::before { top: -12px; } .ed-tbbar.row::before { left: -12px; }
@@ -269,7 +268,7 @@ body.ed-dragging .ed-tag { display: none; }
 .dt-kids { display: flex; flex-direction: column; gap: 4px; }
 .dt-kid { align-items: baseline; background: none; }
 .ed-props, .ed-details { display: flex; flex-direction: column; gap: 11px; }
-.ed-fold > summary { cursor: pointer; font-size: .86em; font-weight: 600; color: var(--subtext0); }   /* (a picked thing's Layout, folded) */
+.ed-fold > summary { cursor: pointer; font-size: .86em; font-weight: 600; color: var(--subtext0); }   /* (the details' More) */
 .ed-fold[open] > summary { margin-bottom: 10px; }
 .ed-phead { display: flex; flex-direction: column; gap: 1px; }
 .ed-phead b { font-size: 1.05em; font-weight: 600; }
@@ -345,10 +344,11 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-text [data-tx="sub"] sub { top: .38em; }
 .ed-charbtn { font: 600 13px/1 var(--font) !important; }
 .ed-alignbtn { gap: 2px; padding-inline: 6px !important; }
-:is(.ed-alignbtn, .ed-wallsbtn) .caret { width: 12px; height: 12px; }
-.ed-alignpop { width: auto; min-width: 0; }
-.ed-wallsbtn { gap: 4px; }
-.ed-wallspop { min-width: 0; width: 220px; padding: 12px; }
+:is(.ed-alignbtn, .ed-menubtn) .caret { width: 12px; height: 12px; }
+:is(.ed-alignpop, .ed-swappop) { width: auto; min-width: 0; }
+.ed-menubtn { gap: 4px; }
+.ed-wallspop { min-width: 0; width: 290px; padding: 12px; }
+.ed-wallspop .ed-btnrow { margin-bottom: 12px; }
 /* Marking: a floating button over the frame's lower right corner (out of the toolbar), Trim Answer Space right of it */
 .ed-floatms { position: absolute; right: 24px; bottom: 16px; z-index: 5; display: flex; gap: 8px; pointer-events: none; }
 .ed-floatms .ed-msbtn { pointer-events: auto; background: var(--base); color: var(--text);
@@ -357,9 +357,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-floatms .ed-trimbtn { width: var(--ctl); padding: 0; }   /* (Trim Answer Space, right of Marking: its icon alone) */
 .ed-floatms .ed-trimbtn[hidden] { display: none; }
 .ea-drawers { display: none; align-self: center; gap: 6px; }
-/* what is picked: its settings, the bars' third row (Layout ▾, Reset, Duplicate, Delete at its right) */
+/* what is picked: its settings, the bars' third row (Layout ▾ and Reset at its right) */
 /* its room one line, kept picked or not: the page under the bars never moves as something is picked, so a click again,
-   a Shift-click or a drag lands where it was aimed; settings longer than a line (a table's, or on a narrow screen) lie
+   a Shift-click or a drag lands where it was aimed; settings longer than a line (on a narrow screen) lie
    over the page's top rather than push it down */
 .ea-props { position: relative; height: 49px; margin: 0 calc(var(--ea-side) + 16px) 0 calc(-1 * var(--gutter)); padding: 7px 0 8px var(--gutter);
              border-bottom: 1px solid var(--surface1); background: linear-gradient(var(--surface0) 0 0) var(--gutter) 0 / 100% 1px no-repeat; font-size: 13px; }
@@ -377,16 +377,12 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-props .ed-alignseg .icon { width: 16px; height: 16px; }
 .ea-props .ed-pacts { padding: 0; border: 0; }
 .ea-props .hint { margin: 0; font-size: .86em; }
-.ea-props details.ed-fold { position: relative; }   /* (Layout's panel under its button, not the bar's corner) */
-.ea-props details.ed-fold > summary { display: inline-flex; align-items: center; gap: 4px; height: var(--ctl-sm); margin: 0; padding: 0 10px; border-radius: var(--r-btn); list-style: none;
-                                      background: var(--surface0); color: var(--text); font-size: 13px; }
-.ea-props details.ed-fold > summary::-webkit-details-marker { display: none; }
-.ea-props details.ed-fold > summary .caret { width: 12px; height: 12px; }   /* (the chevron the bars' other menus have) */
-.ea-props details.ed-fold > .ed-props { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 10px; width: 280px; padding: 12px; border-radius: 10px;
+.ed-layout { position: relative; }   /* (its panel under its button, not the bar's corner) */
+.ed-layout > .ed-props { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 10px; width: 280px; padding: 12px; border-radius: 10px;
                                          background: var(--base); box-shadow: var(--shadow-pop), 0 0 0 1px var(--surface0); }
-.ea-props details.ed-fold > .ed-props :is(.ed-grid2, .ed-grid3) { display: grid; }
-.ea-props details.ed-fold > .ed-props .ed-fld { flex-direction: column; align-items: stretch; }
-.ea-props details.ed-fold > .ed-props .ed-num { width: auto; }
+.ed-layout > .ed-props :is(.ed-grid2, .ed-grid3) { display: grid; }
+.ed-layout > .ed-props .ed-fld { flex-direction: column; align-items: stretch; }
+.ed-layout > .ed-props .ed-num { width: auto; }
 .ea-dhead { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .ea-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--ea-side); grid-template-rows: minmax(0, 1fr); gap: 16px; align-items: start; flex: 1 1 0; min-height: 0;
             padding: 16px var(--gutter); }
