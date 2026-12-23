@@ -227,7 +227,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 7,
@@ -248,7 +248,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 8,
@@ -269,7 +269,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 9,

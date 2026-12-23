@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -23,7 +23,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.i",
@@ -34,7 +34,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -47,7 +47,7 @@
      "b.i"
     ],
     "given": "The method of distribution that could be used to distribute the products to butchers across the UK is road transport.",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c",
@@ -58,7 +58,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "d",
@@ -69,7 +69,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 1,
@@ -90,7 +90,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -101,7 +101,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.i",
@@ -112,7 +112,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b.ii",
@@ -125,7 +125,7 @@
      "b.i"
     ],
     "given": "",
-    "material": "context",
+    "material": "no",
     "fixed": [
      "given"
     ]
@@ -139,7 +139,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "d",
@@ -150,7 +150,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 2,
@@ -313,7 +313,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b.i",
@@ -324,7 +324,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -337,7 +337,7 @@
      "b.i"
     ],
     "given": "",
-    "material": "context",
+    "material": "no",
     "fixed": [
      "given"
     ]
@@ -351,7 +351,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 6,

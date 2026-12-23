@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -25,7 +25,7 @@
      "a.i"
     ],
     "given": "Two stakeholders of Chocolates of Glenshiel are employees and customers.",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b",
@@ -36,7 +36,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c.i",
@@ -47,7 +47,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "c.ii",
@@ -60,7 +60,7 @@
      "c.i"
     ],
     "given": "The internal factors affecting Chocolates of Glenshiel are employees (staff) and finance.",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "d.i",
@@ -71,7 +71,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "d.ii",
@@ -82,7 +82,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e",
@@ -93,7 +93,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 1,
@@ -114,7 +114,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -125,7 +125,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c",
@@ -136,7 +136,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "d",
@@ -147,7 +147,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "e",
@@ -158,7 +158,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "f",
@@ -169,7 +169,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 2,
@@ -330,7 +330,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -341,7 +341,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c",
@@ -352,7 +352,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 6,

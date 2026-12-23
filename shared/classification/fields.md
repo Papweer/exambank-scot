@@ -70,15 +70,13 @@ challenging kinds or its marks turn on one of the traps; a calculation, a readin
 stays not challenging, however long or unusual it is. A trap counts only where the part turns on it.
 
 ## Material
-For a part of a question printed with material (a case study, an article, sources, a booklet of them): what the part
-does with it. A sheet holding a case study and its sources is one material. `uses`: its marks' answers need the
-material; a candidate without it could not earn them. `helps`: it can be answered from the course alone, but the
-material holds something that makes it easier, an answer it states or points to, a fact, a figure or an example the
-marks reward, so a candidate who saw it has an advantage. `context`: it only sets the scene; the material holds nothing
-that helps with the marks. Judge by comparing the expected answers with the material, not by whether the question
-names it: a question that never mentions the case study is `helps` where its answers can be read from it. In doubt
-between `helps` and `context`, it is `helps`: in the exam the candidate has the material in front of them. `none`: the
-question has no material.
+For a part of a question printed with material (a case study, an article, sources, a booklet of them): whether
+the material helps with the part's marks. A sheet holding a case study and its sources is one material. `yes`: the
+answers need the material, or it holds something that makes them easier: an answer it states or points to, a fact, a
+figure or an example the marks reward. `no`: it only sets the scene and holds nothing that helps with the marks. Judge
+by comparing the expected answers with the material, not by whether the question names it: a part that never mentions the
+case study is `yes` where its answers can be read from it. In doubt, it is `yes`: in the exam the candidate has the
+material in front of them. `none`: the question has no material.
 
 ## Dated
 Whether the question's answers rest on law, guidance, advice or current affairs that have changed since the paper, so

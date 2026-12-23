@@ -12,7 +12,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "b",
@@ -23,7 +23,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "c",
@@ -34,7 +34,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 1,
@@ -55,7 +55,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -66,7 +66,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       }
     ],
     "q": 2,
@@ -87,7 +87,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses",
+        "material": "yes",
         "secondary_topics": [
           "ARGUMENTS.acceptability"
         ]
@@ -111,7 +111,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 4,
@@ -132,7 +132,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 5,
@@ -153,7 +153,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -164,7 +164,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 6,
@@ -470,7 +470,7 @@
         "skills": [],
         "kind": "evaluate",
         "depends_on": [],
-        "material": "context",
+        "material": "no",
         "relationships": [],
         "given": ""
       }
@@ -491,7 +491,7 @@
         "skills": [],
         "kind": "evaluate",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -516,7 +516,7 @@
         "skills": [],
         "kind": "judgement",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [

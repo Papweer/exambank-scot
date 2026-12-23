@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -23,7 +23,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.i",
@@ -34,7 +34,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -45,7 +45,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "c",
@@ -56,7 +56,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "d",
@@ -67,7 +67,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "e",
@@ -78,7 +78,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 1,
@@ -99,7 +99,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -112,7 +112,7 @@
      "a.i"
     ],
     "given": "Vegware is a private limited company.",
-    "material": "context",
+    "material": "no",
     "fixed": [
      "given"
     ]
@@ -126,7 +126,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c",
@@ -137,7 +137,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "d",
@@ -148,7 +148,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e",
@@ -159,7 +159,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "f",
@@ -170,7 +170,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 2,
@@ -293,7 +293,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -304,7 +304,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c",

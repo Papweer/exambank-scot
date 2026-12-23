@@ -100,7 +100,7 @@ blocks once per batch.
 | `pN_kind` | choice | Kind of task |
 | `pN_dI` | yes-or-no | Whether the part depends on each earlier part |
 | `pN_given` | yes-or-no | Whether the part's existing `given` is correct and complete (only when one exists) |
-| `pN_material` | choice | `uses`, `helps`, `context` or `none` (only when `materials` is true) |
+| `pN_material` | choice | `yes`, `no` or `none` (only when `materials` is true) |
 | `pN_challenging` | yes-or-no | Challenging (unless `challenging` is in `unlabelled`) |
 
 When `dates` is true, Pass 1 also asks one question-level yes-or-no (`dated`).

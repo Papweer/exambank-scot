@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -35,7 +35,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "c",
@@ -46,7 +46,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "d",
@@ -57,7 +57,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e",
@@ -68,7 +68,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "f",
@@ -79,7 +79,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 1,
@@ -100,7 +100,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -113,7 +113,7 @@
      "a.i"
     ],
     "given": "The stakeholders of the British Army are soldiers, citizens and the Government.",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -124,7 +124,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c.i",
@@ -135,7 +135,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "c.ii",
@@ -148,7 +148,7 @@
      "c.i"
     ],
     "given": "The methods of selection used by the British Army are a medical examination and team exercises.",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "d.i",
@@ -159,7 +159,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "d.ii",
@@ -172,7 +172,7 @@
      "d.i"
     ],
     "given": "The British Army operates in the public sector of the economy.",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e",
@@ -183,7 +183,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 2,
@@ -284,7 +284,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b.i",
@@ -295,7 +295,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -306,7 +306,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c",

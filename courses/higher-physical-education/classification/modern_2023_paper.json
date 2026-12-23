@@ -209,7 +209,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 7,
@@ -230,7 +230,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -243,7 +243,7 @@
      "a"
     ],
     "given": "The approach the performer could have used to improve mental factors during this performance is the 3 R's of positive self-talk: recognise the mental trigger causing the loss of concentration, regroup by putting the performance into perspective, and refocus attention on the performance strategies.",
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 8,

@@ -680,7 +680,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -695,7 +695,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.i",
@@ -710,7 +710,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -724,7 +724,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c.i",
@@ -736,7 +736,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c.ii",
@@ -751,7 +751,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "d.i",
@@ -763,7 +763,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "d.ii",
@@ -775,7 +775,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e.i",
@@ -787,7 +787,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "e.ii",
@@ -801,7 +801,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e.iii",
@@ -815,7 +815,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "e.iv",
@@ -827,7 +827,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "f",
@@ -842,7 +842,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 8,

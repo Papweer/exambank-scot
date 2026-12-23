@@ -13,7 +13,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 1,
@@ -35,7 +35,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 2,
@@ -59,7 +59,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "a.ii",
@@ -73,7 +73,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b.i",
@@ -85,7 +85,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -97,7 +97,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.iii",
@@ -109,7 +109,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.iv",
@@ -121,7 +121,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b.v",
@@ -135,7 +135,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b.vi",
@@ -147,7 +147,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 3,
@@ -171,7 +171,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 4,
@@ -196,7 +196,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 5,

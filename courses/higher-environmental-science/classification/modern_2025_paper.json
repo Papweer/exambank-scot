@@ -15,7 +15,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b.i",
@@ -27,7 +27,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -39,7 +39,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.iii",
@@ -53,7 +53,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 1,
@@ -75,7 +75,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b",
@@ -89,7 +89,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c.i",
@@ -101,7 +101,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c.ii",
@@ -115,7 +115,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c.iii",
@@ -129,7 +129,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 2,
@@ -153,7 +153,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -167,7 +167,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c",
@@ -181,7 +181,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 3,
@@ -207,7 +207,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 4,

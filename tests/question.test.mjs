@@ -105,6 +105,17 @@ web("sources are beside their question, and neither covers the other", { at: "hi
   await beside("full screen");
 });
 
+web("a photograph that helps with the marks is open beside its question, and one that doesn't is in a closed tab", { at: "higher-photography/question/modern_2026_p1_q11" }, async page => {
+  const picture = page.locator(".b-sheets-body img:visible"), tab = page.locator('[data-act="side-tab"]:visible');
+  await picture.first().waitFor();
+  assert.equal(await tab.count(), 0, "nothing to press");
+  await page.click('[data-go="question"][data-arg="modern_2026_p1_q12"]');
+  await tab.waitFor();
+  assert.equal(await picture.count(), 0, "closed until it's asked for");
+  await tab.click();
+  await picture.first().waitFor();
+});
+
 web("a question, its scheme and every tab fit a phone", { at: "higher-physics/question/modern_2026_p2_q1", ...PHONE }, async page => {
   const fits = async when => {
     const s = await page.locator(`${SHEET}:visible`).first().boundingBox();

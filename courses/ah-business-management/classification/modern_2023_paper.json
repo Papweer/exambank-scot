@@ -10,7 +10,7 @@
         "skills": [],
         "kind": "discuss",
         "depends_on": [],
-        "material": "helps",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -34,7 +34,7 @@
         "skills": [],
         "kind": "explain",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": ""
       }
@@ -55,7 +55,7 @@
         "skills": [],
         "kind": "describe",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -79,7 +79,7 @@
         "skills": [],
         "kind": "discuss",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": ""
       }
@@ -100,7 +100,7 @@
         "skills": [],
         "kind": "discuss",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -124,7 +124,7 @@
         "skills": [],
         "kind": "discuss",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": ""
       }

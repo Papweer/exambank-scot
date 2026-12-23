@@ -18,7 +18,7 @@ type Json = Record<string, any>;
 /** a marked part in a classification file (shared/classification/fields.md) */
 interface ClassPart {
   label: string; marks: number; topic?: string; secondary_topics?: string[]; skills?: string[]; kind?: string; relationships?: string[];
-  depends_on?: string[]; given?: string; challenging?: boolean; material?: "uses" | "helps" | "context";
+  depends_on?: string[]; given?: string; challenging?: boolean; material?: "yes" | "no";
 }
 /** a question of a classification file, with what the catalogue adds: its paper ("<folder>_<year>_paper"), id and the
  *  sources of its identical copies (also_in: each as a question's `source`, its label left to the site) */

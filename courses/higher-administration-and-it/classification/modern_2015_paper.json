@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps",
+    "material": "yes",
     "fixed": [
      "topic"
     ]
@@ -26,7 +26,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps",
+    "material": "yes",
     "fixed": [
      "topic",
      "material"
@@ -55,7 +55,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 2,

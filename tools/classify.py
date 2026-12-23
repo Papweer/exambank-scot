@@ -101,7 +101,7 @@ def schema(review=False, lean=False):
             "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
     part = {k: v for k, v in part.items() if k not in DROPPED and not (lean and k in CHALLENGING)}
     if MATERIALS:
-        part["material"] = {"type": "string", "enum": ["uses", "helps", "context", "none"]}
+        part["material"] = {"type": "string", "enum": ["yes", "no", "none"]}
     off = any(t.startswith("OFF.") for t in topics)      # (no off-the-course code: every question on it, fields.md; History's)
     question = {"on_course": {"type": "string", "enum": ["yes", "partial", "no"] if off else ["yes"]}, "course_note": {"type": "string"},
                 **({"dated": {"type": "boolean"}, "dated_note": {"type": "string"}} if DATES else {}),
@@ -198,7 +198,7 @@ for yes), {ANSWER_DATED if DATES else ""}and one entry for every part listed und
 stating those results (empty when it depends on none){";" + chr(10) + (";" + chr(10)).join(answers) if answers else ""}."""
 
 
-ANSWER_MATERIAL = "material: uses, helps or context (none: the question has no material)"
+ANSWER_MATERIAL = "material: yes or no (none: the question has no material)"
 ANSWER_DATED = "dated (true where its answers rest on law, advice or current affairs that a learner should no longer rely " \
     "on) and dated_note (one short sentence saying what has changed; empty for false), "
 # (system's lines on challenging, left out with it)

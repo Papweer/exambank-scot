@@ -32,7 +32,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 2,
@@ -53,7 +53,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -64,7 +64,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "c",
@@ -75,7 +75,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "d.i",
@@ -126,7 +126,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "b",
@@ -137,7 +137,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses",
+        "material": "yes",
         "secondary_topics": [
           "ARGUMENTS.reasoning"
         ]
@@ -161,7 +161,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -172,7 +172,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "c",
@@ -185,7 +185,7 @@
           "a"
         ],
         "given": "The fallacy in the argument is the slippery slope.",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 5,
@@ -236,7 +236,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "b",
@@ -247,7 +247,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 7,
@@ -476,7 +476,7 @@
         "skills": [],
         "kind": "apply",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -500,7 +500,7 @@
         "skills": [],
         "kind": "judgement",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": ""
       }

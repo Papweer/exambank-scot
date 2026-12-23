@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps",
+    "material": "yes",
     "fixed": [
      "topic"
     ]
@@ -28,7 +28,7 @@
      "a.i"
     ],
     "given": "The method of production used to create Google's new headquarters is job production, producing a single, one-off product to exact requirements.",
-    "material": "context",
+    "material": "no",
     "fixed": [
      "topic"
     ]
@@ -42,7 +42,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c",
@@ -53,7 +53,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "d.i",
@@ -64,7 +64,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "d.ii",
@@ -75,7 +75,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "e",
@@ -86,7 +86,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "f",
@@ -97,7 +97,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "g",
@@ -108,7 +108,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 1,

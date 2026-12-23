@@ -59,12 +59,12 @@ def test_merge_lists_a_skills_topic_among_its_parts_skills(tmp_path, monkeypatch
 def test_a_field_asked_alone_is_merged_alone_and_touches_no_earlier_label(tmp_path, monkeypatch):
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "parts": [
         {"label": "a", "marks": 1, "topic": "HAND", "fixed": ["topic"]},
-        {"label": "b", "marks": 2, "topic": "MODEL", "material": "context", "fixed": ["material"]},
+        {"label": "b", "marks": 2, "topic": "MODEL", "material": "no", "fixed": ["material"]},
         {"label": "c", "marks": 1, "topic": "NEVER_ASKED"}]}])
     (tmp_path / "review.json").write_text("{}")
     st = {"parts": {"modern_2024_p1_q1:a": {"topic": "MODEL"}, "modern_2024_p1_q1:b": {"topic": "MODEL"}}, "runs": [],
-          "only": {"material": {"modern_2024_p1_q1:a": {"material": "helps"}, "modern_2024_p1_q1:b": {"material": "uses"},
-                                "modern_2024_p1_q1:c": {"material": "uses"}}}}
+          "only": {"material": {"modern_2024_p1_q1:a": {"material": "yes"}, "modern_2024_p1_q1:b": {"material": "yes"},
+                                "modern_2024_p1_q1:c": {"material": "yes"}}}}
     monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
     monkeypatch.setattr(classify, "COURSE_DIR", str(tmp_path))
     monkeypatch.setattr(classify, "store", lambda: st)
@@ -72,9 +72,9 @@ def test_a_field_asked_alone_is_merged_alone_and_touches_no_earlier_label(tmp_pa
     monkeypatch.setattr(classify, "LABELS", ["topic", "material"])   # (as on a course with `materials`: its earlier answers have none)
     classify.merge()
     a, b, c = json.loads((d / "modern_2024_paper.json").read_text())[0]["parts"]
-    assert (a["topic"], a["material"]) == ("HAND", "helps")          # (a hand fix stays; the new field lands)
-    assert (b["topic"], b["material"]) == ("MODEL", "context")        # (the field fixed by hand stays)
-    assert (c["topic"], c["material"]) == ("NEVER_ASKED", "uses")    # (a part labelled by hand, no model answer, takes it)
+    assert (a["topic"], a["material"]) == ("HAND", "yes")          # (a hand fix stays; the new field lands)
+    assert (b["topic"], b["material"]) == ("MODEL", "no")        # (the field fixed by hand stays)
+    assert (c["topic"], c["material"]) == ("NEVER_ASKED", "yes")    # (a part labelled by hand, no model answer, takes it)
 
 
 def test_the_new_fields_are_asked_only_of_the_courses_that_have_them(monkeypatch):
@@ -83,7 +83,7 @@ def test_the_new_fields_are_asked_only_of_the_courses_that_have_them(monkeypatch
     monkeypatch.setattr(classify, "MATERIALS", True)
     monkeypatch.setattr(classify, "DATES", True)
     s = classify.schema()
-    assert s["properties"]["parts"]["items"]["properties"]["material"]["enum"] == ["uses", "helps", "context", "none"]
+    assert s["properties"]["parts"]["items"]["properties"]["material"]["enum"] == ["yes", "no", "none"]
     assert {"dated", "dated_note"} <= set(s["required"])
 
 

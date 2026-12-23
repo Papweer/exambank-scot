@@ -685,9 +685,9 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
   the course's exam has there (`sharedName`): "Passage", "Text", "Case study", "Scenario"…, from `SHARED_NAMES` in
   `site/settings.py`, by course, subject or family and exam section. Practice's panel, as a paper, shows a shared one
   once (`ctxSupps`), and each tab starts with its questions' numbers: "Q1–3 Passage", "Q4 Source C".
-- **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
-  `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none
-  of whose parts has `material` has it open.
+- **Open or closed** (`sidesOf`): each marked part's `material` says whether it helps with the marks. `yes` opens it;
+  `no` keeps a closed tab (`sideTab`); a part with neither asks for nothing. Where the parts differ, `yes` wins. A
+  question none of whose parts has `material` has it open.
 - **The lines a question names** (its `lines`, the parts drawn's) are marked on its passage with a highlighter band,
   on a sheet's pages or its extract, once the question is in (`lineBoxes`, `fillLines`, `fillSource`), and what scrolls
   the passage brings the first a quarter of the way down (`toLines`): Practice's panel (one at a time and marking, never

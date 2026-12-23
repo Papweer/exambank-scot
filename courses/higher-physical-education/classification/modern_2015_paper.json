@@ -125,7 +125,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -138,7 +138,7 @@
      "a"
     ],
     "given": "The factors identified in part 4(a) are the mental factors shown in the questionnaire (relaxation, motivation, concentration and decision making) and one other selected factor (physical, emotional or social), each affecting the student's performance.",
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 4,

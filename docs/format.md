@@ -103,7 +103,7 @@ Every question in the bank and every user-created or edited question uses format
 | `label` | Dot-joined part label (`a`, `a.i`, `b.ii.A`). |
 | `parent` | Parent part label; omitted on top-level parts. |
 | `marks` | Mark allocation, or `null` for a lead-in part that only groups subparts. |
-| `meta.material` | Relationship between the part and its `source:` piece or supplementary sheet: `uses` (required to answer), `helps` (optional but helpful), or `context` (background only). The interface opens `uses` and `helps` materials alongside the question, and displays `context` in a closed tab. |
+| `meta.material` | Whether the part's `source:` piece or supplementary sheet helps with its marks: `yes` or `no`. The interface opens the material beside the question for `yes`, and leaves it in a closed tab for `no`. |
 | `space` | Answer space in points on the paper. In booklet courses or series, this comes from `answer_space.json` or falls back to `marks` multiplied by the per-mark allowance, capped at `690` pt. None in a course answered on lined paper. |
 | `space_style` | Ruling definition: `{k: "lines", first, pitch, x0, x1}`, `{k: "box", top, pad, x0, x1}`, or `{k: "grid", first, pitch, cols, rowH, x0, x1}`. Omitted in booklet courses and series (except questions with a printed character grid). |
 | `meta` | Classification labels for the part: `topic`, `secondary_topics` (omitted when empty), `skills`, `kind`, `formulas` (relationships used), `challenging`, and `commands` (taken from the part's own text, or inherited from its nearest ancestor). Lead-in parts have `null` or empty values. |

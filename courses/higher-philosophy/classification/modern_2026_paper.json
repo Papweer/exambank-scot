@@ -52,7 +52,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -63,7 +63,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "c",
@@ -74,7 +74,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 2,
@@ -95,7 +95,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -106,7 +106,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 3,
@@ -207,7 +207,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses",
+        "material": "yes",
         "secondary_topics": [
           "ARGUMENTS.reasoning"
         ]
@@ -231,7 +231,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -242,7 +242,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 8,
@@ -263,7 +263,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -274,7 +274,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "c",
@@ -285,7 +285,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 9,
@@ -306,7 +306,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 10,
@@ -347,7 +347,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -358,7 +358,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 12,
@@ -506,7 +506,7 @@
         "skills": [],
         "kind": "analyse",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -530,7 +530,7 @@
         "skills": [],
         "kind": "judgement",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [

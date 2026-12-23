@@ -13,7 +13,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 1,
@@ -38,7 +38,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 2,
@@ -66,7 +66,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.i",
@@ -78,7 +78,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b.ii",
@@ -93,7 +93,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "c.i",
@@ -107,7 +107,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "c.ii",
@@ -121,7 +121,7 @@
     ],
     "given": "The estate's felling and restocking plan (Source C) shows that softwoods are planted at a density of 2500 stems per hectare and hardwoods at 1600 stems per hectare.",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 3,
@@ -143,7 +143,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 4,
@@ -167,7 +167,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b",
@@ -183,7 +183,7 @@
     ],
     "given": "Over its crop rotation period, Sitka spruce sequesters 726 tonnes CO2 per hectare and beech sequesters 810 tonnes CO2 per hectare.",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 5,
@@ -208,7 +208,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 6,

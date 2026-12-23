@@ -12,7 +12,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 1,
@@ -33,7 +33,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -44,7 +44,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "c",
@@ -55,7 +55,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 2,
@@ -76,7 +76,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 3,
@@ -207,7 +207,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 9,
@@ -228,7 +228,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 10,
@@ -289,7 +289,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "b",
@@ -300,7 +300,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       }
     ],
     "q": 13,
@@ -321,7 +321,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -332,7 +332,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses",
+        "material": "yes",
         "secondary_topics": [
           "KNOWLEDGE.forks"
         ]
@@ -354,7 +354,7 @@
         "skills": [],
         "kind": "analyse",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [

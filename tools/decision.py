@@ -36,9 +36,8 @@ TOPIC_SPLIT_GATE = 0.85     # main-topic probability below which Pass 2 also che
 SCHEMA_VERSION = 3
 
 MATERIAL_NAMES = {
-    "uses": "Marks require the material",
-    "helps": "Material helps earn marks",
-    "context": "Material only sets the scene",
+    "yes": "The material helps with the marks",
+    "no": "The material only sets the scene",
     "none": "No material",
 }
 
@@ -96,7 +95,7 @@ def questions(prompt, qid, cur, tag=""):
                 f"correctly and completely, every result {where} needs, as DEPENDS ON defines the given?"}
         if classify.MATERIALS:
             qs[f"{p}_material"] = {"type": "choice", "criteria": MATERIAL_NAMES,
-                                   "instructions": f"How does {where} use the question's material, as MATERIAL defines?"}
+                                   "instructions": f"Does the question's material help with the marks of {where}, as MATERIAL defines?"}
         if "challenging" not in classify.UNLABELLED:
             qs[f"{p}_challenging"] = {"type": "noul", "instructions": f"Is {where} challenging, as CHALLENGING defines?"}
     if classify.DATES:

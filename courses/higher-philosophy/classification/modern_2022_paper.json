@@ -32,7 +32,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 2,
@@ -83,7 +83,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 4,
@@ -104,7 +104,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 5,
@@ -125,7 +125,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -136,7 +136,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 6,
@@ -167,7 +167,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 7,
@@ -208,7 +208,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "b",
@@ -219,7 +219,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "c",
@@ -232,7 +232,7 @@
           "b"
         ],
         "given": "The word 'light' is used to mean different things in the first and second premises: in the first it means weight, in the second it means tone (the opposite of dark).",
-        "material": "uses",
+        "material": "yes",
         "secondary_topics": [
           "ARGUMENTS.reasoning"
         ]
@@ -256,7 +256,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "context"
+        "material": "no"
       },
       {
         "label": "b",
@@ -267,7 +267,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 10,
@@ -308,7 +308,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       },
       {
         "label": "b",
@@ -319,7 +319,7 @@
         "relationships": [],
         "depends_on": [],
         "given": "",
-        "material": "uses"
+        "material": "yes"
       }
     ],
     "q": 12,
@@ -543,7 +543,7 @@
         "skills": [],
         "kind": "evaluate",
         "depends_on": [],
-        "material": "context",
+        "material": "no",
         "relationships": [],
         "given": ""
       }
@@ -564,7 +564,7 @@
         "skills": [],
         "kind": "evaluate",
         "depends_on": [],
-        "material": "helps",
+        "material": "yes",
         "relationships": [],
         "given": ""
       }
@@ -585,7 +585,7 @@
         "skills": [],
         "kind": "evaluate",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": "",
         "secondary_topics": [
@@ -610,7 +610,7 @@
         "skills": [],
         "kind": "judgement",
         "depends_on": [],
-        "material": "uses",
+        "material": "yes",
         "relationships": [],
         "given": ""
       }

@@ -16,7 +16,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "a.ii",
@@ -31,7 +31,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "a.iii",
@@ -43,7 +43,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "a.iv",
@@ -58,7 +58,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "uses"
+    "material": "yes"
    },
    {
     "label": "b.i",
@@ -72,7 +72,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "helps"
+    "material": "yes"
    },
    {
     "label": "b.ii",
@@ -86,7 +86,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 1,
@@ -111,7 +111,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b",
@@ -125,7 +125,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 2,
@@ -149,7 +149,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 3,
@@ -173,7 +173,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "helps"
+    "material": "yes"
    }
   ],
   "q": 4,
@@ -200,7 +200,7 @@
     "fixed": [
      "challenging"
     ],
-    "material": "context"
+    "material": "no"
    },
    {
     "label": "b",
@@ -212,7 +212,7 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "material": "context"
+    "material": "no"
    }
   ],
   "q": 5,
@@ -238,7 +238,7 @@
     "depends_on": [],
     "given": "",
     "challenging": true,
-    "material": "uses"
+    "material": "yes"
    }
   ],
   "q": 6,

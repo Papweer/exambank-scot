@@ -390,21 +390,16 @@ const sourcesOf = id => {
   return ns.map(n => ({ n, title: sourcesName([n], e), key: `source:${n}`, keys: [`source:${n}`], q: id, id: `src:${id}:${n}`, paper }));
 };
 const sourceById = sid => sourcesOf(sid.split(":")[1]).find(s => s.id === sid) || null;
-// How open a question's material is for the parts drawn (keep; null: all), by what each does with it (the index's
-// `material`): `uses` and `helps` open it beside them, `context` keeps it a closed tab, a part that says nothing asks
-// for nothing, and the most open wins, the panel being shared. A question none of whose parts say (a course not
-// labelled for it: History's sources) has it open.
-const MATERIAL = { uses: 2, helps: 2, context: 1 };
-const materialOf = (id, keep) => {
-  const parts = markedParts(C.byId[id]), kept = keep && new Set(keep);
-  if (!parts.some(p => MATERIAL[p.material])) return 2;
-  return Math.max(0, ...parts.filter(p => !kept || kept.has(p.label)).map(p => MATERIAL[p.material] || 0));
-};
-// What is beside a question: its sources, its sheets, each closed where its material is a closed tab, none where the
-// parts drawn ask for none
+// What is beside a question for the parts drawn (keep; null: all): its sources and sheets, closed where the index's
+// `material` is "no" for every part that says, and none where no part drawn says but others do. A question none of whose
+// parts say (a course not labelled for it: History's sources) has them open.
 const sidesOf = (id, keep = null) => {
-  const list = [...sourcesOf(id), ...suppsOf(id)], open = list.length ? materialOf(id, keep) : 0;
-  return open ? list.map(s => ({ ...s, closed: open === 1 })) : [];
+  const list = [...sourcesOf(id), ...suppsOf(id)];
+  if (!list.length) return list;
+  const says = markedParts(C.byId[id]).filter(p => p.material), drawn = keep ? says.filter(p => keep.includes(p.label)) : says;
+  if (says.length && !drawn.length) return [];
+  const closed = drawn.length > 0 && drawn.every(p => p.material === "no");
+  return list.map(s => ({ ...s, closed }));
 };
 const isSide = id => /^(supp|src):/.test(id || "");
 // The lines the questions shown name in a passage beside them (a question's `lines`: those of the parts drawn, shown:
