@@ -39,9 +39,6 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
 
 ## Furniture and faces in figures
 
-- A sentence that wraps onto a line starting like a heading loses that line, because a fixed phrase isn't checked against
-  the sentence above it: AH History 2019 Q50's scheme "(1929) in order to allow Germany…", 2021 Q13's "(1320)…" and 2025
-  Q76's "(1947)…" (`(#) @`), and AH Modern Studies 2019 Q6's "Section 44 of the Terrorism Act…" (`SECTION # @`).
 - A sentence just above a scheme's first table goes with the table's titles: Higher Drama's "The play must be different
   from the selected text in Sections 1 and 2." (Q7, 2019 and 2021 to 2024).
 - A table's own titles read as a scheme's column titles go with the furniture: the modern languages' grids of pegged

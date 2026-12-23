@@ -9,6 +9,7 @@ import { covers } from "../pdf/covers.ts";
 import { isBlack, isFallback, isTrebuchetMS, lookOf, type Family } from "../pdf/faces.ts";
 import type { DocModel, FontInfo, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
+import { LABEL } from "../text/chunks.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
 import { allBold, BANDS, codePoints, continues, Furn, HEADER_TOP, inBands, MARGIN_SIDE, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
 
@@ -25,6 +26,7 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
 /** a row ends with its phrase's terminator, or with a stop after it ("… Page thirty-eight).") */
 const ends = (t: string, until: string) => t.endsWith(until) || t.endsWith(until + ".");
 const SCRIPT = 0.8, SCRIPT_OVER = 6;
+const WRAPPED = 0.2;                // of its size: a sentence's next line stands this near under it, a heading further
 const HEADING_WORDS = 3;            // the margin heading's words printed together, this many of them different, make it
 const NEAR = 2;                     // of a word's size: its words stand this near one another
 
@@ -93,7 +95,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
                                     // N5 Modern Studies' "Part A … page 02": its row whole, its words split far apart)
   let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
   let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
-  let kept: { box: Box; t: string } | null = null;   // (and that row)
+  let kept: { box: Box; t: string }[] = [];   // (and that row; after a label, its text too, where its lines hang: "• he aimed to …")
   const joined = new Set<number>();     // (a row a fixed phrase printed over two rows took with the row above)
   let begun = false;                    // (a paper's page: a line of its text, or its "(continued)" heading, is above this row)
   let choosing: number | null = null;   // (the foot of a choice's list of questions so far, from its "Attempt EITHER")
@@ -128,13 +130,13 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     //  titles are not; and in a table or not, a row going on with a sentence kept: AH History's schemes' "… interpreting
     //  points from an / individual source.")
     const inTable = () => !paper && !titles && (ws.length >= SENTENCE || (sentence !== null && b[1] - sentence < 2 * sz)) && tabled(pg, b);
-    const goesOn = () => kept !== null && continues(b, kept, sz);
+    const goesOn = (gap = 2) => kept.some((k) => continues(b, k, sz) && b[1] - k.box[3] < gap * sz), wraps = goesOn(WRAPPED);
     const ownHeading = () => questionRow(pg, ws, v) && !compacted.includes(v.continued);   // (a question's own heading, not its
                                             // "Question 4 – continued": a document of several papers prints each one's "Question 2"
                                             // at one place, old AH History 2014 MS)
     const next = page.segs[i + 1];          // (a phrase over this row and the next: both taken)
     const ended = (x: Fixed) => !x.until || ends(t, x.until) || page.segs.slice(i + 1).some((s) => ends(s.t, x.until!));
-    const one = matchFixed(v, c), two = !joined.has(i) && next && !(one && ended(one)) && continues(next.box, { box: b, t }, sz) ? matchFixedWhole(v, c + next.c) : null;
+    const one = wraps ? null : matchFixed(v, c), two = !wraps && !joined.has(i) && next && !(one && ended(one)) && continues(next.box, { box: b, t }, sz) ? matchFixedWhole(v, c + next.c) : null;
     // (a row of the top band under them is the page's own, however many pages print it up there, the margin column's and
     //  side margin's apart: N5 Modern Studies' "SOURCE 3" atop each section's last page, under "Question 7 (continued)")
     const underText = () => begun && b[1] < BANDS[0] * pg.h && b[0] < pg.w * MARGIN_SIDE && b[2] >= pg.w * BANDS[2];
@@ -210,7 +212,7 @@ export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found:
     }
     prev = null;
     sentence = ws.length >= SENTENCE ? b[3] : null;
-    kept = ws.length >= SENTENCE ? { box: b, t } : null;
+    kept = ws.length < SENTENCE ? [] : LABEL.test(textOf(pg, ws[0]!)) ? [{ box: b, t }, { box: boxOf(g.box, ws.slice(1).flat()), t }] : [{ box: b, t }];
     if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
     else if (!paper) under.push(row);          // (on a scheme, a line no title, if in a header right under its titles)
     ws.forEach((w, i) => {                     // header and margin words, word by word (a count's "marks", "— 20 marks", none:

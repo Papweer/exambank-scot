@@ -298,6 +298,13 @@ test("a line going on with a sentence kept is content, in a table or not (AH His
   assert.ok(!(reasons("ah-history", "modern_2019_ms", 42).get(Furn.REPEATED) ?? "").includes("individualsource."));
 });
 
+test("a bullet's second line is no fixed phrase, however it starts; a heading in those words is (AH History 2019 and 2021 MS, AH Modern Studies 2019 MS)", () => {
+  assert.ok(!(reasons("ah-history", "modern_2019_ms", 110).get(Furn.FIXED) ?? "").includes("(1929)"));
+  assert.ok(!(reasons("ah-history", "modern_2021_ms", 34).get(Furn.FIXED) ?? "").includes("(1320)"));
+  assert.ok(!(reasons("ah-modern-studies", "modern_2019_ms", 40).get(Furn.FIXED) ?? "").includes("Section44"));
+  assert.match(reasons("higher-geography", "modern_2018_ms", 3).get(Furn.FIXED) ?? "", /Section1PhysicalEnvironments/);   // (under a heading of six words)
+});
+
 test("a phrase runs on to its terminator from a footer row; no bracket closes a row under \"[Turn over\" (N5 Chemistry 2017, old Higher Biology 2014)", () => {
   assert.ok((reasons("n5-chemistry", "modern_2017_paper", 5).get(Furn.FIXED) ?? "").includes("ANSWERBOOKLET]"));
   assert.ok(!(reasons("higher-biology", "old_higher_2014_paper", 2).get(Furn.FIXED) ?? "").includes("Time(hours)"));
