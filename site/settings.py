@@ -16,13 +16,11 @@ LAUNCHED = True                                                  # launched 2026
 # What a text several questions share is called (a question's "source:case"), by course, by its subject at any level, or
 # by its family: one name, or one for each section of the exam that differs ("": any other)
 SHARED_NAMES = {
-    "languages": {"discursive": "Instructions", "": "Passage"},
+    "languages": "Passage",
     "n5-cantonese": "Word list", "n5-mandarin-simplified": "Word list", "n5-mandarin-traditional": "Word list", "n5-urdu": "Word list",
-    "english": {"essay": "Instructions", "literary": "Instructions", "scottish": "Text", "textual": "Text", "": "Passage"},
-    "economics": "Source", "administration-and-it": "Scenario", "physical-education": "Scenario",
-    "philosophy": {"knowledge": "Instructions", "": "Passage"},
-    "drama": {"devising": "Stimuli", "": "Instructions"},
-    "biology": "Instructions", "environmental-science": "Instructions", "media": "Instructions", "modern-studies": "Instructions", "rmps": "Instructions",
+    "english": {"scottish": "Text", "textual": "Text", "": "Passage"},
+    "economics": "Source", "administration-and-it": "Scenario", "physical-education": "Scenario", "environmental-science": "Scenario",
+    "philosophy": "Passage", "drama": "Stimuli",
     "": "Case study",
 }
 # The courses whose sections go by name alone, since their papers number them otherwise than in order (English's Paper 2 has

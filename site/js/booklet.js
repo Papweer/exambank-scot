@@ -34,11 +34,11 @@ function bdSharesPassage(a, b) {
   const x = C.byId[a], y = C.byId[b];
   return !!(x?.case_at && x.case_at === y?.case_at && x.source.paper === y.source.paper) && (!(x.local || y.local) || bdPassage(a) === bdPassage(b));
 }
-// the questions whose passage is printed again, others being between (but for a line of instructions): {id: the nearest question before that has it}
+// the questions whose passage is printed again, others being between: {id: the nearest question before that has it}
 function bdPassagesApart() {
   const out = {};
   for (const { ids } of paperItems().groups) ids.forEach((id, k) => {
-    if (!C.byId[id].case_at || sharedName(C.byId[id]) === "Instructions" || bdSharesPassage(ids[k - 1], id)) return;
+    if (!C.byId[id].case_at || bdSharesPassage(ids[k - 1], id)) return;
     const from = ids.slice(0, k).findLast(o => bdSharesPassage(o, id));
     if (from) out[id] = from;
   });

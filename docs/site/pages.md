@@ -667,9 +667,9 @@ History's sources are pieces of the question naming them (`source:B`), shown bes
 - **Beside the question.** Wherever sheets go, sources go first (`sidesOf`). Sources together no taller than `SRC_STACK`
   are one tab, "Sources B and C". A question's drawing leaves them out.
 - **Their names.** "Source A" as printed (`sourcesName`). A text several questions share (`n: "case"`) is called what
-  the course's exam has there (`sharedName`): "Passage", "Text", "Case study", "Scenario", "Instructions"…, from
-  `SHARED_NAMES` in `site/settings.py`, by course, subject or family and exam section. Practice's panel, as a paper,
-  shows a shared one once (`ctxSupps`), and each tab starts with its questions' numbers: "Q1–3 Passage", "Q4 Source C".
+  the course's exam has there (`sharedName`): "Passage", "Text", "Case study", "Scenario"…, from `SHARED_NAMES` in
+  `site/settings.py`, by course, subject or family and exam section. Practice's panel, as a paper, shows a shared one
+  once (`ctxSupps`), and each tab starts with its questions' numbers: "Q1–3 Passage", "Q4 Source C".
 - **Open or closed** (`materialOf`): each marked part's `material` says what it does. `uses` and `helps` open it;
   `context` keeps a closed tab (`sideTab`); none asks for nothing. Where they differ the most open wins. A question none
   of whose parts has `material` has it open.
@@ -704,7 +704,7 @@ its saving and files), `builder.css`. Address: `/<course>/build`. State `BD` (wi
 - **Left: the contents** (`bdContents`, `bdRow`), Add questions first. Each question two lines: number, source, marks,
   topic. A question whose words name a page, or a question the paper can't renumber, has a note to
   check them (`bdRefs`). One whose passage is printed again, because others stand between it and the question before
-  that shares it, has a warning (`bdPassagesApart`), but not for a line of instructions. The marks
+  that shares it, has a warning (`bdPassagesApart`). The marks
   breakdown under it (`bdBalance`), in view while the contents scroll, folded to its title and bar as last chosen
   (`bdbalance`): by unit and topic, by kind, routine (each part's own, so both choices of a section count). An either/or question's alternatives share its marks.
 - **Middle: the pages** as they will print, opening as wide as fits. A dashed Add questions stands under the last end
