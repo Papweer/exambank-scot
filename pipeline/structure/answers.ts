@@ -57,7 +57,8 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     || Array.from({ length: pics.n }, (_, i) => i).some((i) => pics.box[4 * i]! <= b[0] + 1 && pics.box[4 * i + 2]! >= b[2] - 1 && pics.box[4 * i + 1]! < b[1] && pics.box[4 * i + 3]! > b[3]);
   const empty = (x0: number, y0: number, x1: number, y1: number, own: Set<number>) => {
     const within = (b: R) => x0 + 1 < (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 < x1 - 1 && y0 + 1 < (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 < y1 - 1;
-    return !printed.some((k) => within(gb(k))) && !drawings.some((k) => !own.has(k) && within(r(k)));
+    return !printed.some((k) => within(gb(k))) && !drawings.some((k) => !own.has(k) && within(r(k)))
+      && !Array.from({ length: pics.n }, (_, i) => pics.box.subarray(4 * i, 4 * i + 4)).some((b) => within([b[0]!, b[1]!, b[2]!, b[3]!]));   // (a frame round a photograph)
   };
   const unwritten = (d: number) => {                   // (nothing written on it)
     const [x0, y, x1] = r(d);

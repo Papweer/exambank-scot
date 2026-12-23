@@ -70,15 +70,55 @@ test("a section's lead fills its heading's page, its question on the next (N5 En
   assert.equal(q10.section, 2);
 });
 
-test("a part's set-up over a page goes to the part it sets up, where no answer space ends the part (N5 Applications 2022 Q4)", () => {
-  const c = loadCourse("n5-applications-of-mathematics"), names = buildNames(c);
-  const doc = loadDoc(c, "modern_2022_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
-  const msDoc = loadDoc(c, "modern_2022_ms", names), ms = ixDoc(msDoc, docMeasures(msDoc, names));
-  const qs = findQuestions(ix).questions, q = qs.find((x) => x.part === 2 && x.q === 4)!, scheme = readScheme(ms, qs);
-  const got = readParts(ix, ms, q, scheme.written.find((w) => w.part === 2 && w.q === 4) ?? null, readOverrides(ix));
-  const words = (label: string) => got.parts.find((p) => p.label === label)!.regions.flatMap((r) => ix.page(r.page).words
+/** the words of each part of a question, by its label */
+function partWords(course: string, paper: string, part: number, n: number): (label: string) => string {
+  const c = loadCourse(course), names = buildNames(c), read = (src: string) => { const doc = loadDoc(c, src, names); return ixDoc(doc, docMeasures(doc, names)); };
+  const ix = read(`${paper}_paper`), qs = findQuestions(ix).questions, q = qs.find((x) => x.part === part && x.q === n)!;
+  const scheme = readScheme(read(`${paper}_ms`), qs), got = readParts(ix, null, q, scheme.written.find((w) => w.part === part && w.q === n) ?? null, readOverrides(ix));
+  return (label) => got.parts.find((p) => p.label === label)!.regions.flatMap((r) => ix.page(r.page).words
     .filter((w) => w.box[1] >= r.rect[1] && w.box[3] <= r.rect[3] && w.box[0] >= r.rect[0] - 1 && w.box[2] <= r.rect[2] + 1).map((w) => w.text)).join(" ");
+}
+
+test("a part's set-up over a page goes to the part it sets up, where no answer space ends the part (N5 Applications 2022 Q4)", () => {
+  const words = partWords("n5-applications-of-mathematics", "modern_2022", 2, 4);
   assert.ok(words("c").includes("Isaac sells sandwiches") && !words("b").includes("Isaac sells sandwiches"));
+});
+
+test("a part's set-up is under the mark before it, at its label's column, wherever its sentences end (AH Engineering Science 2019 Q7, old AH Statistics 2014)", () => {
+  const bridge = partWords("ah-engineering-science", "modern_2019", 1, 7);
+  assert.ok(bridge("d").startsWith("The bridge uses a number of strain gauges") && !bridge("c").includes("strain gauges"));
+  const inequality = partWords("ah-statistics", "old_ah_2014", 1, 7);
+  assert.ok(inequality("b").includes("inequality states that") && !inequality("a").includes("inequality states that"));
+});
+
+test("a set-up starts at the next label's column or left of it, never further in (Higher Latin 2021 Q15, N5 Applications 2019 P2 Q10)", () => {
+  const latin = partWords("higher-latin", "modern_2021", 1, 15);   // (a bold line left of "(b)")
+  assert.ok(latin("b").startsWith("Turn to PAGE FOURTEEN") && !latin("a").includes("Turn to PAGE"));
+  const pay = partWords("n5-applications-of-mathematics", "modern_2019", 2, 10);   // ("(ii)", its numeral ending at the column)
+  assert.ok(pay("c.ii").startsWith("John pays 7%") && !pay("c.i").includes("John pays 7%"));
+});
+
+test("a short set-up counts its numbers and symbols (AH Statistics 2025 Q1)", () => {
+  assert.ok(partWords("ah-statistics", "modern_2025", 1, 1)("d").startsWith("Look at Table 2."));
+});
+
+test("a line at the next label's column over more of the part's answer space is the part's own (N5 Practical Cookery 2018 Q1)", () => {
+  assert.ok(partWords("n5-practical-cookery", "modern_2018", 1, 1)("a").includes("Replace or add an ingredient"));
+});
+
+test("a part's own equation or a figure's framed words, left of the next label, stay with it (AH Chemistry 2018 P2 Q2, N5 Chemistry 2017 P2 Q13, N5 Biology 2015 P2 Q4)", () => {
+  assert.ok(partWords("ah-chemistry", "modern_2018", 2, 2)("a.ii").includes("HOOCCH"));
+  assert.ok(partWords("n5-chemistry", "modern_2017", 2, 13)("c.i").includes("2,3-dibromobutane"));
+  assert.ok(partWords("n5-biology", "modern_2015", 2, 4)("a").includes("Diffuses out of the leaf"));
+});
+
+test("a frame round a photograph is no answer space: the set-up over it moves (Higher Graphic Communication 2016 Q2)", () => {
+  assert.ok(partWords("higher-graphic-communication", "modern_2016", 1, 2)("f").startsWith("The final layout for the article is shown below."));
+});
+
+test("a set-up over a part and its first sub-part is the part's (AH Mathematics 2026 Paper 2 Q16)", () => {
+  const words = partWords("ah-mathematics", "modern_2026", 2, 16);
+  assert.ok(words("b").startsWith("For a function g(x)") && !["a", "b.i", "b.ii"].some((l) => words(l).includes("For a function")));
 });
 
 test("a scheme row starts at a rule touching its label's top: a page-top row stays with the part it goes on from (Higher Psychology 2015 Q1)", () => {

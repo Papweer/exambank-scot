@@ -473,10 +473,12 @@ row.
 1. **Labels** read, with overrides in place; filtered and made a tree.
 2. **Regions**: each part from its label's line to the next's; the stem from the top to the first label. A parent on its
    first child's line has none.
-3. **Boundaries in the current layout**, in order:
-   - **Lead-ins** (`leadIns()`): a paragraph in a part, under its label, that sets up the next part moves to it: at the
-     label's column, `LEAD_WORDS` or more, a capital start, the label's face, ending a sentence within `PARA_LINES`.
-     Never when it leaves the part above without a mark.
+3. **Boundaries**, in order. All but the first are the current layout's:
+   - **Set-ups** (`leadIns()`): what stands over the next label moves to it, from the first line under the part's last
+     mark that starts at that label's column (within `AT`) or left of it, with `LEAD_WORDS` or more before any gutter, two
+     of them ordinary words (`WORD`, never a formula's), a capital start and the label's face, outside any drawn frame
+     (`inFrame()`). Not when more answer space follows, nor into the part's own sub-part. A set-up over a part and its
+     first sub-part is the part's.
    - **Headed sub-parts** (`headed()`): a short heading over a sub-part's label with its mark moves to it.
    - **After a space** (`afterSpaces()`, `answer_space: "ruled"`): what prints after a part's last answer space belongs
      to the next part, unless a mark or more space follows.

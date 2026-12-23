@@ -1,7 +1,7 @@
 // A written question's part tree and regions, and its scheme rows (docs/converter/2_index.md, "Parts and scheme rows"):
 // labels read in its regions, the figure's letters, callouts and the part's answer items
-// dropped, the ninth letter, then the tree; each part's regions from its label's line to the next label; a lead-in or a
-// sub-part's heading moved to the part it sets up (the current layout); the scheme's labels read in its rows and
+// dropped, the ninth letter, then the tree; each part's regions from its label's line to the next label; a set-up or a
+// sub-part's heading moved to the part it stands over; the scheme's labels read in its rows and
 // aligned to the paper's tree.
 //   readParts(paper, ms, question, scheme, overrides) -> QuestionParts
 
@@ -13,10 +13,10 @@ import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
 import { byMarks, pastMark } from "./aftermarks.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
+import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { alternativesOf, buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, type Found, type TreePart } from "./labels.ts";
-import { marksColumn, paperNumbers, type MarksColumn } from "./marks.ts";
+import { marksColumn, paperMarks, paperNumbers, type MarksColumn } from "./marks.ts";
 import { type Question, type Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
@@ -32,7 +32,8 @@ interface LabelFixes { [paper: string]: { [q: string]: { inject: Inject[]; ms_in
 export const SNAP = 18;             // pt: a scheme label's row starts at a rule this far above its top, its column's
                                     // (16 from MuPDF's word tops, which stand a little higher)
 const LEAD_WORDS = 4;        // words a line of a part's lead-in has at least (a sentence, never a label)
-const PARA_LINES = 4;        // lines of a lead-in's paragraph its first sentence ends within
+const WORD = /^\P{L}*\p{L}?\p{Ll}{2}/u;   // two of them words ("Look at Table 2."), never a formula's "+", "Br", "NaOH"
+const AT = 1;                // pt: a line this little past a label's left still stands at its column
 type PartR = TreePart & { regions: Region[] };
 
 export function readOverrides(ix: IxDoc): LabelFixes {
@@ -121,45 +122,52 @@ const joined = (regions: Region[]) => {
   return out;
 };
 
-/** a part's lead-in moved to the part after it: a sentence at the part's label column or further left, under its
- *  own first line, set in the label's face, never above the part's own mark */
+/** a part's set-up, printed under the last mark of the part before, moved to the label it stands over: from a line at that
+ *  label's column or left of it (a numeral ends at its column, "(i)" and "(iii)" starting apart), in its face, with no
+ *  more answer space under it (the part's own text is set further in) */
 function leadIns(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn): PartR[] {
   tree.slice(0, -1).forEach((p, k) => {
-    if (!p.regions.length || !p.box) return;
-    const nxt = tree.slice(k + 1).find((t) => !t.introOnly);
-    if (!nxt || nxt.label.startsWith(p.label + ".")) return;
-    const labelPage = segs[p.seg]!.page, labelFace = faceAt(ix, labelPage, p.box);
-    let cut: [number, number] | null = null, own = false;
-    const spaced = ix.course.config.answer_space === "ruled" && p.regions.some((r) => regionContents(ix, r.page, r.rect, 1).spaces.length > 0);
-    for (let ri = 0; ri < p.regions.length && !cut; ri++) {
-      const r = p.regions[ri]!, ws = wordsIn(ix.page(r.page), r.rect, { all: true }).filter((w) => strip(w.text)).sort((a, b) => (a.box[1] + a.box[3]) - (b.box[1] + b.box[3]));
-      const rows: { m: number; ws: typeof ws }[] = [];
-      for (const w of ws) { const m = (w.box[1] + w.box[3]) / 2, last = rows[rows.length - 1]; if (last && Math.abs(m - last.m) < 3) last.ws.push(w); else rows.push({ m, ws: [w] }); }
-      for (let li = 0; li < rows.length; li++) {
-        const line = rows[li]!.ws.sort((a, b) => a.box[0] - b.box[0]), y = Math.min(...line.map((w) => w.box[1]));
-        if (!own) { own = (r.page > labelPage && !spaced) || (r.page === labelPage && y >= p.box[3] - 1); if (!own) continue; }   // (its rows on
-                                                    // a later page too, where no answer space ends it (a ruled one, afterSpaces' to
-                                                    // end): one line at a page's foot, the next part's set-up over the page, N5
-                                                    // Applications 2022 Q4)
-        const para = [line];
-        for (const nr of rows.slice(li + 1, li + PARA_LINES)) { if (Math.abs(Math.min(...nr.ws.map((w) => w.box[0])) - line[0]!.box[0]) >= 1) break; para.push([...nr.ws].sort((a, b) => a.box[0] - b.box[0])); }
-        const first = line[0]!;
-        if (first.box[0] <= p.box[0] + LETTER_X && line.length >= LEAD_WORDS && isUpper(first.text.slice(0, 1)) && para.some((l) => ".:".includes(l[l.length - 1]!.text.slice(-1)))
-          && !classifyLabel(first.text, first.box[0], ix.page(r.page).w, false) && !first.text.includes("continued") && faceAt(ix, r.page, first.box) === labelFace) {
-          cut = [ri, Math.max(r.rect[1], inkTop(ix, ix.page(r.page), y, r.rect[0], r.rect[2]) - 2)];   // (2 pt over its ink, as a label's)
-          break;
-        }
-      }
+    const nxt = tree[k + 1]!;
+    if (!p.regions.length || !p.box || !nxt.box || nxt.label.startsWith(p.label + ".")) return;
+    const mark = paperMarks(ix, p.regions, column).at(-1), over = mark ? { page: mark.page, y: mark.word.box[3] } : { page: segs[p.seg]!.page, y: p.box[3] };
+    const face = faceAt(ix, segs[nxt.seg]!.page, nxt.box);
+    for (let ri = 0; ri < p.regions.length; ri++) {
+      const r = p.regions[ri]!, pg = ix.page(r.page);
+      if (r.page < over.page) continue;
+      const first = wordsIn(pg, r.rect).filter((w) => w.box[0] <= nxt.box![0] + AT && (r.page > over.page || w.box[1] >= over.y - 1) && isUpper(w.text.slice(0, 1))
+        && !classifyLabel(w.text, w.box[0], pg.w, false) && faceAt(ix, r.page, w.box) === face && sentence(lineOf(pg, w, r.rect)) && !inFrame(ix, pg, w.box)).sort((a, b) => a.box[1] - b.box[1])[0];
+      if (!first) continue;
+      const top = Math.min(...lineOf(pg, first, r.rect).map((w) => w.box[1])), y = Math.max(r.rect[1], inkTop(ix, pg, top, r.rect[0], r.rect[2]) - 2);   // (2 pt over its ink, as a label's)
+      const moved = [...(r.rect[3] - y > 3 ? [{ page: r.page, rect: [r.rect[0], y, r.rect[2], r.rect[3]] as Region["rect"] }] : []), ...p.regions.slice(ri + 1)];
+      if (moved.some((m) => regionContents(ix, m.page, m.rect, 0, true).spaces.length)) return;
+      p.regions = [...p.regions.slice(0, ri), ...(y - r.rect[1] > 3 ? [{ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [])];
+      nxt.regions = joined([...moved, ...nxt.regions]);
+      return;
     }
-    if (!cut) return;
-    const [ri, y] = cut, r = p.regions[ri]!;
-    const kept = [...p.regions.slice(0, ri), { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }];
-    if (!paperNumbers(ix, kept, column).length && paperNumbers(ix, p.regions, column).length) return;   // (never above its own mark)
-    const moved = [...(r.rect[3] - y > 3 ? [{ page: r.page, rect: [r.rect[0], y, r.rect[2], r.rect[3]] as Region["rect"] }] : []), ...p.regions.slice(ri + 1)];
-    p.regions = [...p.regions.slice(0, ri), ...(y - r.rect[1] > 3 ? [{ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [])];
-    nxt.regions = joined([...moved, ...nxt.regions]);
   });
   return tree;
+}
+
+const sentence = (line: IxWord[]) => line.length >= LEAD_WORDS && line.filter((w) => WORD.test(w.text)).length >= 2;
+
+/** a box stands inside a drawn frame: a figure's own words (N5 Biology 2015 Q4's "Diffuses out of the leaf") */
+function inFrame(ix: IxDoc, pg: IxPage, b: Box): boolean {
+  const ds = pg.model.drawings, fu = ix.measures.furniture[pg.index]!;
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] === DrawKind.SHAPE && ds.stroke[d] !== -1 && !fu.drawing[d]
+      && ds.box[4 * d]! < b[0] && ds.box[4 * d + 1]! < b[1] && ds.box[4 * d + 2]! > b[2] && ds.box[4 * d + 3]! > b[3]) return true;
+  }
+  return false;
+}
+
+/** the words of a line from one on, to the first gutter over TEXT_GUTTER */
+function lineOf(pg: IxPage, first: IxWord, rect: Box): IxWord[] {
+  const mid = (first.box[1] + first.box[3]) / 2, out: IxWord[] = [];
+  for (const w of wordsIn(pg, rect, { all: true }).filter((w) => strip(w.text) && w.box[0] >= first.box[0] && Math.abs((w.box[1] + w.box[3]) / 2 - mid) < 3).sort((a, b) => a.box[0] - b.box[0])) {
+    if (out.length && w.box[0] - out.at(-1)!.box[2] > TEXT_GUTTER) break;
+    out.push(w);
+  }
+  return out;
 }
 
 /** a sub-part's heading printed over its label with its mark ("Figure 1  1" over "(i)"), moved to it */
@@ -298,7 +306,7 @@ function blocks(ms: IxDoc, scheme: SchemeQuestion, stem: Region[]): QuestionPart
 export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: SchemeQuestion | null, overrides: LabelFixes): QuestionParts {
   if (q.whole && ms && scheme) return blocks(ms, scheme, q.regions);
   const paper = ix.doc.source.replace(/_paper$/, ""), key = `${q.part}_${q.q}`, fix = overrides[paper]?.[key] ?? { inject: [], ms_inject: [] };
-  const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions, alts = alternativesOf(ix.course, q);
+  const column = marksColumn(ix), current = ix.series.layout === "current", segs = q.regions, alts = alternativesOf(ix.course, q);
   let found: Found[] = [];
   segs.forEach((s, si) => {
     let before: [number, number] | null = null, line: [number, number] | null = null;
@@ -314,14 +322,15 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
       found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], l.box ? textEnd(pg, l.box, s.rect[2]) : s.rect[2], minTop) - 2, ...tops.map((t) => t - 0.5)) });
     }
   });
-  found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, column);
+  found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, current ? column : null);
   if (alts && found.some((f) => f.letter && alts.has(f.letter))) found = found.filter((f) => !f.letter || f.roman || alts.has(f.letter));   // (an alternative's own
                                                     // (a) and (b), its mark one figure at its end, are its text: Higher Environmental Science 2016 Q10)
   const result = split(segs, found);
   if (!result) return { stem: segs, parts: [], ms: new Map(), msLab: new Map() };
   let { tree } = result;
-  if (column) {
-    tree = headed(ix, leadIns(ix, tree, segs, column), segs, column);
+  tree = leadIns(ix, tree, segs, column);
+  if (current) {
+    tree = headed(ix, tree, segs, column);
     if (ix.course.config.answer_space === "ruled") tree = afterSpaces(ix, tree, column);   // (a ruled space ends its part)
     else if (byMarks(ix.course)) tree = afterMarks(ix, tree, column);   // (no space: its mark does)
   }
