@@ -165,10 +165,8 @@ const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
 const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => isOn(f, st));
 const ownSort = (st = B) => st.q.trim() ? "match" : "new";   // (the order where none was chosen: B.sort null)
 function sortList(list) {
-  const tOrder = Object.keys(C.tax.topics);
   const by = { new: newestFirst, old: oldestFirst, marks: (a, b) => b.marks - a.marks || newestFirst(a, b),
                fewest: (a, b) => a.marks - b.marks || newestFirst(a, b),
-               topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newestFirst(a, b),
                match: (a, b) => rankOf(a) - rankOf(b) || newestFirst(a, b),
                shuffle: shuffledBy(B.seed) }[B.sort || ownSort()];
   return [...list].sort(by);
@@ -391,7 +389,7 @@ function countText(n) {
   }
   return out;
 }
-const sortOpts = () => [["new", "Newest first"], ["old", "Oldest first"], ["marks", "Most marks"], ["fewest", "Fewest marks"], ["topic", "By topic"], ["shuffle", "Shuffled"], ...(B.q.trim() ? [["match", "Best match"]] : [])]
+const sortOpts = () => [["new", "Newest first"], ["old", "Oldest first"], ["marks", "Most marks"], ["fewest", "Fewest marks"], ["shuffle", "Shuffled"], ...(B.q.trim() ? [["match", "Best match"]] : [])]
   .map(([v, l]) => `<option value="${v}" ${(B.sort || ownSort()) === v ? "selected" : ""}>${l}</option>`).join("");
 function headHtml(n) {                                     // the search box; the count, Filters (narrow), sorting, the layout switch, Select
   return `<div class="b-searchrow">${searchField()}</div>
@@ -509,7 +507,7 @@ function renderModal() {
 // step in history). Its names and values are kept as they are: links people have shared use them
 const ADDRESS_KEY = { series: "version" };
 const keyOf = f => ADDRESS_KEY[f.id] || f.id;
-const SORTS = ["new", "old", "marks", "fewest", "topic", "shuffle"];
+const SORTS = ["new", "old", "marks", "fewest", "shuffle"];
 // a relationship by a code made from it, letters and digits as they are (Ek=½mv²: Ek-half-mv2, dsinθ=mλ:
 // dsintheta-mlambda, ΔG°: DeltaGo; a code already of them as it is), one in a course another's would be: -2 after it
 const LETTERS = { "°": "o", ...Object.fromEntries("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma sigma tau upsilon phi chi psi omega"

@@ -337,7 +337,7 @@ A label a profile names `unlabelled` has no filter, details line or editor field
 - **Best match** (`rankOf`): a word typed in capitals and printed so, then a whole word, the start of a longer word,
   inside a word, only the topics or relationships, only the sheet or shared source. Equal matches are newest first.
 - **A card's words** are those round the best match (`snippet`), after the sheet's or source's name where only that has it.
-- **Sort.** Newest first, Oldest, Most marks, Fewest marks, By topic, Shuffled, Best match while searching. With none
+- **Sort.** Newest first, Oldest, Most marks, Fewest marks, Shuffled, Best match while searching. With none
   chosen (`B.sort` null, no `sort` in the address) it's Best match while searching, else Newest first.
 - **Cards or a table**, in pages of 24. A card's picture is the whole question, drawn small, its units and topics a line
   each, those that fit (`tagRow`), all named on hover. Topics chosen in the filters come first, and a unit's only topic
