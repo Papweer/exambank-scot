@@ -73,7 +73,7 @@ test("sections, their parts and the sources over a question or one of its altern
   assert.equal(q(1, 50).alternatives, true);
   assert.doesNotMatch(text("modern_2022_paper", q(1, 2).regions), /^Source/);
   const [x0, y0, x1] = read("modern_2023").q(1, 6).scheme!.head!.rect;
-  assert.ok(x0 <= 42.36 && x1 >= 554.52, `2023 Q6's header is cut to ${x0}–${x1}: its right border stands past its top rule`);
+  assert.ok(41 < x0 && x0 <= 42.36 && x1 >= 554.52 && x1 < 556, `2023 Q6's header runs ${x0}–${x1}: it's the table's width, and its right border stands past its top rule`);
   assert.equal(y0, 92.16);
 });
 
@@ -82,7 +82,9 @@ test("a paper its definition doesn't describe stops with what differs (Higher Bi
   const problems = (change: (l: Layout) => void) => { const l = structuredClone(own); change(l); return readPaper(ix, l).problems.join("\n"); };
   assert.equal(problems(() => {}), "");
   assert.match(problems((l) => { l.papers[0]!.mcq = 20; }), /25 multiple-choice questions, the definition has 20/);
+  assert.match(problems((l) => { l.papers[1]!.end = "Page 24"; }), /a page after "Page 24" isn't read/);
   assert.match(problems((l) => { l.papers.pop(); }), /2 covers .* the definition 1 papers/);
+  assert.match(problems((l) => { l.papers[1]!.question = "Question 1"; }), /^paper 2, page \d+: no line starts with a number like "Question 1"$/);
   assert.match(problems((l) => { l.papers[1]!.marks = "MARK"; }), /question 1 has no marks[^]*are worth 0, the cover prints 95/);
   assert.match(problems((l) => { delete l.papers[1]!.either; }), /"OR" after question 9's text leads into no alternative/);
   const sectioned = structuredClone(own);

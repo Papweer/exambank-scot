@@ -98,14 +98,17 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     const { loadCourse } = await import("../core/course.ts");
     const { workerEnv } = await import("./context.ts");
     const { indexPaper, treeChanges } = await import("../index/run.ts");
-    const { indexText } = await import("../index/write.ts");
+    const { indexText, readIndex } = await import("../index/write.ts");
+    const { indexChanges } = await import("../index/changes.ts");
+    const { openDoc } = await import("../index/open.ts");
     const course = loadCourse(task.course);
     env ??= workerEnv();
     at("names");
     const names = env.names(course);
     at("index");
-    const { file, facts, problems } = indexPaper(course, task.key, names);
-    return { text: indexText(file), changes: treeChanges(course, file, facts), facts, problems };
+    const { file, facts, problems, misread } = indexPaper(course, task.key, names), was = readIndex(course, task.key), text = indexText(file);
+    const differs = was && indexText(was) !== text ? indexChanges(was, file, (side) => { const s = file.sources[side]; return s ? openDoc(course, s, names) : null; }) : [];
+    return { text, changes: treeChanges(course, file, facts), differs, facts, problems, misread };
   },
   async question(task, at) {
     const { loadCourse } = await import("../core/course.ts");

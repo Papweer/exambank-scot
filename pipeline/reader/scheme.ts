@@ -39,7 +39,8 @@ function tableOn(ms: IxDoc, page: number, d: SchemeLayout, lines: readonly TextL
   const sub = d.subheader && lines.find((l) => l.words.length && l.y > foot - LINE);
   if (sub && sub.text === d.subheader) foot = rules.find((r) => r.y0 > sub.y + LINE)?.y1 ?? foot;
   const top = rules.find((r) => r.y1 > bands[i]! && r.y0 < a.box[1])?.y0 ?? bands[i]!;
-  return { head: { page, rect: [0, top, pg.w, foot] }, foot: foot + RULE };
+  const { n, box } = pg.model.drawings, drawn = Array.from({ length: n }, (_, k) => k).filter((k) => box[4 * k + 1]! < foot && box[4 * k + 3]! > top);
+  return { head: { page, rect: [Math.min(...drawn.map((k) => box[4 * k]!)), top, Math.max(...drawn.map((k) => box[4 * k + 2]!)), foot] }, foot: foot + RULE };
 }
 
 /** the multiple-choice answers, listed before the first table under their columns' titles */

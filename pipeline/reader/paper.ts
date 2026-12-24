@@ -71,7 +71,11 @@ export function readPaper(ix: IxDoc, layout: Layout): { papers: ReadPaper[]; pro
     const words = [...new Set(layout.papers.map((d) => d.cover))].join('" or "');
     return { papers: [], problems: [`the paper has ${spans.length} covers with "${words}", the definition ${layout.papers.length} papers`] };
   }
-  return { papers: layout.papers.map((d, i) => readOne(ix, d, i + 1, spans[i]!, problems)), problems };
+  const papers = layout.papers.map((d, i) => readOne(ix, d, i + 1, spans[i]!, problems));
+  for (const [i, { last }] of spans.entries()) {
+    for (let page = last + 1; page < (spans[i + 1]?.first ?? ix.pages + 1) - 1; page++) if (ix.page(page).words.some((w) => !w.furn)) problems.push(`paper ${i + 1}, page ${page + 1}: a page after "${layout.papers[i]!.end}" isn't read`);
+  }
+  return { papers, problems };
 }
 
 const sum = (ns: readonly (number | null)[]) => ns.reduce<number>((s, n) => s + (n ?? 0), 0);
@@ -145,7 +149,12 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: 
   const pages = Array.from({ length: last - span.first + 1 }, (_, i) => contentLines(ix, span.first + i));
   const numeral = like(d.question), size = d.question.split(" ").length, partLabels = d.parts.map(like);
   const numbered = (l: TextLine) => numeral.test(l.words.slice(0, size).map((w) => w.text).join(" ").replace(/:$/, ""));
-  const lefts = pages.map((ls) => Math.min(...ls.filter(numbered).map((l) => l.x))), usual = median(lefts.filter(Number.isFinite));
+  const lefts = pages.map((ls) => Math.min(...ls.filter(numbered).map((l) => l.x))), columns = lefts.filter(Number.isFinite);
+  if (!columns.length) {
+    say(span.first, `no line starts with a number like "${d.question}"`);
+    return { part, layout: d, first: span.first, last, total: span.total, questions: [], groups: [], passage: [], answers };
+  }
+  const usual = median(columns);
 
   const questions: ReadQuestion[] = [], groups: Group[] = [], pieces: Piece[] = [];
   let q: ReadQuestion | null = null, label: ReadLabel | null = null;   // (the open question and its open part)

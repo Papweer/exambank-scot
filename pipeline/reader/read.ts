@@ -1,21 +1,20 @@
 // A paper read by its series' layout definition, as an index file (docs/converter/2_index.md, "The layout reader").
-//   readByLayout(course, paper, names, layout?) -> { file, problems } | null (null: its series has no definition). A file
-//   with problems isn't to be used
+//   readByLayout(course, paper, names, layout?) -> { file, facts, problems } | null (null: its series has no definition).
+//   A file with problems isn't to be used
 
 import type { Course } from "../core/course.ts";
 import { median } from "../core/stats.ts";
-import { ixDoc, wordsIn, type IxDoc } from "../index/doc.ts";
+import { wordsIn, type IxDoc } from "../index/doc.ts";
 import type { QuestionFacts } from "../index/facts.ts";
 import { heldBoxes, unheld } from "../index/held.ts";
 import { readLines } from "../index/lines.ts";
+import { openDoc } from "../index/open.ts";
 import type { QuestionParts } from "../index/parts.ts";
 import type { Choice, Question } from "../index/questions.ts";
 import { indexOverrides, topsAt } from "../index/overrides.ts";
 import { indexFile, type IndexFile } from "../index/write.ts";
-import { docMeasures } from "../measures/document.ts";
 import { lookOf } from "../pdf/faces.ts";
 import type { NameTable } from "../pdf/names.ts";
-import { loadDoc } from "../pdf/page.ts";
 import { layoutOf, type Layout } from "./layout.ts";
 import { readPaper, worth, type ReadPaper } from "./paper.ts";
 import { readScheme, type ReadScheme } from "./scheme.ts";
@@ -39,9 +38,9 @@ function leftOut(file: IndexFile, ix: IxDoc, ms: IxDoc | null, papers: readonly 
   return [...asked.map(say("paper")), ...marked.map(say("scheme"))];
 }
 
-export function readByLayout(course: Course, paper: string, names: NameTable, layout: Layout | null = layoutOf(course, course.series(`${paper}_paper`).id)): { file: IndexFile; problems: string[] } | null {
+export function readByLayout(course: Course, paper: string, names: NameTable, layout: Layout | null = layoutOf(course, course.series(`${paper}_paper`).id)): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } | null {
   if (!layout) return null;
-  const open = (source: string): IxDoc => { const d = loadDoc(course, source, names); return ixDoc(d, docMeasures(d, names)); }, sources = course.sources();
+  const open = (source: string) => openDoc(course, source, names), sources = course.sources();
   const ix = open(`${paper}_paper`), msName = sources.includes(`${paper}_ms`) ? `${paper}_ms` : null, ms = msName ? open(msName) : null;
   const ov = indexOverrides(course), { papers, problems } = readPaper(ix, layout);
   const scheme = ms && papers.length ? readScheme(ms, layout, papers, (key) => topsAt(ov, paper, key, "scheme")) : { key: [], written: [], problems: [] };
@@ -61,8 +60,9 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
       ...(q.group ? { context: { section: q.group.sectionTitle, part: q.group.title } } : {}), ...(sources.length ? { sources } : {}),
       ...(q.alternatives && !p.layout.either ? { alternatives: true } : {}), ...(p.answers.length ? { answerArea: p.answers } : {}), ...(n ? {} : { unnumbered: true as const }),
     });
+    const marked = q.marks === null ? q.parts.filter((l) => l.marks !== null) : [];
     facts.push({
-      part: p.part, q: q.q, type: p.layout.mcq ? "mcq" : "written", marks: worth(q), parts: q.parts.map((l) => ({ label: l.label, marks: l.marks })),
+      part: p.part, q: q.q, type: p.layout.mcq ? "mcq" : "written", marks: worth(q), parts: marked.length ? marked.map((l) => ({ label: l.label, marks: l.marks })) : [{ label: "q", marks: worth(q) }],
       ...(!p.groups.length && p.layout.choose ? { apart: true as const } : {}),
     });
     parts.set(`${p.part}_${q.q}`, {
@@ -87,5 +87,5 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
     parts, facts, lines: lines.refs, sheets: [], credits: {},
   });
   problems.push(...leftOut(file, ix, ms, papers, scheme.written));
-  return { file, problems };
+  return { file, facts, problems };
 }

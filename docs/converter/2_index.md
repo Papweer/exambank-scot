@@ -9,6 +9,7 @@ classification, so a run that would change a part tree writes nothing for that p
 Contents:
 
 - [The command](#the-command)
+- [What a run changes](#what-a-run-changes)
 - [Files](#files)
 - [The index file](#the-index-file)
 - [Rules and their tags](#rules-and-their-tags)
@@ -42,18 +43,22 @@ node pipeline/run/cli.ts index --all-courses [--check]
 | Option | Effect |
 |---|---|
 | `papers…` | paper keys (`modern_2023`); default every paper with a question paper and a scheme |
-| `--check` | writes nothing, names each paper whose index would change, and exits 1 on any |
+| `--check` | writes nothing, and exits 1 when any paper's index would change |
 | `--accept-parts` | writes papers whose part trees or marked labels changed |
 
-Each paper is one task on the pool (`indexPaper()`, `index/run.ts`). The main thread then, paper by paper:
+Each paper is one task on the pool (`indexPaper()`, `index/run.ts`). A series marked `"ready": true` in the course's
+`layout.json` is read by its [layout definition](#layout-definitions); the rules read every other series. The main
+thread then, paper by paper:
 
 1. prints its problems (marks that disagree, missed labels, credits naming nothing, a number missing from a run, a
    question the key has no letter for, a picture's notice reaching no question);
 2. compares the facts with `classification/<paper>_paper.json`, reporting "facts differing"; where that file does not
    exist and the paper has no problems, writes it (`[{part, q, type, marks, parts: [{label, marks}]}]`,
    [../courses/classification.md](../courses/classification.md));
-3. compares the text with the committed file; where the part trees changed (`treeChanges()`), lists the changes and
-   refuses the paper without `--accept-parts`; otherwise writes it if its bytes change.
+3. compares the text with the committed file and lists [what changes](#what-a-run-changes);
+4. refuses a paper that isn't as its layout definition says, whatever the options;
+5. where the part trees changed (`treeChanges()`), lists the changes and refuses the paper without `--accept-parts`;
+   otherwise writes it if its bytes change.
 
 It exits 1 when a task failed, `--check` found a change, or a paper was refused. Problems and differing facts alone do
 not fail it.
@@ -61,11 +66,28 @@ not fail it.
 **The gate.** `treeChanges()` compares each question's tree with the committed index, and its marked labels with the
 classification file's. Any difference changes the classification's keys.
 
+## What a run changes
+
+`indexChanges()` in `index/changes.ts` compares the new index file with the committed one, and gives a line for each
+difference, by question:
+
+- the words, drawings and pictures that a region gains or loses, furniture apart
+- a region added, dropped or moved to another page
+- any other value that differs, such as a part's marks
+- how far the edges of a question's regions move, on one line
+
+```
+2_3 scheme rows a.i: loses "(a) (i) (Chemical) energy …" (24 words)
+2_3: edges move by up to 5.09 pt (scheme regions), 42.36 pt (scheme head)
+```
+
 ## Files
 
 | File | What it does |
 |---|---|
 | `index/run.ts` | `indexPaper()`: one paper's index and facts; `treeChanges()` |
+| `index/changes.ts` | `indexChanges()`: what a run changes in an index file |
+| `index/open.ts` | `openDoc()`: a source opened as a document view |
 | `index/doc.ts` | `ixDoc()`: the document view |
 | `index/questions.ts`, `numbers.ts`, `questionregions.ts` | a paper's questions, numbers and regions |
 | `index/headings.ts`, `sources.ts`, `studies.ts`, `choices.ts` | headings, History's sources, case studies and lead-ins, choices |
@@ -813,13 +835,16 @@ middle, else its first child's. Identical questions are merged by the run, not h
 
 ## Layout definitions
 
-`courses/<c>/layout.json` says how each series of a course is laid out, for the layout reader. `cli.ts index` doesn't
-read it. It has one entry per series, by the series' id in `course.json`, and an optional `all` entry for what every
-series shares. An entry holds only what differs from the shared layout it names, a file in `pipeline/layouts/`:
+`courses/<c>/layout.json` says how each series of a course is laid out, for the layout reader. It has one entry per
+series, by the series' id in `course.json`, and an optional `all` entry for what every series shares. An entry holds only
+what differs from the shared layout it names, a file in `pipeline/layouts/`:
 
 ```json
-{"current": {"layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]}}
+{"current": {"ready": true, "layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]}}
 ```
+
+`"ready": true` makes `cli.ts index` read the series by its definition. Leave it out while you try a definition with
+`readlayout`.
 
 `papers` has one entry per paper in the question paper's PDF, in order. A setting that names a label gives the first
 one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts on from it.
@@ -849,13 +874,14 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 | `end` | the scheme's last line |
 
 `layoutOf()` fills an entry in and stops on an unknown setting, a value of the wrong kind or a missing one
-(`BAD_INPUT`). `node pipeline/tools/readlayout.ts COURSE --show SERIES` prints the result.
+(`BAD_INPUT`). It also stops when the number of papers or multiple-choice questions isn't the series' `parts` or `mcq` in
+`course.json`, which later stages go by. `node pipeline/tools/readlayout.ts COURSE --show SERIES` prints the result.
 
 ## The layout reader
 
-`readByLayout()` in `pipeline/reader/` reads a paper by its definition, beside the index. It gives an index file in the
-same format, and a list of problems. A file with problems isn't to be used. `pipeline/tools/readlayout.ts` runs it
-([run_and_tools.md](run_and_tools.md#readlayout)).
+`readByLayout()` in `pipeline/reader/` reads a paper by its definition. It gives an index file, the paper's facts and a
+list of problems. A file with problems isn't to be used. `cli.ts index` runs it on a ready series, and
+`pipeline/tools/readlayout.ts` on any series with a definition ([run_and_tools.md](run_and_tools.md#readlayout)).
 
 | File | What it does |
 |---|---|
@@ -880,6 +906,7 @@ same format, and a list of problems. A file with problems isn't to be used. `pip
 
 The reader reports these as problems:
 
+- a paper where no line starts with a question's number
 - a number or label out of order, or an "OR" or a lead-in line that no label follows
 - a count of covers, multiple-choice questions, questions to choose from or key answers that isn't the definition's
 - a question with no marks, marks that don't add up to a section's or a cover's total, and a question to choose that
@@ -887,7 +914,8 @@ The reader reports these as problems:
 - a scheme row with no rule over it or no region, a part with no row or with two, and a question whose rows print no mark
 - a scheme row's mark that differs from the paper's, or a row that prints two; a row that prints none is accepted when
   another of its question's rows does
-- a printed line in no region, on the pages that hold questions or scheme rows
+- a printed line in no region, on the pages that hold questions or scheme rows, and a printed page after a paper's end
+  line
 - a [line reference](#line-references) that `readLines()` can't place
 - a supplementary sheet, which it doesn't read
 - a scheme's `top` override that places no row, and any `label`, `marks`, `question`, `key` or `merge` override or

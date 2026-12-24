@@ -12,13 +12,12 @@ import * as mupdf from "mupdf";
 import { loadCourse, type Course } from "../core/course.ts";
 import type { Box } from "../core/geom.ts";
 import { encodePng } from "../core/png.ts";
-import { ixDoc, type IxDoc } from "../index/doc.ts";
+import type { IxDoc } from "../index/doc.ts";
 import { headerRows, heldBoxes, unheld, type HeldBox, type Line, type Side } from "../index/held.ts";
+import { openDoc } from "../index/open.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
-import { docMeasures } from "../measures/document.ts";
 import { release } from "../pdf/mupdf.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
-import { loadDoc } from "../pdf/page.ts";
 
 const SCALE = 2;                    // px per pt
 const LABEL = 8, MARGIN = 60;       // pt: a region's label; a region that starts left of MARGIN has it at the page's edge, clear of the numbers
@@ -32,8 +31,7 @@ export const papersOf = (course: Course): string[] => fs.readdirSync(course.path
 function opened(course: Course, paper: string, side: Side, names: NameTable): { file: IndexFile; ix: IxDoc } | null {
   const file = readIndex(course, paper), source = file?.sources[side];
   if (!file || !source) return null;
-  const doc = loadDoc(course, source, names);
-  return { file, ix: ixDoc(doc, docMeasures(doc, names)) };
+  return { file, ix: openDoc(course, source, names) };
 }
 
 export function pageMap(course: Course, paper: string, side: Side, names: NameTable): PageMap | null {

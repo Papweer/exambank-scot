@@ -1,8 +1,9 @@
 // The index command's work (docs/converter/2_index.md, "The command"): one paper's index from its documents, and the
 // gate on its part trees.
 //   unschemed(course, paper, questions, written) -> a problem for each written question with no scheme area
-//   indexPaper(course, paper, names) -> { file, facts, problems }: questions, scheme, parts, marks, supplementary
-//     sheets and credits as the paper's index file; its facts checked
+//   indexPaper(course, paper, names) -> { file, facts, problems, misread }: questions, scheme, parts, marks,
+//     supplementary sheets and credits as the paper's index file; its facts checked. A series marked ready is read by its
+//     layout definition instead (reader/read.ts); misread: the paper isn't as the definition says
 //   treeChanges(course, file, facts) -> the questions whose part tree (labels and parents, in order) differs from the
 //     committed index's, or whose marked labels differ from the classification's: part labels key the
 //     classification, so a changed one is written only with --accept-parts
@@ -15,7 +16,9 @@ import { Code, PipelineError } from "../core/errors.ts";
 import { readJson } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
 import type { NameTable } from "../pdf/names.ts";
-import { loadDoc } from "../pdf/page.ts";
+import { loadDoc, type DocModel } from "../pdf/page.ts";
+import { layoutOf } from "../reader/layout.ts";
+import { readByLayout } from "../reader/read.ts";
 import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, pictured, readCredits } from "./credits.ts";
 import { empty, ixDoc, linesOf, wordsIn } from "./doc.ts";
@@ -71,7 +74,26 @@ function mergeRegions(rs: readonly Region[]): Region[] {
   return out;
 }
 
-export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
+/** glyph_keys.json's places on the documents that name no glyph */
+function stalePlaces(course: Course, names: NameTable, docs: readonly (DocModel | null | undefined)[]): string[] {
+  const stale: string[] = [];
+  for (const d of docs) {
+    if (!d) continue;
+    for (const place of Object.keys(names.positions).filter((k) => k.startsWith(`${course.id}/${d.source}:`))) {
+      const page = Number(place.split(":")[1]);
+      if (page < d.pages) d.page(page);                // (its page read: a glyph there is named through the place)
+      if (!names.placed.has(place)) stale.push(`glyph_keys.json's position ${place} names no glyph (stale?)`);
+    }
+  }
+  return stale;
+}
+
+export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[]; misread: boolean } {
+  const layout = layoutOf(course, course.series(paper).id);
+  if (layout?.ready) {
+    const { file, facts, problems } = readByLayout(course, paper, names, layout)!;
+    return { file, facts, problems: [...problems, ...stalePlaces(course, names, [`${paper}_paper`, `${paper}_ms`].map((s) => loadDoc(course, s, names)))], misread: problems.length > 0 };
+  }
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
@@ -188,17 +210,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps, lines: lines.refs,
     principles: types.length ? types : undefined,
     credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left, software: onSoftware(p.ix.text(0), questions) });
-  const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
-  for (const d of [p.doc, ms?.doc, supp]) {
-    if (!d) continue;
-    for (const place of Object.keys(names.positions).filter((k) => k.startsWith(`${course.id}/${d.source}:`))) {
-      const page = Number(place.split(":")[1]);
-      if (page < d.pages) d.page(page);                // (its page read: a glyph there is named through the place)
-      if (!names.placed.has(place)) stale.push(`glyph_keys.json's position ${place} names no glyph (stale?)`);
-    }
-  }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...[...strayNames(p.ix, questions), ...shortStudies(p.ix, questions)].map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stale, ...unmatched, ...columnProblems, ...gridless] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...[...strayNames(p.ix, questions), ...shortStudies(p.ix, questions)].map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stalePlaces(course, names, [p.doc, ms?.doc, supp]), ...unmatched, ...columnProblems, ...gridless], misread: false };
 }
 
 interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

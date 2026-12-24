@@ -33,7 +33,7 @@ export interface SchemeLayout {
   subheader?: string;               // a second header row
   end: string;
 }
-export interface Layout { papers: PaperLayout[]; scheme: SchemeLayout }
+export interface Layout { ready?: true; papers: PaperLayout[]; scheme: SchemeLayout }   // (ready: cli.ts index reads the series by it)
 
 type Check = (v: unknown) => boolean;
 interface Fields { [name: string]: [Check, needed?: true] }
@@ -46,7 +46,7 @@ const PAPER: Fields = {
   mcq: [count], either: [texts], passage_to: [text], sections: [label], groups: [label], choose: [count], questions: [count], sources: [label], answers: [text], scheme: [only("none")],
 };
 const SCHEME: Fields = { key: [texts, true], header: [(v) => texts(v) && (v as string[]).length === 2, true], subheader: [text], end: [text, true] };
-const ENTRY: Fields = { layout: [text], papers: [(v) => Array.isArray(v) && v.length > 0, true], scheme: [(v) => typeof v === "object" && v !== null] };
+const ENTRY: Fields = { ready: [(v) => v === true], layout: [text], papers: [(v) => Array.isArray(v) && v.length > 0, true], scheme: [(v) => typeof v === "object" && v !== null] };
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
 
@@ -73,8 +73,9 @@ function checked<T>(where: string, entry: Entry, fields: Fields): T {
 }
 
 export function filled(shared: { paper: Entry; scheme: Entry }, own: Entry, all: Entry = {}, where = "layout.json"): Layout {
-  const entry = checked<{ papers: Entry[]; scheme?: Entry }>(where, { ...all, ...own }, ENTRY), both = { ...(all.scheme as Entry), ...entry.scheme };
+  const entry = checked<{ ready?: true; papers: Entry[]; scheme?: Entry }>(where, { ...all, ...own }, ENTRY), both = { ...(all.scheme as Entry), ...entry.scheme };
   return {
+    ...(entry.ready ? { ready: true } : {}),
     papers: entry.papers.map((p, i) => {
       const paper = checked<PaperLayout>(`${where}, paper ${i + 1}`, { ...shared.paper, ...p }, PAPER);
       if (paper.groups && !paper.sections) throw bad(`${where}, paper ${i + 1}`, `"groups" needs "sections"`);
@@ -92,5 +93,7 @@ export function layoutOf(course: Course, series: string): Layout | null {
   if (!own) return null;
   const name = own.layout ?? entries.all?.layout;
   if (!text(name)) throw bad(where, `no "layout"`);
-  return filled(readJson(path.join(ROOT, "pipeline", "layouts", `${name as string}.json`)), own, entries.all, where);
+  const layout = filled(readJson(path.join(ROOT, "pipeline", "layouts", `${name as string}.json`)), own, entries.all, where), { parts, mcq } = course.config.series.find((s) => s.id === series)!;
+  if (layout.papers.length !== parts || (layout.papers[0]!.mcq ?? 0) !== mcq) throw bad(where, `course.json has ${parts} parts, ${mcq} multiple choice: later stages go by those`);
+  return layout;
 }

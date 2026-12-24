@@ -122,7 +122,7 @@ async function trace(values: Values, names: string[]): Promise<number> {
   return progress.end({ "peak worker": `${Math.round(pool.peakWorkerMB)} MB` });
 }
 
-interface Indexed { text: string; changes: { q: string; was: string; now: string; against: string }[]; problems: string[];
+interface Indexed { text: string; changes: { q: string; was: string; now: string; against: string }[]; differs: string[]; problems: string[]; misread: boolean;
   facts: { part: number; q: number; type: string; marks: number; parts: { label: string; marks: number | null }[] }[] }
 
 async function index(values: Values, names: string[]): Promise<number> {
@@ -165,9 +165,12 @@ async function index(values: Values, names: string[]): Promise<number> {
       }
       let now = "";
       try { now = fs.readFileSync(file, "utf8"); } catch { /* (none yet) */ }
+      if (now !== got.text) {
+        changed++;
+        report.push(`${r.course} ${r.key}: changed`, ...got.differs.map((d) => `    ${d}`));
+      }
+      if (got.misread) { refused++; report.push(`${r.course} ${r.key}: not written, the paper isn't as its layout definition says`); return; }
       if (now === got.text) return;
-      changed++;
-      if (values.check) report.push(`${r.course} ${r.key}: changed`);
       if (got.changes.length && !values["accept-parts"]) {
         refused++;
         report.push(`${r.course} ${r.key}: not written, ${got.changes.length} part trees or labels changed (--accept-parts after a look):`);
