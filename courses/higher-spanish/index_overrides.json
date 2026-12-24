@@ -24,5 +24,55 @@
     "why": "Question 8's first row stands against the scheme's column titles, read into their band: its number and heading are the row's"
    }
   ]
+ },
+ "old_2018": {
+  "2_1": [
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     54.2,
+     79
+    ],
+    "text": "General marking principles for Higher Spanish Directed Writing",
+    "why": "The guide's own heading, read as the title over a scheme's header"
+   },
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     78.2,
+     99
+    ],
+    "text": "This information is provided to help you understand the general principles you must apply",
+    "why": "The guide's first line, read as a page's repeated header: the paper's other guides open with it at the same height"
+   }
+  ],
+  "2_2": [
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     54.2,
+     79
+    ],
+    "text": "General marking principles for Higher Spanish Directed Writing",
+    "why": "The guide's own heading, read as the title over a scheme's header"
+   },
+   {
+    "kind": "content",
+    "side": "scheme",
+    "page": 8,
+    "at": [
+     78.2,
+     99
+    ],
+    "text": "This information is provided to help you understand the general principles you must apply",
+    "why": "The guide's first line, read as a page's repeated header: the paper's other guides open with it at the same height"
+   }
+  ]
  }
 }
