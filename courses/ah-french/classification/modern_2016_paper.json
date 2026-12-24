@@ -209,5 +209,89 @@
   "type": "written",
   "on_course": "yes",
   "course_note": ""
+ },
+ {
+  "apart": true,
+  "marks": 40,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 40,
+    "topic": "SOC.society",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "apart": true,
+  "marks": 40,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 40,
+    "topic": "LEARN.learning",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "apart": true,
+  "marks": 40,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 40,
+    "topic": "EMP.employability",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "apart": true,
+  "marks": 40,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 40,
+    "topic": "CULT.culture",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
