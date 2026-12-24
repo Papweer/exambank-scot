@@ -57,7 +57,9 @@ function tableOn(ms: IxDoc, page: number, d: SchemeLayout, lines: readonly TextL
   if (sub && sub.text === d.subheader) foot = rules.find((r) => r.y0 > sub.y + LINE)?.y1 ?? foot;
   const top = rules.find((r) => r.y1 > bands[i]! && r.y0 < a.box[1])?.y0 ?? bands[i]!;
   const { n, box } = pg.model.drawings, drawn = Array.from({ length: n }, (_, k) => k).filter((k) => box[4 * k + 1]! < foot && box[4 * k + 3]! > top);
-  return { head: { page, rect: [Math.min(...drawn.map((k) => box[4 * k]!)), top, Math.max(...drawn.map((k) => box[4 * k + 2]!)), foot] }, foot: foot + RULE, marks: [b.box[0] - TITLE, b.box[2] + TITLE] };
+  const first = lines.find((l) => l.words.length && l.y > foot - LINE), on = first && lines.some((l) => !l.words.length && l.y > foot && l.y < first.y);
+  const under = (on && rules.findLast((r) => r.y1 > foot && r.y1 < first.y + LINE)?.y1) || foot;   // ("7. (b) Continued": N5 Applications of Mathematics 2025)
+  return { head: { page, rect: [Math.min(...drawn.map((k) => box[4 * k]!)), top, Math.max(...drawn.map((k) => box[4 * k + 2]!)), foot] }, foot: under + RULE, marks: [b.box[0] - TITLE, b.box[2] + TITLE] };
 }
 
 /** the multiple-choice answers, listed under their columns' titles ("Question Answer Mark"), in one column or more */
@@ -116,7 +118,8 @@ function rowStarts(ms: IxDoc, pages: readonly TextLine[][], tables: ReadonlyMap<
       const labs = labelled(now.q, numbered(now) ? words.slice(1) : words, label, column, pg.w), named = labs.at(-1)?.[0] ?? null;
       if (!labs.length && !opens) continue;
       const above = starts.at(-1), hand = fixes[opens ? 1 : 0]!.tops.find((t) => t.page === page && t.part === named?.label);
-      const row = { label: named?.label ?? "", labs: labs.map(([p, w]): SchemeRow["labs"][number] => [p.label, { page, rect: w.box, text: w.text }]) };
+      const row = { label: named?.label ?? "", labs: labs.filter(([, w]) => w.box[0] < right || w.text.startsWith("(")).map(([p, w]): SchemeRow["labs"][number] => [p.label, { page, rect: w.box, text: w.text }]) };   // ("A – increased habitat"
+                                    // is the answer's own A: Higher Environmental Science 2019 Q1 (c)(i))
       const same = above?.at === at && !hand;
       if (first && same && above.page === page && above.y === y) { above.row.label = row.label; above.row.labs.push(...row.labs); }
       else if (hand || (first && y !== null)) {

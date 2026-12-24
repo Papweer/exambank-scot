@@ -930,6 +930,9 @@ list of problems. A file with problems isn't to be used. `cli.ts index` runs it 
 - **Scheme rows** start at the full-width rule between their label and the row above's. Where the scheme prints no rule,
   a `top` override ([Overrides](#overrides)) places the row. When a row placed that way prints no mark, the mark above
   it is for both (Higher Biology 2023 Q15's one mark of 9 for (i) and (ii)).
+- **A row carried on to the next page** goes on under the page's "Continued" line.
+- **A letter that starts the answer's text** names its row but isn't kept as its label (Higher Environmental Science 2019
+  Paper 1 Q1's "A – increased habitat").
 - **A label printed again** in a question's scheme starts no row unless the row above is its own: an alternative method
   goes with the row it follows (AH Mathematics of Mechanics 2024 Q19 (a)).
 - **Marks in one row.** Where the paper marks sub-parts one by one and the scheme answers them in one row, the marks are

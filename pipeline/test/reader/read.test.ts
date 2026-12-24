@@ -110,6 +110,17 @@ test("a scheme's last page has no header row: its question's rows run on to it (
   assert.match(text("modern_2023_ms", q(1, 7).scheme!.regions.filter((r) => r.page === 9)), /Text Unit 5 convaincus que rien de grave/);
 });
 
+test("a row carried on to the next page starts under its \"Continued\" line (N5 Applications of Mathematics 2025 Q7)", () => {
+  const { read, doc } = opened("n5-applications-of-mathematics"), on = read("modern_2025").q(2, 7).scheme!.rows!.b!.find((r) => r.page === 33)!;
+  assert.match(wordsIn(doc("modern_2025_ms").page(33), on.rect, { all: true }).map((w) => w.text).join(" "), /^Commonly Observed Responses:/);
+});
+
+test("a letter that starts the answer's text names its row and isn't its label (Higher Environmental Science 2019 Q1, AH Chemistry 2022 Q11)", () => {
+  const a = opened("higher-environmental-science").read("modern_2019").q(1, 1).scheme!, b = opened("ah-chemistry").read("modern_2022").q(2, 11).scheme!;
+  assert.deepEqual([Object.keys(a.rows!), Object.keys(a.labs)], [["a", "b", "c.i.A", "c.i.B", "c.ii"], ["a", "b", "c", "c.i", "c.ii"]]);
+  assert.equal(b.labs["b.i.A"]!.text, "(A)");
+});
+
 test("a third level of parts, one of them placed by index_overrides.json (N5 Environmental Science 2019 Q10)", () => {
   const { problems, q } = opened("n5-environmental-science").read("modern_2019");
   assert.deepEqual(problems, []);
