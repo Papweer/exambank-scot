@@ -21,6 +21,8 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - A "Do not accept:" row under a scheme's column titles goes only to the page's first question, in the current schemes of
   17 Higher and Advanced Higher language courses: Higher French 2024 Q5 lacks it. AH German 2024 page 4's goes to none.
 - Higher Computing Science 2016 Paper 1 Q7(b) loses its last two marking points, "Sample data" and "Table name": its row
-  ends too early.
+  ends too early, "Sample" being taken for a table's heading.
+- Higher Spanish 2015 lacks its two Directed Writing scenarios and its Writing question: their "120—150 words" is printed
+  with a long dash, which the pattern for a writing task doesn't accept.
 - Higher Modern Studies 2021-26's marking grid is cut partway down and linked to no question: its bold "maximum of 8
   marks" is read as a question type.
