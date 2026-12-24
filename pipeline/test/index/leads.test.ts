@@ -171,6 +171,14 @@ test("the texts one question chooses among are that question's (Higher Media 202
   for (const q of [1, 2]) assert.ok(textOf(first, q).startsWith("You may refer to one or more than one media text") && !caseOf(first, q).length);
 });
 
+test("a passage run on over its \"(continued)\" page stays its own question's (N5 Cantonese and Urdu 2025)", () => {
+  for (const [course, own, last] of [["n5-cantonese", 1, 525], ["n5-urdu", 1, 297], ["n5-urdu", 3, 247]] as const) {
+    const qs = questions(course, "modern_2025"), q = qs.find((x) => x.part === 1 && x.q === own)!, page = q.page + 1;
+    assert.ok(q.regions.some((r) => r.page === page && r.rect[1] < 90 && r.rect[3] > last), `${course} Q${own}`);
+    assert.ok(!qs.some((x) => x.sources?.length), course);
+  }
+});
+
 test("a short case study that speaks to the candidate is listed, a passage is not (N5 Environmental Science 2018)", () => {
   const c = loadCourse("n5-environmental-science"), names = buildNames(c), doc = loadDoc(c, "modern_2018_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
   const qs = findQuestions(ix).questions, q = qs.find((x) => x.q === 11)!, top = q.regions[0]!;

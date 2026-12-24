@@ -346,8 +346,9 @@ section.
 - A study after a question starts under its last mark, but never before its own paper's cover: past a cover it starts on
   the page after (Higher English's first Scottish text, after Paper 1's last question). The span's slice of a page with
   nothing but furniture on it is cut from the questions but kept out of the study. One whose passage is removed goes to
-  nobody, and so does one opened by no rubric that holds a question's number: the passage is that question's own (N5
-  French's "Text 2" heading over its article and its "Questions" line).
+  nobody, and so does one opened by no rubric that holds a question's number, or whose question before prints no mark
+  before the hand-over line: the passage is that question's own (N5 French's "Text 2" heading over its article and its
+  "Questions" line, N5 Cantonese 2025's "Text 1 (continued)" page).
 - A passage for one question stays in it (`leadIns()`), as does a picture's line over its number, a line under its
   picture, and a list of options.
 - A line past the question before's last mark, naming the next question by number alone, is that question's lead ("In

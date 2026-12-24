@@ -204,7 +204,7 @@ function leadTop(ix: IxDoc, page: IxPage, heading: number, line: number): number
 }
 
 /** where a study printed after a question starts: under the last mark of the question before it, or, none left (Q1 and
- *  its study removed, N5 Business Management 2021), on the page after the hand-over before it (prior) */
+ *  its study removed, N5 Business Management 2021), on the page after the hand-over before it (prior); null: no study */
 function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: number; y: number }, prior: { page: number; y: number } | null): { page: number; y: number } | null {
   const before = questions.filter((q) => q.page < to.page || (q.page === to.page && q.box[1] < to.y)).at(-1);
   if (!before) return prior && prior.page < to.page ? { page: prior.page + 1, y: ix.page(prior.page + 1).top } : null;
@@ -212,7 +212,8 @@ function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: nu
     const page = ix.page(p), marks = linesOf(page).filter((l) => (p < to.page || l.y < to.y) && l.words.some((w) => !w.furn && w.box[0] > page.w * 0.85 && /^\p{Nd}{1,2}$/u.test(strip(w.text))));
     if (marks.length) return { page: p, y: marks.at(-1)!.y + 14 };
   }
-  return { page: to.page, y: ix.page(to.page).top };
+  return null;                      // (no mark before the hand-over: it is to that question's own parts, N5 Cantonese 2025's
+                                    //  "Questions" a page after "Text 1")
 }
 
 /** a check: a line a question still holds past its last mark that names another question by number,
