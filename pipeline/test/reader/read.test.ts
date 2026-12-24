@@ -115,6 +115,11 @@ test("a row carried on to the next page starts under its \"Continued\" line (N5 
   assert.match(wordsIn(doc("modern_2025_ms").page(33), on.rect, { all: true }).map((w) => w.text).join(" "), /^Commonly Observed Responses:/);
 });
 
+test("the first row starts where the header ends, so no border's corner falls between them (Higher Human Biology 2019 Q9)", () => {
+  const { head, rows } = opened("higher-human-biology").read("modern_2019").q(2, 9).scheme!;
+  assert.equal(rows!.a![0]!.rect[1], head!.rect[3]);
+});
+
 test("a letter that starts the answer's text names its row and isn't its label (Higher Environmental Science 2019 Q1, AH Chemistry 2022 Q11)", () => {
   const a = opened("higher-environmental-science").read("modern_2019").q(1, 1).scheme!, b = opened("ah-chemistry").read("modern_2022").q(2, 11).scheme!;
   assert.deepEqual([Object.keys(a.rows!), Object.keys(a.labs)], [["a", "b", "c.i.A", "c.i.B", "c.ii"], ["a", "b", "c", "c.i", "c.ii"]]);

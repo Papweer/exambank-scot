@@ -59,7 +59,7 @@ function tableOn(ms: IxDoc, page: number, d: SchemeLayout, lines: readonly TextL
   const { n, box } = pg.model.drawings, drawn = Array.from({ length: n }, (_, k) => k).filter((k) => box[4 * k + 1]! < foot && box[4 * k + 3]! > top);
   const first = lines.find((l) => l.words.length && l.y > foot - LINE), on = first && lines.some((l) => !l.words.length && l.y > foot && l.y < first.y);
   const under = (on && rules.findLast((r) => r.y1 > foot && r.y1 < first.y + LINE)?.y1) || foot;   // ("7. (b) Continued": N5 Applications of Mathematics 2025)
-  return { head: { page, rect: [Math.min(...drawn.map((k) => box[4 * k]!)), top, Math.max(...drawn.map((k) => box[4 * k + 2]!)), foot] }, foot: under + RULE, marks: [b.box[0] - TITLE, b.box[2] + TITLE] };
+  return { head: { page, rect: [Math.min(...drawn.map((k) => box[4 * k]!)), top, Math.max(...drawn.map((k) => box[4 * k + 2]!)), foot + RULE] }, foot: under + RULE, marks: [b.box[0] - TITLE, b.box[2] + TITLE] };
 }
 
 /** the multiple-choice answers, listed under their columns' titles ("Question Answer Mark"), in one column or more */
