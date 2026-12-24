@@ -89,6 +89,13 @@ test("AH Statistics 2024: \"1. (continued)\" in a paper of two questions is no r
   assert.deepEqual([1, 2].map((p) => questions.filter((q) => q.part === p).length), [2, 14]);
 });
 
+test("a writing task whose length is printed with an em dash is a question (N5 Spanish 2014, \"120 —150 words\")", () => {
+  const c = loadCourse("n5-spanish"), names = buildNames(c), doc = loadDoc(c, "modern_2014_paper", names);
+  const writing = findQuestions(ixDoc(doc, docMeasures(doc, names))).questions.filter((q) => q.part === 2);
+  assert.deepEqual(writing.map((q) => q.q), [1]);
+  assert.match(writing[0]!.text, /^You are preparing an application/);
+});
+
 test("the rubrics naming a choice's questions, in the papers' wordings", () => {
   const list = (re: RegExp, t: string) => [...t.matchAll(re)].map((m) => m[0]);
   assert.deepEqual(list(EITHER_LIST, "Attempt EITHER Question 3 — depression OR Question 4 — memory OR Question 5 — stress Write clearly"), ["EITHER Question 3 — depression OR Question 4 — memory OR Question 5"]);

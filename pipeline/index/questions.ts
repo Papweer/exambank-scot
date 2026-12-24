@@ -76,9 +76,9 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
                                                     //  "WRITING — 30 marks", on the margin's line in 2024)
       if (w.furn) continue;
       open ??={ p, x: w.box[0], y: w.box[1], h: w.box[3] - w.box[1] };
-      const rubric: boolean = chose && writeTask.test(t);    // (a length in a choice's rubric, before the next heading, is the rubric's:
+      const length = writeTask.test(t.replace("—", "–")), rubric: boolean = chose && length;    // (a length in a choice's rubric, before the next heading, is the rubric's:
       chose = ONE_TASK.test(t) || (chose && !rubric && !l.words.every((v) => v.bold));   //  Higher ESOL's "… for the task you choose")
-      if (rubric || !writeTask.test(t) || numbered) continue;
+      if (rubric || !length || numbered) continue;
       const c: Candidate = { q: ++task, x: open.x, y: open.y, box: [open.x - 12, open.y, open.x - 4, open.y + open.h], face: "", bold: false, label: false, hand: true, heading: true, unnumbered: true };
       (open.p === p ? cands : pageCands[open.p]!.cands).push(c);
       open = null;
