@@ -23,6 +23,8 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
 - N5 Applications 2016 P2 Q5's "★★★★" draws 1 pt right of print: sqa-font's star has other bearings.
 - Higher Philosophy 2016 Q2's "—" draws unlike print, not traced.
 - An anonymous italic face reads upright (old Higher 2011's x and t).
+- The θ in the diagrams of old AH Mechanics 2012's scheme (Q5 and Q10) draws as "q": its font (`RO_MathGreek`) keeps θ
+  under that letter.
 
 ## Pictures and outlines
 

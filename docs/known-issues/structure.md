@@ -26,6 +26,8 @@ Stage 3 of the converter ([../converter/3_structure.md](../converter/3_structure
 - A text runs past its room (`overflow`, 33): AH Mathematics 17 (old 2010 Q6's determinants 6), Higher Mathematics 9, AH
   Physics 2; one each in Higher Biology, AH Biology, N5 Computing Science, old Higher Geography 2013 P2 Q3 and N5 RMPS 2019
   Q22's scheme.
+- An answer line typed as underscores after a word is justified away from it, some past the page's edge
+  ("Justification ____"): old Higher Biology 2009 P2 Q4, Q5 and Q10 and 2010 P2 Q14, old Higher Human Biology 2009 P2 Q4.
 
 ## Answer space
 
