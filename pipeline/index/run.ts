@@ -89,7 +89,7 @@ function stalePlaces(course: Course, names: NameTable, docs: readonly (DocModel 
 }
 
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[]; misread: boolean } {
-  const layout = layoutOf(course, course.series(paper).id);
+  const layout = layoutOf(course, course.series(paper).id, paper);
   if (layout?.ready) {
     const { file, facts, problems } = readByLayout(course, paper, names, layout)!;
     return { file, facts, problems: [...problems, ...stalePlaces(course, names, [`${paper}_paper`, `${paper}_ms`].map((s) => loadDoc(course, s, names)))], misread: problems.length > 0 };

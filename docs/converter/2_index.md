@@ -846,6 +846,14 @@ what differs from the shared layout it names, a file in `pipeline/layouts/`:
 `"ready": true` makes `cli.ts index` read the series by its definition. Leave it out while you try a definition with
 `readlayout`.
 
+A paper laid out differently has an entry of its own, by its name. Its settings go over its series' entry, and its
+`papers` replaces the series' list whole:
+
+```json
+{"current": {"layout": "current", "papers": [{}, {}]},
+ "modern_2021": {"papers": [{}, {"sections": "SECTION 1", "groups": "Part A", "choose": 1}]}}
+```
+
 `papers` has one entry per paper in the question paper's PDF, in order. A setting that names a label gives the first
 one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts on from it.
 
@@ -853,25 +861,39 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 |---|---|
 | `cover` | the words before a cover's total marks |
 | `question` | the first question's number |
-| `parts` | the first part's label, then the first sub-part's |
+| `parts` | the first part's label, then the first of each deeper level's: `["(a)", "(i)", "(A)", "(I)"]` |
 | `marks` | the heading over the marks column |
 | `end` | the paper's last line; without one, the paper runs to the next cover or the last page |
 | `mcq` | every question is multiple choice, and there are this many |
+| `shared` | the words that start lines some multiple-choice questions share, naming them ("Questions 1 and 2 refer to") |
+| `missing` | the numbers of questions the published paper leaves out |
+| `cut` | the numbers of questions whose parts it leaves out, so they print no marks |
 | `either` | the bold labels of alternatives, read in a question that says "either A or B" |
+| `spare` | the headings of pages before and after the questions that hold none, such as a formulae list |
 | `passage_to` | the pages before this line are a passage that every question reads |
 | `sections`, `groups` | the first section's heading, which prints its marks, and the first heading inside a section |
 | `choose` | how many groups of each section are answered, or how many questions where there are no groups |
 | `questions` | how many questions there are to choose from; `choose` needs it where there are no groups |
 | `sources` | the first source's heading, printed over the question that uses it |
 | `answers` | the heading of the answer pages after the questions |
+| `answers_to` | the words that send questions to those pages, naming them; without them, every question has a share |
 | `scheme` | `"none"`: the scheme has no rows for this paper's questions |
 
 | Scheme setting | What it says |
 |---|---|
-| `key` | the titles of the multiple-choice key's columns |
+| `key` | the multiple-choice key's first title, and its marks column's |
 | `header` | the header row's first title, and its marks column's |
 | `subheader` | the text of a second header row |
 | `end` | the scheme's last line |
+
+`sheets` describes the paper's booklet (its `_supp` source):
+
+| Sheet setting | What it says |
+|---|---|
+| `title` | the booklet's title, on its cover |
+| `said` | the words by which a question names a sheet; without them, the title |
+| `each` | the first sheet's number, where the booklet holds several |
+| `part` | the paper whose every question uses the booklet |
 
 `layoutOf()` fills an entry in and stops on an unknown setting, a value of the wrong kind or a missing one
 (`BAD_INPUT`). It also stops when the number of papers or multiple-choice questions isn't the series' `parts` or `mcq` in
@@ -889,7 +911,9 @@ list of problems. A file with problems isn't to be used. `cli.ts index` runs it 
 | `reader/paper.ts` | the questions, parts, marks, sources and groups, and their regions |
 | `reader/scheme.ts` | the key, and each written question's header and rows |
 | `reader/cut.ts` | a document cut at its starts |
-| `reader/read.ts` | both documents read, as an index file |
+| `reader/sheets.ts` | the booklet's sheets, their words and the questions that use them |
+| `reader/credits.ts` | the credits of the paper and its booklet |
+| `reader/read.ts` | the documents read, as an index file |
 
 - **Labels in order.** A question's number or part's label is taken only where the definition puts it, and only when it's
   the next one.
@@ -897,12 +921,24 @@ list of problems. A file with problems isn't to be used. `cli.ts index` runs it 
   owner's, moved off any glyph, drawing or picture it would cut.
 - **Lines that lead in.** Lines after a part's mark that stand further left than its text wait for the next label, and
   start its region (Higher Biology 2024 Q2(b)'s "The diagrams show…"). A line further left than the question's text
-  goes to the next question (Higher French's "Re-read lines 6–13."). A line "OR" stays with the part above it.
+  goes to the next question (Higher French's "Re-read lines 6–13."). A line "OR" stays with the part above it. In a
+  question with no parts and no `either`, it's text (Higher Environmental Science 2019 Paper 1 Q3).
+- **An introduction** between a paper's cover and its first question is a source, `case`, of every question of the paper
+  (Higher Environmental Science 2022's Paper 1).
 - **The marks column** is the one under the page's own heading. A page without the heading uses that of another page on
   its side of the sheet.
 - **Scheme rows** start at the full-width rule between their label and the row above's. Where the scheme prints no rule,
   a `top` override ([Overrides](#overrides)) places the row. When a row placed that way prints no mark, the mark above
   it is for both (Higher Biology 2023 Q15's one mark of 9 for (i) and (ii)).
+- **A label printed again** in a question's scheme starts no row unless the row above is its own: an alternative method
+  goes with the row it follows (AH Mathematics of Mechanics 2024 Q19 (a)).
+- **Marks in one row.** Where the paper marks sub-parts one by one and the scheme answers them in one row, the marks are
+  their part's (Higher Mathematics 2023 Q4 (a)).
+- **Sheets.** The pages after a booklet's cover are one sheet, or with `each`, a sheet from each numbered heading. A
+  question uses a sheet when it says `said` and names the sheet's title, or a title inside it. `part` gives the booklet
+  to every question of that paper.
+- **Credits.** An entry under "Acknowledgement of copyright" starts "Question 5 (d)". A line whose first word would have
+  fitted on the line above starts another credit. `credit_overrides.json` moves an entry the paper misprints.
 
 The reader reports these as problems:
 
@@ -911,18 +947,19 @@ The reader reports these as problems:
 - a count of covers, multiple-choice questions, questions to choose from or key answers that isn't the definition's
 - a question with no marks, marks that don't add up to a section's or a cover's total, and a question to choose that
   isn't worth its share of the cover's total
-- a scheme row with no rule over it or no region, a part with no row or with two, and a question whose rows print no mark
+- a scheme row with no region, a part with no row, and a question whose rows print no mark
 - a scheme row's mark that differs from the paper's, or a row that prints two; a row that prints none is accepted when
   another of its question's rows does
 - a printed line in no region, on the pages that hold questions or scheme rows, and a printed page after a paper's end
   line
 - a [line reference](#line-references) that `readLines()` can't place
-- a supplementary sheet, which it doesn't read
-- a scheme's `top` override that places no row, and any `label`, `marks`, `question`, `key` or `merge` override or
-  paper's `top`, which it doesn't apply
+- a booklet the definition has no `sheets` for, one a question names that the paper lacks, and one no question uses
+- a booklet's cover without its title, a list of sheets that isn't its headings', and a sheet named that it doesn't hold
+- a credit for a question, part or sheet that isn't there, or for a picture its question doesn't print
+- a scheme's `top` override that places no row, a `marks` override that isn't what the paper prints, and any `question`,
+  `key`, `merge` or paper's `label` override, which it doesn't apply
 
-It doesn't read maps, credits or marking principles either, and doesn't report them: a file with no problems can still
-lack them.
+It doesn't read maps or marking principles, and doesn't report them: a file with no problems can still lack them.
 
 ## Checking the regions
 

@@ -2,12 +2,14 @@
   "paper": {
     "cover": "Total marks",
     "question": "1.",
-    "parts": ["(a)", "(i)"],
+    "parts": ["(a)", "(i)", "(A)", "(I)"],
     "marks": "MARKS",
-    "end": "[END OF QUESTION PAPER]"
+    "end": "[END OF QUESTION PAPER]",
+    "spare": ["ADDITIONAL SPACE FOR ANSWER", "SPACE FOR ROUGH WORK", "Answer booklet", "FORMULAE LIST", "DATA SHEET", "Information and instructions for candidates"],
+    "shared": "Questions 1 and 2 refer to"
   },
   "scheme": {
-    "key": ["Question", "Response", "Mark"],
+    "key": ["Question", "Mark"],
     "header": ["Question", "Max mark"],
     "end": "[END OF MARKING INSTRUCTIONS]"
   }

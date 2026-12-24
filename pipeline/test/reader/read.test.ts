@@ -44,8 +44,8 @@ test("multiple choice, alternatives and a diagram's letters (Higher Biology 2020
 
 test("a scheme row with no rule over it is a problem until index_overrides.json places it (Higher Biology 2023 Q15)", () => {
   const { course, doc, read, text } = opened("higher-biology"), layout = layoutOf(course, "current")!, { papers } = readPaper(doc("modern_2023_paper"), layout);
-  const problems = (tops?: { part: string; page: number; y: number }[]) => readScheme(doc("modern_2023_ms"), layout, papers, (key) => (key === "2_15" ? tops ?? [] : [])).problems.join("\n");
-  assert.match(problems(), /page 20: the row of "\(ii\).*no rule/);
+  const problems = (tops: { part: string; page: number; y: number }[] = []) => readScheme(doc("modern_2023_ms"), layout, papers, (key) => ({ tops: key === "2_15" ? tops : [], labels: [], marks: [] })).problems.join("\n");
+  assert.match(problems(), /question 15 of paper 2: no row for A\.ii\n.*no row for B\.ii\n.*A\.i is worth 9, the paper prints 3/);
   assert.match(problems([{ part: "A.ii", page: 18, y: 322.9 }]), /no row for A\.ii on page 19, where index_overrides\.json puts it/);
   const got = read("modern_2023"), rows = got.q(2, 15).scheme!.rows!;
   assert.deepEqual(got.problems, []);
@@ -60,7 +60,7 @@ test("a row whose own rule is missing doesn't take the rule of the row above (Hi
   assert.equal(without.length, page.rules.length - 1);
   page.rules = without;
   const { problems, written } = readScheme(ms, layout, papers);
-  assert.match(problems.join("\n"), /page 4: the row of "\(ii\).*no rule[^]*question 1 of paper 2: no row for b\.ii[^]*b\.i is worth 1 and 1, the paper prints 1/);
+  assert.match(problems.join("\n"), /^scheme, question 1 of paper 2: no row for b\.i$/);
   assert.ok(written[0]!.rows.every((r) => r.regions.length));
 });
 
@@ -85,8 +85,8 @@ test("a paper its definition doesn't describe stops with what differs (Higher Bi
   assert.match(problems((l) => { l.papers[1]!.end = "Page 24"; }), /a page after "Page 24" isn't read/);
   assert.match(problems((l) => { l.papers.pop(); }), /2 covers .* the definition 1 papers/);
   assert.match(problems((l) => { l.papers[1]!.question = "Question 1"; }), /^paper 2, page \d+: no line starts with a number like "Question 1"$/);
-  assert.match(problems((l) => { l.papers[1]!.marks = "MARK"; }), /question 1 has no marks[^]*are worth 0, the cover prints 95/);
-  assert.match(problems((l) => { delete l.papers[1]!.either; }), /"OR" after question 9's text leads into no alternative/);
+  assert.match(problems((l) => { l.papers[1]!.marks = "MARK"; }), /question 1 is worth 0\n[^]*are worth 0, the cover prints 95/);
+  assert.match(problems((l) => { delete l.papers[1]!.either; }), /paper 2, .*the questions are worth 107, the cover prints 95/);
   const sectioned = structuredClone(own);
   sectioned.papers[1]!.sections = "SECTION 1";
   assert.match(readByLayout(course, "modern_2024", names, sectioned)!.problems.join("\n"), /^paper, page \d+: ".+" in no region$/m);
@@ -102,4 +102,51 @@ test("a choice of questions is checked against the definition and the cover (Hig
   assert.ok(second.length);
   for (const w of second) w.text = "Z";
   assert.match(problems(() => {}), /paper 2, .*1 questions, the definition has 2/);
+});
+
+test("a scheme's last page has no header row: its question's rows run on to it (Higher French 2023)", () => {
+  const { read, text } = opened("higher-french"), { problems, q } = read("modern_2023");
+  assert.deepEqual(problems, []);
+  assert.match(text("modern_2023_ms", q(1, 7).scheme!.regions.filter((r) => r.page === 9)), /Text Unit 5 convaincus que rien de grave/);
+});
+
+test("a third level of parts, one of them placed by index_overrides.json (N5 Environmental Science 2019 Q10)", () => {
+  const { problems, q } = opened("n5-environmental-science").read("modern_2019");
+  assert.deepEqual(problems, []);
+  assert.match(labels(q(1, 10)), /^a -, a\.i 2, a\.ii 2, b -, b\.i -, b\.i\.A 1, b\.i\.B 2, b\.ii 1,/);
+  assert.deepEqual(Object.keys(q(1, 10).scheme!.rows!).slice(2, 5), ["b.i.A", "b.i.B", "b.ii"]);
+});
+
+test("a question left out, its answer pages, shared directions and the credits (N5 Environmental Science 2021)", () => {
+  const { read, text } = opened("n5-environmental-science"), { file, problems, q } = read("modern_2021");
+  assert.deepEqual(problems, []);
+  assert.deepEqual(file.questions.map((x) => x.q), [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]);
+  assert.deepEqual(file.questions.filter((x) => x.answer_pages).map((x) => [x.q, x.section]), [[10, 3], [11, 3]]);
+  assert.match(text("modern_2021_paper", q(1, 11).regions), /^You may use diagrams where appropriate\. 11\. A/);
+  assert.doesNotMatch(text("modern_2021_paper", q(1, 8).regions), /You may use diagrams/);
+  assert.deepEqual(file.credits!["modern_2021_p1_q5"]![0], { text: "Mark Medcalf/shutterstock.com", parts: ["d"], what: "(Pine Marten)" });
+});
+
+test("an introduction is every question's of its paper, and so is the paper's booklet (Higher Environmental Science 2022)", () => {
+  const { read, text } = opened("higher-environmental-science"), { file, problems, q } = read("modern_2022");
+  assert.deepEqual(problems, []);
+  assert.ok(file.questions.every((x) => (x.sources?.[0]?.n === "case") === (x.part === 1)));
+  assert.match(text("modern_2022_paper", q(1, 1).sources![0]!.regions), /^Brownfield sites are being prioritised/);
+  assert.deepEqual(file.supplements.map((s) => s.for.map((f) => `${f.part}_${f.q}`)), [file.questions.filter((x) => x.part === 1).map((x) => `1_${x.q}`)]);
+});
+
+test("a booklet of numbered sheets, each with its own words and credits (Higher Applications of Mathematics 2025)", () => {
+  const { course, names, read } = opened("higher-applications-of-mathematics"), { file, problems } = read("modern_2025");
+  assert.deepEqual(problems, []);
+  assert.deepEqual(file.supplements.map((s) => s.n), file.supplements.map((_, i) => String(i + 1)));
+  assert.match(file.supplements.find((s) => s.credits?.length)!.title, /Lifetime ISA/);
+  const changed = (change: (l: Layout) => void) => { const l = structuredClone(layoutOf(course, "current")!); change(l); return readByLayout(course, "modern_2025", names, l)!.problems.join("\n"); };
+  assert.match(changed((l) => { l.sheets!.title = "Source booklet"; }), /the booklet's cover doesn't print "Source booklet"/);
+  assert.match(changed((l) => { delete l.sheets; }), /modern_2025_supp: the definition has no "sheets"/);
+});
+
+test("marks printed at sub-parts the scheme answers in one row are their part's (Higher Mathematics 2023 Q4)", () => {
+  const { problems, q } = opened("higher-mathematics").read("modern_2023");
+  assert.deepEqual(problems, []);
+  assert.equal(labels(q(1, 4)), "a 2, a.i -, a.ii -, b 3");
 });

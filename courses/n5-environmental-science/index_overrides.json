@@ -1,0 +1,14 @@
+{
+ "modern_2019": {
+  "1_10": [
+   {
+    "kind": "top",
+    "side": "scheme",
+    "part": "b.i.B",
+    "page": 9,
+    "y": 353,
+    "why": "the scheme prints (A) and (B) in one row, in the answer's column, with no rule between them"
+   }
+  ]
+ }
+}

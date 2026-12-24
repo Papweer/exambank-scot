@@ -1,5 +1,6 @@
 // A question paper read by its layout definition (docs/converter/2_index.md, "The layout reader").
-//   readPaper(ix, layout) -> { papers, problems }: each paper's questions, their parts, marks, regions and sources
+//   readPaper(ix, layout) -> { papers, problems }: each paper's questions, their parts, marks, regions, sections and
+//     sources
 // Numbers and labels are taken only in order, where the definition puts them. Anything else that looks like one, and
 // marks that don't add up to a printed total, are problems, never guesses.
 
@@ -14,45 +15,55 @@ import { like, nth, type Layout, type PaperLayout } from "./layout.ts";
 
 export interface ReadLabel { label: string; parent: string | null; page: number; box: Box; text: string; marks: number | null; regions: Region[] }
 export interface ReadSource { n: string; part: string | null; regions: Region[] }
-export interface Group { section: number; sectionTitle: string; title: string; marks: number; questions: ReadQuestion[] }
+export interface Group { title: string; questions: ReadQuestion[] }
+export interface Section { n: number; title: string; marks: number; questions: ReadQuestion[]; groups: Group[] }
 export interface ReadQuestion {
   q: number; page: number; number: IxWord; marks: number | null; regions: Region[]; stem: Region[]; parts: ReadLabel[]; sources: ReadSource[];
   text: number;                     // its text's indent
   alternatives: boolean;            // one of its parts is answered
-  group: Group | null;
+  section: Section | null; group: Group | null;
+  pages: number;                    // its share of the answer pages, a direction sending it there
 }
-export interface ReadPaper { part: number; layout: PaperLayout; first: number; last: number; total: number; questions: ReadQuestion[]; groups: Group[]; passage: Region[]; answers: Region[] }
+export interface ReadPaper { part: number; layout: PaperLayout; first: number; last: number; total: number | null; questions: ReadQuestion[]; sections: Section[]; passage: Region[]; answers: Region[]; headings: TextLine[] }
 
 type Say = (page: number, what: string) => void;
-interface Span { first: number; last: number; total: number }
+interface Span { cover: number; first: number; last: number; total: number | null }
+interface Shared { source: ReadSource; from: number; to: number }   // (lines the questions from one number to another share)
 interface Piece { page: number; y: number; q: ReadQuestion | null; label: string; source: ReadSource | null }
 
 const MARGIN = 24;                  // pt: a region's left edge, and its right edge where the paper has no marks column
 const NEAR = 8;                     // pt: a number this near the page's leftmost one stands in its column
 const LABEL_NEAR = 12;              // pt: a part's label this near the first one's
 const SUB_IN = 14;                  // pt: a sub-part's label is set in further than this
-const LABELS = 50;                  // pt: parts' and sub-parts' labels stand this near their question's text
+const LABELS = 50;                  // pt: parts' labels stand this near their question's text, and sub-parts' this near their part's label
 const SHIFT = 4;                    // pt: text this far left of a part's isn't its own
+const SET = 6;                      // pt: a sub-part's label is set in about this far from its part's text
+const LEAD = 2;                     // pt: a line that leads into a part stands this near where its parent's text does
 const OVER = 3;                     // pt: a part starts this far over its first line
+const CENTRED = 0.15;               // of the page's width: a cover's total starts left of this, one over the questions right of it
 const HEAD_X = 0.75, HEAD_Y = 0.1;  // of the page: the marks column's heading stands right of this, and above this
+const WORD = /^\p{Ll}{2,}/u;        // (a line that leads into a part is prose: not N5 Biology 2018 Q1 (a)'s "1 Structure")
 export const MARK = /^\d{1,2}$/;
 const PASSAGE: ReadSource = { n: "case", part: null, regions: [] };
 
-/** each paper's pages and total: from its cover (a first page may print the total again) to its end line, the next cover
- *  or the last page */
+/** each paper's pages and total: from its cover, or the first page of questions where only that prints the total (Higher
+ *  Physics 2019's Paper 2), to its end line, the next cover or the last page */
 function covers(ix: IxDoc, papers: readonly PaperLayout[]): Span[] {
-  const found: { page: number; total: number }[] = [];
+  const found: { page: number; first: number; total: number | null }[] = [];
+  const ends = (page: number, i: number) => ix.furnitureText(page).includes((papers[i] ?? papers.at(-1)!).end.toUpperCase());
+  let open = false;                 // (whether the last paper found has yet to end)
   for (let page = 0; page < ix.pages; page++) {
-    if (found.at(-1)?.page === page - 1) continue;
-    const { cover } = papers[found.length] ?? papers.at(-1)!, line = contentLines(ix, page).find((l) => begins(l.all, cover));
-    const total = line && /\d+/.exec(line.allText);
-    if (total) found.push({ page, total: Number(total[0]) });
+    const { cover, mcq } = papers[found.length] ?? papers.at(-1)!, line = contentLines(ix, page).find((l) => begins(l.all, cover)), before = found.at(-1);
+    const digits = line && /\d+/.exec(line.all.slice(cover.split(" ").length).map((w) => w.text).join(" ")), total = digits ? Number(digits[0]) : null;
+    const again = open && total === before!.total && (papers[found.length - 1] ?? papers.at(-1)!).cover === cover;
+    if (line && !again && (total !== null || mcq)) { found.push({ page, first: line.all[0]!.box[0] > ix.page(page).w * CENTRED ? page : page + 1, total }); open = true; }
+    if (open && ends(page, found.length - 1)) open = false;
   }
   return found.map((c, i) => {
     let last = c.page;
-    const next = found[i + 1]?.page ?? ix.pages, { end } = papers[i] ?? papers.at(-1)!;
-    while (last < next - 1 && !ix.furnitureText(last).includes(end.toUpperCase())) last++;
-    return { first: c.page + 1, last, total: c.total };
+    const next = found[i + 1]?.page ?? ix.pages;
+    while (last < next - 1 && !ends(last, i)) last++;
+    return { cover: c.page, first: c.first, last, total: c.total };
   });
 }
 
@@ -65,31 +76,42 @@ function marksHeads(ix: IxDoc, word: string): (Box | null)[] {
   return own.map((b, page) => b ?? own.find((o, p) => o && (p - page) % 2 === 0) ?? own.find((o) => o) ?? null);
 }
 
-export function readPaper(ix: IxDoc, layout: Layout): { papers: ReadPaper[]; problems: string[] } {
+type Tops = (key: string) => { part: string; page: number; y: number }[];
+
+export function readPaper(ix: IxDoc, layout: Layout, tops: Tops = () => []): { papers: ReadPaper[]; problems: string[] } {
   const spans = covers(ix, layout.papers), problems: string[] = [];
   if (spans.length !== layout.papers.length) {
     const words = [...new Set(layout.papers.map((d) => d.cover))].join('" or "');
     return { papers: [], problems: [`the paper has ${spans.length} covers with "${words}", the definition ${layout.papers.length} papers`] };
   }
-  const papers = layout.papers.map((d, i) => readOne(ix, d, i + 1, spans[i]!, problems));
+  const papers = layout.papers.map((d, i) => readOne(ix, d, i + 1, spans[i]!, tops, problems));
   for (const [i, { last }] of spans.entries()) {
-    for (let page = last + 1; page < (spans[i + 1]?.first ?? ix.pages + 1) - 1; page++) if (ix.page(page).words.some((w) => !w.furn)) problems.push(`paper ${i + 1}, page ${page + 1}: a page after "${layout.papers[i]!.end}" isn't read`);
+    for (let page = last + 1; page < (spans[i + 1]?.cover ?? ix.pages); page++) if (ix.page(page).words.some((w) => !w.furn) && !layout.papers[i]!.spare?.some((h) => headed(ix, page, h))) problems.push(`paper ${i + 1}, page ${page + 1}: a page after "${layout.papers[i]!.end}" isn't read`);
   }
   return { papers, problems };
 }
 
-const sum = (ns: readonly (number | null)[]) => ns.reduce<number>((s, n) => s + (n ?? 0), 0);
+export const sum = (ns: readonly (number | null)[]) => ns.reduce<number>((s, n) => s + (n ?? 0), 0);
+const depthOf = (p: ReadLabel) => p.label.split(".").length;
+/** the label's part under the part it's in, and so on up: a, a.i, a.i.A */
+export function chain(parts: readonly ReadLabel[], label: ReadLabel | null | undefined): ReadLabel[] {
+  return label ? [...chain(parts, parts.find((p) => p.label === label.parent)), label] : [];
+}
+
 /** a question's marks: its parts' added up, or of alternatives the most one is worth */
 export function worth(q: ReadQuestion): number {
-  const tops = q.parts.filter((p) => !p.parent).map((t) => sum([t.marks, ...q.parts.filter((p) => p.parent === t.label).map((p) => p.marks)]));
+  const whole = (t: ReadLabel): number => sum([t.marks, ...q.parts.filter((p) => p.parent === t.label).map(whole)]);
+  const tops = q.parts.filter((p) => !p.parent).map(whole);
   return (q.marks ?? 0) + (q.alternatives ? Math.max(0, ...tops) : sum(tops));
 }
 
 const wide = (ix: IxDoc, p: number): [number, number] => [MARGIN, ix.page(p).w - MARGIN];
 
+/** whether a line of the page starts with the heading */
+const headed = (ix: IxDoc, page: number, heading: string) => contentLines(ix, page).some((l) => l.allText.toUpperCase().startsWith(heading.toUpperCase()));
+
 function answerPages(ix: IxDoc, heading: string, { first, last }: Span): Region[] {
-  const headed = (p: number) => ix.furnitureText(p).split("\n").some((l) => l.startsWith(heading.toUpperCase()));
-  return Array.from({ length: last - first + 1 }, (_, i) => first + i).filter(headed).map((page) => {
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i).filter((p) => headed(ix, p, heading)).map((page) => {
     const [x0, x1] = wide(ix, page), pg = ix.page(page);
     return { page, rect: [x0, pg.top, x1, footOf(pg)] };
   });
@@ -125,23 +147,24 @@ function cutPieces(ix: IxDoc, questions: readonly ReadQuestion[], pieces: readon
 }
 
 /** the counts and marks against the definition's and the printed totals; share: what each question to choose is worth */
-function check(d: PaperLayout, span: Span, questions: readonly ReadQuestion[], groups: readonly Group[], share: number | null, say: Say): void {
-  for (const x of questions) if (!worth(x)) say(x.page, `question ${x.q} has no marks`);
-  if (d.mcq && questions.length !== d.mcq) say(span.first, `${questions.length} multiple-choice questions, the definition has ${d.mcq}`);
+function check(d: PaperLayout, span: Span, questions: readonly ReadQuestion[], sections: readonly Section[], share: number | null, say: Say): void {
+  const unseen = d.mcq ? d.missing?.length ?? 0 : 0;   // (each worth 1 of the cover's total)
+  for (const x of questions) if (!worth(x) !== !!d.cut?.includes(x.q)) say(x.page, `question ${x.q} is worth ${worth(x)}`);
+  if (d.mcq && questions.length + unseen !== d.mcq) say(span.first, `${questions.length} multiple-choice questions, the definition has ${d.mcq - unseen}`);
   if (d.questions && questions.length !== d.questions) say(span.first, `${questions.length} questions, the definition has ${d.questions}`);
-  for (const g of groups) {
-    const got = sum(g.questions.map(worth));
-    if (got !== g.marks) say(g.questions[0]?.page ?? span.first, `the questions of "${g.title}" are worth ${got}, its section prints ${g.marks}`);
+  for (const s of sections) for (const { title, questions: of } of s.groups.length ? s.groups : [s]) {
+    const got = sum(of.map(worth));
+    if (got !== s.marks) say(of[0]?.page ?? span.first, `the questions of "${title}" are worth ${got}, its section prints ${s.marks}`);
   }
   if (share) {
     for (const x of questions) if (worth(x) !== share) say(x.page, `question ${x.q} is worth ${worth(x)}, the cover gives each ${share}`);
     return;
   }
-  const all = groups.length ? sum([...new Map(groups.map((g) => [g.section, g.marks])).values()]) : sum(questions.map(worth));
-  if (all !== span.total) say(span.first, `the questions are worth ${all}, the cover prints ${span.total}`);
+  const all = sum(sections.length ? sections.map((s) => s.marks) : questions.map(worth));
+  if (span.total !== null && (d.cut ? all >= span.total : all + unseen !== span.total)) say(span.first, `the questions are worth ${all}, the cover prints ${span.total}`);
 }
 
-function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: string[]): ReadPaper {
+function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops, problems: string[]): ReadPaper {
   const say: Say = (page, what) => problems.push(`paper ${part}, page ${page + 1}: ${what}`), quote = (l: TextLine) => `"${l.text.slice(0, 60)}"`;
   const heads = marksHeads(ix, d.marks), area = areaOf(ix, d.mcq ? [] : heads), answers = d.answers ? answerPages(ix, d.answers, span) : [];
   if (d.answers && !answers.length) say(span.first, `no page is headed "${d.answers}"`);
@@ -152,17 +175,22 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: 
   const lefts = pages.map((ls) => Math.min(...ls.filter(numbered).map((l) => l.x))), columns = lefts.filter(Number.isFinite);
   if (!columns.length) {
     say(span.first, `no line starts with a number like "${d.question}"`);
-    return { part, layout: d, first: span.first, last, total: span.total, questions: [], groups: [], passage: [], answers };
+    return { part, layout: d, first: span.first, last, total: span.total, questions: [], sections: [], passage: [], answers, headings: [] };
   }
   const usual = median(columns);
 
-  const questions: ReadQuestion[] = [], groups: Group[] = [], pieces: Piece[] = [];
+  const questions: ReadQuestion[] = [], sections: Section[] = [], pieces: Piece[] = [], headings: TextLine[] = [], shared: Shared[] = [], intros: { source: ReadSource; section: Section | null }[] = [];
+  const naming = (words: string, before = "") => new RegExp(`${before}${words.replace(/\d+/g, "(\\d+)")}\\b`);
+  const sharing = d.shared ? naming(d.shared, "^") : null, sending = d.answers_to ? naming(d.answers_to) : null;
+  const sendings: { from: number; to: number }[] = [];
+  let sent = null as { from: number; to: number } | null;   // (the questions a direction above sends to the answer pages)
   let q: ReadQuestion | null = null, label: ReadLabel | null = null;   // (the open question and its open part)
   let indent = 0, column = 0;       // (the open part's text's indent, its question's labels' column)
+  const texts: number[] = [];       // (where each depth's text last stood)
   let marked = false, or = null as TextLine | null;   // (a mark, and an "OR", since the last label)
   let leading = true, ahead: TextLine[] = [];   // (whether lines lead into the next label, and those that do)
   let source = null as ReadSource | null, waiting: ReadSource[] = [];
-  let started = !d.passage_to && !d.sections, section = { n: 0, title: "", marks: 0, groups: 0 };
+  let started = !d.passage_to && !d.sections;
   if (d.passage_to) pieces.push({ page: span.first, y: area.top(span.first), q: null, label: "", source: PASSAGE });
 
   const open = (l: TextLine, over: number, x: Omit<Piece, "page" | "y">) => {
@@ -179,26 +207,28 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: 
     or = null;
   };
   const heading = (l: TextLine) => {
-    settle(); noOther();
+    settle(); noOther(); headings.push(l);
     pieces.push({ page: l.page, y: Math.min(...l.all.map((w) => w.box[1])) - OVER, q: null, label: "", source: null });
-    q = label = source = null; leading = true; ahead = []; marked = false;
+    q = label = source = sent = null; leading = true; ahead = []; marked = false;
   };
   const markOf = (l: TextLine): number | null => {
     const w = l.words.at(-1)!, c = heads[l.page];
-    return c && MARK.test(w.text) && w.box[1] > c[1] && w.box[0] > c[0] - 2 && w.box[2] < c[2] + NEAR ? Number(w.text) : null;
+    const alone = l.words.length === 1 || l.words.some((o) => !/^\d+$/.test(o.text));   // (a graph's scale isn't marks)
+    return c && alone && MARK.test(w.text) && w.box[1] > c[1] && w.box[0] > c[0] - 2 && w.box[2] < c[2] + NEAR ? Number(w.text) : null;
   };
   /** the labels from the line's word at, each the next of its kind */
   const labelsAt = (of: ReadQuestion, l: TextLine, at: number): ReadLabel[] => {
     const got: ReadLabel[] = [];
     for (const w of l.words.slice(at)) {
-      const x = w.box[0], tops = of.parts.filter((p) => !p.parent), top = tops.at(-1), first = !tops.length || x < column + LABEL_NEAR;
-      const lettered = d.either && of.alternatives, subs = top ? of.parts.length - of.parts.indexOf(top) : 0;   // (subs: the next sub-part's place)
-      let name: string, parent: string | null = null;
-      if (lettered && first && w.bold && w.text === d.either![tops.length]) name = w.text;
-      else if (top && d.parts[1] && x > column + SUB_IN && w.text === nth(d.parts[1], subs)) {
-        parent = top.label;
-        name = `${parent}.${partLabels[1]!.exec(w.text)![1]}`;
-      } else if (first && !lettered && w.text === nth(d.parts[0]!, tops.length + 1)) name = partLabels[0]!.exec(w.text)![1]!;
+      const x = w.box[0], tops = of.parts.filter((p) => !p.parent), first = tops.length ? x < column + LABEL_NEAR : x < of.text + LABELS;
+      const next = (depth: number, parent: string | null) => w.text === nth(d.parts[depth]!, of.parts.filter((p) => p.parent === parent).length + 1);
+      if (at && !got.length && d.either && w.bold && w.text === d.either[0]) of.alternatives = true;
+      const lettered = d.either && of.alternatives, above = x > column + SUB_IN ? chain(of.parts, of.parts.at(-1)).filter((p) => x < p.box[0] + LABELS) : [];
+      const parent = above.findLast((p) => depthOf(p) < d.parts.length && next(depthOf(p), p.label))?.label ?? null;
+      let name: string;
+      if (lettered && first && w.text === d.either![tops.length]) name = w.text;
+      else if (parent) name = `${parent}.${partLabels[parent.split(".").length]!.exec(w.text)![1]}`;
+      else if (first && !lettered && next(0, null)) name = partLabels[0]!.exec(w.text)![1]!;
       else break;
       if (!tops.length) column = x;
       const one: ReadLabel = { label: name, parent, page: l.page, box: w.box, text: w.text, marks: null, regions: [] };
@@ -206,54 +236,81 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: 
     }
     return got;
   };
+  /** whether the line starts with a label like the next few of its kind, where such labels stand */
+  const strays = (of: ReadQuestion | null, l: TextLine): boolean => d.parts.some((sample, i) => {
+    if (i > 0 && !chain(of?.parts ?? [], of?.parts.at(-1))[i - 1]) return false;
+    const after = of ? chain(of.parts, of.parts.at(-1))[i - 1]?.label ?? null : null, n = of?.parts.filter((p) => p.parent === after).length ?? 0;
+    const inside = !!of?.parts.length && l.x > column + SUB_IN;
+    return inside === i > 0 && !(i === 0 && of?.alternatives) && Array.from({ length: n + 3 }, (_, k) => nth(sample, k + 1)).includes(l.words[0]!.text);
+  });
   /** the line's first two words, bare: "Sources A" -> "Source", "A" */
   const sourceOf = (l: TextLine) => [strip(l.words[0]!.text).replace(/s$/, ""), strip(l.words[1]?.text ?? "").replace(/[^\p{L}]/gu, "")] as const;
   /** a section's or group's heading, printed among the page's furniture or not */
   const divides = (l: TextLine, left: number): boolean => {
     const marks = /\s*\p{Pd}\s*(\d+)\s+marks\b/iu.exec(l.allText);
-    const after = (sample: string, text: string) => text.split(" ").slice(sample.split(" ").length).join(" ").replace(/^\p{Pd}\s*/u, "");
-    if (marks && begins(l.all, nth(d.sections!, section.n + 1))) {
+    const titled = (label: string, text: string) => text.split(" ").slice(label.split(" ").length).filter((w) => w !== d.marks).join(" ").replace(/^\p{Pd}\s*/u, "") || label;
+    const section = sections.at(-1), n = [1, 2].map((k) => (section?.n ?? 0) + k).find((k) => begins(l.all, nth(d.sections!, k)));   // (N5
+                                    // Environmental Science 2021 has no Section 2)
+    if (marks && n) {
       started = true;
-      section = { n: section.n + 1, title: after(d.sections!, l.allText.slice(0, marks.index)), marks: Number(marks[1]), groups: 0 };
+      sections.push({ n, title: titled(nth(d.sections!, n), l.allText.slice(0, marks.index)), marks: Number(marks[1]), questions: [], groups: [] });
       return true;
     }
-    if (!started || !d.groups || !l.all[0]!.bold || l.all[0]!.box[0] > left || !begins(l.all, nth(d.groups, section.groups + 1))) return false;
-    section.groups++;
-    groups.push({ section: section.n, sectionTitle: section.title, title: after(d.groups, l.allText), marks: section.marks, questions: [] });
+    const label = nth(d.groups ?? d.sections!, (section?.groups.length ?? 0) + 1);
+    if (!started || !d.groups || !l.all[0]!.bold || l.all[0]!.box[0] > left || !begins(l.all, label)) return false;
+    section!.groups.push({ title: titled(label, l.allText), questions: [] });
     return true;
   };
 
   for (const [i, lines] of pages.entries()) for (const l of lines) {
+    if (!q && d.spare?.some((h) => headed(ix, l.page, h))) break;
     const left = Math.min(lefts[i]!, usual + NEAR) + NEAR;
     if (d.sections && divides(l, left)) { heading(l); continue; }
-    if (!l.words.length) continue;
+    const names = sending?.exec(l.allText);
+    if (names) { sent = { from: Number(names[1]), to: Number(names[2]) }; sendings.push(sent); }
+    if (!l.words.length || names) continue;
     if (!started) {
       if (l.text === d.passage_to) { started = true; heading(l); ahead = [l]; }
       continue;
     }
     const previous: ReadQuestion | null = q;
-    const taken = l.x < left ? begins(l.words, nth(d.question, questions.length + 1)) : 0;
+    let n = (questions.at(-1)?.q ?? 0) + 1;
+    while (d.missing?.includes(n)) n++;
+    const numeral = nth(d.question, n), unstopped = l.words[0]!.bold && `${l.words[0]!.text}.` === numeral;   // (Higher Environmental Science 2024's "10")
+    const taken = l.x < left ? begins(l.words, numeral) || Number(unstopped) : 0;
     if (taken) {
       noOther();
       q = {
-        q: questions.length + 1, page: l.page, number: l.words[0]!, marks: null, regions: [], stem: [], parts: [], sources: [],
-        text: l.words[taken]?.box[0] ?? l.x, alternatives: false, group: groups.at(-1) ?? null,
+        q: n, page: l.page, number: l.words[0]!, marks: null, regions: [], stem: [], parts: [], sources: [],
+        text: l.words[taken]?.box[0] ?? l.x, alternatives: false, section: sections.at(-1) ?? null, group: sections.at(-1)?.groups.at(-1) ?? null, pages: 0,
       };
-      questions.push(q); q.group?.questions.push(q);
+      questions.push(q); q.section?.questions.push(q); q.group?.questions.push(q);
     }
     if (q && d.either && l.text.includes(`either ${d.either.join(" or ")}`)) q.alternatives = true;
     const labels: ReadLabel[] = q && !d.mcq ? labelsAt(q, l, taken) : [];
     if (taken || labels.length) {
-      const own = taken && previous ? ahead.find((z) => z.x < previous.text - SHIFT) : ahead[0], lead = waiting.length ? undefined : own;
+      const put = tops(`${part}_${q!.q}`).find((t) => t.page === l.page && t.part === labels[0]?.label);
+      if (taken && !previous && ahead.length && ahead[0]!.page < l.page) {   // (Higher Environmental Science's Paper 1)
+        const intro: ReadSource = { ...PASSAGE };
+        intros.push({ source: intro, section: q!.section });
+        open(ahead[0]!, OVER, { q: null, label: "", source: intro });
+        ahead = ahead.filter((z) => z.page === l.page);
+      }
+      const depth = taken ? 0 : depthOf(labels[0]!), over = depth > 1 && texts[depth - 1] || (labels[0]?.box[0] ?? 0) - (depth > 1 ? SET : 0);   // (where its parent's text stands)
+      const own = ahead.find((z) => (!taken ? Math.abs(z.x - over) < LEAD && z.words.some((w) => WORD.test(w.text)) : !previous || z.x < left)), lead = waiting.length ? undefined : own;
       if (waiting.length) settle();
-      open(lead ?? l, taken && !lead ? 0 : OVER, { q, label: taken ? "" : labels[0]!.label, source: null });
+      if (put && !taken) pieces.push({ page: put.page, y: put.y, q, label: put.part, source: null });
+      else open(lead ?? l, taken && !lead ? 0 : OVER, { q, label: taken ? "" : labels[0]!.label, source: null });
       for (const x of taken ? labels : labels.slice(1)) {
         if (lead) open(l, OVER, { q, label: x.label, source: null });
         else pieces.push({ ...pieces.at(-1)!, label: x.label });
       }
       for (const s of waiting) { s.part = labels[0]?.label ?? null; q!.sources.push(s); }
       if (or) q!.alternatives = true;
-      label = labels.at(-1) ?? null; indent = l.words[taken + labels.length]?.box[0] ?? q!.text;
+      label = labels.at(-1) ?? null; sent = null;
+      const said = l.words[taken + labels.length]?.box[0];
+      indent = said ?? q!.text;
+      if (label && said) texts[depthOf(label)] = said;
       waiting = []; source = null; leading = false; ahead = []; or = null; marked = false;
     } else if (d.sources && l.x < left && like(d.sources).test(sourceOf(l).join(" "))) {
       const n = sourceOf(l)[1];
@@ -264,12 +321,18 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: 
       }
       continue;
     } else if (source) continue;
-    else if (q && l.text === "OR") { or = l; leading = true; ahead = []; continue; }
+    else if (sent || (d.mcq && sharing?.test(l.text))) {
+      const [from, to] = sent ? [sent.from, sent.to] : sharing!.exec(l.text)!.slice(1).map(Number) as [number, number];
+      shared.push({ source: source = { n: "", part: null, regions: [] }, from, to });
+      open(l, OVER, { q: null, label: "", source });
+      continue;
+    }
+    else if (q && l.text === "OR" && (q.parts.length || d.either)) { or = l; leading = true; ahead = []; continue; }
     else if (marked && l.x < indent - SHIFT) leading = true;
     if (d.mcq) continue;
     if (!taken && !labels.length) {
-      if (l.x < left && numbered(l)) say(l.page, `${quote(l)} isn't the next question, "${nth(d.question, questions.length + 1)}"`);
-      else if (l.x < (q?.text ?? left) + LABELS && partLabels.some((p) => p.test(l.words[0]!.text))) say(l.page, `${quote(l)} isn't the next part of question ${q?.q ?? "none"}`);
+      if (l.x < left && numbered(l)) say(l.page, `${quote(l)} isn't the next question, "${numeral}"`);
+      else if (l.x < (q?.text ?? left) + LABELS && strays(q, l)) say(l.page, `${quote(l)} isn't the next part of question ${q?.q ?? "none"}`);
     }
     if (leading) ahead.push(l);
     else if (q) {
@@ -280,9 +343,18 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, problems: 
   settle(); noOther();
   if (waiting.length) say(last, `source ${waiting[0]!.n} has no question under it`);
 
-  const passage = cutPieces(ix, questions, pieces, last, area), share = !d.groups && d.choose ? span.total / d.choose : null;
+  const passage = cutPieces(ix, questions, pieces, last, area), share = !d.groups && d.choose && span.total ? span.total / d.choose : null;
+  const under = (top: readonly Region[], own: readonly Region[]): Region[] => {   // (joined where they touch)
+    const a = top.at(-1), b = own[0];
+    if (!a || !b || a.page !== b.page || Math.abs(a.rect[3] - b.rect[1]) >= 1) return [...top, ...own];
+    return [...top.slice(0, -1), { page: b.page, rect: [b.rect[0], a.rect[1], b.rect[2], b.rect[3]] }, ...own.slice(1)];
+  };
+  for (const { source, from, to } of shared) for (const x of questions) if (from <= x.q && x.q <= to) { x.regions = under(source.regions, x.regions); x.stem = under(source.regions, x.stem); }
+  for (const { source, section } of intros) for (const x of questions) if (x.section === section) x.sources.unshift(source);
+  for (const { from, to } of sendings) for (const x of questions) if (from <= x.q && x.q <= to) x.pages = Math.ceil(answers.length / (to - from + 1));
+  if (d.answers_to && !sendings.length) say(span.first, `no line says "${d.answers_to}"`);
   if (d.mcq) for (const x of questions) x.marks = 1;
   else if (share) for (const x of questions) if (!worth(x)) x.marks = share;
-  check(d, span, questions, groups, share, say);
-  return { part, layout: d, first: pieces[0]?.page ?? span.first, last, total: span.total, questions, groups, passage, answers };
+  check(d, span, questions, sections, share, say);
+  return { part, layout: d, first: pieces[0]?.page ?? span.first, last, total: span.total, questions, sections, passage, answers, headings };
 }

@@ -21,7 +21,7 @@ for (const id of positionals) {
     else { process.stderr.write(`${id}: no layout definition for "${values.show}" (defined: ${defined.join(", ") || "none"})\n`); process.exitCode = 1; }
     continue;
   }
-  const names = buildNames(course), papers = course.papers().filter((p) => (!values.paper || p === values.paper) && layoutOf(course, course.series(`${p}_paper`).id));
+  const names = buildNames(course), papers = course.papers().filter((p) => (!values.paper || p === values.paper) && layoutOf(course, course.series(`${p}_paper`).id, p));
   if (!papers.length) { console.log(`${id}: no ${values.paper ? `paper "${values.paper}"` : "paper"} with a layout definition`); if (values.paper) process.exitCode = 1; }
   for (const paper of papers) {
     const { file, problems } = readByLayout(course, paper, names)!;

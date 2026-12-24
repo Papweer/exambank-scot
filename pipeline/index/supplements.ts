@@ -81,7 +81,7 @@ export function paintText(pg: PageModel): string {
 
 /** the degrees clockwise a page is turned to be read: its own letters' direction (furniture left out), most of them
  *  (90: they run up the page, a landscape drawing on a portrait page; 270: down it) */
-function turn(doc: DocModel, pg: PageModel, fu: FurniturePage): number {
+export function turn(doc: DocModel, pg: PageModel, fu: FurniturePage): number {
   const count = new Map<string, number>(), g = pg.glyphs;
   let n = 0;
   for (let k = 0; k < g.n; k++) {
@@ -175,7 +175,7 @@ function edgeInk(pg: PageModel, right: boolean): boolean[] {
 /** pages a and b make one picture across the fold: a picture, or a few drawings, across a's right edge and b's left
  *  (AH 2022's kayak, its lines across the fold; a site plan), or ink in the strip at a's right edge and at b's left at
  *  the same heights (Higher 2024's leaflet, each half placed on its own page) */
-function spread(pa: PageModel, pb: PageModel): boolean {
+export function spread(pa: PageModel, pb: PageModel): boolean {
   const W = pa.w, across = (b: ArrayLike<number>, i: number, x: number) => b[4 * i]! < x - OVER && b[4 * i + 2]! > x + OVER;
   const images = (pg: PageModel, x: number) => Array.from({ length: pg.pictures.n }, (_, i) => i).some((i) => pg.pictures.kind[i]! <= Picture.IMAGE_MASK && across(pg.pictures.full, i, x));
   const crossing = (pg: PageModel, x: number) => Array.from({ length: pg.drawings.n }, (_, d) => d).filter((d) => across(pathBox(pg, d), 0, x)).length;

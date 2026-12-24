@@ -5,6 +5,7 @@
 //   cut(ix, starts, end, area) -> each owner's regions
 //   uncut(ix, page, x0, x1, y) -> y moved off any glyph, drawing or picture it would cut
 //   footOf(page) -> the content's foot: its bottom, or a closing "[Turn over", "[END OF …" above it
+//   BLANK: the text of a page left blank
 
 import { isSpace, strip } from "../core/chars.ts";
 import { empty, linesOf, type IxDoc, type IxPage, type IxWord } from "../index/doc.ts";
@@ -17,6 +18,7 @@ export interface Area { x: (page: number) => [number, number]; top: (page: numbe
 const THIN = 3;                     // pt: a piece thinner than this is none: "(a) (i)" on one line leaves (a) nothing
 const OFF = 0.5;                    // pt: a boundary this far over an item's edge doesn't cut it
 
+export const BLANK = /^\[(PAGE INTENTIONALLY BLANK|BLANK PAGE)\]$/;
 const textOf = (ws: readonly IxWord[]) => ws.map((w) => w.text).join(" ").trim();
 
 export function contentLines(ix: IxDoc, page: number): TextLine[] {
@@ -32,7 +34,8 @@ export function begins(words: readonly IxWord[], label: string): number {
 }
 
 export function footOf(page: IxPage): number {
-  const last = Math.max(0, ...page.words.filter((w) => !w.furn).map((w) => w.box[3]));
+  const own = page.words.filter((w) => !w.furn), last = Math.max(0, ...own.map((w) => w.box[3]));
+  if (BLANK.test(textOf(own))) return page.top;   // (N5 Mathematics 2026's scheme)
   return Math.min(page.bottom, ...page.words.filter((w) => w.furn && w.text.startsWith("[") && w.box[1] > last).map((w) => w.box[1] - THIN));
 }
 

@@ -28,6 +28,8 @@ test("a setting misspelt, of the wrong kind or missing stops the reader, named",
   refused({ papers: [{ scheme: "some" }] }, /"scheme" can't be/);
   refused({ papers: [{ choose: 1 }] }, /"choose" needs "groups" or "questions"/);
   refused({ papers: [{ groups: "Part A" }] }, /"groups" needs "sections"/);
+  refused({ papers: [{}], sheets: { said: "booklet" } }, /"title"/);
+  refused({ papers: [{}], sheets: { title: "Booklet", from: 1 } }, /no setting "from"/);
   refused({}, /no "papers"/);
 });
 
