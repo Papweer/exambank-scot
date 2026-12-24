@@ -10,10 +10,8 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - Old AH Biology 2013 Q8's points (a)-(c) have no place in the part tree: each alternative is marked whole.
 - Worksheets keep "[Turn over" and "[END OF WORKSHEETS]": harmless in Practice, but the second can fall mid-booklet in a
   built paper.
-- Marking types: AH Classical Studies 2018 reads two of four and 2019 three; 2017 Q12's row gives none. Each row still
-  prints its guidance.
-- Principles by type: N5 Geography links 193 of 200 questions, Higher 151 of 162. Old Higher Geography 2014-15's are not
-  read; AH History 2022 prints none.
+- Principles by type: N5 Geography links 197 of 200 questions (no printed type fits 2019 Q5, 2021 Q5 and 2022 Q6), Higher
+  151 of 162. Old Higher Geography 2014-15's are not read; AH History 2022 prints none.
 - Contexts are recorded only in papers with part headings.
 - A lead holds one study: AH English Paper 2's rubric ("Your answer should take the form of a CRITICAL ANALYSIS …"),
   printed once over its section's parts, is in no question (`outside` on each Part A question's page).
