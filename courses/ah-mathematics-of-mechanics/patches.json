@@ -175,5 +175,52 @@
    ],
    "why": "both dot product symbols sat as superscripts above the baseline and column vectors instead of centred between them"
   }
+ ],
+ "old_ah_2012_p1_q5": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "q",
+   "runs": [
+    {
+     "font": "serif",
+     "i": 1,
+     "s": "θ",
+     "size": 11
+    }
+   ],
+   "why": "the diagram's θ, printed in RO_MathGreek, a font whose text layer gives θ as \"q\""
+  }
+ ],
+ "old_ah_2012_p1_q10": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "q",
+   "nth": 1,
+   "runs": [
+    {
+     "font": "serif",
+     "i": 1,
+     "s": "θ",
+     "size": 9.6
+    }
+   ],
+   "why": "the diagram's θ, printed in RO_MathGreek, a font whose text layer gives θ as \"q\""
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "q",
+   "runs": [
+    {
+     "font": "serif",
+     "i": 1,
+     "s": "θ",
+     "size": 9.6
+    }
+   ],
+   "why": "the diagram's θ, printed in RO_MathGreek, a font whose text layer gives θ as \"q\""
+  }
  ]
 }
