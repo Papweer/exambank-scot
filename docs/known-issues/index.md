@@ -19,5 +19,3 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - A writing task's marking guide starts on the page after its heading, so a table that opens under the heading is lost:
   National 5 Spanish 2014 and 2015 and National 5 French 2014 lack the "Very good, 20" band in their index files. The site
   shows the newest paper's guide, which has it.
-- Higher Modern Studies' notes on extended responses, printed before its marking grids ("For 12-mark questions, award up to
-  8 marks for knowledge and understanding"), are in no question's marking principles.
