@@ -386,8 +386,7 @@ async function relationships(course: Course, codes: Set<string>, glyphs: GlyphSh
 /** what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults) */
 function profile(course: Course, sheetIds: string[]): Json {
   const c = course.config as Json, keys = ["family", "unlabelled", "series", "share_codes", "options", "units_short", "exam", "exam_format", "sample", "answers", "answer_booklet", "formulas"];
-  const series = course.config.series.map(({ frozen: _, ...s }) => s);
-  return { ...Object.fromEntries(keys.filter((k) => k in c).map((k) => [k, k === "series" ? series : c[k]])), sheets: sheetIds };
+  return { ...Object.fromEntries(keys.filter((k) => k in c).map((k) => [k, c[k]])), sheets: sheetIds };
 }
 
 /** the formulas of its parts' givens typeset into the question's maths: at its text's size, in its paper's equation style,

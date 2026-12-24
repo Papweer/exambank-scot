@@ -13,7 +13,7 @@
  "series": [
   {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
    "name": "AH (2022 on)", "short": "AH 2022–", "sections": ["core", "database", "web"]},
-  {"id": "cfe", "frozen": true, "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "AH (CfE) {year} Q{q}",
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "AH (CfE) {year} Q{q}",
    "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
  ],
  "share_codes": ["modern"],

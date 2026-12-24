@@ -9,7 +9,7 @@ classification, so a run that would change a part tree writes nothing for that p
 Contents:
 
 - [The command](#the-command)
-- [Frozen papers](#frozen-papers)
+- [Correcting an index file](#correcting-an-index-file)
 - [What a run changes](#what-a-run-changes)
 - [Files](#files)
 - [The index file](#the-index-file)
@@ -43,12 +43,12 @@ node pipeline/run/cli.ts index --all-courses [--check]
 
 | Option | Effect |
 |---|---|
-| `papers…` | paper keys (`modern_2023`); default every paper with a question paper and a scheme that isn't [frozen](#frozen-papers) |
+| `papers…` | paper keys (`modern_2023`); read again whatever they have; default every paper with a question paper and a scheme but no index file |
 | `--check` | writes nothing, and exits 1 when any paper's index would change |
 | `--accept-parts` | writes papers whose part trees or marked labels changed |
 
-Each paper is one task on the pool (`indexPaper()`, `index/run.ts`). A series marked `"ready": true` in the course's
-`layout.json` is read by its [layout definition](#layout-definitions); the rules read every other series. The main
+Each paper is one task on the pool (`indexPaper()`, `index/run.ts`). A series with an entry in the
+course's `layout.json` is read by its [layout definition](#layout-definitions); the rules read every other series. The main
 thread then, paper by paper:
 
 1. prints its problems (marks that disagree, missed labels, credits naming nothing, a number missing from a run, a
@@ -64,19 +64,15 @@ thread then, paper by paper:
 It exits 1 when a task failed, `--check` found a change, or a paper was refused. Problems and differing facts alone do
 not fail it.
 
-It counts the [frozen papers](#frozen-papers) it leaves out. When one is named, it names it, does nothing and exits 1.
+It counts the papers it leaves alone because they have an index file.
 
 **The gate.** `treeChanges()` compares each question's tree with the committed index, and its marked labels with the
 classification file's. Any difference changes the classification's keys.
 
-## Frozen papers
+## Correcting an index file
 
-A paper is frozen when its series has `"frozen": true` in `course.json`. Its index file is then data: no command writes
-it, and a change to the rules never reaches it. A series can't be both frozen and `ready` (`BAD_INPUT`). The convert and
-`export-site` read it like any other. Its entries in `index_overrides.json` stay, since later stages read the `content`,
-`box`, `mark` and `blank` kinds.
-
-To correct one:
+Once a paper has an index file, that file is the source, not the rules: `cli.ts index` leaves it alone unless you name
+the paper, so a change to the rules reaches only new papers. Correct it by hand:
 
 1. Edit `courses/<c>/index/<paper>.json`. `page` counts from 0, and a `rect` is [left, top, right, bottom] in points from
    the page's top left. A scheme row's area is in both `scheme.regions` and `scheme.rows`.
@@ -85,6 +81,9 @@ To correct one:
 
 A changed part label or a new question changes the classification's keys too
 ([../courses/classification.md](../courses/classification.md#when-the-index-changes-a-part)).
+
+Caution: naming a paper writes the rules' reading over its file, corrections included. Run it with `--check` first and
+read what would change.
 
 ## What a run changes
 
@@ -856,15 +855,12 @@ middle, else its first child's. Identical questions are merged by the run, not h
 ## Layout definitions
 
 `courses/<c>/layout.json` says how each series of a course is laid out, for the layout reader. It has one entry per
-series, by the series' id in `course.json`, and an optional `all` entry for what every series shares. An entry holds only
-what differs from the shared layout it names, a file in `pipeline/layouts/`:
+series, by the series' id in `course.json`. An entry holds only what differs from the shared layout it names, a file in
+`pipeline/layouts/`:
 
 ```json
-{"current": {"ready": true, "layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]}}
+{"current": {"layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]}}
 ```
-
-`"ready": true` makes `cli.ts index` read the series by its definition. Leave it out while you try a definition with
-`readlayout`.
 
 A paper laid out differently has an entry of its own, by its name. Its settings go over its series' entry, and its
 `papers` replaces the series' list whole:
@@ -890,20 +886,15 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 | `cut` | the numbers of questions whose parts it leaves out, so they print no marks |
 | `either` | the bold labels of alternatives, read in a question that says "either A or B" |
 | `spare` | the headings of pages before and after the questions that hold none, such as a formulae list |
-| `passage_to` | the pages before this line are a passage that every question reads |
 | `sections`, `groups` | the first section's heading, which prints its marks, and the first heading inside a section |
-| `choose` | how many groups of each section are answered, or how many questions where there are no groups |
-| `questions` | how many questions there are to choose from; `choose` needs it where there are no groups |
-| `sources` | the first source's heading, printed over the question that uses it |
+| `choose` | how many groups of each section are answered |
 | `answers` | the heading of the answer pages after the questions |
-| `answers_to` | the words that send questions to those pages, naming them; without them, every question has a share |
-| `scheme` | `"none"`: the scheme has no rows for this paper's questions |
+| `answers_to` | the words that send questions to those pages, naming them; `answers` needs it |
 
 | Scheme setting | What it says |
 |---|---|
 | `key` | the multiple-choice key's first title, and its marks column's |
 | `header` | the header row's first title, and its marks column's |
-| `subheader` | the text of a second header row |
 | `end` | the scheme's last line |
 
 `sheets` describes the paper's booklet (its `_supp` source):
@@ -917,13 +908,12 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 
 `layoutOf()` fills an entry in and stops on an unknown setting, a value of the wrong kind or a missing one
 (`BAD_INPUT`). It also stops when the number of papers or multiple-choice questions isn't the series' `parts` or `mcq` in
-`course.json`, which later stages go by. `node pipeline/tools/readlayout.ts COURSE --show SERIES` prints the result.
+`course.json`, which later stages go by.
 
 ## The layout reader
 
 `readByLayout()` in `pipeline/reader/` reads a paper by its definition. It gives an index file, the paper's facts and a
-list of problems. A file with problems isn't to be used. `cli.ts index` runs it on a ready series, and
-`pipeline/tools/readlayout.ts` on any series with a definition ([run_and_tools.md](run_and_tools.md#readlayout)).
+list of problems. A file with problems isn't to be used, and `cli.ts index` doesn't write it.
 
 | File | What it does |
 |---|---|
@@ -941,7 +931,7 @@ list of problems. A file with problems isn't to be used. `cli.ts index` runs it 
   owner's, moved off any glyph, drawing or picture it would cut.
 - **Lines that lead in.** Lines after a part's mark that stand further left than its text wait for the next label, and
   start its region (Higher Biology 2024 Q2(b)'s "The diagrams show…"). A line further left than the question's text
-  goes to the next question (Higher French's "Re-read lines 6–13."). A line "OR" stays with the part above it. In a
+  goes to the next question. A line "OR" stays with the part above it. In a
   question with no parts and no `either`, it's text (Higher Environmental Science 2019 Paper 1 Q3).
 - **An introduction** between a paper's cover and its first question is a source, `case`, of every question of the paper
   (Higher Environmental Science 2022's Paper 1).
@@ -968,9 +958,8 @@ The reader reports these as problems:
 
 - a paper where no line starts with a question's number
 - a number or label out of order, or an "OR" or a lead-in line that no label follows
-- a count of covers, multiple-choice questions, questions to choose from or key answers that isn't the definition's
-- a question with no marks, marks that don't add up to a section's or a cover's total, and a question to choose that
-  isn't worth its share of the cover's total
+- a count of covers, multiple-choice questions or key answers that isn't the definition's
+- a question with no marks, and marks that don't add up to a section's or a cover's total
 - a scheme row with no region, a part with no row, and a question whose rows print no mark
 - a scheme row's mark that differs from the paper's, or a row that prints two; a row that prints none is accepted when
   another of its question's rows does

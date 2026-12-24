@@ -30,7 +30,6 @@
   },
   {
    "id": "first",
-   "frozen": true,
    "folder": "modern",
    "from": 2015,
    "to": 2017,
@@ -48,7 +47,6 @@
   },
   {
    "id": "first2014",
-   "frozen": true,
    "folder": "modern",
    "to": 2014,
    "layout": "current",

@@ -49,7 +49,7 @@ the scheme's header row.
 | `courses/<c>/papers/<folder>/<year>_{paper,ms,supp}.pdf` | The question papers, marking instructions and supplementary sheets | reading |
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |
-| `courses/<c>/layout.json`, `pipeline/layouts/` | How each series is laid out ([2_index.md](2_index.md#layout-definitions)) | the layout reader, not the index |
+| `courses/<c>/layout.json`, `pipeline/layouts/` | How each series is laid out ([2_index.md](2_index.md#layout-definitions)) | the layout reader |
 | `courses/<c>/outlines.json` | Characters printed as outlines or pictures, as accepted on the review page's Outlines tab | reading |
 | `courses/<c>/patches.json` | Hand fixes of what a question shows: words, labels, faces, places, print left out, a drawing that is no table, a rule dropped ([5_assembly.md](5_assembly.md#patches)) | structure, assembly |
 | `courses/<c>/classification/` | The labels (`<paper>_paper.json`), the identical questions merged (`identical.json`) | the index (facts), the run (`identical.json`), the site export |
@@ -129,7 +129,7 @@ Details: [run_and_tools.md](run_and_tools.md).
 | Step | Command | What it does | More |
 |---|---|---|---|
 | 1 | `node pipeline/run/cli.ts trace --course C` | Traces every PDF into the raw cache, in parallel. Optional: any stage traces a PDF it needs on first use | [run_and_tools.md](run_and_tools.md#trace) |
-| 2 | `node pipeline/run/cli.ts index --course C` | Writes each paper's index file, lists what changed in it, and writes the classification facts the first time. A change to a part tree or a marked label is refused without `--accept-parts` | [2_index.md](2_index.md) |
+| 2 | `node pipeline/run/cli.ts index --course C` | Writes the index file of each paper that has none, or of the papers you name, lists what changed in it, and writes the classification facts the first time. A change to a part tree or a marked label is refused without `--accept-parts` | [2_index.md](2_index.md) |
 | 3 | `node pipeline/run/cli.ts convert --course C` | Runs the per-question stages: the export, the checks, the reports and the review list | [run_and_tools.md](run_and_tools.md#convert-and-census) |
 | 4 | `node pipeline/run/cli.ts compare --course C` | Draws each question whose export or comparison code changed with the site's core and compares it with its print | [6_checks.md](6_checks.md#the-comparison) |
 | 5 | `node pipeline/run/cli.ts serve` | The review page at `http://127.0.0.1:8770/` | [6_checks.md](6_checks.md#the-review-page) |

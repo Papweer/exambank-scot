@@ -52,9 +52,7 @@ function tableOn(ms: IxDoc, page: number, d: SchemeLayout, lines: readonly TextL
   const rules = rowRules(pg), bands = ms.measures.furniture[page]!.bands;
   const i = bands.findLastIndex((y, k) => k % 2 === 0 && y <= Math.min(a.box[1], b.box[1])), end = bands[i + 1];
   if (end === undefined) { say(page, "the header row has no edges"); return null; }
-  let foot = rules.findLast((r) => r.y1 > a.box[1] && r.y1 < end + LINE)?.y1 ?? end;
-  const sub = d.subheader && lines.find((l) => l.words.length && l.y > foot - LINE);
-  if (sub && sub.text === d.subheader) foot = rules.find((r) => r.y0 > sub.y + LINE)?.y1 ?? foot;
+  const foot = rules.findLast((r) => r.y1 > a.box[1] && r.y1 < end + LINE)?.y1 ?? end;
   const top = rules.find((r) => r.y1 > bands[i]! && r.y0 < a.box[1])?.y0 ?? bands[i]!;
   const { n, box } = pg.model.drawings, drawn = Array.from({ length: n }, (_, k) => k).filter((k) => box[4 * k + 1]! < foot && box[4 * k + 3]! > top);
   const first = lines.find((l) => l.words.length && l.y > foot - LINE), on = first && lines.some((l) => !l.words.length && l.y > foot && l.y < first.y);
@@ -173,7 +171,7 @@ function checkRows(ms: IxDoc, q: ReadQuestion, rows: readonly SchemeRow[], fixes
 export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper[], fixed: Fixed = () => ({ tops: [], labels: [], marks: [] })): { key: [number, string][]; written: ReadScheme[]; problems: string[] } {
   const d = layout.scheme, problems: string[] = [], say: Say = (page, what) => { problems.push(`scheme, page ${page + 1}: ${what}`); };
   const choices = papers.filter((p) => p.layout.mcq).flatMap((p) => p.questions);
-  const asked = papers.filter((p) => !p.layout.mcq && p.layout.scheme !== "none").flatMap((p) => p.questions.map((q): Asked => ({ part: p.part, q })));
+  const asked = papers.filter((p) => !p.layout.mcq).flatMap((p) => p.questions.map((q): Asked => ({ part: p.part, q })));
   const pages = Array.from({ length: ms.pages }, (_, p) => contentLines(ms, p));
   const tables = new Map(pages.flatMap((lines, p) => { const t = tableOn(ms, p, d, lines, say); return t ? [[p, t] as const] : []; }));
   const key = readKey(pages, d.key, choices, papers.flatMap((p) => (p.layout.mcq ? p.layout.missing ?? [] : [])), say), { starts, end } = rowStarts(ms, pages, tables, d.end, asked, fixed, say);

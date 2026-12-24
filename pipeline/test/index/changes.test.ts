@@ -31,12 +31,12 @@ test("a run's changes name each question, by the words a region gains or loses a
   assert.match(changes((f) => { f.questions.pop(); }).join("\n"), /^2_15: \{"part":2,"q":15.* -> none$/);
 });
 
-test("a series marked ready is read by its layout definition, and a paper that isn't as it says is misread (Higher Biology 2024)", () => {
-  const ready = { ready: true, layout: "current", papers: [{ mcq: 25 }, { either: ["A", "B"] }] };
-  const read = indexPaper(defined({ current: ready }), paper, names);
+test("a series is read by its layout definition, and a paper that isn't as it says is misread (Higher Biology 2024)", () => {
+  const own = { layout: "current", papers: [{ mcq: 25 }, { either: ["A", "B"] }] };
+  const read = indexPaper(defined({ current: own }), paper, names);
   assert.deepEqual([read.problems, read.misread, read.file.questions.length], [[], false, 40]);
   assert.deepEqual(treeChanges(course, read.file, read.facts), []);
-  const other = indexPaper(defined({ current: { ...ready, papers: [{ mcq: 25 }, {}] } }), paper, names);
+  const other = indexPaper(defined({ current: { ...own, papers: [{ mcq: 25 }, {}] } }), paper, names);
   assert.ok(other.misread && other.problems.length);
-  assert.throws(() => indexPaper(defined({ current: { ...ready, papers: [{ mcq: 20 }, { either: ["A", "B"] }] } }), paper, names), /course\.json/);
+  assert.throws(() => indexPaper(defined({ current: { ...own, papers: [{ mcq: 20 }, { either: ["A", "B"] }] } }), paper, names), /course\.json/);
 });

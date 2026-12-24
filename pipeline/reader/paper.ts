@@ -14,7 +14,7 @@ import { begins, contentLines, cut, footOf, uncut, type Area, type TextLine } fr
 import { like, nth, type Layout, type PaperLayout } from "./layout.ts";
 
 export interface ReadLabel { label: string; parent: string | null; page: number; box: Box; text: string; marks: number | null; regions: Region[] }
-export interface ReadSource { n: string; part: string | null; regions: Region[] }
+export interface ReadSource { n: string; regions: Region[] }
 export interface Group { title: string; questions: ReadQuestion[] }
 export interface Section { n: number; title: string; marks: number; questions: ReadQuestion[]; groups: Group[] }
 export interface ReadQuestion {
@@ -24,7 +24,7 @@ export interface ReadQuestion {
   section: Section | null; group: Group | null;
   pages: number;                    // its share of the answer pages, a direction sending it there
 }
-export interface ReadPaper { part: number; layout: PaperLayout; first: number; last: number; total: number | null; questions: ReadQuestion[]; sections: Section[]; passage: Region[]; answers: Region[]; headings: TextLine[] }
+export interface ReadPaper { part: number; layout: PaperLayout; first: number; last: number; total: number | null; questions: ReadQuestion[]; sections: Section[]; answers: Region[]; headings: TextLine[] }
 
 type Say = (page: number, what: string) => void;
 interface Span { cover: number; first: number; last: number; total: number | null }
@@ -44,7 +44,6 @@ const CENTRED = 0.15;               // of the page's width: a cover's total star
 const HEAD_X = 0.75, HEAD_Y = 0.1;  // of the page: the marks column's heading stands right of this, and above this
 const WORD = /^\p{Ll}{2,}/u;        // (a line that leads into a part is prose: not N5 Biology 2018 Q1 (a)'s "1 Structure")
 export const MARK = /^\d{1,2}$/;
-const PASSAGE: ReadSource = { n: "case", part: null, regions: [] };
 
 /** each paper's pages and total: from its cover, or the first page of questions where only that prints the total (Higher
  *  Physics 2019's Paper 2), to its end line, the next cover or the last page */
@@ -132,8 +131,8 @@ function areaOf(ix: IxDoc, heads: readonly (Box | null)[]): Area {
   };
 }
 
-/** gives the questions, their parts and their sources the regions between the pieces' starts; returns the passage's */
-function cutPieces(ix: IxDoc, questions: readonly ReadQuestion[], pieces: readonly Piece[], last: number, area: Area): Region[] {
+/** gives the questions, their parts and their sources the regions between the pieces' starts */
+function cutPieces(ix: IxDoc, questions: readonly ReadQuestion[], pieces: readonly Piece[], last: number, area: Area): void {
   const end = { page: last, y: Infinity }, sources = [...new Set(pieces.flatMap((p) => p.source ?? []))];
   const by = (owner: (p: Piece) => string | null, a: Area) => cut(ix, pieces.map((p) => ({ page: p.page, y: p.y, owner: owner(p) })), end, a);
   const whole = by((p) => (p.q ? `${p.q.q}` : null), area), each = by((p) => (p.q ? `${p.q.q} ${p.label}` : null), area);
@@ -143,23 +142,17 @@ function cutPieces(ix: IxDoc, questions: readonly ReadQuestion[], pieces: readon
     for (const p of x.parts) p.regions = each.get(`${x.q} ${p.label}`) ?? [];
     for (const r of [...x.regions, ...x.stem, ...x.parts.flatMap((p) => p.regions)]) reach(ix, r);
   }
-  for (const s of sources) if (s !== PASSAGE) s.regions = held.get(`${sources.indexOf(s)}`) ?? [];
-  return held.get(`${sources.indexOf(PASSAGE)}`) ?? [];
+  for (const [i, s] of sources.entries()) s.regions = held.get(`${i}`) ?? [];
 }
 
-/** the counts and marks against the definition's and the printed totals; share: what each question to choose is worth */
-function check(d: PaperLayout, span: Span, questions: readonly ReadQuestion[], sections: readonly Section[], share: number | null, say: Say): void {
+/** the counts and marks against the definition's and the printed totals */
+function check(d: PaperLayout, span: Span, questions: readonly ReadQuestion[], sections: readonly Section[], say: Say): void {
   const unseen = d.mcq ? d.missing?.length ?? 0 : 0;   // (each worth 1 of the cover's total)
   for (const x of questions) if (!worth(x) !== !!d.cut?.includes(x.q)) say(x.page, `question ${x.q} is worth ${worth(x)}`);
   if (d.mcq && questions.length + unseen !== d.mcq) say(span.first, `${questions.length} multiple-choice questions, the definition has ${d.mcq - unseen}`);
-  if (d.questions && questions.length !== d.questions) say(span.first, `${questions.length} questions, the definition has ${d.questions}`);
   for (const s of sections) for (const { title, questions: of } of s.groups.length ? s.groups : [s]) {
     const got = sum(of.map(worth));
     if (got !== s.marks) say(of[0]?.page ?? span.first, `the questions of "${title}" are worth ${got}, its section prints ${s.marks}`);
-  }
-  if (share) {
-    for (const x of questions) if (worth(x) !== share) say(x.page, `question ${x.q} is worth ${worth(x)}, the cover gives each ${share}`);
-    return;
   }
   const all = sum(sections.length ? sections.map((s) => s.marks) : questions.map(worth));
   if (span.total !== null && (d.cut ? all >= span.total : all + unseen !== span.total)) say(span.first, `the questions are worth ${all}, the cover prints ${span.total}`);
@@ -176,7 +169,7 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
   const lefts = pages.map((ls) => Math.min(...ls.filter(numbered).map((l) => l.x))), columns = lefts.filter(Number.isFinite);
   if (!columns.length) {
     say(span.first, `no line starts with a number like "${d.question}"`);
-    return { part, layout: d, first: span.first, last, total: span.total, questions: [], sections: [], passage: [], answers, headings: [] };
+    return { part, layout: d, first: span.first, last, total: span.total, questions: [], sections: [], answers, headings: [] };
   }
   const usual = median(columns);
 
@@ -190,9 +183,8 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
   const texts: number[] = [];       // (where each depth's text last stood)
   let marked = false, or = null as TextLine | null;   // (a mark, and an "OR", since the last label)
   let leading = true, ahead: TextLine[] = [];   // (whether lines lead into the next label, and those that do)
-  let source = null as ReadSource | null, waiting: ReadSource[] = [];
-  let started = !d.passage_to && !d.sections;
-  if (d.passage_to) pieces.push({ page: span.first, y: area.top(span.first), q: null, label: "", source: PASSAGE });
+  let source = null as ReadSource | null;
+  let started = !d.sections;
 
   const open = (l: TextLine, over: number, x: Omit<Piece, "page" | "y">) => {
     const [x0, x1] = area.x(l.page), y = uncut(ix, l.page, x0, x1, inkTop(ix, ix.page(l.page), l.y, x0, x1) - over), before = pieces.at(-1);
@@ -244,8 +236,6 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
     const inside = !!of?.parts.length && l.x > column + SUB_IN;
     return inside === i > 0 && !(i === 0 && of?.alternatives) && Array.from({ length: n + 3 }, (_, k) => nth(sample, k + 1)).includes(l.words[0]!.text);
   });
-  /** the line's first two words, bare: "Sources A" -> "Source", "A" */
-  const sourceOf = (l: TextLine) => [strip(l.words[0]!.text).replace(/s$/, ""), strip(l.words[1]?.text ?? "").replace(/[^\p{L}]/gu, "")] as const;
   /** a section's or group's heading, printed among the page's furniture or not */
   const divides = (l: TextLine, left: number): boolean => {
     const marks = /\s*\p{Pd}\s*(\d+)\s+marks\b/iu.exec(l.allText);
@@ -269,11 +259,7 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
     if (d.sections && divides(l, left)) { heading(l); continue; }
     const names = sending?.exec(l.allText);
     if (names) { sent = { from: Number(names[1]), to: Number(names[2]) }; sendings.push(sent); }
-    if (!l.words.length || names) continue;
-    if (!started) {
-      if (l.text === d.passage_to) { started = true; heading(l); ahead = [l]; }
-      continue;
-    }
+    if (!l.words.length || names || !started) continue;
     const previous: ReadQuestion | null = q;
     let n = (questions.at(-1)?.q ?? 0) + 1;
     while (d.missing?.includes(n)) n++;
@@ -292,39 +278,29 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
     if (taken || labels.length) {
       const put = tops(`${part}_${q!.q}`).find((t) => t.page === l.page && t.part === labels[0]?.label);
       if (taken && !previous && ahead.length && ahead[0]!.page < l.page) {   // (Higher Environmental Science's Paper 1)
-        const intro: ReadSource = { ...PASSAGE };
+        const intro: ReadSource = { n: "case", regions: [] };
         intros.push({ source: intro, section: q!.section });
         open(ahead[0]!, OVER, { q: null, label: "", source: intro });
         ahead = ahead.filter((z) => z.page === l.page);
       }
       const depth = taken ? 0 : depthOf(labels[0]!), over = depth > 1 && texts[depth - 1] || (labels[0]?.box[0] ?? 0) - (depth > 1 ? SET : 0);   // (where its parent's text stands)
-      const own = ahead.find((z) => (!taken ? Math.abs(z.x - over) < LEAD && z.words.some((w) => WORD.test(w.text)) : !previous || z.x < left)), lead = waiting.length ? undefined : own;
-      if (waiting.length) settle();
+      const lead = ahead.find((z) => (!taken ? Math.abs(z.x - over) < LEAD && z.words.some((w) => WORD.test(w.text)) : !previous || z.x < left));
       if (put && !taken) pieces.push({ page: put.page, y: put.y, q, label: put.part, source: null });
       else open(lead ?? l, taken && !lead ? 0 : OVER, { q, label: taken ? "" : labels[0]!.label, source: null });
       for (const x of taken ? labels : labels.slice(1)) {
         if (lead) open(l, OVER, { q, label: x.label, source: null });
         else pieces.push({ ...pieces.at(-1)!, label: x.label });
       }
-      for (const s of waiting) { s.part = labels[0]?.label ?? null; q!.sources.push(s); }
       if (or) q!.alternatives = true;
       label = labels.at(-1) ?? null; sent = null;
       const said = l.words[taken + labels.length]?.box[0];
       indent = said ?? q!.text;
       if (label && said) texts[depthOf(label)] = said;
-      waiting = []; source = null; leading = false; ahead = []; or = null; marked = false;
-    } else if (d.sources && l.x < left && like(d.sources).test(sourceOf(l).join(" "))) {
-      const n = sourceOf(l)[1];
-      if (source?.n !== n) {
-        settle();
-        waiting.push(source = { n, part: null, regions: [] }); leading = false; ahead = [];
-        open(l, OVER, { q: null, label: "", source });
-      }
-      continue;
+      source = null; leading = false; ahead = []; or = null; marked = false;
     } else if (source) continue;
     else if (sent || (d.mcq && sharing?.test(l.text))) {
       const [from, to] = sent ? [sent.from, sent.to] : sharing!.exec(l.text)!.slice(1).map(Number) as [number, number];
-      shared.push({ source: source = { n: "", part: null, regions: [] }, from, to });
+      shared.push({ source: source = { n: "", regions: [] }, from, to });
       open(l, OVER, { q: null, label: "", source });
       continue;
     }
@@ -342,9 +318,8 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
     }
   }
   settle(); noOther();
-  if (waiting.length) say(last, `source ${waiting[0]!.n} has no question under it`);
 
-  const passage = cutPieces(ix, questions, pieces, last, area), share = !d.groups && d.choose && span.total ? span.total / d.choose : null;
+  cutPieces(ix, questions, pieces, last, area);
   const under = (top: readonly Region[], own: readonly Region[]): Region[] => {   // (joined where they touch)
     const a = top.at(-1), b = own[0];
     if (!a || !b || a.page !== b.page || Math.abs(a.rect[3] - b.rect[1]) >= 1) return [...top, ...own];
@@ -355,7 +330,6 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: Span, tops: Tops
   for (const { from, to } of sendings) for (const x of questions) if (from <= x.q && x.q <= to) x.pages = Math.ceil(answers.length / (to - from + 1));
   if (d.answers_to && !sendings.length) say(span.first, `no line says "${d.answers_to}"`);
   if (d.mcq) for (const x of questions) x.marks = 1;
-  else if (share) for (const x of questions) if (!worth(x)) x.marks = share;
-  check(d, span, questions, sections, share, say);
-  return { part, layout: d, first: pieces[0]?.page ?? span.first, last, total: span.total, questions, sections, passage, answers, headings };
+  check(d, span, questions, sections, say);
+  return { part, layout: d, first: pieces[0]?.page ?? span.first, last, total: span.total, questions, sections, answers, headings };
 }

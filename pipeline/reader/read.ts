@@ -1,6 +1,5 @@
 // A paper read by its series' layout definition, as an index file (docs/converter/2_index.md, "The layout reader").
-//   readByLayout(course, paper, names, layout?) -> { file, facts, problems } | null (null: its series has no definition).
-//   A file with problems isn't to be used
+//   readByLayout(course, paper, names, layout) -> { file, facts, problems }. A file with problems isn't to be used
 
 import type { Course } from "../core/course.ts";
 import type { Box } from "../core/geom.ts";
@@ -20,18 +19,16 @@ import { lookOf } from "../pdf/faces.ts";
 import type { NameTable } from "../pdf/names.ts";
 import { readCredits, creditSheets } from "./credits.ts";
 import { BLANK, contentLines } from "./cut.ts";
-import { layoutOf, type Layout } from "./layout.ts";
+import type { Layout } from "./layout.ts";
 import { readPaper, worth, type ReadPaper } from "./paper.ts";
 import { endLine, readScheme, type ReadScheme } from "./scheme.ts";
 import { plain, readSheets } from "./sheets.ts";
 
-const NUMBERED = /^\d/;
 const UNREAD = new Set(["question", "key", "merge"]);   // the index's hand fixes this reader doesn't apply
 
 function choicesOf(p: ReadPaper): Choice[] {
   if (!p.layout.choose) return [];
   const { part, layout: { choose: k } } = p;
-  if (!p.layout.groups) return [{ part, k, of: p.questions.map((q) => [q.q]) }];
   return p.sections.filter((s) => s.groups.length).map((s) => ({ part, k, of: s.groups.map((g) => g.questions.map((q) => q.q)) }));
 }
 
@@ -50,8 +47,7 @@ function leftOut(file: IndexFile, ix: IxDoc, ms: IxDoc | null, papers: readonly 
   return [...asked.map(say("paper")), ...marked.map(say("scheme"))];
 }
 
-export function readByLayout(course: Course, paper: string, names: NameTable, layout: Layout | null = layoutOf(course, course.series(`${paper}_paper`).id, paper)): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } | null {
-  if (!layout) return null;
+export function readByLayout(course: Course, paper: string, names: NameTable, layout: Layout): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
   const open = (source: string) => openDoc(course, source, names), sources = course.sources();
   const ix = open(`${paper}_paper`), msName = sources.includes(`${paper}_ms`) ? `${paper}_ms` : null, ms = msName ? open(msName) : null;
   const ov = indexOverrides(course), { papers, problems } = readPaper(ix, layout, (key) => topsAt(ov, paper, key, "paper"));
@@ -71,23 +67,20 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
 
   const questions: Question[] = [], facts: QuestionFacts[] = [], parts = new Map<string, QuestionParts>();
   for (const p of papers) for (const q of p.questions) {
-    const n = NUMBERED.test(p.layout.question), [x, y, , y1] = q.number.box;
     const rows = scheme.written.find((s) => s.part === p.part && s.q === q.q)?.rows ?? [];
     for (const l of rows.length ? q.parts.toReversed() : []) {   // (one row answers all of a part's: Higher Mathematics 2023 Q4 (a))
       const over = q.parts.find((x) => x.label === l.parent);
       if (l.marks !== null && over && !rows.some((r) => r.label === l.label)) { over.marks = (over.marks ?? 0) + l.marks; l.marks = null; }
     }
-    const sources = [...(p.passage.length ? [{ n: "case", regions: p.passage }] : []), ...q.sources.map((s) => ({ n: s.n, regions: s.regions, ...(s.part ? { part: s.part } : {}) }))];
     questions.push({
-      part: p.part, q: q.q, page: q.page, box: n ? q.number.box : [x - 12, y, x - 4, y1], regions: q.regions, section: q.section?.n ?? null,
+      part: p.part, q: q.q, page: q.page, box: q.number.box, regions: q.regions, section: q.section?.n ?? null,
       text: q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | "),
-      ...(q.group ? { context: { section: q.section!.title, part: q.group.title } } : {}), ...(sources.length ? { sources } : {}),
-      ...(q.alternatives && !p.layout.either ? { alternatives: true } : {}), ...(p.answers.length && !p.layout.answers_to ? { answerArea: p.answers } : {}), ...(q.pages ? { answerPages: q.pages } : {}), ...(n ? {} : { unnumbered: true as const }),
+      ...(q.group ? { context: { section: q.section!.title, part: q.group.title } } : {}), ...(q.sources.length ? { sources: q.sources } : {}),
+      ...(q.alternatives && !p.layout.either ? { alternatives: true } : {}), ...(q.pages ? { answerPages: q.pages } : {}),
     });
     const marked = q.marks === null ? q.parts.filter((l) => l.marks !== null) : [];
     facts.push({
       part: p.part, q: q.q, type: p.layout.mcq ? "mcq" : "written", marks: worth(q), parts: p.layout.cut?.includes(q.q) ? [] : marked.length ? marked.map((l) => ({ label: l.label, marks: l.marks })) : [{ label: "q", marks: worth(q) }],
-      ...(!p.layout.groups && p.layout.choose ? { apart: true as const } : {}),
     });
     parts.set(`${p.part}_${q.q}`, {
       stem: q.stem, parts: q.parts.map((l) => ({ label: l.label, parent: l.parent, regions: l.regions, lab: { page: l.page, rect: l.box, text: l.text } })),
@@ -103,7 +96,7 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
   problems.push(...read.problems, ...(booklet ? creditSheets(booklet, layout.sheets!, read.sheets) : []));
   const credited = readCredits(ix, paper, papers, questions, creditOverrides(course)[`${paper}_paper`]);
   problems.push(...credited.problems);
-  const numbered = papers.filter((p) => NUMBERED.test(p.layout.question)).flatMap((p) => p.questions), first = numbered[0]?.number;
+  const numbered = papers.flatMap((p) => p.questions), first = numbered[0]?.number;
   const xs = ([0, 1] as const).flatMap((side) => {
     const at = numbered.filter((q) => q.page % 2 === side).map((q) => q.number.box[0]);
     return at.length ? [[side, median(at)] as const] : [];

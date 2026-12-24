@@ -15,29 +15,22 @@ test("a printed first label counts on to the rest of its kind", () => {
   assert.ok(like("1.").test("14.") && !like("1.").test("14") && !like("(a)").test("(12)") && !like("SECTION 1").test("SECTION A"));
 });
 
-test("a definition holds only what differs: each paper over the shared layout, the series over the course's own entry", () => {
-  const l = filled(shared, { papers: [{ mcq: 25 }, { question: "SCENARIO 1" }] }, { scheme: { subheader: "Do not accept:" } });
+test("a definition holds only what differs: each paper, and the scheme, over the shared layout", () => {
+  const l = filled(shared, { papers: [{ mcq: 25 }, { question: "SCENARIO 1" }], scheme: { header: ["Question", "Mark"] } });
   assert.deepEqual(l.papers.map((p) => [p.question, p.mcq, p.end]), [["1.", 25, "[END OF QUESTION PAPER]"], ["SCENARIO 1", undefined, "[END OF QUESTION PAPER]"]]);
-  assert.deepEqual([l.scheme.subheader, l.scheme.end], ["Do not accept:", "[END OF MARKING INSTRUCTIONS]"]);
+  assert.deepEqual([l.scheme.header, l.scheme.end], [["Question", "Mark"], "[END OF MARKING INSTRUCTIONS]"]);
 });
 
 test("a setting misspelt, of the wrong kind or missing stops the reader, named", () => {
   const refused = (own: Record<string, unknown>, what: RegExp) => assert.throws(() => filled(shared, own), what);
   refused({ papers: [{ mqc: 25 }] }, /paper 1: no setting "mqc"/);
   refused({ papers: [{}, { mcq: "25" }] }, /paper 2: "mcq" can't be "25"/);
-  refused({ papers: [{ scheme: "some" }] }, /"scheme" can't be/);
-  refused({ papers: [{ choose: 1 }] }, /"choose" needs "groups" or "questions"/);
+  refused({ papers: [{ choose: 1 }] }, /"choose" needs "groups"/);
+  refused({ papers: [{ answers: "SPACE FOR ANSWERS" }] }, /"answers" and "answers_to" need each other/);
   refused({ papers: [{ groups: "Part A" }] }, /"groups" needs "sections"/);
   refused({ papers: [{}], sheets: { said: "booklet" } }, /"title"/);
   refused({ papers: [{}], sheets: { title: "Booklet", from: 1 } }, /no setting "from"/);
   refused({}, /no "papers"/);
-});
-
-test("a series both ready and frozen stops the reader", () => {
-  const course = Object.create(loadCourse("higher-biology"), { config: { value: structuredClone(loadCourse("higher-biology").config) } });
-  assert.ok(layoutOf(course, "current")!.ready);
-  course.config.series[0].frozen = true;
-  assert.throws(() => layoutOf(course, "current"), /"ready", but course\.json has the series "frozen"/);
 });
 
 test("every course's layout.json reads", () => {

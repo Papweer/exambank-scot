@@ -1,4 +1,4 @@
 {
-  "current": {"ready": true, "layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]},
+  "current": {"layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]},
   "modern_2020": {"papers": [{"mcq": 25, "missing": [9]}, {"either": ["A", "B"]}]}
 }

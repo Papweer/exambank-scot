@@ -2,10 +2,10 @@
 //   node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
 //     trace PDFs into the raw cache: every source of the courses, or the named ones; --force traces cached ones again
 //   node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N]
-//     each paper's index file (docs/converter/2_index.md, "The command"), written only when its bytes change; a paper
-//     whose part trees or marked labels differ from the committed index's or the classification's is listed and not
-//     written without --accept-parts (the labels key the classification); --check writes nothing and fails on any
-//     change; a frozen paper is never indexed (docs/converter/2_index.md, "Frozen papers")
+//     the index file (docs/converter/2_index.md, "The command") of each paper that has none, or of the named papers,
+//     written only when its bytes change; a paper whose part trees or marked labels differ from the committed index's or
+//     the classification's is listed and not written without --accept-parts (the labels key the classification); --check
+//     writes nothing and fails on any change
 //   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --failed [stage]]
 //                                    [--stages a,b] [--limit S] [--workers N] [--verbose]
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
@@ -127,27 +127,19 @@ interface Indexed { text: string; changes: { q: string; was: string; now: string
 
 async function index(values: Values, names: string[]): Promise<number> {
   const { indexPath } = await import("../index/write.ts");
-  const { layoutOf } = await import("../reader/layout.ts");
   const { writeIfChanged, canonical } = await import("../core/json.ts");
-  const tasks: Task[] = [], wanted = new Set(names), frozen: string[] = [];
+  const tasks: Task[] = [], wanted = new Set(names);
+  let done = 0;
   for (const c of courses(values)) {
     const course = loadCourse(c);
     for (const paper of course.papers()) {
       if (wanted.size && !wanted.has(paper)) continue;
-      const series = course.series(paper);
-      if (series.frozen) {
-        layoutOf(course, series.id, paper);   // (refuses a series that's ready too)
-        frozen.push(`${c} ${paper}`);
-        continue;
-      }
+      if (!wanted.size && fs.existsSync(indexPath(course, paper))) { done++; continue; }
       tasks.push({ kind: "index", course: c, key: paper, docs: [`${c}/${paper}_paper`, `${c}/${paper}_ms`], cost: fs.statSync(course.pdf(`${paper}_paper`)).size / 1e4 });
     }
   }
-  if (wanted.size && frozen.length) {
-    process.stderr.write(`frozen, so not indexed (docs/converter/2_index.md, "Frozen papers"): ${frozen.join(", ")}\n`);
-    return 1;
-  }
-  if (frozen.length) process.stdout.write(`index: ${frozen.length} frozen papers left out\n`);
+  if (done) process.stdout.write(`index: ${done} papers left alone, which have an index file (name one to read it again)\n`);
+  if (done && !tasks.length) return 0;
   if (!tasks.length) throw new UsageError("no papers selected");
   const pool = new Pool({ workers: workers(values) });
   const progress = new Progress("index", tasks.length, Math.min(pool.size, tasks.length), pool.reason, values.verbose);

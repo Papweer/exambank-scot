@@ -236,7 +236,6 @@ To keep a copy, use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain c
 |---|---|---|
 | explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read and which rules decided |
 | regions | `node pipeline/tools/regions.ts COURSE…` | The index against the printed pages ([below](#regions)) |
-| readlayout | `node pipeline/tools/readlayout.ts COURSE…` | Papers read by their layout definitions ([below](#readlayout)) |
 | regress | `node pipeline/tools/regress.ts save\|diff\|summary\|content\|list …` | Snapshots and differences |
 | census | `node pipeline/run/cli.ts census --course C` | Rules deciding something in few questions |
 | verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses` | Each verdict's state |
@@ -312,19 +311,6 @@ The first form compares each paper's committed index with its marking scheme as 
 
 The second form writes whole pages to `DIR` as PNG at 2 px/pt, with every region drawn over them. The review page's
 **Pages** tab shows the same pages.
-
-### readlayout
-
-```
-node pipeline/tools/readlayout.ts COURSE… [--paper P] [--out DIR]
-node pipeline/tools/readlayout.ts COURSE… --show SERIES
-```
-
-The first form reads each paper whose series has a [layout definition](2_index.md#layout-definitions) and prints its
-number of questions and its problems. With `--out`, each paper is written to `DIR/<course>/` in the index file's format,
-even one with problems, whose file may be wrong; `courses/*/index` doesn't change. The exit code is 1 when any paper has
-a problem, or when a course has no paper `P` with a definition. The second form prints a series' definition with its
-shared layout filled in. For a series with no definition, it names the ones that have one and exits 1.
 
 ### verdicts
 
@@ -405,4 +391,4 @@ A failure prints as `FAILED <course> <id> <stage> [<code>] <message> (at <node>)
   fails and the next `compare` takes up what is stale.
 - **A long-running `serve` keeps what it loaded**: restart it after changing the pipeline's code.
 - **One heavy command per course and machine at a time.** Two `convert`s on one `reports.sqlite` can corrupt it.
-- **`--all-courses` in one call keeps every course's documents**: fine for `index --check`, not `convert` or `compare`.
+- **`--all-courses` in one call keeps every course's documents**: fine for `index`, not `convert` or `compare`.

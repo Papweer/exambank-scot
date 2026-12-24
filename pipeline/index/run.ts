@@ -2,8 +2,8 @@
 // gate on its part trees.
 //   unschemed(course, paper, questions, written) -> a problem for each written question with no scheme area
 //   indexPaper(course, paper, names) -> { file, facts, problems, misread }: questions, scheme, parts, marks,
-//     supplementary sheets and credits as the paper's index file; its facts checked. A series marked ready is read by its
-//     layout definition instead (reader/read.ts); misread: the paper isn't as the definition says
+//     supplementary sheets and credits as the paper's index file; its facts checked. A series with a layout
+//     definition is read by it instead (reader/read.ts); misread: the paper isn't as the definition says
 //   treeChanges(course, file, facts) -> the questions whose part tree (labels and parents, in order) differs from the
 //     committed index's, or whose marked labels differ from the classification's: part labels key the
 //     classification, so a changed one is written only with --accept-parts
@@ -90,8 +90,8 @@ function stalePlaces(course: Course, names: NameTable, docs: readonly (DocModel 
 
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[]; misread: boolean } {
   const layout = layoutOf(course, course.series(paper).id, paper);
-  if (layout?.ready) {
-    const { file, facts, problems } = readByLayout(course, paper, names, layout)!;
+  if (layout) {
+    const { file, facts, problems } = readByLayout(course, paper, names, layout);
     return { file, facts, problems: [...problems, ...stalePlaces(course, names, [`${paper}_paper`, `${paper}_ms`].map((s) => loadDoc(course, s, names)))], misread: problems.length > 0 };
   }
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
