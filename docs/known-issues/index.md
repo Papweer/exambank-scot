@@ -20,9 +20,9 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - A passage's footnote printed under its question is in no question: AH English 2023 Paper 2 Q4's "navvy".
 - A "Do not accept:" row under a scheme's column titles goes only to the page's first question, in the current schemes of
   17 Higher and Advanced Higher language courses: Higher French 2024 Q5 lacks it. AH German 2024 page 4's goes to none.
-- Higher Computing Science 2016 Paper 1 Q7(b) loses its last two marking points, "Sample data" and "Table name": its row
-  ends too early, "Sample" being taken for a table's heading.
 - Higher Spanish 2015 lacks its two Directed Writing scenarios and its Writing question: their "120—150 words" is printed
   with a long dash, which the pattern for a writing task doesn't accept.
+- A writing task's marking guide starts on the page after its heading, so a table that opens under the heading is lost:
+  National 5 Spanish 2014 and 2015 and National 5 French 2014 lack the "Very good, 20" band.
 - Higher Modern Studies 2021-26's marking grid is cut partway down and linked to no question: its bold "maximum of 8
   marks" is read as a question type.
