@@ -1,5 +1,5 @@
 {
-  "current": {"layout": "current", "papers": [{}, {}]},
+  "current": {"ready": true, "layout": "current", "papers": [{}, {}]},
   "modern_2020": {"papers": [{"sections": "SECTION 1", "groups": "Part A", "choose": 1}, {"sections": "SECTION 1", "groups": "Part A", "choose": 1}]},
   "modern_2021": {"papers": [{"sections": "SECTION 1", "groups": "Part A", "choose": 1}, {"sections": "SECTION 1", "groups": "Part A", "choose": 1}]}
 }

@@ -6,8 +6,8 @@
     "side": "scheme",
     "part": "b",
     "page": 10,
-    "y": 141,
-    "why": "the scheme prints no line between (a)'s \"Commonly Observed Responses:\" and (b)"
+    "y": 123.2,
+    "why": "the scheme prints no line between (a)'s \"Commonly Observed Responses:\" and (b), and rows with no line between them share a frame"
    }
   ]
  }

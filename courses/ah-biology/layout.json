@@ -1,4 +1,4 @@
 {
-  "current": {"layout": "current", "papers": [{"mcq": 20, "cover": "SECTION 1", "end": "[END OF SECTION 1"}, {"cover": "SECTION 2", "either": ["A", "B"]}], "sheets": {"title": "Supplementary sheet"}},
+  "current": {"ready": true, "layout": "current", "papers": [{"mcq": 20, "cover": "SECTION 1", "end": "[END OF SECTION 1"}, {"cover": "SECTION 2", "either": ["A", "B"]}], "sheets": {"title": "Supplementary sheet"}},
   "modern_2020": {"papers": [{"mcq": 20, "cover": "SECTION 1", "end": "[END OF SECTION 1"}, {"cover": "SECTION 2", "either": ["A", "B"], "cut": [10]}]}
 }
