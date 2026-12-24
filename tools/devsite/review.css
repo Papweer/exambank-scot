@@ -197,7 +197,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .3); }
 .g-missing { font-size: 13px; color: var(--muted); }
 .g-missing span { font: 20px serif; color: var(--ink); letter-spacing: 4px; }
 
-#outlines { padding: 16px; }
+#outlines, #pages { padding: 16px; }
 .o-status { margin: 0; color: var(--muted); }
 .o-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; }
 .o-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -219,5 +219,6 @@ dialog::backdrop { background: rgba(0, 0, 0, .3); }
 .o-fields label { display: grid; gap: 2px; font: 11px ui-monospace, monospace; color: var(--muted); text-align: center; }
 .o-fields input { width: 2.4em; font: 18px serif; text-align: center; padding: 2px; border: 1px solid var(--line); border-radius: 4px; }
 .o-fields input.unread { border-color: var(--bad); }
+.p-page { display: block; margin: 0 auto 16px; max-width: 100%; height: auto; border: 1px solid var(--line); }
 .o-reject { display: flex; gap: 8px; align-items: start; }
 .o-reason { flex: 1; min-width: 0; max-width: 60em; line-height: 1.4; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }

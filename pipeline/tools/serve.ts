@@ -31,6 +31,9 @@
 //                                       (where one) and characters (reading, rival, score, box) and what the user
 //                                       accepted of it ({chars} or null)
 //   GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1   that part of the page as PNG, OUTLINE_SCALE px a pt
+//   GET /api/pages/<course>             the papers with an index file
+//   GET /api/pages/<course>/<paper>/<paper|ms>   its pages' sizes in pt, the regions read again (tools/regions.ts)
+//   GET /api/pages/<course>/<paper>/<paper|ms>/<page>   the page as PNG, every region drawn over it
 //   POST /api/outlines/<course>         JSON {source, key, chars: [one per shape, "" for none] | null, reject?: reason}:
 //                                       the cluster's reading accepted with those characters, into
 //                                       courses/<course>/outlines.json, which the page model reads (a convert after);
@@ -59,6 +62,7 @@ import type { DrawMeta, FrameMeta } from "../compare/browser.ts";
 import type { ExportQuestion, Work } from "../assemble/exported.ts";
 import { compareKey } from "../run/reports.ts";
 import { SCALE as CAPTURE_SCALE } from "../render/layers.ts";
+import { drawPage, pageMap, papersOf, pixmapPng, type PageMap } from "./regions.ts";
 
 export const SCALE = 2, GAP = 6, EDGE = 1.0;   // px per pt; pt between a paper's pieces; pt either side of a scheme's frames
 export const OUTLINE_SCALE = 6, OUTLINE_PAD = 4;   // px per pt an outline cluster is drawn at; pt round it
@@ -360,9 +364,7 @@ function regionPng(c: string, source: string, page: number, box: number[]): Buff
   const dev = new mupdf.DrawDevice([k, 0, 0, k, -clip[0]! * k, -clip[1]! * k], pix);
   try {
     pg.run(dev, mupdf.Matrix.identity); dev.close();
-    const px = pix.getPixels(), n = pix.getNumberOfComponents(), rgb = new Uint8Array(w * h * 3);
-    for (let i = 0; i < w * h; i++) for (let ch = 0; ch < 3; ch++) rgb[3 * i + ch] = px[n * i + ch]!;
-    return encodePng(w, h, rgb);
+    return pixmapPng(pix);
   } finally { release(dev, pix, pg, doc); }
 }
 
@@ -394,6 +396,7 @@ function writeReview(file: string, data: unknown): void {
 export function createServer(opts: ServeOptions = {}): http.Server {
   const reviewFile = opts.review ?? ((c: string) => path.join(courseDir(c), "review.json")), readOutlines = opts.readOutlines ?? readOnThread;
   const jobs = new Map<string, OutlineJob>(), read = new Map<string, OutlinesRead>();
+  let mapped: { key: string; map: PageMap | null } = { key: "", map: null };   // (the side whose pages were last asked for)
   const send = (res: http.ServerResponse, code: number, body: string | Buffer = "", type = "application/json", more: Record<string, string> = {}) => {
     res.writeHead(code, { "content-type": type, "cache-control": "no-store", "content-length": Buffer.byteLength(body), ...more });
     res.end(body);
@@ -451,6 +454,14 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         if (what === "outline-image" && id && /^[a-z0-9_]+$/.test(id) && side && /^\d+$/.test(side)) {
           const box = /^box=([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
           return box ? send(res, 200, regionPng(c, id, Number(side), box.slice(1).map(Number)), "image/png") : send(res, 400);
+        }
+        if (what === "pages" && !id) return send(res, 200, JSON.stringify(papersOf(loadCourse(c))));
+        if (what === "pages" && id && ID.test(id) && (side === "paper" || side === "ms")) {
+          const key = `${c}/${id}/${side}`, page = parts[5];
+          if (page === undefined || mapped.key !== key) { const course = loadCourse(c); mapped = { key, map: pageMap(course, id, side, buildNames(course)) }; }
+          if (!mapped.map) return send(res, 404);
+          if (page === undefined) return send(res, 200, JSON.stringify(mapped.map.sizes));
+          return /^\d+$/.test(page) && mapped.map.sizes[Number(page)] ? send(res, 200, drawPage(mapped.map, Number(page)), "image/png") : send(res, 404);
         }
         if (what === "original" && id && ID.test(id) && (side === "paper" || side === "ms")) {
           if (url.search === "?diff") {

@@ -104,3 +104,19 @@ test("serve: the diff lays a side kept in place over its original: ink in only o
   }
   assert.ok(ink > 10000 && apart / ink < 0.15, `${apart} of ${ink} inked pixels in one only (5.6% when measured)`);
 });
+
+test("serve: a course's papers, a side's page sizes, and a page drawn with its regions", async () => {
+  const server = createServer();
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/pages/higher-french`;
+  try {
+    assert.ok((await (await fetch(base)).json() as string[]).includes("modern_2024"));
+    const sizes = await (await fetch(`${base}/modern_2024/ms`)).json() as [number, number][], page = await fetch(`${base}/modern_2024/ms/4`);
+    assert.ok(sizes.length > 10 && sizes[4]![0] > sizes[4]![1], "a landscape scheme");
+    assert.equal(page.headers.get("content-type"), "image/png");
+    const png = Buffer.from(await page.arrayBuffer());
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], sizes[4]!.map((v) => Math.ceil(v * 2)));
+    assert.equal((await fetch(`${base}/modern_2024/ms/99`)).status, 404);
+    assert.equal((await fetch(`${base}/modern_1900/ms`)).status, 404);
+  } finally { server.close(); }
+});

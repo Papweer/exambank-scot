@@ -27,6 +27,7 @@ Contents:
 - [Questions on software](#questions-on-software)
 - [Overrides](#overrides)
 - [The spec reader](#the-spec-reader)
+- [Checking the regions](#checking-the-regions)
 - [Pitfalls](#pitfalls)
 
 ## The command
@@ -73,6 +74,7 @@ classification file's. Any difference changes the classification's keys.
 | `index/marks.ts`, `facts.ts` | the one marks reader; each question's marked parts, totals checked |
 | `index/supplements.ts`, `maps.ts`, `principles.ts`, `credits.ts`, `removed.ts`, `software.ts` | sheets; maps; marking principles; credits; copyright removals; software questions |
 | `index/overrides.ts`, `write.ts`, `spec.ts` | hand fixes; the file; the converter's input |
+| `index/held.ts` | what the file holds of the printed pages |
 | `structure/answers.ts` | ruled answer space, which the parts' boundary pass needs |
 
 Inputs: the paper's `_paper`, `_ms` and `_supp` sources, `course.json`, `shared/vocabulary.json` (`labels`, `index`),
@@ -806,6 +808,22 @@ read once a process (`paperIndex`).
 
 Each region names its document, page and rect. A label goes with its own part's piece, else the piece holding its
 middle, else its first child's. Identical questions are merged by the run, not here.
+
+## Checking the regions
+
+`index/held.ts` compares an index file with the printed pages. It works from the spec reader's pieces, so it sees what
+the converter takes, and it changes nothing. `pipeline/tools/regions.ts` and the review page's Pages tab show what it
+finds ([run_and_tools.md](run_and_tools.md#regions)).
+
+| Function | What it gives |
+|---|---|
+| `heldBoxes(file, side)` | every region of the paper or scheme, with its question and part |
+| `unheld(ix, boxes)` | each printed line with words in no region; furniture and a scheme's left-out columns don't count |
+| `headerRows(ms, file)` | a line that opens the table under the column titles on two or more pages, and at least a third of those with titles, with the questions that lack it |
+
+A question that starts partway down a page lacks a header row such as "Do not accept:" when only the page's first
+question holds it. `lacking` lists the questions that hold it nowhere. `late` lists those that hold it only on a page
+they run on to.
 
 ## Pitfalls
 

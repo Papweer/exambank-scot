@@ -1,10 +1,11 @@
 // The review page (docs/converter/6_checks.md, "The review page"): loads a course, keeps the filters, the list and the
 // entry on show, and takes verdicts and keys. The address keeps the course (?course=), and the question and side
-// (#<id>:<side>) or the tab (#glyphs, #outlines): a tab is never carried to another course, so opening one reads no
+// (#<id>:<side>) or the tab (#glyphs, #outlines, #pages): a tab is never carried to another course, so opening one reads no
 // outlines. A verdict counts at once and goes to the server behind it (util.js).
 import { meter, showCourses } from "./courses.js";
 import { glyphKey, showGlyphs } from "./glyphs.js";
 import { showOutlines } from "./outlines.js";
+import { showPages } from "./pages.js";
 import { nextMark, paintVerdict, preload, ready, setZoom, showQuestion, stepZoom, toggleDiff, toggleMarks } from "./question.js";
 import { CHANGED, CHECKS, DOUBTS, SIDES, STATES, STATUSES, course, entries, groupOf, key, malformed, natural, noteOf, numberOf, sidesOf, stateOf, tally, verdictOf } from "./queue.js";
 import { $, esc, json, pref, report, save } from "./util.js";
@@ -169,11 +170,12 @@ document.addEventListener("keydown", e => {
 
 function toTab(t) {
   tab = t;
-  for (const id of ["questions", "glyphs", "outlines"]) $(id).hidden = id !== t;
+  for (const id of ["questions", "glyphs", "outlines", "pages"]) $(id).hidden = id !== t;
   for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === t);
   history.replaceState(null, "", t === "questions" ? (onShow() ? `#${key(onShow().it, side)}` : "#") : `#${t}`);
   if (t === "glyphs") showGlyphs($("glyphs"));
   if (t === "outlines") showOutlines($("outlines"), course.id);
+  if (t === "pages") showPages($("pages"), course.id, onShow()?.it.id, side);
 }
 
 function wire() {
@@ -209,7 +211,7 @@ function wire() {
 }
 
 async function load(id) {
-  const wantedTab = ["glyphs", "outlines"].find(t => location.hash === `#${t}`) ?? "questions";
+  const wantedTab = ["glyphs", "outlines", "pages"].find(t => location.hash === `#${t}`) ?? "questions";
   const [wantedId, wantedSide] = location.hash.slice(1).split(":");
   const nameOf = s => s.replace(/-/g, " ");
   $("course").textContent = nameOf(id);

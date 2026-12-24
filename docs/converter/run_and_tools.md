@@ -235,6 +235,7 @@ To keep a copy, use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain c
 | Tool | Command | What it does |
 |---|---|---|
 | explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read and which rules decided |
+| regions | `node pipeline/tools/regions.ts COURSE…` | The index against the printed pages ([below](#regions)) |
 | regress | `node pipeline/tools/regress.ts save\|diff\|summary\|content\|list …` | Snapshots and differences |
 | census | `node pipeline/run/cli.ts census --course C` | Rules deciding something in few questions |
 | verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses` | Each verdict's state |
@@ -294,6 +295,23 @@ with like: a snapshot with the export on disk, `site/data` with a fresh site exp
 `node pipeline/run/cli.ts census --course C [ids… | --sample] [--stages a,b]`. See [convert and
 census](#convert-and-census).
 
+### regions
+
+```
+node pipeline/tools/regions.ts COURSE… [--paper P]
+node pipeline/tools/regions.ts COURSE --paper P --draw DIR [--side paper|ms] [--page N]
+```
+
+The first form compares each paper's committed index with its marking scheme as printed
+([2_index.md](2_index.md#checking-the-regions)) and prints, for each paper with any:
+
+- each scheme line in no region, on a page that holds some
+- each run of pages that hold nothing, with its number of lines and its first text
+- each header row that some questions lack, or hold only on a later page
+
+The second form writes whole pages to `DIR` as PNG at 2 px/pt, with every region drawn over them. The review page's
+**Pages** tab shows the same pages.
+
 ### verdicts
 
 `node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5] [--gate [--strict]]` counts paper and scheme
@@ -317,6 +335,9 @@ realpath-guarded, `site/`, `tools/devsite/` and `courses/`; the export at `/expo
 | `POST /api/review/<course>` | A verdict |
 | `GET /api/outlines/<course>` | Outline characters as read. `202 {done, total}` until ready |
 | `GET /api/outline-image/<course>/<source>/<page>?box=…` | Part of a page at 6 px/pt |
+| `GET /api/pages/<course>` | The papers with an index file |
+| `GET /api/pages/<course>/<paper>/<paper\|ms>` | Each page's size in pt; reads the index file again |
+| `GET /api/pages/<course>/<paper>/<paper\|ms>/<page>` | The page as PNG at 2 px/pt, its regions drawn over it |
 | `POST /api/outlines/<course>` | `{source, key, chars \| null, reject?}` |
 
 A POST must carry `content-type: application/json`. `review.json` is written whole, keys sorted; the server is its only

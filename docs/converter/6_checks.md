@@ -374,7 +374,7 @@ collision; a squeezed text.
 
 `tools/devsite/review.html`, served by `node pipeline/run/cli.ts serve` at `http://127.0.0.1:8770/`
 (`?course=<course>`). `review.js` runs it, `queue.js` is the model, `question.js` and `labels.js` the question on show,
-`courses.js`, `glyphs.js` and `outlines.js` their tabs. It reads the review list and verdicts, the export, each side's
+`courses.js`, `glyphs.js`, `outlines.js` and `pages.js` their tabs. It reads the review list and verdicts, the export, each side's
 original, and for Labels and Series the site's dataset. The address keeps the course and `#<id>:<side>` or the tab.
 
 **The course list** (`c`) shows every course by level: progress and how many to look at, malformed, changed and wrong.
@@ -434,6 +434,11 @@ label is fixed in the classification file.
 printed as outlines or pictures, as read, each with a field per shape. The server reads them on a thread of its own when
 the tab opens. Accept writes `courses/<course>/outlines.json` (convert after); Reject records it in `review.json`
 `outlines`; Clear takes either back. `auto` acceptances show as dashed cards.
+
+**Pages** shows a paper's or a scheme's whole pages with the index's regions drawn over them
+([2_index.md](2_index.md#checking-the-regions)): a colour a question, each region labelled with its part, shared
+answer spaces, principles and header rows grey, and text in no region boxed red. It opens at the paper and side of the
+question on show.
 
 ## Verdicts and digests
 

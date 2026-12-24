@@ -6,7 +6,7 @@
 <!-- The review page (docs/converter/6_checks.md, "The review page"), served by node pipeline/run/cli.ts serve: each
      question as converted beside its original, its marking scheme and its labels, to check by eye before a course goes
      on the site. review.js runs it: queue.js the model, question.js and labels.js the question on show, courses.js the
-     course list, glyphs.js and outlines.js their tabs. -->
+     course list, glyphs.js, outlines.js and pages.js their tabs. -->
 <link rel="stylesheet" href="review.css">
 <script type="module" src="review.js"></script>
 </head>
@@ -17,6 +17,7 @@
     <button data-tab="questions">Questions</button>
     <button data-tab="glyphs">Glyphs</button>
     <button data-tab="outlines">Outlines</button>
+    <button data-tab="pages">Pages</button>
   </nav>
   <div class="progress" id="progress"></div>
   <button class="btn" id="help" title="Keys (?)">?</button>
@@ -69,6 +70,7 @@
 </div>
 <section class="tab" id="glyphs" hidden></section>
 <section class="tab" id="outlines" hidden></section>
+<section class="tab" id="pages" hidden></section>
 
 <dialog id="courses"></dialog>
 <dialog id="keys">

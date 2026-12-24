@@ -1,5 +1,5 @@
 // The review page in a browser, against the development server, its verdicts in a temporary file: it opens, lists, moves
-// and judges, a note left is kept, and nothing throws.
+// and judges, a note left is kept, the Pages tab draws a side's pages, and nothing throws.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -52,6 +52,11 @@ test("review page: opens a course, moves, judges and keeps a note", { timeout: 6
 
     await page.keyboard.press("u");
     await waitFor(() => !Object.keys(verdicts()).some((k) => first.endsWith(k) && verdicts()[k]!.note));
+
+    await page.click('[data-tab="pages"]');
+    await page.waitForFunction(`document.querySelector("#pages img")?.naturalWidth > 0`);
+    await page.selectOption("#p-side", "ms");
+    await page.waitForFunction(`document.querySelector("#pages img")?.src.includes("/ms/") && document.querySelector("#pages img").naturalWidth > 0`);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
