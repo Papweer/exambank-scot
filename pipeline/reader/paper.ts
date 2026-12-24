@@ -63,6 +63,7 @@ function covers(ix: IxDoc, papers: readonly PaperLayout[]): Span[] {
     let last = c.page;
     const next = found[i + 1]?.page ?? ix.pages;
     while (last < next - 1 && !ends(last, i)) last++;
+    if (!ends(last, i)) while (last > c.first && !ix.page(last).words.some((w) => !w.furn)) last--;   // (spare graph paper: AH Physics 2026)
     return { cover: c.page, first: c.first, last, total: c.total };
   });
 }

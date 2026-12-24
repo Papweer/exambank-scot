@@ -140,9 +140,16 @@ test("a booklet of numbered sheets, each with its own words and credits (Higher 
   assert.deepEqual(problems, []);
   assert.deepEqual(file.supplements.map((s) => s.n), file.supplements.map((_, i) => String(i + 1)));
   assert.match(file.supplements.find((s) => s.credits?.length)!.title, /Lifetime ISA/);
+  assert.deepEqual(file.questions.filter((x) => x.software).map((x) => x.q), [5, 8, 12]);
   const changed = (change: (l: Layout) => void) => { const l = structuredClone(layoutOf(course, "current")!); change(l); return readByLayout(course, "modern_2025", names, l)!.problems.join("\n"); };
   assert.match(changed((l) => { l.sheets!.title = "Source booklet"; }), /the booklet's cover doesn't print "Source booklet"/);
   assert.match(changed((l) => { delete l.sheets; }), /modern_2025_supp: the definition has no "sheets"/);
+});
+
+test("a paper without its end line ends at its last page with words (AH Physics 2026)", () => {
+  const { problems, q } = opened("ah-physics").read("modern_2026");
+  assert.deepEqual(problems, []);
+  assert.deepEqual(q(1, 17).regions.map((r) => r.page), [39]);
 });
 
 test("marks printed at sub-parts the scheme answers in one row are their part's (Higher Mathematics 2023 Q4)", () => {

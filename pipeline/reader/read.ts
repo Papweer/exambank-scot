@@ -6,6 +6,7 @@ import type { Course } from "../core/course.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { creditOverrides } from "../index/credits.ts";
+import { onSoftware } from "../index/software.ts";
 import { wordsIn, type IxDoc } from "../index/doc.ts";
 import type { QuestionFacts } from "../index/facts.ts";
 import { heldBoxes, unheld } from "../index/held.ts";
@@ -113,7 +114,7 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
     schemes: scheme.written.filter((s) => s.regions.length).map((s) => ({
       part: s.part, q: s.q, page: s.regions[0]!.page, y: s.regions[0]!.rect[1], regions: s.regions, head: s.head, ruled: true,
     })),
-    parts, facts, lines: lines.refs, sheets: read.sheets, credits: credited.credits,
+    parts, facts, lines: lines.refs, sheets: read.sheets, credits: credited.credits, software: onSoftware(ix.text(0), questions),
   });
   problems.push(...leftOut(file, ix, ms, papers, scheme.written, layout.scheme.end));
   return { file, facts, problems };

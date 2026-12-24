@@ -863,7 +863,7 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 | `question` | the first question's number |
 | `parts` | the first part's label, then the first of each deeper level's: `["(a)", "(i)", "(A)", "(I)"]` |
 | `marks` | the heading over the marks column |
-| `end` | the paper's last line; without one, the paper runs to the next cover or the last page |
+| `end` | the paper's last line; a paper that doesn't print it runs to the next cover, or to its last page with words |
 | `mcq` | every question is multiple choice, and there are this many |
 | `shared` | the words that start lines some multiple-choice questions share, naming them ("Questions 1 and 2 refer to") |
 | `missing` | the numbers of questions the published paper leaves out |
