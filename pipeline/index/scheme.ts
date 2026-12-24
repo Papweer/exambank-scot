@@ -33,7 +33,7 @@ export interface Shared { part: number; section?: number; title: string; regions
 const HEAD_LINES = 4;                // lines at most a part's heading at a page's top prints over its first question
 const PART_LINE = /^(?:Part\s+\p{Nd}{1,2}|Section\s+[A-Z]\b)/iu;
 const STRIP = 60;                    // pt: at most this over the next question's header on a page of its own: its heading, no run-on
-const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
+const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|\.?[A-Z]$)/u;   // ("1A", "8.A": a question's number with its alternative's letter, old Higher Biology)
 const PREFIXED_NUM = /^([A-Z])(\p{Nd}{1,2})[.,]?$/u;     // ("A1.", "B2.": old AH Applied Mathematics' sections)
 const SECTION_LETTER = /^[A-Z]$/, BARE_NUM = /^(\p{Nd}{1,2})[.,]?$/u;   // ("A  1": old AH Applied Mathematics 2013-15's Question sub-columns)
 const EACH = /Instructions? for (?:each question|all questions)|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;   // ("Marking instructions for all questions": AH English's grid)

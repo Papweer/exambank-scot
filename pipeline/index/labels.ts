@@ -55,9 +55,9 @@ export function classifyLabel(token: string, x: number, W: number, scheme: boole
   const under = column !== null && column[0] - 6 <= x && x <= column[1] + 2;
   if (scheme && (x < W * 0.13 || under) && BARE_LETTER.test(t)) return [t, null];
   if (scheme && (x < W * 0.17 || under) && BARE_ROMAN.test(t)) return [null, t];
-  // (an alternative: a letter, bare, "A" or "A.", or a scheme's "1A" with its question's number, "1b" too: old Higher
-  // Biology, old Human Biology 2007)
-  const bare = t.replace(/\.$/, ""), numbered = scheme ? /^\p{Nd}{1,2}([A-Za-z])$/u.exec(bare) : null;
+  // (an alternative: a letter, bare, "A" or "A.", or a scheme's "1A" with its question's number, "1b" and "8.A" too: old
+  // Higher Biology, old Human Biology 2007, Higher Environmental Science 2021)
+  const bare = t.replace(/\.$/, ""), numbered = scheme ? /^\p{Nd}{1,2}\.?([A-Za-z])$/u.exec(bare) : null;
   const alt = numbered ? numbered[1]!.toUpperCase() : bare;
   if (alts?.has(alt) && (!scheme || x < W * 0.13 || under)) return [alt, null];
   return null;

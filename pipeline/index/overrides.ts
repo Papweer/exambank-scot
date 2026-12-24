@@ -13,8 +13,9 @@
 //     {kind: "content", side?: "paper" | "scheme", page, at: [y, x], text, why}: a phrase furniture took that is the
 //       question's content (a figure's label read as a heading: revised AH Biology 2015 Q7's "Section X"), handed back
 //       to the question by the structure stage
-//     {kind: "top", part: "a", page, y, why}: where a part's region starts on a page, the piece before it ending there (a
-//       part's label printed level with the middle of its diagram: Higher Philosophy 2026 Q3)
+//     {kind: "top", side?: "paper" | "scheme", part: "a", page, y, why}: where a part's region, or its scheme row, starts
+//       on a page, the piece before it ending there (a part's label printed level with the middle of its diagram: Higher
+//       Philosophy 2026 Q3)
 //     {kind: "box", page, at: [y, x], why}: the empty box whose top left corner is at a place is answer space, though it
 //       stops short of the page's answer edge (N5 Engineering Science 2015 Q11's working boxes), for the structure stage
 //     {kind: "mark", page, at: [y, x], why}: the paper's mark printed at a place off its marks column is the mark (Higher
@@ -28,7 +29,7 @@
 //   labelsAt(ov, paper, key, side) -> the label injections for readParts; marksFixes(ov) -> the facts' fixes;
 //   questionsAt(ov, paper, side, part?) -> the question numbers placed by hand; typesAt(ov, paper) -> the types given by hand;
 //   keysAt(ov, paper) -> the answers given by hand, as the scheme's key has them; contentAt(ov, paper, key, side) -> the
-//   phrases given back as content; topsAt(ov, paper, key) -> the parts' tops placed by hand; boxesAt(ov, paper, key) ->
+//   phrases given back as content; topsAt(ov, paper, key, side) -> the parts' tops placed by hand; boxesAt(ov, paper, key) ->
 //   the answer boxes given by hand; marksAt(ov, paper, key) -> the marks placed by hand; blanksAt(ov, paper, key) -> the
 //   pages whose foot's blank is answer space by hand; mergesAt(ov, paper) -> later question numbers merged into each key
 
@@ -49,7 +50,7 @@ type Override =
   | { kind: "principles"; types: string[]; why: string }
   | { kind: "key"; answer: string; why: string }
   | { kind: "content"; side?: "paper" | "scheme"; page: number; at: [number, number]; text: string; why: string }
-  | { kind: "top"; part: string; page: number; y: number; why: string }
+  | { kind: "top"; side?: "paper" | "scheme"; part: string; page: number; y: number; why: string }
   | { kind: "box"; page: number; at: [number, number]; why: string }
   | { kind: "mark"; page: number; at: [number, number]; why: string }
   | { kind: "blank"; page: number; why: string }
@@ -93,8 +94,8 @@ export function contentAt(ov: IndexOverrides, paper: string, key: string, side: 
   return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "content" && (o.side ?? "paper") === side ? [{ page: o.page, at: o.at, text: o.text }] : []));
 }
 
-export function topsAt(ov: IndexOverrides, paper: string, key: string): { part: string; page: number; y: number }[] {
-  return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "top" ? [{ part: o.part, page: o.page, y: o.y }] : []));
+export function topsAt(ov: IndexOverrides, paper: string, key: string, side: "paper" | "scheme"): { part: string; page: number; y: number }[] {
+  return (ov[paper]?.[key] ?? []).flatMap((o) => (o.kind === "top" && (o.side ?? "paper") === side ? [{ part: o.part, page: o.page, y: o.y }] : []));
 }
 
 export function boxesAt(ov: IndexOverrides, paper: string, key: string): { page: number; at: [number, number] }[] {

@@ -8,6 +8,7 @@ import { buildNames } from "../../pdf/names.ts";
 
 const indexed = (c: string, paper: string) => { const course = loadCourse(c); return indexPaper(course, paper, buildNames(course)); };
 const marks = (r: ReturnType<typeof indexed>, part: number, q: number) => r.facts.find((f) => f.part === part && f.q === q)!.parts.map((p) => [p.label, p.marks]);
+const rows = (c: string, paper: string, part: number, q: number) => indexed(c, paper).file.questions.find((e) => e.part === part && e.q === q)!.scheme!.rows;
 
 test("a rubric naming questions gives them alternatives, a capital under a two-digit number among them (Higher Environmental Science 2023 Q10)", () => {
   assert.deepEqual(marks(indexed("higher-environmental-science", "modern_2023"), 2, 10), [["A", 10], ["B", 10]]);
@@ -208,4 +209,32 @@ test("a heading over the next question's header is measured from its first line,
 test("a scheme's list of its parts' titles has no row labels: each part's row starts at its title printed again over its points (old AH Biology 2008 Q8)", () => {
   const rows = indexed("ah-biology", "old_ah_2008").file.questions.find((e) => e.part === 2 && e.q === 8)!.scheme!.rows;
   assert.ok(rows["B.i"]![0]!.rect[1] > 115 && rows["B.ii"]![0]!.rect[1] > 300 && rows["B.iii"]![0]!.rect[1] > 440, JSON.stringify(rows));
+});
+
+test("a scheme row keeps its last line, close over the next row's label with no rule between them (old AH Statistics 2006 Q1)", () => {
+  const { b, c } = rows("ah-statistics", "old_ah_2006", 1, 1);
+  assert.ok(b![0]!.rect[3] > 260 && c![0]!.rect[1] > 260, JSON.stringify({ b, c }));
+});
+
+test("a scheme row run on to a page no rule opens keeps its text there (old Higher Business Management 2007 P2 Q2)", { skip: !fs.existsSync(loadCourse("higher-business-management").pdf("old_higher_2007_paper")) }, () => {
+  const { d, e } = rows("higher-business-management", "old_higher_2007", 2, 2);
+  assert.deepEqual(d!.map((r) => r.page), [14, 15]);
+  assert.ok(e![0]!.rect[1] > 230, JSON.stringify(e));
+});
+
+test("a scheme's \"8.A\" is question 8's alternative A, and ends question 7 (Higher Environmental Science 2021 P2)", () => {
+  const pages = (q: number) => Object.entries(rows("higher-environmental-science", "modern_2021", 2, q)).map(([k, rs]) => [k, rs.map((r) => r.page)]);
+  assert.deepEqual(pages(7).at(-1), ["f", [26]]);
+  assert.deepEqual(pages(8), [["A", [27]], ["B", [28, 29]]]);
+  assert.deepEqual(pages(9), [["A", [30, 31, 32]], ["B", [33, 34, 35]]]);
+});
+
+test("a scheme row's top placed by hand ends the row over it there (old Higher Geography 2010 Q3)", { skip: !fs.existsSync(loadCourse("higher-geography").pdf("old_higher_2010_paper")) }, () => {
+  const { a, b } = rows("higher-geography", "old_higher_2010", 1, 3);
+  assert.deepEqual([a![0]!.rect[3], b![0]!.rect[1]], [385, 385]);
+});
+
+test("a scheme's row before its first part never ends through the last row of a table over it (old Higher Mathematics 2007 P1 Q7)", () => {
+  const { q, a } = rows("higher-mathematics", "old_higher_2007", 1, 7);
+  assert.ok(q![0]!.rect[3] === a![0]!.rect[1] && a![0]!.rect[1] < 86, JSON.stringify({ q, a }));
 });

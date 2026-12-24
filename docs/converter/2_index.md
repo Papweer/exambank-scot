@@ -437,7 +437,7 @@ none where most are upright, each read by `classifyLabel()`:
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item and a sub-sub-item |
 | bare "a", "ii" (schemes) | where the scheme's labels stand |
-| bare "A", "B", or a scheme's "1A", in a question naming them as alternatives (`alternativesOf()`) | an alternative, a top-level letter |
+| bare "A", "B", or a scheme's "1A" or "8.A", in a question naming them as alternatives (`alternativesOf()`) | an alternative, a top-level letter |
 
 A question's alternatives are answered one of the two (`isAlternative()`). A scheme lettering them "(a)" and "(b)" where
 the paper prints "A" and "B" names them in order. An alternative's own lettered parts are its text.
@@ -528,7 +528,10 @@ row.
 - A band above the first row is a row of its own, "q", unless thinner than `LEAD_MIN` and holding words: then the first
   row takes it.
 - A band at the top of a later page goes to the row running on, less a repeated header (`pastHeader()`).
-- A boundary moves up to the table's rule when text starts between rows, or above a line it would cut (`CUT`).
+- A row's region on a later page, with no rule between its top and the next row, is the next row's when a rule opens the
+  page's table over it.
+- A boundary moves up to the table's rule when text starts between rows. The boundary before the first part moves on up
+  over any line of text it would then cut (`CUT`).
 - A region of 0.5 pt or less, and a continuation of only furniture and rules, are dropped.
 
 **The head** (`settleHead()`): the header drawings nearest above the first row, clustered, grown to their rules and
@@ -777,7 +780,7 @@ its `why` (without one, or of another kind: `BAD_INPUT`):
 | `key` | `answer` | a multiple-choice answer the scheme prints as a picture |
 | `question` | `side?`, `page`, `at` | a question's number at a place |
 | `content` | `side?`, `page`, `at`, `text` | a phrase furniture took that is content; structure hands its glyphs back. One found nowhere fails the question |
-| `top` | `part`, `page`, `y` | where the part's region starts on that page, after settling |
+| `top` | `side?`, `part`, `page`, `y` | where the part's region starts on that page, or its scheme row (`"side": "scheme"`), after settling; the region over it ends there |
 | `box` | `page`, `at` | an empty box at `at` is answer space though it stops short of `EDGE` |
 | `mark` | `page`, `at` | the word at `at` is the paper's mark, printed off its column |
 | `blank` | `page` | the question's blank down to that page's foot is answer space, though unruled: room to draw in |

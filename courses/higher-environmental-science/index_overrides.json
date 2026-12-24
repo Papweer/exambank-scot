@@ -11,5 +11,33 @@
     "why": "Paper 2 prints \"10\" with no stop, a misprint: the number the reader needs is there, the stop is not"
    }
   ]
+ },
+ "modern_2017": {
+  "1_9": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 22,
+    "at": [
+     82.5,
+     82.2
+    ],
+    "label": "A",
+    "as": "letter",
+    "why": "the scheme prints the alternative as \"(A)\", its points lettered (a) and (b): the first point's label was read as the alternative's"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 24,
+    "at": [
+     82.5,
+     82.2
+    ],
+    "label": "B",
+    "as": "letter",
+    "why": "the scheme prints the alternative as \"(B)\": the \"(b) Storage\" of alternative A was read as its start"
+   }
+  ]
  }
 }

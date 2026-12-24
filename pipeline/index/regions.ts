@@ -1,8 +1,8 @@
 // Rules A and B at the index (docs/converter/2_index.md, "Settling the regions": the region adjustments, made
 // once where the regions are made): each question's pieces as they are converted.
 //   settlePaper(ix, q, parts) -> parts with the stem's and parts' regions settled
-//   handTops(parts, tops) -> parts with each part's top on a page placed by hand (index_overrides.json's "top"), the piece
-//     before it on that page ending there
+//   handTops(parts, tops, side) -> parts with each part's top on a page, or its scheme row's, placed by hand
+//     (index_overrides.json's "top"), the piece before it on that page ending there
 //   settleSchemes(ms, written) -> each written question's scheme area, boundaries between questions on one page kept
 //     to the table's rules; settleRows(ms, area, parts) -> parts with the scheme rows settled
 //   settleHead(ms, first) -> the header row over the question's first scheme row (a frame of its own), or null
@@ -13,9 +13,9 @@
 // row). A boundary between two parts moves up above a lone item just over it that touches the part below (2019's
 // outlined powers). The scheme side: a question's boundary with the next on one page moves up to the table's rule
 // above the next one's first line, when that line stands above its number; a row's boundary with the next moves up to
-// the rule over the next row's first lines, or with no rule above a line it would cut; a band above the first row is
-// a row of its own for the whole question ("q"), unless it is thinner than LEAD_MIN and holds words (the first row's
-// own line); a page's repeated table header is no part of a row run on.
+// the rule over the next row's first lines; a band above the first row is a row of its own for the whole question
+// ("q"), unless it is thinner than LEAD_MIN and holds words (the first row's own line); a page's repeated table header
+// is no part of a row run on.
 
 import { isSpace, strip } from "../core/chars.ts";
 import { Code, PipelineError } from "../core/errors.ts";
@@ -37,7 +37,7 @@ export const LONE = 14.0;           // pt: an item alone on its line this close 
 export const TOUCH = 6.0;           // pt: ... when the next part's ink reaches within this of its foot
 export const TALL = 20.0;           // pt: an item taller than this is no glyph (a rule, a figure)
 export const FRAME = 6.0;           // pt: the rule opening the table may lie this far above the band before a first part
-export const CUT = 1.5;             // pt: a glyph reaching this far across a boundary both ways is a line it cuts
+export const CUT = 1.5;             // pt: an item reaching this far across a boundary both ways is cut by it
 const HEAD_GAP = 3.0;        // pt: a scheme's header row ends this close above its first row, or anywhere above it
 const HEAD_JOIN = 4.0;       // pt: a header's drawings this close one under another are one header
 export const ROW_RULE = 0.4;        // of the page's width: a row's rule spans this much
@@ -148,16 +148,16 @@ function snapParts(ix: IxDoc, pieces: Piece[]): void {
 }
 
 /** a boundary between two scheme rows on a page moved up to the table's rule above it when text starts between them
- *  (a row's first lines set above its label), or, with no rule, above a line it would cut */
+ *  (a row's first lines set above its label); before the first part, over any line that would cut */
 function snapRows(ms: IxDoc, pieces: Piece[]): void {
   const regions = pieces.flatMap((p) => p.regions.map((r) => ({ p, r })));
   for (const a of regions) {
     for (const b of regions) {
       if (a.p === b.p || a.r.page !== b.r.page || Math.abs(a.r.rect[3] - b.r.rect[1]) > 0.5) continue;
       const yB = b.r.rect[1], pg = ms.doc.page(b.r.page), ys = rowRuleYs(pg), g = pg.glyphs;
-      // (a row run on to a ruled page is closed by a rule: a continuation with none between its top and the next row
-      // is the next row's top, its text that row's, old AH Chemistry 2013 Q13 (b)'s unacceptable answers)
-      if (ys.length && a.p.regions.indexOf(a.r) > 0 && !ys.some((y) => a.r.rect[1] + 2 < y && y < yB + 1)) {   // (a rule on the boundary closes it)
+      // (a row run on to a page its table's rule opens is closed by a rule: a continuation with none between its top and
+      // the next row is the next row's top, its text that row's, old AH Chemistry 2013 Q13 (b)'s unacceptable answers)
+      if (a.p.regions.indexOf(a.r) > 0 && ys.some((y) => y < a.r.rect[1] + 2) && !ys.some((y) => a.r.rect[1] + 2 < y && y < yB + 1)) {   // (a rule on the boundary closes it)
         b.r.rect = [b.r.rect[0], a.r.rect[1], b.r.rect[2], b.r.rect[3]]; a.r.rect = [a.r.rect[0], a.r.rect[1], a.r.rect[2], a.r.rect[1]];
         continue;
       }
@@ -168,20 +168,16 @@ function snapRows(ms: IxDoc, pieces: Piece[]): void {
                                                       // first part: the rule opening the table counts; never over the row's own label: N5 Engineering Science 2014 Q6's
                                                       // (a), a point under its rule, its row emptied by (b)'s boundary, no rule between them)
       const near = ys.filter((y) => Math.max(yB - SNAP, low) < y && y < yB), y = near.length ? Math.max(...near) : null;
-      let at: number | null = null;
-      const tops: number[] = [];
-      for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) tops.push(k);
-      const cutting = (yc: number) => tops.filter((k) => g.box[4 * k + 1]! < yc - CUT && g.box[4 * k + 3]! > yc + CUT   // (the tops of the
-        && b.r.rect[0] <= (g.box[4 * k]! + g.box[4 * k + 2]!) / 2 && (g.box[4 * k]! + g.box[4 * k + 2]!) / 2 <= b.r.rect[2]).map((k) => g.box[4 * k + 1]!);   //  glyphs it cuts)
-      if (y !== null && tops.some((k) => y < g.box[4 * k + 1]! && g.box[4 * k + 1]! < yB)) at = Math.max(r2(y - 2), a.r.rect[1]);
-      else if (y === null) {
-        const cut = cutting(yB);
-        if (cut.length && Math.min(...cut) - 1 > a.r.rect[1] + 2) at = r2(Math.min(...cut) - 1);
+      let starts = false;
+      for (let k = 0; y !== null && k < g.n && !starts; k++) starts = !isSpace(g.c[k]!) && y < g.box[4 * k + 1]! && g.box[4 * k + 1]! < yB;
+      if (y === null || !starts) continue;
+      let at = Math.max(r2(y - 2), a.r.rect[1]);
+      if (a.p.key === "q") {   // (the rule may close a table of the question's: never through that table's last row, old Higher Mathematics 2007's)
+        const cut = Array.from({ length: g.n }, (_, k) => boxAt(g.box, k)).filter((x, k) => !isSpace(g.c[k]!) && x[1] < at - CUT && x[3] > at + CUT);
+        const up = r2(Math.min(...cut.map((x) => x[1])) - 1);
+        if (cut.length && up > a.r.rect[1] + 2) at = up;
       }
-      if (at !== null) { a.r.rect = [a.r.rect[0], a.r.rect[1], a.r.rect[2], at]; b.r.rect = [b.r.rect[0], at, b.r.rect[2], b.r.rect[3]]; }
-      // (never across a line: a mark set a little above its row's label, old Higher Physics 2012 Q27 (b)(iii)(A)'s "2●")
-      const across = cutting(b.r.rect[1]);
-      if (across.length && Math.min(...across) - 1 > a.r.rect[1] + 2) { const up = r2(Math.min(...across) - 1); a.r.rect = [a.r.rect[0], a.r.rect[1], a.r.rect[2], up]; b.r.rect = [b.r.rect[0], up, b.r.rect[2], b.r.rect[3]]; }
+      a.r.rect = [a.r.rect[0], a.r.rect[1], a.r.rect[2], at]; b.r.rect = [b.r.rect[0], at, b.r.rect[2], b.r.rect[3]];
     }
   }
 }
@@ -220,9 +216,9 @@ export function settlePaper(ix: IxDoc, q: Question, parts: QuestionParts): Quest
   return { ...parts, stem: of.get("") ?? [], parts: parts.parts.map((p) => ({ ...p, regions: of.get(p.label) ?? p.regions })) };
 }
 
-export function handTops(parts: QuestionParts, tops: readonly { part: string; page: number; y: number }[]): QuestionParts {
+export function handTops(parts: QuestionParts, tops: readonly { part: string; page: number; y: number }[], side: "paper" | "scheme"): QuestionParts {
   if (!tops.length) return parts;
-  const pieces = [{ key: "", regions: copy(parts.stem) }, ...parts.parts.map((p) => ({ key: p.label, regions: copy(p.regions) }))];
+  const pieces = side === "scheme" ? [...parts.ms].map(([key, rs]) => ({ key, regions: copy(rs) })) : [{ key: "", regions: copy(parts.stem) }, ...parts.parts.map((p) => ({ key: p.label, regions: copy(p.regions) }))];
   for (const t of tops) {
     const own = pieces.find((p) => p.key === t.part)?.regions.find((r) => r.page === t.page);
     if (!own) throw new PipelineError(Code.BAD_INPUT, `index_overrides.json: no part ${t.part} on page ${t.page}`);
@@ -233,6 +229,7 @@ export function handTops(parts: QuestionParts, tops: readonly { part: string; pa
     own.rect = [own.rect[0], t.y, own.rect[2], own.rect[3]];
   }
   const of = new Map(pieces.map((p) => [p.key, p.regions]));
+  if (side === "scheme") return { ...parts, ms: of };
   return { ...parts, stem: of.get("")!, parts: parts.parts.map((p) => ({ ...p, regions: of.get(p.label)! })) };
 }
 

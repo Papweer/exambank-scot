@@ -8,5 +8,29 @@
     "why": "the paper prints 2; the scheme's row for (b) runs on into an alternative solution of (a) and (b) together, its Max mark 6"
    }
   ]
+ },
+ "old_ah_2006": {
+  "1_9": [
+   {
+    "kind": "top",
+    "side": "scheme",
+    "part": "c",
+    "page": 7,
+    "y": 664,
+    "why": "(c)'s row was started over the last line of (b)'s answer, whose tall fraction reaches down to (c)'s line"
+   }
+  ]
+ },
+ "old_ah_2008": {
+  "1_9": [
+   {
+    "kind": "top",
+    "side": "scheme",
+    "part": "b",
+    "page": 5,
+    "y": 248.1,
+    "why": "(b)'s row was started over (a)'s last line, the horizontal distance travelled, whose tall root reaches down to (b)'s line"
+   }
+  ]
  }
 }

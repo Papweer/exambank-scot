@@ -181,7 +181,8 @@ reads the marks. They are claimed first, so text never holds them.
   the number, or the two joined: one slot, form "Question #". Each page's reprint is a slot too. A number joined to a
   label ("10(a).") is both slots, form "#". Further down a top-level row, a line opening with the number and the row's
   own label is a heading of it. Not slots: a numbered list's "4. (a)", a reference to a part, a candidate's own "22a". A
-  code ("1.06") is the slot, form "1.##".
+  code ("1.06") is the slot, form "1.##". A word another part's region holds is never on the row's line,
+  and the marking principles hold no number.
 - **Labels:** as on the paper. On a row's first line, words after the number repeating ancestors' letters ("6 c iii")
   are those labels too.
 - **Marks:** `schemeMarks` per row, from the Max mark column. A whole-question row restating its parts gives each mark

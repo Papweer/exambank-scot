@@ -22,8 +22,8 @@ test("slots: a scheme's number set lower than its row's first line is its number
   assert.deepEqual(s.slots.filter((x) => x.kind === "num").map((x) => x.text), ["1."]);
 });
 
-test("slots: a scheme's number heads its row: a part's top word out in a column is no number (AH 2024 Q1 (b)'s power's 1, Higher 2026 Q4 (b)(i)'s 4)", () => {
-  for (const [c, id, n] of [["ah-mathematics", "modern_2024_p1_q1", "1"], ["higher-mathematics", "modern_2026_p1_q4", "4"]] as const) {
+test("slots: a scheme's number heads its row: a part's top word out in a column is no number (AH 2024 Q1 (b)'s power's 1, Higher 2026 Q4 (b)(i)'s 4), and nor is a word of the row over it (old Higher 2007 P2 Q2's triangle's 2)", () => {
+  for (const [c, id, n] of [["ah-mathematics", "modern_2024_p1_q1", "1"], ["higher-mathematics", "modern_2026_p1_q4", "4"], ["higher-mathematics", "old_higher_2007_p2_q2", "2"]] as const) {
     const s = claimSide(new QuestionContext(loadCourse(c), id, env), "ms");
     assert.ok(s.slots.filter((x) => x.kind === "num").every((x) => x.text.startsWith(n) && x.box[0] < 100), `${id}: ${JSON.stringify(s.slots.filter((x) => x.kind === "num"))}`);
   }
@@ -31,9 +31,9 @@ test("slots: a scheme's number heads its row: a part's top word out in a column 
 
 const msSlots = (c: string, id: string) => { const ctx = new QuestionContext(loadCourse(c), id, env); return slots(ctx, "ms", new Map(), ctx.spec().msPieces); };
 
-test("slots: a scheme's number is on its row's first line at its left, under a formula's limits, a mark set high or a direction over the table; a heading one document prints at one place for each of its papers is no furniture (old AH History 2014)", () => {
+test("slots: a scheme's number is on its row's first line at its left, under a formula's limits, a mark set high or a direction over the table; a heading one document prints at one place for each of its papers is no furniture (old AH History 2014); a marking principle's is none (AH History 2022's \"25 mark question\", Higher Politics 2022's \"1 mark\")", () => {
   for (const [c, id, n] of [["ah-mathematics", "modern_2018_p1_q12", "12."], ["higher-art-and-design", "modern_2019_p1_q1", "1."], ["higher-geography", "old_higher_2010_p1_q6", "Question 6:"],
-    ["ah-history", "old_ah_2014_p12_q2", "Question 2"]] as const) {
+    ["ah-history", "old_ah_2014_p12_q2", "Question 2"], ["ah-history", "modern_2022_p1_q25", "Question 25"], ["higher-politics", "modern_2022_p1_q1", "1."]] as const) {
     assert.deepEqual(msSlots(c, id).filter((x) => x.kind === "num").map((x) => x.text), [n], id);
   }
 });

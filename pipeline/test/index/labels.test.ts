@@ -18,6 +18,7 @@ test("label forms: (a), (ii), (a)(ii), (A), (I); a scheme's bare a and ii in its
   assert.equal(classifyLabel("a", 300, W, true), null);
   assert.deepEqual(classifyLabel("Ii", 90, W, true), [null, "ii"]);        // (old AH 2010's scheme)
   assert.equal(classifyLabel("(k)", 70, W, false), null);
+  assert.deepEqual(classifyLabel("8.A", 60, W, true, null, new Set("AB")), ["A", null]);   // (Higher Environmental Science 2021's)
 });
 
 test("a tree: letters, romans under them, capitals under the latest leaf, (a)(i) as one token", () => {

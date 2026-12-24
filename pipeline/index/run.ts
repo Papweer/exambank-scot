@@ -114,9 +114,9 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     const k = `${q.part}_${q.q}`, was = scheme.written.find((x) => x.part === q.part && x.q === q.q) ?? null;
     const w = was ? { ...was, regions: areas.get(k) ?? was.regions } : null;   // (its rows read in its settled area)
     let got = settlePaper(p.ix, q, readParts(p.ix, ms?.ix ?? null, q, w, overrides));   // (rules A and B: the regions as converted)
-    got = handTops(got, topsAt(indexOverrides(course), paper, k));   // (parts' tops placed by hand)
+    got = handTops(got, topsAt(indexOverrides(course), paper, k, "paper"), "paper");   // (parts' tops placed by hand)
     if (ms && w) {
-      got = settleRows(ms.ix, w.regions, got);
+      got = handTops(settleRows(ms.ix, w.regions, got), topsAt(indexOverrides(course), paper, k, "scheme"), "scheme");
       heads.set(k, settleHead(ms.ix, [...got.ms.values()].find((rs) => rs.length)?.[0] ?? areas.get(k)?.[0]));
     }
     parts.set(k, got);
