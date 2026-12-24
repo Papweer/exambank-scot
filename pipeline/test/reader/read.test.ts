@@ -7,7 +7,7 @@ import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
 import { layoutOf, type Layout } from "../../reader/layout.ts";
-import { readPaper } from "../../reader/paper.ts";
+import { readPaper, worth } from "../../reader/paper.ts";
 import { readByLayout } from "../../reader/read.ts";
 import { readScheme } from "../../reader/scheme.ts";
 
@@ -27,6 +27,7 @@ test("a passage and its questions: the lines leading into a question are its own
   assert.doesNotMatch(text("modern_2024_paper", q(1, 1).parts!.at(-1)!.regions), /Re-read/);
   assert.ok(file.questions.filter((x) => x.part === 1).every((x) => x.sources?.[0]?.n === "case"));
   assert.deepEqual(file.questions.filter((x) => x.part === 2).map((x) => [x.marks, x.answer_area?.length, x.unnumbered]), [[20, 4, true], [20, 4, true]]);
+  assert.deepEqual([q(1, 1).lines?.map((l) => [l.from, l.to]), q(1, 6).lines], [[[1, 8]], undefined]);
   for (const n of [1, 2, 4]) assert.match(text("modern_2024_ms", [q(1, n).scheme!.head!]), /Do not accept:/, `question ${n}`);
 });
 
@@ -52,6 +53,16 @@ test("a scheme row with no rule over it is a problem until index_overrides.json 
   assert.match(text("modern_2023_ms", rows["B.ii"]), /^(\(ii\) )?a\. have a social/);
 });
 
+test("a row whose own rule is missing doesn't take the rule of the row above (Higher Biology 2024 Q1(b))", () => {
+  const { course, doc } = opened("higher-biology"), layout = layoutOf(course, "current")!, { papers } = readPaper(doc("modern_2024_paper"), layout), ms = doc("modern_2024_ms");
+  const page = ms.page(3), without = page.rules.filter((r) => Math.abs(r.y1 - 159.5) > 1);
+  assert.equal(without.length, page.rules.length - 1);
+  page.rules = without;
+  const { problems, written } = readScheme(ms, layout, papers);
+  assert.match(problems.join("\n"), /page 4: the row of "\(ii\).*no rule[^]*question 1 of paper 2: no row for b\.ii[^]*b\.i is worth 1 and 1, the paper prints 1/);
+  assert.ok(written[0]!.rows.every((r) => r.regions.length));
+});
+
 test("sections, their parts and the sources over a question or one of its alternatives (N5 History 2022)", () => {
   const { read, text } = opened("n5-history"), { file, problems, q } = read("modern_2022");
   assert.deepEqual(problems, []);
@@ -70,4 +81,16 @@ test("a paper its definition doesn't describe stops with what differs (Higher Bi
   assert.match(problems((l) => { l.papers.pop(); }), /2 covers .* the definition 1 papers/);
   assert.match(problems((l) => { l.papers[1]!.marks = "MARK"; }), /question 1 has no marks[^]*are worth 0, the cover prints 95/);
   assert.match(problems((l) => { delete l.papers[1]!.either; }), /"OR" after question 9's text leads into no alternative/);
+  assert.equal(worth({ ...readPaper(ix, own).papers[1]!.questions[8]!, parts: [] }), 0);
+});
+
+test("a choice of questions is checked against the definition and the cover (Higher French 2024)", () => {
+  const { course, doc } = opened("higher-french"), ix = doc("modern_2024_paper"), own = layoutOf(course, "current")!;
+  const problems = (change: (l: Layout) => void) => { const l = structuredClone(own); change(l); return readPaper(ix, l).problems.join("\n"); };
+  assert.equal(problems(() => {}), "");
+  assert.match(problems((l) => { l.papers[1]!.cover = "Marks in all"; }), /1 covers .* the definition 2 papers/);
+  const second = Array.from({ length: ix.pages }, (_, p) => ix.page(p).words).flatMap((ws) => ws.filter((w, i) => ws[i - 1]?.text === "SCENARIO" && /^2:?$/.test(w.text)));
+  assert.ok(second.length);
+  for (const w of second) w.text = "Z";
+  assert.match(problems(() => {}), /paper 2, .*1 questions, the definition has 2/);
 });

@@ -37,17 +37,17 @@ const PASSAGE: ReadSource = { n: "case", part: null, regions: [] };
 
 /** each paper's pages and total: from its cover (a first page may print the total again) to its end line, the next cover
  *  or the last page */
-function covers(ix: IxDoc, d: PaperLayout): { first: number; last: number; total: number }[] {
+function covers(ix: IxDoc, papers: readonly PaperLayout[]): { first: number; last: number; total: number }[] {
   const found: { page: number; total: number }[] = [];
   for (let page = 0; page < ix.pages; page++) {
     if (found.at(-1)?.page === page - 1) continue;
-    const line = contentLines(ix, page).find((l) => begins(l.all, d.cover)), total = line && /\d+/.exec(line.allText);
+    const { cover } = papers[found.length] ?? papers.at(-1)!, line = contentLines(ix, page).find((l) => begins(l.all, cover)), total = line && /\d+/.exec(line.allText);
     if (total) found.push({ page, total: Number(total[0]) });
   }
   return found.map((c, i) => {
     let last = c.page;
-    const next = found[i + 1]?.page ?? ix.pages;
-    while (last < next - 1 && !ix.furnitureText(last).includes(d.end.toUpperCase())) last++;
+    const next = found[i + 1]?.page ?? ix.pages, { end } = papers[i] ?? papers.at(-1)!;
+    while (last < next - 1 && !ix.furnitureText(last).includes(end.toUpperCase())) last++;
     return { first: c.page + 1, last, total: c.total };
   });
 }
@@ -59,8 +59,8 @@ function marksHeads(ix: IxDoc, word: string): (Box | null)[] {
 }
 
 export function readPaper(ix: IxDoc, layout: Layout): { papers: ReadPaper[]; problems: string[] } {
-  const spans = covers(ix, layout.papers[0]!), problems: string[] = [];
-  if (spans.length !== layout.papers.length) return { papers: [], problems: [`the paper has ${spans.length} covers with "${layout.papers[0]!.cover}", the definition ${layout.papers.length} papers`] };
+  const spans = covers(ix, layout.papers), problems: string[] = [];
+  if (spans.length !== layout.papers.length) return { papers: [], problems: [`the paper has ${spans.length} covers with "${[...new Set(layout.papers.map((d) => d.cover))].join('" or "')}", the definition ${layout.papers.length} papers`] };
   return { papers: layout.papers.map((d, i) => readOne(ix, d, i + 1, spans[i]!, problems)), problems };
 }
 
@@ -68,7 +68,7 @@ const sum = (ns: readonly (number | null)[]) => ns.reduce<number>((s, n) => s + 
 /** a question's marks: its parts' added up, or of alternatives the most one is worth */
 export function worth(q: ReadQuestion): number {
   const tops = q.parts.filter((p) => !p.parent).map((t) => sum([t.marks, ...q.parts.filter((p) => p.parent === t.label).map((p) => p.marks)]));
-  return (q.marks ?? 0) + (q.alternatives ? Math.max(...tops) : sum(tops));
+  return (q.marks ?? 0) + (q.alternatives ? Math.max(0, ...tops) : sum(tops));
 }
 
 function readOne(ix: IxDoc, d: PaperLayout, part: number, span: { first: number; last: number; total: number }, problems: string[]): ReadPaper {
@@ -206,12 +206,15 @@ function readOne(ix: IxDoc, d: PaperLayout, part: number, span: { first: number;
   for (const s of sources) if (s !== PASSAGE) s.regions = held.get(`${sources.indexOf(s)}`) ?? [];
   const passage = held.get(`${sources.indexOf(PASSAGE)}`) ?? [];
   if (d.mcq) for (const x of questions) x.marks = 1;
-  if (!groups.length && d.choose) for (const x of questions) if (!worth(x)) x.marks = span.total;
+  const share = !d.groups && d.choose ? span.total / d.choose : null;
+  if (share) for (const x of questions) if (!worth(x)) x.marks = share;
 
   for (const x of questions) if (!worth(x)) say(x.page, `question ${x.q} has no marks`);
   if (d.mcq && questions.length !== d.mcq) say(span.first, `${questions.length} multiple-choice questions, the definition has ${d.mcq}`);
+  if (d.questions && questions.length !== d.questions) say(span.first, `${questions.length} questions, the definition has ${d.questions}`);
   for (const g of groups) { const got = sum(g.questions.map(worth)); if (got !== g.marks) say(g.questions[0]?.page ?? span.first, `the questions of "${g.title}" are worth ${got}, its section prints ${g.marks}`); }
-  const all = groups.length ? sum([...new Map(groups.map((g) => [g.section, g.marks])).values()]) : d.choose ? span.total : sum(questions.map(worth));
-  if (all !== span.total) say(span.first, `the questions are worth ${all}, the cover prints ${span.total}`);
+  if (share) for (const x of questions) if (worth(x) !== share) say(x.page, `question ${x.q} is worth ${worth(x)}, the cover gives each ${share}`);
+  const all = groups.length ? sum([...new Map(groups.map((g) => [g.section, g.marks])).values()]) : sum(questions.map(worth));
+  if (!share && all !== span.total) say(span.first, `the questions are worth ${all}, the cover prints ${span.total}`);
   return { part, layout: d, first: pieces[0]?.page ?? span.first, last, total: span.total, questions, groups, passage, answers };
 }

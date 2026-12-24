@@ -18,14 +18,15 @@ test("a printed first label counts on to the rest of its kind", () => {
 test("a definition holds only what differs: each paper over the shared layout, the series over the course's own entry", () => {
   const l = filled(shared, { papers: [{ mcq: 25 }, { question: "SCENARIO 1" }] }, { scheme: { subheader: "Do not accept:" } });
   assert.deepEqual(l.papers.map((p) => [p.question, p.mcq, p.end]), [["1.", 25, "[END OF QUESTION PAPER]"], ["SCENARIO 1", undefined, "[END OF QUESTION PAPER]"]]);
-  assert.deepEqual([l.scheme.subheader, l.scheme.rows], ["Do not accept:", "rules"]);
+  assert.deepEqual([l.scheme.subheader, l.scheme.end], ["Do not accept:", "[END OF MARKING INSTRUCTIONS]"]);
 });
 
 test("a setting misspelt, of the wrong kind or missing stops the reader, named", () => {
   const refused = (own: Record<string, unknown>, what: RegExp) => assert.throws(() => filled(shared, own), what);
   refused({ papers: [{ mqc: 25 }] }, /paper 1: no setting "mqc"/);
   refused({ papers: [{}, { mcq: "25" }] }, /paper 2: "mcq" can't be "25"/);
-  refused({ papers: [{ after_mark: "outdent" }] }, /"after_mark" can't be/);
+  refused({ papers: [{ scheme: "some" }] }, /"scheme" can't be/);
+  refused({ papers: [{ choose: 1 }] }, /"choose" needs "groups" or "questions"/);
   refused({ papers: [{ groups: "Part A" }] }, /"groups" needs "sections"/);
   refused({}, /no "papers"/);
 });

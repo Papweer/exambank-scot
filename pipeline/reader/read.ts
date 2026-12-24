@@ -7,6 +7,7 @@ import { median } from "../core/stats.ts";
 import { ixDoc, wordsIn, type IxDoc } from "../index/doc.ts";
 import type { QuestionFacts } from "../index/facts.ts";
 import { heldBoxes, unheld } from "../index/held.ts";
+import { readLines } from "../index/lines.ts";
 import type { QuestionParts } from "../index/parts.ts";
 import type { Choice, Question } from "../index/questions.ts";
 import { indexOverrides, topsAt } from "../index/overrides.ts";
@@ -54,12 +55,15 @@ export function readByLayout(course: Course, paper: string, names: NameTable): {
       ms: new Map(rows.map((r) => [r.label || "q", r.regions])), msLab: new Map(rows.flatMap((r) => (r.lab ? [[r.label, r.lab] as const] : []))),
     });
   }
+  const lines = readLines(ix, null, questions, parts, [], new Set()), supp = sources.includes(`${paper}_supp`) ? `${paper}_supp` : null;
+  problems.push(...lines.problems);
+  if (supp) problems.push(`${supp}: this reader doesn't read supplementary sheets`);
   const numbered = papers.filter((p) => NUMBERED.test(p.layout.question)).flatMap((p) => p.questions), first = numbered[0]?.number;
   const xs = ([0, 1] as const).flatMap((side) => { const at = numbered.filter((q) => q.page % 2 === side).map((q) => q.number.box[0]); return at.length ? [[side, median(at)] as const] : []; });
   const file = indexFile({
-    paper, ms: msName, supp: sources.includes(`${paper}_supp`) ? `${paper}_supp` : null, questions, choices: papers.flatMap(choicesOf), key: scheme.key,
+    paper, ms: msName, supp, questions, choices: papers.flatMap(choicesOf), key: scheme.key,
     numbers: first ? { face: lookOf(first.family) ?? first.family, bold: first.bold, x: Object.fromEntries(xs) } : null,
-    schemes: scheme.written.map((s) => ({ part: s.part, q: s.q, page: s.regions[0]!.page, y: s.regions[0]!.rect[1], regions: s.regions, head: s.head, ruled: true })), parts, facts, sheets: [], credits: {},
+    schemes: scheme.written.filter((s) => s.regions.length).map((s) => ({ part: s.part, q: s.q, page: s.regions[0]!.page, y: s.regions[0]!.rect[1], regions: s.regions, head: s.head, ruled: true })), parts, facts, lines: lines.refs, sheets: [], credits: {},
   });
   for (const [doc, side] of [[ix, "paper"], [ms, "ms"]] as const) {
     if (!doc) continue;

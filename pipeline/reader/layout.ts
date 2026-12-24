@@ -16,14 +16,13 @@ export interface PaperLayout {
   question: string;                 // the first question's number
   parts: string[];                  // the first part's label, then the first sub-part's
   marks: string;                    // the heading over the marks column
-  after_mark: "indent";             // what follows a part's mark: text at its indent is its own, text further left leads into the next
-  or: "above";                      // a line "OR" belongs to the part above it
   end: string;                      // the paper's last line
   mcq?: number;                     // so many multiple-choice questions
   either?: string[];                // bold labels of alternatives
   passage_to?: string;              // the pages before this line are the passage every question reads
   sections?: string; groups?: string;   // the first section's heading, the first group's inside it
   choose?: number;                  // so many groups of each section answered, or so many questions where there are none
+  questions?: number;               // so many questions to choose from, where there are no groups
   sources?: string;                 // the first source's heading, over the question that uses it
   answers?: string;                 // the heading of the answer pages after the questions
   scheme?: "none";                  // the scheme has no rows for these questions
@@ -32,7 +31,6 @@ export interface SchemeLayout {
   key: string[];                    // the titles of the multiple-choice key's columns
   header: string[];                 // the header row's first title, and its marks column's
   subheader?: string;               // a second header row
-  rows: "rules";                    // a row starts at the table's rule
   end: string;
 }
 export interface Layout { papers: PaperLayout[]; scheme: SchemeLayout }
@@ -44,10 +42,10 @@ const label: Check = (v) => text(v) && COUNTER.test(v as string), labels: Check 
 const only = (...words: string[]): Check => (v) => words.includes(v as string);
 const COUNTER = /^(|.*[^\p{L}\p{Nd}])(1|A|a|i)([^\p{L}\p{Nd}]*)$/u;   // (a label and the counter that ends it)
 const PAPER: Fields = {
-  cover: [text, true], question: [label, true], parts: [labels, true], marks: [text, true], after_mark: [only("indent"), true], or: [only("above"), true], end: [text, true],
-  mcq: [count], either: [texts], passage_to: [text], sections: [label], groups: [label], choose: [count], sources: [label], answers: [text], scheme: [only("none")],
+  cover: [text, true], question: [label, true], parts: [labels, true], marks: [text, true], end: [text, true],
+  mcq: [count], either: [texts], passage_to: [text], sections: [label], groups: [label], choose: [count], questions: [count], sources: [label], answers: [text], scheme: [only("none")],
 };
-const SCHEME: Fields = { key: [texts, true], header: [(v) => texts(v) && (v as string[]).length === 2, true], subheader: [text], rows: [only("rules"), true], end: [text, true] };
+const SCHEME: Fields = { key: [texts, true], header: [(v) => texts(v) && (v as string[]).length === 2, true], subheader: [text], end: [text, true] };
 const ENTRY: Fields = { layout: [text], papers: [(v) => Array.isArray(v) && v.length > 0, true], scheme: [(v) => typeof v === "object" && v !== null] };
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
@@ -80,6 +78,7 @@ export function filled(shared: { paper: Entry; scheme: Entry }, own: Entry, all:
     papers: entry.papers.map((p, i) => {
       const paper = checked<PaperLayout>(`${where}, paper ${i + 1}`, { ...shared.paper, ...p }, PAPER);
       if (paper.groups && !paper.sections) throw bad(`${where}, paper ${i + 1}`, `"groups" needs "sections"`);
+      if (paper.choose && !paper.groups && !paper.questions) throw bad(`${where}, paper ${i + 1}`, `"choose" needs "groups" or "questions"`);
       return paper;
     }),
     scheme: checked<SchemeLayout>(`${where}, scheme`, { ...shared.scheme, ...both }, SCHEME),

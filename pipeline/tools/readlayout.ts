@@ -17,7 +17,7 @@ for (const id of positionals) {
   const course = loadCourse(id);
   if (values.show) { console.log(JSON.stringify(layoutOf(course, values.show), null, 2)); continue; }
   const names = buildNames(course), papers = course.papers().filter((p) => (!values.paper || p === values.paper) && layoutOf(course, course.series(`${p}_paper`).id));
-  if (!papers.length) console.log(`${id}: no paper with a layout definition`);
+  if (!papers.length) { console.log(`${id}: no ${values.paper ? `paper "${values.paper}"` : "paper"} with a layout definition`); if (values.paper) process.exitCode = 1; }
   for (const paper of papers) {
     const { file, problems } = readByLayout(course, paper, names)!;
     console.log([`${id} ${paper}: ${file.questions.length} questions, ${problems.length || "no"} problems`, ...problems.map((p) => `  ${p}`)].join("\n"));

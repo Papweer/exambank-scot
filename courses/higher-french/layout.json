@@ -1,3 +1,3 @@
 {
-  "current": {"layout": "current", "papers": [{"passage_to": "Questions"}, {"question": "SCENARIO 1", "choose": 1, "answers": "ANSWER SPACE", "scheme": "none"}], "scheme": {"subheader": "Do not accept:"}}
+  "current": {"layout": "current", "papers": [{"passage_to": "Questions"}, {"question": "SCENARIO 1", "choose": 1, "questions": 2, "answers": "ANSWER SPACE", "scheme": "none"}], "scheme": {"subheader": "Do not accept:"}}
 }

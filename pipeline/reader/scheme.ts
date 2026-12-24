@@ -68,7 +68,8 @@ export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper
         opened = label = found;
       }
       if (opened === undefined) continue;
-      const rule = rules.findLast((r) => r.y1 <= l.y + LINE && r.y1 > l.y - ROW), hand = tops(`${asked[at]!.part}_${of.q}`).find((t) => t.page === page && t.part === opened?.label);
+      const above = starts.at(-1), from = Math.max(l.y - ROW, above?.page === page ? above.y : 0);   // (the row above's rule isn't this one's)
+      const rule = rules.findLast((r) => r.y1 <= l.y + LINE && r.y1 > from), hand = tops(`${asked[at]!.part}_${of.q}`).find((t) => t.page === page && t.part === opened?.label);
       if (!rule && !hand) { say(page, `the row of "${l.text.slice(0, 40)}" has no rule over it`); continue; }
       const word = opened && l.words.find((w) => bare(w.text) === bare(opened!.text));
       starts.push({ page, y: hand?.y ?? rule!.y1 + RULE, at, row: { label: opened?.label ?? "", lab: word ? { page, rect: word.box, text: word.text } : null, marks: [], regions: [], placed: !!hand } });
@@ -90,6 +91,7 @@ export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper
     const own = starts.filter((s) => s.at === i), rows = own.map((s) => ({ ...s.row, regions: each.get(`${i} ${s.row.label}`) ?? [] })), where = `scheme, question ${q.q}${papers.length > 1 ? ` of paper ${part}` : ""}`;
     if (!own.length) { problems.push(`${where}: no row`); return []; }
     for (const p of q.parts) if (!rows.some((r) => r.label === p.label) && !q.parts.some((s) => s.parent === p.label)) problems.push(`${where}: no row for ${p.label}`);
+    for (const r of rows) if (!r.regions.length) problems.push(`${where}: ${r.label || "its row"} has no region`);
     if (new Set(rows.map((r) => r.label)).size !== rows.length) problems.push(`${where}: a part has two rows`);
     if (!rows.some((r) => r.marks.length)) problems.push(`${where}: its rows print no mark`);
     for (const t of tops(`${part}_${q.q}`)) if (!rows.some((r) => r.placed && r.label === t.part)) problems.push(`${where}: no row for ${t.part} on page ${t.page + 1}, where index_overrides.json puts it`);
@@ -97,7 +99,7 @@ export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper
     for (const [k, r] of rows.entries()) {
       let marks = r.marks.length ? printed(r) : null;
       for (const s of rows.slice(k + 1)) { if (marks === null || !s.placed || s.marks.length) break; marks += printed(s) ?? 0; }   // (one mark for both)
-      if (marks !== null && r.marks[0] !== marks) problems.push(`${where}: ${r.label || "its row"} is worth ${r.marks[0]}, the paper prints ${marks}`);
+      if (marks !== null && (r.marks.length > 1 || r.marks[0] !== marks)) problems.push(`${where}: ${r.label || "its row"} is worth ${r.marks.join(" and ")}, the paper prints ${marks}`);
     }
     return [{ part, q: q.q, regions: whole.get(`${i}`) ?? [], head: tables.get(own[0]!.page)?.head ?? null, rows }];
   });

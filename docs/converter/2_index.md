@@ -830,14 +830,13 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 | `question` | the first question's number |
 | `parts` | the first part's label, then the first sub-part's |
 | `marks` | the heading over the marks column |
-| `after_mark` | `"indent"`: after a part's mark, text at the part's indent is its own, and text further left leads into the next label |
-| `or` | `"above"`: a line "OR" belongs to the part above it |
 | `end` | the paper's last line; without one, the paper runs to the next cover or the last page |
 | `mcq` | every question is multiple choice, and there are this many |
 | `either` | the bold labels of alternatives, read in a question that says "either A or B" |
 | `passage_to` | the pages before this line are a passage that every question reads |
 | `sections`, `groups` | the first section's heading, which prints its marks, and the first heading inside a section |
 | `choose` | how many groups of each section are answered, or how many questions where there are no groups |
+| `questions` | how many questions there are to choose from; `choose` needs it where there are no groups |
 | `sources` | the first source's heading, printed over the question that uses it |
 | `answers` | the heading of the answer pages after the questions |
 | `scheme` | `"none"`: the scheme has no rows for this paper's questions |
@@ -847,7 +846,6 @@ one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts 
 | `key` | the titles of the multiple-choice key's columns |
 | `header` | the header row's first title, and its marks column's |
 | `subheader` | the text of a second header row |
-| `rows` | `"rules"`: a row starts at the table's rule |
 | `end` | the scheme's last line |
 
 `layoutOf()` fills an entry in and stops on an unknown setting, a value of the wrong kind or a missing one
@@ -873,26 +871,30 @@ same format, and a list of problems. A file with problems isn't to be used. `pip
   owner's, moved off any glyph, drawing or picture it would cut.
 - **Lines that lead in.** Lines after a part's mark that stand further left than its text wait for the next label, and
   start its region (Higher Biology 2024 Q2(b)'s "The diagrams show…"). A line further left than the question's text
-  goes to the next question (Higher French's "Re-read lines 6–13.").
+  goes to the next question (Higher French's "Re-read lines 6–13."). A line "OR" stays with the part above it.
 - **The marks column** is the one under the page's own heading. A page without the heading uses that of another page on
   its side of the sheet.
-- **Scheme rows** start at the full-width rule over their label. Where the scheme prints no rule, a `top` override
+- **Scheme rows** start at the full-width rule between their label and the row above's. Where the scheme prints no rule, a `top` override
   ([Overrides](#overrides)) places the row. When a row placed that way prints no mark, the mark above it is for both
   (Higher Biology 2023 Q15's one mark of 9 for (i) and (ii)).
 
 The reader reports these as problems:
 
 - a number or label out of order, or an "OR" or a lead-in line that no label follows
-- a count of covers, multiple-choice questions or key answers that isn't the definition's
-- a question with no marks, and marks that don't add up to a section's or a cover's total
-- a scheme row with no rule over it, a part with no row or with two, and a question whose rows print no mark
-- a scheme row's mark that differs from the paper's; a row that prints none is accepted when another of its question's
-  rows does
+- a count of covers, multiple-choice questions, questions to choose from or key answers that isn't the definition's
+- a question with no marks, marks that don't add up to a section's or a cover's total, and a question to choose that
+  isn't worth its share of the cover's total
+- a scheme row with no rule over it or no region, a part with no row or with two, and a question whose rows print no mark
+- a scheme row's mark that differs from the paper's, or a row that prints two; a row that prints none is accepted when
+  another of its question's rows does
 - a printed line in no region, on the pages that hold questions or scheme rows
+- a [line reference](#line-references) that `readLines()` can't place
+- a supplementary sheet, which it doesn't read
 - a scheme's `top` override that places no row, and any `label`, `marks`, `question`, `key` or `merge` override or
   paper's `top`, which it doesn't apply
 
-It doesn't read supplementary sheets, maps, credits or marking principles.
+It doesn't read maps, credits or marking principles either, and doesn't report them: a file with no problems can still
+lack them.
 
 ## Checking the regions
 
