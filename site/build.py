@@ -870,7 +870,7 @@ def write_app(courses, out):
             name = f"{stem}.{version(data)}.{kind}"                         #  from before a deploy finds them gone, app.js
             (out / name).write_bytes(data)                                  #  siteUpdated)
             parts[part][kind] = f"{name}?v={version(data)}"
-    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "donate": DONATE, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT}, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+    site = {"name": NAME, "domain": DOMAIN, "contact": CONTACT, "issues": ISSUES, "maker": MAKER, "donate": DONATE, "logo": LOGO, "courses": courses, "start": {"heading": ROOT_HEADING, "text": ROOT_TEXT},
             "parts": parts,                                                                  # (the builder's and the editor's {js, css})
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "typed": typed,                                                                  # (what is typed in Urdu or Chinese: ui.js typedFaces)
@@ -880,7 +880,9 @@ def write_app(courses, out):
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
-    js = minified("\n".join([f"const SITE = {json.dumps(without_notes(site), ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
+    # (the metrics as they are: "_" is a character there, not a note)
+    site = {**without_notes(site), "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text())}
+    js = minified("\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
                               *((SITE / "js" / f).read_text() for f in SCRIPTS)])).encode()
     css = "\n".join([*faces, *ui_faces, *(css_without_comments((SITE / "css" / f).read_text()) for f in STYLES)]).encode()
     names = []

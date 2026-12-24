@@ -37,6 +37,3 @@
 - Rare Chinese characters, such as 觼 and 鑤, are in neither of the site's Chinese fonts, so they draw in the device's
   own. About 40 of them are in the standard sets (GB 2312 and Big5's first level).
 - Characters no face holds draw in a browser's fallback font: [reading.md](reading.md#characters-and-fonts).
-- What follows an answer line typed as underscores can draw over it, and a justified one starts too far right (28
-  questions: old Higher Biology 2009 P2 Q10, N5 Computing Science 2023 Q19). `without_notes()` in `site/build.py` drops
-  "_" from the fonts' widths as if it were a note.
