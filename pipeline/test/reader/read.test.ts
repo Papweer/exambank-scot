@@ -9,6 +9,7 @@ import { loadDoc } from "../../pdf/page.ts";
 import { layoutOf, type Layout } from "../../reader/layout.ts";
 import { readPaper } from "../../reader/paper.ts";
 import { readByLayout } from "../../reader/read.ts";
+import { readScheme } from "../../reader/scheme.ts";
 
 function opened(id: string) {
   const course = loadCourse(id), names = buildNames(course), doc = (source: string) => { const d = loadDoc(course, source, names); return ixDoc(d, docMeasures(d, names)); };
@@ -39,8 +40,16 @@ test("multiple choice, alternatives and a diagram's letters (Higher Biology 2020
   assert.equal(labels(b.q(2, 1)), "a 1, b -, b.i 1, b.ii 1, b.iii 1, c -, c.i 2, c.ii 1, d 1");
 });
 
-test("a scheme row with no rule over it is a problem, not a guess (Higher Biology 2023 Q15)", () => {
-  assert.ok(opened("higher-biology").read("modern_2023").problems.some((p) => /page 20: the row of "\(ii\).*no rule/.test(p)));
+test("a scheme row with no rule over it is a problem until index_overrides.json places it (Higher Biology 2023 Q15)", () => {
+  const { course, doc, read, text } = opened("higher-biology"), layout = layoutOf(course, "current")!, { papers } = readPaper(doc("modern_2023_paper"), layout);
+  const problems = (tops?: { part: string; page: number; y: number }[]) => readScheme(doc("modern_2023_ms"), layout, papers, (key) => (key === "2_15" ? tops ?? [] : [])).problems.join("\n");
+  assert.match(problems(), /page 20: the row of "\(ii\).*no rule/);
+  assert.match(problems([{ part: "A.ii", page: 18, y: 322.9 }]), /no row for A\.ii on page 19, where index_overrides\.json puts it/);
+  const got = read("modern_2023"), rows = got.q(2, 15).scheme!.rows!;
+  assert.deepEqual(got.problems, []);
+  assert.match(text("modern_2023_ms", rows["A.i"]), /\(maximum 3\)$/);
+  assert.match(text("modern_2023_ms", rows["A.ii"]), /^a\. cross breeding is breeding/);
+  assert.match(text("modern_2023_ms", rows["B.ii"]), /^(\(ii\) )?a\. have a social/);
 });
 
 test("sections, their parts and the sources over a question or one of its alternatives (N5 History 2022)", () => {

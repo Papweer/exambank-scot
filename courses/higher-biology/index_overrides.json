@@ -18,6 +18,26 @@
    }
   ]
  },
+ "modern_2023": {
+  "2_15": [
+   {
+    "kind": "top",
+    "side": "scheme",
+    "part": "A.ii",
+    "page": 19,
+    "y": 322.9,
+    "why": "The scheme prints no line between (i) and (ii), and \"(ii)\" stands level with its first point's second line: \"a. cross breeding is breeding\" is (ii)'s."
+   },
+   {
+    "kind": "top",
+    "side": "scheme",
+    "part": "B.ii",
+    "page": 20,
+    "y": 399.52,
+    "why": "The scheme prints no line between (i) and (ii)."
+   }
+  ]
+ },
  "old_higher_2007": {
   "3_1": [
    {

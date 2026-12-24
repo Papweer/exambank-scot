@@ -1,6 +1,6 @@
 // A marking scheme read by its layout definition (docs/converter/2_index.md, "The layout reader"), against the questions
 // its paper was read to have.
-//   readScheme(ms, layout, papers) -> { key, written, problems }
+//   readScheme(ms, layout, papers, tops) -> { key, written, problems }; tops: a question's rows placed by hand
 
 import type { Box } from "../core/geom.ts";
 import type { IxDoc, IxPage, IxWord } from "../index/doc.ts";
@@ -9,7 +9,7 @@ import { begins, contentLines, cut, footOf, type TextLine } from "./cut.ts";
 import type { Layout, SchemeLayout } from "./layout.ts";
 import { worth, type ReadLabel, type ReadPaper, type ReadQuestion } from "./paper.ts";
 
-export interface SchemeRow { label: string; lab: { page: number; rect: Box; text: string } | null; marks: number[]; regions: Region[] }
+export interface SchemeRow { label: string; lab: { page: number; rect: Box; text: string } | null; marks: number[]; regions: Region[]; placed: boolean }   // (placed: by hand, where no rule is printed)
 export interface ReadScheme { part: number; q: number; regions: Region[]; head: Region | null; rows: SchemeRow[] }
 
 interface Table { head: Region; foot: number }
@@ -35,7 +35,7 @@ function tableOn(ms: IxDoc, page: number, d: SchemeLayout, lines: readonly TextL
   return { head: { page, rect: [across.x0, bands[i]!, across.x1, foot] }, foot: foot + RULE };
 }
 
-export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper[]): { key: [number, string][]; written: ReadScheme[]; problems: string[] } {
+export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper[], tops: (key: string) => { part: string; page: number; y: number }[] = () => []): { key: [number, string][]; written: ReadScheme[]; problems: string[] } {
   const d = layout.scheme, key: [number, string][] = [], problems: string[] = [], say = (page: number, what: string) => { problems.push(`scheme, page ${page + 1}: ${what}`); };
   const choices = papers.filter((p) => p.layout.mcq).flatMap((p) => p.questions), asked = papers.filter((p) => !p.layout.mcq && p.layout.scheme !== "none").flatMap((p) => p.questions.map((q) => ({ part: p.part, q })));
   const tables = new Map<number, Table>(), starts: { page: number; y: number; at: number; row: SchemeRow }[] = [], columns = ms.maxColumns();
@@ -68,10 +68,10 @@ export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper
         opened = label = found;
       }
       if (opened === undefined) continue;
-      const rule = rules.findLast((r) => r.y1 <= l.y + LINE && r.y1 > l.y - ROW);
-      if (!rule) { say(page, `the row of "${l.text.slice(0, 40)}" has no rule over it`); continue; }
+      const rule = rules.findLast((r) => r.y1 <= l.y + LINE && r.y1 > l.y - ROW), hand = tops(`${asked[at]!.part}_${of.q}`).find((t) => t.page === page && t.part === opened?.label);
+      if (!rule && !hand) { say(page, `the row of "${l.text.slice(0, 40)}" has no rule over it`); continue; }
       const word = opened && l.words.find((w) => bare(w.text) === bare(opened!.text));
-      starts.push({ page, y: rule.y1 + RULE, at, row: { label: opened?.label ?? "", lab: word ? { page, rect: word.box, text: word.text } : null, marks: [], regions: [] } });
+      starts.push({ page, y: hand?.y ?? rule!.y1 + RULE, at, row: { label: opened?.label ?? "", lab: word ? { page, rect: word.box, text: word.text } : null, marks: [], regions: [], placed: !!hand } });
     }
     if (stop && starts.length) end = { page, y: stop.y - LINE };
   }
@@ -92,8 +92,11 @@ export function readScheme(ms: IxDoc, layout: Layout, papers: readonly ReadPaper
     for (const p of q.parts) if (!rows.some((r) => r.label === p.label) && !q.parts.some((s) => s.parent === p.label)) problems.push(`${where}: no row for ${p.label}`);
     if (new Set(rows.map((r) => r.label)).size !== rows.length) problems.push(`${where}: a part has two rows`);
     if (!rows.some((r) => r.marks.length)) problems.push(`${where}: its rows print no mark`);
-    for (const r of rows) {
-      const marks = !r.marks.length ? null : r.label ? q.parts.find((p) => p.label === r.label)!.marks : q.parts.length ? null : worth(q);
+    for (const t of tops(`${part}_${q.q}`)) if (!rows.some((r) => r.placed && r.label === t.part)) problems.push(`${where}: no row for ${t.part} on page ${t.page + 1}, where index_overrides.json puts it`);
+    const printed = (r: SchemeRow) => (r.label ? q.parts.find((p) => p.label === r.label)!.marks : q.parts.length ? null : worth(q));
+    for (const [k, r] of rows.entries()) {
+      let marks = r.marks.length ? printed(r) : null;
+      for (const s of rows.slice(k + 1)) { if (marks === null || !s.placed || s.marks.length) break; marks += printed(s) ?? 0; }   // (one mark for both)
       if (marks !== null && r.marks[0] !== marks) problems.push(`${where}: ${r.label || "its row"} is worth ${r.marks[0]}, the paper prints ${marks}`);
     }
     return [{ part, q: q.q, regions: whole.get(`${i}`) ?? [], head: tables.get(own[0]!.page)?.head ?? null, rows }];

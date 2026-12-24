@@ -876,7 +876,9 @@ same format, and a list of problems. A file with problems isn't to be used. `pip
   goes to the next question (Higher French's "Re-read lines 6–13.").
 - **The marks column** is the one under the page's own heading. A page without the heading uses that of another page on
   its side of the sheet.
-- **Scheme rows** start at the full-width rule over their label.
+- **Scheme rows** start at the full-width rule over their label. Where the scheme prints no rule, a `top` override
+  ([Overrides](#overrides)) places the row. When a row placed that way prints no mark, the mark above it is for both
+  (Higher Biology 2023 Q15's one mark of 9 for (i) and (ii)).
 
 The reader reports these as problems:
 
@@ -887,8 +889,10 @@ The reader reports these as problems:
 - a scheme row's mark that differs from the paper's; a row that prints none is accepted when another of its question's
   rows does
 - a printed line in no region, on the pages that hold questions or scheme rows
+- a scheme's `top` override that places no row, and any `label`, `marks`, `question`, `key` or `merge` override or
+  paper's `top`, which it doesn't apply
 
-It doesn't read supplementary sheets, maps, credits, marking principles or `index_overrides.json`.
+It doesn't read supplementary sheets, maps, credits or marking principles.
 
 ## Checking the regions
 

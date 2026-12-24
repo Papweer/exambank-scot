@@ -9,6 +9,7 @@ import type { QuestionFacts } from "../index/facts.ts";
 import { heldBoxes, unheld } from "../index/held.ts";
 import type { QuestionParts } from "../index/parts.ts";
 import type { Choice, Question } from "../index/questions.ts";
+import { indexOverrides, topsAt } from "../index/overrides.ts";
 import { indexFile, type IndexFile } from "../index/write.ts";
 import { docMeasures } from "../measures/document.ts";
 import { lookOf } from "../pdf/faces.ts";
@@ -19,6 +20,7 @@ import { readPaper, worth, type ReadPaper } from "./paper.ts";
 import { readScheme } from "./scheme.ts";
 
 const NUMBERED = /^\d/;
+const UNREAD = new Set(["label", "marks", "question", "key", "merge"]);   // the index's hand fixes this reader doesn't apply
 
 function choicesOf(p: ReadPaper): Choice[] {
   if (!p.layout.choose) return [];
@@ -32,8 +34,9 @@ export function readByLayout(course: Course, paper: string, names: NameTable): {
   if (!layout) return null;
   const open = (source: string): IxDoc => { const d = loadDoc(course, source, names); return ixDoc(d, docMeasures(d, names)); }, sources = course.sources();
   const ix = open(`${paper}_paper`), msName = sources.includes(`${paper}_ms`) ? `${paper}_ms` : null, ms = msName ? open(msName) : null;
-  const { papers, problems } = readPaper(ix, layout), scheme = ms && papers.length ? readScheme(ms, layout, papers) : { key: [], written: [], problems: [] };
+  const ov = indexOverrides(course), { papers, problems } = readPaper(ix, layout), scheme = ms && papers.length ? readScheme(ms, layout, papers, (key) => topsAt(ov, paper, key, "scheme")) : { key: [], written: [], problems: [] };
   problems.push(...scheme.problems);
+  for (const [key, fixes] of Object.entries(ov[paper] ?? {})) for (const o of fixes) if (UNREAD.has(o.kind) || (o.kind === "top" && o.side !== "scheme")) problems.push(`index_overrides.json, ${key}: this reader doesn't apply "${o.kind}"`);
 
   const questions: Question[] = [], facts: QuestionFacts[] = [], parts = new Map<string, QuestionParts>();
   for (const p of papers) for (const q of p.questions) {
