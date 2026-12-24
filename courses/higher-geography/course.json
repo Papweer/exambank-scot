@@ -30,6 +30,7 @@
   },
   {
    "id": "cfe",
+   "frozen": true,
    "folder": "modern",
    "to": 2018,
    "layout": "current",
@@ -48,6 +49,7 @@
   },
   {
    "id": "old",
+   "frozen": true,
    "folder": "old_higher",
    "layout": "old",
    "parts": 2,

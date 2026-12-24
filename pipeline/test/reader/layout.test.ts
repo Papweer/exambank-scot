@@ -33,6 +33,13 @@ test("a setting misspelt, of the wrong kind or missing stops the reader, named",
   refused({}, /no "papers"/);
 });
 
+test("a series both ready and frozen stops the reader", () => {
+  const course = Object.create(loadCourse("higher-biology"), { config: { value: structuredClone(loadCourse("higher-biology").config) } });
+  assert.ok(layoutOf(course, "current")!.ready);
+  course.config.series[0].frozen = true;
+  assert.throws(() => layoutOf(course, "current"), /"ready", but course\.json has the series "frozen"/);
+});
+
 test("every course's layout.json reads", () => {
   for (const f of fs.globSync("courses/*/layout.json", { cwd: ROOT })) {
     const course = loadCourse(f.split(path.sep)[1]!);

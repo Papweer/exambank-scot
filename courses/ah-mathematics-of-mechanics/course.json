@@ -8,11 +8,11 @@
  "series": [
   {"id": "current", "folder": "modern", "from": 2024, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
    "label": "AH {year} Q{q}", "name": "AH (2024 on)", "short": "AH 2024–"},
-  {"id": "modified", "folder": "modern", "from": 2021, "to": 2023, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
+  {"id": "modified", "frozen": true, "folder": "modern", "from": 2021, "to": 2023, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
    "label": "AH {year} Q{q}", "name": "AH (2021–23)", "short": "AH 2021–23"},
-  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
+  {"id": "cfe", "frozen": true, "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
    "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"},
-  {"id": "old", "folder": "old_ah", "layout": "old", "parts": 2, "mcq": 0, "calculator": true, "marks": 100,
+  {"id": "old", "frozen": true, "folder": "old_ah", "layout": "old", "parts": 2, "mcq": 0, "calculator": true, "marks": 100,
    "paper_numbers": [1, 1], "part_name": "Section", "part_names": ["A", "B"],
    "label": "AH (old) {year} Section {part} Q{q}", "name": "Old AH (2005–15)", "short": "Old AH", "tag": "Old", "long": "Old AH",
    "left_out": {"q": [], "ids": [

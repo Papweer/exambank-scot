@@ -29,6 +29,7 @@
   },
   {
    "id": "cfe",
+   "frozen": true,
    "folder": "modern",
    "from": 2019,
    "to": 2025,
@@ -46,6 +47,7 @@
   },
   {
    "id": "first",
+   "frozen": true,
    "folder": "modern",
    "to": 2018,
    "layout": "current",

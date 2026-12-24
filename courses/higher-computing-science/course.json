@@ -11,9 +11,9 @@
  "series": [
   {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
    "name": "Higher (2021 on)", "short": "H 2021–", "sections": ["core", "database", "web"]},
-  {"id": "h2019", "folder": "modern", "from": 2019, "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
+  {"id": "h2019", "frozen": true, "folder": "modern", "from": 2019, "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
    "name": "Higher (2019)", "short": "H 2019"},
-  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
+  {"id": "cfe", "frozen": true, "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
    "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE"}
  ],
  "share_codes": ["modern"],

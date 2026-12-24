@@ -110,7 +110,8 @@ export function layoutOf(course: Course, series: string, paper?: string): Layout
   const own = { ...entries[series], ...entries[paper ?? ""] };
   const name = own.layout ?? entries.all?.layout;
   if (!text(name)) throw bad(where, `no "layout"`);
-  const layout = filled(readJson(path.join(ROOT, "pipeline", "layouts", `${name as string}.json`)), own, entries.all, where), { parts, mcq } = course.config.series.find((s) => s.id === series)!;
+  const layout = filled(readJson(path.join(ROOT, "pipeline", "layouts", `${name as string}.json`)), own, entries.all, where), { parts, mcq, frozen } = course.config.series.find((s) => s.id === series)!;
+  if (frozen && layout.ready) throw bad(where, `"ready", but course.json has the series "frozen"`);
   if (layout.papers.length !== parts || (layout.papers[0]!.mcq ?? 0) !== mcq) throw bad(where, `course.json has ${parts} parts, ${mcq} multiple choice: later stages go by those`);
   return layout;
 }

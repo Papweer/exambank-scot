@@ -8,9 +8,9 @@
  "series": [
   {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2022 on)", "short": "N5 2022–"},
-  {"id": "longer", "folder": "modern", "from": 2018, "to": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+  {"id": "longer", "frozen": true, "folder": "modern", "from": 2018, "to": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2018–21)", "short": "N5 2018–21"},
-  {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+  {"id": "first", "frozen": true, "folder": "modern", "to": 2017, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2014–17)", "short": "N5 2014–17"}
  ],
  "units_short": {"NUM": "Numerical", "ALG": "Algebra", "GEO": "Geometry", "TRIG": "Trigonometry", "STAT": "Statistics"},

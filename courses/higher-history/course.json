@@ -13,9 +13,9 @@
   {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 0, "label": "Higher {year} Paper {part} Q{q}",
    "name": "Higher (2019 on)", "short": "H 2019–", "part_names": ["2", "1"], "paper_numbers": [2, 1],
    "heading_sections": {"BRITISH": "british", "EUROPEAN AND WORLD": "european"}},
-  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
+  {"id": "cfe", "frozen": true, "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
    "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "sections": ["scottish", "british", "european"]},
-  {"id": "old", "folder": "old_higher", "layout": "old", "parts": 6, "mcq": 0, "label": "Higher (old) {year} {part_name} {part} Q{q}",
+  {"id": "old", "frozen": true, "folder": "old_higher", "layout": "old", "parts": 6, "mcq": 0, "label": "Higher (old) {year} {part_name} {part} Q{q}",
    "name": "Old Higher (2013–14)", "short": "Old H 2013–14", "tag": "Old", "long": "Old Higher", "part_name": ["Paper", "Special Topic", "Special Topic", "Special Topic", "Special Topic", "Special Topic"],
    "part_names": ["1", "1", "2", "3", "4", "5"], "paper_numbers": [1, 2, 2, 2, 2, 2],
    "heading_sections": {"BRITISH HISTORY": "british", "EUROPEAN AND WORLD": "european"}}

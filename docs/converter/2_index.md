@@ -71,9 +71,9 @@ classification file's. Any difference changes the classification's keys.
 
 ## Frozen papers
 
-A paper is frozen when it has an index file, its series' id in `course.json` isn't `current` and its layout definition
-isn't `ready`. The index file is then data: no command writes it, and a change to the rules never reaches it. The convert
-and `export-site` read it like any other. Its entries in `index_overrides.json` stay, since later stages read the `content`,
+A paper is frozen when its series has `"frozen": true` in `course.json`. Its index file is then data: no command writes
+it, and a change to the rules never reaches it. A series can't be both frozen and `ready` (`BAD_INPUT`). The convert and
+`export-site` read it like any other. Its entries in `index_overrides.json` stay, since later stages read the `content`,
 `box`, `mark` and `blank` kinds.
 
 To correct one:
@@ -253,8 +253,7 @@ by the "SECTION n" heading above it in its paper, else 1, with no number box. It
 ([Parts and scheme rows](#parts-and-scheme-rows)).
 
 A piece of writing with no number, where none has been printed since the last cover and none follows on its page, is a
-question of its own: its length (`writeTask`, "approximately 120–150 words", "150–200 characters", "Ecris 120–150 mots"; an em dash counts as
-the en dash)
+question of its own: its length (`writeTask`, "approximately 120–150 words", "150–200 characters", "Ecris 120–150 mots")
 ends it, and it starts at the first line after a cover's "Total marks — N", a "SECTION n" heading, a paper's heading in
 capitals with its marks ("WRITING — 30 marks"), a "Choose one of the following" rubric, an "OR" line or the task before.
 A task never runs on from a cover to the next page: a cover's rubric ("Attempt Part 1 and Part 2.") starts none, while a

@@ -8,13 +8,13 @@
  "series": [
   {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "Higher {year} Paper {part} Q{q}", "name": "Higher (2020 on)", "short": "H 2020–"},
-  {"id": "longer", "folder": "modern", "from": 2019, "to": 2019, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+  {"id": "longer", "frozen": true, "folder": "modern", "from": 2019, "to": 2019, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "Higher {year} Paper {part} Q{q}", "name": "Higher (2019)", "short": "H 2019"},
-  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+  {"id": "cfe", "frozen": true, "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "Higher (CfE) {year} Paper {part} Q{q}", "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE"},
-  {"id": "old", "folder": "old_higher", "from": 2008, "layout": "old", "parts": 2, "mcq": 20, "written_after_mcq": true, "mcq_marks": 2, "calculator": [false, true],
+  {"id": "old", "frozen": true, "folder": "old_higher", "from": 2008, "layout": "old", "parts": 2, "mcq": 20, "written_after_mcq": true, "mcq_marks": 2, "calculator": [false, true],
    "label": "Higher (old) {year} Paper {part} Q{q}", "name": "Old Higher (2008–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"},
-  {"id": "old2007", "folder": "old_higher", "to": 2007, "layout": "old", "parts": 2, "mcq": 0, "calculator": [false, true],
+  {"id": "old2007", "frozen": true, "folder": "old_higher", "to": 2007, "layout": "old", "parts": 2, "mcq": 0, "calculator": [false, true],
    "label": "Higher (old) {year} Paper {part} Q{q}", "name": "Old Higher (2007)", "short": "Old H 2007", "tag": "Old", "long": "Old Higher"}
  ],
  "units_short": {"ALG": "Algebra & functions", "TRIG": "Trigonometry", "GEO": "Geometry", "CALC": "Calculus"},

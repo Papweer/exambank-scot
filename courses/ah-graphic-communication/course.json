@@ -28,6 +28,7 @@
   },
   {
    "id": "cfe",
+   "frozen": true,
    "folder": "modern",
    "to": 2019,
    "layout": "current",

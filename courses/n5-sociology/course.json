@@ -26,6 +26,7 @@
   },
   {
    "id": "first",
+   "frozen": true,
    "folder": "modern",
    "to": 2017,
    "layout": "current",

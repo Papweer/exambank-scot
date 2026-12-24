@@ -19,6 +19,7 @@ export type SourceKind = "paper" | "ms" | "supp";
 
 export interface Series {
   id: string; folder: string; from?: number; to?: number;
+  frozen?: boolean;                             // cli.ts index never writes its papers' index files
   layout: "current" | "old"; parts: number; mcq: number;
   label: string; name: string; short: string;
   tag?: string; long?: string; part_name?: string | string[]; halves?: boolean;   // (part_name: one for all, or each part's)

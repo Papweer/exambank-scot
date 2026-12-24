@@ -134,8 +134,12 @@ async function index(values: Values, names: string[]): Promise<number> {
     const course = loadCourse(c);
     for (const paper of course.papers()) {
       if (wanted.size && !wanted.has(paper)) continue;
-      const series = course.series(paper).id;
-      if (series !== "current" && fs.existsSync(indexPath(course, paper)) && !layoutOf(course, series, paper)?.ready) { frozen.push(`${c} ${paper}`); continue; }
+      const series = course.series(paper);
+      if (series.frozen) {
+        layoutOf(course, series.id, paper);   // (refuses a series that's ready too)
+        frozen.push(`${c} ${paper}`);
+        continue;
+      }
       tasks.push({ kind: "index", course: c, key: paper, docs: [`${c}/${paper}_paper`, `${c}/${paper}_ms`], cost: fs.statSync(course.pdf(`${paper}_paper`)).size / 1e4 });
     }
   }

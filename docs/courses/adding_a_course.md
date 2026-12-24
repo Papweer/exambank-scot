@@ -116,6 +116,7 @@ A series:
 | `id` | Its name; Browse's Course version |
 | `folder`, `from`, `to` | Its folder and years. Two series can share a folder |
 | `layout` | `"current"` or `"old"` |
+| `frozen` | `true`: `cli.ts index` leaves its papers out, and their index files are corrected by hand ([../converter/2_index.md](../converter/2_index.md#frozen-papers)) |
 | `parts` | 2 when numbering restarts in part 2, 3+ when in each further one, else 1 |
 | `mcq` | With `parts: 2`, over 0 makes part 1 multiple choice; with `parts: 1`, the first `mcq` questions are (`Course.isMcq`) |
 | `written_after_mcq`, `mcq_marks` | Part 1 runs on past its `mcq`; a question's worth where not 1 |
