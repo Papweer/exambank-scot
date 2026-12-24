@@ -13,8 +13,8 @@ test("papers that have an index file are left alone, whatever the options (Highe
   assert.doesNotMatch(run.stdout + run.stderr, /tasks/);
 });
 
-test("a named paper is read again (Higher Spanish 2024)", () => {
-  const run = index("--course", "higher-spanish", "modern_2024", "--check");
+test("a named paper is read again (old Higher Spanish 2017)", () => {
+  const run = index("--course", "higher-spanish", "old_2017", "--check");
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout + run.stderr, /index: 1 task/);
   assert.doesNotMatch(run.stdout, /left alone/);

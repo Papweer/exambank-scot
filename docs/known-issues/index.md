@@ -18,10 +18,8 @@ Stage 2 of the converter ([../converter/2_index.md](../converter/2_index.md#pitf
 - A lead holds one study: AH English Paper 2's rubric ("Your answer should take the form of a CRITICAL ANALYSIS …"),
   printed once over its section's parts, is in no question (`outside` on each Part A question's page).
 - A passage's footnote printed under its question is in no question: AH English 2023 Paper 2 Q4's "navvy".
-- A "Do not accept:" row under a scheme's column titles goes only to the page's first question, in the current schemes of
-  17 Higher and Advanced Higher language courses: Higher French 2024 Q5 lacks it. AH German 2024 page 4's goes to none.
 - A writing task's marking guide starts on the page after its heading, so a table that opens under the heading is lost:
   National 5 Spanish 2014 and 2015 and National 5 French 2014 lack the "Very good, 20" band in their index files. The site
   shows the newest paper's guide, which has it.
-- Higher Modern Studies 2021-26's marking grid is cut partway down and linked to no question: its bold "maximum of 8
-  marks" is read as a question type.
+- Higher Modern Studies' notes on extended responses, printed before its marking grids ("For 12-mark questions, award up to
+  8 marks for knowledge and understanding"), are in no question's marking principles.

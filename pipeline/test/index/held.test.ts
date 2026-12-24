@@ -19,10 +19,12 @@ test("scheme text in no region: a marking row left out of the index is reported,
   assert.ok(cut.length >= 3 && cut.every((l) => l.box[1] > 200 && l.box[1] < 265), JSON.stringify(cut));
 });
 
-test("a header row under the titles: missing from a question that starts below it, late for one that holds it only on its next page (Higher French 2024)", () => {
-  const row = (...regions: [number, number, number][]) => headerRows(ms, fileWith((f) => { q5(f).rows.q = regions.map(([page, y0, y1]) => ({ page, rect: [0, y0, 841.92, y1] })); }))
+test("a header row under the titles: missing from a question that starts below it, late for one that holds it only on its next page, held by one whose header takes it in (Higher French 2024)", () => {
+  const row = (head: number, ...regions: [number, number, number][]) => headerRows(ms, fileWith((f) => {
+    q5(f).head!.rect[3] = head; q5(f).rows.q = regions.map(([page, y0, y1]) => ({ page, rect: [0, y0, 841.92, y1] })); }))
     .filter((h) => h.text === "Do not accept:").map((h) => [h.pages, h.lacking.includes("p1_q5"), h.late.includes("p1_q5")])[0];
-  assert.deepEqual(row([4, 201.87, 548]), [[2, 3, 4], true, false]);
-  assert.deepEqual(row([3, 400, 548], [4, 92.76, 548]), [[2, 3, 4], false, true]);
-  assert.deepEqual(row([4, 92.76, 548])?.slice(1) ?? [false, false], [false, false]);
+  assert.deepEqual(row(92.66, [4, 201.87, 548]), [[2, 3, 4], true, false]);
+  assert.deepEqual(row(92.66, [3, 400, 548], [4, 92.76, 548]), [[2, 3, 4], false, true]);
+  assert.equal(row(92.66, [4, 92.76, 548]), undefined);
+  assert.equal(row(113.9, [4, 201.87, 548]), undefined);
 });

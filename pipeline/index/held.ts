@@ -52,7 +52,7 @@ export function unheld(ix: IxDoc, boxes: readonly HeldBox[]): Line[] {
 }
 
 export function headerRows(ms: IxDoc, file: IndexFile): HeaderRow[] {
-  const opens = new Map<string, { page: number; box: Box }[]>(), boxes = heldBoxes(file, "ms").filter((b) => b.kind === "piece");
+  const opens = new Map<string, { page: number; box: Box }[]>(), boxes = heldBoxes(file, "ms").filter((b) => b.kind !== "shared");
   let banded = 0;
   for (let page = 0; page < ms.pages; page++) {
     const foot = ms.measures.furniture[page]!.bands.at(-1);

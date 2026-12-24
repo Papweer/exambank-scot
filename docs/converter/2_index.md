@@ -987,8 +987,9 @@ finds ([run_and_tools.md](run_and_tools.md#regions)).
 | `headerRows(ms, file)` | a line that opens the table under the column titles on two or more pages, and at least a third of those with titles, with the questions that lack it |
 
 A question that starts partway down a page lacks a header row such as "Do not accept:" when only the page's first
-question holds it. `lacking` lists the questions that hold it nowhere. `late` lists those that hold it only on a page
-they run on to.
+question holds it. Every question holds it when `scheme.head` runs down to the rule under it, which is how the language
+courses' index files take it. `lacking` lists the questions that hold it nowhere. `late` lists those that hold it only
+on a page they run on to.
 
 ## Pitfalls
 
