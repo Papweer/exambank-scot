@@ -1,0 +1,17 @@
+{
+  "paper": {
+    "cover": "Total marks",
+    "question": "1.",
+    "parts": ["(a)", "(i)"],
+    "marks": "MARKS",
+    "after_mark": "indent",
+    "or": "above",
+    "end": "[END OF QUESTION PAPER]"
+  },
+  "scheme": {
+    "key": ["Question", "Response", "Mark"],
+    "header": ["Question", "Max mark"],
+    "rows": "rules",
+    "end": "[END OF MARKING INSTRUCTIONS]"
+  }
+}
