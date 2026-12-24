@@ -437,7 +437,8 @@ out, and the kept one lists them (`also_in`).
 - **Marking principles** (`principleSets`, `linkPrinciples`): `principle:*` pieces are taken out and kept once in
   `principles.json`, a set per revision, keyed `general` or a slug (`typeTitle`), the newest paper's piece kept; the
   question gets `principles: {set, types}`. A paper printing no types a command names takes the set's (AH History 2022),
-  its essays their own grid. A piece holding a formula stops the export.
+  its essays their own grid. A set can hold general principles alone, and its questions then have empty `types`. A
+  piece holding a formula stops the export.
 - **Line references** (`lineBoxes`): the index's `lines` as boxes on the passage the site draws: on its extract
   (`source:case`, the piece's pt through its `source`) or on a page of its sheet (fractions of the page). One on neither
   stops the export.

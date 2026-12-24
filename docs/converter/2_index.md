@@ -732,6 +732,8 @@ printed before the schemes' questions.
 **The general principles.** Their block runs from their heading to the first type's or another section's heading, or its
 page's foot. It is one more principle, `n` `general` (`GENERAL_N`), taken by every question (`principle:general`), kept
 once for the revision ([5_assembly.md](5_assembly.md#the-site-export)), and printed once at the front of a built paper.
+The rules read them only in a scheme that prints types too. For any other scheme, add them to the index file by hand, with
+`"principles": ["general"]` on each question.
 
 **Essays' grids.** `readGrid()` finds the page whose first line starts with an `opens` of a `course.json` `essays`
 entry's `grid`, and takes it and the pages after it turned the same way, to the questions. It is one more principle, of

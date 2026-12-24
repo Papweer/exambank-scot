@@ -450,7 +450,7 @@ function sources(q: Json, out: string[] = []): string[] {
 interface Marking { setOf: (paper: string) => string; keyOf: (t: { n: string; title: string }) => string; types: Map<string, { n: string; title: string }[]>;
   papers: Map<string, string[]>; indexes: ReadonlyMap<string, IndexFile>; unprinted: Map<string, Map<string, string[]>>;
   isGrid: (t: { title: string }) => boolean; general: Set<string> }   // (isGrid: an essay's grid, no type a command names; general: the sets with general principles)
-function principleSets(course: Course, indexes: ReadonlyMap<string, IndexFile>): Marking {
+export function principleSets(course: Course, indexes: ReadonlyMap<string, IndexFile>): Marking {
   const setOf = (paper: string) => { const s = course.series(`${paper}_paper`); return (s.principles as string | undefined) ?? s.id; };
   const keyOf = (t: { n: string; title: string }) => (t.n === GENERAL_N ? GENERAL_N : typeTitle(t.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
   const types = new Map<string, { n: string; title: string }[]>(), papers = new Map<string, string[]>(), general = new Set<string>();
@@ -471,9 +471,9 @@ const yearOf = (paper: string) => Number(/(\d{4})$/.exec(paper)?.[1] ?? 0);
  *  for the set where its paper is the newest to print them; a paper printing no types (AH History 2022) linked to the
  *  set's types as the index links a paper's own (index/principles.ts' typesUsed: the command its text opens with, else
  *  the stem of a type's title no question opens with) */
-function linkPrinciples(q: Json, paper: string, m: Marking, harvest: Map<string, Map<string, Kept>>): void {
+export function linkPrinciples(q: Json, paper: string, m: Marking, harvest: Map<string, Map<string, Kept>>): void {
   const set = m.setOf(paper), file = m.indexes.get(paper), own = (file?.principles ?? []), mine: string[] = [];
-  if (!m.types.has(set)) return;                     // (a set printing no types: none)
+  if (!m.types.has(set) && !m.general.has(set)) return;
   const kept = harvest.get(set) ?? harvest.set(set, new Map()).get(set)!;
   for (const t of own) {
     const piece = q.ms?.[`principle:${t.n}`];
@@ -487,7 +487,7 @@ function linkPrinciples(q: Json, paper: string, m: Marking, harvest: Map<string,
   }
   if (!mine.length && !own.some((t) => t.n !== GENERAL_N && !m.isGrid(t))) {   // (its paper prints none of the set's types)
     const linked = m.unprinted.get(paper) ?? m.unprinted.set(paper, typesUsed((file?.questions ?? [])
-      .map((y) => ({ k: `${paper}_p${y.part}_q${y.q}`, parts: [], text: y.text ?? "" })), m.types.get(set)!.filter((t) => !m.isGrid(t)))).get(paper)!;
+      .map((y) => ({ k: `${paper}_p${y.part}_q${y.q}`, parts: [], text: y.text ?? "" })), (m.types.get(set) ?? []).filter((t) => !m.isGrid(t)))).get(paper)!;
     mine.push(...(linked.get(q.id) ?? []));
   }
   if (mine.length || m.general.has(set)) q.principles = { set, types: mine };
@@ -497,7 +497,7 @@ function linkPrinciples(q: Json, paper: string, m: Marking, harvest: Map<string,
  *  each), with the paper each came from, and the scheme style they were converted in (`ms_style`: the set's where its
  *  pieces' papers share one, else each piece's own) */
 interface Kept { year: number; paper: string; piece: Json; style: Json }
-function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<string, Kept>>): Json[] {
+export function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<string, Kept>>): Json[] {
   return [...harvest].filter(([, keys]) => keys.size).map(([id, keys]) => {
     const styles = new Set([...keys.values()].map((k) => JSON.stringify(k.style))), one = styles.size === 1;
     const entry = (k: Kept) => ({ ...k.piece, from: k.paper, ...(one ? {} : { ms_style: k.style }) });
