@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadCourse } from "../../core/course.ts";
+import { ixDoc, wordsIn } from "../../index/doc.ts";
+import type { Region } from "../../index/questions.ts";
+import { docMeasures } from "../../measures/document.ts";
+import { buildNames } from "../../pdf/names.ts";
+import { loadDoc } from "../../pdf/page.ts";
+import { layoutOf, type Layout } from "../../reader/layout.ts";
+import { readPaper } from "../../reader/paper.ts";
+import { readByLayout } from "../../reader/read.ts";
+
+function opened(id: string) {
+  const course = loadCourse(id), names = buildNames(course), doc = (source: string) => { const d = loadDoc(course, source, names); return ixDoc(d, docMeasures(d, names)); };
+  const text = (source: string, rs: readonly Region[] = []) => rs.flatMap((r) => wordsIn(doc(source).page(r.page), r.rect).map((w) => w.text)).join(" ");
+  const read = (paper: string) => { const got = readByLayout(course, paper, names)!; return { ...got, q: (part: number, q: number) => got.file.questions.find((x) => x.part === part && x.q === q)! }; };
+  return { course, doc, text, read };
+}
+const labels = (q: { parts?: { label: string; marks: number | null }[] }) => (q.parts ?? []).map((p) => `${p.label} ${p.marks ?? "-"}`).join(", ");
+
+test("a passage and its questions: the lines leading into a question are its own, the passage is every question's (Higher French 2024)", () => {
+  const { read, text } = opened("higher-french"), { file, problems, q } = read("modern_2024");
+  assert.deepEqual(problems, []);
+  assert.equal(labels(q(1, 1)), "a 1, b 1, c 3");
+  assert.match(text("modern_2024_paper", q(1, 1).stem), /Re-read lines 1– ?8/);
+  assert.doesNotMatch(text("modern_2024_paper", q(1, 1).parts!.at(-1)!.regions), /Re-read/);
+  assert.ok(file.questions.filter((x) => x.part === 1).every((x) => x.sources?.[0]?.n === "case"));
+  assert.deepEqual(file.questions.filter((x) => x.part === 2).map((x) => [x.marks, x.answer_area?.length, x.unnumbered]), [[20, 4, true], [20, 4, true]]);
+  for (const n of [1, 2, 4]) assert.match(text("modern_2024_ms", [q(1, n).scheme!.head!]), /Do not accept:/, `question ${n}`);
+});
+
+test("multiple choice, alternatives and a diagram's letters (Higher Biology 2020, 2024)", () => {
+  const { read, text } = opened("higher-biology"), a = read("modern_2024"), b = read("modern_2020");
+  assert.deepEqual([a.problems, b.problems], [[], []]);
+  assert.deepEqual([a.file.key.length, a.file.key.slice(0, 2)], [25, [["1", "D"], ["2", "B"]]]);
+  assert.equal(labels(a.q(2, 9)), "A 4, B 4");
+  assert.equal(a.q(2, 9).marks, 4);
+  assert.match(text("modern_2024_paper", a.q(2, 2).parts!.find((p) => p.label === "b")!.regions), /^The diagrams show/);
+  assert.equal(labels(b.q(2, 1)), "a 1, b -, b.i 1, b.ii 1, b.iii 1, c -, c.i 2, c.ii 1, d 1");
+});
+
+test("a scheme row with no rule over it is a problem, not a guess (Higher Biology 2023 Q15)", () => {
+  assert.ok(opened("higher-biology").read("modern_2023").problems.some((p) => /page 20: the row of "\(ii\).*no rule/.test(p)));
+});
+
+test("sections, their parts and the sources over a question or one of its alternatives (N5 History 2022)", () => {
+  const { read, text } = opened("n5-history"), { file, problems, q } = read("modern_2022");
+  assert.deepEqual(problems, []);
+  assert.deepEqual([q(1, 1).section, q(1, 1).context], [1, { section: "SCOTTISH CONTEXTS", part: "The Wars of Independence, 1286–1328" }]);
+  assert.deepEqual(file.choices!.map((c) => [c.k, c.of.length]), [[1, 5], [1, 5], [1, 10]]);
+  assert.deepEqual([q(1, 2).sources!.map((s) => [s.n, s.part]), q(1, 50).sources!.map((s) => [s.n, s.part])], [[["A", undefined], ["B", undefined]], [["C", "a"], ["D", "b"]]]);
+  assert.equal(q(1, 50).alternatives, true);
+  assert.doesNotMatch(text("modern_2022_paper", q(1, 2).regions), /^Source/);
+});
+
+test("a paper its definition doesn't describe stops with what differs (Higher Biology 2024)", () => {
+  const { course, doc } = opened("higher-biology"), ix = doc("modern_2024_paper"), own = layoutOf(course, "current")!;
+  const problems = (change: (l: Layout) => void) => { const l = structuredClone(own); change(l); return readPaper(ix, l).problems.join("\n"); };
+  assert.equal(problems(() => {}), "");
+  assert.match(problems((l) => { l.papers[0]!.mcq = 20; }), /25 multiple-choice questions, the definition has 20/);
+  assert.match(problems((l) => { l.papers.pop(); }), /2 covers .* the definition 1 papers/);
+  assert.match(problems((l) => { l.papers[1]!.marks = "MARK"; }), /question 1 has no marks[^]*are worth 0, the cover prints 95/);
+  assert.match(problems((l) => { delete l.papers[1]!.either; }), /"OR" after question 9's text leads into no alternative/);
+});

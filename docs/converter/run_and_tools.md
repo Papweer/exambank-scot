@@ -236,6 +236,7 @@ To keep a copy, use `sqlite3 -readonly reports.sqlite ".backup FILE"`: a plain c
 |---|---|---|
 | explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read and which rules decided |
 | regions | `node pipeline/tools/regions.ts COURSE…` | The index against the printed pages ([below](#regions)) |
+| readlayout | `node pipeline/tools/readlayout.ts COURSE…` | Papers read by their layout definitions ([below](#readlayout)) |
 | regress | `node pipeline/tools/regress.ts save\|diff\|summary\|content\|list …` | Snapshots and differences |
 | census | `node pipeline/run/cli.ts census --course C` | Rules deciding something in few questions |
 | verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses` | Each verdict's state |
@@ -311,6 +312,18 @@ The first form compares each paper's committed index with its marking scheme as 
 
 The second form writes whole pages to `DIR` as PNG at 2 px/pt, with every region drawn over them. The review page's
 **Pages** tab shows the same pages.
+
+### readlayout
+
+```
+node pipeline/tools/readlayout.ts COURSE… [--paper P] [--out DIR]
+node pipeline/tools/readlayout.ts COURSE… --show SERIES
+```
+
+The first form reads each paper whose series has a [layout definition](2_index.md#layout-definitions) and prints its
+number of questions and its problems. With `--out`, each paper with no problems is written to `DIR/<course>/` in the
+index file's format; `courses/*/index` doesn't change. The exit code is 1 when any paper has a problem. The second form
+prints a series' definition with its shared layout filled in.
 
 ### verdicts
 

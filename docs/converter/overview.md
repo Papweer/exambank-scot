@@ -49,6 +49,7 @@ the scheme's header row.
 | `courses/<c>/papers/<folder>/<year>_{paper,ms,supp}.pdf` | The question papers, marking instructions and supplementary sheets | reading |
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |
+| `courses/<c>/layout.json`, `pipeline/layouts/` | How each series is laid out ([2_index.md](2_index.md#layout-definitions)) | the layout reader, not the index |
 | `courses/<c>/outlines.json` | Characters printed as outlines or pictures, as accepted on the review page's Outlines tab | reading |
 | `courses/<c>/patches.json` | Hand fixes of what a question shows: words, labels, faces, places, print left out, a drawing that is no table, a rule dropped ([5_assembly.md](5_assembly.md#patches)) | structure, assembly |
 | `courses/<c>/classification/` | The labels (`<paper>_paper.json`), the identical questions merged (`identical.json`) | the index (facts), the run (`identical.json`), the site export |

@@ -27,6 +27,8 @@ Contents:
 - [Questions on software](#questions-on-software)
 - [Overrides](#overrides)
 - [The spec reader](#the-spec-reader)
+- [Layout definitions](#layout-definitions)
+- [The layout reader](#the-layout-reader)
 - [Checking the regions](#checking-the-regions)
 - [Pitfalls](#pitfalls)
 
@@ -808,6 +810,85 @@ read once a process (`paperIndex`).
 
 Each region names its document, page and rect. A label goes with its own part's piece, else the piece holding its
 middle, else its first child's. Identical questions are merged by the run, not here.
+
+## Layout definitions
+
+`courses/<c>/layout.json` says how each series of a course is laid out, for the layout reader. `cli.ts index` doesn't
+read it. It has one entry per series, by the series' id in `course.json`, and an optional `all` entry for what every
+series shares. An entry holds only what differs from the shared layout it names, a file in `pipeline/layouts/`:
+
+```json
+{"current": {"layout": "current", "papers": [{"mcq": 25}, {"either": ["A", "B"]}]}}
+```
+
+`papers` has one entry per paper in the question paper's PDF, in order. A setting that names a label gives the first
+one as printed, such as `"(a)"`, `"SECTION 1"` or `"Part A"`; the reader counts on from it.
+
+| Paper setting | What it says |
+|---|---|
+| `cover` | the words before a cover's total marks |
+| `question` | the first question's number |
+| `parts` | the first part's label, then the first sub-part's |
+| `marks` | the heading over the marks column |
+| `after_mark` | `"indent"`: after a part's mark, text at the part's indent is its own, and text further left leads into the next label |
+| `or` | `"above"`: a line "OR" belongs to the part above it |
+| `end` | the paper's last line; without one, the paper runs to the next cover or the last page |
+| `mcq` | every question is multiple choice, and there are this many |
+| `either` | the bold labels of alternatives, read in a question that says "either A or B" |
+| `passage_to` | the pages before this line are a passage that every question reads |
+| `sections`, `groups` | the first section's heading, which prints its marks, and the first heading inside a section |
+| `choose` | how many groups of each section are answered, or how many questions where there are no groups |
+| `sources` | the first source's heading, printed over the question that uses it |
+| `answers` | the heading of the answer pages after the questions |
+| `scheme` | `"none"`: the scheme has no rows for this paper's questions |
+
+| Scheme setting | What it says |
+|---|---|
+| `key` | the titles of the multiple-choice key's columns |
+| `header` | the header row's first title, and its marks column's |
+| `subheader` | the text of a second header row |
+| `rows` | `"rules"`: a row starts at the table's rule |
+| `end` | the scheme's last line |
+
+`layoutOf()` fills an entry in and stops on an unknown setting, a value of the wrong kind or a missing one
+(`BAD_INPUT`). `node pipeline/tools/readlayout.ts COURSE --show SERIES` prints the result.
+
+## The layout reader
+
+`readByLayout()` in `pipeline/reader/` reads a paper by its definition, beside the index. It gives an index file in the
+same format, and a list of problems. A file with problems isn't to be used. `pipeline/tools/readlayout.ts` runs it
+([run_and_tools.md](run_and_tools.md#readlayout)).
+
+| File | What it does |
+|---|---|
+| `reader/layout.ts` | the definition, filled in and checked; labels counted on from the first |
+| `reader/paper.ts` | the questions, parts, marks, sources and groups, and their regions |
+| `reader/scheme.ts` | the key, and each written question's header and rows |
+| `reader/cut.ts` | a document cut at its starts |
+| `reader/read.ts` | both documents read, as an index file |
+
+- **Labels in order.** A question's number or part's label is taken only where the definition puts it, and only when it's
+  the next one.
+- **Starts.** The reader lists where each piece starts and whose it is. Each region runs from its start to the next
+  owner's, moved off any glyph, drawing or picture it would cut.
+- **Lines that lead in.** Lines after a part's mark that stand further left than its text wait for the next label, and
+  start its region (Higher Biology 2024 Q2(b)'s "The diagrams show…"). A line further left than the question's text
+  goes to the next question (Higher French's "Re-read lines 6–13.").
+- **The marks column** is the one under the page's own heading. A page without the heading uses that of another page on
+  its side of the sheet.
+- **Scheme rows** start at the full-width rule over their label.
+
+The reader reports these as problems:
+
+- a number or label out of order, or an "OR" or a lead-in line that no label follows
+- a count of covers, multiple-choice questions or key answers that isn't the definition's
+- a question with no marks, and marks that don't add up to a section's or a cover's total
+- a scheme row with no rule over it, a part with no row or with two, and a question whose rows print no mark
+- a scheme row's mark that differs from the paper's; a row that prints none is accepted when another of its question's
+  rows does
+- a printed line in no region, on the pages that hold questions or scheme rows
+
+It doesn't read supplementary sheets, maps, credits, marking principles or `index_overrides.json`.
 
 ## Checking the regions
 
