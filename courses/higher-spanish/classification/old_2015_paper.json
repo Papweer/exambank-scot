@@ -208,5 +208,68 @@
   "type": "written",
   "on_course": "yes",
   "course_note": ""
+ },
+ {
+  "part": 2,
+  "q": 1,
+  "type": "written",
+  "marks": 10,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "CULT.culture",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "apart": true
+ },
+ {
+  "part": 2,
+  "q": 2,
+  "type": "written",
+  "marks": 10,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "SOC.society",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "apart": true
+ },
+ {
+  "part": 3,
+  "q": 1,
+  "type": "written",
+  "marks": 10,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "EMP.employability",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "apart": true
  }
 ]
