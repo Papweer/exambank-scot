@@ -9,7 +9,7 @@ import { begins, contentLines, cut, footOf, type Area, type TextLine } from "./c
 import type { Layout, SchemeLayout } from "./layout.ts";
 import { MARK, worth, type ReadLabel, type ReadPaper, type ReadQuestion } from "./paper.ts";
 
-export interface SchemeRow { label: string; lab: { page: number; rect: Box; text: string } | null; marks: number[]; regions: Region[]; placed: boolean }   // (placed: by hand, where no rule is printed)
+export interface SchemeRow { label: string; labs: [string, { page: number; rect: Box; text: string }][]; marks: number[]; regions: Region[]; placed: boolean }   // (placed: by hand, where no rule is printed)
 export interface ReadScheme { part: number; q: number; regions: Region[]; head: Region | null; rows: SchemeRow[] }
 
 interface Table { head: Region; foot: number }
@@ -32,13 +32,14 @@ function tableOn(ms: IxDoc, page: number, d: SchemeLayout, lines: readonly TextL
   const pg = ms.page(page), title = (t: string): IxWord | undefined => pg.words.find((w) => w.bold && w.text === t.split(" ")[0]);
   const a = title(d.header[0]!), b = title(d.header[1]!);
   if (!a || !b || Math.abs(a.box[1] - b.box[1]) > HEADS) return null;
-  const rules = rowRules(pg), across = rules[0], bands = ms.measures.furniture[page]!.bands;
+  const rules = rowRules(pg), bands = ms.measures.furniture[page]!.bands;
   const i = bands.findLastIndex((y, k) => k % 2 === 0 && y <= Math.min(a.box[1], b.box[1])), end = bands[i + 1];
-  if (end === undefined || !across) { say(page, "the header row has no edges"); return null; }
+  if (end === undefined) { say(page, "the header row has no edges"); return null; }
   let foot = rules.findLast((r) => r.y1 > a.box[1] && r.y1 < end + LINE)?.y1 ?? end;
   const sub = d.subheader && lines.find((l) => l.words.length && l.y > foot - LINE);
   if (sub && sub.text === d.subheader) foot = rules.find((r) => r.y0 > sub.y + LINE)?.y1 ?? foot;
-  return { head: { page, rect: [across.x0, bands[i]!, across.x1, foot] }, foot: foot + RULE };
+  const top = rules.find((r) => r.y1 > bands[i]! && r.y0 < a.box[1])?.y0 ?? bands[i]!;
+  return { head: { page, rect: [0, top, pg.w, foot] }, foot: foot + RULE };
 }
 
 /** the multiple-choice answers, listed before the first table under their columns' titles */
@@ -58,16 +59,17 @@ function readKey(pages: readonly TextLine[][], tables: ReadonlyMap<number, Table
   return key;
 }
 
-/** the part whose label ends the ones that start the words, after the open part's; undefined where they start with none */
-function labelled(of: ReadQuestion, words: readonly IxWord[], open: ReadLabel | null, right: number): ReadLabel | undefined {
-  let label = open, found: ReadLabel | undefined;
+/** the parts whose labels start the words, after the open part's: "(c) (i)" is c, then c.i */
+function labelled(of: ReadQuestion, words: readonly IxWord[], open: ReadLabel | null, right: number): [ReadLabel, IxWord][] {
+  const found: [ReadLabel, IxWord][] = [];
+  let label = open;
   for (const w of words) {
     if (w.box[0] > right || (w.text === bare(w.text) && !w.bold)) break;
     const top: string | null = label?.parent ?? label?.label ?? null, same = (p: ReadLabel) => bare(p.text) === bare(w.text);
     if (label && same(of.parts.find((p) => p.label === top)!)) continue;   // (its part's label again before a sub-part's)
     const next: ReadLabel | undefined = of.parts.find((p) => p.parent !== null && p.parent === top && same(p)) ?? of.parts.find((p) => !p.parent && same(p));
     if (!next) break;
-    found = label = next;
+    found.push([label = next, w]);
   }
   return found;
 }
@@ -84,14 +86,13 @@ function rowStarts(ms: IxDoc, pages: readonly TextLine[][], tables: ReadonlyMap<
       if (opens) { at++; label = null; }
       const now = asked[at];
       if (!now) continue;
-      const found = labelled(now.q, numbered(now) ? l.words.slice(1) : l.words, label, pg.w * LABEL_X);
-      if (!found && !opens) continue;
-      label = found ?? null;
+      const labs = labelled(now.q, numbered(now) ? l.words.slice(1) : l.words, label, pg.w * LABEL_X);
+      if (!labs.length && !opens) continue;
+      label = labs.at(-1)?.[0] ?? null;
       const above = starts.at(-1), from = Math.max(l.y - ROW, above?.page === page ? above.y : 0);   // (the row above's rule isn't this one's)
-      const rule = rules.findLast((r) => r.y1 <= l.y + LINE && r.y1 > from), hand = tops(`${now.part}_${now.q.q}`).find((t) => t.page === page && t.part === found?.label);
+      const rule = rules.findLast((r) => r.y1 <= l.y + LINE && r.y1 > from), hand = tops(`${now.part}_${now.q.q}`).find((t) => t.page === page && t.part === label?.label);
       if (!rule && !hand) { say(page, `the row of "${l.text.slice(0, 40)}" has no rule over it`); continue; }
-      const word = found && l.words.find((w) => bare(w.text) === bare(found.text)), lab = word ? { page, rect: word.box, text: word.text } : null;
-      starts.push({ page, y: hand?.y ?? rule!.y1 + RULE, at, row: { label: found?.label ?? "", lab, marks: [], regions: [], placed: !!hand } });
+      starts.push({ page, y: hand?.y ?? rule!.y1 + RULE, at, row: { label: label?.label ?? "", labs: labs.map(([p, w]) => [p.label, { page, rect: w.box, text: w.text }]), marks: [], regions: [], placed: !!hand } });
     }
     const stop = starts.length && lines.find((l) => l.allText.toUpperCase().includes(last.toUpperCase()));
     if (stop) return { starts, end: { page, y: stop.y - LINE } };

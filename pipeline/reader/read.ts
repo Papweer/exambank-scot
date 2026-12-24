@@ -57,7 +57,7 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
     const sources = [...(p.passage.length ? [{ n: "case", regions: p.passage }] : []), ...q.sources.map((s) => ({ n: s.n, regions: s.regions, ...(s.part ? { part: s.part } : {}) }))];
     questions.push({
       part: p.part, q: q.q, page: q.page, box: n ? q.number.box : [x - 12, y, x - 4, y1], regions: q.regions, section: q.group?.section ?? null,
-      text: q.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text)).join(" "),
+      text: q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | "),
       ...(q.group ? { context: { section: q.group.sectionTitle, part: q.group.title } } : {}), ...(sources.length ? { sources } : {}),
       ...(q.alternatives && !p.layout.either ? { alternatives: true } : {}), ...(p.answers.length ? { answerArea: p.answers } : {}), ...(n ? {} : { unnumbered: true as const }),
     });
@@ -67,7 +67,7 @@ export function readByLayout(course: Course, paper: string, names: NameTable, la
     });
     parts.set(`${p.part}_${q.q}`, {
       stem: q.stem, parts: q.parts.map((l) => ({ label: l.label, parent: l.parent, regions: l.regions, lab: { page: l.page, rect: l.box, text: l.text } })),
-      ms: new Map(rows.map((r) => [r.label || "q", r.regions])), msLab: new Map(rows.flatMap((r) => (r.lab ? [[r.label, r.lab] as const] : []))),
+      ms: new Map(rows.map((r) => [r.label || "q", r.regions])), msLab: new Map(rows.flatMap((r) => r.labs)),
     });
   }
   const lines = readLines(ix, null, questions, parts, [], new Set()), supp = sources.includes(`${paper}_supp`) ? `${paper}_supp` : null;

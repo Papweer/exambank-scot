@@ -39,6 +39,7 @@ test("multiple choice, alternatives and a diagram's letters (Higher Biology 2020
   assert.equal(a.q(2, 9).marks, 4);
   assert.match(text("modern_2024_paper", a.q(2, 2).parts!.find((p) => p.label === "b")!.regions), /^The diagrams show/);
   assert.equal(labels(b.q(2, 1)), "a 1, b -, b.i 1, b.ii 1, b.iii 1, c -, c.i 2, c.ii 1, d 1");
+  assert.deepEqual(Object.entries(b.q(2, 1).scheme!.labs).map(([k, l]) => `${k} ${l.text}`), ["a (a)", "b (b)", "b.i (i)", "b.ii (ii)", "b.iii (iii)", "c (c)", "c.i (i)", "c.ii (ii)", "d (d)"]);
 });
 
 test("a scheme row with no rule over it is a problem until index_overrides.json places it (Higher Biology 2023 Q15)", () => {
@@ -71,6 +72,9 @@ test("sections, their parts and the sources over a question or one of its altern
   assert.deepEqual([q(1, 2).sources!.map((s) => [s.n, s.part]), q(1, 50).sources!.map((s) => [s.n, s.part])], [[["A", undefined], ["B", undefined]], [["C", "a"], ["D", "b"]]]);
   assert.equal(q(1, 50).alternatives, true);
   assert.doesNotMatch(text("modern_2022_paper", q(1, 2).regions), /^Source/);
+  const [x0, y0, x1] = read("modern_2023").q(1, 6).scheme!.head!.rect;
+  assert.ok(x0 <= 42.36 && x1 >= 554.52, `2023 Q6's header is cut to ${x0}–${x1}: its right border stands past its top rule`);
+  assert.equal(y0, 92.16);
 });
 
 test("a paper its definition doesn't describe stops with what differs (Higher Biology 2024)", () => {
