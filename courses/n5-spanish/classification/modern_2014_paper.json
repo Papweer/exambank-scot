@@ -208,5 +208,26 @@
   "type": "written",
   "on_course": "yes",
   "course_note": ""
+ },
+ {
+  "part": 2,
+  "q": 1,
+  "type": "written",
+  "marks": 20,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20,
+    "topic": "EMP.employability",
+    "skills": [],
+    "kind": "writing",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
+   }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "apart": true
  }
 ]
