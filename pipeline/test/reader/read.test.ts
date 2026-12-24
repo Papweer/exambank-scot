@@ -15,7 +15,7 @@ function opened(id: string) {
   const course = loadCourse(id), names = buildNames(course), doc = (source: string) => { const d = loadDoc(course, source, names); return ixDoc(d, docMeasures(d, names)); };
   const text = (source: string, rs: readonly Region[] = []) => rs.flatMap((r) => wordsIn(doc(source).page(r.page), r.rect).map((w) => w.text)).join(" ");
   const read = (paper: string) => { const got = readByLayout(course, paper, names)!; return { ...got, q: (part: number, q: number) => got.file.questions.find((x) => x.part === part && x.q === q)! }; };
-  return { course, doc, text, read };
+  return { course, names, doc, text, read };
 }
 const labels = (q: { parts?: { label: string; marks: number | null }[] }) => (q.parts ?? []).map((p) => `${p.label} ${p.marks ?? "-"}`).join(", ");
 
@@ -74,13 +74,16 @@ test("sections, their parts and the sources over a question or one of its altern
 });
 
 test("a paper its definition doesn't describe stops with what differs (Higher Biology 2024)", () => {
-  const { course, doc } = opened("higher-biology"), ix = doc("modern_2024_paper"), own = layoutOf(course, "current")!;
+  const { course, names, doc } = opened("higher-biology"), ix = doc("modern_2024_paper"), own = layoutOf(course, "current")!;
   const problems = (change: (l: Layout) => void) => { const l = structuredClone(own); change(l); return readPaper(ix, l).problems.join("\n"); };
   assert.equal(problems(() => {}), "");
   assert.match(problems((l) => { l.papers[0]!.mcq = 20; }), /25 multiple-choice questions, the definition has 20/);
   assert.match(problems((l) => { l.papers.pop(); }), /2 covers .* the definition 1 papers/);
   assert.match(problems((l) => { l.papers[1]!.marks = "MARK"; }), /question 1 has no marks[^]*are worth 0, the cover prints 95/);
   assert.match(problems((l) => { delete l.papers[1]!.either; }), /"OR" after question 9's text leads into no alternative/);
+  const sectioned = structuredClone(own);
+  sectioned.papers[1]!.sections = "SECTION 1";
+  assert.match(readByLayout(course, "modern_2024", names, sectioned)!.problems.join("\n"), /^paper, page \d+: ".+" in no region$/m);
   assert.equal(worth({ ...readPaper(ix, own).papers[1]!.questions[8]!, parts: [] }), 0);
 });
 

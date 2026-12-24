@@ -321,10 +321,10 @@ node pipeline/tools/readlayout.ts COURSE… --show SERIES
 ```
 
 The first form reads each paper whose series has a [layout definition](2_index.md#layout-definitions) and prints its
-number of questions and its problems. With `--out`, each paper with no problems is written to `DIR/<course>/` in the
-index file's format; `courses/*/index` doesn't change. The exit code is 1 when any paper has a problem, or
-when a course has no paper `P` with a definition. The second form prints a series' definition with its shared layout
-filled in.
+number of questions and its problems. With `--out`, each paper is written to `DIR/<course>/` in the index file's format,
+even one with problems, whose file may be wrong; `courses/*/index` doesn't change. The exit code is 1 when any paper has
+a problem, or when a course has no paper `P` with a definition. The second form prints a series' definition with its
+shared layout filled in. For a series with no definition, it names the ones that have one and exits 1.
 
 ### verdicts
 
