@@ -9,6 +9,7 @@ classification, so a run that would change a part tree writes nothing for that p
 Contents:
 
 - [The command](#the-command)
+- [Frozen papers](#frozen-papers)
 - [What a run changes](#what-a-run-changes)
 - [Files](#files)
 - [The index file](#the-index-file)
@@ -42,7 +43,7 @@ node pipeline/run/cli.ts index --all-courses [--check]
 
 | Option | Effect |
 |---|---|
-| `papers…` | paper keys (`modern_2023`); default every paper with a question paper and a scheme |
+| `papers…` | paper keys (`modern_2023`); default every paper with a question paper and a scheme that isn't [frozen](#frozen-papers) |
 | `--check` | writes nothing, and exits 1 when any paper's index would change |
 | `--accept-parts` | writes papers whose part trees or marked labels changed |
 
@@ -63,8 +64,27 @@ thread then, paper by paper:
 It exits 1 when a task failed, `--check` found a change, or a paper was refused. Problems and differing facts alone do
 not fail it.
 
+It counts the [frozen papers](#frozen-papers) it leaves out. When one is named, it names it, does nothing and exits 1.
+
 **The gate.** `treeChanges()` compares each question's tree with the committed index, and its marked labels with the
 classification file's. Any difference changes the classification's keys.
+
+## Frozen papers
+
+A paper is frozen when it has an index file, its series' id in `course.json` isn't `current` and its layout definition
+isn't `ready`. The index file is then data: no command writes it, and a change to the rules never reaches it. The convert
+and `export-site` read it like any other. Its entries in `index_overrides.json` stay, since later stages read the `content`,
+`box`, `mark` and `blank` kinds.
+
+To correct one:
+
+1. Edit `courses/<c>/index/<paper>.json`. `page` counts from 0, and a `rect` is [left, top, right, bottom] in points from
+   the page's top left. A scheme row's area is in both `scheme.regions` and `scheme.rows`.
+2. Run `node pipeline/tools/regions.ts COURSE --paper PAPER`, and check that it no longer lists the lines you added.
+3. Convert the course.
+
+A changed part label or a new question changes the classification's keys too
+([../courses/classification.md](../courses/classification.md#when-the-index-changes-a-part)).
 
 ## What a run changes
 
@@ -233,7 +253,8 @@ by the "SECTION n" heading above it in its paper, else 1, with no number box. It
 ([Parts and scheme rows](#parts-and-scheme-rows)).
 
 A piece of writing with no number, where none has been printed since the last cover and none follows on its page, is a
-question of its own: its length (`writeTask`, "approximately 120–150 words", "150–200 characters", "Ecris 120–150 mots")
+question of its own: its length (`writeTask`, "approximately 120–150 words", "150–200 characters", "Ecris 120–150 mots"; an em dash counts as
+the en dash)
 ends it, and it starts at the first line after a cover's "Total marks — N", a "SECTION n" heading, a paper's heading in
 capitals with its marks ("WRITING — 30 marks"), a "Choose one of the following" rubric, an "OR" line or the task before.
 A task never runs on from a cover to the next page: a cover's rubric ("Attempt Part 1 and Part 2.") starts none, while a
