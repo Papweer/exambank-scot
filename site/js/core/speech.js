@@ -17,7 +17,7 @@ const SAY = { times: "times", div: "divided by", pm: "plus or minus", mp: "minus
               neq: "is not equal to", approx: "is approximately", propto: "is proportional to", equiv: "is equivalent to", sim: "tilde",
               rightarrow: "gives", longrightarrow: "gives", to: "tends to", Rightarrow: "implies", Longrightarrow: "implies",
               Leftrightarrow: "if and only if", leftarrow: "left arrow", uparrow: "up arrow", downarrow: "down arrow",
-              rightleftharpoons: "is in equilibrium with", upharpoonleft: "is in equilibrium with", therefore: "therefore",
+              rightleftharpoons: "is in equilibrium with", upharpoonleft: "up arrow", downharpoonright: "down arrow", therefore: "therefore",
               because: "because", infty: "infinity", partial: "partial", angle: "angle", circ: "degrees", degree: "degrees", prime: "prime",
               ldots: "dot dot dot", cdots: "dot dot dot", dots: "dot dot dot", otimes: "circled times", oplus: "circled plus",
               surd: "root", caret: "caret", vert: "|", "|": "‖", "%": "percent", "&": "and", "{": "{", "}": "}", "_": "_", "#": "#",
@@ -28,7 +28,7 @@ const SAY = { times: "times", div: "divided by", pm: "plus or minus", mp: "minus
 const OPS = { int: "the integral of", oint: "the integral of", sum: "the sum of", prod: "the product of" };
 const SILENT = new Set(["displaystyle", "textstyle", "scriptstyle", "scriptscriptstyle", "large", "Large", "LARGE", "huge", "Huge", "small",
                         "normalsize", "tiny", "footnotesize", "limits", "nolimits", "quad", "qquad", "strut", "mathstrut", "rm", "bf", "it",
-                        "nonumber", "downharpoonright", ",", ";", ":", "!", " ", ">"]);   // (downharpoonright: the second half of an equilibrium's sign)
+                        "nonumber", ",", ";", ":", "!", " ", ">"]);
 const DELIMITED = new Set(["left", "right", "middle", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "Biggl", "Biggr", "bigm", "Bigm"]);
 const KERNS = new Set(["kern", "mkern", "hskip", "mskip"]);   // (a dimension follows: 0.15em, -0.115em)
 const DROPPED = { rule: 2, hspace: 1, vspace: 1, phantom: 1, hphantom: 1, vphantom: 1, color: 1, label: 1 };   // (their arguments, unsaid)
