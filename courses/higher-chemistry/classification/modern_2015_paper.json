@@ -345,7 +345,7 @@
     "marks": 1,
     "topic": "CIS.hess",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "hess-law"
     ],
@@ -353,6 +353,7 @@
     "given": "",
     "challenging": false,
     "fixed": [
+     "kind",
      "relationships"
     ]
    }

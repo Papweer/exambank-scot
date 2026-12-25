@@ -578,13 +578,16 @@
     "marks": 1,
     "topic": "CIS.hess",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "hess-law"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
