@@ -25,7 +25,12 @@
      "a"
     ],
     "given": "The critical path of the project is B, C, E, F; stages A and D each have 1 week of float.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on",
+     "secondary_topics",
+     "topic"
+    ]
    }
   ],
   "q": 1,
@@ -80,7 +85,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "moments"
+     "moments",
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -189,11 +195,15 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "moments"
+     "moments",
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ]
    },
    {
     "label": "b",
@@ -240,9 +250,8 @@
     "kind": "calculation",
     "relationships": [
      "M=Fx",
-     "Ixx=BD³/12",
      "M/I=σ/y=E/R",
-     "Ew=Fd"
+     "Ixx=BD³/12"
     ],
     "depends_on": [],
     "given": "",
@@ -254,9 +263,7 @@
     "topic": "MAT.deflection",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "deflection"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],
@@ -275,7 +282,14 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SYS.energy"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "d",
@@ -285,20 +299,25 @@
     "kind": "calculation",
     "relationships": [
      "inverting",
-     "summing",
      "difference",
-     "Av=Vo/Vi"
+     "summing"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "e",
     "marks": 2,
     "topic": "ANALOGUE.opamps",
     "skills": [],
-    "kind": "analysis",
+    "kind": "calculation",
     "relationships": [
      "difference",
      "inverting"
@@ -307,7 +326,10 @@
      "d"
     ],
     "given": "The circuit has Rx = 4·17 kΩ and R1 = 200 kΩ, so that Vin = 5 ((10 × ΣVload) − 0·2) and the self-weight of 200 kg gives a total sensor signal of 20 mV.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 7,
@@ -350,6 +372,7 @@
     "given": "The tangential force on the rack from the pinion is 444 N.",
     "challenging": true,
     "fixed": [
+     "relationships",
      "topic"
     ]
    },
@@ -372,7 +395,7 @@
     "marks": 2,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -383,7 +406,7 @@
     "marks": 3,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

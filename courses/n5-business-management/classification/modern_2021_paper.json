@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "OPS.production",
     "skills": [],
-    "kind": "read",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -78,7 +78,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 2,

@@ -203,7 +203,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "secondary_topics"
+    ]
    }
   ],
   "on_course": "yes",
@@ -266,7 +269,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -363,7 +370,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "f",
@@ -374,7 +384,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "partial",
@@ -504,7 +517,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "e.i",
@@ -593,7 +609,10 @@
      "b.i"
     ],
     "given": "The offence committed under the Computer Misuse Act in the article is hacking (unauthorised access).",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "c",
@@ -626,7 +645,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.expressions"
+    ]
    },
    {
     "label": "e",
@@ -637,7 +659,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "partial",
@@ -654,7 +679,7 @@
     "marks": 2,
     "topic": "SDD.data_types",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -669,7 +694,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.ii",
@@ -691,7 +719,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.iii.B",
@@ -867,7 +898,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",

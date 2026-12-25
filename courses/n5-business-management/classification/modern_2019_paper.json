@@ -19,13 +19,13 @@
     "marks": 3,
     "topic": "UB.stakeholders",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a.i"
     ],
     "given": "Two stakeholders of Chocolates of Glenshiel are employees and customers.",
-    "material": "no"
+    "material": "yes"
    },
    {
     "label": "b",
@@ -119,7 +119,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "UB.types",
+    "topic": "UB.society",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -147,7 +147,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "e",
@@ -329,8 +332,7 @@
     "kind": "read",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "yes"
+    "given": ""
    },
    {
     "label": "b",
@@ -340,8 +342,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "no"
+    "given": ""
    },
    {
     "label": "c",
@@ -351,8 +352,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "no"
+    "given": ""
    }
   ],
   "q": 6,

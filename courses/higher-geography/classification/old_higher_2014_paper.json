@@ -5,15 +5,36 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "PHY.hydrosphere",
+    "skills": [
+     "SKILLS.map"
+    ],
+    "kind": "map",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.hydrosphere",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "depends_on": [],
+    "fixed": [
+     "skills"
+    ],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 18,
@@ -42,6 +63,7 @@
     "depends_on": [],
     "given": "",
     "fixed": [
+     "kind",
      "topic"
     ]
    }
@@ -159,7 +181,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "q": 6,
@@ -173,15 +198,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 8
+    "marks": 8,
+    "topic": "OFF.industry",
+    "skills": [
+     "SKILLS.map"
+    ],
+    "kind": "map",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "OFF.industry",
+    "skills": [],
+    "kind": "case_study",
+    "depends_on": [],
+    "relationships": [],
+    "given": ""
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": ""
  },
  {
   "marks": 14,
@@ -197,7 +238,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -233,9 +277,7 @@
     "label": "b",
     "marks": 10,
     "topic": "HUM.rural",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -256,7 +298,7 @@
     "marks": 10,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -281,7 +323,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b.i",
@@ -291,7 +336,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.ii",
@@ -301,7 +349,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -333,7 +384,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -343,7 +397,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -373,7 +430,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -390,7 +450,7 @@
     "marks": 8,
     "topic": "HUM.urban",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -425,7 +485,11 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -442,7 +506,7 @@
     "marks": 20,
     "topic": "OFF.european",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -467,7 +531,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",

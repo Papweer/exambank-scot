@@ -24,18 +24,25 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "Sublime Hairdressing is a sole trader."
+    "given": "Sublime Hairdressing is a sole trader.",
+    "material": "no",
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
-    "topic": "FIN.income",
+    "topic": "UB.external",
     "skills": [],
     "kind": "read",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -79,7 +86,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    }
   ],
   "q": 1,
@@ -155,11 +165,14 @@
     "marks": 1,
     "topic": "UB.society",
     "skills": [],
-    "kind": "read",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "d.ii",
@@ -284,7 +297,9 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -294,8 +309,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "no"
+    "given": ""
    },
    {
     "label": "b.ii",
@@ -305,8 +319,7 @@
     "kind": "justify",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "no"
+    "given": ""
    },
    {
     "label": "c",

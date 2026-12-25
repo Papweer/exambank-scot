@@ -30,9 +30,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.redox",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -64,18 +62,16 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "recall",
+    "topic": "NC.soaps_emulsions",
+    "skills": [],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "Part q tests which ion in tap water gives an insoluble carbonate (magnesium carbonate precipitate), using the data booklet's solubility table. The current Higher does not list precipitation or the solubility of ionic compounds as content, so it is off the course (OFF.other)."
  },
  {
@@ -89,7 +85,7 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "mole-ratio"
     ],
@@ -208,7 +204,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -286,7 +282,7 @@
     "marks": 1,
     "topic": "OFF.fuels",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -349,7 +345,7 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -374,7 +370,12 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.oxidation",
+     "NC.carboxylic_acids",
+     "NC.alcohols"
+    ]
    }
   ],
   "on_course": "yes",
@@ -412,7 +413,7 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -433,7 +434,7 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -487,7 +488,7 @@
     "marks": 1,
     "topic": "OFF.polymers",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -598,7 +599,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -619,7 +620,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -652,7 +653,7 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -694,7 +695,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -745,9 +746,9 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.apparatus",
+    "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.apparatus"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -784,7 +785,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -813,14 +817,15 @@
     "label": "b",
     "marks": 2,
     "topic": "CIS.enthalpy",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -858,21 +863,26 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "CIS.moles",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [
      "%by-mass"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -985,11 +995,15 @@
     "kind": "calculation",
     "relationships": [
      "n=cV",
+     "c1V1/n1=c2V2/n2",
      "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    },
    {
     "label": "b.ii",
@@ -1015,7 +1029,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.organic",
+    "topic": "NC.carbon_chemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1132,7 +1146,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -1164,7 +1181,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -1190,7 +1210,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    }
   ],
   "on_course": "partial",
@@ -1218,7 +1241,7 @@
     "marks": 1,
     "topic": "NC.alcohols",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1259,7 +1282,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1274,7 +1300,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NC.proteins",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1287,10 +1313,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "topic": "NC.proteins",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1300,10 +1324,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "topic": "NC.proteins",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1311,7 +1333,7 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "The whole question is the old Higher PPA on the effect of pH on catalase activity, which the current course does not name. This covers the pre-soaking step (a), the reagent added (b) and why no bubbles form at pH 1 (c)."
  },
  {
@@ -1331,15 +1353,16 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b.i",
     "marks": 1,
     "topic": "CIS.equilibria",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1409,7 +1432,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "partial",
@@ -1426,7 +1452,7 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1439,7 +1465,7 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1483,9 +1509,7 @@
     "label": "a",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1496,9 +1520,7 @@
     "label": "b",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

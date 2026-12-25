@@ -21,7 +21,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ]
    },
    {
     "label": "c",
@@ -51,7 +54,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 1,
@@ -71,7 +77,11 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.other"
+    ]
    },
    {
     "label": "b",
@@ -171,7 +181,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",

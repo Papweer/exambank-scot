@@ -10,7 +10,7 @@
     "marks": 1,
     "topic": "CCS.bonding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -29,9 +29,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -52,7 +52,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -71,10 +71,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "CCS.bonding",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -82,7 +80,7 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "Part q tests precipitation reactions and the solubility of salts from the data booklet table (excess silver ions left in the filtrate). The current Higher Chemistry specification does not list this content."
  },
  {
@@ -95,10 +93,8 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "graph",
+    "skills": [],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -133,8 +129,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "n=cV",
-     "excess"
+     "n=cV"
     ],
     "depends_on": [],
     "given": "",
@@ -236,7 +231,7 @@
     "marks": 1,
     "topic": "CCS.bonding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -335,7 +330,7 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -380,11 +375,14 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "no",
@@ -585,7 +583,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "no",
@@ -602,7 +603,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -627,7 +628,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "no",
@@ -739,14 +743,15 @@
     "label": "a",
     "marks": 1,
     "topic": "CCS.redox",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.i",
@@ -761,12 +766,15 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -774,7 +782,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.rates"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -785,7 +799,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -820,7 +837,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "partial",
@@ -875,9 +895,9 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "NC.alcohols",
+    "topic": "NC.esters",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -993,7 +1013,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.ii",
@@ -1100,7 +1123,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
@@ -1199,7 +1225,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1231,7 +1257,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1345,9 +1371,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "Eh=cmΔT",
      "n=cV",
-     "mole-ratio"
+     "Eh=cmΔT"
     ],
     "depends_on": [],
     "given": "",
@@ -1358,7 +1383,8 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1403,7 +1429,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CIS.volumetric",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1411,7 +1437,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.volumetric"
+    ]
    },
    {
     "label": "b.ii",

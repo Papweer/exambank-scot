@@ -46,12 +46,15 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "GREECE.education",
+    "topic": "GREECE.home",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "GREECE.education"
+    ]
    }
   ],
   "q": 3,
@@ -106,7 +109,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "GREECE.citizenship",
+    "topic": "GREECE.home",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
@@ -145,6 +148,7 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    },
@@ -160,6 +164,7 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    }
@@ -188,13 +193,14 @@
     "marks": 5,
     "topic": "LIT.conflict",
     "skills": [],
-    "kind": "compare",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [
      "a"
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    }

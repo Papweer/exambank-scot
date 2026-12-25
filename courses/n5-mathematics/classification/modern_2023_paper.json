@@ -171,14 +171,20 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.straight_line"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "STAT.best_fit",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -256,7 +262,7 @@
     "marks": 4,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -286,7 +292,8 @@
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "secondary_topics"
     ]
    }
   ],
@@ -384,7 +391,7 @@
     "marks": 3,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -533,7 +540,7 @@
     "marks": 4,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -554,7 +561,7 @@
     "marks": 4,
     "topic": "GEO.volume",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [
      "volume-of-pyramid"
     ],
@@ -629,7 +636,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 12,
@@ -670,7 +680,7 @@
     "marks": 2,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -684,7 +694,7 @@
     "marks": 4,
     "topic": "ALG.quadratic_equations",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [
      "quadratic-formula"
     ],

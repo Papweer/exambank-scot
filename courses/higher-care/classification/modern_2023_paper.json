@@ -104,7 +104,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "no"
+    "material": "yes"
    }
   ],
   "q": 5,
@@ -136,7 +136,15 @@
     "depends_on": [
      "a"
     ],
-    "given": "Two stages of the care planning process are assessment of need and planning for care."
+    "given": "Two stages of the care planning process are assessment of need and planning for care.",
+    "secondary_topics": [
+     "VALUES.planning"
+    ],
+    "fixed": [
+     "depends_on",
+     "secondary_topics",
+     "topic"
+    ]
    }
   ],
   "q": 6,

@@ -68,10 +68,13 @@
     "marks": 5,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "process",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 4,
@@ -176,7 +179,7 @@
     "marks": 6,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -238,9 +241,7 @@
     "label": "b",
     "marks": 6,
     "topic": "OFF.trade",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],

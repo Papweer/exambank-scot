@@ -112,7 +112,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "b.ii",
@@ -139,7 +142,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "no"
    },
    {
     "label": "d",
@@ -312,8 +315,7 @@
     "kind": "read",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "yes"
+    "given": ""
    },
    {
     "label": "b.i",
@@ -323,8 +325,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "no"
+    "given": ""
    },
    {
     "label": "b.ii",
@@ -337,7 +338,6 @@
      "b.i"
     ],
     "given": "",
-    "material": "no",
     "fixed": [
      "given"
     ]
@@ -350,8 +350,7 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "no"
+    "given": ""
    }
   ],
   "q": 6,

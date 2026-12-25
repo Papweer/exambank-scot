@@ -61,12 +61,19 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.other"
+    ],
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
     "marks": 4,
-    "topic": "PRODUCT.stages",
+    "topic": "HEALTH.advice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -86,12 +93,15 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CONSUMER.choice",
+    "topic": "HEALTH.advice",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.ii",
@@ -103,7 +113,11 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The most suitable picnic bag for the tourist attraction to sell is Picnic Bag A."
+    "given": "The most suitable picnic bag for the tourist attraction to sell is Picnic Bag A.",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -128,7 +142,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "CONSUMER.labelling",
+    "topic": "CONSUMER.ethical",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -138,7 +152,7 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "CONSUMER.labelling",
+    "topic": "CONSUMER.ethical",
     "skills": [],
     "kind": "explain",
     "relationships": [],

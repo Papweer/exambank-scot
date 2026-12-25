@@ -25,7 +25,10 @@
      "a.i"
     ],
     "given": "Canine Campus operates in the third sector of the economy.",
-    "material": "no"
+    "material": "no",
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "b",
@@ -36,7 +39,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "no"
    },
    {
     "label": "c.i",
@@ -54,7 +57,7 @@
     "marks": 1,
     "topic": "UB.external",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "c.i"
@@ -277,8 +280,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "yes"
+    "given": ""
    },
    {
     "label": "b.i",
@@ -378,7 +380,10 @@
     "kind": "read",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",

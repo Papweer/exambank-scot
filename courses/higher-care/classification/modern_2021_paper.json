@@ -31,7 +31,10 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "b",
@@ -41,7 +44,10 @@
     "kind": "apply",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "material"
+    ]
    }
   ],
   "q": 2,
@@ -96,7 +102,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "SOCIAL.socialisation",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "explain",
     "relationships": [],

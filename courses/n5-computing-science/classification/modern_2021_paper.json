@@ -232,7 +232,7 @@
     "marks": 1,
     "topic": "SDD.data_types",
     "skills": [],
-    "kind": "recall",
+    "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -258,7 +258,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -269,7 +272,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -358,7 +364,11 @@
      "c.ii"
     ],
     "given": "Line 28 uses a random function to generate a number from 0 to 19 each time the loop repeats.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on",
+     "secondary_topics"
+    ]
    },
    {
     "label": "d",
@@ -408,11 +418,18 @@
     "marks": 3,
     "topic": "SDD.expressions",
     "skills": [],
-    "kind": "recall",
+    "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.selection"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -434,7 +451,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.running_total"
+    ]
    },
    {
     "label": "d",
@@ -460,18 +480,24 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "SDD.selection",
+    "topic": "SDD.running_total",
     "skills": [],
     "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.selection"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SDD.expressions",
+    "topic": "SDD.selection",
     "skills": [],
     "kind": "trace",
     "relationships": [],
@@ -488,7 +514,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -660,7 +689,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -767,7 +799,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.ii",
@@ -850,7 +885,7 @@
     "marks": 1,
     "topic": "WDD.media",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

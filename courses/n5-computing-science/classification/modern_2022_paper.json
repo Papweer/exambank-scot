@@ -194,7 +194,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.loops",
+     "SDD.selection"
+    ]
    },
    {
     "label": "c.i",
@@ -216,7 +220,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.loops"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "c.iii",
@@ -227,7 +238,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",
@@ -403,7 +417,8 @@
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "secondary_topics"
     ]
    },
    {
@@ -479,7 +494,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -656,7 +674,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -726,7 +747,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "d.i",
@@ -744,7 +768,7 @@
     "marks": 1,
     "topic": "WDD.media",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -769,7 +793,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "WDD.html"
+    ]
    },
    {
     "label": "a.ii",
@@ -780,14 +807,21 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "WDD.html"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "WDD.hyperlinks",
     "skills": [],
-    "kind": "recall",
+    "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -824,7 +858,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",

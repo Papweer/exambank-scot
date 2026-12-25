@@ -162,7 +162,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -198,7 +201,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "TRIG.equations",
+    "topic": "TRIG.graphs",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -280,7 +283,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 12,
@@ -339,7 +345,7 @@
     "marks": 3,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -452,7 +458,14 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding",
+     "NUM.indices"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -528,7 +541,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 9,
@@ -545,7 +561,7 @@
     "marks": 4,
     "topic": "GEO.arcs_sectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -589,7 +605,7 @@
     "marks": 4,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -616,7 +632,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "TRIG.sine_cosine_rules"
+    ],
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 13,
@@ -633,7 +655,7 @@
     "marks": 1,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -657,7 +679,7 @@
     "marks": 4,
     "topic": "ALG.quadratic_equations",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [
      "quadratic-formula"
     ],

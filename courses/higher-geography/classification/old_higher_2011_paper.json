@@ -8,7 +8,7 @@
     "marks": 6,
     "topic": "PHY.atmosphere",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -23,7 +23,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "q": 1,
@@ -246,7 +249,7 @@
     "marks": 9,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -343,7 +346,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "c",
@@ -353,7 +359,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",
@@ -385,7 +394,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -395,7 +407,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.i",
@@ -417,7 +432,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 3,
@@ -449,7 +467,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "c",
@@ -501,7 +522,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -513,7 +537,11 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -585,7 +613,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 6,

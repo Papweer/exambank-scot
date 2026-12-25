@@ -73,7 +73,7 @@
     "marks": 3,
     "topic": "GEO.angles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -116,7 +116,9 @@
     "given": "The quadratic $x^{2}+8x+15$ can be written in the form $(x+4)^{2}-1$.",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "depends_on",
+     "kind"
     ]
    }
   ],
@@ -349,7 +351,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -447,7 +453,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -458,7 +464,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -561,7 +567,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 7,
@@ -620,7 +629,7 @@
     "marks": 3,
     "topic": "GEO.arcs_sectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -669,7 +678,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 12,

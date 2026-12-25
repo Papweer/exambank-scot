@@ -148,7 +148,7 @@
     "marks": 10,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "source",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -171,7 +171,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 9,
@@ -214,7 +217,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 11,
@@ -234,7 +240,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 12,
@@ -256,7 +265,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -266,7 +278,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 1,
@@ -286,7 +301,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",

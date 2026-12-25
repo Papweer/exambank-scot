@@ -117,7 +117,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -190,7 +193,8 @@
     "given": "While the input is +3.3 V, the output voltage is given by V_out = 9 − 100t.",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "depends_on"
     ]
    },
    {
@@ -224,9 +228,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "η=out/in",
      "Eh=cmΔT",
-     "P=E/t"
+     "η=out/in"
     ],
     "depends_on": [],
     "given": "",
@@ -247,7 +250,7 @@
     "marks": 1,
     "topic": "MAT.second_moment",
     "skills": [],
-    "kind": "reading",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -336,7 +339,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ],
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -351,7 +360,10 @@
      "a"
     ],
     "given": "The reaction at support A is 102 kN and the reaction at support B is 68 kN.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -383,7 +395,10 @@
      "c"
     ],
     "given": "The shear force diagram has zero shear force at x = 4 m (support A), x = 13.4 m and x = 24 m (support B); the maximum bending moment between supports is 221 kN m at x = 13.4 m.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "e",
@@ -391,9 +406,7 @@
     "topic": "ANALOGUE.opamps",
     "skills": [],
     "kind": "drawing",
-    "relationships": [
-     "difference"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -404,13 +417,11 @@
    {
     "label": "f",
     "marks": 2,
-    "topic": "ANALOGUE.nodal",
+    "topic": "ANALOGUE.opamps",
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V1/V2=R1/R2",
-     "V=IR",
-     "Rs=R1+R2"
+     "V1/V2=R1/R2"
     ],
     "depends_on": [
      "e"
@@ -424,9 +435,7 @@
     "topic": "ANALOGUE.opamps",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "Av=Vo/Vi"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -489,7 +498,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -524,7 +536,7 @@
     "marks": 5,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -535,7 +547,7 @@
     "marks": 2,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [
      "e.i"

@@ -153,7 +153,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -195,7 +198,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -294,13 +300,16 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SDD.selection",
+    "topic": "SDD.testing",
     "skills": [],
     "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.selection"
+    ]
    },
    {
     "label": "b",
@@ -313,7 +322,10 @@
      "a"
     ],
     "given": "The logic error is in Line 3: IF userName VALID OR pinNumber VALID THEN.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "secondary_topics"
+    ]
    }
   ],
   "on_course": "yes",
@@ -334,7 +346,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.i",
@@ -394,13 +409,16 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "DDD.query_design",
+    "topic": "DDD.select",
     "skills": [],
     "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -567,7 +585,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "SDD.development",
+    "topic": "SDD.design",
     "skills": [],
     "kind": "trace",
     "relationships": [],
@@ -584,7 +602,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.i",
@@ -682,7 +703,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -693,7 +717,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.loops"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.ii",
@@ -722,7 +752,7 @@
     "marks": 1,
     "topic": "OFF.networks",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -758,7 +788,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -836,7 +869,10 @@
      "a.i"
     ],
     "given": "The EXHIBITOR table has the fields Exhibitor Code, Company Name, Area and Stand Number; the PRODUCT table has the fields Exhibitor Code, Product Reference, Item Name and Price.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "b",

@@ -248,7 +248,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.expressions"
+    ]
    },
    {
     "label": "c.i",
@@ -313,7 +316,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "c",
@@ -378,7 +384,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.selection"
+    ]
    },
    {
     "label": "d",
@@ -437,13 +446,21 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "SDD.loops",
+    "topic": "SDD.evaluation",
     "skills": [],
     "kind": "code",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.loops",
+     "SDD.data_types"
+    ],
+    "fixed": [
+     "kind",
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
@@ -454,7 +471,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.data_types"
+    ],
+    "fixed": [
+     "kind",
+     "secondary_topics"
+    ]
    },
    {
     "label": "c",
@@ -465,7 +489,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -593,7 +620,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -706,7 +736,7 @@
     "marks": 1,
     "topic": "WDD.media",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -721,7 +751,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "WDD.hyperlinks"
+    ]
    },
    {
     "label": "b.ii",

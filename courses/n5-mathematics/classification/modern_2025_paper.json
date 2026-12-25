@@ -362,13 +362,16 @@
     "marks": 3,
     "topic": "ALG.quadratic_equations",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"
     ],
     "given": "The area of the rectangle is equal to the area of the square, which gives x² − x − 6 = 0.",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 15,
@@ -412,7 +415,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ],
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 2,
@@ -531,7 +540,7 @@
     "marks": 2,
     "topic": "GEO.angles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -552,7 +561,7 @@
     "marks": 1,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -569,7 +578,10 @@
      "a"
     ],
     "given": "The coordinates of M are (4, 3, 12).",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 8,
@@ -607,7 +619,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -618,7 +630,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -680,7 +692,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "TRIG.sine_cosine_rules"
+    ]
    }
   ],
   "q": 12,
@@ -739,7 +754,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

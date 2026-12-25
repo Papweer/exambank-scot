@@ -10,7 +10,8 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
     "kind": "recall",
     "relationships": [],
@@ -54,7 +55,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -117,7 +118,7 @@
     "marks": 1,
     "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "ionisation-energies"
     ],
@@ -140,11 +141,14 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.esters"
+    ]
    }
   ],
   "on_course": "yes",
@@ -165,7 +169,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.esters"
+    ]
    }
   ],
   "on_course": "yes",
@@ -182,11 +189,14 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.alcohols"
+    ]
    }
   ],
   "on_course": "yes",
@@ -203,7 +213,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -328,10 +338,8 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "graph",
+    "skills": [],
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -351,16 +359,17 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "rate=1/t"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -377,7 +386,7 @@
     "marks": 1,
     "topic": "CIS.pathways",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -404,7 +413,11 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -428,7 +441,11 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -444,9 +461,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.equilibria",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -494,7 +509,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -513,7 +528,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.volumetric",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -558,10 +573,8 @@
     "label": "a.i",
     "marks": 1,
     "topic": "CCS.periodicity",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "graph",
+    "skills": [],
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -592,7 +605,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -606,10 +619,8 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "CCS.bonding",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "graph",
+    "skills": [],
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -630,9 +641,7 @@
     "label": "b.iii.B",
     "marks": 1,
     "topic": "CCS.bonding",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -680,14 +689,21 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CCS.intermolecular",
+     "CCS.bonding"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.iii",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -698,10 +714,9 @@
     "marks": 2,
     "topic": "CIS.yield",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
-     "%atom-economy",
-     "mole-ratio"
+     "%atom-economy"
     ],
     "depends_on": [],
     "given": "",
@@ -857,7 +872,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "e.i",
@@ -913,7 +931,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -960,7 +981,7 @@
     "marks": 1,
     "topic": "NC.fats_oils",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1007,7 +1028,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1088,9 +1109,7 @@
     "label": "a",
     "marks": 2,
     "topic": "CIS.industry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1347,7 +1366,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.alcohols"
+    ]
    },
    {
     "label": "d.i",
@@ -1371,7 +1393,9 @@
      "mole-ratio",
      "%yield"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "d.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -1407,7 +1431,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NC.soaps_emulsions",
+     "NC.proteins",
+     "NC.oxidation",
+     "CCS.intermolecular"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1430,7 +1460,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.ii",

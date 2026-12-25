@@ -54,9 +54,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.periodicity",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -227,7 +225,7 @@
     "marks": 1,
     "topic": "NC.proteins",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -281,7 +279,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -361,7 +359,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.oxidation",
+     "NC.proteins"
+    ]
    }
   ],
   "on_course": "yes",
@@ -414,7 +416,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -453,7 +455,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -492,15 +497,15 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.enthalpy",
-    "skills": [
-     "SKILLS.data",
-     "SKILLS.techniques"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -524,7 +529,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -541,7 +549,8 @@
     "marks": 1,
     "topic": "CIS.volumetric",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.experimental"
     ],
     "kind": "recall",
     "relationships": [],
@@ -588,7 +597,8 @@
     "marks": 2,
     "topic": "SKILLS.apparatus",
     "skills": [
-     "SKILLS.apparatus"
+     "SKILLS.apparatus",
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -608,7 +618,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CIS.chromatography",
+    "topic": "SKILLS.techniques",
     "skills": [
      "SKILLS.techniques"
     ],
@@ -625,6 +635,9 @@
      "depends_on",
      "given",
      "challenging"
+    ],
+    "secondary_topics": [
+     "CIS.chromatography"
     ]
    },
    {
@@ -695,6 +708,9 @@
      "depends_on",
      "given",
      "challenging"
+    ],
+    "secondary_topics": [
+     "CIS.moles"
     ]
    },
    {
@@ -788,6 +804,7 @@
     "marks": 2,
     "topic": "CIS.enthalpy",
     "skills": [
+     "SKILLS.experimental",
      "SKILLS.techniques"
     ],
     "kind": "experimental",
@@ -943,6 +960,9 @@
      "depends_on",
      "given",
      "challenging"
+    ],
+    "secondary_topics": [
+     "NC.carbon_chemistry"
     ]
    },
    {
@@ -1132,9 +1152,7 @@
     "label": "a.i",
     "marks": 2,
     "topic": "CIS.industry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1211,7 +1229,8 @@
     "marks": 3,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],

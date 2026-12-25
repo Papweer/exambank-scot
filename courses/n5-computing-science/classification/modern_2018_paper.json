@@ -214,7 +214,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -309,7 +312,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -405,7 +411,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.selection"
+    ]
    },
    {
     "label": "b",
@@ -448,7 +457,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -687,7 +699,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.expressions"
+    ]
    },
    {
     "label": "b.i.A",
@@ -720,7 +735,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.input_validation"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.iii",
@@ -863,18 +884,24 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.ii",
     "marks": 5,
-    "topic": "WDD.html",
+    "topic": "WDD.css",
     "skills": [],
     "kind": "trace",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "WDD.html"
+    ]
    }
   ],
   "on_course": "yes",

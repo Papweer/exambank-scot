@@ -11,7 +11,10 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -21,7 +24,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 1,
@@ -180,10 +186,8 @@
     "skills": [],
     "kind": "explain",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The designer's use of texture in Casa Batlló includes a range of textures across every surface, such as the scaly, reptilian slates on the roof and the contrast between the smooth balconies and the mosaic walls, and its sources of inspiration include Art Nouveau organic curves, snakes or reptiles, bones or shells, and Islamic tiled decoration."
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 6,

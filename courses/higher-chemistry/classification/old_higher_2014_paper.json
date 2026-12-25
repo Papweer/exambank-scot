@@ -34,7 +34,7 @@
     "marks": 1,
     "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -108,9 +108,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "average-rate"
@@ -195,7 +193,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CCS.intermolecular"
+    ]
    }
   ],
   "on_course": "yes",
@@ -211,10 +212,8 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.periodicity",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "recall",
+    "skills": [],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -247,7 +246,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -291,12 +290,14 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "n=m/GFM",
-     "n=cV"
+     "n=m/GFM"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "no",
@@ -380,11 +381,15 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills",
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -403,11 +408,14 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -457,7 +465,7 @@
     "marks": 1,
     "topic": "OFF.polymers",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -478,7 +486,7 @@
     "marks": 1,
     "topic": "OFF.polymers",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -595,7 +603,7 @@
     "marks": 1,
     "topic": "CIS.hess",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "hess-law"
     ],
@@ -687,7 +695,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -708,7 +716,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -729,7 +737,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -765,7 +773,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -826,7 +837,7 @@
     "marks": 1,
     "topic": "NC.proteins",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -837,7 +848,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -856,7 +867,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    }
   ],
   "on_course": "partial",
@@ -873,7 +887,8 @@
     "marks": 1,
     "topic": "CIS.rates",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -884,9 +899,10 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -931,7 +947,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -999,7 +1015,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1040,7 +1059,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1079,7 +1098,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    },
    {
     "label": "b",
@@ -1120,13 +1142,17 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.iii",
@@ -1180,7 +1206,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c.i",
@@ -1194,7 +1223,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c.ii",
@@ -1207,7 +1239,10 @@
      "b"
     ],
     "given": "The overall equation for the steam reforming of methane is CH4 + 2H2O → CO2 + 4H2.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "on_course": "partial",
@@ -1268,7 +1303,7 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1293,7 +1328,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -1333,7 +1371,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1354,7 +1392,8 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1378,13 +1417,16 @@
     "marks": 1,
     "topic": "CIS.volumetric",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",
@@ -1438,9 +1480,11 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CIS.moles",
-    "skills": [],
-    "kind": "recall",
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1484,9 +1528,7 @@
     "label": "b",
     "marks": 2,
     "topic": "OFF.acids_bases",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

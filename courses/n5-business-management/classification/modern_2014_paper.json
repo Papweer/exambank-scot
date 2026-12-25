@@ -19,7 +19,7 @@
     "marks": 2,
     "topic": "UB.enterprise",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -54,7 +54,7 @@
     "marks": 3,
     "topic": "PPL.recruitment",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -68,7 +68,8 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "no"
    },
    {
     "label": "e.i",
@@ -113,7 +114,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "secondary_topics": [
+     "UB.society"
+    ]
    },
    {
     "label": "b.i",
@@ -146,7 +150,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "d.i",
@@ -164,7 +171,7 @@
     "marks": 3,
     "topic": "MKT.place",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "d.i"

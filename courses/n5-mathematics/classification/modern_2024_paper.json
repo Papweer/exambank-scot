@@ -213,7 +213,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.straight_line"
+    ]
    },
    {
     "label": "b",
@@ -273,7 +276,9 @@
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "secondary_topics",
+     "topic"
     ]
    }
   ],
@@ -313,7 +318,8 @@
     "given": "The quadratic expression x²−6x+8 can be written in the form (x−3)²−1.",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "depends_on"
     ]
    },
    {
@@ -365,7 +371,7 @@
     "marks": 3,
     "topic": "GEO.similarity",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -389,7 +395,7 @@
     "marks": 3,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -410,7 +416,7 @@
     "marks": 2,
     "topic": "NUM.indices",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -513,7 +519,10 @@
      "a"
     ],
     "given": "$y^{2}-6y$ factorises as $y(y-6)$.",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 6,
@@ -536,7 +545,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 7,
@@ -694,7 +706,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

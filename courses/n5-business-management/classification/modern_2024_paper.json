@@ -12,7 +12,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "no"
+    "material": "yes"
    },
    {
     "label": "a.ii",
@@ -135,7 +135,8 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "Teleperformance operates in the private sector of the economy."
+    "given": "Teleperformance operates in the private sector of the economy.",
+    "material": "no"
    },
    {
     "label": "b",
@@ -166,11 +167,9 @@
     "skills": [],
     "kind": "justify",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "The flexible working practice used by Teleperformance is homeworking.",
-    "material": "yes"
+    "depends_on": [],
+    "given": "",
+    "material": "no"
    },
    {
     "label": "d.i",
@@ -180,7 +179,8 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "no"
    },
    {
     "label": "d.ii",
@@ -214,7 +214,8 @@
     "depends_on": [
      "e.i"
     ],
-    "given": "The two internal factors identified are human resources and finance."
+    "given": "The two internal factors identified are human resources and finance.",
+    "material": "no"
    }
   ],
   "q": 2,
@@ -321,7 +322,7 @@
     "marks": 4,
     "topic": "PPL.legislation",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

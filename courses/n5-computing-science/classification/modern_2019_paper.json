@@ -226,7 +226,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "WDD.css"
+    ]
    }
   ],
   "on_course": "yes",
@@ -279,7 +282,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -387,7 +393,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.functions",
+     "SDD.expressions"
+    ]
    }
   ],
   "on_course": "yes",
@@ -426,7 +436,7 @@
     "marks": 2,
     "topic": "DDD.data_dictionary",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -571,7 +581,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -582,7 +595,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "d.i",
@@ -767,9 +784,14 @@
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d.i"
+    ],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -812,7 +834,14 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "SDD.selection"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "c.i",
@@ -823,7 +852,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.ii",
@@ -845,7 +877,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",

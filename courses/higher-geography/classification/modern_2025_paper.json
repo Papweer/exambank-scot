@@ -103,7 +103,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "q": 5,
@@ -229,7 +232,7 @@
     "marks": 10,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "source",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -254,7 +257,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -264,7 +270,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 1,
@@ -340,13 +349,14 @@
     "label": "a",
     "marks": 8,
     "topic": "GLO.energy",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",

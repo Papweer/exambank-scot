@@ -61,7 +61,11 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.other"
+    ]
    },
    {
     "label": "b",
@@ -191,7 +195,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ]
    },
    {
     "label": "b",
@@ -223,7 +230,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The symbol is the recycling symbol."
+    "given": "The symbol is the recycling symbol.",
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "d",
@@ -263,7 +273,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",

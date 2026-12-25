@@ -180,10 +180,8 @@
     "skills": [],
     "kind": "explain",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The designer has used bright, bold colours in the cushions against a simple black frame, and has considered function through leather cushions that are easy to clean, a strong steel structure and units that can be combined into different sizes of sofa."
+    "depends_on": [],
+    "given": ""
    }
   ],
   "q": 6,

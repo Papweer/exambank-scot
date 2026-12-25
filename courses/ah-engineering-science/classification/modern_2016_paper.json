@@ -17,7 +17,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "PROJ.lifecycle",
+    "topic": "PROJ.time",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -80,7 +80,7 @@
     "marks": 3,
     "topic": "POWER.transmission",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -89,7 +89,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SYS.energy",
+    "topic": "POWER.transmission",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -98,7 +98,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SYS.energy"
+    ]
    }
   ],
   "q": 3,
@@ -137,7 +140,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "ANALOGUE.biasing",
+    "topic": "DIGITAL.interfacing",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -175,7 +178,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "moments"
+     "moments",
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -269,7 +273,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 7,
@@ -289,11 +296,17 @@
     "kind": "drawing",
     "relationships": [
      "moments",
-     "FS=dM/dx"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ],
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -309,7 +322,10 @@
      "a"
     ],
     "given": "The reactions are R1 = 41·5 kN and R2 = 48·5 kN, and the shear force falls from 31·5 kN at 1 m to −33·5 kN at 7·5 m at a gradient of −10 kN/m.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -324,14 +340,17 @@
      "a"
     ],
     "given": "The reactions are R1 = 41·5 kN and R2 = 48·5 kN, with a UDL of 10 kN/m over the 9 m beam.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "d",
     "marks": 3,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -342,7 +361,7 @@
     "marks": 2,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -56,13 +56,16 @@
     "marks": 1,
     "topic": "PROJ.time",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [
      "a.i"
     ],
     "given": "The Gantt chart for stages A to H has been drawn, showing the timing of each stage without floats.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "b",
@@ -73,7 +76,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    }
   ],
   "q": 2,
@@ -121,7 +128,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -135,7 +145,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 4,
@@ -189,7 +202,7 @@
     "marks": 3,
     "topic": "POWER.generation",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -202,10 +215,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "η=out/in",
      "P=VI",
-     "V=IR",
-     "V2/V1=N2/N1"
+     "η=out/in",
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -228,12 +240,14 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "moments",
-     "FS=dM/dx"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -244,9 +258,14 @@
     "relationships": [
      "M/I=σ/y=E/R"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -259,7 +278,10 @@
      "a"
     ],
     "given": "The bending moment for the Forth Road Bridge model is positive (sagging) along its left-hand half, with a maximum of 400 kNm; the Queensferry Crossing model has a negative (hogging) bending moment with a maximum of 400 kNm.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "d",
@@ -273,7 +295,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.nodal"
+    ]
    }
   ],
   "q": 7,
@@ -315,7 +340,11 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.schmitt",
+     "ANALOGUE.opamps"
+    ]
    },
    {
     "label": "c",

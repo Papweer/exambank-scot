@@ -22,7 +22,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -41,16 +41,16 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "The single part tests the acidic or basic character of the oxide an element forms when burned in air, and the pH of the solution when it dissolves in water. This is old Higher content (trends in oxide behaviour across the periodic table). The current course specification does not list it."
  },
  {
@@ -75,9 +75,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "average-rate"
@@ -108,7 +106,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -212,11 +213,14 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CCS.bonding"
+    ]
    }
   ],
   "on_course": "yes",
@@ -233,7 +237,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -254,7 +258,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -275,11 +279,14 @@
     "marks": 1,
     "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CCS.bonding"
+    ]
    }
   ],
   "on_course": "yes",
@@ -375,7 +382,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.organic",
+    "topic": "NC.carbon_chemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -384,7 +391,7 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "The single part asks for the general formula of the dienes (C_nH_(2n-2)). The current course lists neither general formulae of homologous series nor dienes as a series. It only requires unsaturated compounds to be recognised and isomers and functional groups to be handled. This is old Higher carbon chemistry content, so it takes OFF.organic."
  },
  {
@@ -418,7 +425,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    }
   ],
   "on_course": "yes",
@@ -435,11 +445,14 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "no",
@@ -546,7 +559,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -600,7 +613,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -622,9 +635,7 @@
     "topic": "OFF.acids_bases",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "mole-ratio"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -644,7 +655,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -688,7 +699,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -709,7 +720,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -730,7 +741,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -815,7 +826,8 @@
     "marks": 1,
     "topic": "CIS.rates",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -860,13 +872,16 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "NC.oxidation",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.carbon_chemistry"
+    ]
    },
    {
     "label": "c.i",
@@ -884,9 +899,10 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -961,7 +977,7 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1107,6 +1123,7 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
@@ -1127,7 +1144,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -1154,9 +1174,7 @@
     "label": "a",
     "marks": 1,
     "topic": "CIS.equilibria",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1178,9 +1196,7 @@
     "label": "c",
     "marks": 1,
     "topic": "CIS.equilibria",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1200,13 +1216,16 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "NC.alcohols",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CCS.bonding"
+    ]
    },
    {
     "label": "b",
@@ -1234,7 +1253,7 @@
     "marks": 1,
     "topic": "NC.proteins",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1272,7 +1291,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.i",
@@ -1379,20 +1401,21 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "CCS.intermolecular",
-    "skills": [
-     "SKILLS.experimental"
-    ],
-    "kind": "experimental",
+    "skills": [],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1413,7 +1436,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1424,7 +1447,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1498,7 +1521,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    }
   ],
   "on_course": "yes",

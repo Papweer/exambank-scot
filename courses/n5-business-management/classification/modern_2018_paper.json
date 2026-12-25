@@ -34,7 +34,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.ii",
@@ -58,7 +61,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "no"
+    "material": "yes"
    },
    {
     "label": "d",
@@ -114,14 +117,17 @@
      "a.i"
     ],
     "given": "CHAS operates in the third sector (voluntary sector) of the economy.",
-    "material": "no"
+    "material": "no",
+    "secondary_topics": [
+     "UB.society"
+    ]
    },
    {
     "label": "b.i",
     "marks": 4,
     "topic": "PPL.training",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -167,10 +173,8 @@
     "skills": [],
     "kind": "describe",
     "relationships": [],
-    "depends_on": [
-     "d.i"
-    ],
-    "given": "The types of technology used by the marketing function of CHAS are its website (online donations) and social media.",
+    "depends_on": [],
+    "given": "",
     "material": "yes"
    }
   ],

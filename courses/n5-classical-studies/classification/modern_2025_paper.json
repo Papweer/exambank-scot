@@ -145,6 +145,7 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    },
@@ -183,13 +184,14 @@
     "marks": 5,
     "topic": "LIT.conflict",
     "skills": [],
-    "kind": "compare",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [
      "a"
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    }

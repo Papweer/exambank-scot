@@ -51,7 +51,10 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "GREECE.education"
+    ]
    }
   ],
   "q": 3,
@@ -138,13 +141,14 @@
     "marks": 3,
     "topic": "LIT.fate",
     "skills": [],
-    "kind": "source_analysis",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [
      "a"
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    },
@@ -160,6 +164,7 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    }
@@ -195,6 +200,7 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    }

@@ -10,8 +10,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "summing",
-     "inverting"
+     "summing"
     ],
     "depends_on": [],
     "given": "",
@@ -22,7 +21,7 @@
     "marks": 1,
     "topic": "DIGITAL.conversion",
     "skills": [],
-    "kind": "recall",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -147,12 +146,15 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
     "marks": 3,
-    "topic": "SYS.energy",
+    "topic": "POWER.transmission",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -161,7 +163,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SYS.energy"
+    ],
+    "fixed": [
+     "secondary_topics"
+    ]
    }
   ],
   "q": 5,
@@ -205,11 +213,17 @@
     "kind": "drawing",
     "relationships": [
      "moments",
-     "FS=dM/dx"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ],
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -234,11 +248,12 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [],
-    "depends_on": [
-     "b"
-    ],
-    "given": "The bending moments at 0, 1, 2, 2·5, 3, 4 and 5 m from end A are 0, 30, 35, 35·6, 35, 32·5 and 0 kNm.",
-    "challenging": false
+    "depends_on": [],
+    "given": "",
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -277,7 +292,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -290,7 +308,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "d",
@@ -319,7 +340,10 @@
      "d"
     ],
     "given": "The output of the integrator is V_A = −t + 0·05t² volts, where t is the time in seconds.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "f",
@@ -370,7 +394,10 @@
      "a"
     ],
     "given": "The tangential (horizontal) component of the gear force is 6 kN and the radial (vertical) component is 2·2 kN, with the gear force balancing the torque of the loads on the pulley.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "c",
@@ -416,7 +443,7 @@
     "marks": 2,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -427,7 +454,7 @@
     "marks": 3,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "drawing",
+    "kind": "program",
     "relationships": [],
     "depends_on": [],
     "given": "",

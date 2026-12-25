@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "HEALTH.diseases",
+    "topic": "HEALTH.advice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -61,7 +61,14 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.other"
+    ],
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
@@ -141,7 +148,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -191,7 +201,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ]
    }
   ],
   "q": 5,

@@ -144,7 +144,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -161,7 +164,7 @@
     "marks": 5,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -253,13 +256,14 @@
     "label": "a",
     "marks": 5,
     "topic": "GLO.energy",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",

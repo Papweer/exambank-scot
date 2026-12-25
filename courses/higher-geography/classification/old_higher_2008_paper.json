@@ -24,7 +24,7 @@
     "marks": 16,
     "topic": "OFF.succession",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -51,7 +51,7 @@
     "marks": 10,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -146,7 +146,11 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "skills"
+    ]
    }
   ],
   "q": 6,
@@ -285,7 +289,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -305,7 +312,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",
@@ -345,7 +355,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -405,7 +418,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 4,

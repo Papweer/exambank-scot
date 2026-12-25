@@ -19,7 +19,7 @@
     "marks": 3,
     "topic": "PROJ.time",
     "skills": [],
-    "kind": "calculation",
+    "kind": "drawing",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -27,7 +27,8 @@
     "given": "The completed activity network has precedence arrows: D and E follow B and C; F follows D and E; G follows E; H follows G; I follows F and H.",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "depends_on"
     ]
    },
    {
@@ -79,7 +80,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ],
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 2,
@@ -133,7 +140,7 @@
     "marks": 1,
     "topic": "POWER.transmission",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -144,7 +151,7 @@
     "marks": 1,
     "topic": "POWER.transmission",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -192,9 +199,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "summing",
-     "inverting",
-     "Av=Vo/Vi"
+     "summing"
     ],
     "depends_on": [],
     "given": "",
@@ -299,13 +304,16 @@
     "marks": 3,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
     "fixed": [
      "challenging"
+    ],
+    "secondary_topics": [
+     "DIGITAL.logic"
     ]
    }
   ],
@@ -325,7 +333,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "moments"
+     "moments",
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -360,12 +369,10 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "ANALOGUE.oscillators",
+    "topic": "DIGITAL.interfacing",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "P=E/t"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -400,7 +407,7 @@
    {
     "label": "f",
     "marks": 5,
-    "topic": "ANALOGUE.nodal",
+    "topic": "ANALOGUE.schmitt",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -409,7 +416,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.nodal"
+    ]
    }
   ],
   "q": 9,
@@ -449,7 +459,10 @@
      "a"
     ],
     "given": "The second moment of area of part A is 367 × 10^6 mm^4.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -458,7 +471,8 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "moments"
+     "moments",
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
@@ -501,11 +515,14 @@
     "marks": 1,
     "topic": "DIGITAL.conversion",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "DIGITAL.programs"
+    ]
    },
    {
     "label": "g",

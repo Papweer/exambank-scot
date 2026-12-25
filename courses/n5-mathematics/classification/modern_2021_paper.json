@@ -214,7 +214,10 @@
      "a"
     ],
     "given": "The equation of the line is $W=\\dfrac{1}{20}S+150$.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 10,
@@ -294,7 +297,7 @@
     "marks": 1,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -416,7 +419,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 19,
@@ -454,7 +460,7 @@
     "marks": 2,
     "topic": "NUM.indices",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -582,7 +588,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "TRIG.sine_cosine_rules"
+    ]
    }
   ],
   "q": 7,
@@ -605,7 +614,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "TRIG.area"
+    ]
    }
   ],
   "q": 8,
@@ -635,10 +647,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The equation of the line, rearranged, is $y=-\\dfrac{3}{4}x+2$.",
+    "depends_on": [],
+    "given": "",
     "challenging": false
    }
   ],
@@ -683,7 +693,14 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "GEO.pythagoras",
+     "NUM.rounding"
+    ],
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 11,
@@ -776,11 +793,14 @@
     "marks": 1,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -846,7 +866,7 @@
     "marks": 3,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

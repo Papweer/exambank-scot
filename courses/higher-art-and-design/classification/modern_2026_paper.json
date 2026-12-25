@@ -11,7 +11,10 @@
     "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "EXPRESSIVE.influences"
+    ]
    }
   ],
   "q": 1,
@@ -106,12 +109,15 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "EXPRESSIVE.landscape",
+    "topic": "EXPRESSIVE.portrait",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "EXPRESSIVE.landscape"
+    ]
    }
   ],
   "q": 6,
@@ -131,7 +137,10 @@
     "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "DESIGN.influences"
+    ]
    }
   ],
   "q": 7,
@@ -211,7 +220,13 @@
     "kind": "analyse",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "DESIGN.product"
+    ],
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 11,

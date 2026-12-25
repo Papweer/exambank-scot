@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "HEALTH.diseases",
+    "topic": "HEALTH.other",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -41,7 +41,10 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ]
    }
   ],
   "q": 1,
@@ -61,7 +64,11 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.other"
+    ]
    },
    {
     "label": "b",
@@ -219,7 +226,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "CONSUMER.choice",
+    "topic": "PRODUCT.stages",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -244,7 +251,11 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "PRODUCT.properties",
+     "PRODUCT.investigate"
+    ]
    }
   ],
   "q": 5,

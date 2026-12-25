@@ -57,7 +57,7 @@
     "marks": 1,
     "topic": "CIS.energy_distribution",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -117,7 +117,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.oxidation"
+    ]
    }
   ],
   "on_course": "yes",
@@ -158,11 +161,14 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.alcohols"
+    ]
    }
   ],
   "on_course": "yes",
@@ -179,7 +185,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -219,9 +225,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.moles",
+    "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -246,9 +252,7 @@
     "topic": "CIS.moles",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "mole-ratio"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -268,9 +272,10 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
-     "n=m/GFM"
+     "n=m/GFM",
+     "molar-volume"
     ],
     "depends_on": [],
     "given": "",
@@ -317,7 +322,7 @@
     "marks": 1,
     "topic": "CIS.equilibria",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -384,7 +389,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -501,7 +506,7 @@
     "marks": 1,
     "topic": "CCS.bonding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -536,8 +541,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "%atom-economy",
-     "mole-ratio"
+     "%atom-economy"
     ],
     "depends_on": [],
     "given": "",
@@ -582,9 +586,10 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.experimental"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -595,7 +600,8 @@
     "marks": 1,
     "topic": "SKILLS.apparatus",
     "skills": [
-     "SKILLS.apparatus"
+     "SKILLS.apparatus",
+     "SKILLS.techniques"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -627,7 +633,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.iii",
@@ -661,7 +670,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.carbon_chemistry"
+    ]
    },
    {
     "label": "b",
@@ -679,7 +691,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -699,9 +711,9 @@
    {
     "label": "e.i",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "NC.esters",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -737,7 +749,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NC.fats_oils"
+    ]
    }
   ],
   "on_course": "yes",
@@ -776,7 +791,7 @@
     "marks": 1,
     "topic": "NC.skin_care",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -876,7 +891,7 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -970,7 +985,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "NC.alcohols",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1041,7 +1056,8 @@
     "marks": 2,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1056,7 +1072,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1099,7 +1115,8 @@
     "marks": 3,
     "topic": "CIS.moles",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.techniques"
     ],
     "kind": "open",
     "relationships": [],
@@ -1144,7 +1161,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "CIS.volumetric",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1187,7 +1204,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1197,9 +1214,7 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1219,7 +1234,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    },
    {
     "label": "b.ii",
@@ -1230,7 +1248,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "CIS.industry"
+    ]
    }
   ],
   "on_course": "yes",

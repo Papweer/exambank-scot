@@ -36,7 +36,10 @@
      "b.i"
     ],
     "given": "The stage of recruitment used by GRO is to advertise the job.",
-    "material": "no"
+    "material": "no",
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "c",
@@ -141,7 +144,7 @@
     "marks": 4,
     "topic": "OPS.inventory",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -308,7 +311,10 @@
     "kind": "justify",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "OPS.inventory"
+    ]
    },
    {
     "label": "c",
@@ -365,7 +371,7 @@
     "marks": 2,
     "topic": "PPL.technology",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

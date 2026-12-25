@@ -8,9 +8,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "CCS.periodicity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -52,7 +52,7 @@
     "marks": 1,
     "topic": "CCS.bonding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -270,8 +270,7 @@
      "n=m/GFM",
      "n=cV",
      "mole-ratio",
-     "excess",
-     "molar-volume"
+     "excess"
     ],
     "depends_on": [],
     "given": "",
@@ -292,7 +291,7 @@
     "marks": 1,
     "topic": "CIS.bond_enthalpy",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [
      "bond-enthalpies"
     ],
@@ -399,7 +398,7 @@
     "marks": 1,
     "topic": "CCS.redox",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -423,7 +422,8 @@
     "marks": 1,
     "topic": "CIS.volumetric",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -450,15 +450,18 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.apparatus",
     "skills": [
-     "SKILLS.apparatus",
-     "SKILLS.techniques"
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -483,9 +486,7 @@
     "label": "c",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "rate=1/t"
@@ -555,7 +556,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -619,7 +620,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -636,7 +640,8 @@
     "marks": 3,
     "topic": "CCS.intermolecular",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.apparatus"
     ],
     "kind": "open",
     "relationships": [],
@@ -769,14 +774,15 @@
     "label": "d.i",
     "marks": 1,
     "topic": "CIS.chromatography",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NC.proteins"
+    ]
    },
    {
     "label": "d.ii",
@@ -789,7 +795,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "e.i",
@@ -830,7 +839,7 @@
     "marks": 1,
     "topic": "NC.skin_care",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -896,13 +905,18 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "c.iii",
@@ -917,7 +931,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c.iv",
@@ -1015,14 +1032,15 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "CIS.enthalpy",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.iii",
@@ -1100,6 +1118,7 @@
     "topic": "SKILLS.techniques",
     "skills": [
      "SKILLS.techniques",
+     "SKILLS.experimental",
      "SKILLS.apparatus"
     ],
     "kind": "experimental",
@@ -1206,7 +1225,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1236,33 +1258,40 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NC.esters"
+    ]
    },
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "CCS.intermolecular",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CCS.intermolecular",
+     "NC.esters"
+    ]
    },
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "NC.esters",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1271,11 +1300,11 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NC.esters",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

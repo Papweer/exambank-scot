@@ -24,7 +24,10 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 1,
@@ -107,7 +110,9 @@
     "skills": [],
     "kind": "case_study",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "i"
+    ],
     "given": ""
    }
   ],
@@ -146,6 +151,7 @@
     "depends_on": [],
     "given": "",
     "fixed": [
+     "kind",
      "topic"
     ]
    },
@@ -191,7 +197,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -268,12 +277,15 @@
     "marks": 11,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [
      "c.i"
     ],
-    "given": "Environmental conflicts have occurred in the named upland or coastal area, such as traffic congestion, footpath erosion and pollution caused by visitors."
+    "given": "Environmental conflicts have occurred in the named upland or coastal area, such as traffic congestion, footpath erosion and pollution caused by visitors.",
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 1,
@@ -303,7 +315,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -320,7 +335,7 @@
     "marks": 20,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -355,7 +370,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "c",
@@ -365,7 +383,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",
@@ -402,7 +423,7 @@
     "marks": 18,
     "topic": "HUM.urban",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -427,7 +448,10 @@
     "depends_on": [
      "c.i"
     ],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 4,
@@ -443,9 +467,7 @@
     "label": "a",
     "marks": 12,
     "topic": "OFF.european",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
@@ -461,7 +483,11 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -471,14 +497,17 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d",
     "marks": 11,
     "topic": "OFF.european",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [
      "c"
@@ -533,7 +562,7 @@
     "marks": 17,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""

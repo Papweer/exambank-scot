@@ -13,7 +13,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "q": 1,
@@ -50,7 +53,9 @@
     ],
     "given": "",
     "fixed": [
-     "given"
+     "depends_on",
+     "given",
+     "kind"
     ]
    }
   ],
@@ -123,7 +128,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -133,7 +141,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 5,
@@ -215,14 +226,18 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 6,
     "topic": "OFF.trade",
     "skills": [],
-    "kind": "case_study",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -244,9 +259,7 @@
     "label": "a",
     "marks": 5,
     "topic": "GLO.energy",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],

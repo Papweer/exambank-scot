@@ -92,7 +92,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -247,7 +247,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NUM.surds"
+    ]
    }
   ],
   "q": 12,
@@ -428,7 +431,7 @@
     "marks": 3,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -455,7 +458,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 6,
@@ -544,7 +550,10 @@
      "a"
     ],
     "given": "The expression 4x^2 - 25 factorises as (2x - 5)(2x + 5).",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 9,
@@ -672,7 +681,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -694,7 +706,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 15,

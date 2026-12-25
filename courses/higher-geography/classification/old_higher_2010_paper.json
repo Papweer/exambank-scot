@@ -61,7 +61,10 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -194,7 +197,10 @@
     "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -271,7 +277,7 @@
     "marks": 10,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -304,7 +310,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -346,7 +355,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -356,7 +368,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -381,14 +396,17 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "SKILLS.data",
+    "topic": "HUM.urban",
     "skills": [
      "SKILLS.data"
     ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b.i",
@@ -440,7 +458,11 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills",
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
@@ -462,7 +484,11 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "b.ii",
@@ -482,7 +508,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 5,
@@ -514,7 +543,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "c.i",

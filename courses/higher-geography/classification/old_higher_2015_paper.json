@@ -59,7 +59,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -252,7 +255,7 @@
     "marks": 11,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [
      "c.i"
@@ -279,7 +282,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -331,7 +337,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -383,7 +392,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -422,7 +434,9 @@
     "skills": [],
     "kind": "evaluation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.ii"
+    ],
     "given": ""
    }
   ],
@@ -445,7 +459,11 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills",
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
@@ -467,7 +485,11 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind",
+     "topic"
+    ]
    },
    {
     "label": "c.i",
@@ -487,7 +509,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 5,
@@ -537,7 +562,10 @@
     "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.iii",

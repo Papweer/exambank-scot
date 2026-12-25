@@ -71,7 +71,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -82,7 +82,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -93,7 +93,7 @@
     "marks": 4,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a",
@@ -121,14 +121,17 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "STAT.best_fit",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -172,7 +175,7 @@
     "marks": 1,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -181,9 +184,9 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "GEO.vectors",
+    "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -229,7 +232,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.functions"
+    ]
    }
   ],
   "q": 9,
@@ -299,20 +305,23 @@
     "marks": 3,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
     ],
     "given": "The area of the rectangle is (2x + 1)(x + 8) cm².",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "c",
     "marks": 3,
     "topic": "ALG.quadratic_equations",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"
@@ -339,7 +348,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 1,
@@ -356,7 +368,7 @@
     "marks": 2,
     "topic": "NUM.indices",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -476,13 +488,16 @@
     "marks": 5,
     "topic": "GEO.volume",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [
      "volume-of-cone"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 7,

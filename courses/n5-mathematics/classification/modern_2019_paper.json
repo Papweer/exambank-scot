@@ -130,14 +130,17 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "STAT.best_fit",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -181,7 +184,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -192,7 +195,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -281,7 +284,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -401,7 +404,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 15,
@@ -483,7 +489,7 @@
     "marks": 2,
     "topic": "NUM.indices",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -504,7 +510,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -577,7 +583,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 8,
@@ -598,7 +607,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 9,
@@ -689,11 +701,19 @@
     "marks": 3,
     "topic": "ALG.fractions",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "GEO.gradient",
+     "ALG.factorising"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    }
   ],
   "q": 13,
@@ -821,7 +841,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 19,

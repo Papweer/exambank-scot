@@ -145,7 +145,7 @@
     "marks": 1,
     "topic": "ALG.straight_line",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -189,7 +189,7 @@
     "marks": 2,
     "topic": "GEO.angles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -254,11 +254,14 @@
     "marks": 1,
     "topic": "TRIG.equations",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "TRIG.graphs"
+    ]
    }
   ],
   "q": 12,
@@ -275,7 +278,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -427,13 +430,14 @@
     "marks": 4,
     "topic": "ALG.quadratic_equations",
     "skills": [],
-    "kind": "technique",
-    "relationships": [
-     "quadratic-formula"
-    ],
+    "kind": "problem",
+    "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NUM.surds"
+    ]
    }
   ],
   "q": 19,
@@ -597,7 +601,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 7,
@@ -658,7 +665,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -727,7 +734,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "TRIG.sine_cosine_rules"
+    ],
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 13,
@@ -769,7 +782,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 15,
@@ -786,7 +802,7 @@
     "marks": 4,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -813,7 +829,14 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "TRIG.area"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    }
   ],
   "q": 17,

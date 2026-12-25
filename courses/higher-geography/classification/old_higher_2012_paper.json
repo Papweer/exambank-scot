@@ -70,7 +70,7 @@
     "marks": 10,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -230,7 +230,7 @@
     "marks": 6,
     "topic": "HUM.urban",
     "skills": [],
-    "kind": "source",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -283,7 +283,7 @@
     "marks": 10,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -312,7 +312,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -329,7 +332,7 @@
     "marks": 20,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -354,7 +357,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -456,7 +462,11 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills",
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
@@ -478,7 +488,10 @@
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b.ii",
@@ -495,7 +508,7 @@
     "marks": 8,
     "topic": "OFF.european",
     "skills": [],
-    "kind": "case_study",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""

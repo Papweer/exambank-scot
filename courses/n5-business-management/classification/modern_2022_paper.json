@@ -41,7 +41,7 @@
     "marks": 2,
     "topic": "MKT.research",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -78,7 +78,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "no"
+    "material": "yes"
    }
   ],
   "q": 1,
@@ -126,7 +126,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c",
@@ -153,13 +156,19 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "PPL.recruitment",
+    "topic": "PPL.technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "secondary_topics": [
+     "PPL.recruitment"
+    ],
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "f",
@@ -200,7 +209,10 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "UB.types"
+    ]
    },
    {
     "label": "c.i",
@@ -249,7 +261,7 @@
     "marks": 4,
     "topic": "PPL.recruitment",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -289,11 +301,10 @@
     "marks": 3,
     "topic": "OPS.inventory",
     "skills": [],
-    "kind": "read",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "yes"
+    "given": ""
    },
    {
     "label": "b",
@@ -303,8 +314,7 @@
     "kind": "justify",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "material": "yes"
+    "given": ""
    },
    {
     "label": "c",
@@ -374,7 +384,10 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "c.ii",

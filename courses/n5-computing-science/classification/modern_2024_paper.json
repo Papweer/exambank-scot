@@ -80,6 +80,9 @@
     "challenging": true,
     "fixed": [
      "challenging"
+    ],
+    "secondary_topics": [
+     "SDD.expressions"
     ]
    }
   ],
@@ -176,7 +179,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -305,7 +311,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.selection"
+    ]
    },
    {
     "label": "c.ii",
@@ -318,7 +327,10 @@
      "c.i"
     ],
     "given": "The venue cost is £0.",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "SDD.loops"
+    ]
    },
    {
     "label": "d.i",
@@ -332,6 +344,9 @@
     "challenging": true,
     "fixed": [
      "challenging"
+    ],
+    "secondary_topics": [
+     "SDD.expressions"
     ]
    },
    {
@@ -386,7 +401,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -572,7 +590,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",
@@ -642,7 +663,11 @@
      "c.i"
     ],
     "given": "The netball league's SQL query selects clubName, name and playerID from the Club and Player tables for players whose club trains in Lanarkshire or plays in division 2.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on",
+     "kind"
+    ]
    },
    {
     "label": "d",
@@ -716,7 +741,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",

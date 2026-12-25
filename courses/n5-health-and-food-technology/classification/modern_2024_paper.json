@@ -41,7 +41,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ]
    }
   ],
   "q": 1,
@@ -61,7 +64,14 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.other"
+    ],
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
@@ -106,7 +116,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "PRODUCT.stages",
+    "topic": "PRODUCT.investigate",
     "skills": [],
     "kind": "explain",
     "relationships": [],

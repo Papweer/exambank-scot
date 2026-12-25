@@ -88,7 +88,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "SOCIAL.socialisation",
+    "topic": "SOCIAL.theories",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -108,7 +108,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "VALUES.planning",
+    "topic": "SOCIAL.socialisation",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -178,7 +178,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "VALUES.standards",
+    "topic": "VALUES.environment",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -187,7 +187,11 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
+    ],
+    "secondary_topics": [
+     "VALUES.standards"
     ]
    }
   ],

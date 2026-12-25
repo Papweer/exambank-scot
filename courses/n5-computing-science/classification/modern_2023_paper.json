@@ -169,7 +169,7 @@
     "marks": 2,
     "topic": "SDD.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "code",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -205,7 +205,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "secondary_topics",
+     "topic"
+    ]
    },
    {
     "label": "b",
@@ -742,7 +746,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "WDD.html"
+    ]
    }
   ],
   "on_course": "yes",
@@ -785,7 +792,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "WDD.html"
+    ]
    }
   ],
   "on_course": "yes",

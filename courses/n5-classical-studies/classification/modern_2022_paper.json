@@ -51,7 +51,10 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "GREECE.enslaved"
+    ]
    }
   ],
   "q": 3,
@@ -138,7 +141,7 @@
     "marks": 3,
     "topic": "LIT.women",
     "skills": [],
-    "kind": "source_analysis",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [
      "a"
@@ -190,6 +193,7 @@
     ],
     "given": "",
     "fixed": [
+     "depends_on",
      "given"
     ]
    }

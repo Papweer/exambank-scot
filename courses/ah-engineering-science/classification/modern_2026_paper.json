@@ -42,7 +42,8 @@
     "given": "",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "relationships"
     ]
    }
   ],
@@ -71,7 +72,7 @@
     "marks": 3,
     "topic": "PROJ.time",
     "skills": [],
-    "kind": "calculation",
+    "kind": "drawing",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -79,7 +80,8 @@
     "given": "The completed activity network diagram shows the precedence arrows for stages A and C to I.",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "depends_on"
     ]
    },
    {
@@ -100,7 +102,7 @@
     "marks": 2,
     "topic": "PROJ.lifecycle",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -127,7 +129,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 3,
@@ -162,7 +167,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -202,7 +210,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 5,
@@ -225,7 +236,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b",
@@ -239,7 +253,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "q": 6,
@@ -258,11 +275,15 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "moments"
+     "moments",
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ]
    },
    {
     "label": "b",
@@ -349,9 +370,7 @@
     "topic": "ANALOGUE.opamps",
     "skills": [],
     "kind": "drawing",
-    "relationships": [
-     "integrator"
-    ],
+    "relationships": [],
     "depends_on": [
      "c.ii"
     ],
@@ -389,7 +408,7 @@
     "marks": 1,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -426,7 +445,7 @@
     "marks": 4,
     "topic": "MAT.deflection",
     "skills": [],
-    "kind": "analysis",
+    "kind": "calculation",
     "relationships": [
      "deflection"
     ],
@@ -440,9 +459,7 @@
     "topic": "MAT.deflection",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "deflection"
-    ],
+    "relationships": [],
     "depends_on": [
      "b"
     ],
@@ -470,16 +487,14 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [],
-    "depends_on": [
-     "d.i"
-    ],
-    "given": "The resolution of the ADC is 2.49 mV.",
+    "depends_on": [],
+    "given": "",
     "challenging": true
    },
    {
     "label": "e",
     "marks": 2,
-    "topic": "ANALOGUE.nodal",
+    "topic": "DIGITAL.interfacing",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

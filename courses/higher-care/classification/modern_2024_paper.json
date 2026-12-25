@@ -67,7 +67,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 3,
@@ -165,11 +168,11 @@
     "marks": 3,
     "topic": "VALUES.planning",
     "skills": [],
-    "kind": "explain",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "no"
+    "material": "yes"
    }
   ],
   "q": 7,
@@ -232,7 +235,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    }
   ],
   "q": 10,

@@ -11,7 +11,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 1,
@@ -32,7 +35,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -43,7 +49,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 2,
@@ -198,6 +207,9 @@
     "given": "",
     "fixed": [
      "given"
+    ],
+    "secondary_topics": [
+     "VALUES.planning"
     ]
    }
   ],
@@ -238,7 +250,10 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "secondary_topics"
+    ]
    }
   ],
   "q": 11,

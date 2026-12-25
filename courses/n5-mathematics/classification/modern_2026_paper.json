@@ -133,7 +133,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.straight_line"
+    ]
    },
    {
     "label": "b",
@@ -167,7 +170,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.surds"
+    ]
    }
   ],
   "q": 7,
@@ -250,7 +256,7 @@
     "marks": 1,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -261,7 +267,7 @@
     "marks": 1,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -349,7 +355,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 1,
@@ -410,7 +419,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -421,7 +430,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -456,7 +465,7 @@
     "marks": 3,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -519,7 +528,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -561,7 +573,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ALG.factorising"
+    ]
    }
   ],
   "q": 9,
@@ -584,7 +599,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "TRIG.area"
+    ]
    }
   ],
   "q": 10,
@@ -643,18 +661,21 @@
     "marks": 1,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",
     "marks": 2,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -667,7 +688,7 @@
     "marks": 4,
     "topic": "ALG.quadratic_equations",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [
      "quadratic-formula"
     ],

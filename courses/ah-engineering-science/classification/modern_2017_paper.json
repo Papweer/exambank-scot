@@ -117,7 +117,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "ANALOGUE.nodal",
+    "topic": "ANALOGUE.schmitt",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -126,7 +126,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.nodal"
+    ]
    }
   ],
   "q": 5,
@@ -145,8 +148,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "deflection",
-     "Ixx=BD³/12"
+     "deflection"
     ],
     "depends_on": [],
     "given": "",
@@ -205,11 +207,14 @@
     "kind": "drawing",
     "relationships": [
      "moments",
-     "FS=dM/dx"
+     "M=Fx"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "STRUCT.equilibrium"
+    ]
    },
    {
     "label": "b.i",
@@ -224,7 +229,10 @@
      "a"
     ],
     "given": "The reaction at the left-hand end of the beam is 30 kN and the reaction at the right-hand end is 45 kN.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "b.ii",
@@ -239,7 +247,10 @@
      "a"
     ],
     "given": "The reaction at the left-hand end of the beam is 30 kN and the reaction at the right-hand end is 45 kN.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "c",
@@ -256,7 +267,10 @@
      "b.ii"
     ],
     "given": "The reactions are 30 kN at the left-hand end and 45 kN at the right-hand end. The bending moment is 30x − 5x² for 0 ≤ x ≤ 4 and −26x + 144 for 4 ≤ x ≤ 7, with x in metres from the left-hand end.",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "d",
@@ -281,7 +295,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ]
    }
   ],
   "q": 8,
@@ -320,7 +337,14 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.opamps",
+     "ANALOGUE.oscillators"
+    ],
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "c",
@@ -334,7 +358,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    },
    {
     "label": "d.i",
@@ -352,7 +379,7 @@
     "marks": 2,
     "topic": "DIGITAL.programs",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

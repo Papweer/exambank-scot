@@ -128,7 +128,7 @@
     "marks": 8,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "process",
+    "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -171,7 +171,7 @@
     "marks": 6,
     "topic": "HUM.urban",
     "skills": [],
-    "kind": "source",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -194,7 +194,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 10,
@@ -237,7 +240,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 12,
@@ -267,7 +273,10 @@
     "kind": "evaluation",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 1,
@@ -377,7 +386,8 @@
     "marks": 20,
     "topic": "SKILLS.map",
     "skills": [
-     "SKILLS.map"
+     "SKILLS.map",
+     "SKILLS.data"
     ],
     "kind": "map",
     "relationships": [],

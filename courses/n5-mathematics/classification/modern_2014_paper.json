@@ -113,20 +113,23 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "ALG.straight_line",
+    "topic": "STAT.best_fit",
     "skills": [],
     "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "secondary_topics"
+    ]
    },
    {
     "label": "b",
     "marks": 1,
     "topic": "STAT.best_fit",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -290,7 +293,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "ALG.factorising"
+    ],
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",
@@ -301,7 +310,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 13,
@@ -322,7 +334,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 1,
@@ -339,7 +354,7 @@
     "marks": 2,
     "topic": "GEO.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -360,7 +375,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -371,7 +386,7 @@
     "marks": 1,
     "topic": "ALG.simultaneous",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -476,7 +491,7 @@
     "marks": 4,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -504,7 +519,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NUM.rounding"
+    ]
    }
   ],
   "q": 7,
@@ -582,7 +600,10 @@
      "a"
     ],
     "given": "Angle ABC is 84·8°.",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "GEO.angles"
+    ]
    }
   ],
   "q": 10,
@@ -647,7 +668,13 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "TRIG.area"
+    ],
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 13,

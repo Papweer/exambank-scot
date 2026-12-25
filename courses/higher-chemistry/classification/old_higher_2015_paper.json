@@ -31,7 +31,7 @@
     "marks": 1,
     "topic": "CCS.bonding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -97,7 +97,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -118,11 +118,14 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "no",
@@ -138,9 +141,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "average-rate"
@@ -270,7 +271,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -353,7 +357,7 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -418,16 +422,19 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.organic",
+    "topic": "NC.oxidation",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.esters"
+    ]
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "Reaction X is an alkene converted to an alcohol, and the candidate must recall that this reaction is called 'hydration' (and tell it from hydrogenation). Naming alkene addition reactions such as hydration, like dehydration and hydrogen halide addition, is old Higher content that the current course does not list. The question does not explain the term. The oxidation of a secondary alcohol to a ketone in Reaction Y is on the course, but the one marked part needs both."
  },
  {
@@ -441,7 +448,7 @@
     "marks": 1,
     "topic": "OFF.polymers",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -525,7 +532,7 @@
     "marks": 1,
     "topic": "OFF.polymers",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -544,7 +551,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.organic",
+    "topic": "NC.fats_oils",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -553,7 +560,7 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
+  "on_course": "yes",
   "course_note": "The single part asks for the reaction type (hydrogenation) that converts a polyunsaturated fatty acid into a saturated one. Naming addition reactions such as hydrogenation, dehydrogenation and hydration as reactions to recall is old Higher content (OFF.organic). The current course covers addition of bromine to C=C and the degree of unsaturation, but not hydrogenation as a named reaction."
  },
  {
@@ -567,11 +574,14 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.alcohols"
+    ]
    }
   ],
   "on_course": "yes",
@@ -690,7 +700,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -719,7 +729,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -761,7 +774,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "CCS.intermolecular"
+    ]
    },
    {
     "label": "b.i",
@@ -831,7 +847,8 @@
     "marks": 2,
     "topic": "SKILLS.apparatus",
     "skills": [
-     "SKILLS.apparatus"
+     "SKILLS.apparatus",
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -977,13 +994,17 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [
+     "SKILLS.techniques",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.ii",
@@ -1045,7 +1066,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "no",
@@ -1084,7 +1108,7 @@
     "marks": 1,
     "topic": "OFF.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1120,7 +1144,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.carboxylic_acids"
+    ]
    },
    {
     "label": "a.ii",
@@ -1196,7 +1223,7 @@
     "marks": 1,
     "topic": "OFF.acids_bases",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1258,7 +1285,10 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "NC.oxidation",
-    "skills": [],
+    "skills": [
+     "SKILLS.techniques",
+     "SKILLS.experimental"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1433,6 +1463,7 @@
     "kind": "calculation",
     "relationships": [
      "n=cV",
+     "c1V1/n1=c2V2/n2",
      "mole-ratio"
     ],
     "depends_on": [],

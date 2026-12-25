@@ -10,7 +10,7 @@
     "marks": 1,
     "topic": "CCS.bonding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -31,7 +31,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -84,7 +84,8 @@
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "kind"
     ]
    }
   ],
@@ -102,7 +103,7 @@
     "marks": 1,
     "topic": "NC.alcohols",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -123,7 +124,7 @@
     "marks": 1,
     "topic": "NC.proteins",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -142,13 +143,16 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "NC.carboxylic_acids",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "NC.esters"
+    ]
    }
   ],
   "on_course": "yes",
@@ -165,13 +169,16 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
     "fixed": [
      "challenging"
+    ],
+    "secondary_topics": [
+     "NC.alcohols"
     ]
    }
   ],
@@ -210,7 +217,7 @@
     "marks": 1,
     "topic": "NC.fragrances",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -231,7 +238,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -252,11 +259,14 @@
     "marks": 1,
     "topic": "NC.carbon_chemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -273,7 +283,7 @@
     "marks": 1,
     "topic": "CIS.moles",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -296,8 +306,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "n=m/GFM",
-     "molar-volume"
+     "n=m/GFM"
     ],
     "depends_on": [],
     "given": "",
@@ -345,7 +354,7 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -413,13 +422,16 @@
     "marks": 1,
     "topic": "CIS.yield",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "%yield"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -457,7 +469,7 @@
     "marks": 1,
     "topic": "CIS.hess",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "hess-law"
     ],
@@ -534,11 +546,14 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -559,20 +574,26 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii.A",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.data"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.rates"
+    ]
    },
    {
     "label": "a.ii.B",
@@ -590,7 +611,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "CIS.rates",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -598,7 +619,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.rates"
+    ]
    },
    {
     "label": "b",
@@ -616,7 +640,7 @@
     "marks": 1,
     "topic": "CIS.pathways",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -702,14 +726,15 @@
     "label": "d",
     "marks": 1,
     "topic": "CCS.bonding",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",
@@ -730,7 +755,13 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "CCS.intermolecular"
+    ],
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",
@@ -781,9 +812,7 @@
     "label": "b.ii.A",
     "marks": 1,
     "topic": "CIS.chromatography",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -794,9 +823,7 @@
     "label": "b.ii.B",
     "marks": 1,
     "topic": "CIS.chromatography",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -806,7 +833,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "NC.fats_oils",
+    "topic": "NC.alcohols",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -897,7 +924,7 @@
     "marks": 1,
     "topic": "CIS.bond_enthalpy",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -923,7 +950,8 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -972,9 +1000,7 @@
     "label": "a.i.A",
     "marks": 1,
     "topic": "CCS.intermolecular",
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1051,7 +1077,10 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "CIS.moles"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1248,8 +1277,7 @@
     "marks": 2,
     "topic": "SKILLS.apparatus",
     "skills": [
-     "SKILLS.apparatus",
-     "SKILLS.techniques"
+     "SKILLS.apparatus"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1291,7 +1319,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -1341,7 +1372,9 @@
      "SKILLS.data"
     ],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "%by-mass"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1365,7 +1398,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "NC.oxidation"
+    ]
    }
   ],
   "on_course": "yes",
