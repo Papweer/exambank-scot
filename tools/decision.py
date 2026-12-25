@@ -320,7 +320,7 @@ def _post_paced(body, paid, per_minute, next_ready):
     start = time.time()
     r = gemini.post("decisions", body, paid=paid)
     used = (r.get("usage") or {}).get("total_input_tokens", per_minute)
-    return r, used, time.time() - start, start + used / per_minute * 60 + 1
+    return r, used, time.time() - start, start + used / per_minute * 60 + 0.2
 
 
 # ---------- CLI commands ----------
