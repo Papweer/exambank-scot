@@ -7,6 +7,7 @@ import { setMetrics } from "../site/js/core/fontmetrics.js";
 import { place, wordsOf } from "../site/js/core/layout.js";
 import { txRuns } from "../site/js/core/rebreak.js";
 import { addMaths } from "../site/js/core/maths.js";
+import { texSpeak } from "../site/js/core/speech.js";
 
 const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url));
 setMetrics(JSON.parse(read("site/fonts/metrics.json")));
@@ -60,4 +61,13 @@ test("a word in bold keeps its place in a phrase that runs the other way", () =>
   assert.deepEqual(seen("Translate یہ میرا *سکول* ہے now"), ["Translate", "ہے", "سکول", "یہ میرا", "now"], "Urdu in English");
   assert.deepEqual(seen("یہ my *new* school ہے"), ["ہے", "my", "new", "school", "یہ"], "English in Urdu");
   assert.deepEqual(seen("This is *my* school"), ["This is", "my", "school"], "English alone");
+});
+
+test("a screen reader says a small slashed fraction as a fraction, and a power as a power", () => {
+  for (const [tex, words] of [
+    ["s=ut+{}^{1}/_{2}at^{2}", "s equals u t plus 1 over 2 a t squared"],
+    ["\\sqrt{1-({}^{v}/_{c})^{2}}", "the square root of 1 minus ( v over c ) squared"],
+    ["{}^{s}/{\\scriptstyle\\sqrt{n}}", "s over the square root of n"],
+    ["x^{4}/3", "x to the power 4 over 3"],
+  ]) assert.equal(texSpeak(tex).words, words);
 });

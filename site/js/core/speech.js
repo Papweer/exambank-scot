@@ -10,7 +10,7 @@
 // a sum's limits ("from 0 to 3"), an isotope's numbers, a vector, an environment row by row (a matrix's cells parted by
 // commas, its rows by semicolons). A middle dot between digits is the decimal point the papers print ("6·02" is 6.02),
 // elsewhere "times". What draws no content (spacing, struts, sizes, styles, colours) says nothing, and a command it
-// does not know is left out: texSpeak names those, and tests/core.test.mjs counts them over the bank.
+// does not know is left out: texSpeak names those.
 const GREEK = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega".split(" ");
 const SAY = { times: "times", div: "divided by", pm: "plus or minus", mp: "minus or plus", le: "is less than or equal to",
               leq: "is less than or equal to", ge: "is greater than or equal to", geq: "is greater than or equal to", ne: "is not equal to",
@@ -124,6 +124,13 @@ export function texSpeak(tex) {                           // -> {words, unknown:
   function item() {
     const t = T[i++];
     if (t.sp || t.row) return [];
+    if (t.ch === "{" && T[i]?.ch === "}" && T[i + 1]?.ch === "^") {   // (a small slashed fraction, {}^{1}/_{2}, but not ΔH{}^{o}/ before a unit)
+      const start = i;
+      i += 2;
+      const top = arg();
+      if (at("/") && /^[_{]$/.test(T[i + 1]?.ch)) { i++; if (at("_")) i++; return [...nest(top), word("over"), ...nest(arg())]; }
+      i = start;
+    }
     if (t.ch === "{") { const out = seq(x => x.ch === "}"); i++; return out; }
     if (t.ch === "}" || t.ch === "&") return [];
     if (t.ch === "^" || t.ch === "_") {
