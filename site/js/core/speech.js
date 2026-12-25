@@ -42,8 +42,23 @@ const CHARS = { "+": "plus", "-": "minus", "−": "minus", "–": "minus", "=": 
                 "÷": "divided by", "±": "plus or minus", "°": "degrees", "'": "prime", "/": "over", "→": "gives", "≤": "is less than or equal to",
                 "≥": "is greater than or equal to", "≠": "is not equal to", "≈": "is approximately", "∴": "therefore" };
 const ORDINAL = ["", "first", "square", "cube", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
-function texLex(tex) {                                    // -> tokens: {cmd}, {row} (\\), {sp}, {ch}
-  const out = [];
+// The italic words of a formula, start -> word: a run of letters that reads as a word ("Total"), a short one beside such a
+// word in a spaced phrase ("to\ right"), and a short word alone in its braces ("v_{max}"). Other letters are a product.
+const LONG = /^(?=.{4})(?!.(cos|rot).?$|..d[xt]$)[A-Z]?[a-z]{3,}$/, SHORT = /^[A-Z]?[a-z]{1,2}$/;
+const ALONE = new Set("max min out in on off sun rod low new hot cow bat rms esc res obs rot sum".split(" "));
+function italicWords(tex) {
+  const words = new Map();
+  // (a command's name, a kern's length and a script's one letter are no words)
+  for (const m of tex.matchAll(/\\(?:[mh]skip|m?kern)[-+.\d ]*[a-z]{2}|\\[A-Za-z]+|\\\\|[_^][A-Za-z]|[A-Za-z]+(?:[.,]?\uFE00?\\ [A-Za-z]+)*/g)) {
+    if (!/^[A-Za-z]/.test(m[0])) continue;
+    const runs = [...m[0].matchAll(/[A-Za-z]+/g)], phrase = runs.some(r => LONG.test(r[0]));
+    const alone = tex[m.index - 1] === "{" && tex[m.index + m[0].length] === "}" && ALONE.has(m[0].toLowerCase());
+    for (const r of runs) if (LONG.test(r[0]) || (phrase && SHORT.test(r[0])) || alone) words.set(m.index + r.index, r[0]);
+  }
+  return words;
+}
+function texLex(tex) {                                    // -> tokens: {cmd}, {row} (\\), {sp}, {ch}: a character, or an italic word
+  const out = [], words = italicWords(tex);
   for (let i = 0; i < tex.length;) {
     if (tex[i] === "\\") {
       const m = /^[A-Za-z]+/.exec(tex.slice(i + 1, i + 40));
@@ -52,7 +67,7 @@ function texLex(tex) {                                    // -> tokens: {cmd}, {
       else { out.push({ cmd: tex[i + 1] ?? "" }); i += 2; }
       continue;
     }
-    const ch = String.fromCodePoint(tex.codePointAt(i));
+    const ch = words.get(i) ?? String.fromCodePoint(tex.codePointAt(i));
     i += ch.length;
     if (/\s/.test(ch)) out.push({ sp: true });
     else if (!/[︀-️]/.test(ch)) out.push({ ch });   // (a sign's second width: nothing said)

@@ -71,3 +71,15 @@ test("a screen reader says a small slashed fraction as a fraction, and a power a
     ["x^{4}/3", "x to the power 4 over 3"],
   ]) assert.equal(texSpeak(tex).words, words);
 });
+
+test("a screen reader says an italic word as a word, and a product as its letters", () => {
+  for (const [tex, words] of [
+    ["Total=2100", "Total equals 2100"],
+    ["d=area\\ under\\ graph", "d equals area under graph"],
+    ["(\\mathrm{N}\\ to\\ right)", "( N to right )"],
+    ["no.\ufe00\\ revolutions=11", "no . revolutions equals 11"],
+    ["v_{max}", "v sub max"],
+    ["ycosx=\\int xydx", "y c o s x equals the integral of x y d x"],
+    ["cos\\kern0.13em ec", "c o s e c"],
+  ]) assert.equal(texSpeak(tex).words, words);
+});
