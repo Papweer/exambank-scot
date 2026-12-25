@@ -298,8 +298,10 @@
     "depends_on": [],
     "given": "",
     "fixed": [
-     "kind"
-    ]
+     "kind",
+     "material"
+    ],
+    "material": "yes"
    },
    {
     "label": "b.i",

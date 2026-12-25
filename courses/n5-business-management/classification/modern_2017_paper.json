@@ -315,7 +315,11 @@
     "kind": "read",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "b.i",

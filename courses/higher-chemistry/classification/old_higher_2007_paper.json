@@ -1347,13 +1347,16 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.organic",
+    "topic": "NC.carbon_chemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",

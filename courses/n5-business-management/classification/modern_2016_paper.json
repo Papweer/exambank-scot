@@ -231,7 +231,11 @@
     "kind": "read",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "a.ii",
@@ -257,7 +261,11 @@
     "kind": "read",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "material": "yes",
+    "fixed": [
+     "material"
+    ]
    },
    {
     "label": "b.ii",
