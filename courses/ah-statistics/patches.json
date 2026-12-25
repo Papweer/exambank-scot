@@ -169,5 +169,22 @@
    "remove": true,
    "why": "\"A 9 c\", the printed label's section and number, drawn beside the row's own label; no other row shows them"
   }
+ ],
+ "modern_2025_p2_q10": [
+  {
+   "side": "ms",
+   "page": 27,
+   "box": [
+    44,
+    686,
+    551,
+    713.2
+   ],
+   "move": [
+    0,
+    -1.75
+   ],
+   "why": "the subscripts of n₁, n₂, s₁ and s₂ hang lower than printed and ran into the rule under Candidate B's last line"
+  }
  ]
 }
