@@ -91,7 +91,9 @@ def questions(prompt, qid, cur, tag=""):
     qs, keys = {}, {}
     for n, label in enumerate(labels):
         p, where = f"{tag}p{n}", _where(label, tag)
-        if names:
+        if len(names) == 1:
+            keys[f"{p}_topic"] = (label, "topic", next(iter(names)))
+        elif names:
             qs[f"{p}_topic"] = {"type": "choice", "criteria": names, "instructions": f"Which is the main topic of {where}?"}
         for i, t in enumerate(skills):
             keys[f"{p}_s{i}"] = (label, "skills", t)
@@ -142,6 +144,9 @@ def answer(labels, keys, a, tag=""):
     parts = []
     for n, label in enumerate(labels):
         p, part = f"{tag}p{n}", {"label": label}
+        if f"{p}_topic" in keys:
+            part["topic"] = keys[f"{p}_topic"][2]
+            part["topic_probs"] = {part["topic"]: 1.0}
         for f in ("topic", "kind", "material"):
             if f"{p}_{f}" in a:
                 part[f] = a[f"{p}_{f}"]["choice"]

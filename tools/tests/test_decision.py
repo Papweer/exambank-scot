@@ -64,6 +64,15 @@ def test_a_question_under_one_unit_is_offered_only_its_topics(physics, monkeypat
     assert all("main topic `ELEC.emf`" in q["instructions"] for q in more.values())
 
 
+def test_a_unit_with_one_topic_gives_it_without_asking(physics, monkeypatch):
+    monkeypatch.setattr(decision, "_topics", lambda prompt, entry: {"SRCDEM.sources": "Democracy source question"})
+    labels, qs, keys = decision.questions(physics, QID, {})
+    assert "p0_topic" not in qs and all(len(q["criteria"]) > 1 for q in qs.values() if q["type"] == "choice")
+    a = decision.answer(labels, keys, _first_answers(labels, qs, {"a": 0.02, "b": 0.02}))["parts"][0]
+    assert (a["topic"], a["topics"], a["topic_probs"]) == ("SRCDEM.sources", ["SRCDEM.sources"], {"SRCDEM.sources": 1.0})
+    assert decision._needs_pass2(a) is None
+
+
 def test_an_alternative_is_not_asked_whether_it_depends_on_the_other(physics, monkeypatch):
     labels = ["A.i", "A.ii", "B.i", "B.ii"]
     entry = {"id": QID, "parts": [{"label": l, "parent": None, "marks": 2} for l in labels]}

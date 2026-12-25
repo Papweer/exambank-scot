@@ -110,7 +110,7 @@ because a question's text also has its number in the paper.
 
 | Key | Type | Asks |
 |---|---|---|
-| `pN_topic` | choice | Main topic over all `TOPIC LIST` codes (content, skills and `OFF.*`), or the question's unit, `SKILLS.*` and `OFF.*` when `context_unit()` sets the unit by rule |
+| `pN_topic` | choice | Main topic over all `TOPIC LIST` codes (content, skills and `OFF.*`), or the question's unit, `SKILLS.*` and `OFF.*` when `context_unit()` sets the unit by rule. Not asked when only one topic is left: `answer()` fills it in |
 | `pN_sI` | yes-or-no | Whether the part needs each `SKILLS.*` topic |
 | `pN_extra` | yes-or-no | Gate: whether the part also needs a second non-skill topic (when the course has more than one) |
 | `pN_rel` | yes-or-no | Gate: whether the part uses any relationship (only when the prompt has `RELATIONSHIPS`) |
