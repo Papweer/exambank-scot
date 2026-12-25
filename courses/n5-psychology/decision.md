@@ -7,7 +7,7 @@ These rules decide between close topics:
 - The stages of sleep and Dement and Kleitman are `SLEEP.dement`; why we sleep, and what lack of sleep does, `SLEEP.restoration`; dreams and Little Hans, `SLEEP.freud`.
 - Informational and normative influence, compliance and internalisation are `CONFORM.influence`. What makes a person more or less likely to conform is `CONFORM.factors`. A named conformity study is `CONFORM.studies`.
 - A hypothesis, variable, sample, method, ethical rule or average is `RESEARCH.research`, even when the investigation is about sleep or conformity. The method of a named study is the study's topic.
-- An older question that lets candidates choose their topic is `OFF.choice` only when no topic on the course could be its answer, or its marks aren't for a named one. Where it names a topic on the list, it takes that topic.
+- An older question that lets candidates choose their topic is `OFF.choice` only when it names none. Where it names a topic on the list, it takes that topic.
 
 TOPIC LIST
 

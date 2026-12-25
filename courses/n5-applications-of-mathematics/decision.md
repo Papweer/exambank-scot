@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: adding, multiplying and rounding as steps, money, simple percentages inside a larger task, and reading one value from a table to use it.
+What a pupil already knows adds no second topic: adding, multiplying and rounding as steps, money, simple percentages inside a larger task, and reading one value from a table to use it.
 
 Nearly every part is set in a real situation, so a part has the topic of what its marks test, not of its story:
 - Pay, bonus, loan and savings calculations are `FIN`, and the percentage inside one is that financial topic. A percentage of a quantity with nothing financial, and a percentage profit or loss, are `NUM.percentages`.
@@ -45,6 +45,10 @@ TOPIC LIST
 - `DATA.interpreting`: Extracting and interpreting data from tables, charts, graphs and diagrams (compound bar charts, conversion graphs, stem and leaf, scatter diagrams, maps).
 - `DATA.decisions`: Patterns, trends and relationships; the effects of bias and sample size.
 - `DATA.probability`: Combined events, probability as percentages, decimals, fractions and ratio.
+
+KIND OF TASK
+
+Almost every question is set in a real situation, so the setting alone doesn't make a part `context`. A standard calculation by one practised method (a percentage, pay, a currency exchange, a payment plan, speed, distance or time, a time across zones, a mean or a standard deviation, an area or a volume, Pythagoras' theorem, a gradient, a precedence table) is `technique`, however many lines it takes. A part that combines methods, or carries one result into the next, is `problem`. Keep `context` for a part whose main demand is turning a description into mathematics the question doesn't set out, or interpreting a result in its situation.
 
 CHALLENGING
 

@@ -1,10 +1,5 @@
 # Kinds of task: technologies (Graphic Communication, Design and Manufacture, Engineering Science, Electronics)
 
-What the candidate actually has to do for a part's marks. One per marked part; a question's kind is the one with most
-of its marks. Where a part fits two, the kind most of its marks are for ("identify three lighting types and explain
-why each is used", 6 marks: explanation); a tie goes to the first of these: drawing, program, reading, procedure,
-calculation, analysis, explanation, recall.
-
 - `drawing` — draw, sketch, complete or correct something on the paper, the marks being for what is drawn: a view,
   a section and its hatching, dimensions or a symbol added to a drawing, a surface development, a sketch of a design
   idea or a joint, an annotated sketch where the sketch carries the marks; in Engineering Science and Electronics a

@@ -7,7 +7,7 @@ vocabulary parsing live in `tools/decision_prompt.py`; sampling, reporting, esca
 `tools/decision_eval.py`.
 
 It labels topics (main topic, skills and secondary topics), kind, relationships (where the course lists them), the
-parts depended on, existing givens, material (where configured) and challenging (where labelled).
+parts depended on, existing givens, material (where configured) and challenging (for parts with no label yet).
 
 Contents:
 
@@ -71,11 +71,13 @@ the lists kept elsewhere:
 | Introduction, `HOW THE QUESTION IS GIVEN` | `shared/classification/decision.md` | none |
 | `TOPICS` | `TOPICS`, with `SKILLS TOPICS` and `OFF TOPICS` where the course has such topics | What a pupil already knows, boundaries between topics, exceptions |
 | `TOPIC LIST` | none | What each topic teaches; its unit and name come from `taxonomy.md` |
-| `KIND OF TASK` | `shared/classification/kinds/<family>.md` | The course's own rules, if any |
+| `KIND OF TASK` | "Kind" in `shared/classification/fields.md`, then `shared/classification/kinds/<family>.md` | The course's own rules, if any |
 | `RELATIONSHIPS` | `fields.md` | `taxonomy.md`'s list, only where the course has one |
 | `DEPENDS ON` | `shared/classification/decision.md` | none |
 | `MATERIAL` | `fields.md`, only when `course.json` sets `"materials": true` | none |
-| `CHALLENGING` | `CHALLENGING`, unless `"challenging"` is in `unlabelled` | The kinds of task that usually are and aren't |
+| `CHALLENGING` | `CHALLENGING`, only when some part has no `challenging` label, and never when `"challenging"` is in `unlabelled` | The kinds of task that usually are and aren't |
+
+The introduction says that a course's own rule wins where it disagrees with the shared one.
 
 A course's part is `courses/<course>/decision.md`. A family whose courses share theirs has one file,
 `shared/classification/decision/<family>.md`, used for each of its courses with no `decision.md`.
@@ -114,7 +116,7 @@ blocks once per batch.
 | `pN_dI` | yes-or-no | Whether the part depends on each earlier part |
 | `pN_given` | yes-or-no | Whether the part's existing `given` is correct and complete (only when one exists) |
 | `pN_material` | choice | `yes`, `no` or `none` (only when `materials` is true) |
-| `pN_challenging` | yes-or-no | Challenging (unless `challenging` is in `unlabelled`) |
+| `pN_challenging` | yes-or-no | Challenging (only for a part with no label, unless `challenging` is in `unlabelled`) |
 
 **Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.10`
 (`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). On Modern Languages
@@ -139,7 +141,7 @@ An answer has `on_course` and `parts`. Each part has:
 - `extra_p` and `extra_checked` (when Pass 2 ran on the part);
 - `kind` and `kind_probs`;
 - `relationships_p` (when asked), `relationships` and `relationships_probs` (`>= 0.05`, when Pass 2 asked them);
-- `depends_on` and `depends_on_probs`;
+- `depends_on` (links at `>= 0.30`, `DEPENDS_ON_GATE`) and `depends_on_probs`;
 - `given_p` (when asked);
 - `material` and `material_probs` (when asked);
 - `challenging` and `challenging_p` (when asked).

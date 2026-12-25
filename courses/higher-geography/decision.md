@@ -1,14 +1,14 @@
 TOPICS
 
-What a pupil already knows needs no topic: National 5 Geography (grid references, scale and relief on a map, describing what a graph, table or diagram shows, the UK's weather, land uses, development indicators, population pyramids, birth and death rates, and urban land-use zones). National 5 content that a Higher topic teaches again is that Higher topic: a corrie's formation is `PHY.lithosphere`, and climate change is `GLO.climate`.
+What a pupil already knows adds no second topic: National 5 Geography (grid references, scale and relief on a map, describing what a graph, table or diagram shows, the UK's weather, land uses, development indicators, population pyramids, birth and death rates, and urban land-use zones). National 5 content that a Higher topic teaches again is that Higher topic: a corrie's formation is `PHY.lithosphere`, and climate change is `GLO.climate`.
 
-A content topic teaches the diagrams and data its questions use: a hydrograph is `PHY.hydrosphere`, a soil profile `PHY.biosphere`, a population pyramid `HUM.population`, a basin's climate graphs `GLO.river_basin`, a table of development indicators `GLO.development`, and energy statistics `GLO.energy`. A part answered from such a source needs only its content topic.
+A content topic teaches the diagrams and data its questions use: a hydrograph is `PHY.hydrosphere`, a soil profile `PHY.biosphere`, a population pyramid `HUM.population`, a basin's climate graphs `GLO.river_basin`, a table of development indicators `GLO.development`, and energy statistics `GLO.energy`. A part answered from such a source has that content topic as its main topic.
 
 Every part of a global issue's question has that issue as its main topic, and needs another only when a mark needs content the issue doesn't teach. Rural land degradation in a rainforest is `HUM.rural`, not `GLO.climate`; a water-related disease is `GLO.development`. River landforms are `PHY.hydrosphere`; glacial and coastal ones are `PHY.lithosphere`.
 
 The skills topics:
 - A part needs `SKILLS.map` when its marks need the Ordnance Survey map extract (a site, a route or a land use judged from it), or are for gathering or processing techniques and their evaluation.
-- A part needs `SKILLS.data` when its marks need the figures of statistical, graphical or tabular information analysed beyond describing what a source shows: figures that support a judgement, sources compared, or a source's limitations.
+- A part needs `SKILLS.data` when any of its marks are for what a printed graph, table, diagram or distribution map shows: a pattern or a trend described, figures quoted, figures that support a judgement, sources compared, or a source's limitations. It doesn't need it when the source only prompts an answer from knowledge.
 - As an exception to the main topic rule, the skills question (the last question of Paper 2 from 2019, "Application of geographical skills" before) has `SKILLS.map` as its main topic, whatever its setting.
 
 An `OFF` topic is needed only when the marks are for that content itself. A question in an older paper's format needs none when its content is on the course. Still on the current course, though they may look old: the heat budget, atmospheric and oceanic circulation, hydrographs, the three soils, population data collection, migration, land degradation, housing and transport in cities, river basin management, water-related diseases, primary healthcare, energy, and the census.

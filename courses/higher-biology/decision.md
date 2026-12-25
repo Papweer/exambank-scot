@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from National 5 Biology needs no topic: cell structure, diffusion and osmosis, the basic structure of DNA, enzymes and the active site, mitosis, genetic crosses and terms, food chains, sampling, and the word equations for respiration and photosynthesis. Content that a Higher topic teaches again in more depth is that Higher topic.
+What a pupil already knows from National 5 Biology adds no second topic: cell structure, diffusion and osmosis, the basic structure of DNA, enzymes and the active site, mitosis, genetic crosses and terms, food chains, sampling, and the word equations for respiration and photosynthesis. Content that a Higher topic teaches again in more depth is that Higher topic.
 
 - An enzyme in a pathway, its activation energy, induced fit or inhibition is `MET.pathways` in any context. Restriction endonucleases and ligase in recombinant DNA are `MET.genetic_control`; DNA polymerase, primers and ligase in replication or PCR are `DNA.replication`.
 - ATP from an electron transport chain is `MET.respiration` in mitochondria and `SUS.photosynthesis` in chloroplasts.

@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from National 5 Chemistry needs no topic: atomic structure, ionic formulae, neutralisation, rates in outline, naming simple alkanes, alkenes and straight-chain alcohols, metals and the reactivity series, a balanced equation, and n = m/GFM and n = cV as steps. Content that a Higher topic teaches again in more depth is that Higher topic.
+What a pupil already knows from National 5 Chemistry adds no second topic: atomic structure, ionic formulae, neutralisation, rates in outline, naming simple alkanes, alkenes and straight-chain alcohols, metals and the reactivity series, a balanced equation, and n = m/GFM and n = cV as steps. Content that a Higher topic teaches again in more depth is that Higher topic.
 
 - An explanation by intermolecular forces (boiling point, viscosity, solubility, a polar molecule) is `CCS.intermolecular`, carbon compounds included. The exceptions are the ones taught in `NC`: why oils melt lower than fats (`NC.fats_oils`), cleansing and emulsifiers (`NC.soaps_emulsions`), and denaturing (`NC.proteins`).
 - Naming aldehydes and ketones, oxidising alcohols and antioxidants' role in food are `NC.oxidation`; an ion-electron or redox equation is `CCS.redox`, even for an alcohol or an antioxidant.

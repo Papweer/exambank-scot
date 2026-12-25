@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: National 5 Mathematics (surds and indices, expanding and factorising, algebraic fractions, completing the square in x² + bx + c, simultaneous equations, changing the subject, solving quadratic equations, the discriminant and the nature of roots, a straight line's gradient and equation, Pythagoras' theorem, vector components and magnitude, trigonometric graphs and equations in degrees, cos²x + sin²x = 1, exact values, the sine and cosine rules, areas and volumes), arithmetic and a calculator.
+What a pupil already knows adds no second topic: National 5 Mathematics (surds and indices, expanding and factorising, algebraic fractions, completing the square in x² + bx + c, simultaneous equations, changing the subject, solving quadratic equations, the discriminant and the nature of roots, a straight line's gradient and equation, Pythagoras' theorem, vector components and magnitude, trigonometric graphs and equations in degrees, cos²x + sin²x = 1, exact values, the sine and cosine rules, areas and volumes), arithmetic and a calculator.
 
 At the boundaries:
 - The applied calculus topics include the differentiating or integrating they use: a tangent or a stationary point is `CALC.diff_properties` alone, and an area is `CALC.areas` alone.

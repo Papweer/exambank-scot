@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from Higher Mathematics needs no topic: vectors in component form, trigonometry, and basic differentiation and integration.
+What a pupil already knows from Higher Mathematics adds no second topic: vectors in component form, trigonometry, and basic differentiation and integration.
 
 A part has the topic of the mechanics its marks test: the calculus or algebra inside a mechanics problem is that problem's topic. Variable acceleration integrated for a velocity is `MOT.linear`, the partial fractions in a differential equation of motion are `MOT.newton`, and the integral for a lamina's centre of mass is `FEM.centre_of_mass`. `TECH` is only for a part set as pure mathematics with no mechanics in it.
 

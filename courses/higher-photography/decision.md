@@ -35,3 +35,7 @@ TOPIC LIST
 - `IMAGE.genre`: Genre, choice of subject, use of subject matter, models, props and location.
 - `IMAGE.message`: Symbolism, mood, a message communicated; social, cultural, historical and scientific influences on photographers' work.
 - `IMAGE.planning`: Technical and creative factors a photographer would consider in planning and taking the image.
+
+KIND OF TASK
+
+A question that asks for a discussion of the technical and creative factors, choices or decisions behind the photograph shown is `analyse`: its marks are for linking how the image was made to its effect.

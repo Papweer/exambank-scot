@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from National 5 Environmental Science needs no topic: food webs, simple sampling, the water and rock cycles in outline, renewable and non-renewable resources, and reduce, reuse and recycle. Content that a Higher topic teaches again in more depth is that Higher topic.
+What a pupil already knows from National 5 Environmental Science adds no second topic: food webs, simple sampling, the water and rock cycles in outline, renewable and non-renewable resources, and reduce, reuse and recycle. Content that a Higher topic teaches again in more depth is that Higher topic.
 
 - `EARTH` is how the Earth's systems work and the resources they give; `SUSTAIN` is the demand for resources, the problems of using them and how to manage them.
 - Natural climate change (Milankovitch cycles, sunspots) and the energy budget are `EARTH.atmosphere`; climate change caused by people, and its mitigation, are `SUSTAIN.climate`.

@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from Higher Mathematics or National 5 needs no topic: a mean, a median and quartiles, a percentage, and simple probability as a step.
+What a pupil already knows from Higher Mathematics or National 5 adds no second topic: a mean, a median and quartiles, a percentage, and simple probability as a step.
 
 A part has the topic of what its marks test, whatever the context:
 - The hypotheses, statistic, degrees of freedom, critical value, conclusion or assumption of a test have that test's topic, however few of them the part asks for.
@@ -36,6 +36,10 @@ TOPIC LIST
 - `OFF.sign_test`: A sign test carried out, or its hypotheses, p-value or normal approximation.
 - `OFF.mann_whitney`: A Mann–Whitney test that needs the old booklet's table of rank-set counts, with an exact p-value as a fraction of the counts. A test by critical value or by a normal approximation is `TEST.nonparametric`.
 - `OFF.other`: Dropped content other than the sign test and the old Mann–Whitney table. An unfamiliar formula the question gives isn't this topic.
+
+KIND OF TASK
+
+Almost every question is set in a real study, so the setting alone doesn't make a part `context`. A standard method the question names or plainly calls for (a probability from a distribution, an expectation or a variance, a confidence interval, a least squares line, a hypothesis test carried out with its conclusion) is `technique`, however many lines it takes. A part that combines methods, or where the pupil must choose the distribution or the test, is `problem`. An assumption, a conclusion or a flaw put into words on its own is `explanation`. Keep `context` for a part whose main demand is building a model that no standard method gives.
 
 CHALLENGING
 

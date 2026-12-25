@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: arithmetic, reading a table, and using a computer, a browser or an app.
+What a pupil already knows adds no second topic: arithmetic, reading a table, and using a computer, a browser or an app.
 
 The marks decide the area too: SQL is `DDD`, HTML, CSS and JavaScript are `WDD`, and a program or its design is `SDD`, wherever the question sets them. A computer systems question set inside a program (the bits a password needs, the processor's part that holds a value) has its `CS` topic. Encryption and firewalls are `CS.security`, the UK GDPR `DDD.gdpr` and the Copyright, Designs and Patents Act `WDD.copyright`, in any scenario.
 
@@ -70,7 +70,7 @@ KIND OF TASK
 
 - A fix or a change to given code, written or described, is `code`; to a given design, `design`. Judging given code, a design, an interface or a page is `testing`.
 - Working out what given code, a design, a query or a page does or shows is `trace`. Requirements, inputs, processes and outputs taken from a scenario are `analysis`.
-- A "describe" or "explain" answer is `explanation`, learnt or not. Naming what a design, code or image shows, or stating a data type, a validation, a format, a law or an event, is `recall`.
+- Naming what a design, code or image shows, or stating a data type, a validation, a format, a law or an event, is `recall`.
 
 CHALLENGING
 

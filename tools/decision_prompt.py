@@ -3,8 +3,9 @@ from collections import Counter
 from functools import lru_cache
 import hashlib, os, re, sys
 
-from common import COURSE_DIR, CONFIG, SHARED_DIR
+from common import COURSE_DIR, CONFIG, SHARED_DIR, catalogue
 import classify, taxonomy
+from decision_eval import load_current_map
 
 PROMPT = os.path.join(COURSE_DIR, "decision.md")
 SHARED = os.path.join(SHARED_DIR, "classification", "decision.md")
@@ -54,10 +55,11 @@ def _topic_list(own):
 
 
 def _kinds():
-    """the family's kinds, each on one line, after the text before them"""
-    intro, _, listed = taxonomy.kinds()[1].partition("\n- `")
+    """fields.md's rule, then the family's kinds, each on one line, after any text of its own"""
+    rule = classify.section(open(os.path.join(SHARED_DIR, "classification", "fields.md")).read(), "Kind")
+    intro, _, listed = ("\n" + taxonomy.kinds()[1]).partition("\n- `")
     lines = [" ".join(x.split()).replace("` — ", "`: ", 1) for x in listed.split("\n- `")]
-    return intro.strip() + "\n\n" + "\n".join(f"- `{x}" for x in lines)
+    return "\n\n".join(filter(None, [rule.strip(), intro.strip(), "\n".join(f"- `{x}" for x in lines)]))
 
 
 def _relationships():
@@ -75,6 +77,16 @@ def relationship_codes(prompt):
     if section(prompt, "RELATIONSHIPS", required=False) is None:
         return []
     return list(dict.fromkeys(c for codes in taxonomy.load()["formulas"].values() for c in codes))
+
+
+def lacks_challenging(part):
+    """whether a run asks for the part's `challenging`: one already set never changes"""
+    return "challenging" not in classify.UNLABELLED and part.get("challenging") is None
+
+
+def _some_lack_challenging():
+    now = {(qid, p["label"]): p for qid, e in load_current_map().items() for p in e.get("parts", [])}
+    return any(lacks_challenging(now.get((e["id"], label), {})) for e in catalogue() for label, _ in classify.units(e))
 
 
 def assemble_prompt(path=None, no_topic=False):
@@ -95,7 +107,7 @@ def assemble_prompt(path=None, no_topic=False):
         "RELATIONSHIPS": _relationships(),
         "DEPENDS ON": shared["DEPENDS ON"],
         "MATERIAL": classify.MATERIALS and classify.section(fields, "Material"),
-        "CHALLENGING": "challenging" not in classify.UNLABELLED and join(shared["CHALLENGING"], own.get("CHALLENGING")),
+        "CHALLENGING": _some_lack_challenging() and join(shared["CHALLENGING"], own.get("CHALLENGING")),
     }
     parts = [intro.replace("{course}", CONFIG["name"]), *(f"{h}\n\n{body}" for h, body in sections.items() if body)]
     return "\n\n".join([*parts, "THE QUESTION"]) + "\n"

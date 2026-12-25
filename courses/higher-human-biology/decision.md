@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from National 5 Biology needs no topic: cell structure, diffusion, the basic structure of DNA, enzymes and the active site, mitosis, genetic crosses and terms, the heart's chambers and the main vessels, and the parts of a reflex arc. Content that a Higher topic teaches again in more depth is that Higher topic.
+What a pupil already knows from National 5 Biology adds no second topic: cell structure, diffusion, the basic structure of DNA, enzymes and the active site, mitosis, genetic crosses and terms, the heart's chambers and the main vessels, and the parts of a reflex arc. Content that a Higher topic teaches again in more depth is that Higher topic.
 
 - Hormones of puberty, sperm production and the menstrual cycle are `PHYS.reproduction`; fertility treatment, the fertile period and contraception are `PHYS.fertility`.
 - The autonomic nervous system is `PHYS.heart` when the part is about heart rate, and `NEURO.nervous_system` when it's about the system's divisions and their effects.

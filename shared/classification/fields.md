@@ -25,7 +25,12 @@ its own, whatever context it is set in: it takes its skill as its topic, and it 
 need content the current course no longer has takes the list's off-the-course code for it.
 
 ## Kind
-What the candidate has to do for the part's marks: one of the subject family's kinds.
+What the candidate has to do for the part's marks: one of the subject family's kinds. Choose it by what the marking
+instructions give most of the marks for and how a candidate gets there. A part's form (multiple choice, a short answer)
+and its command word ("explain", "describe") decide it only where a kind's definition names them. Where two kinds fit
+equally, take the one that quotes the part's opening words ("Outline …", "What is meant by …"), and the one listed
+first if that doesn't settle it. A part with two commands ("Identify … Explain …") takes the one that earns most of its
+marks.
 
 ## Relationships
 Every relationship of the course's list that the candidate must use for the part's marks, as its marking instructions
@@ -35,9 +40,11 @@ gives.
 ## Depends on, and what is given
 `depends_on`: the earlier parts this part cannot be answered or understood without, every one of them: a part whose
 result it uses (a value or a conclusion that part asked the candidate to find, or the value a "show that" part states,
-which a paper without that part would not print), and a part whose working or answer it asks about ("the calculation
-in (b)(ii)"). Never a part it only shares the stem's information with, and only the results it uses: a horizontal
-distance uses the horizontal component, not the vertical one. `given`: for a part that depends on others, the
+which a paper without that part would not print), a part whose working or answer it asks about ("the calculation
+in (b)(ii)"), a part its words point back to ("what this tells us", "one of these principles", "the other two
+sectors"), and a part whose diagram, graph or table it adds to or is read from. Never a part it only shares the
+stem's information with, and only the results it uses: a horizontal distance uses the horizontal component, not the
+vertical one. `given`: for a part that depends on others, the
 sentence a paper prints when those parts are left out, stating each result as the paper would (its wording, the value
 from the marking instructions' answer to that part or the value it showed, its unit, numbers written as the paper
 writes them), for example "The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹.";
@@ -76,4 +83,6 @@ answers need the material, or it holds something that makes them easier: an answ
 figure or an example the marks reward. `no`: it only sets the scene and holds nothing that helps with the marks. Judge
 by comparing the expected answers with the material, not by whether the question names it: a part that never mentions the
 case study is `yes` where its answers can be read from it. In doubt, it is `yes`: in the exam the candidate has the
-material in front of them. `none`: the question has no material.
+material in front of them. `none`: the question has no material. Material printed apart from the question (a case study,
+sources, a booklet) always counts, so its parts are `yes` or `no`. A short scenario, a table or a diagram in the question
+itself counts only when the part's marks need something from it: `yes` then, otherwise `none`.

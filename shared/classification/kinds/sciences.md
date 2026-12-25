@@ -1,21 +1,21 @@
 # Kinds of task: the sciences (Physics, Chemistry, Biology)
 
-What the candidate actually has to do for a part's marks. One per marked part; a question's kind is the one with most
-of its marks.
-
-- `recall` — state, name or define a fact, a law, a unit, a particle, a definition; identify scalar or vector; a
-  statement from memory. The answer itself is something the course teaches. A multiple-choice question whose answer
-  must be worked out isn't recall, however short it is: predicting an unfamiliar reaction's products, applying a rule
-  to a new case or comparing situations is `explanation`
-- `formula` — one relationship used once: its values substituted and the unknown found, rearranged or not (a
-  one-step calculation), including when a value first takes simple arithmetic (two masses or two forces added) or a
-  reading
-- `graph` — reading values from a graph, a trace or a chart, sketching or choosing a graph's shape, with no further
-  reasoning
-- `calculation` — a calculation in several steps: two or more relationships combined, one used twice, an
-  intermediate result carried on, resolving and then applying
-- `explanation` — explain, describe or justify with the subject's reasoning ("show that" with reasoning, comparing
-  situations)
-- `experimental` — an experimental method, improvements, analysing data, a line of best fit; a mean of repeated
-  results and an uncertainty, however few steps they take
-- `open` — an open-ended question ("Using your knowledge of …, comment on …")
+- `open` — an open-ended question, marked on the understanding shown as a whole ("Using your knowledge of …, comment
+  on …")
+- `experimental` — how practical work is done and its readings treated: a method, its apparatus, why a step is done, what
+  makes a result unreliable, an improvement, a mean of repeated readings, results put into a table, an uncertainty,
+  however few steps they take; not a quantity worked out from results by a relationship, and not a graph drawn from them
+- `calculation` — a quantity worked out in several steps: two or more relationships combined, one used twice, or an
+  intermediate result carried on
+- `formula` — a quantity worked out in one step: one relationship used once, rearranged or not, or one percentage,
+  percentage change, ratio or average (not a mean of repeated readings), including when a value first takes simple
+  arithmetic (two masses or two forces added) or a reading
+- `graph` — a graph, a trace, a chart or a table of data read, or a graph drawn, sketched or chosen, with no further
+  reasoning: a value or a trend read, results plotted, a line of best fit. A table that only sets out a multiple-choice
+  question's options isn't one
+- `explanation` — an answer reached by reasoning, written or chosen, and not a quantity: explain, justify, predict,
+  compare, or apply a rule or an idea to the case the question gives
+- `recall` — an answer the course teaches as it stands and nothing worked out: a fact, a law, a unit, a particle, a
+  definition, a process described, scalar or vector. A multiple-choice question whose answer must be worked out isn't
+  recall, however short it is: a quantity worked out is `calculation` or `formula`, and any other answer worked out
+  (a reaction's products, a rule applied to a new case, the options compared by reasoning) is `explanation`

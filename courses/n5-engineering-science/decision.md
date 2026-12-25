@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: arithmetic, areas, units and prefixes, and a value read from a table to use it.
+What a pupil already knows adds no second topic: arithmetic, areas, units and prefixes, and a value read from a table to use it.
 
 A question ranges over several units, so judge each part by itself, by the engineering its marks test and not its product or setting.
 

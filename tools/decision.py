@@ -21,7 +21,7 @@ import argparse, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE, CONFIG, load_json, save_json, catalogue, load_paper_index, load_question, series
 import classify, gemini, taxonomy
-from decision_prompt import assemble_prompt, vocabulary, relationship_codes, prompt_hash
+from decision_prompt import assemble_prompt, lacks_challenging, vocabulary, relationship_codes, prompt_hash
 from decision_eval import (OUT, SAMPLE, load_current_map, derive_on_course, challenging_threshold,
                            sample, add, report, escalate, diff_and_apply)
 
@@ -32,6 +32,7 @@ CHARS_PER_TOKEN = 3.6       # conservative character-to-token ratio covering pro
 TOKENS_PER_ASK = 30         # per-ask API overhead on top of input and question JSON text
 EXTRA_GATE = 0.10           # secondary-topic gate threshold triggering Pass 2
 RELATIONSHIP_GATE = 0.10    # the same for a part's relationships
+DEPENDS_ON_GATE = 0.3           # (a real link often scores 0.3 to 0.5, a false one seldom does)
 LANGUAGES_EXTRA_GATE = 0.20 # languages Pass 2 gate (skips TOPIC_SPLIT_GATE)
 TOPIC_SPLIT_GATE = 0.85     # main-topic probability below which Pass 2 also checks secondary topics
 SCHEMA_VERSION = 4
@@ -100,7 +101,7 @@ def questions(prompt, qid, cur, tag=""):
         if classify.MATERIALS:
             qs[f"{p}_material"] = {"type": "choice", "criteria": MATERIAL_NAMES,
                                    "instructions": f"Does the question's material help with the marks of {where}, as MATERIAL defines?"}
-        if "challenging" not in classify.UNLABELLED:
+        if lacks_challenging(now.get(label, {})):
             qs[f"{p}_challenging"] = {"type": "noul", "instructions": f"Is {where} challenging, as CHALLENGING defines?"}
     return labels, qs, keys
 
@@ -138,7 +139,7 @@ def answer(labels, keys, a, tag=""):
                 part[f + "_probs"] = {c: round(v, 2) for c, v in probs[:3]}
         skill_probs = {c: round(a[k]["noul"], 2) for k, (l, ff, c) in keys.items() if l == label and ff == "skills"}
         dep_probs = {c: round(a[k]["noul"], 2) for k, (l, ff, c) in keys.items() if l == label and ff == "depends_on"}
-        part["depends_on"] = [c for c, v in sorted(dep_probs.items(), key=lambda x: -x[1]) if v >= 0.5]
+        part["depends_on"] = [c for c, v in sorted(dep_probs.items(), key=lambda x: -x[1]) if v >= DEPENDS_ON_GATE]
         part["depends_on_probs"] = {c: v for c, v in dep_probs.items() if v >= 0.05}
         main = part.get("topic")
         picked_skills = [c for c, v in sorted(skill_probs.items(), key=lambda x: -x[1]) if v >= 0.5 and c != main]

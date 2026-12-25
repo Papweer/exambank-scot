@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: percentages, rounding, a formula evaluated as a step, a mean or a median as a step, and a value read from a simple table or graph.
+What a pupil already knows adds no second topic: percentages, rounding, a formula evaluated as a step, a mean or a median as a step, and a value read from a simple table or graph.
 
 Every question is set in a real situation, and many refer to a data booklet: a part has the topic of what its marks test, not of its story.
 - Interest, a loan, savings or an effective rate is `FIN`; tax, pay, inflation and purchasing power are `FIN.personal`.
@@ -24,6 +24,10 @@ TOPIC LIST
 - `FIN.personal`: Taxation systems, inflation and purchasing power, strategies and their risks.
 - `PLAN.networks`: Activity-on-node networks, PERT charts, early and late times, critical activities and paths, Gantt charts.
 - `PLAN.expected_value`: The expected value of costs and benefits, a decision from it.
+
+KIND OF TASK
+
+Every question is set in a real situation, so the setting alone doesn't make a part `context`. A standard calculation by one practised method (a present or future value, an effective rate, net pay, a probability from a diagram, an expected value, a critical path) is `technique`, however many lines it takes. A part that combines methods, or carries one result into the next, is `problem`. Keep `context` for a part whose main demand is turning a description into a model: an estimate that needs the pupil's own assumptions, or a formula built for the situation.
 
 CHALLENGING
 

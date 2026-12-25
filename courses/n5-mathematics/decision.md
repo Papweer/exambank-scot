@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: whole-number and decimal arithmetic, right-angled trigonometry, the area of a circle or a rectangle, simple substitution, and solving a simple equation as a step. A part takes the topic it serves, and a part with nothing else (a plain compound area) takes the nearest topic of the list.
+What a pupil already knows adds no second topic: whole-number and decimal arithmetic, right-angled trigonometry, the area of a circle or a rectangle, simple substitution, and solving a simple equation as a step. A part takes the topic it serves, and a part with nothing else (a plain compound area) takes the nearest topic of the list.
 
 A part has the topic of the skill its marks are for, not of its setting: an amount appreciating over three years is `NUM.percentages`, and a volume in a story is `GEO.volume`.
 

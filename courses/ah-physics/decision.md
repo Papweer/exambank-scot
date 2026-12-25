@@ -8,7 +8,7 @@ Calculus and unit conversions belong to the physics they serve: a displacement f
 - An angular quantity or a centripetal force is `ROT.angular_motion`; a torque, a moment of inertia, an angular momentum or a rolling body's energy is `ROT.rotational_dynamics`.
 - A de Broglie wavelength or a photon's momentum is `QW.quantum`, even for a beam that makes an interference pattern; a fringe separation is `QW.interference`.
 
-What a pupil already knows from Higher Physics needs no topic: vectors, equations of motion, F = ma, energy, momentum, E = hf, the photoelectric effect's facts, refractive index, capacitance and Q = CV, and a mean's random uncertainty as a step.
+What a pupil already knows from Higher Physics adds no second topic: vectors, equations of motion, F = ma, energy, momentum, E = hf, the photoelectric effect's facts, refractive index, capacitance and Q = CV, and a mean's random uncertainty as a step.
 
 TOPIC LIST
 

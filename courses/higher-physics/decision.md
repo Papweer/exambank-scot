@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic:
+What a pupil already knows adds no second topic:
 - National 5 Physics: speed, distance and time; the resultant of two vectors; acceleration, and velocity–time graphs with the area under them; weight, W = mg and F = ma; work, energy and power; Ohm's law, series and parallel resistance, a potential divider and electrical power; Q = It; v = fλ and T = 1/f.
 - The mathematics a Higher pupil uses: rearranging, trigonometry in a right-angled triangle, prefixes, significant figures, and reading a graph's gradient or area.
 

@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from Higher Biology or Higher Human Biology needs no topic: DNA structure, replication and gene expression, mutations, enzyme inhibition, respiration, natural selection and speciation. Content that an Advanced Higher topic teaches again in more depth is that topic.
+What a pupil already knows from Higher Biology or Higher Human Biology adds no second topic: DNA structure, replication and gene expression, mutations, enzyme inhibition, respiration, natural selection and speciation. Content that an Advanced Higher topic teaches again in more depth is that topic.
 
 `INV` is taught content, not a skill. A hypothesis, a control, a confounding variable, a sampling method, ethics, error bars or a conclusion's validity is an `INV` topic, in any context. It's the main topic when the part's marks are for the design or the evaluation, and the experiment's biology is a second topic only when a mark needs it.
 

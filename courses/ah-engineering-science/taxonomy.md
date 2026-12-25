@@ -57,7 +57,7 @@ Codes are the relationships of the Advanced Higher Engineering Science Data Book
 relationship the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
 
 Energy and power: `Eh=cmΔT`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `P=2πnT`, `η=out/in` (efficiency, of energy or of power)
-Mechanisms: `speed×size` (input speed × input size = output speed × output size), `T=Fr`, `M=Fx`, `moments` (Σ clockwise moments = Σ anti-clockwise moments)
+Mechanisms: `speed×size` (input speed × input size = output speed × output size), `T=Fr`, `M=Fx` (a moment or a bending moment from a force and its distance, and with `moments` whenever moments are taken), `moments` (Σ clockwise moments = Σ anti-clockwise moments, to find a reaction or an unknown force)
 Structures: `FoS` (factor of safety), `M/I=σ/y=E/R` (the general bending equation), `FS=dM/dx` (shear force)
 Bending of beams: `deflection` (a maximum deflection or bending moment from the booklet's table of beams), `Ixx=BD³/12` (a rectangular section's second moment, incl. a hollow section as a difference of two), `I=πD⁴/64`
 Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form), `ΣI=0` (Kirchhoff's first law), `V1/V2=R1/R2` (voltage divider)

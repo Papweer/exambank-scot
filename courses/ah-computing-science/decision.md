@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from Higher Computing Science needs no topic: linear search, minimum, maximum and count, parameters, files, trace tables, simple joins, page structure and CSS rules. A part takes the topic it serves.
+What a pupil already knows from Higher Computing Science adds no second topic: linear search, minimum, maximum and count, parameters, files, trace tables, simple joins, page structure and CSS rules. A part takes the topic it serves.
 
 - SQL is `DDD` wherever it's written or read. PHP that connects to a database, runs a query and handles its results is `WDD.php_database`, even when it carries the SQL. A program in another language that does so is `SDD.db_connect`. An HTML form is `WDD.forms` in any section.
 - A binary search, an insertion sort or a bubble sort has its own topic, whatever structure it works on. Any other algorithm has the structure's topic: `SDD.two_d_arrays` (a 2-D array of records included), `SDD.records` or `SDD.arrays_of_objects`.

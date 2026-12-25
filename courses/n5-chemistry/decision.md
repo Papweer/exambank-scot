@@ -52,6 +52,11 @@ TOPIC LIST
 - `OFF.esters`: The ester link and the ester family recognised or named without the question's help, esters' uses as flavourings, fragrances and solvents, fats and oils as esters of glycerol; a question that names an ester or shows its structure and asks only what the course teaches, or what its examples show, is on the course.
 - `OFF.condensation`: Condensation polymers and polyesters, monomers with two functional groups, the repeating unit of a polyester drawn from a diol and a dicarboxylic acid, the reaction named condensation.
 
+KIND OF TASK
+
+- Naming a compound, drawing a structural formula or an isomer, and writing a formula or an equation (balancing, spectator ions removed, an ion-electron, redox or nuclear equation) by the course's rules are `recall`.
+- A single n = m/GFM or n = cV, a gram formula mass, a percentage by mass, an average rate and a single Eh = cmΔT are `formula`. Moles or masses through an equation, a titration, a mass of solute from a concentration and a volume, and a half-life worked out from amounts and times are `calculation`.
+
 CHALLENGING
 
 Usually not challenging:

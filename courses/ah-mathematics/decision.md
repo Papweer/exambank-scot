@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows from Higher Mathematics needs no topic: exact values, the laws of logarithms and indices, trigonometric identities, factorising, vectors in component form, the scalar product, and the integrals of (ax + b)ⁿ and sin(ax + b). A part takes the topic it serves. A Higher identity proved on its own is `ALG.proof`.
+What a pupil already knows from Higher Mathematics adds no second topic: exact values, the laws of logarithms and indices, trigonometric identities, factorising, vectors in component form, the scalar product, and the integrals of (ax + b)ⁿ and sin(ax + b). A part takes the topic it serves. A Higher identity proved on its own is `ALG.proof`.
 
 A part has the topic of the technique its marks test, whatever a later part uses the result for: the third derivative of tan x shown before a Maclaurin expansion is asked for is `CALC.differentiation`, and partial fractions asked for on their own are `ALG.partial_fractions`. Within one part, the larger technique wins:
 

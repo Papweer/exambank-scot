@@ -1,6 +1,6 @@
 TOPICS
 
-What a pupil already knows needs no topic: arithmetic, prefixes, and a value read from the data sheet to use it.
+What a pupil already knows adds no second topic: arithmetic, prefixes, and a value read from the data sheet to use it.
 
 - A sum of voltage, current, resistance or power, a divider's voltage and a comparator's switch-over voltage are `CONCEPT.circuits`. How the comparator or transistor circuit works is `DESIGN.operation`.
 - A trace's voltage, period or frequency is `CONCEPT.signals`.
