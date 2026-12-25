@@ -64,5 +64,40 @@
    ],
    "why": "the print shows an empty box, a character its font lacks, which the text layer gives as \"≃\": the box as printed"
   }
+ ],
+ "modern_2023_p2_q8": [
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "\\left(\\rule[-0.53em]{0em}{1.56em}+4\\text{hrs}\\ \\text{and}-5\\text{hrs}\\right)07:45",
+   "runs": [
+    {
+     "tex": "\\left(\\rule[-0.53em]{0em}{1.56em}+4\\text{hrs}\\ \\text{and}\\ {-5}\\text{hrs}\\right)\\ 07{:}45"
+    }
+   ],
+   "why": "the times after the brackets, printed as 07:45, were set with a ratio's spaces round the colon, against the bracket"
+  },
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "\\left(\\rule[-0.56em]{0em}{1.62em}-4\\text{hrs}\\ \\text{and}+5\\text{hrs}\\right)09:45",
+   "runs": [
+    {
+     "tex": "\\left(\\rule[-0.56em]{0em}{1.62em}-4\\text{hrs}\\ \\text{and}\\ {+5}\\text{hrs}\\right)\\ 09{:}45"
+    }
+   ],
+   "why": "the times after the brackets, printed as 07:45, were set with a ratio's spaces round the colon, against the bracket"
+  },
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "\\left(\\rule[-0.56em]{0em}{1.62em}+4\\text{hrs}\\ \\text{and}+5\\text{hrs}\\right)17:45",
+   "runs": [
+    {
+     "tex": "\\left(\\rule[-0.56em]{0em}{1.62em}+4\\text{hrs}\\ \\text{and}\\ {+5}\\text{hrs}\\right)\\ 17{:}45"
+    }
+   ],
+   "why": "the times after the brackets, printed as 07:45, were set with a ratio's spaces round the colon, against the bracket"
+  }
  ]
 }

@@ -11,5 +11,18 @@
    ],
    "why": "statement III's subscript is printed as a capital S, read as a small one"
   }
+ ],
+ "modern_2019_p2_q2": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "d=area\\ undergraph",
+   "runs": [
+    {
+     "tex": "d=area\\ under\\ graph"
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  }
  ]
 }

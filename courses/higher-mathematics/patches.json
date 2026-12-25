@@ -189,5 +189,307 @@
    ],
    "why": "Candidate C's integral from 2 to −1, read without its upper limit: both limits as printed"
   }
+ ],
+ "old_higher_2013_p2_q3": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": " does not factorise.",
+   "nth": 5,
+   "runs": [
+    {
+     "font": "serif",
+     "size": 11.04,
+     "s": " does not factorise."
+    }
+   ],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": " does not factorise.",
+   "nth": 4,
+   "runs": [],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": " does not factorise.",
+   "nth": 3,
+   "runs": [],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": " does not factorise.",
+   "nth": 2,
+   "runs": [],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": " does not factorise.",
+   "nth": 1,
+   "runs": [],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "b^{2}-4ac=16-20<0,\\mathrm{so}",
+   "runs": [
+    {
+     "tex": "b^{2}-4ac=16-20<0",
+     "_ph": {
+      "w": 113.8,
+      "h": 10.6,
+      "d": 2.09
+     }
+    },
+    {
+     "font": "serif",
+     "size": 11.04,
+     "s": ", so does not factorise."
+    }
+   ],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "b^{2}-4ac=16-4\\times5<0,\\mathrm{so}",
+   "runs": [
+    {
+     "tex": "b^{2}-4ac=16-4\\times5<0",
+     "_ph": {
+      "w": 126.5,
+      "h": 10.6,
+      "d": 2.09
+     }
+    },
+    {
+     "font": "serif",
+     "size": 11.04,
+     "s": ", so does not factorise."
+    }
+   ],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "16-4\\times5<0,\\mathrm{so}",
+   "runs": [
+    {
+     "tex": "16-4\\times5<0",
+     "_ph": {
+      "w": 70.1,
+      "h": 8.95,
+      "d": 2.09
+     }
+    },
+    {
+     "font": "serif",
+     "size": 11.04,
+     "s": ", so does not factorise."
+    }
+   ],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "b^{2}-4ac<0,\\mathrm{so}",
+   "runs": [
+    {
+     "tex": "b^{2}-4ac<0",
+     "_ph": {
+      "w": 61.9,
+      "h": 10.6,
+      "d": 2.09
+     }
+    },
+    {
+     "font": "serif",
+     "size": 11.04,
+     "s": ", so does not factorise."
+    }
+   ],
+   "why": "the notes on factorising, printed in one serif face, were set in two: \"so\" at the end of each formula, against its comma, and the words after it in the house face"
+  }
+ ],
+ "modern_2015_p2_q4": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\mathop{\\displaystyle\\int}...=-\\dfrac{1}{3}\\text{cannot}\\ \\mathrm{be}\\ \\text{negative}\\ \\mathrm{so}=\\dfrac{1}{3}",
+   "runs": [
+    {
+     "tex": "\\mathop{\\displaystyle\\int}...=-\\dfrac{1}{3}\\ \\text{cannot}\\ \\mathrm{be}\\ \\text{negative}\\ \\mathrm{so}=\\dfrac{1}{3}"
+    }
+   ],
+   "why": "the space between a fraction and the word after it, printed, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "=-\\dfrac{1}{3}\\mathrm{so}\\ \\text{Area}=\\dfrac{1}{3}",
+   "runs": [
+    {
+     "tex": "=-\\dfrac{1}{3}\\ \\mathrm{so}\\ \\text{Area}=\\dfrac{1}{3}"
+    }
+   ],
+   "why": "the space between a fraction and the word after it, printed, was lost"
+  }
+ ],
+ "modern_2015_p2_q5": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "\\text{Distanc}\\mathrm{e}_{\\mathrm{c}1\\mathrm{c}2}-\\mathrm{r}_{\\mathrm{c}1}",
+   "runs": [
+    {
+     "tex": "\\text{Distance}_{\\mathrm{c}1\\mathrm{c}2}-\\mathrm{r}_{\\mathrm{c}1}"
+    }
+   ],
+   "why": "\"Distance\" was cut before its last letter, which its subscript was set on: a screen reader said \"Distanc e\""
+  }
+ ],
+ "modern_2015_p2_q3": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "so the toad escapes.",
+   "nth": 1,
+   "runs": [
+    {
+     "font": "serif",
+     "s": "so the toad escapes.",
+     "size": 11.99
+    }
+   ],
+   "why": "a candidate's conclusion, printed in serif, was set in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\therefore\\text{frog}\\ \\text{will}\\ \\text{escape}",
+   "runs": [
+    {
+     "tex": "\\therefore\\text{frog}\\ \\text{will}\\ \\text{escape}.︀"
+    }
+   ],
+   "why": "a candidate's conclusion, printed in serif, was set in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": ".",
+   "nth": 1,
+   "runs": [],
+   "why": "a candidate's conclusion, printed in serif, was set in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": " missing  ",
+   "nth": 1,
+   "runs": [
+    {
+     "font": "serif",
+     "s": " missing  ",
+     "size": 12
+    }
+   ],
+   "why": "a candidate's conclusion, printed in serif, was set in the house face"
+  }
+ ],
+ "old_higher_2015_p1_q21": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "factor.",
+   "nth": 1,
+   "runs": [
+    {
+     "font": "serif",
+     "size": 11.04,
+     "s": "factor."
+    }
+   ],
+   "why": "the word \"factor\", printed in serif as the rest of its line, was set in the house face"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "x=1\\mathrm{is}\\ \\mathrm{a}\\ \\text{factor}",
+   "runs": [
+    {
+     "tex": "x=1\\ \\mathrm{is}\\ \\mathrm{a}\\ \\text{factor}"
+    }
+   ],
+   "why": "the space between a formula and the words after it, printed, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "x=1\\mathrm{is}\\ \\mathrm{a}\\ \\text{root}",
+   "runs": [
+    {
+     "tex": "x=1\\ \\mathrm{is}\\ \\mathrm{a}\\ \\text{root}"
+    }
+   ],
+   "why": "the space between a formula and the words after it, printed, was lost"
+  }
+ ],
+ "old_higher_2010_p2_q5": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\left(\\text{ignore}\\ \\text{inclusion}\\ \\mathrm{of}-\\sqrt{2}\\right)",
+   "runs": [
+    {
+     "s": "(ignore inclusion of ",
+     "size": 10.01
+    },
+    {
+     "tex": "-\\sqrt{2}",
+     "_ph": {
+      "w": 18.5,
+      "h": 9.6,
+      "d": 1.6
+     }
+    },
+    {
+     "s": ")",
+     "size": 10.01
+    }
+   ],
+   "why": "a note printed in the text's face was read as a formula and set in serif, its spaces uneven: set as the text it is"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\left(\\text{Note}\\ :\\ \\text{accept}\\ 12-6\\mathrm{x}^{2}\\ \\mathrm{in}\\ \\text{lieu}\\ \\mathrm{of}\\ \\mathrm{A}'(\\mathrm{x})\\ \\mathrm{in}\\ \\text{the}\\ \\text{nature}\\ \\text{table}.︀\\right)",
+   "runs": [
+    {
+     "s": "(Note: accept 12 − 6x",
+     "size": 10.01
+    },
+    {
+     "s": "2",
+     "sup": 1
+    },
+    {
+     "s": " in lieu of A′(x) in the nature table.)",
+     "size": 10.01
+    }
+   ],
+   "why": "a note printed in the text's face was read as a formula and set in serif, its spaces uneven: set as the text it is"
+  }
  ]
 }

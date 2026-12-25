@@ -1,1 +1,152 @@
-{}
+{
+ "modern_2019_p1_q6": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "I_{\\sec\\mathit{ondary}}=\\dfrac{110000}{415}\\times0\\cdot981=260\\cdot0.︀.︀.︀",
+   "runs": [
+    {
+     "tex": "I_{\\mathit{secondary}}=\\dfrac{110000}{415}\\times0\\cdot981=260\\cdot0.︀.︀.︀"
+    }
+   ],
+   "why": "the subscript \"secondary\" was read as the function sec and the letters after it"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "I^{2}R_{\\sec\\mathit{ondary}}=\\left(260\\cdot0.︀.︀.︀\\right)^{2}\\times0\\cdot00438=296W",
+   "runs": [
+    {
+     "tex": "I^{2}R_{\\mathit{secondary}}=\\left(260\\cdot0.︀.︀.︀\\right)^{2}\\times0\\cdot00438=296W"
+    }
+   ],
+   "why": "the subscript \"secondary\" was read as the function sec and the letters after it"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "300\\boldsymbol{W}\\left(2\\boldsymbol{s}.︀\\boldsymbol{f}.︀\\right)",
+   "runs": [
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": "300",
+     "size": 11.96
+    },
+    {
+     "tex": "\\boldsymbol{W}",
+     "_ph": {
+      "w": 10.9,
+      "h": 9.8,
+      "d": 2.1
+     },
+     "size": 11.96
+    },
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": " (2",
+     "size": 11.96
+    },
+    {
+     "b": 1,
+     "font": "scheme",
+     "i": 1,
+     "s": "s.f.",
+     "size": 11.96
+    },
+    {
+     "b": 1,
+     "font": "scheme",
+     "s": ")",
+     "size": 11.96
+    }
+   ],
+   "why": "the bold answer's digits were set light beside its bold letters"
+  }
+ ],
+ "modern_2025_p1_q10": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "M=\\mathop{\\displaystyle\\sum}\\nolimits_{\\sec\\mathit{tions}}mgx",
+   "runs": [
+    {
+     "tex": "M=\\mathop{\\displaystyle\\sum}\\nolimits_{\\mathit{sections}}mgx"
+    }
+   ],
+   "why": "the subscript \"sections\" was read as the function sec and the letters after it, set in two faces"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "M=\\left(\\mathop{\\displaystyle\\sum}\\nolimits_{\\sec\\mathit{tions}}mg\\right)x",
+   "runs": [
+    {
+     "tex": "M=\\left(\\mathop{\\displaystyle\\sum}\\nolimits_{\\mathit{sections}}mg\\right)x"
+    }
+   ],
+   "why": "the subscript \"sections\" was read as the function sec and the letters after it, set in two faces"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "M=M_{\\mathit{PART}}",
+   "nth": 2,
+   "runs": [
+    {
+     "tex": "M=M_{\\mathit{PART}\\ \\mathrm{A}}+M_{\\mathit{PART}\\ \\mathrm{B}}+M_{\\mathit{PART}\\ \\mathrm{C}}",
+     "letters": "sans",
+     "_ph": {
+      "w": 155,
+      "h": 8.97,
+      "d": 4.68
+     }
+    }
+   ],
+   "why": "the subscripts A, B and C were texts of their own beside the formulas, C drawn over the T before it: the line set as one formula"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "M=M_{\\mathit{PART}}",
+   "nth": 1,
+   "runs": [
+    {
+     "tex": "M=M_{\\mathit{PART}\\ \\mathrm{A}}+M_{\\mathit{PART}\\ \\mathrm{B}}+M_{\\mathit{PART}\\ \\mathrm{C}}",
+     "letters": "sans",
+     "_ph": {
+      "w": 155,
+      "h": 8.97,
+      "d": 4.68
+     }
+    }
+   ],
+   "why": "the subscripts A, B and C were texts of their own beside the formulas, C drawn over the T before it: the line set as one formula"
+  },
+  {
+   "side": "ms",
+   "page": 16,
+   "box": [
+    183,
+    269,
+    292,
+    289
+   ],
+   "remove": true,
+   "why": "the subscripts A, B and C were texts of their own beside the formulas, C drawn over the T before it: the line set as one formula"
+  },
+  {
+   "side": "ms",
+   "page": 16,
+   "box": [
+    183,
+    513,
+    292,
+    533
+   ],
+   "remove": true,
+   "why": "the subscripts A, B and C were texts of their own beside the formulas, C drawn over the T before it: the line set as one formula"
+  }
+ ]
+}

@@ -48,5 +48,92 @@
    ],
    "why": "He's isotope numbers were set on its first letter only, so a screen reader spelt it out: one symbol, as printed"
   }
+ ],
+ "modern_2018_p2_q16": [
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "H_{3}SH\\times",
+   "runs": [],
+   "why": "CH₃SH was cut after its C, the rest set in serif as a formula: printed in one face with the words round it"
+  },
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "H_{3}SH",
+   "runs": [],
+   "why": "CH₃SH was cut after its C, the rest set in serif as a formula: printed in one face with the words round it"
+  },
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "moles C",
+   "runs": [
+    {
+     "font": "scheme",
+     "i": 1,
+     "size": 10.76,
+     "sx": 1.078,
+     "s": "moles CH"
+    },
+    {
+     "font": "scheme",
+     "i": 1,
+     "sx": 1.078,
+     "s": "3",
+     "sub": 1
+    },
+    {
+     "font": "scheme",
+     "i": 1,
+     "size": 10.76,
+     "sx": 1.078,
+     "s": "SH × "
+    }
+   ],
+   "why": "CH₃SH was cut after its C, the rest set in serif as a formula: printed in one face with the words round it"
+  },
+  {
+   "side": "ms",
+   "piece": "c",
+   "text": "s GFM C",
+   "runs": [
+    {
+     "font": "scheme",
+     "i": 1,
+     "size": 10.76,
+     "sx": 1.078,
+     "s": "s GFM CH"
+    },
+    {
+     "font": "scheme",
+     "i": 1,
+     "sx": 1.078,
+     "s": "3",
+     "sub": 1
+    },
+    {
+     "font": "scheme",
+     "i": 1,
+     "size": 10.76,
+     "sx": 1.078,
+     "s": "SH"
+    }
+   ],
+   "why": "CH₃SH was cut after its C, the rest set in serif as a formula: printed in one face with the words round it"
+  }
+ ],
+ "modern_2018_p2_q3": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{56}{candidate's\\ GFM}\\times100",
+   "runs": [
+    {
+     "tex": "\\dfrac{56}{\\textit{candidate's}\\ GFM}\\times100"
+    }
+   ],
+   "why": "the apostrophe of \"candidate's\", printed as one, was set as a prime"
+  }
  ]
 }

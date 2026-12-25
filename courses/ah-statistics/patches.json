@@ -81,5 +81,51 @@
    ],
    "why": "the roots under s and 7·941 are printed as small as those numbers, and were set at full size"
   }
+ ],
+ "old_ah_2015_p1_q2": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "\\mathrm{P}\\left(\\mathrm{F}_{1}\\bigl|\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}\\right)",
+   "runs": [
+    {
+     "tex": "\\mathrm{P}\\left(\\mathrm{F}_{1}\\bigl|\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}\\right)"
+    }
+   ],
+   "why": "the space between x and \"defective\", printed, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "=\\dfrac{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}∩\\mathrm{F}_{1}\\right)}{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}\\right)}",
+   "runs": [
+    {
+     "tex": "=\\dfrac{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}∩\\mathrm{F}_{1}\\right)}{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}\\right)}"
+    }
+   ],
+   "why": "the space between x and \"defective\", printed, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "=\\dfrac{\\mathrm{P}\\left(\\mathrm{F}_{1}∩\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}\\right)}{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}\\right)}",
+   "runs": [
+    {
+     "tex": "=\\dfrac{\\mathrm{P}\\left(\\mathrm{F}_{1}∩\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}\\right)}{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}\\right)}"
+    }
+   ],
+   "why": "the space between x and \"defective\", printed, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "=\\dfrac{\\mathrm{P}\\left(\\mathrm{F}_{1}\\right)\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}\\bigl|\\mathrm{F}_{1}\\right)}{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\text{defective}\\right)}",
+   "runs": [
+    {
+     "tex": "=\\dfrac{\\mathrm{P}\\left(\\mathrm{F}_{1}\\right)\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}\\bigl|\\mathrm{F}_{1}\\right)}{\\mathrm{P}\\left(\\text{Sample}\\ \\mathrm{of}\\ \\mathrm{n}\\ \\text{includes}\\ x\\ \\text{defective}\\right)}"
+    }
+   ],
+   "why": "the space between x and \"defective\", printed, was lost"
+  }
  ]
 }

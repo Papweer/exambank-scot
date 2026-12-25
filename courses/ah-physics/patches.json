@@ -85,5 +85,57 @@
    ],
    "why": "F's \"(G)\" printed as its subscript, read full size on its line; the last × read as \"·\""
   }
+ ],
+ "modern_2016_p1_q13": [
+  {
+   "side": "ms",
+   "piece": "b.ii",
+   "text": "(",
+   "runs": [
+    {
+     "font": "serif",
+     "s": "(to right )",
+     "size": 11.94,
+     "sx": 1.055
+    }
+   ],
+   "why": "\"(to right)\", printed in serif, was set in two faces"
+  },
+  {
+   "side": "ms",
+   "piece": "b.ii",
+   "text": "\\mathrm{to}",
+   "runs": [],
+   "why": "\"(to right)\", printed in serif, was set in two faces"
+  },
+  {
+   "side": "ms",
+   "piece": "b.ii",
+   "text": "right )",
+   "runs": [],
+   "why": "\"(to right)\", printed in serif, was set in two faces"
+  },
+  {
+   "side": "ms",
+   "piece": "b.ii",
+   "text": "E_{1}=1200\\ (\\mathrm{N}\\ \\mathrm{C}^{-1}to\\ right)",
+   "runs": [
+    {
+     "tex": "E_{1}=1200\\ (\\mathrm{N}\\ \\mathrm{C}^{-1}\\ to\\ right)"
+    }
+   ],
+   "why": "the space between the unit and \"to\", printed, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "b.ii",
+   "text": "E_{2}=900\\ (\\mathrm{N}\\ \\mathrm{C}^{-1}\\mathrm{to}\\ \\text{right})",
+   "runs": [
+    {
+     "tex": "E_{2}=900\\ (\\mathrm{N}\\ \\mathrm{C}^{-1}\\ \\mathrm{to}\\ \\text{right})"
+    }
+   ],
+   "why": "the space between the unit and \"to\", printed, was lost"
+  }
  ]
 }

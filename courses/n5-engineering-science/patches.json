@@ -1,1 +1,85 @@
-{}
+{
+ "modern_2024_p1_q4": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "velocityratio",
+   "nth": 3,
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "velocity ratio ",
+     "size": 11.1
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "velocityratio",
+   "nth": 2,
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "velocity ratio ",
+     "size": 11.1
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  },
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "velocityratio",
+   "nth": 1,
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "velocity ratio ",
+     "size": 11.04
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  }
+ ],
+ "modern_2016_p1_q11": [
+  {
+   "side": "ms",
+   "piece": "d",
+   "text": "VR=\\dfrac{inputspeed}{outputspeed}",
+   "runs": [
+    {
+     "tex": "VR=\\dfrac{input\\ speed}{output\\ speed}"
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  }
+ ],
+ "modern_2018_p1_q17": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "η=\\dfrac{Energyout}{Energy\\ in}",
+   "runs": [
+    {
+     "tex": "η=\\dfrac{Energy\\ out}{Energy\\ in}"
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  }
+ ],
+ "modern_2019_p1_q14": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\dfrac{outputspeed}{inputspeed}=\\dfrac{A}{B}x\\dfrac{C}{D}",
+   "runs": [
+    {
+     "tex": "\\dfrac{output\\ speed}{input\\ speed}=\\dfrac{A}{B}x\\dfrac{C}{D}"
+    }
+   ],
+   "why": "the space between two words, printed narrow, was lost"
+  }
+ ]
+}

@@ -90,5 +90,41 @@
    "runs": [],
    "why": "the r beside T, a text of its own in another face, was left out of T's symbol: r and s both set on it, the plus sign spaced as printed"
   }
+ ],
+ "modern_2016_p2_q12": [
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": "V=1·\\ 80\\ (4·8+0·10)",
+   "runs": [
+    {
+     "tex": "V=1·80\\ (4·8+0·10)"
+    }
+   ],
+   "why": "the decimal points of 1·80, 0·10 and 0·18 were set with a space after them only"
+  },
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": "volts=1·\\ 80\\times0·\\ 10",
+   "runs": [
+    {
+     "tex": "volts=1·80\\times0·10",
+     "bin": 0.29
+    }
+   ],
+   "why": "the decimal points of 1·80, 0·10 and 0·18 were set with a space after them only"
+  },
+  {
+   "side": "ms",
+   "piece": "a.i",
+   "text": "volts=0·\\ 18\\ \\mathrm{V}",
+   "runs": [
+    {
+     "tex": "volts=0·18\\ \\mathrm{V}"
+    }
+   ],
+   "why": "the decimal points of 1·80, 0·10 and 0·18 were set with a space after them only"
+  }
  ]
 }
