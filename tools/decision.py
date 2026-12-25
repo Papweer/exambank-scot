@@ -64,7 +64,7 @@ def _load_q(qid):
 # ---------- building requests (Pass 1 & Pass 2) ----------
 
 def _where(label, tag):
-    whole = f"question {tag[1:-1]}" if tag else "the question"
+    whole = f"item {tag[1:-1]}" if tag else "the question"
     return whole if label == "q" else f"{whole + ', ' if tag else ''}part {classify.printed(label)}"
 
 
@@ -183,14 +183,14 @@ def _decision_text(entry, q, seen_sources=None, q_num=1):
             sig = ("supp", entry["source"]["paper"], tuple(entry["supp"]))
             if sig in seen_sources:
                 entry = {**entry, "supp": []}
-                dedup_notes.append(f"SUPPLEMENTARY SHEETS (same as QUESTION {seen_sources[sig]} above)")
+                dedup_notes.append(f"SUPPLEMENTARY SHEETS (same as ITEM {seen_sources[sig]} above)")
             else:
                 seen_sources[sig] = q_num
         for key in sorted(k for k in pieces if k.startswith("source:")):
             sig = (key, "\n".join(classify.lines(pieces[key].get("objects", []))))
             if sig in seen_sources:
                 pieces.pop(key)
-                dedup_notes.append(f"SOURCE {key.split(':', 1)[1]} (same as QUESTION {seen_sources[sig]} above)")
+                dedup_notes.append(f"SOURCE {key.split(':', 1)[1]} (same as ITEM {seen_sources[sig]} above)")
             else:
                 seen_sources[sig] = q_num
     ms = {k: v for k, v in q.get("ms", {}).items() if not k.startswith("principle:")}
@@ -221,13 +221,14 @@ def _wrap_batch(prompt, items):
         text = _decision_text(by_id[qid], _load_q(qid), seen_sources if len(items) > 1 else None, j)
         if "`Section` line" in prompt:
             text = text.replace("\n", f"\n{_section_line(by_id[qid])}\n", 1)
-        texts.append(f"QUESTION {j} OF {len(items)}\n\n{text}" if tag else text)
+        texts.append(f"ITEM {j} OF {len(items)}\n\n{text}" if tag else text)
         qs.update(these)
     base_lead = (LEAD if "\nTOPIC LIST\n" in prompt else LEAD_NO_TOPIC) + (LEAD_RELATIONSHIPS if relationship_codes(prompt) else "")
     lead = base_lead if len(items) == 1 else base_lead + (
-        f"There are {len(items)} questions below, each under its own heading \"QUESTION n OF {len(items)}\". "
+        f"There are {len(items)} questions below, each under its own heading \"ITEM n OF {len(items)}\". An item's number "
+        f"isn't the number its paper gives the question. "
         f"Judge each question on its own. Where a question notes that a SOURCE or SUPPLEMENTARY SHEETS block is the "
-        f"same as an earlier question's, that material applies to it too.\n"
+        f"same as an earlier item's, that material applies to it too.\n"
     )
     return {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
 

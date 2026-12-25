@@ -102,7 +102,8 @@ Requests run in two passes so large taxonomies stay well under the 1,000-ask API
 topic choice. `OFF.*` topics are always included whenever `TOPIC LIST` contains them, regardless of series. Before
 sending, Decision 2 drops paper-wide `principle:*` marking grids (keeping a one-line placeholder when a question has no
 other marking rows), collapses repeated `[diagram]` lines, and prints identical `SOURCE` and `SUPPLEMENTARY SHEETS`
-blocks once per batch.
+blocks once per batch. A batch numbers its questions as items (`ITEM 8 OF 20`), and asks about "item 8, part (e)",
+because a question's text also has its number in the paper.
 
 **Pass 1** asks, for each marked part:
 
