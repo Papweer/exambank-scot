@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
-import { headingOf, headings } from "../../index/headings.ts";
+import { headingOf, headings, offHeadings } from "../../index/headings.ts";
 import { ixDoc } from "../../index/doc.ts";
 import { indexPaper } from "../../index/run.ts";
+import { readIndex, type IndexFile } from "../../index/write.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
@@ -43,4 +44,19 @@ test("a mark in the marks column on a heading's line is the question's before it
   assert.ok(q.regions.some((r) => r.page === germany.page && r.rect[1] <= germany.mark![1] && germany.mark![3] <= r.rect[3]));
   assert.equal(facts.find((f) => f.part === 2 && f.q === 32)?.marks, 22);
   assert.equal(q.marks_apart, undefined);
+});
+
+test("a region leaves out the section heading it opens or ends on, and keeps a heading that is a table's row or a sentence", () => {
+  const trimmed = (course: string, paper: string, set: (f: IndexFile) => void) => {
+    const c = loadCourse(course), names = buildNames(c), f = readIndex(c, paper)!, ix = (s: string) => { const d = loadDoc(c, s, names); return ixDoc(d, docMeasures(d, names)); };
+    set(f);
+    offHeadings(f, ix(f.sources.paper), ix(f.sources.ms!));
+    return f;
+  };
+  const latin = trimmed("ah-latin", "modern_2026", (f) => { f.questions.find((q) => q.part === 2 && q.q === 2)!.scheme!.regions[0]!.rect[1] = 42; });
+  assert.ok(latin.questions.find((q) => q.part === 2 && q.q === 2)!.scheme!.regions[0]!.rect[1] > 54);   // ("Section 2 - Verse" over its table)
+  const german = trimmed("ah-german", "modern_2026", (f) => { f.questions.find((q) => q.q === 9)!.regions.at(-1)!.rect[3] = 700; });
+  assert.ok(german.questions.find((q) => q.q === 9)!.regions.at(-1)!.rect[3] < 660);   // ("SECTION 2 — TRANSLATION" under it)
+  for (const [course, paper] of [["n5-graphic-communication", "modern_2019"], ["n5-drama", "modern_2026"]] as const)   // (Q6's "Section 4" row;
+    assert.deepEqual(trimmed(course, paper, () => {}), readIndex(loadCourse(course), paper));   //  "Section 2 tests …", its principles' last line)
 });

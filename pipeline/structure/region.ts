@@ -17,7 +17,9 @@ import type { SourceName } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import type { Box } from "../core/geom.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
+import { vocabulary } from "../core/vocabulary.ts";
 import { boxed, patchesOf, type Boxed } from "../assemble/patches.ts";
+import { sectionRows } from "../index/headings.ts";
 import { blanksAt, boxesAt, contentAt, indexOverrides } from "../index/overrides.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
 import { mathsContext, type FormulaRead, type MathsCtx } from "../maths/formulas.ts";
@@ -161,6 +163,9 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
       (titled.get(sl.page) ?? titled.set(sl.page, new Set()).get(sl.page)!).add(k);   //  its number: a heading is no figure)
     }
   }
+  for (const pg of models) for (const ids of sectionRows(pg, m.furniture[pg.index]?.glyph, vocabulary(ctx.course))) {   // (a section's
+    for (const k of ids) claims.give(ItemKind.GLYPH, pg.index, k, PAGE, NOBODY);   // heading the index left in a region is its
+  }                                                 //  content: N5 Graphic Communication 2019 Q6's table row "Section 2")
   const [, part, qn] = /_p(\d+)_q(\d+)$/.exec(spec.id)!;   // (a phrase furniture took, the question's content by hand: index_overrides.json's
   for (const keep of contentAt(indexOverrides(ctx.course), spec.paper, `${part}_${qn}`, side === "paper" ? "paper" : "scheme")) {   //  "content")
     const g = ctx.page(doc, keep.page).glyphs, fu = m.furniture[keep.page]?.glyph, want = keep.text.replace(/\s/g, ""), got: number[] = [];

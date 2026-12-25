@@ -294,6 +294,11 @@ binding its printed Paper 1 second names that cover's words in the course's voca
 - **Sections and parts.** A question ends at the next section's or part's heading: what a section prints before its
   first question is no question's. A mark in the marks column on the heading's line is the question's before it, a
   region of its own (Higher History 2021 Paper 1 Q32's "22").
+- **Section headings at an edge.** `offHeadings()` (`index/headings.ts`) moves the edge of every question, source, scheme
+  and principle region past a section heading that nothing but furniture stands outside. A heading with content on both
+  sides stays (a table's row "Section 2"), and so does a sentence ("Section 1 is designed to test …"). The converter
+  keeps every section heading left in a region ([3_structure.md](3_structure.md#the-claim-order)). Papers read by a
+  layout definition don't go through it.
 - **Empty regions (G4).** A continuation region with nothing outside furniture is dropped.
 - **Widened.** On a two-column page a region at the outer edge reaches glyphs up to 30 pt past it.
 - **Reach (B4).** A drawing or picture centred in the region but printing past its sides or foot widens it.

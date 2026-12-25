@@ -1,14 +1,20 @@
 // A paper's sections and their headings (docs/converter/2_index.md, "Questions"; rules G13, G15).
 //   sections(ix) -> where each section starts, numbered afresh after a later paper's cover (Higher Geography's Paper 2),
 //     from its "SECTION n" heading; headings(ix) -> its section and part headings with their titles
+//   sectionRows(page, reasons, vocabulary) -> the glyphs of each row furniture took as a section's heading
+//   offHeadings(file, paper, ms): a paper's index with no region opening or ending on one
 
 import { strip } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
-import { vocabulary } from "../core/vocabulary.ts";
+import { boxOf, roundEven, type Box } from "../core/geom.ts";
+import { compact, vocabulary, type Vocabulary } from "../core/vocabulary.ts";
 import { Furn, MARGIN_SIDE } from "../measures/furn.ts";
-import { linesOf, type IxDoc } from "./doc.ts";
+import type { PageModel } from "../pdf/page.ts";
+import { textOf } from "../text/rows.ts";
+import { empty, linesOf, type IxDoc } from "./doc.ts";
 import { inMarksColumn, marksColumn } from "./marks.ts";
 import { COVER_TOTAL, DIGITS, NUM, PAGE_REF } from "./numbers.ts";
+import type { Region } from "./questions.ts";
+import type { IndexFile } from "./write.ts";
 
 /** where the paper's sections start: each "SECTION n" heading after the cover, n in order, or 1 again after a later
  *  paper's cover (a page printing its "Total marks —": Higher Geography's Paper 2), numbered on through the papers;
@@ -142,4 +148,30 @@ export function headings(ix: IxDoc): Heading[] {
     });
   }
   return out;
+}
+
+export function sectionRows(pg: PageModel, reasons: Uint8Array | undefined, v: Vocabulary): number[][] {
+  const rows = pg.rows();
+  return Array.from({ length: rows.n }, (_, r) => [...rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)].filter((k) => reasons?.[k] === Furn.FIXED))
+    .filter((ids) => v.re.sectionHeading.test(compact(textOf(pg, ids))));
+}
+
+const SENTENCE = /^\p{L}{7}(?:\p{Nd}+|\p{Lu})\p{Ll}/u;   // ("Section 1 is designed to test …", N5 Drama's general principles)
+function offHeading(ix: IxDoc, r: Region): void {
+  const pg = ix.doc.page(r.page);
+  for (const ids of sectionRows(pg, ix.measures.furniture[r.page]?.glyph, vocabulary(ix.course))) {
+    if (SENTENCE.test(textOf(pg, ids))) continue;
+    const [x0, y0, x1, y1] = r.rect, b = boxOf(pg.glyphs.box, ids), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    if (cx < x0 || cx > x1 || cy < y0 || cy > y1 || empty(ix, r.page, r.rect)) continue;
+    if (empty(ix, r.page, [x0, y0, x1, b[3]])) r.rect = [x0, roundEven(b[3], 2), x1, y1];
+    else if (empty(ix, r.page, [x0, b[1], x1, y1])) r.rect = [x0, y0, x1, roundEven(b[1], 2)];
+  }
+}
+
+export function offHeadings(file: IndexFile, paper: IxDoc, ms: IxDoc | null): void {
+  for (const q of file.questions) {
+    for (const r of [q.regions, q.stem ?? [], ...(q.parts ?? []).map((p) => p.regions), ...(q.sources ?? []).map((s) => s.regions)].flat()) offHeading(paper, r);
+    if (ms && q.scheme) for (const r of [q.scheme.regions, q.scheme.head ?? [], ...Object.values(q.scheme.rows)].flat()) offHeading(ms, r);
+  }
+  if (ms) for (const r of (file.principles ?? []).flatMap((t) => t.regions)) offHeading(ms, r);
 }

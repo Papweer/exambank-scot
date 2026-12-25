@@ -87,7 +87,9 @@ The output is a `Side` for each side (`structure/region.ts`):
    so are a slot's `DRAWN_TEXT` glyphs. A heading's title in a drawn face is read as text beside its number
    (`headingTitle`): a heading is no figure. A marks slot takes the part it is printed in; where the printed parts are
    marked together, `q`.
-5. **Outside.** Every item no piece holds is claimed `PAGE` / `OUTSIDE`.
+5. **Section headings.** Rows that furniture took as a section's heading (`sectionRows`, `index/headings.ts`) are handed
+   back: one inside a piece is its content. The index leaves the others out of its regions.
+6. **Outside.** Every item no piece holds is claimed `PAGE` / `OUTSIDE`.
 
 Then `claimRegion` for each piece's regions, in order:
 

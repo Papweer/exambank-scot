@@ -45,9 +45,6 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   and N5 Mathematics 2016 P2 Q2 (not traced).
 - Text in another face in a figure draws as part of the figure (`unknown_faces`). N5 Chemistry 2014 P1 Q19's prose line
   in a stray MyriadPro does too: nothing parts it from handwriting drawn on purpose.
-- A scheme's sentence that starts with "Section 1" is taken for a section's heading and dropped: N5 Drama's general marking
-  principles ("Section 1 is designed to test …"), which the site leaves out for now. The vocabulary's `SECTION #` matches
-  any line that starts so.
 - Schemes' "6. (continued)" rows: the words go with the furniture and the row's band stays, empty (Higher Mathematics 2023
   P2 Q6). A fix moves every course's regions.
 - AH History's schemes: 2022 Q20 reads "considere", 2017 Q66 "tat?". Not traced.

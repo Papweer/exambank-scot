@@ -626,7 +626,8 @@ sqa-font's metrics and the course's `course.json`. `bodySize(m)` is the body siz
 ### Furniture
 
 `furniture(doc, profile)` gives each glyph and drawing a reason (`Furn`), NONE for content, and the header bands. The
-index sees furniture; it is never converted as content.
+index sees furniture. It is never converted as content, except a section heading that the index left in a region
+([3_structure.md](3_structure.md#the-claim-order)).
 
 | Reason | What |
 |---|---|

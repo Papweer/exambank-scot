@@ -31,7 +31,7 @@ import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { clearHeads, handTops, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { removals, startUnder, STUDY_REMOVED } from "./removed.ts";
-import { sections } from "./headings.ts";
+import { offHeadings, sections } from "./headings.ts";
 import { shortStudies, strayNames } from "./studies.ts";
 import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
@@ -210,6 +210,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps, lines: lines.refs,
     principles: types.length ? types : undefined,
     credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left, software: onSoftware(p.ix.text(0), questions) });
+  offHeadings(file, p.ix, ms?.ix ?? null);
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
   return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts, merged), ...(ms ? unschemed(course, paper, questions.filter((q) => !out(q) && !gone.left.has(`${q.part}_${q.q}`)), scheme.written, scheme.shared) : []), ...gone.problems, ...[...strayNames(p.ix, questions), ...shortStudies(p.ix, questions)].map((x) => `${paper}: ${x}`), ...facts.problems, ...credits.problems, ...lines.problems, ...stalePlaces(course, names, [p.doc, ms?.doc, supp]), ...unmatched, ...columnProblems, ...gridless], misread: false };
 }
