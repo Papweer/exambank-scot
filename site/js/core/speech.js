@@ -45,6 +45,7 @@ const ORDINAL = ["", "first", "square", "cube", "fourth", "fifth", "sixth", "sev
 // The italic words of a formula, start -> word: a run of letters that reads as a word ("Total"), a short one beside such a
 // word in a spaced phrase ("to\ right"), and a short word alone in its braces ("v_{max}"). Other letters are a product.
 const LONG = /^(?=.{4})(?!.(cos|rot).?$|..d[xt]$)[A-Z]?[a-z]{3,}$/, SHORT = /^[A-Z]?[a-z]{1,2}$/;
+const SPLIT_UNITS = new Set(["cm", "mm", "km", "kg"]);     // (said whole where their letters are set apart; "ms" is metres per second)
 const ALONE = new Set("max min out in on off sun rod low new hot cow bat rms esc res obs rot sum".split(" "));
 function italicWords(tex) {
   const words = new Map();
@@ -171,7 +172,8 @@ export function texSpeak(tex) {                           // -> {words, unknown:
     if (WORDS.has(c)) {
       let w = raw();
       // (a word whose last letter carries the script, \text{heigh}\mathrm{t}^{2}, but not a unit after a gap or a short unit)
-      if (LONG.test(w) && WORDS.has(T[i]?.cmd) && /^\{[a-z]\}$/.test(T.slice(i + 1, i + 4).map(x => x.ch).join(""))) { i++; w += raw(); }
+      const last = WORDS.has(T[i]?.cmd) && /^\{([a-z])\}$/.exec(T.slice(i + 1, i + 4).map(x => x.ch).join(""))?.[1];
+      if (last && (LONG.test(w) || SPLIT_UNITS.has(w + last))) { i++; w += raw(); }
       w = w.trim();
       return w ? [word(SAY[w] ?? w)] : [];
     }
@@ -181,7 +183,7 @@ export function texSpeak(tex) {                           // -> {words, unknown:
       const n = optional(), x = arg(), k = n && n.map(y => y.w).join("");
       return [word(!n ? "the square root of" : /^\d+$/.test(k) && ORDINAL[+k] ? `the ${ORDINAL[+k]} root of` : `the ${k}th root of`), ...nest(x)];
     }
-    if (c === "prescript") { const sup = arg(), sub = arg(), x = arg(); return [word("pre-superscript"), ...nest(sup), word("pre-subscript"), ...nest(sub), ...x]; }
+    if (c === "prescript") { const sup = arg(), sub = arg(), x = arg(); return [...(sup.length ? [word("pre-superscript"), ...nest(sup)] : []), ...(sub.length ? [word("pre-subscript"), ...nest(sub)] : []), ...x]; }
     if (c === "tallint" || c === "symint") { raw(); return [{ w: OPS.int, op: true }]; }
     if (c in OPS) return [{ w: OPS[c], op: true }];
     if (c in ACCENTS) {
@@ -207,12 +209,14 @@ export function texSpeak(tex) {                           // -> {words, unknown:
     return out;
   }
   const items = seq(() => false);
-  // a middle dot (or a point) between digits at its own level is a decimal point, else times; digits run together
+  // a middle dot (or a point) between digits at its own level, or before one where nothing stands to multiply ("56(·7)"),
+  // is a decimal point, else times; digits run together
   const out = [];
   items.forEach((x, k) => {
     const prev = items[k - 1], next = items[k + 1], d = x.d ?? 0;
     if (x.dot) {
       if (prev?.num && next?.num && (prev.d ?? 0) === d && (next.d ?? 0) === d) { out.at(-1).w += "."; out.at(-1).open = true; return; }
+      if (next?.num && (next.d ?? 0) === d && /^([([]|equals)$/.test(prev?.w)) { out.push({ w: ".", num: true, open: true, d }); return; }
       out.push({ w: x.w === "·" ? "times" : "." });
       return;
     }

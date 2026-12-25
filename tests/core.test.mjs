@@ -92,3 +92,29 @@ test("a screen reader says a word whole when its last letter carries the power, 
     ["\\text{metres}\\ \\mathrm{s}^{-1}", "metres s to the power minus 1"],
   ]) assert.equal(texSpeak(tex).words, words);
 });
+
+test("a screen reader says a decimal with no digit before its point as a decimal, and a product as times", () => {
+  for (const [tex, words] of [
+    ["56({\\cdot}7.\ufe00.\ufe00.\ufe00)", "56 ( .7 . . . )"],
+    ["4\\left(.\ufe00125\\right)", "4 ( .125 )"],
+    ["P=\\cdot2^{2}\\times5", "P equals .2 squared times 5"],
+    ["(2)\\cdot3", "( 2 ) times 3"],
+    ["174\\cdot(26)", "174 times ( 26 )"],
+  ]) assert.equal(texSpeak(tex).words, words);
+});
+
+test("a screen reader says a unit whole when its letters are set apart, but two units apart", () => {
+  for (const [tex, words] of [
+    ["9.\ufe014\\ \\mathrm{N}\\ \\mathrm{k}\\mathrm{g}^{-1}", "9.4 N kg to the power minus 1"],
+    ["135\\ \\mathrm{c}\\mathrm{m}^{3}", "135 cm cubed"],
+    ["6\\ \\mathrm{m}\\mathrm{s}^{-1}", "6 m s to the power minus 1"],
+  ]) assert.equal(texSpeak(tex).words, words);
+});
+
+test("a screen reader says only the scripts printed before a letter", () => {
+  for (const [tex, words] of [
+    ["\\prescript{}{Y}{v}_{T}", "pre-subscript Y v sub T"],
+    ["\\prescript{13}{}{C}_{r}", "pre-superscript 13 C sub r"],
+    ["\\prescript{131}{54}{\\mathrm{Xe}}", "pre-superscript 131 pre-subscript 54 Xe"],
+  ]) assert.equal(texSpeak(tex).words, words);
+});
