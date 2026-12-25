@@ -558,7 +558,7 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "excess",
      "mole-ratio"

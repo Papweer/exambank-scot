@@ -539,13 +539,16 @@
     "marks": 2,
     "topic": "CIS.yield",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "%atom-economy"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "d.i",
@@ -867,11 +870,14 @@
     "marks": 1,
     "topic": "NC.fragrances",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -1010,11 +1016,14 @@
     "marks": 2,
     "topic": "CIS.industry",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.ii",
@@ -1204,11 +1213,14 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "a.ii",

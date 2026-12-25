@@ -206,6 +206,9 @@
     "challenging": false,
     "fixed": [
      "secondary_topics"
+    ],
+    "secondary_topics": [
+     "DDD.analysis"
     ]
    }
   ],

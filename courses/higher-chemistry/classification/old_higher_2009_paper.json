@@ -1264,11 +1264,14 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",

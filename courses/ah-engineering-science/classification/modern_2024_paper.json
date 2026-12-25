@@ -389,6 +389,9 @@
      "challenging",
      "relationships",
      "secondary_topics"
+    ],
+    "secondary_topics": [
+     "STRUCT.equilibrium"
     ]
    },
    {

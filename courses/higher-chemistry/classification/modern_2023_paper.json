@@ -1337,11 +1337,14 @@
     "marks": 1,
     "topic": "CCS.intermolecular",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -1398,13 +1401,16 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
     "secondary_topics": [
      "NC.alcohols"
+    ],
+    "fixed": [
+     "kind"
     ]
    },
    {

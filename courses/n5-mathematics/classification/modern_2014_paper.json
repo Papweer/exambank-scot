@@ -122,6 +122,9 @@
     "challenging": false,
     "fixed": [
      "secondary_topics"
+    ],
+    "secondary_topics": [
+     "ALG.straight_line"
     ]
    },
    {

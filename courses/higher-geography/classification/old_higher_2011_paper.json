@@ -534,7 +534,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "evaluation",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",

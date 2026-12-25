@@ -340,7 +340,8 @@
     "challenging": true,
     "secondary_topics": [
      "ANALOGUE.opamps",
-     "ANALOGUE.oscillators"
+     "ANALOGUE.oscillators",
+     "ANALOGUE.nodal"
     ],
     "fixed": [
      "secondary_topics"

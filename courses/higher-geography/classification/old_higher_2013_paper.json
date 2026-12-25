@@ -194,7 +194,7 @@
     "marks": 6,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -480,7 +480,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "evaluation",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",

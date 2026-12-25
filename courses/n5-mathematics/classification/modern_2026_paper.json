@@ -675,13 +675,16 @@
     "marks": 2,
     "topic": "ALG.expanding",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
     ],
     "given": "The length of the extension is (2x + 6) metres.",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c",

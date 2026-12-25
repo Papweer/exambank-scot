@@ -46,7 +46,7 @@
     "marks": 5,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [
      "a"
@@ -138,7 +138,7 @@
     "marks": 4,
     "topic": "GLO.river_basin",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -223,7 +223,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "evaluation",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",

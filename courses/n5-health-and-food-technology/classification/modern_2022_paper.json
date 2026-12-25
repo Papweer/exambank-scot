@@ -64,7 +64,8 @@
     "given": "",
     "secondary_topics": [
      "HEALTH.nutrients",
-     "HEALTH.other"
+     "HEALTH.other",
+     "HEALTH.diseases"
     ],
     "fixed": [
      "secondary_topics"

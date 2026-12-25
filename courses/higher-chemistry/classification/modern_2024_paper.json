@@ -1467,13 +1467,16 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
     "secondary_topics": [
      "NC.oxidation"
+    ],
+    "fixed": [
+     "kind"
     ]
    },
    {

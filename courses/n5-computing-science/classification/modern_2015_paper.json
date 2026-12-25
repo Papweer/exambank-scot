@@ -123,6 +123,9 @@
     "fixed": [
      "secondary_topics",
      "topic"
+    ],
+    "secondary_topics": [
+     "WDD.hyperlinks"
     ]
    }
   ],
@@ -356,6 +359,9 @@
     "fixed": [
      "secondary_topics",
      "topic"
+    ],
+    "secondary_topics": [
+     "WDD.css"
     ]
    },
    {

@@ -124,6 +124,9 @@
     "challenging": false,
     "fixed": [
      "secondary_topics"
+    ],
+    "secondary_topics": [
+     "ALG.straight_line"
     ]
    },
    {
@@ -488,7 +491,7 @@
     "marks": 5,
     "topic": "GEO.volume",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [
      "volume-of-cone"
     ],
@@ -497,6 +500,9 @@
     "challenging": false,
     "secondary_topics": [
      "NUM.rounding"
+    ],
+    "fixed": [
+     "kind"
     ]
    }
   ],

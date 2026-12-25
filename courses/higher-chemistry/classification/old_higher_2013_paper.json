@@ -795,12 +795,13 @@
     "marks": 1,
     "topic": "CIS.energy_distribution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
     "fixed": [
+     "kind",
      "topic"
     ]
    }

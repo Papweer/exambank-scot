@@ -469,10 +469,13 @@
     "marks": 10,
     "topic": "OFF.european",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.i",
@@ -481,7 +484,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "evaluation",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": "",

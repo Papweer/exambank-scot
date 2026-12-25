@@ -319,6 +319,9 @@
     "challenging": true,
     "fixed": [
      "secondary_topics"
+    ],
+    "secondary_topics": [
+     "SDD.functions"
     ]
    },
    {
@@ -455,7 +458,8 @@
     "challenging": true,
     "secondary_topics": [
      "SDD.loops",
-     "SDD.data_types"
+     "SDD.data_types",
+     "SDD.running_total"
     ],
     "fixed": [
      "kind",
@@ -473,7 +477,8 @@
     "given": "",
     "challenging": true,
     "secondary_topics": [
-     "SDD.data_types"
+     "SDD.data_types",
+     "SDD.testing"
     ],
     "fixed": [
      "kind",

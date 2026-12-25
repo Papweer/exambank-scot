@@ -419,6 +419,10 @@
     "fixed": [
      "challenging",
      "secondary_topics"
+    ],
+    "secondary_topics": [
+     "SDD.loops",
+     "SDD.data_types"
     ]
    },
    {
@@ -705,7 +709,7 @@
     "marks": 2,
     "topic": "WDD.wireframes",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -713,7 +717,8 @@
     "given": "This type of design is a low-fidelity prototype.",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "kind"
     ]
    },
    {
