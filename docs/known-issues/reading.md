@@ -41,6 +41,9 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
 - A table's own titles read as a scheme's column titles go with the furniture: the modern languages' grids of pegged
   marks lose their header row ("Mark | Content | Accuracy | Language resource"), old Higher French 2016's its
   drawings too, and AH History's essay grid "Mark range" on its second page on. A fix must keep Higher History's and old Higher Chemistry's, which their questions' scheme heads show.
+- A bold line just under a section heading goes with the furniture as its instructions, even when it's a lead line for the
+  questions: Higher Media 2021 to 2026 Paper 1's "You may refer to one or more than one media text in your response." isn't
+  shown.
 - A drawing inside a figure can be taken for page furniture: old AH Mathematics 2012 P1 Q5's column rule, AH Biology 2017 P2 Q4
   and N5 Mathematics 2016 P2 Q2 (not traced).
 - Text in another face in a figure draws as part of the figure (`unknown_faces`). N5 Chemistry 2014 P1 Q19's prose line
