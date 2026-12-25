@@ -10,12 +10,14 @@
   pyramid or quotation the paper gives: describe what it shows (a distribution, a pattern, a trend, the changes,
   "in detail"), give reasons for differences or changes it shows, match its items, use its figures; not a diagram
   printed only as a prompt for a part answered from the candidate's own knowledge
-- `case_study` — knowledge of a named area, city, country, river basin, rainforest or project the candidate has
-  studied ("for a named area you have studied", "referring to a named city", "for a named example", "for a developing
-  country you have studied"): what happens there, the strategies used, their impacts, the land-use conflicts, the
-  problems and their solutions. A part whose question asks for a named case the candidate studied is `case_study` even
-  when it asks them to explain (the marks reward the case's specific detail, the schemes' "named example" mark)
+- `case_study` — knowledge of a named or chosen real case: an area, a region, a city, a country, a river basin, a
+  rainforest, a project or a disease that the question names, offers a choice of or asks the candidate to pick from
+  what they've studied ("for a named area you have studied", "referring to a named city", "for a named example",
+  "for a developing country you have studied"): what happens there, its causes and effects, the strategies used,
+  their impacts, the land-use conflicts, the problems and their solutions. It's `case_study` even when it asks them
+  to explain. It isn't when a place only sets the scene, or when the question only invites examples of a general
+  point ("you may wish to refer to countries", "giving named examples")
 - `process` — explain from the course's knowledge how something forms or works, or why it happens: a landform's
   formation (a corrie, an oxbow lake, a cave), the weather of an air mass or a front, the hydrological cycle, the
-  causes or effects of a physical or human process (population change, urban change, rural change, a hazard), with no
-  named case asked for
+  causes or effects of a physical or human process (population change, urban change, rural change, a hazard), when
+  the question ties it to no case

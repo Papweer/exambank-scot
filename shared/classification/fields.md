@@ -40,20 +40,21 @@ gives.
 ## Depends on, and what is given
 `depends_on`: the earlier parts this part cannot be answered or understood without, every one of them: a part whose
 result it uses (a value or a conclusion that part asked the candidate to find, or the value a "show that" part states,
-which a paper without that part would not print), a part whose working or answer it asks about ("the calculation
-in (b)(ii)"), a part its words point back to ("what this tells us", "one of these principles", "the other two
-sectors"), and a part whose diagram, graph or table it adds to or is read from. Never a part it only shares the
-stem's information with, and only the results it uses: a horizontal distance uses the horizontal component, not the
-vertical one. `given`: for a part that depends on others, the
-sentence a paper prints when those parts are left out, stating each result as the paper would (its wording, the value
-from the marking instructions' answer to that part or the value it showed, its unit, numbers written as the paper
-writes them), for example "The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹.";
-for a part asking about an earlier part's working, what that part found and how, as far as this part needs it; empty
-when it depends on none, and when what it needs is the candidate's own graph or drawing, or their own answer where the
-earlier part has no one answer (a work, method, theory or example they chose, what they described or evaluated): no
-sentence can give it, and stating the marking instructions' first example would set a different question (the paper
-builder then asks the teacher for it, and Practice keeps that part). A result the earlier part has one answer to (a
-value, a term, what its source shows) is stated, as above.
+which a paper without that part would not print), a part whose working or answer it asks about ("the calculation in
+(b)(ii)"), a part its words point back to ("what this tells us", "one of these principles", "the other two sectors"), a
+part that alone prints something it needs (a program, an equation, a diagram), and a part whose diagram, graph or table
+it needs the candidate's additions to. Never a part it only shares the stem's information with, nor one whose result
+the stem or the part itself also gives, and only the results it uses itself: a horizontal distance uses the horizontal
+component, not the vertical one, and a part that uses (b)'s result doesn't depend on the (a) that (b) used. `given`:
+for a part that depends on others, the sentence a paper prints when those parts are left out, stating each result as
+the paper would (its wording, the value from the marking instructions' answer to that part or the value it showed, its
+unit, numbers written as the paper writes them), for example "The magnitude of the change in momentum of the ball
+during the bounce is 0·51 kg m s⁻¹."; for a part asking about an earlier part's working, what that part found and how,
+as far as this part needs it; empty when it depends on none, and when what it needs is the candidate's own graph or
+drawing, or their own answer where the earlier part has no one answer (a work, method, theory or example they chose,
+what they described or evaluated): no sentence can give it, and stating the marking instructions' first example would
+set a different question (the paper builder then asks the teacher for it, and Practice keeps that part). A result the
+earlier part has one answer to (a value, a term, what its source shows) is stated, as above.
 
 ## On the course
 Whether the question fits the current course specification, judged against its content as the specification lists it:

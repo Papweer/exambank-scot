@@ -153,7 +153,7 @@ Physical chemistry: `K=[C]^c[D]^d/[A]^a[B]^b` (a K or a concentration calculated
 `ΔG°=ΔH°-TΔS°` (incl. the temperature at which ΔG° = 0, where a reaction becomes or stops being feasible),
 `rate-equation` (an order from initial rates, the rate constant and its units, a rate or a concentration from the rate equation), `hess-law` (equations reversed, multiplied and added: enthalpy or free energy changes), `bond-enthalpies` (bonds broken and made)
 Researching chemistry: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c2V2/n2` (a titration's concentration or volume in one step; incl. c1V1 = c2V2 for a dilution), `mole-ratio` (amounts from a balanced equation, through one equation or several),
-`molar-volume` (moles from a gas's volume and the molar volume, or back), `excess` (the reactant in excess and how much is left), `back-titration` (the excess titrated and the amount that reacted found by difference),
+`molar-volume` (moles from a gas's volume and the molar volume, or back; gas volumes compared through an equation are `mole-ratio` alone), `excess` (the reactant in excess and how much is left), `back-titration` (the excess titrated and the amount that reacted found by difference),
 `%yield` (incl. a reactant's mass from a yield), `%by-mass` (an element's percentage in a compound, a component's percentage of a sample, and a solution's percentage by mass), `ppm` (incl. mg per kg or per litre converted),
 `empirical-formula` (from masses, percentages or combustion products), `Rf`
 Use `[]` for pure recall/explanation questions.

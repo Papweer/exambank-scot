@@ -8,7 +8,7 @@ A part has the topic of the skill its marks are for, not of its setting: an amou
 - Simultaneous equations written from a story, solved, or both, are `ALG.simultaneous`.
 - Pythagoras' theorem in three dimensions, its converse, or in a circle with a chord is `GEO.pythagoras`. Right-angled trigonometry after the sine or cosine rule stays `TRIG.sine_cosine_rules`. A distance or direction found with bearings is `TRIG.bearings`.
 - The height, area or volume of an enlargement is `GEO.similarity`, whatever the solid.
-- A line's equation is `ALG.straight_line`, but a scattergraph's best-fitting line and an estimate from it are `STAT.best_fit`. A gradient asked for alone is `GEO.gradient`.
+- A line's equation is `ALG.straight_line`, but a scattergraph's best-fitting line and an estimate from it are `STAT.best_fit`. A gradient found from two points is `GEO.gradient`; one read from a line's equation is `ALG.straight_line`.
 - A turning point or an axis of symmetry is `ALG.quadratic_graphs`; writing the completed square itself is `ALG.completing_square`.
 - A reason or comparison about an earlier result has that result's topic.
 

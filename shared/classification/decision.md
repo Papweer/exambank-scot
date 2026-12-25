@@ -28,12 +28,13 @@ DEPENDS ON
 
 A part depends on an earlier part when it can't be answered or understood without it:
 
-- it uses that part's result: a value or a conclusion that part asked the candidate to find, or the value a "show that" part states;
+- it uses that part's result: a value or a conclusion that part asked the candidate to find, or the value a "show that" part states. A part that says "hence" does this. A part doesn't when the stem or its own text gives the same thing;
+- it needs something printed only inside that part: a program, an equation, a diagram, the reaction it describes;
 - it asks about that part's working or answer ("the calculation in (b)(ii)", "the feature you named in (a)");
 - its words point back to that part, so a pupil given this part alone wouldn't know what they mean: "what this tells us", "the identified stages", "one of these principles", "the other two sectors", "in the same way". It depends on that part even when each candidate answers that part differently, and even when its own marks need only knowledge;
-- it adds to, or is read from, a diagram, graph or table that part asked the candidate to complete.
+- it needs what that part asked the candidate to add to a diagram, graph or table.
 
-A part doesn't depend on one it only shares the stem, its sources or its setting with, or when its words point to the stem or a source. It depends only on the parts it uses or points back to.
+A part doesn't depend on one it only shares the stem, its sources or its setting with, or when its words point to the stem or a source ("the disease" or "this migration", when the stem has the candidate choose it). It depends only on the parts it uses or points back to itself: when (c) uses (b)'s result and (b) used (a)'s, (c) depends on (b) alone.
 
 When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, with the value or conclusion from the marking instructions' answer to that part (or the value a "show that" part states) and its unit, written as the paper writes it. A part that needs the candidate's own graph or drawing, or their own answer where the earlier part has no one answer, has no given.
 

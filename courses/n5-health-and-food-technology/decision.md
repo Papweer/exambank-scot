@@ -4,10 +4,10 @@ A scenario is only the setting: the topic is what the marks are for.
 
 Every question is on the current course. These rules decide between close topics:
 
-- What a nutrient does, or where it's found, is `HEALTH.nutrients`; water, fibre and energy are `HEALTH.other`. What a person at a certain age or stage needs is `HEALTH.needs`, and so is judging from a table of nutrients whether a meal or product suits them.
-- A dietary goal and why to follow it is `HEALTH.advice`. A disease, its causes and how diet prevents it are `HEALTH.diseases`.
+- What a nutrient does, or where it's found, is `HEALTH.nutrients`; water, fibre and energy are `HEALTH.other`. The nutrients and foods a person at a certain age or stage needs are `HEALTH.needs`, and so is judging from a table of nutrients whether a meal or product suits them.
+- A dietary goal, why to follow it and practical ways to meet it are `HEALTH.advice`, whoever the food is for. A disease, its causes and how diet prevents it are `HEALTH.diseases`.
 - What an ingredient does in a product, or what happens when its amount changes, is `PRODUCT.properties`. A sensory test, survey or interview, and judging a product from the results, is `PRODUCT.investigate`, unless the question asks for a stage of development.
-- Why a person buys a food is `CONSUMER.choice`; food miles, packaging and Fair Trade are `CONSUMER.ethical`; additives and cook-chill are `CONSUMER.technology`. Who protects consumers is `CONSUMER.organisations`; what a label shows is `CONSUMER.labelling`.
+- Why a person buys a food or follows a diet, and how a shop or a maker promotes a food, are `CONSUMER.choice`, unless the question asks for a stage of development; food miles, packaging and Fair Trade are `CONSUMER.ethical`; additives and cook-chill are `CONSUMER.technology`. Who protects consumers is `CONSUMER.organisations`; what a label shows is `CONSUMER.labelling`.
 
 TOPIC LIST
 

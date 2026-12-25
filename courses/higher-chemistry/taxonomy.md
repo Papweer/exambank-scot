@@ -108,7 +108,7 @@ calculation done by proportion of gram formula masses is still `n=m/GFM` with `m
 
 Chemical changes and structure: `ionisation-energies` (successive ionisation energies from a table or the data booklet added for an ion of higher charge)
 Chemistry in society: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c2V2/n2` (a titration's concentration or volume through the mole ratio in one step), `mole-ratio` (amounts from a balanced equation or an ion-electron equation's mole ratio),
-`molar-volume` (moles from a gas's volume and the molar volume, or back), `excess` (the limiting reactant and the reactant in excess found by calculation, and how much is left),
+`molar-volume` (moles from a gas's volume and the molar volume, or back; gas volumes compared through an equation are `mole-ratio` alone), `excess` (the limiting reactant and the reactant in excess found by calculation, and how much is left),
 `%yield`, `%atom-economy`, `%by-mass`, `Eh=cmΔT` (incl. the enthalpy change per mole that follows), `hess-law` (equations reversed, multiplied and added, or a pathway), `bond-enthalpies` (bonds broken and made),
 `rate=1/t` (relative rate), `average-rate`
 Use `[]` for pure recall/explanation questions.

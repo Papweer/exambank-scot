@@ -4,11 +4,11 @@ A part based on the case study takes the topic of the business its marks test, n
 
 Every question is on the current course. These rules decide between close topics:
 
-- A question on software, websites, social media or other technology used in one department is that department's `technology` topic. New technology as an influence on the whole business from outside is `UB.external`; the technology a business already has as an influence is `UB.internal`.
+- A question on software, websites, social media or other technology used in one department is that department's `technology` topic, and the task it's used for adds no second topic. New technology as an influence on the whole business from outside is `UB.external`; the technology a business already has as an influence is `UB.internal`.
 - What the business aims for is `UB.objectives`. Who is affected by it, or can affect it, is `UB.stakeholders`.
-- Who owns, controls and finances a kind of organisation is `UB.types`. Choosing a loan, a grant or an overdraft is `FIN.sources`.
+- Who owns, controls and finances a kind of organisation, or a sector's organisations, is `UB.types`. Choosing a loan, a grant or an overdraft is `FIN.sources`.
 - Splitting customers into groups by age, gender or income is `MKT.customers`. Finding out what they want is `MKT.research`. Keeping them happy is `UB.customer`.
-- `MKT.mix` is only for the marketing mix as a whole or several of its parts at once; one part has its own topic. Ethical marketing is `MKT.promotion`; ethical production, waste and recycling are `OPS.ethical`.
+- `MKT.mix` is only for the marketing mix as a whole or several of its parts at once; one part has its own topic, and several together add no second topic. Ethical marketing is `MKT.promotion`; ethical production, waste and recycling are `OPS.ethical`.
 - Fixed and variable costs with the break-even point are `FIN.breakeven`. Money in and out month by month is `FIN.cash`. Gross profit and profit for the year are `FIN.income`.
 - Checking or preventing faults is `OPS.quality`; how goods are made, one at a time, in batches or on a line, is `OPS.production`.
 
