@@ -1,0 +1,46 @@
+{
+ "modern_2024_p1_q9": [
+  {
+   "side": "ms",
+   "page": 5,
+   "box": [
+    316,
+    100,
+    323.5,
+    130
+   ],
+   "move": [
+    6.4,
+    0
+   ],
+   "why": "the dots of \"，. . .\": each set from the space before it, so bunched; where they print"
+  },
+  {
+   "side": "ms",
+   "page": 5,
+   "box": [
+    325,
+    100,
+    345.7,
+    130
+   ],
+   "move": [
+    5.9,
+    0
+   ],
+   "why": "the last dot of \"，. . .\", set from the space before it; where it prints"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": " (lines 17-19)",
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "   (lines 17-19)"
+    }
+   ],
+   "why": "\"。\" prints a whole character wide, and is drawn half as wide: the bracket ran up against it"
+  }
+ ]
+}

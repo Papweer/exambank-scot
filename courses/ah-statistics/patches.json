@@ -127,5 +127,47 @@
    ],
    "why": "the space between x and \"defective\", printed, was lost"
   }
+ ],
+ "old_ah_2013_p1_q5": [
+  {
+   "side": "ms",
+   "page": 7,
+   "box": [
+    33,
+    129.8,
+    63,
+    144.0
+   ],
+   "remove": true,
+   "why": "\"A 5 b\", the printed label's section and number, drawn beside the row's own label; no other row shows them"
+  }
+ ],
+ "old_ah_2013_p1_q6": [
+  {
+   "side": "ms",
+   "page": 8,
+   "box": [
+    33,
+    152.9,
+    63,
+    167.1
+   ],
+   "remove": true,
+   "why": "\"A 6 b\", the printed label's section and number, drawn beside the row's own label; no other row shows them"
+  }
+ ],
+ "old_ah_2013_p1_q9": [
+  {
+   "side": "ms",
+   "page": 13,
+   "box": [
+    33,
+    190.5,
+    63,
+    204.7
+   ],
+   "remove": true,
+   "why": "\"A 9 c\", the printed label's section and number, drawn beside the row's own label; no other row shows them"
+  }
  ]
 }

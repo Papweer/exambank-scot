@@ -1,0 +1,46 @@
+{
+ "modern_2021_p1_q11": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "ӓ",
+   "nth": 3,
+   "runs": [
+    {
+     "font": "scheme",
+     "i": 1,
+     "s": "ä"
+    }
+   ],
+   "why": "printed with the Cyrillic ӓ, a letter the house italic lacks, so drawn narrow in another face: the Latin ä it looks like"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "ӓ",
+   "nth": 2,
+   "runs": [
+    {
+     "font": "scheme",
+     "i": 1,
+     "s": "ä"
+    }
+   ],
+   "why": "printed with the Cyrillic ӓ, a letter the house italic lacks, so drawn narrow in another face: the Latin ä it looks like"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "ӓ",
+   "nth": 1,
+   "runs": [
+    {
+     "font": "scheme",
+     "i": 1,
+     "s": "ä"
+    }
+   ],
+   "why": "printed with the Cyrillic ӓ, a letter the house italic lacks, so drawn narrow in another face: the Latin ä it looks like"
+  }
+ ]
+}

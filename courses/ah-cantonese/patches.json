@@ -1,0 +1,28 @@
+{
+ "modern_2024_p1_q5": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "（",
+   "runs": [
+    {
+     "font": "scheme",
+     "s": "  ("
+    }
+   ],
+   "why": "the full-width bracket prints a whole character wide, and is drawn half as wide: the M covered it"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "which links the",
+   "runs": [
+    {
+     "font": "scheme",
+     "s": " which links the"
+    }
+   ],
+   "why": "the comma before it prints wider than it is drawn: the word ran up against it"
+  }
+ ]
+}
