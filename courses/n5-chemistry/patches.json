@@ -1,0 +1,52 @@
+{
+ "modern_2023_p2_q1": [
+  {
+   "side": "paper",
+   "piece": "d",
+   "text": "\\prescript{24}{12}{\\mathrm{M}}\\mathrm{g}^{2+}",
+   "runs": [
+    {
+     "tex": "\\prescript{24}{12}{\\mathrm{Mg}}^{2+}"
+    }
+   ],
+   "why": "Mg's isotope numbers were set on its first letter only, so a screen reader spelt it out: one symbol, as printed"
+  },
+  {
+   "side": "paper",
+   "piece": "d",
+   "text": "\\prescript{37}{17}{\\mathrm{C}}\\mathrm{l}^{-}",
+   "runs": [
+    {
+     "tex": "\\prescript{37}{17}{\\mathrm{Cl}}^{-}"
+    }
+   ],
+   "why": "Cl's isotope numbers were set on its first letter only, so a screen reader spelt it out: one symbol, as printed"
+  }
+ ],
+ "modern_2014_p2_q5": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "\\prescript{4}{2}{\\mathrm{H}}\\mathrm{e}^{2+}",
+   "runs": [
+    {
+     "tex": "\\prescript{4}{2}{\\mathrm{He}}^{2+}"
+    }
+   ],
+   "why": "He's isotope numbers were set on its first letter only, so a screen reader spelt it out: one symbol, as printed"
+  }
+ ],
+ "modern_2015_p2_q2": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\prescript{4}{2}{\\mathrm{H}}\\mathrm{e}^{2+}",
+   "runs": [
+    {
+     "tex": "\\prescript{4}{2}{\\mathrm{He}}^{2+}"
+    }
+   ],
+   "why": "He's isotope numbers were set on its first letter only, so a screen reader spelt it out: one symbol, as printed"
+  }
+ ]
+}

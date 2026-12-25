@@ -235,5 +235,153 @@
    ],
    "why": "the power of 18x³, printed against the radical sign, was read as the root's index, a cube root"
   }
+ ],
+ "old_ah_2013_p2_q5": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "I.F =︀ e ",
+   "runs": [
+    {
+     "font": "serif",
+     "s": "I.F =︀ ",
+     "size": 11.04
+    }
+   ],
+   "why": "the integrating factor's power was read as belonging to the sign after it, which touched it: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\prescript{\\int2x}{}{=}e^{x^{2}}",
+   "runs": [
+    {
+     "tex": "\\mathrm{e}^{\\ \\int2x}=e^{x^{2}}",
+     "_ph": {
+      "w": 37.95,
+      "h": 10.77,
+      "d": 2.15
+     }
+    }
+   ],
+   "why": "the integrating factor's power was read as belonging to the sign after it, which touched it: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\int\\dfrac{\\mathrm{d}}{\\mathrm{dx}}",
+   "runs": [
+    {
+     "tex": "\\mathop{\\displaystyle\\int}\\dfrac{\\mathrm{d}}{\\mathrm{dx}}"
+    }
+   ],
+   "why": "the integral sign, printed as tall as the fraction after it, was set small"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "e",
+   "nth": 2,
+   "runs": [],
+   "why": "the e of the denominator, a text of its own left of the fraction's rule: set in the fraction, whose rule is over it"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "e",
+   "nth": 1,
+   "runs": [],
+   "why": "the e of the denominator, a text of its own left of the fraction's rule: set in the fraction, whose rule is over it"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "y=3+\\dfrac{c}{x^{2}}",
+   "runs": [
+    {
+     "tex": "y=3+\\dfrac{c}{e^{x^{2}}}",
+     "ss": 1,
+     "ss2": 0.54
+    }
+   ],
+   "why": "the e of the denominator, a text of its own left of the fraction's rule: set in the fraction, whose rule is over it"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "y=3+\\dfrac{C}{x^{2}}",
+   "runs": [
+    {
+     "tex": "y=3+\\dfrac{C}{e^{x^{2}}}",
+     "ss": 1,
+     "ss2": 0.54
+    }
+   ],
+   "why": "the e of the denominator, a text of its own left of the fraction's rule: set in the fraction, whose rule is over it"
+  }
+ ],
+ "old_ah_2008_p2_q6": [
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "T=60e^{2}",
+   "runs": [
+    {
+     "tex": "T=60e^{2\\ \\ln{\\frac{2}{3}}}+22",
+     "bin": 0.45,
+     "ss2": 0.5,
+     "_ph": {
+      "w": 96.6,
+      "h": 13.34,
+      "d": 2.65
+     }
+    }
+   ],
+   "why": "the power 2 ln ⅔, read in two parts, the ⅔ on the plus sign after it, which it touched: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "b",
+   "text": "\\prescript{\\frac{2}{3}}{}{+}\\ 22",
+   "runs": [],
+   "why": "the power 2 ln ⅔, read in two parts, the ⅔ on the plus sign after it, which it touched: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "page": 7,
+   "box": [
+    212,
+    603,
+    262,
+    631
+   ],
+   "remove": true,
+   "why": "the \"ln ⅔ + 22\" of T = 60e^(2 ln ⅔) + 22: the formula is set whole beside it"
+  }
+ ],
+ "old_ah_2013_p1_q9": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\prescript{\\boldsymbol{P}}{}{\\boldsymbol{θ}}^{\\circ}",
+   "runs": [
+    {
+     "b": 1,
+     "i": 1,
+     "s": "P",
+     "sup": 1,
+     "size": 9.92
+    },
+    {
+     "tex": "\\boldsymbol{θ}^{\\circ}",
+     "_ph": {
+      "w": 9.7,
+      "h": 9,
+      "d": 2.76
+     }
+    }
+   ],
+   "why": "two labels of the diagram, P and θ°, were read as one formula, in another face than its Q: as printed"
+  }
  ]
 }

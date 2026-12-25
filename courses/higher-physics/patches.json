@@ -64,5 +64,31 @@
    ],
    "why": "the scheme's print is cut off mid-sentence at the row's foot: its last line as the same paper's Q13 prints it"
   }
+ ],
+ "old_higher_2010_p1_q30": [
+  {
+   "side": "paper",
+   "piece": "b",
+   "text": "\\prescript{\\boldsymbol{s}}{}{\\boldsymbol{T}}+",
+   "runs": [
+    {
+     "tex": "\\prescript{\\boldsymbol{s}}{\\boldsymbol{r}}{\\boldsymbol{T}}\\ +",
+     "ss": 0.85,
+     "_ph": {
+      "w": 29.84,
+      "h": 18.41,
+      "d": 8.7
+     }
+    }
+   ],
+   "why": "the r beside T, a text of its own in another face, was left out of T's symbol: r and s both set on it, the plus sign spaced as printed"
+  },
+  {
+   "side": "paper",
+   "piece": "b",
+   "text": "r",
+   "runs": [],
+   "why": "the r beside T, a text of its own in another face, was left out of T's symbol: r and s both set on it, the plus sign spaced as printed"
+  }
  ]
 }

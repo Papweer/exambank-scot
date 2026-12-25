@@ -131,5 +131,51 @@
    ],
    "why": "\"|z − 1|²\" is drawn 5.2 pt wider than printed, and the \"= (x − 1)² + y² = 9.\" after it stands against its square; moved back to the printed gap"
   }
+ ],
+ "old_ah_2013_p1_q17": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f^{\\mathrm{I}V}",
+   "runs": [
+    {
+     "tex": "f^{IV}(0)=0",
+     "num": 1,
+     "digits": "serif",
+     "rel": 0.34,
+     "_ph": {
+      "w": 46.45,
+      "h": 9.36,
+      "d": 1.89
+     }
+    }
+   ],
+   "why": "the fourth derivative at 0, read as a formula, a text in another face and a formula: one formula, its IV in italics, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(0) ",
+   "runs": [],
+   "why": "the fourth derivative at 0, read as a formula, a text in another face and a formula: one formula, its IV in italics, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "=0",
+   "runs": [],
+   "why": "the fourth derivative at 0, read as a formula, a text in another face and a formula: one formula, its IV in italics, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f^{\\mathrm{I}V}(x)=96x^{3}(1-x^{2})^{-4}+48x(1-x^{2})^{-3}",
+   "runs": [
+    {
+     "tex": "f^{IV}(x)=96x^{3}(1-x^{2})^{-4}+48x(1-x^{2})^{-3}"
+    }
+   ],
+   "why": "the I of the power IV was set upright beside its italic V"
+  }
  ]
 }

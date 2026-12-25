@@ -68,5 +68,18 @@
    "runs": [],
    "why": "merged into the patched fraction denominator above"
   }
+ ],
+ "old_ah_2010_p1_q7": [
+  {
+   "side": "ms",
+   "piece": "a",
+   "text": "t=\\dfrac{\\bar{x}-µ}{\\prescript{s}{}{/}\\sqrt{n}}=\\dfrac{35{·︀}2-41}{\\prescript{7{·}941}{}{/}\\sqrt{10}}=-2{·︀}31.",
+   "runs": [
+    {
+     "tex": "t=\\dfrac{\\bar{x}-µ}{{}^{s}/{\\scriptstyle\\sqrt{n}}}=\\dfrac{35{·︀}2-41}{{}^{7{·}941}/{\\scriptstyle\\sqrt{10}}}=-2{·︀}31."
+    }
+   ],
+   "why": "the roots under s and 7·941 are printed as small as those numbers, and were set at full size"
+  }
  ]
 }
