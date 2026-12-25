@@ -1,6 +1,6 @@
 TOPICS
 
-The question's context names its section, and the topic is one of that unit's.
+The `Section` line under a question's title names its section, and the topic is one of that section's unit.
 
 Every question is on the current course. These rules decide between close topics:
 

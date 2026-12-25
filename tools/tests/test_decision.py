@@ -135,3 +135,17 @@ def test_escalate_ignores_challenging_conflicts(tmp_path, monkeypatch):
     decision_eval.escalate(Namespace(name="v1", out=str(out)))
     items = json.loads(out.read_text())
     assert [(c["part"], c["field"]) for c in items["fixed_conflict"]] == [(f"{QID}:a", "topic")]
+
+
+def test_the_section_is_named_only_where_the_instructions_go_by_it(physics, monkeypatch):
+    entry = {"id": QID, "part": 1, "q": 1, "source": {"paper": "modern_2024_paper"}}
+    monkeypatch.setattr(decision, "_by_id", lambda: {QID: entry})
+    monkeypatch.setattr(decision, "_load_q", lambda qid: {})
+    monkeypatch.setattr(decision, "_decision_text", lambda *a: "Higher 2024 Q1:written, 4 marks\n\nQUESTION")
+    monkeypatch.setattr(decision, "load_paper_index", lambda key: {"questions": [{"part": 1, "q": 1, "section": 2}]})
+    monkeypatch.setattr(decision, "series", lambda paper: {"sections": ["development", "social"]})
+    real = decision.taxonomy.load()
+    monkeypatch.setattr(decision.taxonomy, "load", lambda: {**real, "units": {"DEVELOP": "Human development", "SOCIAL": "Social influences"}})
+    assert "Section:" not in decision._wrap_batch(physics, [(QID, "", {})])["input"]
+    text = decision._wrap_batch(physics + "\nThe `Section` line names its section.\n", [(QID, "", {})])["input"]
+    assert "4 marks\nSection: Social influences (SOCIAL)\n\nQUESTION" in text

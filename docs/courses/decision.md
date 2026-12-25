@@ -90,6 +90,10 @@ own with a blank line after. `TOPIC LIST` has a line for every topic in `taxonom
 The tool stops at any other heading, at text before the first one, and at a topic that's missing, unknown or listed
 twice. `tools/check.py` reports the same.
 
+A question's text names its section, as in `Section: Social influences (SOCIAL)`, only when the course's `TOPICS` mention
+the `` `Section` line ``. The section is the one in the paper's index file, and each of the series' `sections` in
+`course.json` must start with the code of a unit.
+
 ## What each question asks
 
 Requests run in two passes so large taxonomies stay well under the 1,000-ask API cap and never contradict the main

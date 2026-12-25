@@ -1,6 +1,6 @@
 TOPICS
 
-The question's context names its section, and the topic is one of that section's unit. A case study is only the setting: the topic is the care knowledge the marks are for.
+The `Section` line under a question's title names its section, and the topic is one of that section's unit. As an exception, what a person needs is `VALUES.needs` in any section. A case study is only the setting: the topic is the care knowledge the marks are for.
 
 Every question is on the current course. These rules decide between close topics:
 

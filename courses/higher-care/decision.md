@@ -1,6 +1,6 @@
 TOPICS
 
-The question's context names its section, and the topic is one of that section's unit. A case study is only the setting: the topic is the care knowledge the marks are for.
+The `Section` line under a question's title names its section, and the topic is one of that section's unit. A case study is only the setting: the topic is the care knowledge the marks are for.
 
 A pupil already knows National 5 Care: stages of development, nature and nurture, psychological approaches in outline, socialisation, discrimination, needs and care plans. They're still on the course.
 

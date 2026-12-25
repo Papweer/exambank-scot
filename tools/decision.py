@@ -19,8 +19,8 @@ from functools import lru_cache
 import argparse, json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, CONFIG, load_json, save_json, catalogue, load_question
-import classify, gemini
+from common import COURSE, CONFIG, load_json, save_json, catalogue, load_paper_index, load_question, series
+import classify, gemini, taxonomy
 from decision_prompt import assemble_prompt, vocabulary, relationship_codes, prompt_hash
 from decision_eval import (OUT, SAMPLE, load_current_map, derive_on_course, challenging_threshold,
                            sample, add, report, escalate, diff_and_apply)
@@ -203,11 +203,23 @@ def _decision_text(entry, q, seen_sources=None, q_num=1):
     return re.sub(r"(?:\n\[diagram\]){2,}", "\n[diagram]", text)
 
 
+def _section_line(entry):
+    """the question's section by its unit's name and code, for a course whose TOPICS go by the `Section` line: its series
+    names its sections after its units (Higher Care's "values", the third, is VALUES)"""
+    paper = entry["source"]["paper"]
+    of = load_paper_index(paper.removesuffix("_paper"))["questions"]
+    section = next(x["section"] for x in of if (x["part"], x["q"]) == (entry["part"], entry["q"]))
+    name = series(paper)["sections"][section - 1].upper()
+    return next(f"Section: {title} ({code})" for code, title in taxonomy.load()["units"].items() if name.startswith(code))
+
+
 def _wrap_batch(prompt, items):
     """items: [(qid, tag, these_qs)] -> request body"""
     texts, qs, seen_sources, by_id = [], {}, {}, _by_id()
     for j, (qid, tag, these) in enumerate(items, 1):
         text = _decision_text(by_id[qid], _load_q(qid), seen_sources if len(items) > 1 else None, j)
+        if "`Section` line" in prompt:
+            text = text.replace("\n", f"\n{_section_line(by_id[qid])}\n", 1)
         texts.append(f"QUESTION {j} OF {len(items)}\n\n{text}" if tag else text)
         qs.update(these)
     base_lead = (LEAD if "\nTOPIC LIST\n" in prompt else LEAD_NO_TOPIC) + (LEAD_RELATIONSHIPS if relationship_codes(prompt) else "")
