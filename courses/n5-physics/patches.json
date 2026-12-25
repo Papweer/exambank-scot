@@ -1,0 +1,15 @@
+{
+ "modern_2019_p1_q12": [
+  {
+   "side": "paper",
+   "piece": "stem",
+   "text": "V_{s}=V_{1}+V_{2}",
+   "runs": [
+    {
+     "tex": "V_{S}=V_{1}+V_{2}"
+    }
+   ],
+   "why": "statement III's subscript is printed as a capital S, read as a small one"
+  }
+ ]
+}

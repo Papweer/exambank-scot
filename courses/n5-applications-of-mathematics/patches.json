@@ -51,5 +51,18 @@
    ],
    "why": "the \")\" closing that answer: the patch above's"
   }
+ ],
+ "modern_2023_p1_q4": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "\\left(550.︀6.︀.︀.︀\\times7=\\right)3854.︀6.︀.︀.︀\\rightarrow≃\\ 8260",
+   "runs": [
+    {
+     "tex": "\\left(550.︀6.︀.︀.︀\\times7=\\right)3854.︀6.︀.︀.︀\\rightarrow\\!□\\ 8260"
+    }
+   ],
+   "why": "the print shows an empty box, a character its font lacks, which the text layer gives as \"≃\": the box as printed"
+  }
  ]
 }

@@ -222,5 +222,18 @@
    ],
    "why": "the diagram's θ, printed in RO_MathGreek, a font whose text layer gives θ as \"q\""
   }
+ ],
+ "modern_2026_p1_q15": [
+  {
+   "side": "paper",
+   "piece": "stem",
+   "text": "\\mathop{\\displaystyle\\int}\\limits_{1}^{\\sqrt{6}}18x\\sqrt[3]{3x^{2}-2}dx",
+   "runs": [
+    {
+     "tex": "\\mathop{\\displaystyle\\int}\\limits_{1}^{\\sqrt{6}}18x^{3}\\sqrt{3x^{2}-2}\\,dx"
+    }
+   ],
+   "why": "the power of 18x³, printed against the radical sign, was read as the root's index, a cube root"
+  }
  ]
 }

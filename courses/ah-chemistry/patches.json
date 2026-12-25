@@ -69,5 +69,121 @@
    },
    "why": "\"C\" is one of the complex ion's labels, printed in Times as they are, but read as text beside it: set in sqa-serif with the others"
   }
+ ],
+ "old_ah_2015_p2_q1": [
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    238,
+    193,
+    295,
+    209
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "beryllium's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  },
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    238,
+    254,
+    326.5,
+    272
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "nitrogen's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  },
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    238,
+    318,
+    326.5,
+    334
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "oxygen's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  },
+  {
+   "side": "paper",
+   "page": 10,
+   "box": [
+    238,
+    379,
+    359,
+    394
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "sodium's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  }
+ ],
+ "revised_ah_2015_p2_q1": [
+  {
+   "side": "paper",
+   "page": 9,
+   "box": [
+    238,
+    193,
+    295,
+    209
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "beryllium's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  },
+  {
+   "side": "paper",
+   "page": 9,
+   "box": [
+    238,
+    254,
+    326.5,
+    272
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "nitrogen's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  },
+  {
+   "side": "paper",
+   "page": 9,
+   "box": [
+    238,
+    318,
+    326.5,
+    334
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "oxygen's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  },
+  {
+   "side": "paper",
+   "page": 9,
+   "box": [
+    238,
+    379,
+    359,
+    394
+   ],
+   "set": {
+    "tex": "\\upharpoonleft\\downharpoonright"
+   },
+   "why": "sodium's paired electrons, an up and a down half-arrow side by side, were set so close that they shared a stem"
+  }
  ]
 }
