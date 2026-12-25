@@ -81,5 +81,18 @@
    ],
    "why": "the space between two words, printed narrow, was lost"
   }
+ ],
+ "modern_2025_p1_q14": [
+  {
+   "side": "ms",
+   "piece": "d",
+   "text": "\\dfrac{\\mathrm{Ou}\\mathrm{t}_{\\mathrm{size}}}{\\mathrm{I}\\mathrm{n}_{\\mathrm{size}}}",
+   "runs": [
+    {
+     "tex": "\\dfrac{\\mathrm{Out}_{\\mathrm{size}}}{\\mathrm{In}_{\\mathrm{size}}}"
+    }
+   ],
+   "why": "a screen reader said the words' last letters apart"
+  }
  ]
 }
