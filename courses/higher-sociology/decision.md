@@ -4,16 +4,17 @@ A pupil already knows National 5 Sociology: common-sense and sociological approa
 
 Every question is on the current course. These rules decide between close topics:
 
-- A part that compares structural with action, or consensus with conflict, or asks about a perspective as such, is `HUMAN.perspectives`. One about a named structural theory, such as functionalism or Marxism, is `HUMAN.structural`; about a named action theory, `HUMAN.action`. Where a theory explains a social issue or a topic, it's `HUMAN.applying` in the human society section, and the issue's topic in the social issues section.
+- A part about structural and action perspectives as such, or about consensus and conflict theories, is `HUMAN.perspectives`. One that describes, explains or evaluates a named theory is `HUMAN.structural` for functionalism, Marxism or feminism, and `HUMAN.action` for symbolic interactionism or Weberism. One that compares a structural theory with an action theory needs both.
+- A part that uses theories to explain or analyse something else has that content's topic as its main topic: culture, identity, social mobility or another social issue. It also needs `HUMAN.applying` when the question asks for a theory, whether it names the theory or leaves the choice to the pupil. It doesn't need `HUMAN.structural` or `HUMAN.action` as well.
 - The stages of research are `HUMAN.process`. A method, its strengths and weaknesses, and why it suits a study are `HUMAN.quantitative` or `HUMAN.qualitative`.
 - Defining culture, subculture, high and popular culture, diversity or discrimination is `CULTURE.culture`. How socialisation, power and status form an identity is `CULTURE.socialisation`. A study's findings or evaluation is `CULTURE.studies` or, on mobility, `ISSUES.mobility`.
 
 TOPIC LIST
 
 - `HUMAN.perspectives`: Sociological approaches: common-sense and sociological approaches, and differences between them; Sociological perspectives: structural and action perspectives, consensus and conflict theories: features, strengths, weaknesses and differences.
-- `HUMAN.structural`: Functionalism, Marxism and other theories that start from the structure of society.
-- `HUMAN.action`: Symbolic interactionism, Weber and other theories that start from individuals and what their actions mean.
-- `HUMAN.applying`: A social issue or topic explained with a named theory, or by comparing theories.
+- `HUMAN.structural`: Functionalism, Marxism and feminism: features, strengths, weaknesses and differences.
+- `HUMAN.action`: Symbolic interactionism and Weberism: features, strengths, weaknesses and differences.
+- `HUMAN.applying`: Culture, identity, social mobility or another social issue explained or analysed with one or more theories.
 - `HUMAN.process`: Theory, hypothesis, operationalisation, fieldwork, presentation of results.
 - `HUMAN.quantitative`: Surveys, questionnaires, structured interviews, official statistics: strengths, weaknesses and choice in context.
 - `HUMAN.qualitative`: Unstructured interviews, participant and non-participant observation, case studies, focus groups: strengths, weaknesses and choice in context.

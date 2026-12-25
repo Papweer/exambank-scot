@@ -1,145 +1,146 @@
 [
-  {
-    "marks": 11,
-    "part": 1,
-    "parts": [
-      {
-        "label": "a",
-        "marks": 2,
-        "topic": "HUMAN.process",
-        "skills": [],
-        "kind": "apply",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      },
-      {
-        "label": "b",
-        "marks": 6,
-        "topic": "HUMAN.qualitative",
-        "skills": [],
-        "kind": "evaluate",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      },
-      {
-        "label": "c",
-        "marks": 3,
-        "topic": "HUMAN.quantitative",
-        "skills": [],
-        "kind": "explain",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      }
-    ],
-    "q": 1,
-    "type": "written",
-    "on_course": "yes",
-    "course_note": ""
-  },
-  {
+ {
+  "marks": 11,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "HUMAN.process",
+    "skills": [],
+    "kind": "apply",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
     "marks": 6,
-    "part": 1,
-    "parts": [
-      {
-        "label": "q",
-        "marks": 6,
-        "topic": "HUMAN.structural",
-        "skills": [],
-        "kind": "explain",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      }
-    ],
-    "q": 2,
-    "type": "written",
-    "on_course": "yes",
-    "course_note": ""
-  },
-  {
-    "marks": 6,
-    "part": 1,
-    "parts": [
-      {
-        "label": "q",
-        "marks": 6,
-        "topic": "HUMAN.action",
-        "skills": [],
-        "kind": "explain",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      }
-    ],
-    "q": 3,
-    "type": "written",
-    "on_course": "yes",
-    "course_note": ""
-  },
-  {
-    "marks": 4,
-    "part": 1,
-    "parts": [
-      {
-        "label": "q",
-        "marks": 4,
-        "topic": "HUMAN.action",
-        "skills": [],
-        "kind": "describe",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      }
-    ],
-    "q": 4,
-    "type": "written",
-    "on_course": "yes",
-    "course_note": ""
-  },
-  {
+    "topic": "HUMAN.qualitative",
+    "skills": [],
+    "kind": "evaluate",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "c",
     "marks": 3,
-    "part": 1,
-    "parts": [
-      {
-        "label": "q",
-        "marks": 3,
-        "topic": "HUMAN.process",
-        "skills": [],
-        "kind": "explain",
-        "relationships": [],
-        "depends_on": [],
-        "given": ""
-      }
-    ],
-    "q": 5,
-    "type": "written",
-    "on_course": "yes",
-    "course_note": ""
-  },
-  {
+    "topic": "HUMAN.quantitative",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "HUMAN.structural",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "HUMAN.action",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "HUMAN.action",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "HUMAN.process",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
     "marks": 25,
-    "part": 1,
-    "parts": [
-      {
-        "label": "q",
-        "marks": 25,
-        "topic": "CULTURE.culture",
-        "skills": [],
-        "kind": "analyse",
-        "depends_on": [],
-        "relationships": [],
-        "given": "",
-        "secondary_topics": [
-          "HUMAN.applying"
-        ]
-      }
-    ],
-    "q": 6,
-    "type": "written",
-    "on_course": "yes",
-    "course_note": ""
-  }
+    "topic": "CULTURE.culture",
+    "skills": [],
+    "kind": "analyse",
+    "depends_on": [],
+    "relationships": [],
+    "given": "",
+    "secondary_topics": [
+     "HUMAN.applying",
+     "CULTURE.studies"
+    ]
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
 ]
