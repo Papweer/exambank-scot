@@ -182,7 +182,8 @@ edits it under its first part.
 
 What it changes, one of:
 - **`piece`, `text`**: the run of a text in that frame spelling `text` (a formula run's LaTeX, or a paragraph's runs
-  together), found once; `nth` picks one of several alike, in the frame's order, from 1. `piece` is a paper piece's key
+  together), found once; `nth` picks one of several alike, in the frame's order, from 1,
+  among those that the question's earlier patches left: give several from the last to the first. `piece` is a paper piece's key
   or a scheme row's.
 - **`page`, `box`**: what prints wholly inside the box, on that page of the side's document (pages from 0, page
   coordinates): objects, and a figure's ink.

@@ -18,8 +18,8 @@ Stage 1 of the converter ([../converter/1_reading.md](../converter/1_reading.md)
   giving it split AH Mathematics' "•1" marking points.
 - The print's Symbol signs in nature tables are larger than the text (old Higher Mathematics 2014 Q21's "+" 4.3 pt wide
   against 6.3). No rule yet.
-- Ticks: old Higher 2010-11's is a design the site lacks; N5 History's principle F prints its "✓" heavier and 1.67 pt off its
-  line.
+- Ticks: old Higher 2010-11's is a design the site lacks, and so is Segoe UI Symbol's light one, drawn as Wingdings' (AH
+  Statistics 2025, N5 Drama 2019 Q5).
 - N5 Applications 2016 P2 Q5's "★★★★" draws 1 pt right of print: sqa-font's star has other bearings.
 - Higher Philosophy 2016 Q2's "—" draws unlike print, not traced.
 - An anonymous italic face reads upright (old Higher 2011's x and t).

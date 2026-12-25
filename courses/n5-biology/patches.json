@@ -1,1 +1,40 @@
-{}
+{
+ "modern_2017_p2_q13": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "✓",
+   "nth": 3,
+   "runs": [
+    {
+     "s": "✓︁"
+    }
+   ],
+   "why": "printed in MS Mincho, whose ✓ is as heavy as Zapf Dingbats': that design, not Wingdings' lighter one"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "✓",
+   "nth": 2,
+   "runs": [
+    {
+     "s": "✓︁"
+    }
+   ],
+   "why": "printed in MS Mincho, whose ✓ is as heavy as Zapf Dingbats': that design, not Wingdings' lighter one"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "✓",
+   "nth": 1,
+   "runs": [
+    {
+     "s": "✓︁"
+    }
+   ],
+   "why": "printed in MS Mincho, whose ✓ is as heavy as Zapf Dingbats': that design, not Wingdings' lighter one"
+  }
+ ]
+}

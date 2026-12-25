@@ -317,5 +317,18 @@
    },
    "why": "the spine graph's axis title, turned, \"Relative spine length (% of body length)\": printed in Times as the graph's other labels, read as text beside it: set in sqa-serif with them"
   }
+ ],
+ "modern_2022_p2_q9": [
+  {
+   "side": "ms",
+   "piece": "b.ii",
+   "text": "✓",
+   "runs": [
+    {
+     "s": "✓︁"
+    }
+   ],
+   "why": "printed in Segoe UI Symbol's heavy tick: Zapf Dingbats' design is the nearest, Wingdings' is far lighter"
+  }
  ]
 }
