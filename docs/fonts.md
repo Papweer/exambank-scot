@@ -125,8 +125,8 @@ Signs that appear at two widths in the papers are split into two characters: the
 |---|---|---|---|
 | `sqa-font` | `"×︀"`, `"−︀"` | Trebuchet 2010 outlines; the plain characters use Symbol outlines, which appear far more often | `×`: Regular; `−`: all except BoldItalic |
 | `sqa-font` | `"•︀"` | Symbol's bullet (`SYMBOL_VARIANTS`), which the converter does not emit yet (see [known-issues/reading.md](known-issues/reading.md)) | Regular, Bold, Italic |
-| `sqa-font` | `"✓︀"`, `"✗︀"` | Wingdings 2 outlines; the plain characters use Wingdings | all |
-| `sqa-font` | `"✓︁"`, `"✗︁"` | Zapf Dingbats outlines (`U+FE01`), matching question papers and the answer grid | all |
+| `sqa-font` | `"✓︀"`, `"✗︀"` | Wingdings 2 outlines; the plain characters use Wingdings. Bold and BoldItalic thicken both designs, on the same widths, as Word strokes a bold one (`STROKED`, `STROKE` in `tools/trace_font.py`) | all |
+| `sqa-font` | `"✓︁"`, `"✗︁"` | Zapf Dingbats outlines (`U+FE01`), matching question papers and the answer grid; the same in Bold, as printed | all |
 | `sqa-font` | `"·︀"` | Raised full stop on a full stop's advance width | all |
 | `sqa-font` | `"°︀"` | Trebuchet MS's ring scaled and positioned to match Trebuchet 2010 (`DEGREE`); the plain character uses Trebuchet MS | all |
 | `sqa-serif` | `"=︀"`, `"+︀"`, `"×︀"`, `"/︀"`, `"±︀"` | Heavier signs from Times in the 2012–2015 marking schemes, drawn to `HEAVY_SIGNS` (`heavy_signs`) | `±`: Regular, Italic; others: all |

@@ -32,7 +32,7 @@ Writes shared/fonts/traced/<family>-<Style>.ttf (FontForge opens them). A glyph 
 shared/fonts/traced/edited.json ({family: {style: "characters"}}) and kept as it is when the family is traced again.
 The traced fonts are checked against their sources by tools/glyph_compare.py (the review page's Glyphs tab).
 """
-import argparse, ctypes, json, os, re, subprocess, sys
+import argparse, ctypes, json, math, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freetype
 import numpy as np
@@ -90,6 +90,10 @@ FAMILIES = {
     "arial": ({"Regular": "arial.ttf"}, None, None, "►"),
     "dingbats": ({"Regular": "D050000L.otf"}, None, {0x33: "✓", 0x37: "✗"}.get, "✓✗"),   # (a19, a23: their codes in the Zapf Dingbats encoding)
 }
+# Word prints a bold ✓ or ✗ by stroking its outline, as neither face has a bold: traced as their Bold, thickened by half
+# the stroke (em)
+STROKED = {"wingdings": "✓✗", "wingdings2": "✓✗"}
+STROKE = 0.0286
 PILOT = {"Regular": "aegsR&@0123456789Qfj%", "Bold": "agR", "Italic": "afg", "BoldItalic": "ag"}
 
 
@@ -153,11 +157,26 @@ def pbm(a):
     return f"P4\n{w} {h}\n".encode() + np.packbits(a, axis=1).tobytes()
 
 
-def trace(face, gid):
+def thickened(a, r):
+    """a bool image grown by r pixels all round, r (rounded up) added to each side"""
+    pad = math.ceil(r)
+    a = np.pad(a, pad)
+    h, w = a.shape
+    run = np.pad(np.cumsum(a, axis=1, dtype=np.int32), ((0, 0), (1, 0)))
+    x, out = np.arange(w), np.zeros_like(a)
+    for dy in range(-pad, pad + 1):
+        if abs(dy) <= r:
+            half = int(math.sqrt(r * r - dy * dy))
+            wide = run[:, np.minimum(x + half + 1, w)] > run[:, np.maximum(x - half, 0)]
+            out[max(dy, 0):h + min(dy, 0)] |= wide[max(-dy, 0):h - max(dy, 0)]
+    return out, pad
+
+
+def trace(face, gid, stroke=0):
     """a glyph's outline in font units of UPEM (a RecordingPen's, cubic) and its advance, or (None, advance) when it
     draws nothing (the face set at PX_PER_UNIT pixels a unit; a glyph FreeType cannot rasterise that large, its
     "raster overflow", at half that, a quarter, down to a sixteenth: Trebuchet MS's italic Ω, Times New Roman's
-    widest)"""
+    widest); stroke (em) thickens it as a stroke that wide along its outline does"""
     ppu = PX_PER_UNIT
     while True:
         try:
@@ -172,8 +191,10 @@ def trace(face, gid):
         face.set_pixel_sizes(UPEM * PX_PER_UNIT, UPEM * PX_PER_UNIT)
         print(f"  glyph {gid}: traced at {ppu} px a unit")
     g = face.glyph
-    a = ink(g)
-    return outline(a, g.bitmap_left, g.bitmap_top, ppu) if a.any() else None, round(g.advance.x / 64 / ppu)
+    a, pad = ink(g), 0
+    if stroke and a.any():
+        a, pad = thickened(a, stroke / 2 * UPEM * ppu)
+    return outline(a, g.bitmap_left - pad, g.bitmap_top + pad, ppu) if a.any() else None, round(g.advance.x / 64 / ppu)
 
 
 def outline(a, left, top, ppu=PX_PER_UNIT):
@@ -198,9 +219,9 @@ def glyph(rec):
     return pen.glyph()
 
 
-def build(family, style, wanted, edited):
+def build(family, style, wanted, edited, stroke=0):
     """one family's style traced into OUT, the glyphs edited by hand kept from the file there -> characters traced"""
-    face = freetype.Face(source(family, style))
+    face = freetype.Face(source(family, "Regular" if stroke else style))
     face.set_pixel_sizes(UPEM * PX_PER_UNIT, UPEM * PX_PER_UNIT)
     old = TTFont(traced_file(family, style)) if edited and os.path.exists(traced_file(family, style)) else None
     order, glyphs, hmtx, cmap = [".notdef"], {".notdef": Glyph()}, {".notdef": (UPEM // 2, 0)}, {}
@@ -210,7 +231,7 @@ def build(family, style, wanted, edited):
             kept = old.getBestCmap()[ord(ch)]
             glyphs[name], hmtx[name] = old["glyf"][kept], old["hmtx"][kept]
         else:
-            rec, adv = trace(face, gid)
+            rec, adv = trace(face, gid, stroke)
             glyphs[name], hmtx[name] = glyph(rec) if rec else Glyph(), (adv, 0)
         order.append(name)
         cmap[ord(ch)] = name
@@ -250,6 +271,9 @@ def main():
                 wanted = {c: g for c, g in wanted.items() if c in PILOT[style]}
             n = build(family, style, wanted, set(edited.get(family, {}).get(style, "")))
             print(f"{family} {style}: {n} characters traced from {os.path.relpath(source(family, style), ROOT)}")
+        if family in STROKED:
+            n = build(family, "Bold", {c: g for c, g in chars(family, "Regular").items() if c in STROKED[family]}, set(), STROKE)
+            print(f"{family} Bold: {n} characters traced from its Regular, stroked")
     print(f"-> {os.path.relpath(OUT, ROOT)}/")
 
 

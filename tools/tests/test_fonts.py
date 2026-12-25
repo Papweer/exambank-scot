@@ -6,6 +6,7 @@ in them is another's (the fonts are traced: tools/trace_font.py), their embeddin
 import json, os
 import pytest
 from fontTools.ttLib import TTFont
+from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
 from common import SITE_DIR
 
@@ -54,6 +55,21 @@ def test_the_metrics_are_the_fonts_own(family, style, key):
     glyphs = {chr(u): g for u, g in font.getBestCmap().items()} | _variants(font)
     assert m["adv"] == {c: font["hmtx"][g][0] for c, g in glyphs.items()}
     assert m["kern"] == (_kerning(font) if "GPOS" in font else {})
+
+
+@pytest.mark.parametrize("family", ["sqa-font", "sqa-scheme"])
+@pytest.mark.parametrize("light, heavy", [("Regular", "Bold"), ("Italic", "BoldItalic")])
+def test_a_bold_tick_or_cross_is_heavier_on_the_same_width(family, light, heavy):
+    def ink(font, sign):
+        pen = AreaPen(glyphs := font.getGlyphSet())
+        name = font.getBestCmap()[ord(sign)] if len(sign) == 1 else _variants(font)[sign]
+        glyphs[name].draw(pen)
+        return abs(pen.value), font["hmtx"][name][0]
+    a, b = _font(light, family=family), _font(heavy, family=family)
+    for sign in ("✓", "✗", "✓\ufe00", "✗\ufe00"):      # (Wingdings' and Wingdings 2's, which Word strokes)
+        (thin, w), (thick, wb) = ink(a, sign), ink(b, sign)
+        assert thick > 1.2 * thin and w == wb, sign
+    assert ink(a, "✓\ufe01") == ink(b, "✓\ufe01")       # (Zapf Dingbats' prints alike in a bold line)
 
 
 @pytest.mark.parametrize("family", ["sqa-font", "sqa-scheme", "sqa-code", "sqa-serif"])

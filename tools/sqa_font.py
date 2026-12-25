@@ -879,9 +879,11 @@ def build(out_dir, pdfs=None):
     for k, n in printed.pop("symbol_keys", Counter()).items():
         if k in by_key:
             printed["symbol"][by_key[k]] += n
-    sym, extras, arrow = traced("symbol", "Regular"), {f: traced(f, "Regular") for f in EXTRAS}, harpoon()
+    sym, arrow = traced("symbol", "Regular"), harpoon()
     chosen = {}
     for style in STYLES:
+        weight = "Bold" if style.startswith("Bold") else "Regular"
+        extras = {f: traced(f, "Regular") | traced(f, weight) for f in EXTRAS}      # (a Bold holds only STROKED's marks)
         recs, source, want10, variants = choose(style, widths, printed, sym, extras)
         derive(recs, source, spaces[style] or spaces["Regular"], want10)
         for c, rec in made(recs, want10, arrow).items():
