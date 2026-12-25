@@ -212,8 +212,8 @@ How:
 
 Found runs, `set` and `show` apply to the frames as printed, before re-setting. A patch that finds nothing (a `table`
 box no grid lies in, an `add` box no rule crosses) fails
-`export` (`correction`); one of the wrong form fails the course. Only a one-off with no good general handling goes here:
-never a pattern or converter weakness, and only where the page looks wrong.
+`export` (`correction`); one of the wrong form fails the course. A patch changes only its
+own question. It is for what looks wrong on the page, whether the paper or a converter rule caused it.
 
 ## Multiple-choice options
 

@@ -181,7 +181,7 @@ again. A question merged in `identical.json` stops converting and keeps its old 
 | Hand fix | File | When |
 |---|---|---|
 | A glyph's name | `shared/glyph_keys.json` | A glyph nothing names; `names.ts` proposes |
-| A one-off that looks wrong | `patches.json` | Words lost or misprinted, a misprinted label, a face, something out of place, print to leave out, a drawing read as a table, a rule not drawn ([5_assembly.md](../converter/5_assembly.md#patches)) |
+| Something that looks wrong | `patches.json` | Words lost or misprinted, a misprinted label, a face, something out of place, print to leave out, a drawing read as a table, a rule not drawn ([5_assembly.md](../converter/5_assembly.md#patches)) |
 | Outline characters | `outlines.json` | The Outlines tab; `acceptreadings.ts C` accepts those read surely |
 
 ## 5. The classification

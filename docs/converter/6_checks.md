@@ -102,8 +102,7 @@ kerning, tracking and scale.
 | `spacing` | A pair is `PAIR_TOL` off, or `PAIR_PT` at a large size. Carries `entry`: what a `track` correction would pin |
 | `kerning` | A paragraph partly kerned; a re-set document's mixed kerning, once per side |
 
-A finding is a flag, not a change. A pattern is fixed in the converter or sqa-font; a one-off that runs into something
-takes a correction.
+A finding is a flag, not a change. One that runs into something takes a patch.
 
 ### structure
 
@@ -487,8 +486,8 @@ A flag goes for good by a change at its cause, then `convert` and `compare`:
 
 | Cause | Where it is fixed |
 |---|---|
-| A converter rule that misreads | The converter, by a general rule |
-| A misprint, words a paper lost, a one-off that looks wrong | `patches.json` ([5_assembly.md](5_assembly.md#patches)) |
+| A misprint, words a paper lost, a converter rule that misreads | `patches.json` ([5_assembly.md](5_assembly.md#patches)) |
+| A converter rule that misreads too many questions to patch | The converter, by a general rule |
 | Characters printed as outlines or pictures | The Outlines tab |
 | A label, marks or number the index cannot read | `index_overrides.json` ([2_index.md](2_index.md#overrides)) |
 | A wrong label | The classification file ([../courses/classification.md](../courses/classification.md)) |
