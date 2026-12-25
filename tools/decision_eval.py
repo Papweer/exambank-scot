@@ -180,13 +180,22 @@ def proposed_part(q, thr=0.5):
     return out
 
 
-def _effective_on_course(entry, theirs):
-    """on_course derived from resulting part main topics, respecting fixed part topics."""
-    return derive_on_course([
-        (p.get("topic") if "topic" in set(p.get("fixed", [])) else theirs.get(p["label"], {}).get("topic", p.get("topic")),
-         p["marks"])
-        for p in entry["parts"]
-    ])
+def _effective_on_course(entry, theirs, chosen=None):
+    """on_course derived from resulting part main topics, respecting chosen topics, then fixed ones."""
+    def topic(p):
+        if picked := (chosen or {}).get(p["label"], {}).get("topic"):
+            return picked
+        return p.get("topic") if "topic" in p.get("fixed", []) else theirs.get(p["label"], {}).get("topic", p.get("topic"))
+    return derive_on_course([(topic(p), p["marks"]) for p in entry["parts"]])
+
+
+def _load_choices(name, got):
+    """{part key: {field: value}} from <name>-choices.json, whose every part the run must have"""
+    choices = load_json(os.path.join(OUT, f"{name}-choices.json"), {})
+    known = {f"{qid}:{p['label']}" for qid, rec in got.items() for p in rec["answer"]["parts"]}
+    if bad := sorted(set(choices) - known):
+        sys.exit(f"{name}-choices.json names parts the run doesn't have: {' '.join(bad)}")
+    return choices
 
 
 # ---------- reporting & comparison ----------
@@ -458,6 +467,7 @@ def escalate(args):
 
 def diff_and_apply(name, model, write=False, thr=0.5):
     got, _ = _load_resolved(name)
+    choices = _load_choices(name, got)
     kept = {e["id"] for e in catalogue()}
     changes, blocked, leaks, conflicts, other_topics_count = Counter(), Counter(), [], [], 0
     runs_path = os.path.join(CLASSIFICATION_DIR, "runs.json")
@@ -471,12 +481,14 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                 continue
             a, q_fixed = got[qid]["answer"], set(e.get("fixed", []))
             theirs = {p["label"]: p for p in a["parts"]}
+            chosen = {p["label"]: choices.get(f"{qid}:{p['label']}", {}) for p in e["parts"]}
             for p in e["parts"]:
                 if p["label"] not in theirs:
                     continue
-                q, p_fixed = theirs[p["label"]], set(p.get("fixed", []))
+                q, picked = theirs[p["label"]], chosen[p["label"]]
+                p_fixed = set(p.get("fixed", [])) - set(picked)
                 raw_prop = proposed_part(q, thr)
-                prop = dict(raw_prop)
+                prop = {**raw_prop, **picked}
                 if p.get("challenging") is not None:
                     prop.pop("challenging", None)
                 eff_topic = p.get("topic") if "topic" in p_fixed else prop.get("topic", p.get("topic"))
@@ -501,6 +513,9 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                                 p[f] = val
                             dirty = True
                 if write:
+                    by_hand = [f for f, val in picked.items() if not same_label(val, raw_prop.get(f))]
+                    if set(by_hand) - set(p.get("fixed", [])):
+                        p["fixed"], dirty = sorted({*p.get("fixed", []), *by_hand}), True
                     for k, default in (("skills", []), ("relationships", []), ("given", "")):
                         p.setdefault(k, default)
                     if not p.get("depends_on"):
@@ -518,7 +533,7 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                         if k in raw_prop and not raw_prop[k]:
                             stored.pop(k, None)
                     st["parts"][key] = stored
-            target_oc = _effective_on_course(e, theirs)
+            target_oc = _effective_on_course(e, theirs, chosen)
             if target_oc != e.get("on_course"):
                 if "on_course" in q_fixed:
                     blocked["on_course"] += 1

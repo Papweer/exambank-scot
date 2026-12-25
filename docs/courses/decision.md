@@ -167,7 +167,10 @@ part does, otherwise `yes`.
   Advanced Higher; each question on its own at National 5 and on Paper 2/3 writing) and assigning the winning topic to
   every part in the text. `escalate` flags text-level `low_confidence` when the winning topic's share of summed
   probabilities is below `0.50` (`TEXT_TOPIC_CONFIDENCE`). The raw per-part probabilities stay unchanged in `<name>.json`.
-- `diff` and `apply --write` protect every field listed in `fixed`, leave existing `challenging` labels untouched in
+- `<name>-choices.json`, beside the run, holds labels chosen by hand: `{"<question id>:<part label>": {field: value}}`.
+  `diff` and `apply` take a chosen value over Decision 2's and over `fixed`, and `apply --write` adds the field to the
+  part's `fixed` where the two differ. They stop when a part isn't in the run.
+- `diff` and `apply --write` protect every other field listed in `fixed`, leave existing `challenging` labels untouched in
   both `*_paper.json` and `runs.json`, write `topic`, optional `secondary_topics`,
   `skills`, `kind`, `relationships`, `depends_on`, `material` and (for parts without one) `challenging` into
   `*_paper.json` (deriving `on_course` from the resulting part main topics, omitting empty `secondary_topics` and never

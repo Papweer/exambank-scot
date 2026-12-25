@@ -129,6 +129,24 @@ def test_apply_keeps_existing_challenging_and_labels_new_parts(tmp_path, monkeyp
     assert runs_parts[f"{QID}:c"]["challenging"] is True and runs_parts[f"{QID}:c"]["challenging_p"] == 0.35
 
 
+def test_a_choice_wins_over_decision_and_over_fixed(tmp_path, monkeypatch):
+    cdir, ddir = _setup_challenging_fixture(tmp_path, monkeypatch)
+    choices = ddir / "v1-choices.json"
+    choices.write_text(json.dumps({f"{QID}:a": {"topic": "OFF.old"}, f"{QID}:b": {"kind": "calculation"},
+                                   f"{QID}:c": {"kind": "calculation"}}))
+    decision_eval.diff_and_apply("v1", "gemini-decision-2", write=True)
+    entry = json.loads((cdir / "modern_2024_paper.json").read_text())[0]
+    parts = {p["label"]: p for p in entry["parts"]}
+    assert parts["a"]["topic"] == "OFF.old" and entry["on_course"] == "partial"
+    assert parts["b"]["kind"] == "calculation" and parts["b"]["fixed"] == ["kind"]
+    assert "fixed" not in parts["c"]
+    assert json.loads((cdir / "runs.json").read_text())["parts"][f"{QID}:b"]["kind"] == "explain"
+
+    choices.write_text(json.dumps({f"{QID}:z": {"kind": "recall"}}))
+    with pytest.raises(SystemExit):
+        decision_eval.diff_and_apply("v1", "gemini-decision-2")
+
+
 def test_escalate_ignores_challenging_conflicts(tmp_path, monkeypatch):
     _, ddir = _setup_challenging_fixture(tmp_path, monkeypatch)
     out = ddir / "v1-escalate.json"
