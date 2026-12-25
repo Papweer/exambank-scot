@@ -163,7 +163,6 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [
-     "a",
      "b"
     ],
     "given": "",

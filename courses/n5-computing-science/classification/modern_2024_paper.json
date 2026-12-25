@@ -602,9 +602,14 @@
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "on_course": "yes",

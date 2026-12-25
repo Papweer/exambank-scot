@@ -882,7 +882,6 @@
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
-     "mole-ratio",
      "Eh=cmΔT"
     ],
     "depends_on": [],
@@ -890,6 +889,9 @@
     "challenging": false,
     "secondary_topics": [
      "CIS.moles"
+    ],
+    "fixed": [
+     "relationships"
     ]
    },
    {

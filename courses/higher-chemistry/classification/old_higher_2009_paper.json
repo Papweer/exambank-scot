@@ -1015,12 +1015,14 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "mole-ratio",
-     "molar-volume"
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "no",

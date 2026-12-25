@@ -205,12 +205,15 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "PRODUCT.stages",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "b",

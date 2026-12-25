@@ -225,7 +225,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "CIS.moles",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -233,7 +233,8 @@
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "topic"
     ]
    }
   ],

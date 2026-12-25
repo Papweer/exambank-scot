@@ -26,22 +26,28 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "HEALTH.needs",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "d",
     "marks": 2,
-    "topic": "HEALTH.advice",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "topic"
+    ]
    }
   ],
   "q": 1,

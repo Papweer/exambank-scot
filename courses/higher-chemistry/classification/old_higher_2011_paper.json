@@ -342,12 +342,14 @@
     "kind": "calculation",
     "relationships": [
      "mole-ratio",
-     "molar-volume",
      "excess"
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "relationships"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1280,13 +1282,16 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CCS.redox",
+    "topic": "CIS.moles",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "a.ii",
@@ -1446,11 +1451,12 @@
     "relationships": [
      "n=m/GFM"
     ],
-    "depends_on": [
-     "c.i"
-    ],
+    "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "on_course": "no",

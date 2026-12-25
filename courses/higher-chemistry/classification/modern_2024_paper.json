@@ -1287,9 +1287,14 @@
      "n=cV",
      "mole-ratio"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b.iii.A"
+    ],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "b.iii.C",

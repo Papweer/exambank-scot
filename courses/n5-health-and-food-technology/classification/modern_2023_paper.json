@@ -116,14 +116,15 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "HEALTH.needs",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "secondary_topics": [
-     "CONSUMER.choice"
+    "fixed": [
+     "secondary_topics",
+     "topic"
     ]
    },
    {

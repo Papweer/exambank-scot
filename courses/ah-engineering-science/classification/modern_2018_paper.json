@@ -397,9 +397,14 @@
     "skills": [],
     "kind": "reading",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "e",
@@ -408,9 +413,14 @@
     "skills": [],
     "kind": "reading",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d"
+    ],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 8,

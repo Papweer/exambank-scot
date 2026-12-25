@@ -1162,11 +1162,12 @@
      "c1V1/n1=c2V2/n2",
      "mole-ratio"
     ],
-    "depends_on": [
-     "b.i"
-    ],
+    "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "b.iii",

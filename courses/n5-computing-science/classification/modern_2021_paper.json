@@ -360,10 +360,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "c.ii"
-    ],
-    "given": "Line 28 uses a random function to generate a number from 0 to 19 each time the loop repeats.",
+    "depends_on": [],
+    "given": "",
     "challenging": true,
     "fixed": [
      "depends_on",

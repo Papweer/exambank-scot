@@ -695,10 +695,8 @@
      "mole-ratio",
      "%yield"
     ],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "Cinnamic acid is the limiting reactant.",
+    "depends_on": [],
+    "given": "",
     "challenging": false,
     "fixed": [
      "topic",

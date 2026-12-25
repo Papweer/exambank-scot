@@ -163,11 +163,9 @@
     "depends_on": [],
     "given": "",
     "material": "yes",
-    "secondary_topics": [
-     "PPL.recruitment"
-    ],
     "fixed": [
-     "material"
+     "material",
+     "secondary_topics"
     ]
    },
    {

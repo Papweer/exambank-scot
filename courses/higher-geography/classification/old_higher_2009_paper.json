@@ -426,8 +426,13 @@
     "skills": [],
     "kind": "evaluation",
     "relationships": [],
-    "depends_on": [],
-    "given": ""
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "",
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "c.i",

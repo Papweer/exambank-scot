@@ -784,12 +784,11 @@
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [
-     "d.i"
-    ],
+    "depends_on": [],
     "given": "",
     "challenging": true,
     "fixed": [
+     "depends_on",
      "topic"
     ]
    }

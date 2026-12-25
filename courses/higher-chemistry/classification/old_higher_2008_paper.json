@@ -904,9 +904,14 @@
     ],
     "kind": "experimental",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "d",
@@ -1216,7 +1221,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "NC.alcohols",
+    "topic": "CCS.bonding",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1224,7 +1229,11 @@
     "given": "",
     "challenging": false,
     "secondary_topics": [
-     "CCS.bonding"
+     "NC.alcohols"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
     ]
    },
    {

@@ -496,10 +496,13 @@
     "skills": [],
     "kind": "testing",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
+     "depends_on",
      "kind"
     ]
    }

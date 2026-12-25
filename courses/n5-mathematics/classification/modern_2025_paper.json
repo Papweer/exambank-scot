@@ -574,10 +574,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The coordinates of M are (4, 3, 12).",
+    "depends_on": [],
+    "given": "",
     "challenging": true,
     "fixed": [
      "depends_on"

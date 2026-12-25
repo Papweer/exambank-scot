@@ -1226,7 +1226,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NC.proteins",
+    "topic": "CCS.intermolecular",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1234,7 +1234,8 @@
     "given": "",
     "challenging": false,
     "fixed": [
-     "kind"
+     "kind",
+     "topic"
     ]
    },
    {

@@ -110,10 +110,11 @@
     "skills": [],
     "kind": "case_study",
     "relationships": [],
-    "depends_on": [
-     "i"
-    ],
-    "given": ""
+    "depends_on": [],
+    "given": "",
+    "fixed": [
+     "depends_on"
+    ]
    }
   ],
   "q": 4,

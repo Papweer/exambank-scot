@@ -423,14 +423,14 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "mole-ratio",
-     "molar-volume"
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
     "challenging": false,
     "fixed": [
-     "kind"
+     "kind",
+     "relationships"
     ]
    }
   ],
@@ -1038,7 +1038,8 @@
     "marks": 3,
     "topic": "SKILLS.apparatus",
     "skills": [
-     "SKILLS.apparatus"
+     "SKILLS.apparatus",
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1046,7 +1047,8 @@
     "given": "",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "skills"
     ]
    },
    {

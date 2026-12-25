@@ -1402,11 +1402,12 @@
      "mole-ratio",
      "%yield"
     ],
-    "depends_on": [
-     "d.i"
-    ],
+    "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "d.iii",
