@@ -83,3 +83,12 @@ test("a screen reader says an italic word as a word, and a product as its letter
     ["cos\\kern0.13em ec", "c o s e c"],
   ]) assert.equal(texSpeak(tex).words, words);
 });
+
+test("a screen reader says a word whole when its last letter carries the power, but a unit apart", () => {
+  for (const [tex, words] of [
+    ["\\text{heigh}\\mathrm{t}^{2}", "height squared"],
+    ["f(x)=\\text{undefine}\\mathrm{d}_{4}", "f ( x ) equals undefined sub 4"],
+    ["\\text{rad}\\mathrm{s}^{-1}", "rad s to the power minus 1"],
+    ["\\text{metres}\\ \\mathrm{s}^{-1}", "metres s to the power minus 1"],
+  ]) assert.equal(texSpeak(tex).words, words);
+});

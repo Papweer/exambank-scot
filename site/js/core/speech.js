@@ -168,7 +168,13 @@ export function texSpeak(tex) {                           // -> {words, unknown:
     if (KERNS.has(c)) { kern(); return []; }
     if (c === "raise" || c === "lower") { raw(); return arg(); }   // (moved up or down by its length, unsaid: a hand fix's \raise{0.225em}{…})
     if (c in DROPPED) { optional(); for (let k = 0; k < DROPPED[c]; k++) raw(); return []; }
-    if (WORDS.has(c)) { const w = raw().trim(); return w ? [word(SAY[w] ?? w)] : []; }
+    if (WORDS.has(c)) {
+      let w = raw();
+      // (a word whose last letter carries the script, \text{heigh}\mathrm{t}^{2}, but not a unit after a gap or a short unit)
+      if (LONG.test(w) && WORDS.has(T[i]?.cmd) && /^\{[a-z]\}$/.test(T.slice(i + 1, i + 4).map(x => x.ch).join(""))) { i++; w += raw(); }
+      w = w.trim();
+      return w ? [word(SAY[w] ?? w)] : [];
+    }
     if (CONTENT.has(c)) { const x = arg(); op = x.at(-1)?.op || false; return x; }
     if (FRACS.has(c)) { const a = arg(), b = arg(); return [...nest(a), word("over"), ...nest(b)]; }
     if (c === "sqrt") {
