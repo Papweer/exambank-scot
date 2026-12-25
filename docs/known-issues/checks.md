@@ -32,6 +32,10 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
   AH History 16, Higher Philosophy 14, Higher History 8 questions); a Word table's rules drawn where the comparison's
   print has none (old Higher History 2013-14's Paper 1, Higher Sociology 2018 Q5, 2019 Q8 and 2023 Q6, AH Classical
   Studies 3, 20 questions in all). Not read one by one.
+- A word is flagged for the tails of letters on the line above it, which sit elsewhere in the site's font: "points" and
+  "comments" in the general principles of Higher Health and Food Technology 2017 (4 questions).
+- A picture is flagged for a rule printed along its top edge that belongs to what's above it: N5 Spanish 2014 Paper 2 Q1's
+  header, under the foot rule of the previous page's table.
 - A patched text's letters are paired with its print's one for one, so a letter taken out fails every word after it:
   AH History 2024 Q26, Q44 and Q61, whose scheme prints "Evidence" after an "E" its cell clips to a sliver.
 - A hidden line counts: revised Higher Biology 2013 Q8's clipped hatching counts at full length.
