@@ -9,7 +9,7 @@ Papers and reports not in the bank ([../courses/adding_a_course.md](../courses/a
 | N5 Design and Manufacture | 2016 (its archived captures are cut short) |
 | AH Graphic Communication | 2017 |
 | AH Design and Manufacture | 2016-2019 (only their schemes) |
-| Old Higher Geography | 2007; its OS maps but 2011's and 2012's (11 questions naming another year's map left out, `unmapped`) |
+| Old Higher Geography | 2007; its OS maps but 2011's, 2012's and 2014's (9 questions naming another year's map left out, `unmapped`) |
 | Old Higher History | 2007 and 2015; Paper 2 schemes before 2013 |
 | Old AH History | Papers before 2012; schemes of 2012, 2013 and 2015 |
 | AH Statistics | 2026: its Paper 1 scheme is not published, so the year waits |
