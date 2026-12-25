@@ -177,5 +177,279 @@
    ],
    "why": "the I of the power IV was set upright beside its italic V"
   }
+ ],
+ "old_ah_2014_p1_q9": [
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(x)=-3\\sin3",
+   "runs": [
+    {
+     "tex": "f'(x)=-3\\sin3x",
+     "_ph": {
+      "w": 76.7,
+      "h": 10.35,
+      "d": 2.45
+     }
+    }
+   ],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(x)=-9\\cos3",
+   "runs": [
+    {
+     "tex": "f''(x)=-9\\cos3x",
+     "_ph": {
+      "w": 80.8,
+      "h": 10.39,
+      "d": 2.47
+     }
+    }
+   ],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(x)=27\\sin3",
+   "runs": [
+    {
+     "tex": "f'''(x)=27\\sin3x",
+     "_ph": {
+      "w": 80.26,
+      "h": 10.37,
+      "d": 2.46
+     }
+    }
+   ],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(x)=2e^{2x}\\cos3x-3e^{2x}\\sin3",
+   "runs": [
+    {
+     "tex": "f'(x)=2e^{2x}\\cos3x-3e^{2x}\\sin3x",
+     "_ph": {
+      "w": 146.21,
+      "h": 11.29,
+      "d": 2.45
+     }
+    }
+   ],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(x)=e^{2x}({-}5\\cos3x-12\\sin3x)",
+   "runs": [
+    {
+     "tex": "f''(x)=e^{2x}({-}5\\cos3x-12\\sin3x)",
+     "_ph": {
+      "w": 153.46,
+      "h": 11.29,
+      "d": 2.45
+     }
+    }
+   ],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "(x)=e^{2x}({-}46\\cos3x-9\\sin3x)",
+   "runs": [
+    {
+     "tex": "f'''(x)=e^{2x}({-}46\\cos3x-9\\sin3x)",
+     "_ph": {
+      "w": 156.66,
+      "h": 11.31,
+      "d": 2.46
+     }
+    }
+   ],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f",
+   "nth": 6,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f",
+   "nth": 5,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f",
+   "nth": 4,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f",
+   "nth": 3,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f",
+   "nth": 2,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "f",
+   "nth": 1,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "  ",
+   "nth": 6,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "  ",
+   "nth": 5,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "  ",
+   "nth": 4,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "  ",
+   "nth": 3,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "  ",
+   "nth": 2,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "  ",
+   "nth": 1,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "'''",
+   "nth": 2,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "''",
+   "nth": 2,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "'",
+   "nth": 2,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "'''",
+   "nth": 1,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "''",
+   "nth": 1,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "'",
+   "nth": 1,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "x",
+   "nth": 6,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "x",
+   "nth": 4,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "x",
+   "nth": 3,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  },
+  {
+   "side": "ms",
+   "piece": "q",
+   "text": "x",
+   "nth": 2,
+   "runs": [],
+   "why": "a derivative's f, its primes and the rest of its line, read apart: one formula, as printed"
+  }
  ]
 }
