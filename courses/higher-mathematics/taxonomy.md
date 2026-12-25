@@ -69,20 +69,18 @@ Paper 2 with one (60 marks in 2008–15). Their content, as those papers test it
 - `CALC.diff_equations` — Differential equations (A function from its rate of change and initial conditions (dy/dx = f(x)))
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the formulae of the formulae list printed on page 2 of every paper since 2015, and in the old papers' list.
-A part uses a formula when the candidate must take it from the list for the part's marks, as its marking instructions
-use it: a circle's centre and radius read from the general equation, the scalar product worked, an addition or a
-double angle formula expanded, a standard derivative or integral of a sine or cosine used. Not one merely mentioned in
-the question or given in it, and not a result the list leaves out (the discriminant, the laws of logarithms and
-exponents, the chain rule, the derivative and integral of xⁿ, cos²x + sin²x = 1): a part needing only those has none.
-Use the code strings exactly.
+Codes are the formulae of the formulae list printed on page 2 of every paper since 2015, and in the old papers' list. A
+part uses a formula when the candidate must take it from the list for the part's marks, as its marking instructions use
+it: a circle's centre and radius read from the general equation, the scalar product worked, an addition or a double
+angle formula expanded, a standard derivative or integral of a sine or cosine used. Not one merely mentioned in the
+question or given in it, and not a result the list leaves out (the discriminant, the laws of logarithms and exponents,
+the chain rule, the derivative and integral of xⁿ, cos²x + sin²x = 1): a part needing only those has none.
 
 Circle: `circle-general` (the centre and radius from x² + y² + 2gx + 2fy + c = 0), `circle-centre-radius` ((x − a)² + (y − b)² = r²)
 Scalar product: `a.b=|a||b|cosθ`, `a.b=a₁b₁+a₂b₂+a₃b₃`
 Trigonometric formulae: `sin(A±B)`, `cos(A±B)`, `sin2A`, `cos2A`
 Standard derivatives: `d/dx(sinax)`, `d/dx(cosax)`
 Standard integrals: `∫sinax dx`, `∫cosax dx`
-A part needing none of these has an empty list.
 
 ## Challenging — in Higher Mathematics
 The reports from 2022 name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a

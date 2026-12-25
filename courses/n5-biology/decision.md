@@ -10,6 +10,13 @@ An experiment's content topic is what it investigates: an enzyme's activity at s
 - Stem cells and specialised cells are `MULTI.new_cells`.
 - Measuring an abiotic factor or sampling organisms is `LIFE.distribution`, with `SKILLS.design` too when a mark is for a source of error, a limitation or an improvement.
 
+Give each mark one skill, chosen by what its answer is:
+
+- Planning or judging a method is `SKILLS.design`: a variable, a control, repeats, reliability or validity, an improvement, a source of error, why a step was done.
+- What results show is `SKILLS.data`: a graph drawn, a value read, a calculation on the data, a trend, a conclusion.
+
+A part needs both only when different marks test them.
+
 A named disease, organism or technique that the question explains adds no topic. Still on the course, though they may look unusual: genetic engineering's stages, fermentation in yeast and muscle, blood glucose, algal blooms, pesticides and biological control, indicator species and keys.
 
 TOPIC LIST

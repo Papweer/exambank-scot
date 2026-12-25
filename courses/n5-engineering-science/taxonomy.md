@@ -54,15 +54,13 @@ part is judged by itself. The course's papers run from 2014: 90 marks to 2017, 1
 - `MAT.stress` — Stress and strain (direct stress, force and area; strain)
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the relationships of the National 4/5 Engineering Science Data Booklet (plus a few for methods). Tag every
-relationship the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
+Codes are the relationships of the National 4/5 Engineering Science Data Booklet (plus a few for methods).
 
 Energy and power: `Ep=mgh`, `Ek=½mv²`, `Eh=cmΔT`, `Ee=VIt`, `Ew=Fd`, `P=E/t`, `P=VI` (incl. P = V²/R, P = I²R), `η=out/in` (efficiency, of energy or of power)
 Mechanisms: `VR=in/out` (velocity ratio, speed of input over speed of output, or teeth driven over teeth driving), `speed×size` (input speed × input size = output speed × output size), `M=Fx` (a moment or a bending moment from a force and its distance, and with `moments` whenever moments are taken), `moments` (Σ clockwise moments = Σ anti-clockwise moments, to find a reaction or an unknown force)
 Pneumatic systems: `P=F/A` (pressure, force and area), `A=πr²` (incl. A = πd²/4)
 Structures: `σ=F/A`, `ε=Δl/l`
 Electrical and electronic: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2` (incl. the two-resistor form R1R2/(R1+R2)), `It=I1+I2` (Kirchhoff's first law: currents in parallel branches), `Vt=V1+V2` (Kirchhoff's second law: voltages round a series circuit), `V1/V2=R1/R2` (voltage divider)
-Use `[]` for parts answered without a relationship.
 
 ## Challenging — in National 5 Engineering Science
 Most candidates manage: naming components and symbols, stating an engineer's role, calculating a velocity ratio or a

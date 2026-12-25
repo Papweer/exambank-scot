@@ -74,8 +74,7 @@ electromagnetic radiation, ferromagnetism) is on the course wherever an older pa
 Codes are the relationships from the Advanced Higher Physics relationships sheet (2026: its two pages for Advanced
 Higher, its page of Higher relationships and its additional relationships), plus a few for methods. The relationships
 the Higher page repeats (the equations of motion, kinetic energy, the gravitational force, W = QV, E = hf) take the
-codes in the first groups. Tag every relationship the candidate must *use* (not ones merely mentioned). Use the code
-strings exactly.
+codes in the first groups.
 
 Rotational motion and astrophysics: `v=ds/dt` (incl. a displacement found by integrating a velocity), `a=dv/dt` (incl. a = d²s/dt²: an acceleration found by differentiating a velocity), `v=u+at`, `s=ut+½at²`, `v²=u²+2as`,
 `ω=dθ/dt` (incl. an average angular velocity θ/t), `ω=ω0+αt`, `ω²=ω0²+2αθ`, `θ=ω0t+½αt²`, `s=rθ`, `v=rω`, `at=rα`, `ω=2πf` (incl. ω = 2π/T, in circular motion and in SHM),
@@ -95,7 +94,6 @@ Higher relationships: `d=vt` (incl. s = v̄t: a distance at a constant or averag
 Additional relationships: `I=ml²/12` (rod about its centre), `I=ml²/3` (rod about its end),
 `I=mr²/2` (disc about its centre), `I=2mr²/5` (sphere about its centre)
 Methods: `energy-conservation` (equating energies: potential to translational and rotational kinetic, a release height from a maximum speed, kinetic to electrical potential at closest approach), `angular-momentum-conservation` (the angular momentum before equal to that after)
-Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Advanced Higher Physics
 Most Advanced Higher candidates calculate well: the parts fewer than half get right are mostly explanations,

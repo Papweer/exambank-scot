@@ -19,7 +19,7 @@ from functools import lru_cache
 import argparse, json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, CONFIG, load_json, save_json, catalogue, load_paper_index, load_question, series
+from common import COURSE, CONFIG, alternatives, load_json, save_json, catalogue, load_paper_index, load_question, series
 import classify, gemini, taxonomy
 from decision_prompt import assemble_prompt, lacks_challenging, vocabulary, relationship_codes, prompt_hash
 from decision_eval import (OUT, SAMPLE, load_current_map, derive_on_course, challenging_threshold,
@@ -40,11 +40,10 @@ SCHEMA_VERSION = 4
 MATERIAL_NAMES = {
     "yes": "The material helps with the marks",
     "no": "The material only sets the scene",
-    "none": "No material",
 }
 
-LEAD = ("\nEach question you're asked names the question and the part it's about. \"Does … need `CODE`?\" asks whether "
-        "the part needs that topic, as TOPICS defines. The options of \"Which is the main topic\" are TOPIC LIST's, and "
+LEAD = ("\nEach question you're asked names the question and the part it's about. \"… need `CODE`?\" asks whether "
+        "the part needs that topic, as TOPICS defines. The options of \"Which is the main topic\" are from TOPIC LIST, and "
         "those of \"Which kind of task\" are KIND OF TASK's.\n")
 LEAD_NO_TOPIC = ("\nEach question you're asked names the question and the part it's about. "
                  "The options of \"Which kind of task\" are KIND OF TASK's.\n")
@@ -68,12 +67,26 @@ def _where(label, tag):
     return whole if label == "q" else f"{whole + ', ' if tag else ''}part {classify.printed(label)}"
 
 
+def _topics(prompt, entry):
+    """{topic: name} for a question: every topic, or its unit's with SKILLS.* and OFF.* where context_unit() sets one"""
+    names, (_, unit) = vocabulary(prompt)[0], classify.context_unit(entry)
+    if not unit or not any(t.startswith(f"{unit}.") for t in names):
+        return names
+    return {t: n for t, n in names.items() if t.split(".")[0] in (unit, "SKILLS", "OFF")}
+
+
+def _has_material(entry):
+    return bool(entry.get("supp")) or any(k.startswith("source:") for k in _load_q(entry["id"])["pieces"])
+
+
 def questions(prompt, qid, cur, tag=""):
     """Pass 1 asks for one exam question."""
-    names, kind_names = vocabulary(prompt)
+    entry = _by_id()[qid]
+    names, kind_names = _topics(prompt, entry), vocabulary(prompt)[1]
     skills = [t for t in names if t.startswith("SKILLS.")]
     non_skills = [t for t in names if not t.startswith("SKILLS.")]
-    labels = [label for label, _ in classify.units(_by_id()[qid])]
+    labels = [label for label, _ in classify.units(entry)]
+    either_or, material = alternatives(entry.get("parts")), classify.MATERIALS and _has_material(entry)
     now = {p["label"]: p for p in cur.get("parts", [])}
     qs, keys = {}, {}
     for n, label in enumerate(labels):
@@ -90,6 +103,8 @@ def questions(prompt, qid, cur, tag=""):
             qs[f"{p}_rel"] = {"type": "noul", "instructions": f"Does {where} use any relationship, as RELATIONSHIPS defines?"}
         qs[f"{p}_kind"] = {"type": "choice", "criteria": kind_names, "instructions": f"Which kind of task does {where} set?"}
         for i, other in enumerate(labels[:n]):
+            if either_or and other[0] != label[0]:
+                continue
             keys[f"{p}_d{i}"] = (label, "depends_on", other)
             qs[f"{p}_d{i}"] = {"type": "noul", "instructions":
                                f"Does {where} depend on part {classify.printed(other)}, as DEPENDS ON defines?"}
@@ -98,7 +113,7 @@ def questions(prompt, qid, cur, tag=""):
             qs[f"{p}_given"] = {"type": "noul", "instructions":
                 f"A paper that left out part {needs} would print this given in its place: \"{given}\" Does it state, "
                 f"correctly and completely, every result {where} needs, as DEPENDS ON defines the given?"}
-        if classify.MATERIALS:
+        if material:
             qs[f"{p}_material"] = {"type": "choice", "criteria": MATERIAL_NAMES,
                                    "instructions": f"Does the question's material help with the marks of {where}, as MATERIAL defines?"}
         if lacks_challenging(now.get(label, {})):
@@ -107,20 +122,15 @@ def questions(prompt, qid, cur, tag=""):
 
 
 def secondary_questions(prompt, qid, parts_to_check, tag=""):
-    """Pass 2 asks for [(label, main topic or None, ask relationships)]: every non-skill topic other than the main topic
-    (scoped to context_unit() + OFF.* when set), and every relationship"""
-    names, _ = vocabulary(prompt)
-    non_skills = [t for t in names if not t.startswith("SKILLS.")]
-    e = _by_id().get(qid)
-    _, unit = classify.context_unit(e) if e else (None, None)
-    if unit and (scoped := [t for t in non_skills if t.startswith(f"{unit}.") or t.startswith("OFF.")]):
-        non_skills = scoped
+    """Pass 2 asks for [(label, main topic or None, ask relationships)]: every non-skill topic other than the main topic,
+    and every relationship"""
+    non_skills = [t for t in _topics(prompt, _by_id()[qid]) if not t.startswith("SKILLS.")]
     qs, keys = {}, {}
     for n, (label, main_topic, rels) in enumerate(parts_to_check):
         p, where = f"{tag}p{n}", _where(label, tag)
         for i, t in enumerate(t for t in non_skills if main_topic and t != main_topic):
             keys[f"{p}_x{i}"] = (label, "topics", t)
-            qs[f"{p}_x{i}"] = {"type": "noul", "instructions": f"Does {where} need `{t}`?"}
+            qs[f"{p}_x{i}"] = {"type": "noul", "instructions": f"Besides its main topic `{main_topic}`, does {where} also need `{t}`?"}
         for i, c in enumerate(relationship_codes(prompt) if rels else []):
             keys[f"{p}_r{i}"] = (label, "relationships", c)
             qs[f"{p}_r{i}"] = {"type": "noul", "instructions": f"Does {where} use `{c}`?"}
@@ -175,9 +185,11 @@ def merge_pass2(ans, keys, a):
 
 
 def _decision_text(entry, q, seen_sources=None, q_num=1):
-    """classify.question_text trimmed for Decision 2: drop principle:* grids, collapse [diagram] lines, and
-    deduplicate identical SOURCE and SUPPLEMENTARY SHEETS blocks within a batch."""
+    """classify.question_text trimmed for Decision 2: drop principle:* grids and a case study its supplementary sheet
+    also holds, collapse [diagram] lines, and deduplicate identical SOURCE and SUPPLEMENTARY SHEETS blocks in a batch."""
     pieces, dedup_notes = dict(q.get("pieces", {})), []
+    if entry.get("supp"):
+        pieces.pop("source:case", None)
     if seen_sources is not None:
         if entry.get("supp"):
             sig = ("supp", entry["source"]["paper"], tuple(entry["supp"]))

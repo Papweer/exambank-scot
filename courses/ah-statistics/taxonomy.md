@@ -68,16 +68,14 @@ Tables booklet dropped.
 - `OFF.other` — Old course topics (content no longer on the current course or needing what only the 2004 Statistical Formulae and Tables booklet printed: a sign test, or the old Mann-Whitney Table 7 of rank-set counts and exact p-values by interpolation where the marking instructions expect a rank-set count fraction rather than a critical value; large-sample Mann-Whitney normal approximations using E(W) and V(W) are on the current course, as are unfamiliar formulae explicitly given in the question)
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the formulae and tables of the Statistical Formulae and Tables booklet. A part uses one when the candidate
-must take it from the booklet for the part's marks, as its marking instructions use it: a table's critical value or
-probability, a test statistic, a variance or an interval worked from the booklet's formula. Not one given in the
-question, and not a result the booklet leaves out (the laws of expectation and variance, the mean of a sample, Bayes'
-theorem, a z-interval): a part needing only those has none. Use the code strings exactly.
+Codes are the formulae of the Statistical Formulae and Tables booklet. A part uses one when the candidate must take it
+from the booklet for the part's marks, as its marking instructions use it: a test statistic, a variance or an interval
+worked from the booklet's formula. Not one given in the question, and not a result the booklet leaves out (the laws of
+expectation and variance, the mean of a sample, Bayes' theorem, a z-interval): a part needing only those has none.
 
 Distributions: `binomial`, `poisson`, `discrete-uniform`, `rectangular`, `sample-variance`
 Bivariate data: `S-sums`, `correlation-coefficient`, `regression-coefficients`, `sum-of-squared-residuals`, `prediction-interval`, `mean-response-interval`
 Test statistics: `z-two-means`, `t-pooled`, `z-two-proportions`, `chi-squared-statistic`, `wilcoxon-normal`, `mann-whitney-normal`, `slope-test`, `correlation-test`
-A part needing none of these has an empty list.
 
 ## Challenging — in Advanced Higher Statistics
 The reports name nearly every part and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a few" (under

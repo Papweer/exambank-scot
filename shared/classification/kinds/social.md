@@ -2,9 +2,9 @@
 
 A question's opening words usually say its kind.
 
-- `argument` — Philosophy's arguments: stating an argument in standard form, identifying premises, conclusions, valid
-  arguments or fallacies, a counter-example
-- `decision` — Modern Studies' and Politics' source questions: "which option would you choose?", "To what extent is it
+- `argument` — work on an argument's structure (Philosophy): stating an argument in standard form, identifying premises,
+  conclusions, valid arguments or fallacies, a counter-example
+- `decision` — an answer drawn from printed sources and linked across them (Modern Studies, Politics): "which option would you choose?", "To what extent is it
   accurate to state …", conclusions/reliability/objectivity, or comparing viewpoints/evidence drawn from sources and
   linked
 - `apply` — knowledge applied to a person or situation the question gives, the marks needing the link to them: "Using

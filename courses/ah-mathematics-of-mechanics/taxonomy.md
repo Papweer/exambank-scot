@@ -67,13 +67,12 @@ must take it from the list for the part's marks, as its marking instructions use
 substituted into, Newton's inverse square law applied, a lamina's centre of mass integrated, a listed derivative or
 integral used. Not one given in the question, and not a result the list leaves out (the equations of uniform
 acceleration, F = ma, kinetic and potential energy, momentum, the chain, product and quotient rules): a part needing
-only those has none. Use the code strings exactly.
+only those has none.
 
 Forces and motion: `F=GMm/r²`, `v²=ω²(a²-x²)`, `x=asin(ωt+α)`
 Centre of mass: `triangle-centre`, `semicircle-centre`, `lamina-x`, `lamina-y`
 Standard derivatives: `d/dx(tanx)`, `d/dx(secx)`, `d/dx(cosecx)`, `d/dx(lnx)`, `d/dx(eˣ)`
 Standard integrals: `∫sec²(ax)dx`, `∫(1/x)dx`, `∫eᵃˣdx`
-A part needing none of these has an empty list.
 
 ## Challenging — in Advanced Higher Mathematics of Mechanics
 The reports list what candidates did well and found demanding. From 2022 the words are defined: "most" (over 70%),

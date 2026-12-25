@@ -72,7 +72,7 @@ the lists kept elsewhere:
 | `TOPICS` | `TOPICS`, with `SKILLS TOPICS` and `OFF TOPICS` where the course has such topics | What a pupil already knows, boundaries between topics, exceptions |
 | `TOPIC LIST` | none | What each topic teaches; its unit and name come from `taxonomy.md` |
 | `KIND OF TASK` | "Kind" in `shared/classification/fields.md`, then `shared/classification/kinds/<family>.md` | The course's own rules, if any |
-| `RELATIONSHIPS` | `fields.md` | `taxonomy.md`'s list, only where the course has one |
+| `RELATIONSHIPS` | `fields.md` | `taxonomy.md`'s list, only where the course has one. A code that shows no formula and has no note takes its printed one from `relationships.json` |
 | `DEPENDS ON` | `shared/classification/decision.md` | none |
 | `MATERIAL` | `fields.md`, only when `course.json` sets `"materials": true` | none |
 | `CHALLENGING` | `CHALLENGING`, only when some part has no `challenging` label, and never when `"challenging"` is in `unlabelled` | The kinds of task that usually are and aren't |
@@ -101,30 +101,30 @@ the `` `Section` line ``. The section is the one in the paper's index file, and 
 Requests run in two passes so large taxonomies stay well under the 1,000-ask API cap and never contradict the main
 topic choice. `OFF.*` topics are always included whenever `TOPIC LIST` contains them, regardless of series. Before
 sending, Decision 2 drops paper-wide `principle:*` marking grids (keeping a one-line placeholder when a question has no
-other marking rows), collapses repeated `[diagram]` lines, and prints identical `SOURCE` and `SUPPLEMENTARY SHEETS`
-blocks once per batch. A batch numbers its questions as items (`ITEM 8 OF 20`), and asks about "item 8, part (e)",
+other marking rows), leaves out a case study that the question's supplementary sheet also holds, collapses repeated
+`[diagram]` lines, and prints identical `SOURCE` and `SUPPLEMENTARY SHEETS` blocks once per batch. A tick-box question,
+which prints no letters, has each option under the letter its `ticks` give it (`classify.tick_lines()`). A batch numbers its questions as items (`ITEM 8 OF 20`), and asks about "item 8, part (e)",
 because a question's text also has its number in the paper.
 
 **Pass 1** asks, for each marked part:
 
 | Key | Type | Asks |
 |---|---|---|
-| `pN_topic` | choice | Main topic over all `TOPIC LIST` codes (content, skills and `OFF.*`) |
+| `pN_topic` | choice | Main topic over all `TOPIC LIST` codes (content, skills and `OFF.*`), or the question's unit, `SKILLS.*` and `OFF.*` when `context_unit()` sets the unit by rule |
 | `pN_sI` | yes-or-no | Whether the part needs each `SKILLS.*` topic |
 | `pN_extra` | yes-or-no | Gate: whether the part also needs a second non-skill topic (when the course has more than one) |
 | `pN_rel` | yes-or-no | Gate: whether the part uses any relationship (only when the prompt has `RELATIONSHIPS`) |
 | `pN_kind` | choice | Kind of task |
-| `pN_dI` | yes-or-no | Whether the part depends on each earlier part |
+| `pN_dI` | yes-or-no | Whether the part depends on each earlier part, except between the parts of an either/or question's alternatives (`A` and `B`) |
 | `pN_given` | yes-or-no | Whether the part's existing `given` is correct and complete (only when one exists) |
-| `pN_material` | choice | `yes`, `no` or `none` (only when `materials` is true) |
+| `pN_material` | choice | `yes` or `no` (only when `materials` is true and the question has a supplementary sheet or a `source:*` piece) |
 | `pN_challenging` | yes-or-no | Challenging (only for a part with no label, unless `challenging` is in `unlabelled`) |
 
 **Pass 2** runs automatically inside `run` (unless `--no-pass2` is passed) for every part whose `extra_p >= 0.10`
 (`EXTRA_GATE`) or whose main-topic probability is below `0.85` (`TOPIC_SPLIT_GATE`). On Modern Languages
 (`family: "languages"`), Pass 2 triggers only when `extra_p >= 0.20` (`LANGUAGES_EXTRA_GATE`) and skips
-`TOPIC_SPLIT_GATE`. It asks a yes-or-no for every non-skill topic other than the part's main topic — scoped to the
-question's unit plus any `OFF.*` topics when `context_unit()` sets the unit by rule — and merges any topic at `>= 0.50`
-into `topics`.
+`TOPIC_SPLIT_GATE`. It names the part's main topic and asks a yes-or-no for every other non-skill topic that Pass 1
+offered, then merges any topic at `>= 0.50` into `topics`.
 
 Pass 2 also asks a yes-or-no for every relationship of each part whose `relationships_p >= 0.10`
 (`RELATIONSHIP_GATE`), and keeps those at `>= 0.50`. A part below the gate has none. When a question's Pass 2 asks go

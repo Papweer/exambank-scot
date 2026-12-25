@@ -63,13 +63,19 @@ def _kinds():
 
 
 def _relationships():
-    """fields.md's rule, then taxonomy.md's notes and codes, less the line on how a text answer writes none"""
+    """fields.md's rule, then taxonomy.md's notes and codes, a code that shows no formula of its own with its printed one"""
     if not taxonomy.formula_codes():
         return None
     rule = classify.section(open(os.path.join(SHARED_DIR, "classification", "fields.md")).read(), "Relationships")
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    listed = re.sub(r"^Use `\[\]`.*\n?", "", classify.section(vocab, "Relationships"), flags=re.M).strip()
-    return f"{rule.strip()}\n\n{listed}"
+    notes, _, listed = classify.section(vocab, "Relationships").strip().partition("\n\n")
+    printed = taxonomy.relationships()
+
+    def gloss(m):
+        r = printed.get(m[1])
+        return m[0] if not r or re.search("[=≥]", m[1]) else f"{m[0]} ({'$' + r['tex'] + '$' if 'tex' in r else r['text']})"
+
+    return "\n\n".join([rule.strip(), notes, re.sub(r"`([^`]+)`(?=,|$)", gloss, listed, flags=re.M)])
 
 
 def relationship_codes(prompt):

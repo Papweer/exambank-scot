@@ -34,8 +34,8 @@ marks.
 
 ## Relationships
 Every relationship of the course's list that the candidate must use for the part's marks, as its marking instructions
-use them: none for a part answered without one. Not one merely mentioned in the question, and not a value the question
-gives.
+use them, in symbols or in words: none for a part answered without one. Not one merely mentioned in the question, not a
+value the question gives, and not one that only says which quantities a graph's axes take.
 
 ## Depends on, and what is given
 `depends_on`: the earlier parts this part cannot be answered or understood without, every one of them: a part whose
@@ -84,6 +84,6 @@ answers need the material, or it holds something that makes them easier: an answ
 figure or an example the marks reward. `no`: it only sets the scene and holds nothing that helps with the marks. Judge
 by comparing the expected answers with the material, not by whether the question names it: a part that never mentions the
 case study is `yes` where its answers can be read from it. In doubt, it is `yes`: in the exam the candidate has the
-material in front of them. `none`: the question has no material. Material printed apart from the question (a case study,
+material in front of them. `none`: a question with no material. Material printed apart from the question (a case study,
 sources, a booklet) always counts, so its parts are `yes` or `no`. A short scenario, a table or a diagram in the question
-itself counts only when the part's marks need something from it: `yes` then, otherwise `none`.
+itself counts only when the part's marks need something from it.

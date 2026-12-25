@@ -58,8 +58,7 @@ capacitors, internal resistance, semiconductors and LEDs, the photoelectric effe
 irradiance, fission and fusion. Kelvin conversions inside a stellar temperature (Wien) question are on the course.
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the relationships from the SQA Higher Physics relationships sheet (plus a few skills). Tag every relationship the
-candidate must *use* (not ones merely mentioned). Use the code strings exactly.
+Codes are the relationships from the SQA Higher Physics relationships sheet (plus a few skills).
 
 Our Dynamic Universe: `d=vt` (incl. s=vt, average speed/velocity), `v=u+at`, `s=ut+½at²`, `v²=u²+2as`, `s=½(u+v)t`,
 `W=mg`, `F=ma`,
@@ -71,7 +70,6 @@ Particles and Waves: `E=mc²`, `W=QV`, `Ek=½mv²`, `E=hf`, `Ek=hf-hf0`, `E2-E1=
 Electricity: `V=IR`, `P=IV`, `P=I²R`, `P=V²/R`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`, `E=V+Ir`, `V2=R2Vs/(R1+R2)` (potential divider),
 `C=Q/V`, `E=½QV` (capacitor energy, any form), `Q=It`, `Vpeak=√2Vrms`, `Ipeak=√2Irms`
 Skills: `random-uncertainty`, `percentage-uncertainty`, `density=m/V`
-Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Higher Physics
 Two thirds of the parts the reports find challenging are standard tasks, and many unfamiliar parts are not challenging.

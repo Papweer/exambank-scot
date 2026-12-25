@@ -15,6 +15,7 @@ Give each mark one skill, chosen by what its answer is:
 - An uncertainty's size or type, or that a change makes it smaller, is `SKILLS.uncertainty` alone, even when it's the uncertainty in a gradient or in a value found from one.
 - A method, a change to the experiment, a source of error or a judgement of a procedure is `SKILLS.experimental`, even when it's asked for to reduce an uncertainty.
 - A graph drawn, a value found from its gradient or intercept, or a relationship shown by results is `SKILLS.data`, whatever physics the value or relationship belongs to. Why a line misses the origin is `SKILLS.experimental`.
+- A relationship the course doesn't teach but the question prints, only substituted into, rearranged or plotted, is `SKILLS.data`, and that's the part's main topic.
 
 A part needs two of these only when different marks test them, or when it's an open-ended question about an experiment.
 

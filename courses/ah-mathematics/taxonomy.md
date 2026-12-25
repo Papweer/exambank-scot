@@ -81,16 +81,16 @@ arrangements (units Mathematics 1, 2 and 3 (AH)), whose content, as those papers
 - `MVC.loci` — Loci in the complex plane (the circle or straight line an equation such as |z − a| = r or |z − a| = |z − b| represents, a region an inequality gives, sketched or described)
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the formulae of the formulae list printed on pages 2 and 3 of every paper since 2016 (the 2024–2026 list;
-the 2016–2023 lists print the same formulae, 2016–2019's geometric sum without "r ≠ 1" and its rotation matrix in
-square brackets). The old AH papers (2007–2015) printed no list: their candidates recalled these results, and a part
-needing one takes its code the same. A part uses a formula when the candidate must take it from the list for the
-part's marks, as its marking instructions use it: a standard derivative or integral the working needs (the
-derivative of sec 3x uses `d/dx(secx)`; the integral of 4/(2x + 1) uses `∫(1/x)dx`), a summation formula substituted,
-the binomial theorem expanded, de Moivre's theorem applied, a vector product worked. Not one merely mentioned in the
-question or given in it, and not a result the list leaves out (the nth terms of sequences, the sum to infinity, the
-chain, product and quotient rules, the integration by parts formula, Higher's derivatives and integrals of sin x, cos x
-and xⁿ): a part needing only those has none. Use the code strings exactly.
+Codes are the formulae of the formulae list printed on pages 2 and 3 of every paper since 2016 (the 2024–2026 list; the
+2016–2023 lists print the same formulae, 2016–2019's geometric sum without "r ≠ 1" and its rotation matrix in square
+brackets). The old AH papers (2007–2015) printed no list: their candidates recalled these results, and a part needing
+one takes its code the same. A part uses a formula when the candidate must take it from the list for the part's marks,
+as its marking instructions use it: a standard derivative or integral the working needs (the derivative of sec 3x uses
+`d/dx(secx)`; the integral of 4/(2x + 1) uses `∫(1/x)dx`), a summation formula substituted, the binomial theorem
+expanded, de Moivre's theorem applied, a vector product worked. Not one merely mentioned in the question or given in it,
+and not a result the list leaves out (the nth terms of sequences, the sum to infinity, the chain, product and quotient
+rules, the integration by parts formula, Higher's derivatives and integrals of sin x, cos x and xⁿ): a part needing only
+those has none.
 
 Standard derivatives: `d/dx(sin⁻¹x)` (incl. sin⁻¹ of a function, with the chain rule), `d/dx(cos⁻¹x)`, `d/dx(tan⁻¹x)`, `d/dx(tanx)`, `d/dx(cotx)`, `d/dx(secx)`, `d/dx(cosecx)`,
 `d/dx(lnx)` (incl. ln of a function, logarithmic differentiation), `d/dx(eˣ)` (incl. e to a function)
@@ -102,7 +102,6 @@ Maclaurin expansion: `Maclaurin` (a series from the derivatives at zero, or a st
 De Moivre theorem: `de-Moivre` (a power or a root of a complex number in polar form, multiple-angle formulae)
 Vector product: `a×b(determinant)` (a vector product worked in components: a plane's normal, a direction perpendicular to two lines, a scalar triple product)
 Matrix transformation: `rotation-matrix` (an anticlockwise rotation's matrix written down, used or recognised)
-A part needing none of these has an empty list.
 
 ## Challenging — in Advanced Higher Mathematics
 Most Advanced Higher candidates have practised the routines thoroughly ("most seem to have thoroughly practised

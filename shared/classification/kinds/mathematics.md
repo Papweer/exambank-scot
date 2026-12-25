@@ -2,8 +2,8 @@
 
 - `proof` — prove or disprove a general statement: induction, contradiction, contrapositive, a direct proof, a
   counterexample; a "show that" whose result holds in general (for all n, for any function)
-- `context` — a real or physical situation the candidate turns into mathematics and interprets: related rates, growth
-  and decay, motion, a differential equation as a model, areas and volumes of real objects
+- `context` — turning a real or physical situation into mathematics, or interpreting a result in it, as the part's main
+  demand: related rates, growth and decay, motion, a differential equation as a model, areas and volumes of real objects
 - `graph` — sketch or read a graph or a diagram: curve sketching (asymptotes, stationary points, intercepts), graphs
   of related functions (modulus, inverse, transformations), odd and even functions from a graph, Argand diagrams and
   loci

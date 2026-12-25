@@ -142,9 +142,8 @@ order): a part on one of these is on the course when the question gives what it 
 Codes are the relationships of the data booklet's page 4, "Relationships for Higher and Advanced Higher Chemistry": all
 its Advanced Higher relationships and the Higher ones the course's stoichiometry uses (Eh = cmΔT, atom economy and the
 rates are left out: neither the specification nor an AH paper uses them), plus the relationships the specification
-states without the booklet printing them (Rf, ppm, the rate equation) and a few methods every calculation of a kind uses.
-Tag every relationship the candidate must *use* (not ones merely mentioned, and not an expression only written down).
-Use the code strings exactly.
+states without the booklet printing them (Rf, ppm, the rate equation) and a few methods every calculation of a kind
+uses. An expression only written down isn't used.
 
 Inorganic chemistry: `c=fλ` (incl. a wavelength from a wavenumber), `E=Lhf` (incl. E = hf for one photon), `E=Lhc/λ` (incl. E = hc/λ for one photon, and the wavelength from an energy)
 Physical chemistry: `K=[C]^c[D]^d/[A]^a[B]^b` (a K or a concentration calculated, a solvent extraction's included), `Kw=[H3O+][OH-]` (incl. Kw at another temperature),
@@ -156,7 +155,6 @@ Researching chemistry: `n=m/GFM`, `n=cV` (incl. c = n/V and V = n/c), `c1V1/n1=c
 `molar-volume` (moles from a gas's volume and the molar volume, or back; gas volumes compared through an equation are `mole-ratio` alone), `excess` (the reactant in excess and how much is left), `back-titration` (the excess titrated and the amount that reacted found by difference),
 `%yield` (incl. a reactant's mass from a yield), `%by-mass` (an element's percentage in a compound, a component's percentage of a sample, and a solution's percentage by mass), `ppm` (incl. mg per kg or per litre converted),
 `empirical-formula` (from masses, percentages or combustion products), `Rf`
-Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in Advanced Higher Chemistry
 Most of the parts the reports find challenging are standard tasks (statements from the specification, practical

@@ -27,13 +27,11 @@ from 2026-27; it had no paper in 2022 and 2023. Its one 60-mark paper is answere
 - `BUILD.testing` — Construction and testing (Testing: multimeter scales and ranges, logic probes, continuity testers; Construction practice: soldering safety, prototype board, stripboard and PCB, cable types, colour coding and numbering of bundled wiring)
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the relationships of the National 5 Electronics data sheet (plus a few for methods). Tag every relationship
-the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
+Codes are the relationships of the National 5 Electronics data sheet (plus a few for methods).
 
 Electricity: `V=IR`, `Rs=R1+R2`, `1/Rp=1/R1+1/R2`, `P=I²R`
 Voltage dividers: `V2=R2Vs/(R1+R2)`
 Signals: `f=1/T`
-Use `[]` for parts answered without a relationship.
 
 ## Challenging — in National 5 Electronics
 Most candidates manage: naming components and functions, a resistor's colour code, tolerance and range, a truth table

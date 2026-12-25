@@ -114,17 +114,15 @@ potentials, copolymers, alkynes, ethers, thiols, aldehydes and ketones, cracking
 acid from examples): a part on one of these is on the course when the question gives what it needs.
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the relationships of the data booklet's page 3, "Relationships for National 5 Chemistry" (all six), plus a
-few methods every calculation of a kind uses. Tag every relationship the candidate must *use* (not ones merely
-mentioned). Use the code strings exactly. A mole calculation done by proportion of gram formula masses is still the
-code `n=m/GFM` with `mole-ratio`; a gram formula mass alone (the mass of one mole) is `n=m/GFM`. A titration's
-concentration or volume is `c1V1/n1=c2V2/n2`, or `n=cV` with `mole-ratio` when the question asks for the moles first.
+Codes are the relationships of the data booklet's page 3, "Relationships for National 5 Chemistry" (all six), plus a few
+methods every calculation of a kind uses. A mole calculation done by proportion of gram formula masses is still the code
+`n=m/GFM` with `mole-ratio`; a gram formula mass alone (the mass of one mole) is `n=m/GFM`. A titration's concentration
+or volume is `c1V1/n1=c2V2/n2`, or `n=cV` with `mole-ratio` when the question asks for the moles first.
 
 Chemical changes and structure: `average-rate` (incl. a quantity or a time from a given rate), `n=m/GFM` (incl. m = n × GFM), `n=cV` (incl. c = n/V and V = n/c),
 `c1V1/n1=c2V2/n2` (a titration's concentration or volume through the mole ratio in one step), `mole-ratio` (amounts from a balanced equation or an ion-electron equation's mole ratio), `%by-mass`
 Nature's chemistry: `Eh=cmΔT` (incl. Eh, c, m or ΔT found)
 Chemistry in society: `half-life` (a half-life from a graph or data; the time, the number of half-lives and the fraction or percentage remaining or decayed)
-Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in National 5 Chemistry
 Most of the parts the reports find challenging are standard tasks (definitions, formulae and equations, practical work,

@@ -268,6 +268,26 @@ def lines(objs):
     return out
 
 
+def tick_lines(piece):
+    """lines() of a tick-box question (Higher Photography's), which prints no letters: each option under the letter the
+    export's `ticks` give its box, a table's row by its key"""
+    ticks, rest, options = piece["ticks"], [], {t["key"]: [] for t in piece["ticks"]}
+    inside = lambda box, x, y: box[0] - 2 <= x <= box[0] + box[2] and box[1] - 2 <= y <= box[1] + box[3]
+    at = lambda x, y: next((t["key"] for t in ticks if inside(t["box"], x, y)), None)
+    for o in piece["objects"]:
+        x, y = o.get("x", 0), o.get("y", 0)
+        if o["t"] == "group" and any(inside(t["at"], x + 2, y + 2) for t in ticks):
+            continue                                       # (the boxes themselves)
+        if o["t"] == "table":
+            tops = [y + sum(o["rows"][:r]) for r in range(len(o["rows"]))]
+            rest.append({**o, "rowkeys": [at(ticks[0]["box"][0], top + h / 2) or "" for top, h in zip(tops, o["rows"])]})
+        else:
+            key = at(x, y)
+            (options[key] if key else rest).append(o)
+    lettered = any(any(o.get("rowkeys", [])) for o in rest)
+    return lines(rest) + ([] if lettered else [f"{k} " + (" ".join(lines(on)) or "[a drawing]") for k, on in options.items()])
+
+
 def units(e):
     """a question's marked parts: [(label, marks)]"""
     if e["type"] == "mcq" or not e["parts"]:
@@ -350,7 +370,8 @@ def question_text(e, q):
         out += ["SUPPLEMENTARY SHEETS (printed apart from the question, as drawings and layouts)"] + supp_text(e) + [""]
     for key in sorted(k for k in q["pieces"] if k.startswith("source:")):   # (the sources it names: History's)
         out += [f"SOURCE {key.split(':', 1)[1]}"] + lines(q["pieces"][key].get("objects", [])) + [""]
-    out += lines(q["pieces"].get("stem", {}).get("objects", []))
+    stem = q["pieces"].get("stem", {})
+    out += tick_lines(stem) if stem.get("ticks") else lines(stem.get("objects", []))
     for p in q.get("parts", []):
         head = printed(p["label"]) + (f" [{p['marks']} mark{'s' if p['marks'] != 1 else ''}]" if p.get("marks") else "")
         out.append(" ".join([head] + lines(q["pieces"].get(p["label"], {}).get("objects", []))))

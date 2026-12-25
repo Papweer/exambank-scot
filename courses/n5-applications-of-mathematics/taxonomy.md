@@ -73,17 +73,16 @@ papers were longer, 45 and 65 marks. The 2021 papers are the year's assessment r
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper. A part uses a formula when the candidate
-must take it from the list for the part's marks, as its marking instructions use it: a circumference or a volume
-worked, the theorem of Pythagoras applied, a standard deviation calculated, a gradient found. Not a formula given in
-the question, and not a result the list leaves out (areas of rectangles and triangles, speed, percentages): a part
-needing only those has none. Use the code strings exactly.
+must take it from the list for the part's marks, as its marking instructions use it: a circumference or a volume worked,
+the theorem of Pythagoras applied, a standard deviation calculated, a gradient found. Not a formula given in the
+question, and not a result the list leaves out (areas of rectangles and triangles, speed, percentages): a part needing
+only those has none.
 
 Circles: `circumference-of-circle`, `area-of-circle`
 Pythagoras: `theorem-of-pythagoras`
 Volumes: `volume-of-cylinder`, `volume-of-prism`, `volume-of-cone`, `volume-of-sphere`
 Statistics: `standard-deviation` (either form)
 Gradient: `gradient`
-A part needing none of these has an empty list.
 
 ## Challenging — in National 5 Applications of Mathematics
 The reports from 2022 name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a

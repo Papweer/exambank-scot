@@ -59,8 +59,7 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.data` — Graphs and tables (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship or drawing a conclusion from data, a mean of repeated readings)
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the relationships from the National 5 Physics relationships sheet (plus a few for methods). Tag every
-relationship the candidate must *use* (not ones merely mentioned). Use the code strings exactly.
+Codes are the relationships from the National 5 Physics relationships sheet (plus a few for methods).
 
 Dynamics: `d=vt` (incl. d = v̄t, s = vt, s = v̄t: speed, velocity, distance, displacement and time; a light-year in metres; a wave's speed over a distance; a projectile's horizontal motion),
 `a=(v-u)/t` (incl. a projectile's vertical velocity, v = u + at), `F=ma`, `W=mg`, `Ew=Fd` (incl. W = Fd), `Ep=mgh`, `Ek=½mv²`,
@@ -70,7 +69,6 @@ Electricity: `Q=It`, `V=IR`, `V2=R2Vs/(R1+R2)` (potential divider), `V1/V2=R1/R2
 Properties of matter: `Eh=cmΔT`, `Eh=ml`, `p=F/A`, `p1V1=p2V2`, `p1/T1=p2/T2`, `V1/T1=V2/T2`, `pV/T=constant`, `kelvin` (a temperature in degrees Celsius made kelvin, or back)
 Waves: `f=N/t`, `v=fλ`, `T=1/f`
 Radiation: `A=N/t`, `D=E/m`, `H=Dwr`, `Ḣ=H/t`, `half-life` (a half-life from a graph or data, or what remains after a number of half-lives)
-Use `[]` for pure recall/explanation questions.
 
 ## Challenging — in National 5 Physics
 On the papers the reports cover part by part (2022–2025), about half the written parts are challenging and about a

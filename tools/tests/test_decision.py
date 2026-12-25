@@ -55,6 +55,49 @@ def test_a_question_with_too_many_asks_is_split_by_its_parts(physics, monkeypatc
     assert decision._split(physics, QID, check) == [check[:1], check[1:]]
 
 
+def test_a_question_under_one_unit_is_offered_only_its_topics(physics, monkeypatch):
+    monkeypatch.setattr(classify, "context_unit", lambda e: ("Electricity", "ELEC"))
+    _, qs, _ = decision.questions(physics, QID, {})
+    assert {t.split(".")[0] for t in qs["p0_topic"]["criteria"]} - {"OFF"} == {"ELEC", "SKILLS"}
+    more, keys = decision.secondary_questions(physics, QID, [("a", "ELEC.emf", False)])
+    assert {t.split(".")[0] for _, _, t in keys.values()} - {"OFF"} == {"ELEC"} and "ELEC.emf" not in {k[2] for k in keys.values()}
+    assert all("main topic `ELEC.emf`" in q["instructions"] for q in more.values())
+
+
+def test_an_alternative_is_not_asked_whether_it_depends_on_the_other(physics, monkeypatch):
+    labels = ["A.i", "A.ii", "B.i", "B.ii"]
+    entry = {"id": QID, "parts": [{"label": l, "parent": None, "marks": 2} for l in labels]}
+    monkeypatch.setattr(decision, "_by_id", lambda: {QID: entry})
+    monkeypatch.setattr(classify, "units", lambda e: [(l, 2) for l in labels])
+    _, _, keys = decision.questions(physics, QID, {})
+    assert [(l, o) for l, f, o in keys.values() if f == "depends_on"] == [("A.ii", "A.i"), ("B.ii", "B.i")]
+
+
+def test_material_is_asked_only_of_a_question_that_has_some(physics, monkeypatch):
+    monkeypatch.setattr(classify, "MATERIALS", True)
+    for pieces, asked in (({"stem": {}}, False), ({"stem": {}, "source:case": {}}, True)):
+        monkeypatch.setattr(decision, "_load_q", lambda qid: {"pieces": pieces})
+        _, qs, _ = decision.questions(physics, QID, {})
+        assert ("p0_material" in qs) == asked
+
+
+def test_a_code_with_no_formula_of_its_own_shows_the_printed_one(monkeypatch):
+    listed = "Notes on `sine-rule`, kept.\n\nTriangles: `sine-rule`, `A=πr²`, `cosine-rule` (either form), `moments`"
+    monkeypatch.setattr(classify, "section", lambda text, heading: listed)
+    monkeypatch.setattr(decision_prompt.taxonomy, "relationships", lambda: {
+        "sine-rule": {"tex": "a/b"}, "A=πr²": {"tex": "c"}, "cosine-rule": {"tex": "d"}, "moments": {"text": "Moments balance"}})
+    assert decision_prompt._relationships().endswith(
+        "Notes on `sine-rule`, kept.\n\nTriangles: `sine-rule` ($a/b$), `A=πr²`, `cosine-rule` (either form), `moments` (Moments balance)")
+
+
+def test_a_tick_box_question_has_its_options_lettered():
+    text = lambda y, s: {"t": "text", "x": 55, "y": y, "paras": [{"runs": [{"s": s}]}]}
+    box = lambda y: {"t": "group", "role": "figure", "x": 20.6, "y": y, "w": 24, "h": 24, "children": []}
+    tick = lambda key, y: {"key": key, "at": [21.6, y + 1, 22, 22], "box": [21.6, y + 1, 90, 22]}
+    piece = {"ticks": [tick("A", 25), tick("B", 56)], "objects": [text(0, "Which?"), box(25), text(31, "ISO"), box(56), text(61, "EV")]}
+    assert classify.tick_lines(piece) == ["Which?", "A ISO", "B EV"]
+
+
 def test_a_label_list_in_another_order_is_no_change():
     assert decision_eval.same_label(["V=IR", "P=IV"], ["P=IV", "V=IR"]) and not decision_eval.same_label(["V=IR"], [])
     assert decision_eval.same_label("recall", "recall") and not decision_eval.same_label(None, "recall")

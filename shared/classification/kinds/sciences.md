@@ -1,5 +1,10 @@
 # Kinds of task: the sciences (Physics, Chemistry, Biology)
 
+A written answer ("Write notes on …", "Describe …", "Discuss …") is `recall` when its marks are for points the course
+teaches, however many there are, and `explanation` when they're for reasons, effects or comparisons. A reason the course
+teaches is still a reason, so "Explain why …" is `explanation` even for one mark, unless it's about how practical work is
+done (`experimental`). `open` is only for an answer marked as a whole.
+
 - `open` — an open-ended question, marked on the understanding shown as a whole ("Using your knowledge of …, comment
   on …")
 - `experimental` — how practical work is done and its readings treated: a method, its apparatus, why a step is done, what

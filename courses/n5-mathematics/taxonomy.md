@@ -77,18 +77,17 @@ content. The 2020 papers were never sat, and the 2021 papers are the year's asse
 - `STAT.best_fit` — Line of best fit (A linear model from data (the equation of a best-fitting line on a scattergraph, and an estimate of y from x))
 
 ## Relationships (`formulas`) — which relationships a question needs
-Codes are the formulae of the formulae list printed on page 2 of every paper since 2014. A part uses a formula when
-the candidate must take it from the list for the part's marks, as its marking instructions use it: the quadratic
-formula substituted into, the sine or cosine rule applied, a volume worked from the list's formula. Not one merely
-mentioned in the question or given in it, and not a result the list leaves out (the area and circumference of a
-circle, Pythagoras' theorem, the volume of a prism or cylinder, arc length and sector area, the gradient formula, the
-laws of indices): a part needing only those has none. Use the code strings exactly.
+Codes are the formulae of the formulae list printed on page 2 of every paper since 2014. A part uses a formula when the
+candidate must take it from the list for the part's marks, as its marking instructions use it: the quadratic formula
+substituted into, the sine or cosine rule applied, a volume worked from the list's formula. Not one merely mentioned in
+the question or given in it, and not a result the list leaves out (the area and circumference of a circle, Pythagoras'
+theorem, the volume of a prism or cylinder, arc length and sector area, the gradient formula, the laws of indices): a
+part needing only those has none.
 
 Quadratic formula: `quadratic-formula`
 Trigonometry: `sine-rule`, `cosine-rule` (either form: a side or an angle), `area-of-triangle`
 Volumes: `volume-of-sphere`, `volume-of-cone`, `volume-of-pyramid`
 Statistics: `standard-deviation` (either form)
-A part needing none of these has an empty list.
 
 ## Challenging — in National 5 Mathematics
 The reports from 2022 name nearly every question by the skill it tests and define "most" (over 70%), "many" (50–69%),
