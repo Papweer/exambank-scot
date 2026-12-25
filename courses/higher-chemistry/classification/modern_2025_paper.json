@@ -267,12 +267,17 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "on_course": "yes",
@@ -542,14 +547,16 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques",
-     "SKILLS.data"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1384,7 +1391,7 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "SKILLS.experimental",
+    "topic": "CIS.rates",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1394,7 +1401,8 @@
     "given": "",
     "challenging": false,
     "fixed": [
-     "challenging"
+     "challenging",
+     "topic"
     ]
    },
    {

@@ -892,7 +892,7 @@
    {
     "label": "c.ii",
     "marks": 5,
-    "topic": "WDD.css",
+    "topic": "WDD.html",
     "skills": [],
     "kind": "trace",
     "relationships": [],
@@ -900,7 +900,11 @@
     "given": "",
     "challenging": false,
     "secondary_topics": [
-     "WDD.html"
+     "WDD.css"
+    ],
+    "fixed": [
+     "secondary_topics",
+     "topic"
     ]
    }
   ],

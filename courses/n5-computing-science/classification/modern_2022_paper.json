@@ -675,7 +675,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "WDD.testing",
+    "topic": "WDD.wireframes",
     "skills": [],
     "kind": "testing",
     "relationships": [],
@@ -862,7 +862,7 @@
     "marks": 1,
     "topic": "WDD.analysis",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -241,11 +241,16 @@
     "label": "b",
     "marks": 6,
     "topic": "OFF.trade",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "q": 10,

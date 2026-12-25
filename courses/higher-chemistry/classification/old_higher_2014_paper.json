@@ -890,28 +890,32 @@
     "marks": 1,
     "topic": "CIS.rates",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.techniques"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.apparatus"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",

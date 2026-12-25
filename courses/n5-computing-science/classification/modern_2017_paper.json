@@ -564,7 +564,7 @@
     "marks": 1,
     "topic": "WDD.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -862,7 +862,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "WDD.testing",
+    "topic": "WDD.wireframes",
     "skills": [],
     "kind": "testing",
     "relationships": [],

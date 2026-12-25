@@ -498,7 +498,7 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [],
-    "kind": "experimental",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -720,9 +720,7 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "%yield",
-     "n=m/GFM",
-     "mole-ratio"
+     "%yield"
     ],
     "depends_on": [
      "c.ii.A"
@@ -1227,8 +1225,7 @@
     "marks": 3,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques",
-     "SKILLS.apparatus"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],

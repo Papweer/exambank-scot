@@ -338,7 +338,6 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "integrator",
      "inverting"
     ],
     "depends_on": [

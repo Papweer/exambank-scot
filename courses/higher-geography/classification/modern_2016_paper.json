@@ -7,9 +7,7 @@
     "label": "q",
     "marks": 5,
     "topic": "PHY.atmosphere",
-    "skills": [
-     "SKILLS.map"
-    ],
+    "skills": [],
     "kind": "source",
     "relationships": [],
     "depends_on": [],

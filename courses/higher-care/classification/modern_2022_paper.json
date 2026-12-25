@@ -178,7 +178,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "VALUES.environment",
+    "topic": "VALUES.standards",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -188,10 +188,9 @@
     "given": "",
     "fixed": [
      "depends_on",
-     "given"
-    ],
-    "secondary_topics": [
-     "VALUES.standards"
+     "given",
+     "secondary_topics",
+     "topic"
     ]
    }
   ],

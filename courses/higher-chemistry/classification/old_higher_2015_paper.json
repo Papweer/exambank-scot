@@ -1294,8 +1294,7 @@
     "marks": 1,
     "topic": "NC.oxidation",
     "skills": [
-     "SKILLS.techniques",
-     "SKILLS.experimental"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],

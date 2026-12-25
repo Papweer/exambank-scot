@@ -140,7 +140,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V1/V2=R1/R2",
      "comparator"
     ],
     "depends_on": [],

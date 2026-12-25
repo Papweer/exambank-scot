@@ -71,16 +71,19 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
-  "on_course": "yes",
+  "on_course": "no",
   "course_note": "Part q tests precipitation reactions and the solubility of salts from the data booklet table (excess silver ions left in the filtrate). The current Higher Chemistry specification does not list this content."
  },
  {
@@ -833,7 +836,6 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "mole-ratio",
      "n=m/GFM"
     ],
     "depends_on": [],
@@ -1384,14 +1386,16 @@
     "marks": 1,
     "topic": "CIS.enthalpy",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.apparatus"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "c",

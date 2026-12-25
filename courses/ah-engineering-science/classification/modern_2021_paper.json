@@ -333,8 +333,7 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "summing",
-     "inverting"
+     "summing"
     ],
     "depends_on": [
      "d"

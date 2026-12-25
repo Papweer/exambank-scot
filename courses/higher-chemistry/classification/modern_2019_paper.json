@@ -587,7 +587,8 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -596,6 +597,9 @@
     "challenging": false,
     "secondary_topics": [
      "CIS.rates"
+    ],
+    "fixed": [
+     "skills"
     ]
    },
    {
@@ -728,15 +732,19 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "CCS.bonding",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
     "fixed": [
-     "kind"
+     "kind",
+     "skills",
+     "topic"
     ]
    }
   ],
@@ -826,12 +834,17 @@
     "label": "b.ii.B",
     "marks": 1,
     "topic": "CIS.chromatography",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "c",
@@ -1338,11 +1351,14 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b.ii",

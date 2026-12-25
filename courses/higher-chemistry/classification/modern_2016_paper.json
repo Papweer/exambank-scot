@@ -425,14 +425,16 @@
     "marks": 1,
     "topic": "CIS.volumetric",
     "skills": [
-     "SKILLS.techniques",
-     "SKILLS.experimental"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "on_course": "yes",
@@ -447,7 +449,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CIS.energy_distribution",
+    "topic": "CIS.rates",
     "skills": [],
     "kind": "recall",
     "relationships": [],

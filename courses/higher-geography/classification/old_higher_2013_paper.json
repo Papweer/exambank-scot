@@ -184,11 +184,16 @@
     "label": "a",
     "marks": 8,
     "topic": "HUM.population",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -355,11 +360,16 @@
     "label": "a",
     "marks": 9,
     "topic": "GLO.river_basin",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -413,11 +423,16 @@
     "label": "a",
     "marks": 14,
     "topic": "HUM.urban",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "source",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -563,10 +578,13 @@
     "marks": 17,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.iii",

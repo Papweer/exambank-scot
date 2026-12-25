@@ -835,14 +835,16 @@
     "marks": 1,
     "topic": "CIS.chromatography",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.data"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b.i",
@@ -1477,13 +1479,14 @@
      "SKILLS.techniques",
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true,
     "fixed": [
-     "challenging"
+     "challenging",
+     "kind"
     ]
    },
    {
@@ -1520,11 +1523,14 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "on_course": "yes",

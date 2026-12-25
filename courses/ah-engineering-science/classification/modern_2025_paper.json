@@ -452,8 +452,7 @@
     "kind": "calculation",
     "relationships": [
      "M/I=σ/y=E/R",
-     "M=Fx",
-     "Ixx=BD³/12"
+     "M=Fx"
     ],
     "depends_on": [
      "a"

@@ -29,16 +29,19 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.bonding",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic"
+    ]
    }
   ],
-  "on_course": "yes",
+  "on_course": "no",
   "course_note": "The question asks which pair of solutions gives a precipitate, which needs recall of solubility of salts (precipitation reactions). The current Higher specification does not list precipitation or solubility rules, so the content is off the course."
  },
  {
@@ -1490,7 +1493,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "CIS.enthalpy",
-    "skills": [],
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -1498,6 +1503,7 @@
     "challenging": false,
     "fixed": [
      "kind",
+     "skills",
      "topic"
     ]
    },

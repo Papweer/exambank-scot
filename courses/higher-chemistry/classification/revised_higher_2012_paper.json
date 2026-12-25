@@ -1114,7 +1114,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "CIS.chromatography",
     "skills": [
      "SKILLS.data"
     ],
@@ -1123,8 +1123,9 @@
     "depends_on": [],
     "given": "",
     "challenging": false,
-    "secondary_topics": [
-     "CIS.chromatography"
+    "fixed": [
+     "secondary_topics",
+     "topic"
     ]
    },
    {

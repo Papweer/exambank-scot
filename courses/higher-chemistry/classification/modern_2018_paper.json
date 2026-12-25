@@ -607,11 +607,14 @@
      "SKILLS.apparatus",
      "SKILLS.techniques"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.i",
@@ -992,15 +995,17 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "NC.alcohols",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills",
+     "topic"
+    ]
    }
   ],
   "on_course": "yes",

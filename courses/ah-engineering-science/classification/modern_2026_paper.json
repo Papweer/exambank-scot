@@ -206,7 +206,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=Fr"
+     "T=Fr",
+     "moments"
     ],
     "depends_on": [],
     "given": "",

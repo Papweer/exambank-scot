@@ -10,14 +10,16 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques",
-     "SKILLS.apparatus"
+     "SKILLS.techniques"
     ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    }
   ],
   "on_course": "yes",
@@ -362,7 +364,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.rates",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [
      "rate=1/t"
@@ -371,7 +375,8 @@
     "given": "",
     "challenging": false,
     "fixed": [
-     "kind"
+     "kind",
+     "skills"
     ]
    }
   ],
@@ -979,11 +984,14 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "c.ii",
@@ -1464,7 +1472,8 @@
     "marks": 1,
     "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.techniques",
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1472,7 +1481,8 @@
     "given": "",
     "challenging": false,
     "fixed": [
-     "kind"
+     "kind",
+     "skills"
     ]
    },
    {

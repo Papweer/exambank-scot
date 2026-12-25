@@ -215,16 +215,14 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "DESIGN.jewellery",
+    "topic": "DESIGN.product",
     "skills": [],
     "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "secondary_topics": [
-     "DESIGN.product"
-    ],
     "fixed": [
+     "secondary_topics",
      "topic"
     ]
    }

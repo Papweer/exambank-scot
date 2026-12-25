@@ -863,9 +863,7 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "CIS.moles",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "%by-mass"
@@ -874,6 +872,7 @@
     "given": "",
     "challenging": false,
     "fixed": [
+     "skills",
      "topic"
     ]
    },
@@ -1465,13 +1464,16 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [
-     "SKILLS.techniques"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b.i",

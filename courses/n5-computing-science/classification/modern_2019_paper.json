@@ -827,7 +827,7 @@
    {
     "label": "b.ii",
     "marks": 4,
-    "topic": "SDD.loops",
+    "topic": "SDD.design",
     "skills": [],
     "kind": "design",
     "relationships": [],
@@ -835,6 +835,7 @@
     "given": "",
     "challenging": true,
     "secondary_topics": [
+     "SDD.loops",
      "SDD.selection"
     ],
     "fixed": [

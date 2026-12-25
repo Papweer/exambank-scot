@@ -112,8 +112,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR",
-     "hFE=Ic/Ib"
+     "V=IR"
     ],
     "depends_on": [],
     "given": "",
@@ -354,7 +353,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "M=Fx"
+     "M=Fx",
+     "moments"
     ],
     "depends_on": [
      "a"

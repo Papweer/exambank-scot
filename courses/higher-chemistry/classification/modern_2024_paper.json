@@ -1148,7 +1148,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SKILLS.experimental",
+    "topic": "CIS.enthalpy",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1156,7 +1156,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic"
+    ]
    },
    {
     "label": "c.ii",

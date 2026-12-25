@@ -826,14 +826,16 @@
     "marks": 1,
     "topic": "CIS.rates",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.techniques"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b",
@@ -1128,14 +1130,16 @@
     "marks": 1,
     "topic": "OFF.electrolysis",
     "skills": [
-     "SKILLS.techniques",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "skills"
+    ]
    },
    {
     "label": "b.ii",
