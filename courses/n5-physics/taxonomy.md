@@ -55,8 +55,8 @@ almost all in these topics.
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.experimental` — Experimental methods and evaluation (describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, evaluating a procedure, a conclusion or a claim)
-- `SKILLS.data` — Graphs and tables (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship from data, a mean of repeated readings)
+- `SKILLS.experimental` — Experimental methods and evaluation (describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, why readings are repeated, evaluating a procedure or a claim made from it)
+- `SKILLS.data` — Graphs and tables (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship or drawing a conclusion from data, a mean of repeated readings)
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships from the National 5 Physics relationships sheet (plus a few for methods). Tag every

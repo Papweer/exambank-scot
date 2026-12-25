@@ -2,7 +2,7 @@ TOPICS
 
 What a pupil already knows adds no second topic:
 - National 5 Physics: speed, distance and time; the resultant of two vectors; acceleration, and velocity–time graphs with the area under them; weight, W = mg and F = ma; work, energy and power; Ohm's law, series and parallel resistance, a potential divider and electrical power; Q = It; v = fλ and T = 1/f.
-- The mathematics a Higher pupil uses: rearranging, trigonometry in a right-angled triangle, prefixes, significant figures, and reading a graph's gradient or area.
+- The mathematics a Higher pupil uses: rearranging, trigonometry in a right-angled triangle, prefixes, significant figures, and reading a graph's gradient or area. A gradient used to analyse an experiment's results still needs `SKILLS.experimental`.
 
 At the boundaries:
 - A projectile's components are taught in `ODU.gravitation`, and a force's components in `ODU.forces`.
@@ -11,7 +11,7 @@ At the boundaries:
 - A pion's travel time from d = vt in a relativity question has the main topic `ODU.relativity`, and power from the mass lifted each second has `ODU.forces`.
 - A capacitor's charge found inside an internal-resistance calculation needs both `ELEC.emf` and `ELEC.capacitors`.
 
-`SKILLS.uncertainty` is needed when a mark needs an uncertainty found, combined or discussed. `SKILLS.experimental` is needed when a mark needs a method, a design or its evaluation, a graph drawn from results, a line of best fit or its gradient, or a conclusion from results.
+`SKILLS.uncertainty` is needed when a mark's answer is an uncertainty: its size, its type, how it combines with others, which matters most, or that a change makes it smaller. A line that misses the origin, given as the evidence of a systematic uncertainty, is this skill too. `SKILLS.experimental` is needed when a mark's answer is a method, a change to the experiment, a source of error, a graph drawn from results, a line of best fit or its gradient, a value found from that gradient, or a relationship or conclusion shown by results, whatever physics the value or relationship belongs to. The change that reduces an uncertainty is `SKILLS.experimental` alone. A mark needs one of the two: a part needs both only when different marks test them, or when it's an open-ended question about an experiment.
 
 The older papers (Old Higher 2007–2015 and Revised Higher 2012–2015) were set for earlier courses. Still on the current course, though they may look old: vectors, equations of motion, projectiles, momentum, impulse, a.c., capacitors, internal resistance, semiconductors and LEDs, the photoelectric effect, interference, refraction, spectra, irradiance, fission and fusion. A Kelvin conversion inside a stellar temperature question is on the course.
 
@@ -37,7 +37,7 @@ TOPIC LIST
 - `ELEC.capacitors`: C = Q/V, the charge stored by a constant charging current, the energy a capacitor stores as the area under a charge–p.d. graph, and charging and discharging: current and p.d. against time and the effect of R and C.
 - `ELEC.semiconductors`: Band theory (conductors, semiconductors and insulators by their bands, and temperature's effect), doping, p-n junctions, forward and reverse bias, LEDs, photodiodes and solar cells.
 - `SKILLS.uncertainty`: Random, scale-reading and systematic uncertainties, a mean and its random uncertainty, percentage and absolute uncertainties, and which uncertainty matters most.
-- `SKILLS.experimental`: Experimental methods, design and evaluation, analysing results, drawing graphs and lines of best fit, and gradients from them.
+- `SKILLS.experimental`: Experimental methods, design and evaluation, analysing results, drawing graphs and lines of best fit, their gradients and the values found from them, and relationships and conclusions shown by results.
 - `OFF.density_pressure`: Pressure in fluids, upthrust and buoyancy.
 - `OFF.gas_laws`: The gas laws, the kinetic model of a gas, and absolute zero and Kelvin conversions as a topic.
 - `OFF.wheatstone`: Balanced and unbalanced bridges.

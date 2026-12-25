@@ -12,6 +12,8 @@ A calculation set in space (a rocket's acceleration, a weight on Mars, the heat 
 
 A part needs a second topic when it combines two of these, such as a kinetic energy found first and then a stopping force.
 
+How an experiment is done, judged or improved, and why, is `SKILLS.experimental`. What its results show is `SKILLS.data`: a graph, a mean, a relationship or a conclusion. A part needs both only when different marks test them.
+
 TOPIC LIST
 
 - `DYN.vectors`: Vector and scalar quantities, the resultant of two vectors in one dimension or at right angles by scale drawing or calculation, displacement and velocity, distance and speed, average and instantaneous speed and how to measure them.
@@ -37,8 +39,8 @@ TOPIC LIST
 - `RAD.dose`: The dangers of ionising radiation to living cells, absorbed dose D = E/m, equivalent dose H = Dwr and radiation weighting factors, equivalent dose rate Ḣ = H/t, natural and artificial sources, annual dose limits.
 - `RAD.half_life`: Activity A = N/t in becquerels, half-life from a graph or data, measuring half-life.
 - `RAD.fission_fusion`: Nuclear fission and chain reactions, fusion and plasma containment, their use in generating energy.
-- `SKILLS.experimental`: Describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, evaluating a procedure, a conclusion or a claim. An experiment the course names (measuring speed or acceleration, verifying Ohm's law or a gas law, measuring half-life) has its content topic as the main topic, with this skill beside it.
-- `SKILLS.data`: Drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship from data, a mean of repeated readings.
+- `SKILLS.experimental`: Describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, why readings are repeated, evaluating a procedure or a claim made from it. An experiment the course names (measuring speed or acceleration, verifying Ohm's law or a gas law, measuring half-life) has its content topic as the main topic, with this skill beside it.
+- `SKILLS.data`: Drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship or drawing a conclusion from data, a mean of repeated readings.
 
 CHALLENGING
 

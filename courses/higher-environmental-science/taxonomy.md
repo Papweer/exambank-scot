@@ -35,7 +35,7 @@ The 2027 exam's Paper 2 is 80 marks; the content is the same.
 - `SUSTAIN.assessment` — Environmental assessment (Environmental assessment and monitoring (environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims))
 
 ### SKILLS — Skills
-- `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, sampling design, reliability, validity, sources of error, improvements)
+- `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, how a sampling or measuring technique is carried out, sampling design, reliability, validity, sources of error, improvements)
 - `SKILLS.data` — Graphs and tables (Handling data: a graph drawn or read, a table, a percentage, a ratio, a mean or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a source in the case study's booklet, a map, a diagram for what it shows)
 - `SKILLS.decision` — Making and justifying a decision (the case study's decision-making question, drawing on its sources and the candidate's knowledge)
 

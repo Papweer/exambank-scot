@@ -10,6 +10,8 @@ The marks decide, not the context: a sampling technique in a question about an i
 
 A part answered from the case study's source booklet needs `SKILLS.data`, with its content topic as the main topic when a mark needs the course's content.
 
+`SKILLS.method` is needed beside `LIVING.investigating` when a mark is for how a technique is carried out, or for judging or improving it: a variable, its reliability or validity, a source of error. Naming a technique, a piece of equipment or a term doesn't need it.
+
 TOPIC LIST
 
 - `LIVING.investigating`: Definitions, biodiversity in an aquatic and a terrestrial ecosystem, quantitative techniques for sampling plants and animals, measuring abiotic factors, their limitations and sources of error, abiotic factors and the distribution of organisms, paired-statement keys.
@@ -25,7 +27,7 @@ TOPIC LIST
 - `SUSTAIN.water`: A growing population's impacts on water, issues arising from water use, water conservation in homes, agriculture and industry, SEPA's role in monitoring and enforcement.
 - `SUSTAIN.energy`: A growing population's impacts, the enhanced greenhouse effect, renewable and non-renewable sources and the issues they raise, reducing greenhouse gas emissions in transport and industry, the impacts of climate change.
 - `SUSTAIN.waste`: Growth in waste, reduce, reuse and recycle, local authorities' approaches, SEPA's role in waste management.
-- `SKILLS.method`: Aims, hypotheses, variables, apparatus, reliability, validity, sources of error, improvements.
+- `SKILLS.method`: Aims, hypotheses, variables, how a sampling or measuring technique is carried out, reliability, validity, sources of error, improvements.
 - `SKILLS.data`: Handling data: a graph drawn or read, a table, a percentage, a ratio, an average or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a case study's source booklet, a map, a diagram or a flowchart for what it shows.
 - `SKILLS.decision`: A case study's recommendation, an option chosen with its reasons. The main topic only when the marks are for the choice and its reasons drawn from the sources.
 

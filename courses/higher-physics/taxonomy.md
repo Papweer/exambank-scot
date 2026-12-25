@@ -38,7 +38,7 @@ and its topic too only when it has no content of its own. A question's unit is t
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (random/scale-reading/systematic, mean, percentage uncertainty, combining)
-- `SKILLS.experimental` — Experimental skills (Experimental design / evaluation / data analysis / graph-drawing)
+- `SKILLS.experimental` — Experimental skills (Experimental design / evaluation / data analysis / graph-drawing / values from a gradient / relationships and conclusions shown by results)
 
 ### OFF — Old course topics
 Not on the current course: its earlier courses' content.

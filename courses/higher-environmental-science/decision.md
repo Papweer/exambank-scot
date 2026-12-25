@@ -12,6 +12,8 @@ What a pupil already knows from National 5 Environmental Science adds no second 
 
 A part answered from Paper 1's source booklet needs `SKILLS.data`, with its content topic as the main topic when a mark needs the course's content. Only the final decision-making question has `SKILLS.decision` as its main topic.
 
+`SKILLS.method` is needed beside `LIVING.investigating` when a mark is for how a technique is carried out, or for judging or improving it: a variable, its reliability or validity, a source of error. Naming a technique, a piece of equipment or a term doesn't need it.
+
 TOPIC LIST
 
 - `LIVING.investigating`: Assessing biodiversity, species and genetic diversity, sampling plants and animals, random and systematic methods, measuring abiotic factors, biotic indices, keys, the apparatus and techniques of the course.
@@ -28,7 +30,7 @@ TOPIC LIST
 - `SUSTAIN.waste`: Life cycle analysis, waste generation, the waste hierarchy, the impact of waste on the environment, a linear or circular economy, recycling models, anaerobic digestion, landfill.
 - `SUSTAIN.climate`: Anthropogenic greenhouse gases and their sources, the impacts of global warming and climate change, minimising them: adaptation, mitigation, carbon sequestration and credits.
 - `SUSTAIN.assessment`: Environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims.
-- `SKILLS.method`: Aims, hypotheses, variables, sampling design, reliability, validity, sources of error, improvements.
+- `SKILLS.method`: Aims, hypotheses, variables, how a sampling or measuring technique is carried out, sampling design, reliability, validity, sources of error, improvements.
 - `SKILLS.data`: Handling data: a graph drawn or read, a table, a percentage, a ratio, a mean or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a source in the case study's booklet, a map, a diagram for what it shows.
 - `SKILLS.decision`: The case study's decision-making question, drawing on its sources and the candidate's knowledge.
 - `OFF.other`: Content the first Higher course (2016–2018) had that belongs to none of the areas above, such as agricultural and fisheries policy, the EU's role, geological conservation, tides and the Moon, and urban and rural population change. A term or an example that fits one of those areas has that topic instead.

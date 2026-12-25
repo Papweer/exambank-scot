@@ -34,7 +34,7 @@ removed. The 2027 exam is 90 marks; the content is the same.
 - `SUSTAIN.waste` — Waste management (growth in waste, reduce, reuse and recycle, local authorities' approaches, SEPA's role in waste management)
 
 ### SKILLS — Skills
-- `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, apparatus, reliability, validity, sources of error, improvements)
+- `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, how a sampling or measuring technique is carried out, reliability, validity, sources of error, improvements)
 - `SKILLS.data` — Graphs and tables (Handling data: a graph drawn or read, a table, a percentage, a ratio, an average or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a case study's source booklet, a map, a diagram or a flowchart for what it shows)
 - `SKILLS.decision` — Making and justifying a decision (a case study's recommendation, an option chosen with its reasons)
 
