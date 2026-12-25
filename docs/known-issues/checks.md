@@ -8,8 +8,9 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
   3 in 34, minus to plus 0 in 66, a letter 50 in 89. Ink is explained by anything nearby, and a misreading changes
   the tree and the LaTeX together. A narrow reason does catch a glyph printed as a script and set on its line. Wants an identity
   check glyph by glyph.
-- The papers' `/Formula` alt text is the only truth set for formulas, and it is unused. It reaches 388 of 44,036 formulas, none
-  in a scheme.
+- The papers' `/Formula` alt text is the only truth set for formulas, and it is unused. It covers few formulas,
+  most of them on AH Mathematics of Mechanics and AH Physics papers, and hardly any in schemes (Higher Engineering Science
+  2025 has some).
 - The maths check compares the tree with itself, so structural misreadings show only as maths-place.
 - A side with no review reason can still be wrong. Left: a ruled answer box lost; a header rule not under its titles; a margin
   rule inside a region; a scheme question starting under a rule short of its first column; a line taken as answer space (a
@@ -39,9 +40,15 @@ Stage 6 of the converter ([../converter/6_checks.md](../converter/6_checks.md#pi
 - A patched text's letters are paired with its print's one for one, so a letter taken out fails every word after it:
   AH History 2024 Q26, Q44 and Q61, whose scheme prints "Evidence" after an "E" its cell clips to a sliver.
 - A hidden line counts: revised Higher Biology 2013 Q8's clipped hatching counts at full length.
+- A label that opens with its question's number loses that digit before `slots` compares it (`unnumbered` in
+  `compare/edges.ts`), so a scheme numbered by sense unit fails on right labels: in the Latin translations' Question 1,
+  "1." reads as "." and "10" to "19" as "0" to "9" (AH Latin 2023 Paper 2).
+- `slots` flags a label the scheme misprints where the site shows the right one: old AH Chemistry 2015 Q1 (b)(ii), printed
+  "i".
+- `slots` leaves out marks printed several to a line, so the question's total looks wrong: old AH Mathematics of Mechanics
+  2009 Paper 2 Q6's "2,3" and "4", old AH Mathematics 2009 Q12's "1,1".
+- `foreign` takes a quarter of a year for a question's number: "(Q4 2019)" in AH Modern Studies 2022 Q24.
 
 ## Verdicts
 
-- Not every flagged side is judged, and each course's review is by hand. 2,974 side verdicts stand in 59 courses; every side
-  flagged malformed has one.
-- A verdict without a digest holds for the review server but is "unknown" to `verdicts.ts`.
+- Not every flagged side is judged, and each course's review is by hand. Every side flagged malformed has a verdict.
