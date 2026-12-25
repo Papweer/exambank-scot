@@ -32,7 +32,7 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 | `… decision.py show ID… [--prompt F] [--no-topic]` | The Pass 1 request for those questions, not sent: ask counts and a few asks |
 | `… decision.py run NAME [--all] [--unlabelled] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2] [--no-topic]` | Runs Pass 1 and automatic Pass 2 across sampled questions (or every kept question with `--all`, or only those missing `on_course`, `topic` or `kind` with `--unlabelled`), packed up to N questions, 1,000 asks and (on free runs) 44,000 estimated input tokens per request; answers in `NAME.json` |
 | `… decision.py report NAME [--against OTHER] [--challenging-threshold T]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, probability calibration bands, best F1 threshold, and token cost; differences in `NAME.md` |
-| `… decision.py escalate NAME [--out FILE] [--challenging-threshold T]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, high-confidence `fixed` conflicts and low-confidence calls |
+| `… decision.py escalate NAME [--out FILE]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, high-confidence `fixed` conflicts (excluding `challenging`) and low-confidence calls |
 | `… decision.py diff NAME [--challenging-threshold T]` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
 | `… decision.py apply NAME [--write] [--challenging-threshold T]` | Dry-run without `--write`; with `--write`, records the run in `runs.json` and updates non-`fixed` fields in `*_paper.json` |
 
@@ -152,17 +152,20 @@ part does, otherwise `yes`.
   split exists). For relationships it also counts the codes in both, only in Decision 2's answers and only in the
   current labels.
 - Per-course challenging threshold: `course.json` can set `"challenging_threshold"` (default `0.50`), and
-  `--challenging-threshold T` overrides it on `report`, `escalate`, `diff` and `apply` without re-calling the API.
-  `apply --write` writes the thresholded boolean into `*_paper.json` while keeping raw `challenging_p` in `runs.json`.
+  `--challenging-threshold T` overrides it on `report`, `diff` and `apply` without re-calling the API.
+  `apply --write` writes the thresholded boolean into `*_paper.json` and raw `challenging_p` into `runs.json` only where
+  a part doesn't already have a `challenging` label.
 - `escalate` collects parts needing text generation or review into `<name>-escalate.json`: missing or rejected
   `given` sentences (`given_p < 0.70`), disagreements at `>= 0.90` with
-  existing `fixed` labels, and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
+  existing `fixed` labels (excluding `challenging`), and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
 - On Modern Languages (`family: "languages"`), `report`, `escalate`, `diff` and `apply` resolve one topic per reading
   text by summing per-part `topic_probs` across the text (Paper 1 questions sharing a `source:case` piece at Higher and
   Advanced Higher; each question on its own at National 5 and on Paper 2/3 writing) and assigning the winning topic to
   every part in the text. `escalate` flags text-level `low_confidence` when the winning topic's share of summed
   probabilities is below `0.50` (`TEXT_TOPIC_CONFIDENCE`). The raw per-part probabilities stay unchanged in `<name>.json`.
-- `diff` and `apply --write` protect every field listed in `fixed`, write `topic`, optional `secondary_topics`,
-  `skills`, `kind`, `relationships`, `depends_on`, `material` and `challenging` into `*_paper.json` (deriving `on_course` from the resulting part main topics, omitting empty
-  `secondary_topics` and never adding `OFF.*` secondary topics), and store full Decision 2 answers (including raw
-  probabilities) in `classification/runs.json`.
+- `diff` and `apply --write` protect every field listed in `fixed`, leave existing `challenging` labels untouched in
+  both `*_paper.json` and `runs.json`, write `topic`, optional `secondary_topics`,
+  `skills`, `kind`, `relationships`, `depends_on`, `material` and (for parts without one) `challenging` into
+  `*_paper.json` (deriving `on_course` from the resulting part main topics, omitting empty `secondary_topics` and never
+  adding `OFF.*` secondary topics), and store Decision 2 answers (including raw probabilities) in
+  `classification/runs.json`.

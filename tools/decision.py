@@ -10,7 +10,7 @@ Answers, samples and reports live in courses/<course>/classification/decision/.
   … decision.py show ID… [--prompt F] [--no-topic]
   … decision.py run NAME [--all] [--unlabelled] [--batch N] [--prompt F] [--only ID…] [--paid] [--per-minute T] [--no-pass2] [--no-topic]
   … decision.py report NAME [--against OTHER] [--challenging-threshold T]
-  … decision.py escalate NAME [--out FILE] [--challenging-threshold T]
+  … decision.py escalate NAME [--out FILE]
   … decision.py diff NAME [--challenging-threshold T]
   … decision.py apply NAME [--write] [--challenging-threshold T]
 """
@@ -405,7 +405,8 @@ def main():
     for name in ("report", "escalate", "diff", "apply"):
         s = sub.add_parser(name)
         s.add_argument("name")
-        s.add_argument("--challenging-threshold", type=float, default=None, help="override challenging_p cutoff (default course.json or 0.5)")
+        if name != "escalate":
+            s.add_argument("--challenging-threshold", type=float, default=None, help="override challenging_p cutoff (default course.json or 0.5)")
         if name == "report":
             s.add_argument("--against", help="another run, compared part by part")
         elif name == "escalate":

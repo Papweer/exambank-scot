@@ -407,7 +407,7 @@ def against(got, base, name, ev):
 def escalate(args):
     """Stage 3 escalation manifest: items needing text generation or human review"""
     got, text_stats = _load_resolved(args.name)
-    thr, cur_map = challenging_threshold(args), load_current_map()
+    cur_map = load_current_map()
     items = {"needs_given": [], "fixed_conflict": [], "low_confidence": []}
     for qid, rec in sorted(got.items()):
         cur = cur_map.get(qid) or {}
@@ -433,8 +433,8 @@ def escalate(args):
             elif "given_p" in p and p["given_p"] < 0.70:
                 items["needs_given"].append({"part": key, "depends_on": p.get("depends_on", []),
                                              "given_p": p["given_p"], "given": cp.get("given"), "reason": "low given confidence"})
-            proposed = proposed_part(p, thr)
-            for f in ("topic", "kind", "relationships", "material", "challenging"):
+            proposed = proposed_part(p)
+            for f in ("topic", "kind", "relationships", "material"):
                 if f in cp.get("fixed", []) and f in proposed and not same_label(proposed[f], cp.get(f)):
                     if (prob := _field_prob(p, f, proposed[f], cp.get(f))) >= 0.90:
                         items["fixed_conflict"].append({"part": key, "field": f, "fixed": cp.get(f),
@@ -477,6 +477,8 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                 q, p_fixed = theirs[p["label"]], set(p.get("fixed", []))
                 raw_prop = proposed_part(q, thr)
                 prop = dict(raw_prop)
+                if p.get("challenging") is not None:
+                    prop.pop("challenging", None)
                 eff_topic = p.get("topic") if "topic" in p_fixed else prop.get("topic", p.get("topic"))
                 if "secondary_topics" in prop:
                     prop["secondary_topics"] = [] if (eff_topic and eff_topic.startswith("OFF.")) else [
@@ -504,7 +506,14 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                     if not p.get("depends_on"):
                         p["given"] = ""
                     key = f"{qid}:{p['label']}"
-                    stored = {**st["parts"].get(key, {}), **q, **raw_prop}
+                    prev = st["parts"].get(key, {})
+                    stored = {**prev, **q, **raw_prop}
+                    if prev.get("challenging") is not None:
+                        stored["challenging"] = prev["challenging"]
+                        if "challenging_p" in prev:
+                            stored["challenging_p"] = prev["challenging_p"]
+                        else:
+                            stored.pop("challenging_p", None)
                     for k in ("material", "secondary_topics"):
                         if k in raw_prop and not raw_prop[k]:
                             stored.pop(k, None)
