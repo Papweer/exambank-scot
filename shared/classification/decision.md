@@ -10,7 +10,7 @@ A marked part is what the marking instructions give marks to. A multiple-choice 
 
 TOPICS
 
-A part's main topic is the topic from TOPIC LIST whose content its marks test. The marks decide, not the setting. Every part has one, even when its marks need only what an earlier level taught, arithmetic or information the question gives: it's the topic the part is about.
+A part's main topic is the topic from TOPIC LIST whose content its marks test. The marks decide, not the setting: when TOPIC LIST puts what the marks need under one topic and the question is set in another, the main topic is the first. Every part has one. When its marks need only what no topic lists (an earlier level's content, arithmetic, information the question gives), it's the topic the part is about.
 
 Each piece of content belongs to the one topic TOPIC LIST puts it under. A tool taught inside the main topic adds no topic, even when another topic also uses it.
 
@@ -29,15 +29,15 @@ The `OFF` topics are content the current course doesn't teach. A part has one as
 
 DEPENDS ON
 
-A part depends on an earlier part when it can't be answered or understood without it:
+A part depends on an earlier part when it can't be answered or understood without it, or when that part's result helps in any method that would earn its marks:
 
-- it uses that part's result: a value or a conclusion that part asked the candidate to find, or the value a "show that" part states. A part that says "hence" does this. A part doesn't when the stem or its own text gives the same thing;
+- it uses that part's result: a value or a conclusion that part asked the candidate to find, or the value a "show that" part states. One method that uses it is enough, even when another doesn't: a pupil who takes that method would have to work the earlier part out again. A part that says "hence" does this. A part doesn't when the stem or its own text gives the same thing;
 - it needs something printed only inside that part: a program, an equation, a diagram, the reaction it describes;
 - it asks about that part's working or answer ("the calculation in (b)(ii)", "the feature you named in (a)");
 - its words point back to that part, so a pupil given this part alone wouldn't know what they mean: "what this tells us", "the identified stages", "one of these principles", "the other two sectors", "in the same way". It depends on that part even when each candidate answers that part differently, and even when its own marks need only knowledge;
 - it needs what that part asked the candidate to add to a diagram, graph or table.
 
-A part doesn't depend on one it only shares the stem, its sources or its setting with, or when its words point to the stem or a source ("the disease" or "this migration", when the stem has the candidate choose it). It depends only on the parts it uses or points back to itself: when (c) uses (b)'s result and (b) used (a)'s, (c) depends on (b) alone.
+A part doesn't depend on one it only shares the stem, its sources or its setting with, or when its words point to the stem or a source ("the disease" or "this migration", when the stem has the candidate choose it). It depends only on the parts it uses or points back to itself: when (c) uses (b)'s result, (b) used (a)'s, and no method for (c) uses (a)'s directly, (c) depends on (b) alone.
 
 When a paper leaves out the parts a part depends on, it prints a sentence in their place: the given. The given states each result the part needs, with the value or conclusion from the marking instructions' answer to that part (or the value a "show that" part states) and its unit, written as the paper writes it. A part that needs the candidate's own graph or drawing, or their own answer where the earlier part has no one answer, has no given.
 
