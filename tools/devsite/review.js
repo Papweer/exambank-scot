@@ -216,10 +216,10 @@ async function load(id) {
   const nameOf = s => s.replace(/-/g, " ");
   $("course").textContent = nameOf(id);
   course.id = id;
-  const [review, about, profile, index, tax, runs, reports] = await Promise.all([
+  const [review, about, profile, index, tax, reports] = await Promise.all([
     json(`/api/questions/${id}`, null), json(`/courses/${id}/course.json`, {}),
     json(`/site/data/${id}/profile.json`, {}), json(`/site/data/${id}/index.json`, []), json(`/site/data/${id}/taxonomy.json`, {}),
-    json(`/courses/${id}/classification/runs.json`, {}), json(`/courses/${id}/course_reports.json`, {}), ready]);
+    json(`/courses/${id}/course_reports.json`, {}), ready]);
   if (!review) {
     report(`${id} has no review list yet: node pipeline/run/cli.ts convert --course ${id}`);
     showCourses(id);
@@ -230,7 +230,7 @@ async function load(id) {
   const notes = Object.fromEntries(labelled.flatMap(([k, qs]) => qs.map(q => [`${k}_p${q.part}_q${q.q}`, q.course_note])));
   const first = it => (hasChanged(it) ? 0 : 1);          // (sides changed since their verdict first)
   course.items = review.items.sort((a, b) => first(a) - first(b) || (natural(a.id) < natural(b.id) ? -1 : 1));
-  Object.assign(course, { verdicts: review.verdicts, tax, reports, notes, answers: runs.parts ?? {}, series: profile.series ?? [], index: Object.fromEntries(index.map(e => [e.id, e])) });
+  Object.assign(course, { verdicts: review.verdicts, tax, reports, notes, series: profile.series ?? [], index: Object.fromEntries(index.map(e => [e.id, e])) });
   pref("review-course", id);
   $("course").textContent = about.name ?? nameOf(id);
   document.title = `Review: ${$("course").textContent}`;

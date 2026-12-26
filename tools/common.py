@@ -31,7 +31,7 @@ if COURSE:
     COURSE_DIR = os.path.join(ROOT, "courses", COURSE)       # course.json, taxonomy.md and the *_overrides.json fixes too
     PAPERS_DIR = os.path.join(COURSE_DIR, "papers")
     INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-scheme / parts indexes
-    CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>.json per paper; runs.json the model's answers
+    CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>_paper.json per paper
     EXPORT_DIR = os.path.join(COURSE_DIR, "pipeline", "export", "q")  # the pipeline's development export (cli.ts convert)
     with open(os.path.join(COURSE_DIR, "course.json")) as _fh:
         CONFIG = json.load(_fh)

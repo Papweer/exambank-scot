@@ -395,7 +395,7 @@ A side judged or opened stays listed until the filters change.
 | Status | To look at (default), All, No verdict, Changed, OK, Wrong |
 | Checks | Malformed, Failing |
 | All, Paper, Scheme, Labels | The side |
-| Labels | With Labels: the model unsure; challenging, unlike the reports; no labels yet |
+| Labels | With Labels: challenging, unlike the reports; no labels yet |
 | Series, Re-set, Search | One series; re-set questions; words in id or label |
 
 Labels are judged apart: they count in no tally.
@@ -426,7 +426,7 @@ earlier note greyed.
 | `g` | Glyphs tab or back |
 | `?` | These keys |
 
-**Labels** shows the labels beside the original, with the model's reasons and doubts and the reports' results. A wrong
+**Labels** shows the labels beside the original, with the reports' results. A wrong
 label is fixed in the classification file.
 
 **Glyphs** shows `tools/glyph_compare.py`'s comparisons ([../fonts.md](../fonts.md)). **Outlines** shows characters

@@ -1,6 +1,5 @@
 """Sampling, evaluation, escalation and applying for Gemini Decision 2 (docs/courses/decision.md)."""
 from collections import Counter
-from datetime import datetime, timezone
 import glob, json, os, random, re, sys
 
 from common import (COURSE, CLASSIFICATION_DIR, CONFIG,
@@ -159,7 +158,7 @@ def _load_resolved(name):
 
 
 def proposed_part(q, thr=0.5):
-    """Map a Decision 2 part answer to canonical *_paper.json / runs.json fields."""
+    """Map a Decision 2 part answer to *_paper.json's fields."""
     main, topics = q.get("topic"), q.get("topics", [])
     skills = [t for t in topics if t.startswith("SKILLS.")]
     if main and main.startswith("SKILLS.") and main not in skills:
@@ -224,7 +223,7 @@ def _best_challenging_threshold(rows):
     return best, _challenging_metrics(rows, best)
 
 
-def _score_question(qid, e, a, ev, raw, fresh, thr, agree, wrong, rows, multi, leaks, ch, rels):
+def _score_question(qid, e, a, ev, fresh, thr, agree, wrong, rows, multi, leaks, ch, rels):
     theirs, diffs = {p["label"]: p for p in a["parts"]}, []
     if e.get("on_course"):
         agree["on_course", a["on_course"] == e["on_course"]] += 1
@@ -276,8 +275,7 @@ def _score_question(qid, e, a, ev, raw, fresh, thr, agree, wrong, rows, multi, l
             diffs.append(f"- {p['label']} depends on {q['depends_on']} but has no given")
         if "challenging" in q and key in ev:
             hard, group = ev[key], "fresh" if qid in fresh else "first sample"
-            for who, v in (("Decision 2", challenging_at(q, thr)), ("current labels", p.get("challenging")),
-                           ("earlier model", raw.get(key, {}).get("challenging"))):
+            for who, v in (("Decision 2", challenging_at(q, thr)), ("current labels", p.get("challenging"))):
                 ch.setdefault(who, Counter())[v == hard] += 1
                 ch.setdefault(f"{who}, {group}", Counter())[v == hard] += 1
             rows.append((q["challenging_p"], hard, key, qid in fresh, p.get("kind")))
@@ -298,9 +296,7 @@ def _print_challenging(rows, ch, thr):
         print(f"  Decision 2 ({cal_label} @0.50): {_challenging_metrics(cal_rows, 0.5)}")
     best_thr, best_summary = _best_challenging_threshold(cal_rows)
     print(f"  best F1 ({cal_label} @{best_thr:.2f}):   {best_summary}")
-    for who in ("current labels", "earlier model"):
-        if who in ch:
-            print(f"  {who:24} {ch[who][True]}/{ch[who][True] + ch[who][False]}")
+    print(f"  {'current labels':24} {ch['current labels'][True]}/{sum(ch['current labels'].values())}")
     print(f"Decision 2's challenging calibration ({cal_label}, actually challenging / total):")
     for lo, hi in ((0.0, 0.1), (0.1, 0.3), (0.3, 0.5), (0.5, 0.7), (0.7, 0.9), (0.9, 1.01)):
         if band := [r for r in cal_rows if lo <= r[0] < hi]:
@@ -328,12 +324,12 @@ def report(args):
     got, _ = _load_resolved(args.name)
     thr, cur_map = challenging_threshold(args), load_current_map()
     fresh = set(load_json(SAMPLE, {}).get("fresh", []))
-    ev, raw = evidence(), load_json(os.path.join(CLASSIFICATION_DIR, "runs.json"), {"parts": {}})["parts"]
+    ev = evidence()
     agree, wrong, rows, multi, leaks, ch, rels = Counter(), [], [], [], [], {}, Counter()
     lines = [f"# {CONFIG['name']}, Decision 2, {args.name}", ""]
     for qid, rec in sorted(got.items()):
         if e := cur_map.get(qid):
-            if diffs := _score_question(qid, e, rec["answer"], ev, raw, fresh, thr, agree, wrong, rows, multi, leaks, ch, rels):
+            if diffs := _score_question(qid, e, rec["answer"], ev, fresh, thr, agree, wrong, rows, multi, leaks, ch, rels):
                 lines += [f"**{qid}**", *diffs, ""]
     if rows:
         lines += ["## Challenging against the reports and statistics", "",
@@ -465,13 +461,11 @@ def escalate(args):
     print(out_path)
 
 
-def diff_and_apply(name, model, write=False, thr=0.5):
+def diff_and_apply(name, write=False, thr=0.5):
     got, _ = _load_resolved(name)
     choices = _load_choices(name, got)
     kept = {e["id"] for e in catalogue()}
     changes, blocked, leaks, conflicts, other_topics_count = Counter(), Counter(), [], [], 0
-    runs_path = os.path.join(CLASSIFICATION_DIR, "runs.json")
-    st = load_json(runs_path, {"parts": {}, "runs": []}) if write else None
 
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
         paper, entries, dirty = os.path.basename(path)[:-len(".json")], json.load(open(path)), False
@@ -520,19 +514,6 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                         p.setdefault(k, default)
                     if not p.get("depends_on"):
                         p["given"] = ""
-                    key = f"{qid}:{p['label']}"
-                    prev = st["parts"].get(key, {})
-                    stored = {**prev, **q, **raw_prop}
-                    if prev.get("challenging") is not None:
-                        stored["challenging"] = prev["challenging"]
-                        if "challenging_p" in prev:
-                            stored["challenging_p"] = prev["challenging_p"]
-                        else:
-                            stored.pop("challenging_p", None)
-                    for k in ("material", "secondary_topics"):
-                        if k in raw_prop and not raw_prop[k]:
-                            stored.pop(k, None)
-                    st["parts"][key] = stored
             target_oc = _effective_on_course(e, theirs, chosen)
             if target_oc != e.get("on_course"):
                 if "on_course" in q_fixed:
@@ -545,20 +526,8 @@ def diff_and_apply(name, model, write=False, thr=0.5):
                     if write:
                         e["on_course"], dirty = target_oc, True
                         e.setdefault("course_note", "")
-            if write:
-                model_oc = derive_on_course([(theirs.get(p["label"], {}).get("topic"), p["marks"]) for p in e["parts"]])
-                st["parts"][qid] = {**st["parts"].get(qid, {}), "on_course": model_oc}
         if write and dirty:
             save_json(path, entries)
-
-    if write:
-        st["runs"].append({
-            "batch": f"decision-{name}", "when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "model": model, "prompt": next(iter(got.values())).get("prompt"), "questions": sorted(got),
-            "answers": {qid: rec["answer"] for qid, rec in sorted(got.items())},
-            **({"challenging_threshold": thr} if thr != 0.5 else {}),
-        })
-        save_json(runs_path, st)
 
     mode = "APPLIED" if write else "DRY RUN"
     print(f"{COURSE} {name} [{mode}{f', challenging>={thr:.2f}' if thr != 0.5 else ''}]: "
@@ -575,4 +544,4 @@ def diff_and_apply(name, model, write=False, thr=0.5):
         for c in conflicts[:15]:
             print(f"    {c}")
     if not write:
-        print("Run `decision.py apply NAME --write` to write non-fixed changes into runs.json and *_paper.json.")
+        print("Run `decision.py apply NAME --write` to write non-fixed changes into *_paper.json.")

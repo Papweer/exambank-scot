@@ -84,7 +84,7 @@ Committed outputs: `courses/<c>/index/<paper>.json`, the classification facts th
 (`classification/<paper>_paper.json`), and the site's dataset `site/data/<c>/` (`cli.ts export-site`).
 
 The converter is not the only reader of its outputs. The Python classification tools read the index files
-(`tools/common.py`'s loaders, `tools/check.py`) and the development export (`tools/classify.py` builds each prompt's
+(`tools/common.py`'s loaders, `tools/check.py`) and the development export (`tools/classify.py` builds each question's
 text from `export/q/<id>.json`; `tools/answer_space.py` reads another course's export), so a change to either format
 is followed there too ([2_index.md](2_index.md#pitfalls), [5_assembly.md](5_assembly.md#pitfalls)).
 
@@ -133,7 +133,7 @@ Details: [run_and_tools.md](run_and_tools.md).
 | 3 | `node pipeline/run/cli.ts convert --course C` | Runs the per-question stages: the export, the checks, the reports and the review list | [run_and_tools.md](run_and_tools.md#convert-and-census) |
 | 4 | `node pipeline/run/cli.ts compare --course C` | Draws each question whose export or comparison code changed with the site's core and compares it with its print | [6_checks.md](6_checks.md#the-comparison) |
 | 5 | `node pipeline/run/cli.ts serve` | The review page at `http://127.0.0.1:8770/` | [6_checks.md](6_checks.md#the-review-page) |
-| 6 | `.venv/bin/python tools/classify.py …` and the other classification tools | The labels | [../courses/classification.md](../courses/classification.md) |
+| 6 | `.venv/bin/python tools/decision.py …` and the other classification tools | The labels | [../courses/classification.md](../courses/classification.md) |
 | 7 | `node pipeline/run/cli.ts export-site --course C` | Writes `site/data/<course>/` and `site/data/courses.json` | [5_assembly.md](5_assembly.md) |
 | 8 | `.venv/bin/python site/build.py`, then `npm test` and `node pipeline/tools/fontcheck.ts` | The site built, tested, and checked clean of the papers' fonts | [../site/overview.md](../site/overview.md) |
 

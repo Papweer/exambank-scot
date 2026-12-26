@@ -135,7 +135,6 @@ body.no-marks .conv .miss { display: none; }           /* (the text under them s
 .labels .part { border-top: 1px solid var(--line); padding-top: 8px; display: grid; grid-template-columns: 90px 1fr; gap: 3px 10px; }
 .labels .part > .lab { grid-row: span 9; font-weight: 600; }
 .labels .field { color: var(--muted); font-size: 12px; margin-right: 4px; }
-.labels .why { color: var(--muted); font-size: 12px; margin: 1px 0 3px; }
 .labels .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600; }
 .labels .tag.hard { background: #fbe4e2; color: var(--bad); }
 .labels .tag.easy { background: #eceff3; color: var(--muted); }

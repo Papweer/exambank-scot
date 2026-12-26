@@ -34,7 +34,7 @@ The tool takes `COURSE=<course>`, required. It reads the questions from the pipe
 | `… decision.py report NAME [--against OTHER] [--challenging-threshold T]` | Agreement, off-course leaks, challenging confusion matrix (precision, recall, F1, always-no baseline) split by first/fresh, probability calibration bands, best F1 threshold, and token cost; differences in `NAME.md` |
 | `… decision.py escalate NAME [--out FILE]` | Writes the Stage 3 escalation manifest (`NAME-escalate.json`): missing/rejected givens, high-confidence `fixed` conflicts (excluding `challenging`) and low-confidence calls |
 | `… decision.py diff NAME [--challenging-threshold T]` | Dry-run summary of what `apply` would change in `*_paper.json`, what `fixed` keeps and any off-course leaks |
-| `… decision.py apply NAME [--write] [--challenging-threshold T]` | Dry-run without `--write`; with `--write`, records the run in `runs.json` and updates non-`fixed` fields in `*_paper.json` |
+| `… decision.py apply NAME [--write] [--challenging-threshold T]` | Dry-run without `--write`; with `--write`, updates non-`fixed` fields in `*_paper.json` |
 
 The first sample takes, from each paper that `course.json` `reports_by_part` lists, N questions of each question paper
 (4 by default) where some part has evidence, plus older questions (8 off the course and 7 on it by default). On
@@ -161,8 +161,7 @@ part does, otherwise `yes`.
   current labels.
 - Per-course challenging threshold: `course.json` can set `"challenging_threshold"` (default `0.50`), and
   `--challenging-threshold T` overrides it on `report`, `diff` and `apply` without re-calling the API.
-  `apply --write` writes the thresholded boolean into `*_paper.json` and raw `challenging_p` into `runs.json` only where
-  a part doesn't already have a `challenging` label.
+  `apply --write` writes the thresholded boolean into `*_paper.json` only where a part doesn't already have a `challenging` label.
 - `escalate` collects parts needing text generation or review into `<name>-escalate.json`: missing or rejected
   `given` sentences (`given_p < 0.70`), disagreements at `>= 0.90` with
   existing `fixed` labels (excluding `challenging`), and low-confidence calls (`< 0.70` on `topic` or `material`, or `0.30–0.70` on `OFF.*`).
@@ -174,9 +173,8 @@ part does, otherwise `yes`.
 - `<name>-choices.json`, beside the run, holds labels chosen by hand: `{"<question id>:<part label>": {field: value}}`.
   `diff` and `apply` take a chosen value over Decision 2's and over `fixed`, and `apply --write` adds the field to the
   part's `fixed` where the two differ. They stop when a part isn't in the run.
-- `diff` and `apply --write` protect every other field listed in `fixed`, leave existing `challenging` labels untouched in
-  both `*_paper.json` and `runs.json`, write `topic`, optional `secondary_topics`,
+- `diff` and `apply --write` protect every other field listed in `fixed`, leave existing `challenging` labels
+  untouched, and write `topic`, optional `secondary_topics`,
   `skills`, `kind`, `relationships`, `depends_on`, `material` and (for parts without one) `challenging` into
   `*_paper.json` (deriving `on_course` from the resulting part main topics, omitting empty `secondary_topics` and never
-  adding `OFF.*` secondary topics), and store Decision 2 answers (including raw probabilities) in
-  `classification/runs.json`.
+  adding `OFF.*` secondary topics). The raw probabilities stay in `<name>.json`.

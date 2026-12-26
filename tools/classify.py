@@ -1,57 +1,26 @@
-"""The classification's recorded model answers (docs/courses/classification.md): for each marked part its topic and
-skills, kind, relationships, the parts it depends on and what is given when they are left out, and
-challenging or not (unless the course leaves it out: course.json "unlabelled", as History does); for the question
-whether it is on the course. The definitions: shared/classification/fields.md (every course), the subject family's
-kinds (shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
-(courses/<course>/taxonomy.md: Topics, Relationships, Challenging).
+"""A question as plain text for a model, and its challenging labels against how candidates did
+(docs/courses/classification.md).
 
-  python tools/classify.py prompt [ids…] [--papers P…] [--all] [--force] [--review [--lean]] --out DIR
-                                  DIR/instructions.md (the definitions and the task), DIR/schema.json (the answer's form)
-                                  and DIR/q/<id>.txt (each question as text with its marking instructions; --review: its
-                                  current labels and what check.py finds wrong with them, to keep or correct, --lean
-                                  leaving challenging as it stands): the questions not labelled nor
-                                  answered in every part, unless --force
-  python tools/classify.py select [--sample F]   the questions a review reads, the course's: an older series' papers,
-                                  those not on the course, both copies of a repeat whose labels disagree, a fixed share
-                                  of the rest
-  python tools/classify.py offcheck [--batch B]   a review's partial and no calls whose rarer words the whole
-                                  specification prints (its support notes too): the calls to read
-  python tools/classify.py report [--papers P…]   what the newest answers say: each paper's shares, the labels judged
-                                  wrong on the review page, the course reports they disagree with, the free checks
-                                  (relationships in the marking instructions, given values in the answers they come
-                                  from)
-  python tools/classify.py merge   the newest answers into classification/<paper>.json
-  python tools/classify.py challenging [--apply] [--set KEY=yes|no …] [--keep KEY …]   the merged challenging labels
-                                  against what the course reports say of each part (below); --apply sets those the
-                                  reports settle, --set and --keep decide the doubtful ones
+  COURSE=<course> .venv/bin/python tools/classify.py challenging [--apply] [--stats] [--set KEY=yes|no …] [--keep KEY …]
 
-Answers: courses/<course>/classification/runs.json {"parts": {"<id>:<label>": part fields, "<id>": question fields},
-"runs": [{batch, when, model, effort, prompt, questions, usage, answers}]}: "parts" holds the latest answers, a run's
-record all of its own. A question's labels judged wrong on the review page ("question": "<id>:labels",
-tools/devsite/review.html) are listed by report, to fix in the classification file (the fields listed in the question's
-or part's "fixed"). A multiple-choice question, or a written one not split into parts, is one part labelled "q". The
-questions are the pipeline's development export (courses/<course>/pipeline/export/q/: run `node pipeline/run/cli.ts
-convert` first), listed as the site lists them (common.catalogue: the classification files, the index files' parts and
-supplementary sheets, the identical copies merged).
+question_text() builds the text from the pipeline's development export (courses/<course>/pipeline/export/q/: run
+`node pipeline/run/cli.ts convert` first). decision.py sends it to Gemini Decision 2.
 
-Challenging is checked against how candidates did: first the item statistics after the schemes (item_stats.json, by
+`challenging` checks the labels first against the item statistics after the schemes (item_stats.json, by
 tools/itemstats.py: the share of candidates right, or of the marks gained, the part challenging under 50%), then the
 part-by-part reports' results (course_reports.json, by tools/reports.py: the part challenging when most of its years
-say "some" or "a few") and the prose reports read by hand (reports/prose.json). `challenging` lists every merged label
-they contradict: settled when the reports speak of the part by itself and agree with each other (--apply sets those,
-adding "challenging" to the part's "fixed"), doubtful when the comment's heading covered more than the part, its years
-split evenly, or the two kinds of report disagree (decided by hand: --set KEY=yes|no, or --keep KEY, which records the
-label as it stands in "fixed"). Labels already in "fixed" and the open-ended questions' (challenging always) are left
-as they are.
+say "some" or "a few") and the prose reports read by hand (reports/prose.json). It lists every label they contradict:
+settled when the reports speak of the part by itself and agree with each other (--apply sets those, adding
+"challenging" to the part's "fixed"), doubtful when the comment's heading covered more than the part, its years split
+evenly, or the two kinds of report disagree (decided by hand: --set KEY=yes|no, or --keep KEY, which records the label
+as it stands in "fixed"). Labels already in "fixed" and the open-ended questions' (challenging always) are left as they
+are.
 """
-import argparse, glob, hashlib, json, os, re, sys
+import argparse, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series, question_id, load_json, save_json, load_supplements, \
-    catalogue, load_question, load_paper_index, stamp_pattern
+from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, series, question_id, load_json, save_json, load_supplements, \
+    load_paper_index, stamp_pattern
 import taxonomy
-
-STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")
-SHARED = os.path.join(ROOT, "shared", "classification")
 
 
 def reported_hard(results):
@@ -73,136 +42,8 @@ def section(text, heading):
     return m.group(1).strip() if m else ""
 
 
-def vocabulary():
-    """the codes a part's answer may use: topics, kinds, relationships"""
-    return sorted(taxonomy.load()["topics"]), taxonomy.kinds()[0], sorted(taxonomy.formula_codes())
-
-
-# the labels the course leaves out (course.json "unlabelled": History's challenging), each with its sure and why: not
-# asked for, not merged, not reported
-UNLABELLED = set(CONFIG.get("unlabelled", []))
+UNLABELLED = set(CONFIG.get("unlabelled", []))         # (the labels the course leaves out: History's challenging)
 MATERIALS = bool(CONFIG.get("materials"))              # (course.json: its questions draw on case studies, articles, booklets)
-CHALLENGING = {"challenging", "challenging_sure", "challenging_why"}   # (a lean review leaves them)
-DROPPED = CHALLENGING if "challenging" in UNLABELLED else set()
-
-
-def schema(review=False, lean=False):
-    """the answer's form; a course without skills topics or relationships (Computing Science has no relationships
-    sheet) is asked for neither, and its answers take them empty; one leaving challenging out is not
-    asked for it; a review says what it changed (review_note)"""
-    topics, kind_codes, codes = vocabulary()
-    skills = [t for t in topics if t.startswith("SKILLS.")]
-    part = {"label": {"type": "string"}, "topic": {"type": "string", "enum": topics},
-            **({"skills": {"type": "array", "items": {"type": "string", "enum": skills}}} if skills else {}),
-            "kind": {"type": "string", "enum": kind_codes},
-            **({"relationships": {"type": "array", "items": {"type": "string", "enum": codes}}} if codes else {}),
-            "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
-            "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
-    part = {k: v for k, v in part.items() if k not in DROPPED and not (lean and k in CHALLENGING)}
-    if MATERIALS:
-        part["material"] = {"type": "string", "enum": ["yes", "no", "none"]}
-    off = any(t.startswith("OFF.") for t in topics)      # (no off-the-course code: every question on it, fields.md; History's)
-    question = {"on_course": {"type": "string", "enum": ["yes", "partial", "no"] if off else ["yes"]}, "course_note": {"type": "string"},
-                **({"review_note": {"type": "string"}} if review else {})}
-    return {"type": "object", "additionalProperties": False, "required": [*question, "parts"],
-            "properties": {**question, "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
-                                                                            "required": list(part), "properties": part}}}}
-
-
-def system(lean=False):
-    """the instructions; for a lean review (prompt --review --lean), without challenging, which it leaves as it
-    stands"""
-    hard = not lean and "challenging" not in UNLABELLED
-    fields = open(os.path.join(SHARED, "fields.md")).read()
-    vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
-                           for k, v in taxonomy.relationships().items())
-    name = CONFIG["name"]
-    _, _, codes = vocabulary()
-    skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
-    rels = f"""Relationships:
-
-{section(vocab, "Relationships")}
-
-The relationships as the course's relationships sheet prints them:
-{printed_as}
-
-""" if codes else ""                                    # (none: Computing Science)
-    answer = ("topic: one code; skills: the skills codes it also tests (none: an empty list); kind: one code; "
-              if skills else "topic: one code; kind: one code;" + (" " if codes else "")) \
-        + ("relationships: the codes the part uses (none: an empty list);" if codes else "")
-    if not codes:                                        # (the fields' section on relationships, which it has none of)
-        fields = re.sub(r"\n## Relationships\n.*?(?=\n## )", "", fields, flags=re.S)
-    for on, h in ((hard, "Challenging"), (MATERIALS, "Material")):
-        if not on:                                       # (and those on what the course is not asked)
-            fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
-    if not hard:
-        fields = fields.replace(" Challenging stays the parts' own: the site finds a question by its parts and shows which match.", "") \
-            .replace(" what challenging looks like in it,", "")
-    answers = ([ANSWER_CHALLENGING] if hard else []) + ([ANSWER_MATERIAL] if MATERIALS else [])
-    spec_path = os.path.join(COURSE_DIR, "reference", "course_spec.txt")   # (the current specification's assessed content:
-    spec = open(spec_path).read().strip() if os.path.exists(spec_path) else ""   #  what on_course is judged against)
-    spec = f"""The current course specification's skills, knowledge and understanding for the course assessment, as the \
-SQA prints it (what on_course and the off-the-course codes are judged against: content it does not list is off the course, \
-content it lists is on it, whatever the paper's age):
-
-{spec}
-
-""" if spec else ""
-    head = f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
-bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
-{"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out{", whether it is challenging" if hard else ""}; \
-for the whole question whether it is on the current course. Teachers filter \
-by these to choose questions and balance a paper, so judge each as an experienced {name} teacher and marker who knows \
-the course, its past papers and the SQA's course reports would.
-
-THE FIELDS (every course of the bank)
-
-{fields.split(chr(10), 1)[1].strip()}
-
-KINDS OF TASK ({CONFIG["family"]})
-
-{taxonomy.kinds()[1]}
-
-THIS COURSE: {name}
-
-Topics:
-
-{section(vocab, "Topics")}
-
-{rels}{spec}{f"Challenging in {name}:{chr(10) * 2}{section(vocab, 'Challenging')}{chr(10) * 2}" if hard else ""}THE QUESTION
-
-You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
-marks; formulas are LaTeX between $ signs, a diagram is shown by its labels in [brackets], a table row by row, and \
-multiple-choice options by their letters. Its marking instructions follow, part by part: the expected answer, the \
-working that earns each mark and what else is accepted. Read them to see what each part really requires ({"which relationships, " if codes else ""}how many steps, what reasoning, what earns each mark). The question's paper and course version are \
-given at the top.
-
-How to judge:
-- Work out what a candidate actually has to do for each part's marks, step by step, using the marking instructions.
-- {"Topic, kind and relationships follow from what the marks are for; the marking instructions' working shows the relationships used." if codes else "Topic and kind follow from what the marks are for."}
-- A part depends on an earlier one when it needs that part's result (a "show that" part's value included) or asks \
-about that part's working; its given states what it needs as the paper would, with the value from the marking \
-instructions' answer to that part.
-{JUDGE_CHALLENGING if hard else ""}- Judge each marked part given what the parts before it have set up.
-- On the course: judge the whole question against the current course (the topics' off-the-course codes, and what is \
-still on the course).
-
-"""
-    return head + f"""Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
-for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
-- {answer}
-- depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
-stating those results (empty when it depends on none){";" + chr(10) + (";" + chr(10)).join(answers) if answers else ""}."""
-
-
-ANSWER_MATERIAL = "material: yes or no (none: the question has no material)"
-# (system's lines on challenging, left out with it)
-JUDGE_CHALLENGING = """- Challenging: find the part's kind of task in the course's lists; it is challenging when it is one of the \
-challenging kinds or its marks turn on one of the traps named, otherwise not.
-"""
-ANSWER_CHALLENGING = """- challenging: true or false; challenging_sure: false when the definitions leave it borderline, otherwise true; \
-challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it"""
 
 
 # ---------- the question as plain text ----------
@@ -397,227 +238,7 @@ def current(qid):
     return next((e for e in load_json(path, []) if e["part"] == int(part) and e["q"] == int(q)), None) if os.path.exists(path) else None
 
 
-def finding(e):
-    """what tools/check.py finds wrong with a question's on_course against its parts' topics, as a contradiction to
-    resolve, or "" (the review's guard against restating a label)"""
-    topics = vocabulary()[0]
-    has_off = any(t.startswith("OFF.") for t in topics)
-    got = [p for p in e["parts"] if "topic" in p]
-    off = [p["topic"].startswith("OFF.") for p in got]
-    marked = [o for p, o in zip(got, off) if p["marks"] > 0]
-    on = e.get("on_course", "yes")
-    if on in ("no", "partial") and not has_off:
-        return f"It is labelled {on}, but this course has no off-the-course codes: every question of it is on the course."
-    if on == "no" and got and not all(off):
-        return (f"It is labelled no, but part(s) {', '.join(p['label'] for p, o in zip(got, off) if not o)} have topics on the "
-                "course: decide whether the question is yes, partial or no, and give every part its topic accordingly.")
-    if on == "partial" and len(marked) == 1:
-        return "It is labelled partial, but it has one marked part: a question of one marked part is yes or no. Decide which."
-    if on == "partial" and got and all(marked):
-        return "It is labelled partial, but every marked part has an off-the-course topic: decide whether it is no, or which parts are on the course."
-    if on == "partial" and got and not any(marked):
-        return ("It is labelled partial, but no marked part has an off-the-course topic: give the parts the note calls off "
-                "the course their off-the-course code, or answer yes if the whole question is on the course.")
-    return ""
-
-
-def review_text(qid, lean=False):
-    """a question's current labels and the finding against them, for a review (prompt --review; --lean: challenging
-    neither shown nor asked)"""
-    e = current(qid)
-    if e is None:
-        return ""
-    fields = ["on_course", "course_note"]
-    out = ["", "", "THE CURRENT LABELS (from an earlier classification)",
-           "Question: " + "; ".join(f"{f}: {json.dumps(e.get(f, ''), ensure_ascii=False)}" for f in fields)]
-    shown = [f for f in LABELS if not (lean and f in CHALLENGING)]
-    for p in e["parts"]:
-        out.append(f"Part {p['label']}: " + "; ".join(f"{f}: {json.dumps(p[f], ensure_ascii=False)}" for f in shown if f in p))
-    found = finding(e)
-    out += ["", "WHAT IS WRONG WITH THEM: " + found if found else "No contradiction was found in them by rule.",
-            "", "Review every label against the question, its marking instructions and the instructions: keep each one that "
-            "is right and correct each one that is wrong, judging afresh where in doubt. Answer every field as it should stand, "
-            "and in review_note say which labels you changed and why (empty if none)."]
-    return "\n".join(out)
-
-
-# ---------- the prompts ----------
-
-
-def chosen(args, index):
-    if args.all:
-        return index
-    ids = set(args.ids)
-    for paper in args.papers or []:
-        ids |= {e["id"] for e in index if e["source"]["paper"] == paper} or sys.exit(f"no paper {paper}")
-    unknown = ids - {e["id"] for e in index}
-    if unknown:
-        sys.exit(f"not in the dataset: {sorted(unknown)}")
-    return [e for e in index if e["id"] in ids]
-
-
-def prompt(args):
-    """the instructions, the answer's form and each chosen question's text, as files in args.out: those not labelled
-    nor answered in every part, unless forced"""
-    if args.lean and not args.review:
-        sys.exit("--lean is a review's: give --review too")
-    st, done = store(), labelled()
-    todo = [e for e in chosen(args, catalogue()) if args.force or (e["id"] not in done and
-            any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e)))]
-    os.makedirs(os.path.join(args.out, "q"), exist_ok=True)
-    instructions = system(args.lean)
-    with open(os.path.join(args.out, "instructions.md"), "w") as fh:
-        fh.write(instructions + "\n")
-    save_json(os.path.join(args.out, "schema.json"), schema(args.review, args.lean))
-    chars = 0
-    for e in todo:
-        text = question_text(e, load_question(e["id"])) + (review_text(e["id"], args.lean) if args.review else "")
-        chars += len(text)
-        with open(os.path.join(args.out, "q", e["id"] + ".txt"), "w") as fh:
-            fh.write(text + "\n")
-    print(f"{len(todo)} questions, {sum(len(units(e)) for e in todo)} parts in {args.out}: their text ~{chars / 3.5:.0f} "
-          f"tokens, the instructions ~{len(instructions) / 3.5:.0f}")
-
-def store():
-    return load_json(STORE, {"parts": {}, "runs": []})
-
-
-def labelled():
-    """the questions whose classification file labels every part already (by a merge, or by hand: those it never asks)"""
-    out = set()
-    for path in glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json")):
-        paper = os.path.basename(path)[:-len(".json")]
-        out |= {question_id(paper, e["part"], e["q"]) for e in json.load(open(path)) if "on_course" in e and all("topic" in p for p in e["parts"])}
-    return out
-
-
-REPEAT = 0.9                        # a question's words (a set) this like another's, same type and marks: a repeat
-SAMPLE = 0.05                       # of the questions left: a review's sample, to see what the rest would yield
-
-
-def select(sample=SAMPLE):
-    """the questions a review asks, the course's: those from an older series' papers (any folder
-    but the current papers'), those not on the course ("partial", "no"), both copies of a repeat whose labels disagree
-    (on_course or a part's topic), and a fixed share of the rest (the same each time: by each id's hash); never one
-    labelled by hand (a question whose parts have no answers), nor one a review has asked (each question once: its
-    answer, held or read) -> [(id, reason)]"""
-    st, entries = store(), catalogue()
-    reviewed = {q for r in st["runs"] if r.get("review") for k in ("answers", "held", "read") for q in r.get(k, {}) if ":" not in q}
-    now = {e["id"]: current(e["id"]) for e in entries}
-    answered = lambda e: all(f"{e['id']}:{l}" in st["parts"] for l, _ in units(e))
-    words = {}
-    for e in entries:
-        paper, part, q = re.match(r"(.+)_p(\d+)_q(\d+)$", e["id"]).groups()
-        x = next((x for x in load_paper_index(paper)["questions"] if x["part"] == int(part) and x["q"] == int(q)), {})
-        words[e["id"]] = set(re.findall(r"[a-z0-9]+", x.get("text", "").lower()))
-    labels = lambda qid: (now[qid].get("on_course"), tuple(p.get("topic") for p in now[qid]["parts"]))
-    out = {}
-    for e in entries:
-        if not answered(e) or now[e["id"]] is None:
-            continue
-        if not e["id"].startswith("modern_"):
-            out[e["id"]] = "older series"
-        elif now[e["id"]].get("on_course", "yes") != "yes":
-            out[e["id"]] = "not yes"
-    ids = [e for e in entries if answered(e) and now[e["id"]] is not None]
-    for i, a in enumerate(ids):                         # (repeats whose labels disagree: both copies)
-        for b in ids[i + 1:]:
-            wa, wb = words[a["id"]], words[b["id"]]
-            if a["type"] != b["type"] or a["marks"] != b["marks"] or not wa or len(wa & wb) / len(wa | wb) < REPEAT:
-                continue
-            if labels(a["id"]) != labels(b["id"]):
-                for e in (a, b):
-                    out.setdefault(e["id"], "repeat, labels differ")
-    for e in ids:
-        if e["id"] not in out and int(hashlib.sha1(e["id"].encode()).hexdigest()[:8], 16) / 0xffffffff < sample:
-            out[e["id"]] = "sample"
-    return sorted((q, why) for q, why in out.items() if q not in reviewed)
-
-
-def offcheck(batch=None):
-    """a review's off-the-course calls against the whole specification (reference/course_spec.pdf, its support notes too):
-    each question it answered partial or no, the rarer words of its note (one to three times in the specification) that
-    the specification prints, where (key areas or only the support notes) -> [(id, on_course, note, [(word, where)])],
-    the calls to read by hand"""
-    import subprocess
-    pdf = os.path.join(COURSE_DIR, "reference", "course_spec.pdf")
-    if not os.path.exists(pdf):
-        return []
-    full = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout.lower()
-    key_path = os.path.join(COURSE_DIR, "reference", "course_spec.txt")
-    key = open(key_path).read().lower() if os.path.exists(key_path) else ""
-    st = store()
-    run_ = next((r for r in reversed(st["runs"]) if (batch is None and r.get("review") and r.get("answers")) or r.get("batch") == batch), None)
-    if run_ is None:
-        return []
-    common = {"course", "current", "content", "specification", "question", "questions", "parts", "older", "which", "their",
-              "these", "there", "where", "would", "about", "under", "named", "names", "listed", "lists", "candidate", "candidates"}
-    out = []
-    for qid in run_["questions"]:
-        a = run_["answers"].get(qid, {})
-        if a.get("on_course") not in ("partial", "no"):
-            continue
-        ws = {w for w in re.findall(r"[a-z][a-z-]{5,}", a.get("course_note", "").lower()) if w not in common}
-        found = [(w, "key areas" if w in key else "support notes") for w in sorted(ws) if 1 <= full.count(w) <= 3]
-        if found:
-            out.append((qid, a["on_course"], a.get("course_note", ""), found))
-    return out
-
-
-# ---------- the classification files ----------
-
-LABELS = [f for f in ["topic", "secondary_topics", "skills", "kind", "relationships", "depends_on", "given", "challenging"] if f not in DROPPED] + (["material"] if MATERIALS else [])
-
-
-def merge():
-    """the newest answers into classification/<paper>.json: a
-    question's type and marks and its parts' labels and marks stay as the file has them, and so does every field a
-    question or a part lists in its "fixed" (a maintainer's edit); a repeat of a question kept elsewhere takes none"""
-    st = store()
-    answers, only = st["parts"], st.get("only", {})
-    kept = {e["id"] for e in catalogue()}
-    labelled, missing = 0, []
-    for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
-        paper = os.path.basename(path)[:-len(".json")]
-        entries = json.load(open(path))
-        for e in entries:
-            qid = question_id(paper, e["part"], e["q"])
-            if qid not in kept:
-                continue
-            if qid in answers:                      # (a review's note stays in runs.json)
-                e.update({k: v for k, v in answers[qid].items() if k not in e.get("fixed", []) and k != "review_note"})
-            for p in e["parts"]:
-                key = f"{qid}:{p['label']}"
-                for f in DROPPED:                   # (a label the course leaves out, as answered before it did)
-                    p.pop(f, None)
-                if DROPPED & set(p.get("fixed", [])):
-                    p["fixed"] = [f for f in p["fixed"] if f not in DROPPED]
-                    if not p["fixed"]:
-                        del p["fixed"]
-                if key in answers:                  # (its fields of the time: a batch before a field's own has none)
-                    p.update({f: answers[key][f] for f in LABELS if f in answers[key] and f not in p.get("fixed", [])})
-                for f, values in only.items():      # (a field asked alone; a hand-labelled part takes it too)
-                    if key in values and f not in p.get("fixed", []):
-                        p[f] = values[key][f]
-                if p.get("material") == "none":     # (no material: nothing to say)
-                    del p["material"]
-                sec = [t for t in dict.fromkeys(p.get("secondary_topics") or [])
-                       if t != p.get("topic") and not t.startswith(("SKILLS.", "OFF."))]
-                if p.get("topic", "").startswith("OFF.") or not sec:
-                    p.pop("secondary_topics", None)
-                else:
-                    p["secondary_topics"] = sec
-                if p.get("topic", "").startswith("SKILLS.") and p["topic"] not in p.get("skills", []):
-                    p["skills"] = [p["topic"]] + p.get("skills", [])   # (a part with no content of its own: its skill as
-                                                                        #  its topic and among its skills, fields.md)
-            if qid in answers and all(f"{qid}:{p['label']}" in answers for p in e["parts"]):
-                labelled += 1
-            else:
-                missing.append(qid)
-        save_json(path, entries)
-    print(f"{labelled} questions labelled; {len(missing)} kept questions without every answer"
-          f"{': ' + ' '.join(missing[:10]) if missing else ''}")
-
+# ---------- challenging ----------
 
 def reports_say():
     """{key: (challenging, doubt or "")}: what the reports say of each part they name (doubt: why it is not settled)"""
@@ -640,7 +261,7 @@ def reports_say():
 
 
 def challenging(args):
-    """the merged challenging labels against the reports (reports_say), set or listed (module docstring)"""
+    """the challenging labels against the reports (reports_say), set or listed (module docstring)"""
     if "challenging" in UNLABELLED:
         sys.exit(f"{COURSE} leaves challenging out (course.json \"unlabelled\")")
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
@@ -708,194 +329,14 @@ def _evidence(key, found):
     return ", ".join(out)
 
 
-# ---------- the free checks ----------
-
-GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "Delta": "Δ", "delta": "δ", "epsilon": "ε", "theta": "θ",
-         "lambda": "λ", "mu": "μ", "pi": "π", "rho": "ρ", "sigma": "σ", "phi": "φ", "omega": "ω", "Omega": "Ω"}
-
-
-def _plain(text):
-    """LaTeX and words as one comparable string: Greek letters as characters, \\dfrac as \\frac, no \\left/\\right,
-    \\text{…} as its words, decimal points as ".", no braces, spaces or alignment marks"""
-    text = re.sub(r"\\(" + "|".join(GREEK) + r")(?![A-Za-z])", lambda m: GREEK[m.group(1)], text)
-    text = text.replace("\\dfrac", "\\frac").replace("\\left", "").replace("\\right", "").replace("′", "'")
-    text = text.replace("\\times", "×").replace("−", "-").replace("\\\\", "").replace("&", "")
-    text = re.sub(r"\\(?:mathit|mathrm|text|textit)\{([^{}]*)\}", r"\1", text)
-    text = re.sub(r"\{\\cdot\}|[·∙⋅]|\\cdot", ".", text)
-    return re.sub(r"[{}\s]|\\(?= )", "", re.sub(VS, "", text))
-
-
-def _finder(tex):
-    """what finds a relationship in marking instructions: its first equation, before any "or", spacing or "+ ..." """
-    text = re.split(r"\\text\{|\\quad|\+\.\.\.|\+\\dots", tex)[0]
-    return _plain("=".join(text.split("=")[:2]))
-
-
-MAIN = re.compile(r"Alternative|OR|Accept")             # (marking instructions: the main method comes first)
-
-
-def marking(q, label):
-    """a part's marking instructions as one string (LaTeX and words)"""
-    out = []
-
-    def walk(objs):
-        for o in objs:
-            for para in o.get("paras", []):
-                out.extend(r.get("tex") or r.get("s") or " " for r in para["runs"])
-            walk(o.get("children", []))
-            for cell in o.get("cells", []):
-                walk(cell["children"])
-    walk(q.get("ms", {}).get(label, {}).get("objects", []))
-    return _plain("".join(out))
-
-
-def _numbers(text):
-    """the numbers in a plain string, each as a float's text (4·0 and 4 alike); the sign of a power (10⁻⁴) dropped"""
-    return {str(float(n)) for n in re.findall(r"\d+(?:\.\d+)?", text)}
-
-
-def given_in(given, sources):
-    """a given carries a value from the answers it comes from: one of its numbers is in them (a given with no
-    number, a conclusion or a graph, cannot be checked so)"""
-    return bool(_numbers(_plain(given)) & _numbers(sources))
-
-
-def checks(answers, index, label=""):
-    """the free checks on a set of answers: relationships in the marking instructions, given values in the answers
-    they come from, depends_on pointing backwards"""
-    tex = {k: f for k, v in taxonomy.relationships().items()     # (none for a row that starts in words: AH
-           if "tex" in v and (f := _finder(v["tex"]))}             # Mathematics' rotation matrix)
-    tagged = found = untagged = given = given_found = backwards = depends = 0
-    for e in index.values():
-        if e["type"] == "mcq" or not any("relationships" in answers.get(f"{e['id']}:{l}", {}) for l, _ in units(e)):
-            continue
-        q = load_question(e["id"])
-        order = [l for l, _ in units(e)]
-        for i, (l, _) in enumerate(units(e)):
-            a = answers.get(f"{e['id']}:{l}")
-            if not a or "relationships" not in a:
-                continue
-            ms = marking(q, l)
-            main = MAIN.split(ms)[0]
-            for code, t in tex.items():
-                if code in a["relationships"]:
-                    tagged += 1
-                    found += t in ms
-                elif t in main:
-                    untagged += 1
-            for d in a["depends_on"]:
-                depends += 1
-                backwards += d in order[:i]
-            if a["given"] and a["depends_on"]:
-                given += 1
-                given_found += given_in(a["given"], "".join(marking(q, d) for d in a["depends_on"]))
-    print(f"  {label}: relationships tagged and written in the marking instructions {found}/{tagged}, written there but "
-          f"not tagged {untagged}; depends_on on an earlier part {backwards}/{depends}; given's value in the answer it "
-          f"comes from {given_found}/{given}")
-
-
-# ---------- what the answers say ----------
-
-def report(args):
-    index = catalogue()
-    st = {k: {f: v for f, v in a.items() if f not in DROPPED} for k, a in store()["parts"].items()}   # (labels the
-                                                    # course leaves out, as answered before it did, unreported)
-    papers = args.papers or sorted({e["source"]["paper"] for e in index if any(f"{e['id']}:{l}" in st for l, _ in units(e))})
-    for paper in papers:
-        es = [e for e in index if e["source"]["paper"] == paper]
-        done = [(e, l, m) for e in es for l, m in units(e) if f"{e['id']}:{l}" in st]
-        if not done:
-            continue
-        whole = len(done) == sum(len(units(e)) for e in es)
-        shown = []
-        if "challenging" not in UNLABELLED:
-            hard = sum(1 for e, l, _ in done if st[e["id"] + ":" + l].get("challenging"))
-            shown.append(f"{hard}/{len(done)} parts challenging ({hard / len(done):.0%})")
-        print(f"{paper}: {len(done)} parts{'' if whole else ' (not the whole paper)'}" + (", " + "; ".join(shown) if shown else ""))
-    review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
-    wrong = sorted((k[:-len(":labels")], v.get("note", "")) for k, v in review.get("question", {}).items()
-                   if k.endswith(":labels") and v["status"] == "wrong")
-    if wrong:
-        print(f"\nlabels judged wrong on the review page ({len(wrong)}; fix them in the classification files):")
-        for qid, note in wrong:
-            print(f"  {qid}: {note}")
-    found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
-    pairs = [(k, reported_hard(found[k]), a) for k, a in st.items() if k in found and "challenging" in a]
-    if pairs:
-        both = sum(1 for _, h, a in pairs if h and a["challenging"])
-        said_hard, called_hard = sum(1 for _, h, _ in pairs if h), sum(1 for _, _, a in pairs if a["challenging"])
-        agree = sum(1 for _, h, a in pairs if h == a["challenging"])
-        print(f"\nchallenging, against the course reports' results ({len(pairs)} parts): {agree}/{len(pairs)} agree "
-              f"({agree / len(pairs):.0%}); of the {said_hard} the reports find challenging, {both} labelled so; of the "
-              f"{called_hard} labelled challenging, {both} are")
-        for k, h, a in pairs:
-            if h != a["challenging"]:
-                results = ", ".join(r["band"] + " " + str(r["year"]) for r in found[k])
-                print(f"  {k}: reports {results}; answer {'challenging' if a['challenging'] else 'not'}"
-                      f"{'' if a['challenging_sure'] else ' (unsure)'}: {a['challenging_why']}")
-    stats = item_stats()
-    pairs = [(k, stats[k]["pct"], a) for k, a in st.items() if k in stats and "challenging" in a and a.get("kind") != "open"]
-    if pairs:
-        agree = sum(1 for _, pct, a in pairs if (pct < HARD_PCT) == a["challenging"])
-        print(f"\nchallenging, against the item statistics ({len(pairs)} parts, open-ended aside): {agree}/{len(pairs)} "
-              f"agree ({agree / len(pairs):.0%}); {sum(1 for _, pct, _ in pairs if pct < HARD_PCT)} under {HARD_PCT:g}%, "
-              f"{sum(1 for _, _, a in pairs if a['challenging'])} labelled challenging")
-    prose = {k: v for k, v in load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {}).items()
-             if not k.startswith("_") and k in st and "challenging" in st[k]}
-    if prose:
-        agree = sum(1 for k, v in prose.items() if st[k]["challenging"] == v)
-        print(f"\nchallenging, against the prose reports read by hand ({len(prose)} parts): {agree}/{len(prose)} agree")
-        for k, v in prose.items():
-            if st[k]["challenging"] != v:
-                print(f"  {k}: report {'challenging' if v else 'not'}; answer "
-                      f"{'challenging' if st[k]['challenging'] else 'not'}: {st[k]['challenging_why']}")
-    print()
-    checks({k: v for k, v in st.items() if "topic" in v}, {e["id"]: e for e in index}, "free checks")
-
-
 def main():
     ap = argparse.ArgumentParser()
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("prompt", help="the instructions, the answer's form and each question's text, as files")
-    r.add_argument("ids", nargs="*")
-    r.add_argument("--papers", nargs="*")
-    r.add_argument("--all", action="store_true")
-    r.add_argument("--force", action="store_true", help="labelled or answered questions too")
-    r.add_argument("--review", action="store_true", help="each question with its current labels and what check.py finds wrong")
-    r.add_argument("--lean", action="store_true", help="a review leaving challenging as it stands")
-    r.add_argument("--out", required=True)
-    p = sub.add_parser("report")
-    p.add_argument("--papers", nargs="*")
-    sub.add_parser("merge")
-    h = sub.add_parser("challenging")
+    h = ap.add_subparsers(dest="cmd", required=True).add_parser("challenging")
     h.add_argument("--apply", action="store_true")
     h.add_argument("--stats", action="store_true", help="labels set by hand from the reports give way to the item statistics")
     h.add_argument("--set", nargs="*")
     h.add_argument("--keep", nargs="*")
-    sel = sub.add_parser("select", help="the questions a review asks: older series, not on the course, repeats that disagree, a sample")
-    sel.add_argument("--sample", type=float, default=SAMPLE)
-    off = sub.add_parser("offcheck", help="a review's off-the-course calls whose words the whole specification prints")
-    off.add_argument("--batch")
-    args = ap.parse_args()
-    if args.cmd == "prompt":
-        prompt(args)
-    elif args.cmd == "merge":
-        merge()
-    elif args.cmd == "challenging":
-        challenging(args)
-    elif args.cmd == "select":
-        got = select(args.sample)
-        for qid, why in got:
-            print(qid, why)
-        counts = {}
-        for _, why in got:
-            counts[why] = counts.get(why, 0) + 1
-        print(f"# {len(got)} of {len(catalogue())}: {counts}", file=sys.stderr)
-    elif args.cmd == "offcheck":
-        for qid, on, note, found in offcheck(args.batch):
-            print(f"{qid} ({on}): {', '.join(f'{w} [{where}]' for w, where in found)}\n    {note}")
-    else:
-        report(args)
+    challenging(ap.parse_args())
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ const FILTERS = { status: "", checks: "", side: "", doubt: "", series: "", reset
 const listed = (f: object, kept = new Set<string>()) => entries({ ...FILTERS, ...f }, kept).map((e: { it: { id: string }; s: string | null }) => (e.s ? `${e.it.id}:${e.s}` : e.it.id));
 
 function load() {
-  const parts = { type: "written", parts: [{ label: "a", marks: 2, topic: "T" }] };
+  const parts = { type: "written", parts: [{ label: "a", marks: 2, topic: "T", challenging: false }] };
   Object.assign(course, {
     id: "c",
     items: [
@@ -20,7 +20,7 @@ function load() {
     ],
     verdicts: { "modern_2020_p2_q2:ms": { status: "ok", note: "an earlier note" }, "modern_2020_p2_q3:paper": { status: "ok" }, "modern_2020_p2_q3:ms": { status: "wrong", note: "a note" } },
     index: Object.fromEntries(["modern_2020_p2_q1", "modern_2020_p2_q2"].map((id) => [id, { source: { label: `Higher 2020 Paper 2 Q${id.at(-1)}` }, ...parts }])),
-    answers: { "modern_2020_p2_q2:a": { sure: false } }, reports: {}, series: [],
+    reports: { "modern_2020_p2_q2:a": [{ year: 2020, band: "some" }] }, series: [],
   });
 }
 
@@ -72,7 +72,7 @@ test("review queue: filters", () => {
   assert.equal(listed({}).length, 4, "no filter by side: a question each");
   assert.deepEqual(listed({ checks: "malformed" }), ["modern_2020_p2_q2:paper"]);
   assert.deepEqual(listed({ status: "changed" }), ["modern_2020_p2_q2:ms"]);
-  assert.deepEqual(listed({ side: "labels", doubt: "unsure" }), ["modern_2020_p2_q2:labels"]);
+  assert.deepEqual(listed({ side: "labels", doubt: "reports" }), ["modern_2020_p2_q2:labels"]);
   assert.deepEqual(listed({ q: "q2 paper" }), ["modern_2020_p2_q2"], "every word, in the id or the label");
   assert.deepEqual(listed({ q: "2020 q3" }), ["modern_2020_p2_q3"]);
 });

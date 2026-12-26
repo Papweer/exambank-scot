@@ -135,14 +135,6 @@ def _setup_challenging_fixture(tmp_path, monkeypatch):
         ],
     }]
     (cdir / "modern_2024_paper.json").write_text(json.dumps(paper))
-    runs = {
-        "parts": {
-            f"{QID}:a": {"topic": "ODU.motion", "challenging": True, "challenging_why": "earlier"},
-            f"{QID}:b": {"topic": "ODU.forces", "challenging": False, "challenging_p": 0.12},
-        },
-        "runs": [],
-    }
-    (cdir / "runs.json").write_text(json.dumps(runs))
     answers = {
         QID: {
             "prompt": "abc",
@@ -173,21 +165,16 @@ def _setup_challenging_fixture(tmp_path, monkeypatch):
 def test_apply_keeps_existing_challenging_and_labels_new_parts(tmp_path, monkeypatch, capsys):
     cdir, _ = _setup_challenging_fixture(tmp_path, monkeypatch)
 
-    decision_eval.diff_and_apply("v1", "gemini-decision-2", write=False, thr=0.30)
+    decision_eval.diff_and_apply("v1", write=False, thr=0.30)
     dry = capsys.readouterr().out
     assert "challenging=1" in dry and "kind=1" in dry
     assert "kept by fixed: topic=1" in dry and "challenging" not in dry.split("kept by fixed:")[1]
 
-    decision_eval.diff_and_apply("v1", "gemini-decision-2", write=True, thr=0.30)
+    decision_eval.diff_and_apply("v1", write=True, thr=0.30)
     parts = {p["label"]: p for p in json.loads((cdir / "modern_2024_paper.json").read_text())[0]["parts"]}
     assert parts["a"]["challenging"] is True and parts["a"]["topic"] == "ODU.motion"
     assert parts["b"]["challenging"] is False and parts["b"]["kind"] == "explain"
     assert parts["c"]["challenging"] is True
-
-    runs_parts = json.loads((cdir / "runs.json").read_text())["parts"]
-    assert runs_parts[f"{QID}:a"]["challenging"] is True and "challenging_p" not in runs_parts[f"{QID}:a"]
-    assert runs_parts[f"{QID}:b"]["challenging"] is False and runs_parts[f"{QID}:b"]["challenging_p"] == 0.12
-    assert runs_parts[f"{QID}:c"]["challenging"] is True and runs_parts[f"{QID}:c"]["challenging_p"] == 0.35
 
 
 def test_a_choice_wins_over_decision_and_over_fixed(tmp_path, monkeypatch):
@@ -195,17 +182,16 @@ def test_a_choice_wins_over_decision_and_over_fixed(tmp_path, monkeypatch):
     choices = ddir / "v1-choices.json"
     choices.write_text(json.dumps({f"{QID}:a": {"topic": "OFF.old"}, f"{QID}:b": {"kind": "calculation"},
                                    f"{QID}:c": {"kind": "calculation"}}))
-    decision_eval.diff_and_apply("v1", "gemini-decision-2", write=True)
+    decision_eval.diff_and_apply("v1", write=True)
     entry = json.loads((cdir / "modern_2024_paper.json").read_text())[0]
     parts = {p["label"]: p for p in entry["parts"]}
     assert parts["a"]["topic"] == "OFF.old" and entry["on_course"] == "partial"
     assert parts["b"]["kind"] == "calculation" and parts["b"]["fixed"] == ["kind"]
     assert "fixed" not in parts["c"]
-    assert json.loads((cdir / "runs.json").read_text())["parts"][f"{QID}:b"]["kind"] == "explain"
 
     choices.write_text(json.dumps({f"{QID}:z": {"kind": "recall"}}))
     with pytest.raises(SystemExit):
-        decision_eval.diff_and_apply("v1", "gemini-decision-2")
+        decision_eval.diff_and_apply("v1")
 
 
 def test_escalate_ignores_challenging_conflicts(tmp_path, monkeypatch):

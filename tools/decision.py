@@ -446,13 +446,13 @@ def main():
         elif name == "escalate":
             s.add_argument("--out", help="path to write escalation JSON")
         elif name == "apply":
-            s.add_argument("--write", action="store_true", help="write changes to runs.json and *_paper.json")
+            s.add_argument("--write", action="store_true", help="write changes to *_paper.json")
     args = ap.parse_args()
     {
         "prompt": prompt_cmd, "sample": sample, "add": add, "show": show, "run": run,
         "report": report, "escalate": escalate,
-        "diff": lambda a: diff_and_apply(a.name, MODEL, write=False, thr=challenging_threshold(a)),
-        "apply": lambda a: diff_and_apply(a.name, MODEL, write=a.write, thr=challenging_threshold(a)),
+        "diff": lambda a: diff_and_apply(a.name, write=False, thr=challenging_threshold(a)),
+        "apply": lambda a: diff_and_apply(a.name, write=a.write, thr=challenging_threshold(a)),
     }[args.cmd](args)
 
 

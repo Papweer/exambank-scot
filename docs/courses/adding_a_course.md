@@ -30,8 +30,7 @@ course is in `shared/`. `pipeline/core/course.ts` is the pipeline's view; `tools
 | `reports/<folder>_<year>.pdf` | Course reports | hand | yes |
 | `course.json` | What the course is | hand | yes |
 | `index/<folder>_<year>.json` | A paper's index file | `cli.ts index` | yes |
-| `classification/<folder>_<year>_paper.json` | Each question's facts and labels | `cli.ts index` (facts, once), `classify.py merge`, hand (`fixed`) | yes |
-| `classification/runs.json` | A model's answers, where a course has them | none | yes |
+| `classification/<folder>_<year>_paper.json` | Each question's facts and labels | `cli.ts index` (facts, once), `decision.py apply`, hand (`fixed`) | yes |
 | `classification/identical.json` | Questions set again: `{"merged": {dropped id: kept id}}` | hand | yes |
 | `additional.json` | Diagrams a paper offers again: `{question id: [{part, from, object, kind, line}]}`. `site/build.py` checks each | hand | yes |
 | `taxonomy.md`, `relationships.json` | The classification vocabulary; relationships as printed | hand | yes |
@@ -193,9 +192,10 @@ The Python tools take `COURSE=<course>`, required. Tools, files and checks: [cla
    another begins.
 2. Course reports: `tools/reports.py`, prose reports by hand, `tools/itemstats.py`.
 3. `identical.json`, the newest kept.
-4. Each part's judged fields by hand in the classification files, each listed in `fixed` (`review_run.py read` prints
-   a question with its labels and what `check.py` finds). `classify.py prompt` writes the prompts for a model.
-5. `challenging --apply --stats` (`--set`, `--keep`), `check.py`.
+4. The labels from Gemini Decision 2 ([decision.md](decision.md#commands)): `decision.py run NAME --all`, `diff NAME`,
+   then `apply NAME --write`. `escalate NAME` lists the `given` sentences to write by hand. A label corrected by hand
+   goes in `fixed`.
+5. `classify.py challenging --apply --stats` (`--set`, `--keep`), `check.py`.
 
 ## 6. Export and the site
 

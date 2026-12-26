@@ -8,10 +8,10 @@ export const CHANGED = "changed since your verdict";            // (the reason t
 export const STATES = { open: "not yet judged", cleared: "cleared: the checks and the comparison found nothing", ok: "OK", wrong: "Wrong", changed: CHANGED };
 export const STATUSES = { look: "To look at", "": "All", none: "No verdict", changed: "Changed", ok: "OK", wrong: "Wrong" };
 export const CHECKS = { "": "Any", malformed: "Malformed", fail: "Failing" };
-export const DOUBTS = { "": "Any", unsure: "The model unsure", reports: "Challenging, unlike the reports", none: "No labels yet" };
+export const DOUBTS = { "": "Any", reports: "Challenging, unlike the reports", none: "No labels yet" };
 
 /** the course on show: its review list, its verdicts, and the site's labels with what explains them */
-export const course = { id: "", items: [], verdicts: {}, index: {}, notes: {}, answers: {}, reports: {}, tax: {}, series: [] };
+export const course = { id: "", items: [], verdicts: {}, index: {}, notes: {}, reports: {}, tax: {}, series: [] };
 
 export const key = (it, s) => `${it.id}:${s}`;
 export const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
@@ -70,10 +70,6 @@ export const reportHard = rs => rs.filter(r => r.band === "some" || r.band === "
 const parts = it => marked(course.index[it.id]);
 const DOUBTED = {
   none: it => !course.index[it.id] || parts(it).some(p => !p.topic),
-  unsure: it => course.index[it.id] && parts(it).some(p => {
-    const a = course.answers[`${it.id}:${p.label}`];
-    return a && (a.sure === false || a.challenging_sure === false);
-  }),
   reports: it => course.index[it.id] && parts(it).some(p => {
     const rs = course.reports[`${it.id}:${p.label}`];
     return rs && p.challenging != null && reportHard(rs) !== p.challenging;
