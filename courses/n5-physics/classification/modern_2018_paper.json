@@ -401,7 +401,7 @@
     "marks": 1,
     "topic": "MATTER.gas_laws",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [
      "kelvin"
     ],
@@ -446,6 +446,9 @@
     "label": "q",
     "marks": 1,
     "topic": "WAVES.parameters",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

@@ -1065,8 +1065,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.design"
+     "SKILLS.data"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1078,9 +1077,7 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "LIFE.evolution",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

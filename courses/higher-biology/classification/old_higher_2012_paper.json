@@ -690,9 +690,7 @@
     "label": "b",
     "marks": 2,
     "topic": "SUS.photosynthesis",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

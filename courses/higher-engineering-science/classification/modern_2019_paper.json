@@ -263,6 +263,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -273,6 +274,9 @@
     "label": "b.i",
     "marks": 3,
     "topic": "ANALOGUE.bjt",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -301,6 +305,9 @@
     "label": "c",
     "marks": 6,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.bjt"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [

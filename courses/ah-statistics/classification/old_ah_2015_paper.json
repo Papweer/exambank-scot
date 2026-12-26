@@ -289,7 +289,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "INF.control_charts",
+    "topic": "DATA.continuous",
     "skills": [],
     "kind": "problem",
     "depends_on": [],
@@ -297,7 +297,8 @@
     "relationships": [],
     "given": "",
     "secondary_topics": [
-     "DATA.continuous"
+     "INF.control_charts",
+     "INF.sampling_distribution"
     ]
    },
    {

@@ -588,7 +588,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -614,10 +614,8 @@
     "label": "d",
     "marks": 2,
     "topic": "CELLS.lab_techniques",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "explanation",
+    "skills": [],
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

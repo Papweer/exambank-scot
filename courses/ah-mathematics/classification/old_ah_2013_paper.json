@@ -183,7 +183,9 @@
     "topic": "MVC.complex_polar",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "de-Moivre"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false

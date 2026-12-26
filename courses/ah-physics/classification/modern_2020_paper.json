@@ -449,6 +449,9 @@
     "label": "c.i.C",
     "marks": 3,
     "topic": "EM.magnetism",
+    "secondary_topics": [
+     "EM.electric_fields"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

@@ -395,9 +395,7 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.parasitism",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

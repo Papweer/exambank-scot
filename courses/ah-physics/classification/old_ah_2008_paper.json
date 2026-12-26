@@ -401,13 +401,10 @@
     "marks": 3,
     "topic": "SKILLS.uncertainty",
     "skills": [
-     "SKILLS.uncertainty",
-     "SKILLS.data"
+     "SKILLS.uncertainty"
     ],
     "kind": "experimental",
-    "relationships": [
-     "random-uncertainty"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -447,8 +444,7 @@
     "marks": 1,
     "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.uncertainty"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],

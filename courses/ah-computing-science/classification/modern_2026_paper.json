@@ -331,9 +331,6 @@
     "label": "a",
     "marks": 2,
     "topic": "DDD.data_dictionary",
-    "secondary_topics": [
-     "ADT.testing"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

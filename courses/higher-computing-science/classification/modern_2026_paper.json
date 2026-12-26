@@ -320,6 +320,9 @@
     "label": "b",
     "marks": 5,
     "topic": "SDD.standard_algorithms",
+    "secondary_topics": [
+     "SDD.file_handling"
+    ],
     "skills": [],
     "kind": "design",
     "relationships": [],

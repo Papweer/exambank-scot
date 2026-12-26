@@ -7,6 +7,9 @@
     "label": "q",
     "marks": 2,
     "topic": "SYS.diagrams",
+    "secondary_topics": [
+     "SYS.control"
+    ],
     "skills": [],
     "kind": "drawing",
     "relationships": [],

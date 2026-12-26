@@ -356,6 +356,9 @@
     "label": "a",
     "marks": 6,
     "topic": "FIN.statements",
+    "secondary_topics": [
+     "FIN.sources"
+    ],
     "skills": [],
     "kind": "compare",
     "relationships": [],

@@ -493,9 +493,7 @@
     "topic": "DIGITAL.programs",
     "skills": [],
     "kind": "program",
-    "relationships": [
-     "duty-cycle"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,

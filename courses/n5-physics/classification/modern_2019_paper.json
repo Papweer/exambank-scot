@@ -75,7 +75,7 @@
     "marks": 1,
     "topic": "DYN.projectiles",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "d=vt"
     ],

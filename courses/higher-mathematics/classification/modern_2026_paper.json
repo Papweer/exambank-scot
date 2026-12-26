@@ -375,6 +375,9 @@
     "label": "b.i",
     "marks": 2,
     "topic": "ALG.related_functions",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

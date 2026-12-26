@@ -1092,7 +1092,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1105,7 +1105,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
@@ -1141,9 +1141,7 @@
     "label": "d.iii",
     "marks": 1,
     "topic": "INV.experimentation",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

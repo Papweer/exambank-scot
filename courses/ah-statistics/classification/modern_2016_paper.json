@@ -377,7 +377,7 @@
     "marks": 2,
     "topic": "DATA.discrete",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -400,6 +400,9 @@
     "label": "c",
     "marks": 5,
     "topic": "DATA.normal_approx",
+    "secondary_topics": [
+     "DATA.discrete"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -411,6 +414,9 @@
     "label": "d",
     "marks": 1,
     "topic": "SKILLS.critique",
+    "secondary_topics": [
+     "DATA.discrete"
+    ],
     "skills": [
      "SKILLS.critique"
     ],

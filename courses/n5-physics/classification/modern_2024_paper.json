@@ -432,6 +432,9 @@
     "label": "q",
     "marks": 1,
     "topic": "WAVES.em_spectrum",
+    "secondary_topics": [
+     "WAVES.parameters"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

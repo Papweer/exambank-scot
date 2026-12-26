@@ -1256,9 +1256,7 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SUS.crop_protection",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

@@ -585,8 +585,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.gravitation",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

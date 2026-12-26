@@ -306,7 +306,7 @@
     "marks": 1,
     "topic": "ROT.stellar_physics",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

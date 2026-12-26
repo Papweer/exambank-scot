@@ -232,7 +232,7 @@
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -785,7 +785,7 @@
     "marks": 1,
     "topic": "SUSTAIN.global",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -794,7 +794,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "LIVING.human",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -869,7 +869,7 @@
    {
     "label": "c.iii",
     "marks": 2,
-    "topic": "SUSTAIN.assessment",
+    "topic": "SUSTAIN.climate",
     "skills": [],
     "kind": "recall",
     "relationships": [],

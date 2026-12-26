@@ -356,6 +356,9 @@
     "label": "q",
     "marks": 9,
     "topic": "ALG.maclaurin",
+    "secondary_topics": [
+     "ALG.partial_fractions"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

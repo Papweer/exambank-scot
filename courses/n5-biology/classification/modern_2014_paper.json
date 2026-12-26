@@ -561,8 +561,7 @@
     "marks": 1,
     "topic": "SKILLS.design",
     "skills": [
-     "SKILLS.design",
-     "SKILLS.data"
+     "SKILLS.design"
     ],
     "kind": "experimental",
     "relationships": [],

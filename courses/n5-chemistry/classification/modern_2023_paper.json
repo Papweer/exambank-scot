@@ -160,6 +160,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.neutralisation",
+    "secondary_topics": [
+     "CIS.metals"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -526,7 +529,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.titration",
+    "topic": "CCS.moles",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1175,7 +1178,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",

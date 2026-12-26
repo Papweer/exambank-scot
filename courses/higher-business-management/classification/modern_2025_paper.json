@@ -115,7 +115,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "UB.growth",
+    "topic": "UB.types",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -145,7 +145,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "UB.types",
+    "topic": "UB.objectives",
     "skills": [],
     "kind": "describe",
     "relationships": [],

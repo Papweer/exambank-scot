@@ -993,7 +993,7 @@
    {
     "label": "B.ii",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "CELLS.cell_division",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1016,7 +1016,7 @@
   "q": 8,
   "type": "written",
   "on_course": "partial",
-  "course_note": "B.i (DNA structure: nucleotides, purines and pyrimidines, phosphodiester bonds, base pairing, antiparallel strands) and B.ii (DNA replication: DNA polymerase, ligase, 5'-3' direction, semi-conservative) test content that the current key areas do not name. A.i, A.ii, A.iii and B.iii are on the current course."
+  "course_note": "B.i (DNA structure: nucleotides, purines and pyrimidines, phosphodiester bonds, base pairing, antiparallel strands) tests content that the current key areas do not name. The other parts are on the current course."
  },
  {
   "marks": 5,

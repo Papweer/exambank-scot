@@ -1505,8 +1505,10 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1538,8 +1540,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts test photoperiod as the trigger for breeding seasonality in goats and the term photoperiodism, content from the old Higher's animal behaviour and breeding seasons that the current course does not list."
+  "on_course": "partial",
+  "course_note": "Parts (b) and (c) test photoperiod as the trigger for breeding seasonality in goats and the term photoperiodism, content from the old Higher's animal behaviour and breeding seasons that the current course does not list. Part (a) needs only the question's own data, so it is on the course."
  },
  {
   "marks": 10,
@@ -1559,7 +1561,7 @@
    {
     "label": "A.ii",
     "marks": 4,
-    "topic": "MET.pathways",
+    "topic": "OFF.gene_control",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1592,8 +1594,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "A(i): the lac operon (regulator gene, repressor, operator, inducer) is not named in the current specification, which covers control of metabolic pathways only through enzyme regulation and inhibition, so it is off the course. B(i) density dependent factors and B(ii) succession in plant communities are not in the current course. A(ii) PKU is set in terms of a metabolic pathway, enzymes, mutation and an altered or absent enzyme, so it is on the course. A question is Answer A or B, but the parts are labelled as given."
+  "on_course": "no",
+  "course_note": "A(i), the lac operon, and A(ii), phenylketonuria as a blocked pathway, are not named in the current specification. B(i) density dependent factors and B(ii) succession in plant communities are not in the current course either."
  },
  {
   "marks": 10,

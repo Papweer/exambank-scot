@@ -279,6 +279,9 @@
     "label": "q",
     "marks": 4,
     "topic": "GEO.composite",
+    "secondary_topics": [
+     "GEO.pythagoras"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

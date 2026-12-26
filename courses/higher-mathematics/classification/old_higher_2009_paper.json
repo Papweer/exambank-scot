@@ -990,6 +990,9 @@
     "label": "b",
     "marks": 3,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],

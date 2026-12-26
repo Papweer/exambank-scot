@@ -211,10 +211,12 @@
     "marks": 3,
     "topic": "DATA.discrete",
     "skills": [],
-    "kind": "proof",
+    "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    },
    {

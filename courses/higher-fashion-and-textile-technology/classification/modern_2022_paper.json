@@ -47,6 +47,9 @@
     "label": "q",
     "marks": 10,
     "topic": "TEXTILES.fibres",
+    "secondary_topics": [
+     "TECHNIQUES.construction"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

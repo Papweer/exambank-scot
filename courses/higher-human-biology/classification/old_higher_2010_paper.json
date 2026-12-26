@@ -860,10 +860,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "CELLS.pathways",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -903,7 +901,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -913,9 +911,7 @@
     "label": "e",
     "marks": 1,
     "topic": "CELLS.pathways",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -938,7 +934,7 @@
    {
     "label": "g.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.pathways",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -949,7 +945,7 @@
    {
     "label": "g.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.pathways",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -960,8 +956,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (g)(i) tests 'inborn error of metabolism', a term the current course does not name, and part (g)(ii) tests the blood glucose result of a lactose intolerance test, which is not in the current course. The other parts are enzyme practical skills and data handling, still on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,

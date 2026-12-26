@@ -1522,7 +1522,10 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "SUS.biodiversity",
+    "secondary_topics": [
+     "SUS.threats"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1548,8 +1551,8 @@
   ],
   "q": 14,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) needs island biogeography: species diversity falling with distance from the mainland. The current course does not name this, though area and species richness is on it. Part (b), on habitat corridors, is on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,

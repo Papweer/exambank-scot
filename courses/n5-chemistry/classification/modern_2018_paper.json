@@ -1212,7 +1212,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1225,7 +1225,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1234,11 +1234,11 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CCS.titration",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1274,7 +1274,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1310,6 +1310,9 @@
     "label": "c",
     "marks": 1,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.formulae"
+    ],
     "skills": [
      "SKILLS.data"
     ],

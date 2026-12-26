@@ -489,7 +489,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NEURO.cortex",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -500,8 +500,8 @@
   ],
   "q": 23,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The single part asks which body parts the largest motor area controls (hands and lips, the motor homunculus). The current specification names only sensory, motor and association areas, not the relative sizes of motor areas, so it is off the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

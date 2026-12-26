@@ -642,6 +642,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "d=vt",
      "f=N/t",
      "v=fλ"
     ],

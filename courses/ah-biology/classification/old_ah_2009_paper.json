@@ -1042,9 +1042,7 @@
     "label": "a.iii",
     "marks": 2,
     "topic": "CELLS.lab_techniques",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

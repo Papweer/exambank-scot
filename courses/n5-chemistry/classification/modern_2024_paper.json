@@ -721,7 +721,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -734,7 +734,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -747,7 +747,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -767,10 +767,8 @@
    {
     "label": "e",
     "marks": 2,
-    "topic": "NC.carbon_chemistry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "CCS.covalent",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

@@ -158,9 +158,7 @@
     "topic": "TEST.nonparametric",
     "skills": [],
     "kind": "explanation",
-    "relationships": [
-     "mann-whitney-normal"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -197,10 +195,8 @@
     "marks": 2,
     "topic": "TEST.nonparametric",
     "skills": [],
-    "kind": "explanation",
-    "relationships": [
-     "wilcoxon-normal"
-    ],
+    "kind": "technique",
+    "relationships": [],
     "depends_on": [
      "c"
     ],
@@ -212,7 +208,7 @@
     "marks": 1,
     "topic": "TEST.nonparametric",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "d"

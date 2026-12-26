@@ -710,7 +710,7 @@
     "marks": 2,
     "topic": "PHYS.acids_bases",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "pH=½pKa-½logc"
     ],
@@ -726,6 +726,7 @@
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
+     "n=cV",
      "%by-mass"
     ],
     "depends_on": [],

@@ -376,7 +376,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NEURO.nervous_system",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -387,8 +387,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Rods and vision in dim light (retinal convergence) are old Higher content; the current course has no retina or vision content, so the answer needs content it no longer lists."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -663,7 +663,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "CELLS.respiration",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -719,7 +719,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) (amino acids and fatty acids as inputs to respiration) and part (d) (energy from proteins in starvation) test the metabolism of proteins and fats as energy sources, which the current course does not list. Parts (b), (c) and (e) are on the course."
+  "course_note": "Part (d) (energy from proteins in starvation) tests the metabolism of proteins and fats as energy sources, which the current course does not list. The other parts are on the course."
  },
  {
   "marks": 6,

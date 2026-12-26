@@ -1270,11 +1270,11 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

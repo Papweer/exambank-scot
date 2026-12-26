@@ -601,6 +601,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.alcohols_ethers",
+    "secondary_topics": [
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

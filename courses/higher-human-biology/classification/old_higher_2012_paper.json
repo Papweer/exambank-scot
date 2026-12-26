@@ -960,9 +960,7 @@
     "label": "c",
     "marks": 1,
     "topic": "PHYS.reproduction",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -972,7 +970,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "PHYS.gametes",
+    "topic": "PHYS.reproduction",
     "skills": [],
     "kind": "recall",
     "relationships": [],

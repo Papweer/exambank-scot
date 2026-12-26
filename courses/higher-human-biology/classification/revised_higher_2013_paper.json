@@ -1180,7 +1180,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.glucose",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1213,8 +1213,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (b) (limiting free sugar because no metabolic energy is needed for its digestion) is dietary content from the old Revised Higher that the current course does not list. Parts (a)(i), (a)(ii), (c) and (d) are on the course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
