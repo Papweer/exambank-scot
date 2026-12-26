@@ -951,10 +951,8 @@
     ],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [
-     "b.i"
-    ],
-    "given": "BMI is used to determine body mass category.",
+    "depends_on": [],
+    "given": "",
     "challenging": false
    },
    {

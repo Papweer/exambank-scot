@@ -884,10 +884,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "Stages 3 and 4 show death and decay, and stage 8 shows denitrification.",
+    "depends_on": [],
+    "given": "",
     "challenging": false
    },
    {

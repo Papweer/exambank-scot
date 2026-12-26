@@ -1099,9 +1099,7 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
+    "depends_on": [],
     "given": "",
     "challenging": false
    },

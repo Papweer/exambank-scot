@@ -68,7 +68,8 @@
     ],
     "kind": "explanation",
     "depends_on": [
-     "a"
+     "a",
+     "b"
     ],
     "challenging": false,
     "relationships": [],
