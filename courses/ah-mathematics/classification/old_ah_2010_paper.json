@@ -335,6 +335,9 @@
     "label": "q",
     "marks": 10,
     "topic": "MVC.gaussian",
+    "secondary_topics": [
+     "MVC.matrices"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

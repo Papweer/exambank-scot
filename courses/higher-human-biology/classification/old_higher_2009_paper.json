@@ -189,7 +189,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -250,7 +250,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.reproduction",
+    "topic": "PHYS.fertility",
+    "secondary_topics": [
+     "PHYS.reproduction"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -640,7 +643,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -947,7 +950,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -419,7 +419,7 @@
     "marks": 4,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "λ=h/p"
     ],
@@ -496,7 +496,9 @@
      "F=qvB",
      "F=mv²/r"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i.B"
+    ],
     "given": "",
     "challenging": true
    },

@@ -161,7 +161,7 @@
     "marks": 1,
     "topic": "PHYS.kinetics",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -285,7 +285,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
+    "topic": "ORG.carbonyls",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -392,10 +392,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.reactions",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -786,7 +784,9 @@
     "kind": "calculation",
     "relationships": [
      "n=cV",
+     "c1V1/n1=c2V2/n2",
      "mole-ratio",
+     "excess",
      "back-titration"
     ],
     "depends_on": [],
@@ -796,10 +796,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "RES.stoichiometry",
-    "secondary_topics": [
-     "RES.volumetric"
-    ],
+    "topic": "RES.volumetric",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -873,9 +870,6 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -950,7 +944,7 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -962,6 +956,9 @@
     "label": "c",
     "marks": 1,
     "topic": "ORG.isomerism",
+    "secondary_topics": [
+     "ORG.composition"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -995,7 +992,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1054,7 +1051,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "PHYS.acids_bases",
+    "topic": "PHYS.buffers_indicators",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1066,15 +1063,13 @@
     "label": "b.i",
     "marks": 3,
     "topic": "PHYS.buffers_indicators",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "pKa=-logKa",
+     "pH=pKa-log([acid]/[salt])",
      "n=m/GFM",
-     "n=cV",
-     "pH=pKa-log([acid]/[salt])"
+     "n=cV"
     ],
     "depends_on": [],
     "given": "",
@@ -1191,7 +1186,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "ORG.formulae",
+    "topic": "ORG.carbonyls",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1242,9 +1237,12 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "K=[C]^c[D]^d/[A]^a[B]^b"
+     "K=[C]^c[D]^d/[A]^a[B]^b",
+     "mole-ratio"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1285,7 +1283,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1296,7 +1294,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "experimental",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1305,7 +1303,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
+    "topic": "ORG.reactions",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1351,7 +1349,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "experimental",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1362,7 +1360,7 @@
     "marks": 1,
     "topic": "RES.purity",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

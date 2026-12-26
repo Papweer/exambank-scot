@@ -377,7 +377,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.isomerism",
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.isomerism"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -685,7 +688,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "PHYS.equilibrium",
+    "topic": "PHYS.feasibility",
     "skills": [],
     "kind": "formula",
     "relationships": [],
@@ -991,9 +994,6 @@
     "label": "a",
     "marks": 3,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1174,6 +1174,11 @@
     "label": "q",
     "marks": 3,
     "topic": "ORG.aromatics",
+    "secondary_topics": [
+     "ORG.alkenes",
+     "ORG.reactions",
+     "ORG.synthesis"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

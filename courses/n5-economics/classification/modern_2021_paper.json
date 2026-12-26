@@ -70,7 +70,10 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "MARKET.supplyshift",
+    "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.supplyshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],
@@ -154,7 +157,7 @@
    {
     "label": "a.ii",
     "marks": 4,
-    "topic": "UK.finance",
+    "topic": "UK.growth",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -178,7 +181,7 @@
     "marks": 2,
     "topic": "MARKET.personal",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -374,7 +377,10 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "MARKET.demandshift",
+    "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.demandshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],

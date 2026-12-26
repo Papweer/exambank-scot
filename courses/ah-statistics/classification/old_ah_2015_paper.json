@@ -43,9 +43,12 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": "",
     "secondary_topics": [
+     "DATA.discrete",
      "DATA.probability"
     ]
    },
@@ -126,7 +129,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": ""
    },
    {
@@ -180,24 +185,20 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "DATA.probability",
+    "topic": "DATA.discrete",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "DATA.discrete",
-     "INF.confidence"
-    ]
+    "given": ""
    },
    {
     "label": "c",
     "marks": 3,
     "topic": "INF.confidence",
     "skills": [],
-    "kind": "explanation",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -221,7 +222,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "correlation-test"
+    ],
     "given": ""
    }
   ],
@@ -341,7 +344,10 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "S-sums",
+     "slope-test"
+    ],
     "given": ""
    },
    {
@@ -355,10 +361,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "INF.regression"
-    ]
+    "given": ""
    },
    {
     "label": "c",
@@ -380,10 +383,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "INF.regression"
-    ]
+    "given": ""
    }
   ],
   "q": 9,

@@ -120,6 +120,9 @@
     "label": "a",
     "marks": 8,
     "topic": "FACTORS.impact",
+    "secondary_topics": [
+     "FACTORS.interaction"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

@@ -129,10 +129,12 @@
         "kind": "problem",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "∫eᵃˣdx"
+        ],
         "given": "",
         "secondary_topics": [
-          "MOT.newton"
+          "MOT.linear"
         ]
       }
     ],
@@ -153,7 +155,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "F=GMm/r²"
+        ],
         "given": ""
       }
     ],
@@ -230,7 +234,9 @@
         "kind": "problem",
         "depends_on": [],
         "challenging": true,
-        "relationships": [],
+        "relationships": [
+          "∫(1/x)dx"
+        ],
         "given": ""
       }
     ],
@@ -262,7 +268,10 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "d/dx(lnx)",
+          "d/dx(eˣ)"
+        ],
         "given": ""
       }
     ],
@@ -328,7 +337,10 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "d/dx(lnx)",
+          "∫(1/x)dx"
+        ],
         "given": ""
       }
     ],
@@ -349,7 +361,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "∫(1/x)dx"
+        ],
         "given": ""
       }
     ],

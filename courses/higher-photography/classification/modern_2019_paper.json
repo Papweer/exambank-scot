@@ -243,6 +243,9 @@
     "label": "d",
     "marks": 2,
     "topic": "LIGHT.lighting",
+    "secondary_topics": [
+     "EQUIPMENT.flash"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -264,8 +267,13 @@
     "label": "q",
     "marks": 10,
     "topic": "IMAGE.planning",
+    "secondary_topics": [
+     "IMAGE.visual",
+     "IMAGE.composition",
+     "LIGHT.lighting"
+    ],
     "skills": [],
-    "kind": "explain",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",

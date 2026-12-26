@@ -155,7 +155,7 @@
     "marks": 2,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -388,7 +388,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "CALC.definite",
+    "topic": "CALC.areas",
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -413,7 +413,7 @@
     "marks": 2,
     "topic": "ALG.related_functions",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -20,7 +20,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -86,7 +86,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -220,7 +220,7 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -260,7 +260,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -271,7 +271,10 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.current",
+    "secondary_topics": [
+     "NATIONAL.fiscal"
+    ],
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -293,7 +296,7 @@
    {
     "label": "d",
     "marks": 7,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.supply",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -314,7 +317,7 @@
    {
     "label": "a",
     "marks": 7,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "describe",
     "relationships": [],

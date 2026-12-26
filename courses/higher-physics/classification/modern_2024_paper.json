@@ -102,7 +102,8 @@
     "kind": "calculation",
     "relationships": [
      "Ep=mgh",
-     "P=E/t"
+     "P=E/t",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",
@@ -261,7 +262,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -399,6 +400,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "V=IR",
+     "Rs=R1+R2",
      "1/Rp=1/R1+1/R2",
      "V2=R2Vs/(R1+R2)"
     ],
@@ -996,7 +999,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1129,7 +1132,7 @@
     "marks": 4,
     "topic": "PW.interference",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "path-difference=mλ"
     ],
@@ -1167,7 +1170,7 @@
     "marks": 1,
     "topic": "PW.spectra",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1443,7 +1446,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1456,7 +1459,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "a.i"

@@ -54,7 +54,7 @@
     "marks": 1,
     "topic": "CCS.atoms",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -164,6 +164,11 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.covalent",
+     "CCS.atoms",
+     "CCS.formulae"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -252,6 +257,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -581,7 +589,7 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -685,7 +693,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -816,7 +824,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -829,7 +837,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -838,7 +846,10 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "NC.carboxylic_acids",
+    "topic": "NC.alcohols",
+    "secondary_topics": [
+     "NC.carboxylic_acids"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -938,6 +949,9 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "CIS.cells",
+    "secondary_topics": [
+     "CCS.ionic"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -988,7 +1002,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1001,7 +1015,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1010,7 +1024,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CCS.moles",
+    "topic": "CCS.formulae",
     "skills": [
      "SKILLS.data"
     ],
@@ -1072,7 +1086,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1098,7 +1112,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "c1V1/n1=c2V2/n2"
+     "n=cV",
+     "c1V1/n1=c2V2/n2",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1111,7 +1127,7 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1182,7 +1198,7 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1191,8 +1207,9 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.techniques",
+    "topic": "SKILLS.experimental",
     "skills": [
+     "SKILLS.experimental",
      "SKILLS.techniques"
     ],
     "kind": "experimental",

@@ -160,6 +160,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.formulae"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -227,6 +230,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -334,7 +340,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CIS.extraction",
+    "topic": "CIS.metals",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -504,7 +510,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -571,7 +577,10 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "CCS.ionic",
+    "topic": "CCS.covalent",
+    "secondary_topics": [
+     "CCS.ionic"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -668,6 +677,9 @@
     "label": "b",
     "marks": 1,
     "topic": "CIS.radiation",
+    "secondary_topics": [
+     "CCS.atoms"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -733,7 +745,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "NC.carboxylic_acids",
+    "topic": "NC.carbon_chemistry",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -825,7 +837,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -838,7 +850,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1064,7 +1076,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -20,7 +20,7 @@
     "marks": 2,
     "topic": "WSM.turning",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -92,7 +92,7 @@
     "marks": 2,
     "topic": "WSM.drilling",
     "skills": [],
-    "kind": "procedure",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

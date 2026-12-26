@@ -174,9 +174,6 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -234,6 +231,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "pH=-log[H3O+]",
      "pH=½pKa-½logc"
     ],
     "depends_on": [],
@@ -432,6 +430,10 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.feasibility",
+    "secondary_topics": [
+     "PHYS.kinetics",
+     "PHYS.equilibrium"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -560,7 +562,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -844,7 +846,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "INORG.transition_metals",
+    "topic": "INORG.colour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

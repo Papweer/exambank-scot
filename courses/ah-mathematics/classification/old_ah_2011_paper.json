@@ -168,7 +168,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(lnx)"
+     "d/dx(lnx)",
+     "d/dx(eˣ)"
     ],
     "depends_on": [],
     "given": "",
@@ -268,9 +269,9 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CALC.substitution",
+    "topic": "CALC.standard_integrals",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "∫1/√(a²-x²)dx"
     ],
@@ -405,7 +406,7 @@
     "marks": 5,
     "topic": "CALC.by_parts",
     "skills": [],
-    "kind": "problem",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a"
@@ -416,7 +417,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "CALC.by_parts",
+    "topic": "CALC.standard_integrals",
     "skills": [],
     "kind": "technique",
     "relationships": [

@@ -50,7 +50,7 @@
     "marks": 2,
     "topic": "WSM.turning",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -58,7 +58,7 @@
    {
     "label": "c.iii",
     "marks": 3,
-    "topic": "WSM.turning",
+    "topic": "WSM.cutting",
     "skills": [],
     "kind": "procedure",
     "relationships": [],
@@ -140,7 +140,7 @@
     "marks": 2,
     "topic": "WSM.drilling",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -150,7 +150,7 @@
     "marks": 1,
     "topic": "WSM.drilling",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -400,7 +400,7 @@
     "marks": 1,
     "topic": "COM.processes",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -410,7 +410,7 @@
     "marks": 1,
     "topic": "COM.processes",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""

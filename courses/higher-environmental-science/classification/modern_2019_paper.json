@@ -82,7 +82,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -104,7 +104,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SUSTAIN.water",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -167,11 +167,14 @@
     "label": "q",
     "marks": 5,
     "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "SUSTAIN.assessment"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -415,7 +418,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SUSTAIN.global",
+    "topic": "SUSTAIN.waste",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -744,7 +747,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SUSTAIN.water",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -755,7 +758,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SUSTAIN.water",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -811,6 +814,9 @@
     "label": "e.ii",
     "marks": 2,
     "topic": "SUSTAIN.climate",
+    "secondary_topics": [
+     "EARTH.biosphere"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -833,7 +839,7 @@
     "marks": 10,
     "topic": "LIVING.interdependence",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -844,7 +850,7 @@
     "marks": 10,
     "topic": "LIVING.human",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -865,7 +871,7 @@
     "marks": 10,
     "topic": "EARTH.atmosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -876,7 +882,7 @@
     "marks": 10,
     "topic": "EARTH.hydrosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

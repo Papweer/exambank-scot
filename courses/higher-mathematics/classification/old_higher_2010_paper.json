@@ -155,7 +155,7 @@
     "marks": 2,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "circle-general"
     ],
@@ -329,7 +329,7 @@
     "marks": 2,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "graph",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -391,6 +391,9 @@
     "label": "q",
     "marks": 2,
     "topic": "ALG.related_functions",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -590,7 +593,7 @@
     "marks": 2,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -686,6 +689,9 @@
     "label": "b",
     "marks": 6,
     "topic": "GEO.circles",
+    "secondary_topics": [
+     "GEO.straight_line"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

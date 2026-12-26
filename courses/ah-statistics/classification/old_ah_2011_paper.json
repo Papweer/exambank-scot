@@ -51,7 +51,7 @@
     "marks": 2,
     "topic": "DATA.continuous",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -75,7 +75,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "sample-variance"
+    ],
     "given": ""
    }
   ],
@@ -165,7 +167,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "chi-squared-statistic"
+    ],
     "given": ""
    }
   ],
@@ -262,7 +266,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    },
    {

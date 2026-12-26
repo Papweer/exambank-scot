@@ -33,7 +33,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -78,6 +78,7 @@
     "kind": "calculation",
     "relationships": [
      "Ep=mgh",
+     "energy-conservation",
      "P=E/t"
     ],
     "depends_on": [],
@@ -148,7 +149,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -201,8 +202,11 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.power",
+    "secondary_topics": [
+     "ELEC.charge"
+    ],
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "P=E/t",
      "P=IV",
@@ -278,6 +282,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "Rs=R1+R2",
      "1/Rp=1/R1+1/R2"
     ],
     "depends_on": [],
@@ -654,6 +659,9 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "DYN.newton",
+    "secondary_topics": [
+     "DYN.vectors"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -737,7 +745,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ew=Fd"
+     "Ew=Fd",
+     "energy-conservation"
     ],
     "depends_on": [
      "a.i"
@@ -821,6 +830,9 @@
     "label": "q",
     "marks": 3,
     "topic": "SPACE.cosmology",
+    "secondary_topics": [
+     "SPACE.exploration"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -881,7 +893,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -928,6 +940,9 @@
     "label": "c",
     "marks": 3,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -939,6 +954,9 @@
     "label": "d",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -968,7 +986,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1052,7 +1070,10 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "MATTER.latent_heat",
+    "topic": "MATTER.heat_capacity",
+    "secondary_topics": [
+     "MATTER.latent_heat"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [],
@@ -1138,6 +1159,9 @@
     "label": "b",
     "marks": 4,
     "topic": "MATTER.gas_laws",
+    "secondary_topics": [
+     "DYN.newton"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1296,6 +1320,10 @@
     "label": "q",
     "marks": 3,
     "topic": "RAD.dose",
+    "secondary_topics": [
+     "WAVES.em_spectrum",
+     "RAD.properties"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

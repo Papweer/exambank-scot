@@ -40,7 +40,7 @@
     "marks": 2,
     "topic": "PLAN.networks",
     "skills": [],
-    "kind": "problem",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a"
@@ -106,7 +106,7 @@
     "marks": 4,
     "topic": "FIN.personal",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -889,7 +889,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1211,7 +1213,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1415,7 +1419,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

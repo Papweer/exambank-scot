@@ -274,7 +274,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -490,6 +490,10 @@
     "label": "a",
     "marks": 2,
     "topic": "CCS.covalent",
+    "secondary_topics": [
+     "CCS.ionic",
+     "CIS.metals"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -525,7 +529,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -615,7 +619,7 @@
     "marks": 1,
     "topic": "CIS.radiation",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -659,6 +663,9 @@
     "label": "q",
     "marks": 3,
     "topic": "CCS.rates",
+    "secondary_topics": [
+     "NC.energy"
+    ],
     "skills": [
      "SKILLS.experimental"
     ],
@@ -744,7 +751,7 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -796,7 +803,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "NC.carboxylic_acids",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -868,6 +875,9 @@
     "label": "d",
     "marks": 1,
     "topic": "NC.energy",
+    "secondary_topics": [
+     "CCS.ph"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -892,7 +902,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -905,7 +915,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -994,7 +1004,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CIS.redox",
+    "topic": "CIS.extraction",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1081,6 +1091,10 @@
     "label": "q",
     "marks": 3,
     "topic": "CIS.metals",
+    "secondary_topics": [
+     "CCS.ph",
+     "CCS.rates"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

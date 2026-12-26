@@ -82,7 +82,7 @@
     "marks": 1,
     "topic": "PNEU.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -203,7 +203,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ANALOGUE.transistor",
+    "topic": "ANALOGUE.components",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -247,7 +247,7 @@
     "marks": 2,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -385,7 +385,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "PNEU.components",
+    "topic": "PNEU.circuits",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -604,6 +604,9 @@
     "label": "b",
     "marks": 2,
     "topic": "STRUCT.moments",
+    "secondary_topics": [
+     "STRUCT.forces"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [],

@@ -1076,6 +1076,9 @@
     "label": "q",
     "marks": 3,
     "topic": "QW.quantum",
+    "secondary_topics": [
+     "ROT.general_relativity"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

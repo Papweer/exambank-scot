@@ -51,6 +51,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.rates",
+    "secondary_topics": [
+     "CCS.moles"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -74,6 +77,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.atoms",
+    "secondary_topics": [
+     "CCS.covalent"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -116,6 +122,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.ionic",
+    "secondary_topics": [
+     "CCS.atoms"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -464,6 +473,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.radioisotopes",
+    "secondary_topics": [
+     "CIS.radiation"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -510,7 +522,7 @@
      "SKILLS.techniques",
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -536,7 +548,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -589,6 +601,9 @@
     "label": "b.iii.A",
     "marks": 1,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.atoms"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -819,7 +834,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -869,7 +884,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -882,7 +897,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -898,7 +913,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "c"
@@ -920,6 +935,10 @@
     "label": "q",
     "marks": 3,
     "topic": "CCS.atoms",
+    "secondary_topics": [
+     "CCS.covalent",
+     "CCS.ionic"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -966,7 +985,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -979,7 +998,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -999,10 +1018,11 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "NC.alkenes",
-    "skills": [
-     "SKILLS.data"
+    "topic": "NC.alkanes",
+    "secondary_topics": [
+     "NC.alkenes"
     ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1026,7 +1046,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1059,7 +1079,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "CIS.nuclear_equations",
+    "topic": "CIS.radiation",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1151,6 +1171,9 @@
     "label": "c.iii",
     "marks": 3,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.formulae"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1339,7 +1362,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

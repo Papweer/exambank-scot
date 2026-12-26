@@ -152,7 +152,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "challenging": false
    }
@@ -287,6 +289,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
+     "d/dx(eˣ)",
      "Maclaurin"
     ],
     "depends_on": [],
@@ -300,6 +303,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
+     "d/dx(lnx)",
      "Maclaurin"
     ],
     "depends_on": [],
@@ -612,7 +616,7 @@
     "marks": 4,
     "topic": "CALC.standard_integrals",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "∫(1/x)dx",
      "∫1/(a²+x²)dx"
@@ -787,9 +791,9 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "CALC.by_parts",
+    "topic": "CALC.standard_integrals",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "∫(1/x)dx"
     ],

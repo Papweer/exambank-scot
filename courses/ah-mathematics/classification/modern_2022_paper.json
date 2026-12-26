@@ -110,7 +110,7 @@
     "marks": 2,
     "topic": "CALC.implicit",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a"
@@ -135,6 +135,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
+     "d/dx(eˣ)",
      "Maclaurin"
     ],
     "depends_on": [],
@@ -370,7 +371,7 @@
     "marks": 2,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -551,7 +552,7 @@
     "marks": 4,
     "topic": "CALC.parametric",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "d/dx(tan⁻¹x)"
     ],
@@ -577,7 +578,7 @@
     "marks": 1,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "relationships": [
      "de-Moivre"
     ],
@@ -603,7 +604,7 @@
     "marks": 2,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "problem",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a",
@@ -617,7 +618,7 @@
     "marks": 2,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "problem",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a",
@@ -679,7 +680,7 @@
     "marks": 3,
     "topic": "CALC.diff_applications",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.ii"

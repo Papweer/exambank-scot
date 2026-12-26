@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "UB.decisions",
+    "topic": "UB.external",
     "skills": [],
     "kind": "read",
     "relationships": [],
@@ -42,7 +42,9 @@
     "skills": [],
     "kind": "describe",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "material": "no"
    }
@@ -436,7 +438,10 @@
    {
     "label": "d",
     "marks": 6,
-    "topic": "MKT.price",
+    "topic": "MKT.product",
+    "secondary_topics": [
+     "MKT.price"
+    ],
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -448,7 +453,7 @@
     "marks": 6,
     "topic": "PPL.planning",
     "skills": [],
-    "kind": "justify",
+    "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -74,7 +74,7 @@
     "marks": 1,
     "topic": "CELL.dna",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -436,6 +436,9 @@
     "label": "q",
     "marks": 1,
     "topic": "MULTI.plant_transport",
+    "secondary_topics": [
+     "LIFE.photosynthesis"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -565,7 +568,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELL.transport",
+    "topic": "CELL.structure",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -591,7 +594,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -781,7 +784,10 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "CELL.proteins",
+    "topic": "CELL.respiration",
+    "secondary_topics": [
+     "CELL.proteins"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1036,7 +1042,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1085,7 +1091,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "open",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1098,7 +1104,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1111,7 +1117,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1308,6 +1314,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.design",
+    "secondary_topics": [
+     "LIFE.photosynthesis"
+    ],
     "skills": [
      "SKILLS.design"
     ],

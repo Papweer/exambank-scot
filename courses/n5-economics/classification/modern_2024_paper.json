@@ -171,6 +171,9 @@
     "label": "b.ii",
     "marks": 4,
     "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.demandshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],
@@ -299,7 +302,7 @@
     "marks": 3,
     "topic": "MARKET.costs",
     "skills": [],
-    "kind": "discuss",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

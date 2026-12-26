@@ -214,7 +214,7 @@
     "marks": 1,
     "topic": "STAT.inference",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -227,7 +227,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "challenging": true
    }
@@ -306,7 +308,7 @@
     "marks": 1,
     "topic": "PLAN.expected_value",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -317,7 +319,7 @@
     "marks": 1,
     "topic": "PLAN.expected_value",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

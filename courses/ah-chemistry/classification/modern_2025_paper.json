@@ -354,7 +354,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.formulae",
+    "topic": "ORG.haloalkanes",
+    "secondary_topics": [
+     "ORG.amines",
+     "ORG.formulae"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -639,8 +643,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "pH=½pKa-½logc",
-     "pH=-log[H3O+]"
+     "pH=-log[H3O+]",
+     "pKa=-logKa",
+     "pH=½pKa-½logc"
     ],
     "depends_on": [],
     "given": "",
@@ -985,9 +990,6 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1184,6 +1186,7 @@
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
+     "n=cV",
      "mole-ratio",
      "%by-mass"
     ],
@@ -1296,7 +1299,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1316,10 +1321,11 @@
    {
     "label": "b.i.B",
     "marks": 1,
-    "topic": "ORG.isomerism",
-    "skills": [
-     "SKILLS.data"
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.carbonyls"
     ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1423,6 +1429,7 @@
      "rate-equation"
     ],
     "depends_on": [
+     "a.i",
      "a.iii"
     ],
     "given": "The rate equation for the reaction is rate = k[Na₂S₂O₃(aq)].",

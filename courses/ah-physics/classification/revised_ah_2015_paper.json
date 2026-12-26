@@ -78,6 +78,7 @@
     "kind": "calculation",
     "relationships": [
      "ω=dθ/dt",
+     "ω=2πf",
      "Ek=½Iω²"
     ],
     "depends_on": [
@@ -214,7 +215,7 @@
     "marks": 1,
     "topic": "ROT.stellar_physics",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -315,6 +316,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "a=dv/dt",
      "a=-ω²y",
      "y=Acosωt"
     ],
@@ -405,6 +407,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "λ=h/p",
      "ΔxΔp≥h/4π"
     ],
     "depends_on": [],

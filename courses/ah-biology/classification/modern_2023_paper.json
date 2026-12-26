@@ -367,7 +367,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -467,7 +467,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -505,7 +505,7 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
@@ -1040,7 +1040,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "ORG.evolution",
+    "topic": "ORG.behaviour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1143,6 +1143,9 @@
     "label": "c",
     "marks": 2,
     "topic": "ORG.sexual_reproduction",
+    "secondary_topics": [
+     "ORG.parasitism"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

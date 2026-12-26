@@ -172,7 +172,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SUSTAIN.waste",
     "skills": [
      "SKILLS.data"
     ],
@@ -197,11 +197,14 @@
     "label": "q",
     "marks": 5,
     "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "SUSTAIN.climate"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -551,7 +554,7 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "SUSTAIN.climate",
+    "topic": "SUSTAIN.waste",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -562,7 +565,7 @@
    {
     "label": "e.i",
     "marks": 1,
-    "topic": "SUSTAIN.climate",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -685,7 +688,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -698,7 +701,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -752,7 +755,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -945,7 +948,7 @@
     "marks": 10,
     "topic": "LIVING.interdependence",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -956,7 +959,7 @@
     "marks": 10,
     "topic": "LIVING.human",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -977,7 +980,7 @@
     "marks": 10,
     "topic": "SUSTAIN.energy",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -988,7 +991,7 @@
     "marks": 10,
     "topic": "SUSTAIN.water",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

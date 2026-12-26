@@ -717,11 +717,16 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "CELL.dna",
+    "topic": "CELL.proteins",
+    "secondary_topics": [
+     "CELL.dna"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -774,7 +779,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -823,7 +828,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1159,7 +1164,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1259,7 +1264,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1294,6 +1299,10 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "LIFE.ecosystems",
+     "LIFE.energy"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1417,6 +1426,9 @@
     "label": "d",
     "marks": 2,
     "topic": "CELL.proteins",
+    "secondary_topics": [
+     "LIFE.photosynthesis"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1451,8 +1463,10 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "LIFE.evolution",
-    "skills": [],
+    "topic": "LIFE.ecosystems",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

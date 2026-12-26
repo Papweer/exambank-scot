@@ -182,7 +182,7 @@
     "marks": 1,
     "topic": "DNA.structure",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -549,7 +549,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -635,7 +635,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1035,7 +1035,7 @@
     "marks": 1,
     "topic": "OFF.genetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

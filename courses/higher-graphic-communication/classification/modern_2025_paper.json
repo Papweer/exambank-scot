@@ -79,6 +79,9 @@
     "label": "h",
     "marks": 2,
     "topic": "TECH.methods",
+    "secondary_topics": [
+     "DTP.techniques"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -120,7 +123,7 @@
     "marks": 1,
     "topic": "BUILD.symbols",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -420,7 +423,7 @@
     "marks": 1,
     "topic": "DRAW.dimensioning",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""

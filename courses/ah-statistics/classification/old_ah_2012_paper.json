@@ -193,29 +193,38 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "regression-coefficients",
+     "sum-of-squared-residuals",
+     "slope-test"
+    ],
     "given": ""
    },
    {
     "label": "b",
     "marks": 2,
-    "topic": "INF.regression",
+    "topic": "INF.prediction",
     "skills": [],
     "kind": "technique",
     "depends_on": [
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "regression-coefficients"
+    ],
     "given": "The slope of the least squares regression line of $y$ on $x$ is $b=0.6247$.",
     "secondary_topics": [
-     "INF.prediction"
+     "INF.regression"
     ]
    },
    {
     "label": "c",
     "marks": 2,
     "topic": "INF.correlation",
+    "secondary_topics": [
+     "INF.prediction"
+    ],
     "skills": [],
     "kind": "recall",
     "depends_on": [],
@@ -252,14 +261,14 @@
     "marks": 4,
     "topic": "INF.control_charts",
     "skills": [],
-    "kind": "explanation",
+    "kind": "problem",
     "depends_on": [],
     "challenging": true,
     "relationships": [],
     "given": "",
     "secondary_topics": [
-     "DATA.discrete",
-     "DATA.continuous"
+     "DATA.probability",
+     "DATA.discrete"
     ]
    },
    {
@@ -273,7 +282,7 @@
     "relationships": [],
     "given": "",
     "secondary_topics": [
-     "DATA.discrete",
+     "DATA.probability",
      "DATA.continuous"
     ]
    }

@@ -374,7 +374,7 @@
     "marks": 2,
     "topic": "OFF.conductors",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -438,7 +438,10 @@
     "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
-    "relationships": [],
+    "relationships": [
+     "W=QV",
+     "P=E/t"
+    ],
     "depends_on": [
      "b.ii"
     ],

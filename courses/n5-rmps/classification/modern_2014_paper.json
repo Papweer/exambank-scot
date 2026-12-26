@@ -396,7 +396,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "SIKHISM.liberation",
+    "topic": "SIKHISM.god",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -406,7 +406,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "SIKHISM.liberation",
+    "topic": "SIKHISM.god",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -486,7 +486,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "RELATIONS.sexual",
+    "topic": "RELATIONS.gender",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -609,7 +609,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "MEDICINE.value",
+    "topic": "MEDICINE.embryos",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -649,7 +649,10 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "MEDICINE.care",
+    "topic": "MEDICINE.euthanasia",
+    "secondary_topics": [
+     "MEDICINE.care"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -949,7 +952,10 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "MIRACLES.intervention",
+    "topic": "MIRACLES.nonscriptural",
+    "secondary_topics": [
+     "MIRACLES.intervention"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

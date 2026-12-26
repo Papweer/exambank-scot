@@ -412,6 +412,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "MET.metabolic_rate"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -734,7 +737,7 @@
     "marks": 1,
     "topic": "DNA.expression",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -776,7 +779,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "DNA.mutations",
+    "topic": "DNA.expression",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1004,7 +1007,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1079,7 +1082,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1160,6 +1163,9 @@
     "label": "b",
     "marks": 1,
     "topic": "MET.culture",
+    "secondary_topics": [
+     "MET.pathways"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1441,7 +1447,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SUS.crop_protection",
+    "topic": "SUS.breeding",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1612,6 +1618,9 @@
     "label": "B.ii",
     "marks": 7,
     "topic": "SUS.food_supply",
+    "secondary_topics": [
+     "SUS.crop_protection"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

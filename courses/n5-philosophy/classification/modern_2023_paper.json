@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ARGUMENTS.distinguish",
+    "topic": "ARGUMENTS.terms",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -18,7 +18,7 @@
     "marks": 3,
     "topic": "ARGUMENTS.distinguish",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "ARGUMENTS.terms",
+    "topic": "ARGUMENTS.distinguish",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -38,7 +38,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.structure",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -48,7 +48,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.structure",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -58,7 +58,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.structure",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -78,7 +78,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.structure",
     "skills": [],
-    "kind": "apply",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -98,7 +98,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.validity",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -118,7 +118,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.fallacies",
     "skills": [],
-    "kind": "argument",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -218,11 +218,13 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.cogito",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": ""
    }
   ],
@@ -342,6 +344,9 @@
     "label": "e.ii",
     "marks": 3,
     "topic": "MORAL.applying",
+    "secondary_topics": [
+     "MORAL.other"
+    ],
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -352,6 +357,9 @@
     "label": "e.iii",
     "marks": 2,
     "topic": "MORAL.applying",
+    "secondary_topics": [
+     "MORAL.other"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],

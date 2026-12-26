@@ -213,7 +213,10 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "MARKET.supplyshift",
+    "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.supplyshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],

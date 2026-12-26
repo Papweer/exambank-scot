@@ -135,7 +135,9 @@
     "relationships": [
      "vesc=√(2GM/r)"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "challenging": false
    },
@@ -146,7 +148,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a.iii"
@@ -429,7 +431,7 @@
     "marks": 1,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -443,6 +445,7 @@
     "kind": "calculation",
     "relationships": [
      "ω=dθ/dt",
+     "ω=2πf",
      "a=-ω²y"
     ],
     "depends_on": [
@@ -750,6 +753,7 @@
     ],
     "kind": "experimental",
     "relationships": [
+     "uncertainty-power",
      "percentage-uncertainty"
     ],
     "depends_on": [],

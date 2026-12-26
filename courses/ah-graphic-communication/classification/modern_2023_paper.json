@@ -129,6 +129,9 @@
     "label": "d",
     "marks": 8,
     "topic": "CAD.surface",
+    "secondary_topics": [
+     "CAD.modelling"
+    ],
     "skills": [],
     "kind": "procedure",
     "relationships": [],
@@ -199,8 +202,11 @@
     "label": "c",
     "marks": 3,
     "topic": "PRINT.prepress",
+    "secondary_topics": [
+     "PRINT.methods"
+    ],
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -300,7 +306,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""

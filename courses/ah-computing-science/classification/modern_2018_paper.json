@@ -164,7 +164,7 @@
     "marks": 2,
     "topic": "SDD.classes",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -173,11 +173,13 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SDD.classes",
+    "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -186,9 +188,12 @@
     "marks": 2,
     "topic": "SDD.classes",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i",
+     "b.ii"
+    ],
     "given": "",
     "challenging": false
    },
@@ -197,9 +202,11 @@
     "marks": 1,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -230,7 +237,7 @@
     "marks": 1,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "code",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

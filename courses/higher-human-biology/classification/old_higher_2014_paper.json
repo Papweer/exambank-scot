@@ -29,7 +29,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -790,7 +790,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -930,7 +932,12 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "PHYS.gametes",
+    "topic": "PHYS.vessels",
+    "secondary_topics": [
+     "PHYS.glucose",
+     "CELLS.energy",
+     "PHYS.reproduction"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1159,7 +1166,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NEURO.specific",
+    "topic": "NEURO.immunisation",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

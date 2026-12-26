@@ -98,7 +98,9 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ep=mgh"
+     "W=mg",
+     "Ep=mgh",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",
@@ -213,7 +215,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -278,6 +280,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "V2=R2Vs/(R1+R2)",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -325,6 +328,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "Rs=R1+R2",
      "P=I²R"
     ],
     "depends_on": [],
@@ -480,6 +484,9 @@
     "label": "q",
     "marks": 1,
     "topic": "WAVES.em_spectrum",
+    "secondary_topics": [
+     "WAVES.parameters"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -865,7 +872,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -939,6 +946,9 @@
     "label": "c.ii",
     "marks": 3,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -959,7 +969,10 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "ELEC.charge",
+    "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.charge"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1069,7 +1082,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1082,7 +1095,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -1254,7 +1267,10 @@
    {
     "label": "b.iii",
     "marks": 4,
-    "topic": "WAVES.parameters",
+    "topic": "WAVES.em_spectrum",
+    "secondary_topics": [
+     "WAVES.parameters"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1352,6 +1368,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "RAD.half_life",
+    "secondary_topics": [
+     "RAD.properties"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

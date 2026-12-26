@@ -49,6 +49,9 @@
     "label": "e",
     "marks": 5,
     "topic": "DES.function",
+    "secondary_topics": [
+     "DES.safety"
+    ],
     "skills": [],
     "kind": "analysis",
     "relationships": [],

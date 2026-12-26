@@ -7,6 +7,9 @@
     "label": "a",
     "marks": 2,
     "topic": "HEALTH.diseases",
+    "secondary_topics": [
+     "HEALTH.other"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -27,6 +30,9 @@
     "label": "c",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -37,6 +43,9 @@
     "label": "d",
     "marks": 4,
     "topic": "PRODUCT.research",
+    "secondary_topics": [
+     "HEALTH.needs"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

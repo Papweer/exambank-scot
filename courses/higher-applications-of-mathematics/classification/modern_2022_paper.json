@@ -229,7 +229,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "FIN.personal",
+    "topic": "FIN.present_values",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -306,7 +306,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "FIN.credit",
+    "topic": "FIN.personal",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -349,7 +349,7 @@
     "marks": 2,
     "topic": "MOD.models",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

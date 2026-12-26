@@ -74,7 +74,7 @@
     "marks": 2,
     "topic": "SDD.classes",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -107,7 +107,7 @@
     "marks": 2,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -182,6 +182,9 @@
     "label": "c.i",
     "marks": 1,
     "topic": "SDD.two_d_arrays",
+    "secondary_topics": [
+     "SDD.records"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -220,11 +223,13 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "SDD.design",
+    "topic": "SDD.two_d_arrays",
     "skills": [],
     "kind": "design",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -232,10 +237,14 @@
     "label": "d.iii",
     "marks": 2,
     "topic": "SDD.two_d_arrays",
+    "secondary_topics": [
+     "SDD.records"
+    ],
     "skills": [],
     "kind": "design",
     "relationships": [],
     "depends_on": [
+     "b",
      "d.i"
     ],
     "given": "The player's square in gameboard has been found and its indexes are stored in the variables row and column.",
@@ -267,7 +276,7 @@
     "marks": 2,
     "topic": "ADT.use_case",
     "skills": [],
-    "kind": "trace",
+    "kind": "design",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -432,7 +441,7 @@
     "marks": 2,
     "topic": "ADT.use_case",
     "skills": [],
-    "kind": "design",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -518,6 +527,9 @@
     "label": "c",
     "marks": 2,
     "topic": "WDD.forms",
+    "secondary_topics": [
+     "WDD.php_database"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],

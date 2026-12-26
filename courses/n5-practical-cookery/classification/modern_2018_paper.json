@@ -80,6 +80,9 @@
     "label": "d",
     "marks": 2,
     "topic": "TECHNIQUE.preparation",
+    "secondary_topics": [
+     "TECHNIQUE.equipment"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

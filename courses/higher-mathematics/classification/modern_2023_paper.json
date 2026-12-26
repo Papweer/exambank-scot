@@ -272,7 +272,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CALC.definite",
+    "topic": "CALC.areas",
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -472,7 +472,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "CALC.differentiation",
+    "topic": "CALC.diff_applications",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -573,7 +573,7 @@
     "marks": 1,
     "topic": "TRIG.wave",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -650,7 +650,7 @@
     "marks": 3,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "circle-centre-radius",
      "circle-general"
@@ -707,6 +707,9 @@
     "label": "b",
     "marks": 3,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],
@@ -778,6 +781,9 @@
     "label": "q",
     "marks": 4,
     "topic": "GEO.circles",
+    "secondary_topics": [
+     "GEO.straight_line"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

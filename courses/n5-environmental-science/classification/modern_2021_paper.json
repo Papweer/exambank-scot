@@ -21,7 +21,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -58,7 +58,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -80,7 +80,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "LIVING.investigating",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -91,7 +91,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "LIVING.investigating",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -391,7 +391,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -622,7 +622,7 @@
     "marks": 7,
     "topic": "SUSTAIN.food",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -633,7 +633,7 @@
     "marks": 7,
     "topic": "SUSTAIN.food",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

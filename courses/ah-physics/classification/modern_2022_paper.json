@@ -190,6 +190,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "V=-GM/r",
      "Ep=-GMm/r"
     ],
     "depends_on": [],
@@ -203,6 +204,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "F=GMm/r²",
      "d=vt"
     ],
     "depends_on": [],
@@ -219,6 +221,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Ep=-GMm/r",
      "Ek=½mv²"
     ],
     "depends_on": [
@@ -437,7 +440,7 @@
     "marks": 1,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -659,7 +662,7 @@
     "marks": 2,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "y=Asin2π(ft-x/λ)"
     ],
@@ -716,7 +719,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "calculation",
     "relationships": [
      "uncertainty-product",
      "percentage-uncertainty"
@@ -820,7 +823,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -838,7 +841,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b.ii"
@@ -853,7 +856,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [
      "b.ii"
@@ -1041,7 +1044,9 @@
     "topic": "EM.em_radiation",
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "c=1/√(ε0μ0)"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false,
@@ -1075,7 +1080,7 @@
     "marks": 2,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "XL=2πfL",
      "XC=1/2πfC"

@@ -10,7 +10,7 @@
     "marks": 2,
     "topic": "ILL.techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -130,7 +130,7 @@
     "marks": 2,
     "topic": "DTP.design",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -210,7 +210,7 @@
     "marks": 2,
     "topic": "DTP.design",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -320,7 +320,7 @@
     "marks": 3,
     "topic": "TYPES.purpose",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""

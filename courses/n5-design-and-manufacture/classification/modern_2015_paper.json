@@ -80,7 +80,7 @@
     "marks": 2,
     "topic": "WSM.materials",
     "skills": [],
-    "kind": "analysis",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -332,7 +332,7 @@
     "marks": 1,
     "topic": "DES.brief",
     "skills": [],
-    "kind": "recall",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -342,7 +342,7 @@
     "marks": 1,
     "topic": "DES.brief",
     "skills": [],
-    "kind": "recall",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""

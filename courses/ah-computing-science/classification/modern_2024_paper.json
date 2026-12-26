@@ -140,7 +140,7 @@
     "marks": 2,
     "topic": "SDD.classes",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -176,7 +176,7 @@
     "marks": 2,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -197,6 +197,9 @@
     "label": "d.ii",
     "marks": 2,
     "topic": "SDD.bubble_sort",
+    "secondary_topics": [
+     "SDD.arrays_of_objects"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -412,7 +415,9 @@
     "skills": [],
     "kind": "trace",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "f.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -608,7 +613,7 @@
     "marks": 1,
     "topic": "WDD.server_processes",
     "skills": [],
-    "kind": "trace",
+    "kind": "testing",
     "relationships": [],
     "depends_on": [],
     "given": "",

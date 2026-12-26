@@ -131,7 +131,7 @@
     "marks": 2,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -141,8 +141,11 @@
     "label": "d.i",
     "marks": 2,
     "topic": "SDD.classes",
+    "secondary_topics": [
+     "SDD.inheritance"
+    ],
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -156,7 +159,7 @@
     "marks": 2,
     "topic": "SDD.arrays_of_objects",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -169,7 +172,9 @@
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d.ii"
+    ],
     "given": "",
     "challenging": false
    }
@@ -355,6 +360,9 @@
     "label": "d.i",
     "marks": 1,
     "topic": "DDD.query_design",
+    "secondary_topics": [
+     "DDD.subqueries"
+    ],
     "skills": [],
     "kind": "design",
     "relationships": [],
@@ -365,9 +373,9 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "DDD.query_design",
+    "topic": "DDD.subqueries",
     "skills": [],
-    "kind": "design",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -377,9 +385,6 @@
     "label": "e",
     "marks": 2,
     "topic": "DDD.select",
-    "secondary_topics": [
-     "ADT.testing"
-    ],
     "skills": [],
     "kind": "trace",
     "relationships": [],
@@ -515,7 +520,9 @@
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": true
    },
@@ -524,7 +531,7 @@
     "marks": 2,
     "topic": "WDD.media_queries",
     "skills": [],
-    "kind": "code",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

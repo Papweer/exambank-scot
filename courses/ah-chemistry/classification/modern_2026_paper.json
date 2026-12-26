@@ -99,8 +99,11 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Kw=[H3O+][OH-]",
+     "pH=-log[H3O+]",
      "pOH=-log[OH-]",
-     "pH+pOH=14"
+     "pH+pOH=14",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -161,7 +164,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.equilibrium",
+    "topic": "PHYS.feasibility",
+    "secondary_topics": [
+     "PHYS.equilibrium"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [
@@ -355,7 +361,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.synthesis",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -439,7 +445,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.isomerism",
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.isomerism"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -761,16 +770,14 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "n=cV",
-     "back-titration",
-     "mole-ratio",
      "n=m/GFM",
+     "n=cV",
+     "mole-ratio",
+     "excess",
+     "back-titration",
      "%by-mass"
     ],
     "depends_on": [
@@ -794,6 +801,8 @@
     "marks": 3,
     "topic": "RES.gravimetric",
     "secondary_topics": [
+     "INORG.spectra",
+     "RES.volumetric",
      "RES.colorimetry"
     ],
     "skills": [
@@ -877,6 +886,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "n=cV",
      "c1V1/n1=c2V2/n2"
     ],
     "depends_on": [],
@@ -892,7 +902,8 @@
     ],
     "kind": "calculation",
     "relationships": [
-     "n=m/GFM"
+     "n=m/GFM",
+     "n=cV"
     ],
     "depends_on": [],
     "given": "",
@@ -1049,7 +1060,10 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1060,7 +1074,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1096,7 +1110,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1107,7 +1121,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1168,7 +1182,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    }
@@ -1486,11 +1502,20 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "ORG.nmr",
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.nmr"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a",
+     "b.i",
+     "b.ii",
+     "c.ii",
+     "d"
+    ],
     "given": "",
     "challenging": true
    }

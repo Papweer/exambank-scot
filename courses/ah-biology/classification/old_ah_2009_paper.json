@@ -117,7 +117,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -201,7 +201,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -373,10 +373,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.energy",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -396,7 +394,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -439,6 +437,9 @@
     "label": "q",
     "marks": 1,
     "topic": "INV.experimentation",
+    "secondary_topics": [
+     "ORG.evolution"
+    ],
     "skills": [],
     "kind": "experimental",
     "relationships": [],
@@ -524,7 +525,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
@@ -612,7 +613,7 @@
     "marks": 1,
     "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1084,7 +1085,7 @@
     "marks": 1,
     "topic": "OFF.biotechnology",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1336,7 +1337,7 @@
     "marks": 1,
     "topic": "OFF.animal_behaviour",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1495,7 +1496,7 @@
     "marks": 1,
     "topic": "OFF.physiology",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1574,7 +1575,7 @@
     "marks": 1,
     "topic": "OFF.physiology",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

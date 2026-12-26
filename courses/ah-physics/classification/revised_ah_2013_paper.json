@@ -49,7 +49,7 @@
     "marks": 3,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [
      "v=ds/dt"
     ],
@@ -189,7 +189,7 @@
     "marks": 1,
     "topic": "ROT.stellar_physics",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -200,7 +200,7 @@
     "marks": 2,
     "topic": "ROT.stellar_physics",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",

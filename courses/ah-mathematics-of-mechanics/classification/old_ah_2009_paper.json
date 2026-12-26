@@ -24,7 +24,9 @@
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "v²=ω²(a²-x²)"
+    ],
     "given": "The period of oscillation is $\\dfrac{\\pi}{50}$ seconds (angular frequency $\\omega=100$ rad s⁻¹)."
    }
   ],
@@ -143,10 +145,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "MOT.vectors"
-    ]
+    "given": ""
    }
   ],
   "q": 6,
@@ -163,14 +162,11 @@
     "marks": 4,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "proof",
+    "kind": "problem",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "MOT.linear"
-    ]
+    "given": ""
    }
   ],
   "q": 7,
@@ -285,7 +281,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    },
    {
@@ -298,7 +296,9 @@
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫eᵃˣdx"
+    ],
     "given": "The curve OB has equation $v=20(1-e^{-0.25t})$ and the line BC has equation $v=39-3.9t$."
    }
   ],
@@ -385,7 +385,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    }
   ],
@@ -402,11 +404,17 @@
     "label": "q",
     "marks": 9,
     "topic": "TECH.differentiation",
+    "secondary_topics": [
+     "TECH.integration"
+    ],
     "skills": [],
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "d/dx(tanx)",
+     "d/dx(secx)"
+    ],
     "given": ""
    }
   ],

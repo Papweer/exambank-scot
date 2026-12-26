@@ -61,7 +61,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "STAT.best_fit",
+    "topic": "STAT.diagrams",
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -143,6 +143,9 @@
     "label": "b",
     "marks": 3,
     "topic": "FIN.best_deal",
+    "secondary_topics": [
+     "NUM.percentages"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -240,6 +243,10 @@
     "label": "a",
     "marks": 4,
     "topic": "GEO.composite",
+    "secondary_topics": [
+     "GEO.pythagoras",
+     "NUM.area_volume"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -253,7 +260,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "NUM.calculation",
+    "topic": "NUM.area_volume",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -377,7 +384,7 @@
     "marks": 4,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -444,7 +451,7 @@
     "marks": 2,
     "topic": "DATA.probability",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

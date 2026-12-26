@@ -243,7 +243,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "MVC.transformations",
+    "topic": "MVC.matrices",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -353,7 +353,7 @@
     "marks": 1,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "explanation",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -549,7 +549,8 @@
      "Sn=a(1-rⁿ)/(1-r)"
     ],
     "depends_on": [
-     "a.i"
+     "a.i",
+     "a.ii"
     ],
     "given": "The common ratio of the geometric sequence is 3.",
     "challenging": true
@@ -590,7 +591,7 @@
     "marks": 5,
     "topic": "CALC.implicit",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "d/dx(lnx)"
     ],
@@ -684,7 +685,7 @@
     "marks": 6,
     "topic": "CALC.separable",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [
      "∫(1/x)dx"
     ],
@@ -728,7 +729,7 @@
     "marks": 3,
     "topic": "ALG.maclaurin",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "Maclaurin"
     ],
@@ -757,6 +758,7 @@
     "kind": "problem",
     "relationships": [],
     "depends_on": [
+     "a",
      "b"
     ],
     "given": "$\\int\\dfrac{x+1}{1+(x+1)^{4}}dx=\\dfrac{1}{2}\\tan^{-1}\\left((x+1)^{2}\\right)+c$.",

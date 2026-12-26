@@ -100,7 +100,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -165,6 +165,10 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.ionic",
+    "secondary_topics": [
+     "CCS.covalent",
+     "CIS.metals"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -208,7 +212,7 @@
     "marks": 1,
     "topic": "CCS.percent_mass",
     "skills": [],
-    "kind": "formula",
+    "kind": "recall",
     "relationships": [
      "%by-mass"
     ],
@@ -338,6 +342,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.alkanes"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -441,6 +448,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.plastics",
+    "secondary_topics": [
+     "NC.alkenes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -654,7 +664,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -667,7 +677,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -713,6 +723,9 @@
     "label": "b",
     "marks": 1,
     "topic": "CIS.fertilisers",
+    "secondary_topics": [
+     "CCS.ph"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -727,7 +740,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -740,7 +753,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -753,7 +766,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -768,7 +781,9 @@
     ],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d.i"
+    ],
     "given": "",
     "challenging": true
    }
@@ -921,6 +936,10 @@
     "label": "q",
     "marks": 3,
     "topic": "CCS.ph",
+    "secondary_topics": [
+     "CCS.neutralisation",
+     "CCS.salts"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -967,7 +986,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -978,7 +999,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1001,7 +1022,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1012,7 +1033,7 @@
     "marks": 1,
     "topic": "CCS.formulae",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1022,6 +1043,9 @@
     "label": "c",
     "marks": 1,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.formulae"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1105,7 +1129,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1151,6 +1175,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "CIS.cells",
+    "secondary_topics": [
+     "CIS.redox"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1303,7 +1330,7 @@
     "marks": 1,
     "topic": "CCS.titration",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1327,7 +1354,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "c1V1/n1=c2V2/n2"
+     "n=cV",
+     "c1V1/n1=c2V2/n2",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1347,6 +1376,11 @@
     "label": "q",
     "marks": 3,
     "topic": "CCS.ionic",
+    "secondary_topics": [
+     "CIS.metals",
+     "CCS.covalent",
+     "CCS.atoms"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

@@ -53,7 +53,7 @@
     "marks": 1,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -165,7 +165,10 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "MVC.complex_algebra",
+    "topic": "MVC.complex_polar",
+    "secondary_topics": [
+     "MVC.complex_algebra"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -290,7 +293,7 @@
     "marks": 5,
     "topic": "CALC.implicit",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "d/dx(lnx)"
     ],
@@ -385,6 +388,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
+     "d/dx(lnx)",
      "∫(1/x)dx"
     ],
     "depends_on": [],

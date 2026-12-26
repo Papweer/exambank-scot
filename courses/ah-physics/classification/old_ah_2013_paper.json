@@ -54,8 +54,12 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
+     "v=rω",
+     "ω=2πf",
+     "F=mv²/r",
+     "F=GMm/r²",
      "GMm/r²=mv²/r",
      "d=vt"
     ],
@@ -192,8 +196,11 @@
     "label": "b",
     "marks": 3,
     "topic": "EM.electric_fields",
+    "secondary_topics": [
+     "ROT.gravitation"
+    ],
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "F=Q1Q2/4πε0r²",
      "F=GMm/r²"
@@ -442,7 +449,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "calculation",
     "relationships": [
      "percentage-uncertainty",
      "uncertainty-product"

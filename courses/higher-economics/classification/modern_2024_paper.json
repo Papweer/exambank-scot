@@ -199,6 +199,9 @@
     "label": "d",
     "marks": 4,
     "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.supply"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],

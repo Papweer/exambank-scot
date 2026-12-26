@@ -39,7 +39,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -77,7 +77,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -101,7 +101,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -296,7 +296,7 @@
    {
     "label": "b.ii",
     "marks": 3,
-    "topic": "EARTH.hydrosphere",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -466,7 +466,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUSTAIN.intro",
+    "topic": "SUSTAIN.water",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -539,7 +539,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -596,7 +596,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUSTAIN.intro",
+    "topic": "SUSTAIN.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -710,6 +710,9 @@
     "label": "a",
     "marks": 7,
     "topic": "SUSTAIN.waste",
+    "secondary_topics": [
+     "SUSTAIN.intro"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

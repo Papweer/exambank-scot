@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -99,7 +99,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "LIVING.interdependence",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -149,7 +149,7 @@
    {
     "label": "d.iv",
     "marks": 2,
-    "topic": "LIVING.interdependence",
+    "topic": "LIVING.investigating",
     "skills": [
      "SKILLS.data"
     ],
@@ -287,7 +287,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -492,7 +492,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "LIVING.interdependence",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -787,7 +787,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "f.i"
@@ -860,11 +860,14 @@
     "label": "i",
     "marks": 4,
     "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "SUSTAIN.energy"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -886,7 +889,7 @@
     "marks": 7,
     "topic": "EARTH.biosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -897,7 +900,7 @@
     "marks": 7,
     "topic": "EARTH.biosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -918,7 +921,7 @@
     "marks": 7,
     "topic": "SUSTAIN.energy",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -928,8 +931,11 @@
     "label": "B",
     "marks": 7,
     "topic": "SUSTAIN.energy",
+    "secondary_topics": [
+     "SUSTAIN.food"
+    ],
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

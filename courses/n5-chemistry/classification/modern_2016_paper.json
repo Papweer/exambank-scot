@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.moles",
+    "topic": "CCS.ionic",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -53,6 +53,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.ionic",
+    "secondary_topics": [
+     "CCS.atoms"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -98,6 +101,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.covalent",
+    "secondary_topics": [
+     "CCS.ionic"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -259,6 +265,10 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes",
+     "NC.alkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -307,7 +317,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -372,6 +382,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.radioisotopes",
+    "secondary_topics": [
+     "CIS.radiation"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -894,7 +907,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -907,7 +920,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

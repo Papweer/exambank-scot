@@ -48,7 +48,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(lnx)"
+     "d/dx(lnx)",
+     "d/dx(eˣ)"
     ],
     "depends_on": [],
     "given": "",
@@ -216,7 +217,7 @@
     "marks": 5,
     "topic": "ALG.summation",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [
      "Σr=n(n+1)/2"
     ],
@@ -237,7 +238,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "CALC.substitution",
+    "topic": "CALC.int_applications",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -315,7 +316,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(cotx)"
+     "d/dx(cotx)",
+     "d/dx(cosecx)"
     ],
     "depends_on": [
      "a"
@@ -472,6 +474,9 @@
     "label": "b",
     "marks": 5,
     "topic": "CALC.int_applications",
+    "secondary_topics": [
+     "CALC.differentiation"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -486,6 +491,9 @@
     "label": "c",
     "marks": 3,
     "topic": "CALC.int_applications",
+    "secondary_topics": [
+     "ALG.functions"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],

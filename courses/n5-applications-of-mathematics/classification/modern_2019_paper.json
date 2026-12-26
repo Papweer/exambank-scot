@@ -303,9 +303,9 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "NUM.proportion",
+    "topic": "NUM.ratio",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -411,6 +411,9 @@
     "label": "a",
     "marks": 2,
     "topic": "FIN.currency",
+    "secondary_topics": [
+     "DATA.interpreting"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -422,6 +425,9 @@
     "label": "b",
     "marks": 2,
     "topic": "FIN.currency",
+    "secondary_topics": [
+     "DATA.interpreting"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -641,7 +647,7 @@
     "marks": 3,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -652,7 +658,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -663,7 +669,7 @@
     "marks": 3,
     "topic": "MEAS.packing",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

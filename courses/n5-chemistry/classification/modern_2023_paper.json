@@ -226,6 +226,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -312,6 +315,10 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes",
+     "NC.alcohols"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -333,6 +340,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carboxylic_acids",
+    "secondary_topics": [
+     "CCS.neutralisation"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -464,7 +474,7 @@
     "marks": 1,
     "topic": "CIS.nuclear_equations",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -726,6 +736,9 @@
     "label": "c",
     "marks": 2,
     "topic": "CIS.analysis",
+    "secondary_topics": [
+     "CIS.metals"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -790,7 +803,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -912,7 +925,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -938,7 +951,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -977,7 +990,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -990,7 +1003,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1055,7 +1068,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1129,7 +1142,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1234,6 +1247,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "CIS.radioisotopes",
+    "secondary_topics": [
+     "CIS.radiation"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

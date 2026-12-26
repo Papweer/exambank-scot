@@ -6,7 +6,10 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "UB.decisions",
+    "topic": "UB.internal",
+    "secondary_topics": [
+     "UB.external"
+    ],
     "skills": [],
     "kind": "read",
     "relationships": [],
@@ -71,7 +74,7 @@
     "marks": 2,
     "topic": "OFF.marketing",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -418,7 +421,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "UB.internal",
+    "topic": "UB.decisions",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -490,7 +493,7 @@
     "marks": 5,
     "topic": "MKT.promotion",
     "skills": [],
-    "kind": "describe",
+    "kind": "discuss",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -211,7 +211,7 @@
     "marks": 1,
     "topic": "MET.pathways",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -906,7 +906,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1384,7 +1384,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

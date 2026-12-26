@@ -131,6 +131,11 @@
     "label": "q",
     "marks": 1,
     "topic": "IMAGE.planning",
+    "secondary_topics": [
+     "EQUIPMENT.lenses",
+     "EQUIPMENT.support",
+     "CONTROLS.shutter"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -171,7 +176,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CONTROLS.tonal",
+    "topic": "CONTROLS.exposure",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -267,7 +272,7 @@
     "marks": 10,
     "topic": "IMAGE.planning",
     "skills": [],
-    "kind": "explain",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",

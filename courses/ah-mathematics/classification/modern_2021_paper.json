@@ -177,7 +177,7 @@
     "marks": 1,
     "topic": "ALG.functions",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -216,6 +216,8 @@
     "kind": "graph",
     "relationships": [],
     "depends_on": [
+     "a.i",
+     "a.ii",
      "b"
     ],
     "given": "",
@@ -229,6 +231,7 @@
     "kind": "graph",
     "relationships": [],
     "depends_on": [
+     "b",
      "c.i"
     ],
     "given": "",
@@ -442,6 +445,9 @@
     "label": "a",
     "marks": 3,
     "topic": "ALG.binomial",
+    "secondary_topics": [
+     "MVC.complex_algebra"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -492,7 +498,7 @@
     "marks": 3,
     "topic": "CALC.implicit",
     "skills": [],
-    "kind": "problem",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a"
@@ -698,7 +704,7 @@
     "marks": 1,
     "topic": "MVC.planes",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -711,7 +717,7 @@
     "marks": 1,
     "topic": "MVC.lines",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -798,7 +804,7 @@
     "marks": 2,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "c",

@@ -219,7 +219,10 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "EQUIPMENT.support",
+    "topic": "EQUIPMENT.flash",
+    "secondary_topics": [
+     "EQUIPMENT.support"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -263,8 +266,12 @@
     "label": "q",
     "marks": 10,
     "topic": "IMAGE.planning",
+    "secondary_topics": [
+     "IMAGE.visual",
+     "IMAGE.message"
+    ],
     "skills": [],
-    "kind": "evaluate",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",

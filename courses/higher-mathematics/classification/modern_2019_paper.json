@@ -119,7 +119,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -246,7 +246,7 @@
     "marks": 2,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -335,7 +335,7 @@
     "marks": 1,
     "topic": "ALG.composite_inverse",
     "skills": [],
-    "kind": "problem",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -451,7 +451,7 @@
     "marks": 1,
     "topic": "TRIG.equations",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -796,7 +796,7 @@
     "marks": 1,
     "topic": "ALG.composite_inverse",
     "skills": [],
-    "kind": "problem",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -829,6 +829,9 @@
     "label": "b",
     "marks": 4,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],
@@ -982,7 +985,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "GEO.straight_line",
+    "topic": "GEO.circles",
     "skills": [],
     "kind": "technique",
     "relationships": [],

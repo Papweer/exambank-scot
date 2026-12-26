@@ -97,6 +97,9 @@
     "label": "q",
     "marks": 20,
     "topic": "CONFORM.obedience",
+    "secondary_topics": [
+     "CONFORM.conformity"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

@@ -188,7 +188,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -208,6 +208,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.charge",
+    "secondary_topics": [
+     "ELEC.power"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -276,6 +279,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -386,7 +392,7 @@
     "marks": 1,
     "topic": "MATTER.gas_laws",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [
      "kelvin"
     ],
@@ -632,7 +638,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -833,6 +839,9 @@
     "label": "q",
     "marks": 3,
     "topic": "SPACE.cosmology",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -865,6 +874,9 @@
     "label": "a.ii",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1080,6 +1092,9 @@
     "label": "q",
     "marks": 3,
     "topic": "DYN.energy",
+    "secondary_topics": [
+     "DYN.newton"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1102,7 +1117,7 @@
     "marks": 1,
     "topic": "WAVES.parameters",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1113,7 +1128,7 @@
     "marks": 1,
     "topic": "WAVES.parameters",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1139,7 +1154,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

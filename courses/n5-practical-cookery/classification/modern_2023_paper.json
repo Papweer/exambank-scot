@@ -8,7 +8,7 @@
     "marks": 6,
     "topic": "INGREDIENTS.dietary",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "TECHNIQUE.processes",
+    "topic": "TECHNIQUE.preparation",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -117,6 +117,9 @@
     "label": "a",
     "marks": 3,
     "topic": "DISHES.presenting",
+    "secondary_topics": [
+     "INGREDIENTS.characteristics"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

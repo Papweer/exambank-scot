@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.forces",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -305,7 +305,7 @@
     "marks": 1,
     "topic": "OFF.dosimetry",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -370,7 +370,8 @@
      "d=vt"
     ],
     "depends_on": [
-     "a.i"
+     "a.i",
+     "b.i"
     ],
     "given": "The displacement of B from A is 15·7 km on a bearing of 154.",
     "challenging": false

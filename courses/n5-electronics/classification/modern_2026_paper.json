@@ -179,7 +179,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "DESIGN.logic",
+    "topic": "DESIGN.block",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -202,6 +202,9 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "DESIGN.logic",
+    "secondary_topics": [
+     "DESIGN.block"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -372,7 +375,7 @@
     "marks": 5,
     "topic": "DESIGN.block",
     "skills": [],
-    "kind": "calculation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -392,6 +395,9 @@
     "label": "q",
     "marks": 6,
     "topic": "DESIGN.block",
+    "secondary_topics": [
+     "DESIGN.logic"
+    ],
     "skills": [],
     "kind": "drawing",
     "relationships": [],

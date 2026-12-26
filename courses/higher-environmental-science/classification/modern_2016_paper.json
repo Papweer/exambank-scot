@@ -41,7 +41,7 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "SUSTAIN.global",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -589,7 +589,10 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SUSTAIN.global",
+    "topic": "SUSTAIN.food",
+    "secondary_topics": [
+     "SUSTAIN.global"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -683,7 +686,7 @@
     "marks": 10,
     "topic": "SUSTAIN.water",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -694,7 +697,7 @@
     "marks": 10,
     "topic": "SUSTAIN.energy",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -717,7 +720,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -728,7 +731,7 @@
     "marks": 10,
     "topic": "SUSTAIN.climate",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

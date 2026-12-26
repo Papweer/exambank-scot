@@ -316,6 +316,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "F=mv²/r",
+     "F=GMm/r²",
      "GMm/r²=mv²/r"
     ],
     "depends_on": [
@@ -363,7 +365,7 @@
     "marks": 4,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "λ=h/p",
      "p=mv"
@@ -839,7 +841,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -963,7 +965,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -978,6 +980,7 @@
     ],
     "kind": "experimental",
     "relationships": [
+     "uncertainty-product",
      "percentage-uncertainty"
     ],
     "depends_on": [

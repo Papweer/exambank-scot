@@ -108,7 +108,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.fallacies",
     "skills": [],
-    "kind": "argument",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -118,7 +118,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.fallacies",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -226,7 +226,7 @@
    {
     "label": "g",
     "marks": 6,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.cogito",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -318,7 +318,7 @@
     "marks": 2,
     "topic": "MORAL.pleasures",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -347,6 +347,9 @@
     "label": "k",
     "marks": 2,
     "topic": "MORAL.other",
+    "secondary_topics": [
+     "MORAL.principle"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],

@@ -522,7 +522,10 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "GEO.circles",
+    "topic": "GEO.straight_line",
+    "secondary_topics": [
+     "GEO.circles"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -688,7 +691,7 @@
     "marks": 2,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "problem",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -792,6 +795,9 @@
     "label": "b",
     "marks": 5,
     "topic": "CALC.areas",
+    "secondary_topics": [
+     "CALC.diff_properties"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -813,6 +819,9 @@
     "label": "q",
     "marks": 5,
     "topic": "GEO.circles",
+    "secondary_topics": [
+     "ALG.quadratics"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -835,7 +844,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "CALC.differentiation",
+    "topic": "CALC.diff_applications",
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -848,7 +857,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "CALC.diff_properties",
+    "topic": "CALC.diff_applications",
     "skills": [],
     "kind": "context",
     "relationships": [],

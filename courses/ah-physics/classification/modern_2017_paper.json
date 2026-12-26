@@ -164,7 +164,10 @@
    {
     "label": "b.iii",
     "marks": 5,
-    "topic": "ROT.angular_motion",
+    "topic": "ROT.rotational_dynamics",
+    "secondary_topics": [
+     "ROT.angular_motion"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -185,6 +188,7 @@
     "kind": "calculation",
     "relationships": [
      "I=Σmr²",
+     "L=Iω",
      "angular-momentum-conservation"
     ],
     "depends_on": [
@@ -223,6 +227,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "ω=dθ/dt",
+     "ω=2πf",
      "d=vt"
     ],
     "depends_on": [
@@ -442,6 +448,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "ω=2πf",
      "T=1/f"
     ],
     "depends_on": [
@@ -494,7 +501,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "ω=2πf"
+     "ω=2πf",
+     "y=Asin2π(ft-x/λ)"
     ],
     "depends_on": [],
     "given": "",
@@ -617,7 +625,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "calculation",
     "relationships": [
      "percentage-uncertainty",
      "uncertainty-product"
@@ -734,7 +742,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

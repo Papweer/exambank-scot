@@ -54,7 +54,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -122,7 +122,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -505,7 +505,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.neurons",
+    "topic": "NEURO.specific",
+    "secondary_topics": [
+     "NEURO.neurons"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -802,6 +805,9 @@
     "label": "c",
     "marks": 2,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "PHYS.glucose"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -893,7 +899,10 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "PHYS.gametes",
+    "topic": "PHYS.reproduction",
+    "secondary_topics": [
+     "PHYS.gametes"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1226,7 +1235,7 @@
     "marks": 1,
     "topic": "NEURO.trials",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1239,7 +1248,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1515,7 +1524,7 @@
     "marks": 9,
     "topic": "NEURO.memory",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1526,7 +1535,7 @@
     "marks": 9,
     "topic": "NEURO.immunisation",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

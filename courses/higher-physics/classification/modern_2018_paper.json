@@ -81,7 +81,10 @@
     "topic": "ODU.forces",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "W=mg",
+     "F=ma"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -220,7 +223,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -623,7 +626,9 @@
     "topic": "ODU.collisions",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "Ek=½mv²"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -642,6 +647,10 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.gravitation",
+    "secondary_topics": [
+     "ODU.collisions",
+     "ODU.forces"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -688,7 +697,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -755,7 +764,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation"
     ],
     "depends_on": [
      "a.i"
@@ -778,6 +788,9 @@
     "label": "c",
     "marks": 3,
     "topic": "PW.charged_particles",
+    "secondary_topics": [
+     "PW.standard_model"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -973,7 +986,7 @@
     "marks": 4,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [
      "sinθc=1/n",
      "n=sinθ1/sinθ2"
@@ -1127,6 +1140,9 @@
     "label": "a.iii",
     "marks": 2,
     "topic": "ELEC.semiconductors",
+    "secondary_topics": [
+     "ELEC.ac"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1138,6 +1154,9 @@
     "label": "b",
     "marks": 5,
     "topic": "ELEC.ac",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1180,7 +1199,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1193,7 +1212,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "b.i"

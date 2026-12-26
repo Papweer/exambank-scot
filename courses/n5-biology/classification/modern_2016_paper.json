@@ -561,7 +561,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -638,7 +638,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -647,7 +647,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "MULTI.absorption",
+    "topic": "MULTI.blood",
     "skills": [
      "SKILLS.data"
     ],
@@ -891,7 +891,7 @@
     "marks": 1,
     "topic": "LIFE.ecosystems",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -947,7 +947,7 @@
     "marks": 1,
     "topic": "LIFE.energy",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1020,7 +1020,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1112,7 +1112,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

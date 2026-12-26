@@ -512,6 +512,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "ODU.motion",
+    "secondary_topics": [
+     "ODU.forces"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -659,7 +662,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "P=I²R"
+     "P=IV",
+     "P=I²R",
+     "P=V²/R"
     ],
     "depends_on": [],
     "given": "",
@@ -691,7 +696,7 @@
     "marks": 1,
     "topic": "ELEC.capacitors",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -700,7 +705,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "ELEC.capacitors",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "formula",
     "relationships": [

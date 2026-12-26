@@ -369,7 +369,7 @@
     "marks": 1,
     "topic": "OFF.electrochemistry",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -838,7 +838,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -887,7 +889,7 @@
      "RES.gravimetric"
     ],
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "mole-ratio"
     ],
@@ -923,9 +925,6 @@
     "label": "b",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1064,7 +1063,7 @@
     "marks": 1,
     "topic": "OFF.practicals",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1174,6 +1173,8 @@
      "rate-equation"
     ],
     "depends_on": [
+     "a.i",
+     "a.ii",
      "b.i"
     ],
     "given": "The rate equation is rate = k[CH₃CHIC₂H₅].",
@@ -1197,7 +1198,8 @@
     "relationships": [],
     "depends_on": [
      "a.i",
-     "a.ii"
+     "a.ii",
+     "b.i"
     ],
     "given": "The reaction is first order with respect to CH₃CHIC₂H₅ and zero order with respect to OH⁻.",
     "challenging": true,
@@ -1215,10 +1217,15 @@
     "label": "d",
     "marks": 1,
     "topic": "ORG.haloalkanes",
+    "secondary_topics": [
+     "ORG.isomerism"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
+     "a.i",
+     "a.ii",
      "c"
     ],
     "given": "The reaction proceeds by an SN1 mechanism through a planar carbocation intermediate.",
@@ -1254,7 +1261,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1265,7 +1272,7 @@
     "marks": 1,
     "topic": "OFF.practicals",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1276,7 +1283,7 @@
     "marks": 1,
     "topic": "OFF.practicals",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

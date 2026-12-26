@@ -16,7 +16,10 @@
    {
     "label": "b",
     "marks": 9,
-    "topic": "HEALTH.nutrients",
+    "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -27,6 +30,9 @@
     "label": "c",
     "marks": 4,
     "topic": "PRODUCT.research",
+    "secondary_topics": [
+     "HEALTH.needs"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -97,6 +103,9 @@
     "label": "a",
     "marks": 4,
     "topic": "CONSUMER.choice",
+    "secondary_topics": [
+     "CONSUMER.ethical"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -116,7 +125,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "CONSUMER.ethical",
+    "topic": "CONSUMER.technology",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -177,6 +186,9 @@
     "label": "a",
     "marks": 3,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

@@ -19,7 +19,7 @@
     "marks": 3,
     "topic": "MARKET.ppd",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -261,7 +261,7 @@
     "marks": 5,
     "topic": "UK.income",
     "skills": [],
-    "kind": "explain",
+    "kind": "diagram",
     "relationships": [],
     "depends_on": [],
     "given": ""

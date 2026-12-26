@@ -19,6 +19,9 @@
     "label": "b",
     "marks": 6,
     "topic": "COM.processes",
+    "secondary_topics": [
+     "COM.production"
+    ],
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -210,7 +213,7 @@
     "marks": 2,
     "topic": "DES.research",
     "skills": [],
-    "kind": "explanation",
+    "kind": "procedure",
     "relationships": [],
     "depends_on": [],
     "given": ""

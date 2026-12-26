@@ -159,7 +159,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.reproduction",
+    "topic": "PHYS.gametes",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -293,7 +293,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -590,7 +590,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "CELLS.expression",
+    "topic": "CELLS.division",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -755,6 +755,9 @@
     "label": "c",
     "marks": 1,
     "topic": "CELLS.energy",
+    "secondary_topics": [
+     "CELLS.respiration"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -825,6 +828,9 @@
     "label": "d",
     "marks": 2,
     "topic": "CELLS.respiration",
+    "secondary_topics": [
+     "CELLS.energy"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -943,7 +949,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

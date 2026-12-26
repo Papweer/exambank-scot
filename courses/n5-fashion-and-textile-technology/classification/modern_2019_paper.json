@@ -47,8 +47,11 @@
     "label": "a",
     "marks": 6,
     "topic": "FASHION.briefs",
+    "secondary_topics": [
+     "TECHNIQUES.construction"
+    ],
     "skills": [],
-    "kind": "explain",
+    "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": ""

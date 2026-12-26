@@ -148,7 +148,7 @@
     "marks": 1,
     "topic": "MATTER.gas_laws",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [
      "kelvin"
     ],
@@ -454,6 +454,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "P=IV",
      "P=V²/R"
     ],
     "depends_on": [],
@@ -467,6 +468,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "Rs=R1+R2",
      "1/Rp=1/R1+1/R2"
     ],
     "depends_on": [],
@@ -501,7 +503,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR"
+     "V=IR",
+     "V1/V2=R1/R2"
     ],
     "depends_on": [],
     "given": "",
@@ -529,6 +532,9 @@
     "label": "b.i",
     "marks": 3,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -539,7 +545,10 @@
    {
     "label": "b.ii",
     "marks": 3,
-    "topic": "ELEC.circuits",
+    "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -617,7 +626,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "c.i"
@@ -894,7 +903,7 @@
     "marks": 1,
     "topic": "DYN.vt_graphs",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

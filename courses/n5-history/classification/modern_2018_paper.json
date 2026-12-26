@@ -86,7 +86,10 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "MARY.reformation",
+    "topic": "MARY.early",
+    "secondary_topics": [
+     "MARY.reformation"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -526,7 +529,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "THREE.challenges",
+    "topic": "THREE.charles",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -547,6 +550,9 @@
     "label": "q",
     "marks": 6,
     "topic": "THREE.challenges",
+    "secondary_topics": [
+     "THREE.charles"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -566,7 +572,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "THREE.charles",
+    "topic": "THREE.challenges",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -586,7 +592,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "THREE.challenges",
+    "topic": "THREE.cromwell",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -606,7 +612,7 @@
    {
     "label": "q",
     "marks": 9,
-    "topic": "SLAVE.captives",
+    "topic": "SLAVE.triangular",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -646,7 +652,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "SLAVE.caribbean",
+    "topic": "SLAVE.captives",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -687,6 +693,9 @@
     "label": "q",
     "marks": 6,
     "topic": "SLAVE.abolition",
+    "secondary_topics": [
+     "SLAVE.caribbean"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -806,7 +815,10 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "MODERN.divided",
+    "topic": "MODERN.liberal",
+    "secondary_topics": [
+     "MODERN.divided"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1027,6 +1039,9 @@
     "label": "q",
     "marks": 6,
     "topic": "AMER.independence",
+    "secondary_topics": [
+     "AMER.tension"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1046,7 +1061,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "AMER.war",
+    "topic": "AMER.independence",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],

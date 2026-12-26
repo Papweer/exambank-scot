@@ -290,7 +290,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "GEO.scalar_product",
+    "topic": "GEO.vector_connections",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -415,7 +415,7 @@
     "marks": 1,
     "topic": "ALG.related_functions",
     "skills": [],
-    "kind": "graph",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -593,7 +593,7 @@
     "marks": 3,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a"

@@ -39,7 +39,10 @@
    {
     "label": "c.i",
     "marks": 4,
-    "topic": "MARKET.demandshift",
+    "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.demandshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],
@@ -135,7 +138,7 @@
     "marks": 2,
     "topic": "GLOBAL.multinationals",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -205,7 +208,7 @@
     "marks": 2,
     "topic": "UK.finance",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -255,7 +258,7 @@
     "marks": 1,
     "topic": "MARKET.problem",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -265,7 +268,7 @@
     "marks": 3,
     "topic": "MARKET.problem",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

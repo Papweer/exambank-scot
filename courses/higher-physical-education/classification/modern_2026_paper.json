@@ -176,7 +176,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "RECORDING.purpose",
+    "topic": "RECORDING.methods",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -321,6 +321,9 @@
     "label": "q",
     "marks": 2,
     "topic": "PLANNING.interpretation",
+    "secondary_topics": [
+     "METHODS.appropriate"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -342,6 +345,9 @@
     "label": "a",
     "marks": 1,
     "topic": "PLANNING.goals",
+    "secondary_topics": [
+     "PLANNING.interpretation"
+    ],
     "skills": [],
     "kind": "describe",
     "relationships": [],

@@ -743,7 +743,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -985,7 +987,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "PHYS.heart",
+    "topic": "PHYS.cvd",
     "skills": [
      "SKILLS.data"
     ],
@@ -1402,7 +1404,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",

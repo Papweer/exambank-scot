@@ -72,6 +72,10 @@
     "label": "q",
     "marks": 1,
     "topic": "CCS.ionic",
+    "secondary_topics": [
+     "CCS.covalent",
+     "CIS.metals"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -246,8 +250,11 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes"
+    ],
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "n=m/GFM"
     ],
@@ -482,11 +489,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.apparatus",
+    "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.apparatus"
+     "SKILLS.techniques"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -532,7 +539,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -579,7 +586,7 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -617,8 +624,13 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "CCS.moles",
-    "skills": [],
+    "topic": "CCS.rates",
+    "secondary_topics": [
+     "CCS.ph"
+    ],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [
      "mole-ratio"
@@ -666,7 +678,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -733,7 +745,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -815,7 +827,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -871,7 +883,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -884,7 +896,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1024,7 +1036,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1047,7 +1059,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1097,7 +1109,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1226,6 +1238,9 @@
     "label": "a.ii.B",
     "marks": 1,
     "topic": "CIS.plastics",
+    "secondary_topics": [
+     "NC.alkenes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1253,7 +1268,7 @@
     "skills": [
      "SKILLS.techniques"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1266,7 +1281,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "c1V1/n1=c2V2/n2"
+     "n=cV",
+     "c1V1/n1=c2V2/n2",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1349,7 +1366,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1369,6 +1386,9 @@
     "label": "q",
     "marks": 3,
     "topic": "CIS.metals",
+    "secondary_topics": [
+     "CIS.cells"
+    ],
     "skills": [
      "SKILLS.experimental"
     ],

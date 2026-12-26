@@ -283,10 +283,14 @@
     "label": "b",
     "marks": 3,
     "topic": "ENERGY.efficiency",
+    "secondary_topics": [
+     "ENERGY.forms"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
      "Ee=VIt",
+     "P=VI",
      "η=out/in"
     ],
     "depends_on": [],
@@ -320,11 +324,15 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "ANALOGUE.opamps",
+    "topic": "ANALOGUE.divider",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
      "V1/V2=R1/R2",
+     "inverting",
      "comparator"
     ],
     "depends_on": [],
@@ -338,8 +346,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "hFE=Ic/Ib",
-     "V=IR"
+     "V=IR",
+     "ΣE=ΣIR",
+     "hFE=Ic/Ib"
     ],
     "depends_on": [],
     "given": "",
@@ -354,7 +363,9 @@
     "relationships": [
      "P=VI",
      "V=IR",
-     "Rs=R1+R2"
+     "Rs=R1+R2",
+     "ΣE=ΣIR",
+     "V1/V2=R1/R2"
     ],
     "depends_on": [],
     "given": "",
@@ -363,7 +374,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "ANALOGUE.circuits",
+    "topic": "ANALOGUE.mosfet",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -470,6 +481,9 @@
     "label": "a.i",
     "marks": 4,
     "topic": "MAT.safety",
+    "secondary_topics": [
+     "MAT.stress"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -500,7 +514,7 @@
     "marks": 2,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -567,11 +581,15 @@
     "label": "a",
     "marks": 3,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "difference",
-     "V1/V2=R1/R2"
+     "Rs=R1+R2",
+     "V1/V2=R1/R2",
+     "difference"
     ],
     "depends_on": [],
     "given": "",
@@ -600,6 +618,9 @@
     "label": "c",
     "marks": 3,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "DIGITAL.logic"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [

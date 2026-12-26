@@ -7,6 +7,10 @@
     "label": "q",
     "marks": 5,
     "topic": "DIGITAL.flexible",
+    "secondary_topics": [
+     "DIGITAL.layout",
+     "DIGITAL.data"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

@@ -491,7 +491,10 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "ODU.gravitation",
+    "topic": "ODU.relativity",
+    "secondary_topics": [
+     "ODU.gravitation"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -538,7 +541,7 @@
     "marks": 1,
     "topic": "ODU.collisions",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "Ft=mv-mu"
     ],
@@ -558,6 +561,7 @@
      "Ft=mv-mu"
     ],
     "depends_on": [
+     "a.i",
      "a.ii"
     ],
     "given": "The change in momentum of the cart is 0·80 kg m s⁻¹ to the left.",
@@ -666,6 +670,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "Rs=R1+R2",
      "E=V+Ir"
     ],
     "depends_on": [],
@@ -693,7 +698,9 @@
      "V=IR",
      "1/Rp=1/R1+1/R2"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "challenging": false
    }
@@ -721,7 +728,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "ELEC.capacitors",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -775,10 +782,10 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "SKILLS.uncertainty",
+    "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.uncertainty",
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.uncertainty"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -938,6 +945,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "PW.interference",
+    "secondary_topics": [
+     "PW.refraction"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [
@@ -1051,6 +1061,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "E=hf",
      "E2-E1=hf",
      "v=fλ"
     ],

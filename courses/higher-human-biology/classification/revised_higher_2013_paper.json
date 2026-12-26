@@ -51,6 +51,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CELLS.dna",
+    "secondary_topics": [
+     "CELLS.expression"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -589,7 +592,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

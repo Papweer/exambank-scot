@@ -12,6 +12,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "s=ut+½at²",
      "s=½(u+v)t"
     ],
     "depends_on": [],
@@ -224,8 +225,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "W=QV",
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation",
+     "W=QV"
     ],
     "depends_on": [],
     "given": "",
@@ -746,6 +748,9 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.forces",
+    "secondary_topics": [
+     "ODU.collisions"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1093,6 +1098,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "E=hf",
      "Ek=hf-hf0"
     ],
     "depends_on": [],
@@ -1241,7 +1247,7 @@
     "marks": 1,
     "topic": "PW.spectra",
     "skills": [],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [
      "E2-E1=hf"
     ],
@@ -1440,7 +1446,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1453,7 +1459,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -1486,7 +1492,9 @@
     ],
     "kind": "experimental",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    }

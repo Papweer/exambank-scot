@@ -144,7 +144,7 @@
     "marks": 1,
     "topic": "WAVES.parameters",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -318,7 +318,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [
      "a=(v-u)/t"
     ],
@@ -438,7 +438,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -749,6 +749,9 @@
     "label": "b.i",
     "marks": 3,
     "topic": "RAD.properties",
+    "secondary_topics": [
+     "RAD.half_life"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -822,7 +825,9 @@
     "skills": [],
     "kind": "formula",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -887,7 +892,9 @@
     ],
     "kind": "experimental",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -922,7 +929,7 @@
     "marks": 1,
     "topic": "DYN.projectiles",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1035,7 +1042,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

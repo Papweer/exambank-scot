@@ -88,7 +88,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(secx)"
+     "d/dx(secx)",
+     "d/dx(eˣ)"
     ],
     "depends_on": [],
     "given": "",
@@ -164,7 +165,7 @@
     "marks": 2,
     "topic": "MOT.shm",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "v²=ω²(a²-x²)"
     ],
@@ -257,7 +258,7 @@
     "marks": 6,
     "topic": "FEM.centre_of_mass",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "semicircle-centre"
     ],
@@ -304,7 +305,7 @@
     "marks": 3,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -495,6 +496,9 @@
     "label": "q",
     "marks": 5,
     "topic": "MOT.newton",
+    "secondary_topics": [
+     "FEM.momentum"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

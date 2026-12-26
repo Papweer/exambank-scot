@@ -130,11 +130,12 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "CALC.implicit",
+    "topic": "CALC.differentiation",
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(lnx)"
+     "d/dx(lnx)",
+     "d/dx(eˣ)"
     ],
     "depends_on": [],
     "given": "",
@@ -319,7 +320,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "ALG.proof",
+    "topic": "ALG.functions",
     "skills": [],
     "kind": "proof",
     "relationships": [],
@@ -342,7 +343,7 @@
     "marks": 2,
     "topic": "MVC.lines",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -355,7 +356,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -433,7 +436,7 @@
     "marks": 2,
     "topic": "CALC.diff_applications",
     "skills": [],
-    "kind": "context",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -444,7 +447,7 @@
     "marks": 4,
     "topic": "CALC.separable",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"

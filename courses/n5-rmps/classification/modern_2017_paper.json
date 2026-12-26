@@ -428,7 +428,7 @@
     "marks": 3,
     "topic": "JUSTICE.punishment",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -606,7 +606,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "ENVIRONMENT.resources",
+    "topic": "ENVIRONMENT.crises",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -628,7 +628,7 @@
     "marks": 4,
     "topic": "ENVIRONMENT.crises",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -708,7 +708,7 @@
     "marks": 4,
     "topic": "MEDICINE.embryos",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -788,7 +788,7 @@
     "marks": 4,
     "topic": "CONFLICT.armaments",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -807,6 +807,9 @@
     "label": "q",
     "marks": 8,
     "topic": "CONFLICT.war",
+    "secondary_topics": [
+     "CONFLICT.consequences"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],

@@ -181,7 +181,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -315,7 +315,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -399,7 +399,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -441,7 +441,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -485,10 +485,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "INV.evaluation",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -661,7 +659,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1105,7 +1103,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1212,6 +1210,9 @@
     "label": "b",
     "marks": 2,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "INV.evaluation"
+    ],
     "skills": [
      "SKILLS.data"
     ],

@@ -75,7 +75,9 @@
      "F=mv²/r",
      "W=mg"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -163,7 +165,7 @@
     "marks": 1,
     "topic": "ROT.angular_motion",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -211,8 +213,10 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "GMm/r²=mv²/r",
-     "ω=2πf"
+     "ω=2πf",
+     "F=mv²/r",
+     "F=GMm/r²",
+     "GMm/r²=mv²/r"
     ],
     "depends_on": [],
     "given": "",
@@ -587,7 +591,7 @@
     "marks": 1,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -598,7 +602,7 @@
     "marks": 1,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1004,7 +1008,9 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "τ=RC"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1081,7 +1087,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",

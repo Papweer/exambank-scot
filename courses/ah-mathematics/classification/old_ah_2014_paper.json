@@ -256,7 +256,7 @@
     "marks": 1,
     "topic": "ALG.functions",
     "skills": [],
-    "kind": "graph",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -349,6 +349,9 @@
     "label": "b",
     "marks": 6,
     "topic": "ALG.sequences",
+    "secondary_topics": [
+     "ALG.partial_fractions"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -460,16 +463,18 @@
     "marks": 2,
     "topic": "MVC.complex_algebra",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
    {
     "label": "e",
     "marks": 2,
-    "topic": "MVC.complex_algebra",
+    "topic": "MVC.de_moivre",
     "skills": [],
     "kind": "problem",
     "relationships": [],

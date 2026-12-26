@@ -169,7 +169,7 @@
     "marks": 1,
     "topic": "OFF.conductors",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -237,7 +237,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "n=cV"
+     "n=cV",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -757,7 +758,7 @@
     "marks": 1,
     "topic": "RES.colorimetry",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -937,6 +938,7 @@
      "rate-equation"
     ],
     "depends_on": [
+     "a.ii",
      "b"
     ],
     "given": "The rate equation for the reaction is rate = k[C₄H₉Br].",
@@ -1125,7 +1127,7 @@
     "marks": 1,
     "topic": "OFF.practicals",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1149,7 +1151,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1191,6 +1193,10 @@
     "label": "b",
     "marks": 1,
     "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.carbonyls",
+     "ORG.alcohols_ethers"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

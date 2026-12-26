@@ -32,6 +32,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.charge",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -125,6 +128,9 @@
     "label": "q",
     "marks": 1,
     "topic": "MATTER.gas_laws",
+    "secondary_topics": [
+     "DYN.newton"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -150,7 +156,7 @@
     "marks": 1,
     "topic": "MATTER.gas_laws",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [
      "kelvin"
     ],
@@ -396,6 +402,9 @@
     "label": "q",
     "marks": 1,
     "topic": "DYN.projectiles",
+    "secondary_topics": [
+     "SPACE.exploration"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -420,9 +429,13 @@
     "label": "q",
     "marks": 1,
     "topic": "MATTER.latent_heat",
+    "secondary_topics": [
+     "ELEC.power"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "energy-conservation",
      "P=E/t",
      "Eh=ml"
     ],
@@ -448,7 +461,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -524,11 +537,15 @@
     "label": "a.i",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "Rs=R1+R2",
-     "V=IR"
+     "V=IR",
+     "V2=R2Vs/(R1+R2)",
+     "Rs=R1+R2"
     ],
     "depends_on": [],
     "given": "",
@@ -541,6 +558,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "P=IV",
      "P=V²/R"
     ],
     "depends_on": [
@@ -566,9 +584,14 @@
     "label": "b.ii",
     "marks": 3,
     "topic": "ELEC.power",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "Rs=R1+R2"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -667,6 +690,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "d=vt",
      "v=fλ"
     ],
     "depends_on": [
@@ -735,7 +759,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -762,7 +786,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "RAD.half_life",
+    "topic": "RAD.properties",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -954,7 +978,9 @@
     "relationships": [
      "W=mg"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },

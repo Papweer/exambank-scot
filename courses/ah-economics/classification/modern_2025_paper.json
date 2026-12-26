@@ -44,7 +44,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -287,7 +287,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -298,7 +298,7 @@
    {
     "label": "d",
     "marks": 7,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.supply",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -403,6 +403,9 @@
     "label": "c",
     "marks": 10,
     "topic": "WORLD.developing",
+    "secondary_topics": [
+     "WORLD.globalisation"
+    ],
     "skills": [],
     "kind": "discuss",
     "relationships": [],

@@ -94,7 +94,7 @@
     "marks": 5,
     "topic": "MOT.shm",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "v²=ω²(a²-x²)"
     ],
@@ -217,7 +217,7 @@
     "marks": 6,
     "topic": "MOT.circular",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -422,7 +422,10 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "MOT.shm",
+    "topic": "MOT.newton",
+    "secondary_topics": [
+     "FEM.equilibrium"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],
@@ -471,7 +474,7 @@
     "marks": 3,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [],
     "given": "",

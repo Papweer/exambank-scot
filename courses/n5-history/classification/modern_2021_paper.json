@@ -1027,6 +1027,9 @@
     "label": "q",
     "marks": 6,
     "topic": "AMER.independence",
+    "secondary_topics": [
+     "AMER.tension"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1086,7 +1089,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "AMER.war",
+    "topic": "AMER.victory",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -1206,7 +1209,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "NAZI.rise",
+    "topic": "NAZI.weimar",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
@@ -1366,7 +1369,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "RUSS.october",
+    "topic": "RUSS.february",
     "skills": [],
     "kind": "explain",
     "relationships": [],

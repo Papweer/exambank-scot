@@ -179,6 +179,9 @@
     "label": "q",
     "marks": 1,
     "topic": "MET.respiration",
+    "secondary_topics": [
+     "MET.pathways"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -250,7 +253,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -898,7 +901,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "MET.conformers",
+    "topic": "MET.metabolic_rate",
     "skills": [
      "SKILLS.data"
     ],
@@ -1253,7 +1256,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

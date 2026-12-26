@@ -28,6 +28,9 @@
     "label": "q",
     "marks": 3,
     "topic": "MEAS.tolerance",
+    "secondary_topics": [
+     "NUM.reading_scales"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -152,7 +155,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -188,7 +191,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -333,7 +338,10 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "MEAS.navigation",
+    "topic": "MEAS.scale_drawing",
+    "secondary_topics": [
+     "MEAS.navigation"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -392,7 +400,7 @@
     "marks": 2,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "explanation",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -427,6 +435,9 @@
     "label": "b",
     "marks": 6,
     "topic": "GEO.composite",
+    "secondary_topics": [
+     "MEAS.quantity"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -495,6 +506,10 @@
     "label": "a",
     "marks": 9,
     "topic": "MEAS.quantity",
+    "secondary_topics": [
+     "GEO.composite",
+     "NUM.area_volume"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

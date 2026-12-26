@@ -109,7 +109,7 @@
     "marks": 4,
     "topic": "NATIONAL.indicators",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -199,7 +199,10 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.current",
+    "secondary_topics": [
+     "NATIONAL.fiscal"
+    ],
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -219,7 +222,10 @@
    {
     "label": "c",
     "marks": 9,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.indicators",
+    "secondary_topics": [
+     "NATIONAL.fiscal"
+    ],
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -239,7 +245,7 @@
    {
     "label": "a",
     "marks": 9,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -261,7 +267,7 @@
     "marks": 8,
     "topic": "NATIONAL.monetary",
     "skills": [],
-    "kind": "discuss",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -279,7 +285,7 @@
    {
     "label": "a",
     "marks": 7,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "explain",
     "relationships": [],

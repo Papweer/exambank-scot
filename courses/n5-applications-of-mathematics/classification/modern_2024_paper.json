@@ -8,7 +8,7 @@
     "marks": 2,
     "topic": "NUM.reading_scales",
     "skills": [],
-    "kind": "context",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -28,6 +28,9 @@
     "label": "q",
     "marks": 3,
     "topic": "MEAS.tolerance",
+    "secondary_topics": [
+     "NUM.percentages"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -246,7 +249,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "DATA.decisions",
+    "topic": "DATA.interpreting",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -267,7 +270,10 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "MEAS.navigation",
+    "topic": "MEAS.scale_drawing",
+    "secondary_topics": [
+     "MEAS.navigation"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -486,7 +492,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -509,6 +515,9 @@
     "label": "d",
     "marks": 3,
     "topic": "NUM.proportion",
+    "secondary_topics": [
+     "MEAS.time"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -635,6 +644,10 @@
     "label": "d",
     "marks": 3,
     "topic": "MEAS.time",
+    "secondary_topics": [
+     "NUM.speed",
+     "NUM.calculation"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

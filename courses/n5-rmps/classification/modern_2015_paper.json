@@ -46,7 +46,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "BUDDHISM.practice",
+    "topic": "BUDDHISM.buddha",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -226,7 +226,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "ISLAM.practice",
+    "topic": "ISLAM.muhammad",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -458,7 +458,7 @@
     "marks": 4,
     "topic": "RELATIONS.sexual",
     "skills": [],
-    "kind": "judgement",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -516,7 +516,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "ENVIRONMENT.poverty",
+    "topic": "ENVIRONMENT.trade",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -526,9 +526,9 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "ENVIRONMENT.poverty",
+    "topic": "ENVIRONMENT.trade",
     "skills": [],
-    "kind": "judgement",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [
      "b"
@@ -548,7 +548,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "ENVIRONMENT.resources",
+    "topic": "ENVIRONMENT.crises",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -559,6 +559,9 @@
     "label": "b",
     "marks": 4,
     "topic": "ENVIRONMENT.resources",
+    "secondary_topics": [
+     "ENVIRONMENT.crises"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -588,7 +591,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "MEDICINE.value",
+    "topic": "MEDICINE.euthanasia",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -600,7 +603,7 @@
     "marks": 4,
     "topic": "MEDICINE.euthanasia",
     "skills": [],
-    "kind": "judgement",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [
      "b"
@@ -700,7 +703,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CONFLICT.war",
+    "topic": "CONFLICT.consequences",
     "skills": [],
     "kind": "judgement",
     "relationships": [],

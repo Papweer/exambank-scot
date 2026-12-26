@@ -31,7 +31,7 @@
     "marks": 1,
     "topic": "DYN.vectors",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -282,6 +282,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -758,7 +761,7 @@
     "marks": 1,
     "topic": "DYN.projectiles",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -790,7 +793,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SPACE.cosmology",
+    "topic": "SPACE.exploration",
     "skills": [],
     "kind": "formula",
     "relationships": [],
@@ -894,6 +897,9 @@
     "label": "b.ii",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -930,6 +936,9 @@
     "label": "q",
     "marks": 3,
     "topic": "ELEC.power",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -982,8 +991,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "P=IV",
-     "P=E/t"
+     "V=IR",
+     "P=E/t",
+     "P=IV"
     ],
     "depends_on": [],
     "given": "",
@@ -1084,6 +1094,9 @@
     "label": "a",
     "marks": 3,
     "topic": "WAVES.parameters",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1109,7 +1122,7 @@
     "marks": 1,
     "topic": "WAVES.parameters",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1190,7 +1203,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i.A"
+    ],
     "given": "",
     "challenging": false
    },
@@ -1280,7 +1295,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1304,7 +1319,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1337,7 +1352,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

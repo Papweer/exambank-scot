@@ -12,10 +12,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "DATA.continuous"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -28,11 +25,7 @@
     ],
     "challenging": false,
     "relationships": [],
-    "given": "The upper and lower three-sigma chart limits for the sample means are 50·6 mm and 49·4 mm.",
-    "secondary_topics": [
-     "DATA.continuous",
-     "DATA.conditional"
-    ]
+    "given": "The upper and lower three-sigma chart limits for the sample means are 50·6 mm and 49·4 mm."
    }
   ],
   "q": 1,
@@ -84,11 +77,11 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "INF.correlation"
-    ]
+    "relationships": [
+     "correlation-coefficient",
+     "correlation-test"
+    ],
+    "given": ""
    },
    {
     "label": "b",
@@ -130,7 +123,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "chi-squared-statistic"
+    ],
     "given": ""
    }
   ],
@@ -251,8 +246,9 @@
     "marks": 3,
     "topic": "TEST.nonparametric",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [
+     "a",
      "b"
     ],
     "challenging": false,
@@ -306,7 +302,9 @@
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": "Given that a battery fails during the warranty period, the probability that it came from supplier A is $\\dfrac{18}{23}$ (approximately 0·783)."
    },
    {

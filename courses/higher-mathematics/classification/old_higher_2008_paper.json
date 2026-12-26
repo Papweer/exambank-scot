@@ -753,6 +753,7 @@
      "d/dx(cosax)"
     ],
     "depends_on": [
+     "a.ii",
      "b"
     ],
     "given": "",
@@ -810,7 +811,7 @@
     "marks": 5,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -854,7 +855,7 @@
     "marks": 3,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "context",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [],
     "given": "",

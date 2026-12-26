@@ -64,9 +64,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.method",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.method"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -94,7 +94,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true,
     "material": "no"
@@ -187,11 +189,14 @@
     "label": "q",
     "marks": 5,
     "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "LIVING.interdependence"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -463,7 +468,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SUSTAIN.climate",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -610,7 +615,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -872,7 +877,10 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SUSTAIN.energy",
+    "topic": "SUSTAIN.global",
+    "secondary_topics": [
+     "SUSTAIN.energy"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -930,10 +938,8 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SUSTAIN.water",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -945,7 +951,7 @@
     "marks": 1,
     "topic": "SUSTAIN.global",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1029,7 +1035,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

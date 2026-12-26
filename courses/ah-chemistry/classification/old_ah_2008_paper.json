@@ -551,6 +551,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.synthesis",
+    "secondary_topics": [
+     "ORG.haloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -572,9 +575,6 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.alcohols_ethers",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [
@@ -597,7 +597,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.formulae",
+    "topic": "ORG.carbonyls",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -619,6 +619,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.amines",
+    "secondary_topics": [
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -660,7 +663,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.composition",
+    "topic": "ORG.aromatics",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -974,7 +977,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "ΔH°=ΣΔHf°"
+     "ΔH°=ΣΔHf°",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -1015,7 +1019,9 @@
     "topic": "PHYS.feasibility",
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "mole-ratio"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1034,9 +1040,6 @@
     "label": "a",
     "marks": 1,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1051,9 +1054,6 @@
     "label": "b",
     "marks": 2,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1081,7 +1081,7 @@
     "marks": 2,
     "topic": "OFF.thermochemistry",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1388,7 +1388,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
+    "topic": "ORG.carbonyls",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1529,7 +1529,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "ORG.reactions",
+    "topic": "ORG.haloalkanes",
     "skills": [],
     "kind": "recall",
     "relationships": [],

@@ -492,7 +492,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -797,6 +797,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "MET.respiration",
+    "secondary_topics": [
+     "MET.pathways"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1009,7 +1012,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1087,7 +1090,7 @@
     "marks": 1,
     "topic": "OFF.genetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

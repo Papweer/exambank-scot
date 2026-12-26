@@ -266,6 +266,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.isomerism",
+    "secondary_topics": [
+     "ORG.formulae"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -319,7 +322,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -343,10 +346,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.carbonyls",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -412,6 +413,10 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.synthesis",
+    "secondary_topics": [
+     "ORG.carbonyls",
+     "ORG.haloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -433,6 +438,12 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.synthesis",
+    "secondary_topics": [
+     "ORG.alcohols_ethers",
+     "ORG.alkenes",
+     "ORG.haloalkanes",
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -591,6 +602,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "n=cV",
      "c1V1/n1=c2V2/n2",
      "mole-ratio"
     ],
@@ -611,7 +623,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "RES.gravimetric",
+    "topic": "RES.stoichiometry",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1125,7 +1137,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.aromatics",
+    "topic": "ORG.synthesis",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1136,7 +1148,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.reactions",
+    "topic": "ORG.haloalkanes",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1344,13 +1356,18 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ORG.composition",
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.infrared"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
+     "a",
      "b",
-     "c.i"
+     "c.i",
+     "c.ii"
     ],
     "given": "The molecular formula of compound A is C₃H₄O₂ and its infrared spectrum shows a C=O group.",
     "challenging": true

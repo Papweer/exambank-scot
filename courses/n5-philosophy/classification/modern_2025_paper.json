@@ -237,6 +237,9 @@
     "label": "e",
     "marks": 10,
     "topic": "MORAL.criticisms",
+    "secondary_topics": [
+     "MORAL.principle"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -256,7 +259,10 @@
    {
     "label": "g",
     "marks": 4,
-    "topic": "MORAL.other",
+    "topic": "MORAL.applying",
+    "secondary_topics": [
+     "MORAL.other"
+    ],
     "skills": [],
     "kind": "apply",
     "relationships": [],

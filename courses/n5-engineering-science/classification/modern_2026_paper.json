@@ -8,7 +8,7 @@
     "marks": 3,
     "topic": "PNEU.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -50,9 +50,9 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ANALOGUE.components",
+    "topic": "ANALOGUE.circuits",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -248,7 +248,7 @@
     "marks": 1,
     "topic": "DRIVE.gears",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -261,6 +261,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "VR=in/out",
      "speed×size"
     ],
     "depends_on": [],
@@ -272,7 +273,7 @@
     "marks": 1,
     "topic": "MAT.selection",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -374,6 +375,9 @@
     "label": "a",
     "marks": 5,
     "topic": "ANALOGUE.transistor",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -388,8 +392,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V1/V2=R1/R2",
-     "Vt=V1+V2"
+     "Rs=R1+R2",
+     "Vt=V1+V2",
+     "V1/V2=R1/R2"
     ],
     "depends_on": [],
     "given": "",
@@ -400,7 +405,7 @@
     "marks": 1,
     "topic": "ANALOGUE.divider",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -473,7 +478,9 @@
     "skills": [],
     "kind": "reading",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": true
    },
@@ -653,7 +660,7 @@
     "marks": 1,
     "topic": "PNEU.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

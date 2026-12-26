@@ -205,7 +205,7 @@
     "marks": 3,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -333,7 +333,10 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "d/dx(tanx)",
+     "d/dx(eˣ)"
+    ],
     "given": ""
    },
    {
@@ -403,7 +406,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫eᵃˣdx"
+    ],
     "given": "",
     "secondary_topics": [
      "TECH.substitution"

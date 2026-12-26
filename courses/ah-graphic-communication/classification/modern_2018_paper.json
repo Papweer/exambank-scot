@@ -49,6 +49,9 @@
     "label": "c",
     "marks": 3,
     "topic": "PRINT.prepress",
+    "secondary_topics": [
+     "PRINT.methods"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -159,6 +162,9 @@
     "label": "d",
     "marks": 4,
     "topic": "PRINT.media",
+    "secondary_topics": [
+     "PRINT.prepress"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -229,6 +235,10 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "BUILD.users",
+    "secondary_topics": [
+     "BUILD.surveys",
+     "DRAW.standards"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -300,7 +310,7 @@
     "marks": 1,
     "topic": "ENG.simulation",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

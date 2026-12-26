@@ -201,7 +201,7 @@
     "marks": 2,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -241,7 +241,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "TRIG.equations",
+    "topic": "TRIG.wave",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -544,7 +544,7 @@
     "marks": 2,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a",
@@ -579,7 +579,7 @@
     "marks": 3,
     "topic": "ALG.quadratics",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -741,6 +741,10 @@
     "label": "b",
     "marks": 7,
     "topic": "ALG.sequences",
+    "secondary_topics": [
+     "TRIG.formulae",
+     "TRIG.equations"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

@@ -820,7 +820,7 @@
     "marks": 1,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -830,6 +830,9 @@
     "label": "d",
     "marks": 2,
     "topic": "CELLS.expression",
+    "secondary_topics": [
+     "CELLS.dna"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -978,7 +981,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -1014,7 +1019,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    }
@@ -1033,7 +1040,7 @@
     "marks": 1,
     "topic": "PHYS.reproduction",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1077,7 +1084,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "PHYS.gametes",
+    "topic": "PHYS.reproduction",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1475,7 +1482,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1488,7 +1495,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

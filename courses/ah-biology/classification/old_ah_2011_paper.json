@@ -73,7 +73,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -220,10 +220,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "INV.evaluation",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -268,7 +266,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -331,7 +329,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.evolution",
+    "topic": "ORG.parasitism",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -352,7 +350,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -436,7 +434,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -567,7 +565,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -580,7 +578,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -593,7 +591,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -602,7 +600,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "INV.experimentation",
+    "topic": "INV.evaluation",
     "skills": [],
     "kind": "experimental",
     "relationships": [],
@@ -862,7 +860,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.signalling",
+    "topic": "CELLS.membranes",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1039,7 +1037,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1050,7 +1048,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

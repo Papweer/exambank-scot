@@ -126,7 +126,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CHRISTIANITY.practice",
+    "topic": "CHRISTIANITY.jesus",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -486,7 +486,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "SIKHISM.practice",
+    "topic": "SIKHISM.god",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -568,7 +568,7 @@
     "marks": 6,
     "topic": "JUSTICE.capital",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -658,7 +658,7 @@
     "marks": 6,
     "topic": "RELATIONS.sexual",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -758,7 +758,7 @@
     "marks": 6,
     "topic": "ENVIRONMENT.crises",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -858,7 +858,7 @@
     "marks": 6,
     "topic": "MEDICINE.embryos",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -917,6 +917,10 @@
     "label": "q",
     "marks": 8,
     "topic": "MEDICINE.care",
+    "secondary_topics": [
+     "MEDICINE.euthanasia",
+     "MEDICINE.value"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -958,7 +962,7 @@
     "marks": 6,
     "topic": "CONFLICT.armaments",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1296,7 +1300,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1306,7 +1310,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.intervention",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1346,7 +1350,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "describe",
     "relationships": [],

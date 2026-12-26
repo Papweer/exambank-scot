@@ -136,7 +136,10 @@
    {
     "label": "d",
     "marks": 8,
-    "topic": "CONFORM.factors",
+    "topic": "CONFORM.influence",
+    "secondary_topics": [
+     "CONFORM.factors"
+    ],
     "skills": [],
     "kind": "apply",
     "relationships": [],

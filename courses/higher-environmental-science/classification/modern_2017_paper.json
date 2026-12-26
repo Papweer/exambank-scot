@@ -166,7 +166,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -191,7 +191,7 @@
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -221,7 +221,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "EARTH.biosphere",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -232,9 +232,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "EARTH.biosphere",
+    "topic": "EARTH.geosphere",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -624,7 +624,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -695,7 +695,7 @@
     "marks": 10,
     "topic": "EARTH.hydrosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -704,9 +704,9 @@
    {
     "label": "B",
     "marks": 10,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -727,7 +727,7 @@
     "marks": 10,
     "topic": "SUSTAIN.food",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -738,7 +738,7 @@
     "marks": 10,
     "topic": "LIVING.investigating",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

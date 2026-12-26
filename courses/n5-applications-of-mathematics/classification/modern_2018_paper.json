@@ -97,7 +97,7 @@
     "marks": 2,
     "topic": "NUM.reading_scales",
     "skills": [],
-    "kind": "context",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -292,8 +292,11 @@
     "label": "a",
     "marks": 3,
     "topic": "MEAS.scale_drawing",
+    "secondary_topics": [
+     "MEAS.navigation"
+    ],
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -302,7 +305,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "MEAS.scale_drawing",
+    "topic": "MEAS.navigation",
+    "secondary_topics": [
+     "NUM.proportion"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -628,7 +634,9 @@
     "relationships": [
      "standard-deviation"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -685,7 +693,7 @@
     "marks": 3,
     "topic": "MEAS.packing",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

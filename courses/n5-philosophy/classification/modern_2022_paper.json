@@ -8,7 +8,7 @@
     "marks": 4,
     "topic": "ARGUMENTS.structure",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -68,7 +68,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.validity",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [
      "c.ii"
@@ -218,7 +218,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.doubt",
     "skills": [],
     "kind": "describe",
     "relationships": [],

@@ -140,6 +140,9 @@
     "label": "d",
     "marks": 2,
     "topic": "MARKET.costs",
+    "secondary_topics": [
+     "MARKET.markets"
+    ],
     "skills": [],
     "kind": "calculate",
     "relationships": [],
@@ -277,7 +280,7 @@
     "marks": 2,
     "topic": "MARKET.demandshift",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -297,6 +300,9 @@
     "label": "c",
     "marks": 4,
     "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.supplyshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],

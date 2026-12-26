@@ -17,6 +17,10 @@
     "label": "b",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.diseases",
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -67,6 +71,9 @@
     "label": "b",
     "marks": 4,
     "topic": "PRODUCT.research",
+    "secondary_topics": [
+     "HEALTH.needs"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

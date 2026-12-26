@@ -52,10 +52,16 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DYN.vt_graphs",
+    "topic": "DYN.vectors",
+    "secondary_topics": [
+     "DYN.acceleration"
+    ],
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "d=vt",
+     "a=(v-u)/t"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -168,7 +174,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -258,7 +264,7 @@
     "marks": 1,
     "topic": "ELEC.circuits",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -304,6 +310,9 @@
     "label": "q",
     "marks": 1,
     "topic": "MATTER.latent_heat",
+    "secondary_topics": [
+     "MATTER.heat_capacity"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -396,8 +405,10 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "T=1/f",
-     "v=fλ"
+     "d=vt",
+     "f=N/t",
+     "v=fλ",
+     "T=1/f"
     ],
     "depends_on": [],
     "given": "",
@@ -631,7 +642,7 @@
     "marks": 1,
     "topic": "DYN.projectiles",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -695,6 +706,9 @@
     "label": "q",
     "marks": 3,
     "topic": "SPACE.exploration",
+    "secondary_topics": [
+     "DYN.projectiles"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -833,7 +847,10 @@
    {
     "label": "b.ii",
     "marks": 3,
-    "topic": "ELEC.circuits",
+    "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -865,7 +882,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "ELEC.power",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -881,7 +898,7 @@
     "marks": 4,
     "topic": "ELEC.power",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "P=IV"
     ],
@@ -937,6 +954,9 @@
     "label": "d",
     "marks": 3,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1038,7 +1058,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1063,6 +1083,9 @@
     "label": "c",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1089,6 +1112,9 @@
     "label": "d.ii",
     "marks": 2,
     "topic": "WAVES.refraction",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1110,6 +1136,9 @@
     "label": "q",
     "marks": 3,
     "topic": "WAVES.parameters",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1209,7 +1238,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1255,7 +1284,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

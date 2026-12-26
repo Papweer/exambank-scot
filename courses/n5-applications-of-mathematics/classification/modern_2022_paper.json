@@ -473,7 +473,7 @@
     "marks": 1,
     "topic": "DATA.interpreting",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -607,6 +607,9 @@
     "label": "c",
     "marks": 4,
     "topic": "GEO.pythagoras",
+    "secondary_topics": [
+     "NUM.area_volume"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

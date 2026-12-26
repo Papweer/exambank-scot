@@ -209,6 +209,9 @@
     "label": "q",
     "marks": 4,
     "topic": "DESIGN.simulation",
+    "secondary_topics": [
+     "BUILD.components"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -277,7 +280,7 @@
     "marks": 2,
     "topic": "BUILD.testing",
     "skills": [],
-    "kind": "explanation",
+    "kind": "procedure",
     "relationships": [],
     "depends_on": [],
     "given": "",

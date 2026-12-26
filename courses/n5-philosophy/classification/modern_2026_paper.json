@@ -161,6 +161,10 @@
     "label": "d",
     "marks": 4,
     "topic": "KNOWLEDGE.empiricism",
+    "secondary_topics": [
+     "KNOWLEDGE.rationalism",
+     "KNOWLEDGE.ideas"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -205,12 +209,13 @@
    {
     "label": "f.iii",
     "marks": 3,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.doubt",
     "skills": [],
     "kind": "explain",
     "relationships": [],
     "depends_on": [
-     "f.i"
+     "f.i",
+     "f.ii"
     ],
     "given": "",
     "fixed": [

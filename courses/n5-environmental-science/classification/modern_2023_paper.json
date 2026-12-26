@@ -41,7 +41,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -52,7 +52,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -88,7 +88,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -177,7 +177,7 @@
    {
     "label": "e.ii",
     "marks": 2,
-    "topic": "LIVING.human",
+    "topic": "LIVING.interdependence",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -288,7 +288,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "b.iii"
@@ -299,7 +299,7 @@
    {
     "label": "b.v",
     "marks": 2,
-    "topic": "LIVING.investigating",
+    "topic": "LIVING.human",
     "skills": [
      "SKILLS.data"
     ],
@@ -526,7 +526,7 @@
     "marks": 1,
     "topic": "SUSTAIN.waste",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -737,9 +737,8 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SKILLS.decision",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.decision",
      "SKILLS.data"
     ],
     "kind": "explanation",
@@ -809,7 +808,7 @@
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -90,7 +90,7 @@
     "marks": 1,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "v=u+at",
      "s=ut+½at²"
@@ -441,7 +441,9 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "calculation",
-    "relationships": [],
+    "relationships": [
+     "F=qvB"
+    ],
     "depends_on": [
      "a.ii"
     ],

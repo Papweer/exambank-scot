@@ -260,7 +260,7 @@
     "marks": 5,
     "topic": "CALC.areas",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b"
@@ -868,7 +868,7 @@
     "marks": 4,
     "topic": "CALC.diff_equations",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -898,7 +898,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ALG.exponential_models",
+    "topic": "ALG.logarithms",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -918,7 +918,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ALG.exponential_models",
+    "topic": "ALG.logarithms",
     "skills": [],
     "kind": "technique",
     "relationships": [],

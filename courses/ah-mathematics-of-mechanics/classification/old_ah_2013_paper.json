@@ -33,10 +33,7 @@
         "depends_on": [],
         "challenging": false,
         "relationships": [],
-        "given": "",
-        "secondary_topics": [
-          "MOT.linear"
-        ]
+        "given": ""
       }
     ],
     "q": 2,
@@ -59,8 +56,7 @@
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "MOT.newton",
-          "MOT.vectors"
+          "MOT.newton"
         ]
       }
     ],
@@ -82,10 +78,7 @@
         "depends_on": [],
         "challenging": false,
         "relationships": [],
-        "given": "",
-        "secondary_topics": [
-          "MOT.newton"
-        ]
+        "given": ""
       }
     ],
     "q": 4,
@@ -133,7 +126,7 @@
         "relationships": [],
         "given": "",
         "secondary_topics": [
-          "FEM.friction"
+          "FEM.equilibrium"
         ]
       }
     ],
@@ -196,7 +189,7 @@
         "marks": 9,
         "topic": "MOT.vectors",
         "skills": [],
-        "kind": "problem",
+        "kind": "technique",
         "depends_on": [],
         "challenging": true,
         "relationships": [],
@@ -238,7 +231,7 @@
         "marks": 10,
         "topic": "MOT.newton",
         "skills": [],
-        "kind": "proof",
+        "kind": "problem",
         "depends_on": [],
         "challenging": true,
         "relationships": [],
@@ -262,7 +255,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "d/dx(eˣ)"
+        ],
         "given": ""
       }
     ],
@@ -303,7 +298,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "d/dx(lnx)"
+        ],
         "given": ""
       }
     ],
@@ -340,7 +337,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "∫(1/x)dx"
+        ],
         "given": ""
       }
     ],

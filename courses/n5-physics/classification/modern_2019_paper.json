@@ -53,6 +53,9 @@
     "label": "q",
     "marks": 1,
     "topic": "DYN.acceleration",
+    "secondary_topics": [
+     "DYN.vt_graphs"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -100,7 +103,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -546,6 +549,9 @@
     "label": "q",
     "marks": 1,
     "topic": "RAD.properties",
+    "secondary_topics": [
+     "RAD.half_life"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -717,7 +723,9 @@
     "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "d=vt"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -761,7 +769,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -833,7 +841,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -903,6 +911,9 @@
     "label": "a.i",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -946,6 +957,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "ELEC.power",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1225,7 +1239,7 @@
     "marks": 2,
     "topic": "WAVES.refraction",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

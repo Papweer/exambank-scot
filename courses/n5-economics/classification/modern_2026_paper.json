@@ -127,6 +127,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "MARKET.costs",
+    "secondary_topics": [
+     "MARKET.markets"
+    ],
     "skills": [],
     "kind": "calculate",
     "relationships": [],
@@ -231,7 +234,7 @@
     "marks": 3,
     "topic": "UK.employment",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

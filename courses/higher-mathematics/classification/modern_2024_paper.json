@@ -321,7 +321,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "CALC.diff_applications",
+    "topic": "CALC.differentiation",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -357,6 +357,9 @@
     "label": "b",
     "marks": 4,
     "topic": "GEO.circles",
+    "secondary_topics": [
+     "GEO.straight_line"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -502,7 +505,7 @@
     "marks": 2,
     "topic": "ALG.related_functions",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -718,6 +721,9 @@
     "label": "b",
     "marks": 4,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],
@@ -766,7 +772,7 @@
     "marks": 3,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "problem",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

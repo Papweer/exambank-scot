@@ -50,7 +50,7 @@
     "marks": 1,
     "topic": "CAD.tools",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -352,7 +352,7 @@
     "marks": 3,
     "topic": "BUILD.plans",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": ""

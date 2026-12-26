@@ -110,7 +110,7 @@
     "marks": 1,
     "topic": "SDD.classes",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -121,9 +121,11 @@
     "marks": 2,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -135,9 +137,11 @@
     "marks": 1,
     "topic": "SDD.inheritance",
     "skills": [],
-    "kind": "code",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": true
    },
@@ -145,6 +149,9 @@
     "label": "f",
     "marks": 4,
     "topic": "SDD.bubble_sort",
+    "secondary_topics": [
+     "SDD.classes"
+    ],
     "skills": [],
     "kind": "design",
     "relationships": [],
@@ -329,7 +336,7 @@
     "marks": 2,
     "topic": "DDD.subqueries",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -351,7 +358,7 @@
     "marks": 2,
     "topic": "ADT.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -428,7 +435,7 @@
     "marks": 2,
     "topic": "ADT.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -492,8 +499,11 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "WDD.server_processes",
+    "secondary_topics": [
+     "WDD.php_database"
+    ],
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -101,6 +101,9 @@
     "label": "q",
     "marks": 1,
     "topic": "LIFE.photosynthesis",
+    "secondary_topics": [
+     "CELL.respiration"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -123,7 +126,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -593,7 +596,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -649,7 +652,10 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "CELL.proteins",
+    "topic": "CELL.respiration",
+    "secondary_topics": [
+     "CELL.proteins"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1093,7 +1099,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -84,6 +84,9 @@
     "label": "e",
     "marks": 4,
     "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.supply"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],
@@ -188,7 +191,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "UK.growth",
+    "topic": "UK.income",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -229,7 +232,7 @@
    {
     "label": "c",
     "marks": 5,
-    "topic": "GLOBAL.exchange",
+    "topic": "GLOBAL.balance",
     "skills": [],
     "kind": "describe",
     "relationships": [],

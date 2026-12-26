@@ -208,6 +208,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "ω=2πf",
+     "F=mv²/r",
+     "F=GMm/r²",
      "GMm/r²=mv²/r"
     ],
     "depends_on": [],
@@ -257,7 +260,7 @@
     "marks": 1,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "b.ii"
@@ -423,7 +426,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -611,7 +616,7 @@
     "marks": 1,
     "topic": "QW.interference",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -800,6 +805,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "E=hf",
      "v=fλ"
     ],
     "depends_on": [
@@ -816,7 +822,7 @@
     "marks": 2,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "energy-conservation"
     ],
@@ -1060,7 +1066,7 @@
     "marks": 1,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1071,7 +1077,7 @@
     "marks": 1,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

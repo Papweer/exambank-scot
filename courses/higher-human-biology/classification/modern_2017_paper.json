@@ -143,6 +143,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CELLS.energy",
+    "secondary_topics": [
+     "CELLS.respiration"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -168,7 +171,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -417,6 +420,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NEURO.specific",
+    "secondary_topics": [
+     "NEURO.nonspecific"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1100,7 +1106,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "c.i"
@@ -1167,7 +1173,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "NEURO.specific",
+    "topic": "NEURO.nonspecific",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1262,7 +1268,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

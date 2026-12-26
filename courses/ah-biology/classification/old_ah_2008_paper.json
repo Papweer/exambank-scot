@@ -691,7 +691,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -702,9 +702,9 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -860,7 +860,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -871,7 +871,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -882,7 +882,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -893,7 +893,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -904,7 +904,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1529,7 +1529,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
@@ -1542,11 +1542,11 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

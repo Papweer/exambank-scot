@@ -449,7 +449,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.energy",
+    "topic": "LIFE.ecosystems",
+    "secondary_topics": [
+     "LIFE.energy"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -956,7 +959,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "CELL.structure",
+    "topic": "CELL.respiration",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1169,8 +1172,10 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "LIFE.evolution",
-    "skills": [],
+    "topic": "LIFE.ecosystems",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1197,7 +1202,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1395,7 +1400,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1473,6 +1478,9 @@
     "label": "b.i",
     "marks": 1,
     "topic": "LIFE.photosynthesis",
+    "secondary_topics": [
+     "CELL.transport"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

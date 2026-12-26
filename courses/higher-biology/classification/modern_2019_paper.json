@@ -74,7 +74,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "DNA.replication",
     "skills": [
      "SKILLS.data"
     ],
@@ -235,11 +235,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "MET.metabolic_rate",
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -375,7 +375,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -855,10 +855,10 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "SKILLS.design",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.design"
+     "SKILLS.design",
+     "SKILLS.data"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1000,7 +1000,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "MET.genetic_control",
+    "topic": "MET.pathways",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1160,7 +1160,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1171,7 +1171,7 @@
     "marks": 2,
     "topic": "MET.culture",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1201,9 +1201,14 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
-    "skills": [],
-    "kind": "recall",
+    "topic": "MET.adverse",
+    "secondary_topics": [
+     "MET.metabolic_rate"
+    ],
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

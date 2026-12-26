@@ -70,7 +70,7 @@
     "marks": 1,
     "topic": "WSM.drilling",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -210,7 +210,7 @@
     "marks": 1,
     "topic": "DES.idea_generation",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

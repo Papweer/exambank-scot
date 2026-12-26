@@ -20,9 +20,11 @@
     "marks": 1,
     "topic": "TYPES.informational",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": ""
    },
    {
@@ -50,7 +52,7 @@
     "marks": 1,
     "topic": "TYPES.informational",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -388,7 +390,10 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "DTP.colour",
+    "topic": "DTP.design",
+    "secondary_topics": [
+     "DTP.colour"
+    ],
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -430,7 +435,7 @@
     "marks": 2,
     "topic": "ILL.techniques",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

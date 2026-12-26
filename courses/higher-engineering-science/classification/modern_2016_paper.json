@@ -20,7 +20,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ANALOGUE.mosfet",
+    "topic": "ANALOGUE.circuits",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -36,7 +36,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ANALOGUE.circuits",
+    "topic": "ANALOGUE.mosfet",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -62,6 +62,9 @@
     "label": "q",
     "marks": 4,
     "topic": "MAT.safety",
+    "secondary_topics": [
+     "MAT.stress"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -176,7 +179,7 @@
     "marks": 2,
     "topic": "PNEU.electro",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -228,7 +231,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "SYS.control",
+    "topic": "SYS.diagrams",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -241,7 +244,7 @@
     "marks": 2,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -252,7 +255,7 @@
     "marks": 2,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -400,6 +403,7 @@
      "non-inverting"
     ],
     "depends_on": [
+     "b.i",
      "b.ii"
     ],
     "given": "The required gain of the op-amp circuit is 5.",
@@ -412,7 +416,8 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [
-     "inverting"
+     "inverting",
+     "difference"
     ],
     "depends_on": [],
     "given": "",
@@ -422,6 +427,9 @@
     "label": "d",
     "marks": 3,
     "topic": "ENERGY.efficiency",
+    "secondary_topics": [
+     "DRIVE.torque"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

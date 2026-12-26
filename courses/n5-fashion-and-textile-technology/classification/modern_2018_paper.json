@@ -8,7 +8,7 @@
     "marks": 3,
     "topic": "TEXTILES.fibres",
     "skills": [],
-    "kind": "recall",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -67,6 +67,9 @@
     "label": "c",
     "marks": 4,
     "topic": "TEXTILES.suitability",
+    "secondary_topics": [
+     "TEXTILES.fibres"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

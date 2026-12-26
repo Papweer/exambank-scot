@@ -116,7 +116,7 @@
     "marks": 4,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [
      "a"
     ],
@@ -177,10 +177,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "MOT.linear"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -242,7 +239,7 @@
     "marks": 3,
     "topic": "FEM.friction",
     "skills": [],
-    "kind": "proof",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -273,10 +270,7 @@
     ],
     "challenging": false,
     "relationships": [],
-    "given": "The normal reaction force has magnitude $R=\\dfrac{\\sqrt{3}}{2}(mg+P)$ N.",
-    "secondary_topics": [
-     "FEM.equilibrium"
-    ]
+    "given": "The normal reaction force has magnitude $R=\\dfrac{\\sqrt{3}}{2}(mg+P)$ N."
    }
   ],
   "q": 9,
@@ -358,22 +352,21 @@
     "depends_on": [],
     "challenging": true,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "MOT.linear"
-    ]
+    "given": ""
    },
    {
     "label": "b",
     "marks": 5,
-    "topic": "MOT.linear",
+    "topic": "MOT.newton",
     "skills": [],
     "kind": "technique",
     "depends_on": [
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "The speed of the particle is $v=1-4x$ m s⁻¹."
    }
   ],
@@ -394,7 +387,10 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "d/dx(tanx)",
+     "d/dx(eˣ)"
+    ],
     "given": ""
    },
    {
@@ -405,7 +401,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "d/dx(lnx)"
+    ],
     "given": ""
    }
   ],
@@ -471,7 +469,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "",
     "secondary_topics": [
      "TECH.integration"
@@ -495,7 +495,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    },
    {
@@ -506,7 +508,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    }
   ],

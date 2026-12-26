@@ -12,6 +12,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "d=vt",
      "s=½(u+v)t"
     ],
     "depends_on": [],
@@ -104,6 +105,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "v=u+at",
+     "F=ma",
      "Ft=mv-mu"
     ],
     "depends_on": [],
@@ -127,6 +130,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "s=½(u+v)t",
+     "p=mv",
      "Ft=mv-mu"
     ],
     "depends_on": [],
@@ -721,11 +726,12 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "SKILLS.uncertainty",
+    "topic": "SKILLS.experimental",
     "skills": [
+     "SKILLS.experimental",
      "SKILLS.uncertainty"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -888,6 +894,9 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.gravitation",
+    "secondary_topics": [
+     "ODU.forces"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1026,7 +1035,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "P=E/t"
+     "P=E/t",
+     "E=hf"
     ],
     "depends_on": [
      "a.ii"
@@ -1167,7 +1177,7 @@
     "marks": 1,
     "topic": "PW.spectra",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1314,7 +1324,7 @@
     "marks": 3,
     "topic": "ELEC.emf",
     "skills": [],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [
      "E=V+Ir"
     ],
@@ -1349,7 +1359,9 @@
     "topic": "ELEC.emf",
     "skills": [],
     "kind": "graph",
-    "relationships": [],
+    "relationships": [
+     "E=V+Ir"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1421,7 +1433,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1437,7 +1449,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -1452,7 +1464,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -1468,6 +1480,7 @@
     "kind": "formula",
     "relationships": [],
     "depends_on": [
+     "a.ii",
      "a.iii"
     ],
     "given": "The coefficient of restitution e for the collision between the cricket ball and the wooden block is 0.713.",

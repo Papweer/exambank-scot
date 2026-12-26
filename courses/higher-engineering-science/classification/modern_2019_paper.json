@@ -151,7 +151,10 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "SYS.control",
+    "topic": "SYS.diagrams",
+    "secondary_topics": [
+     "SYS.control"
+    ],
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -211,6 +214,9 @@
     "label": "d",
     "marks": 3,
     "topic": "ENERGY.forms",
+    "secondary_topics": [
+     "ENERGY.efficiency"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -477,7 +483,7 @@
    {
     "label": "b",
     "marks": 13,
-    "topic": "DIGITAL.pwm",
+    "topic": "DIGITAL.programs",
     "skills": [],
     "kind": "program",
     "relationships": [
@@ -526,7 +532,7 @@
     "marks": 2,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -548,7 +554,7 @@
    {
     "label": "e",
     "marks": 3,
-    "topic": "ANALOGUE.mosfet",
+    "topic": "ANALOGUE.circuits",
     "skills": [],
     "kind": "calculation",
     "relationships": [

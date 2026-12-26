@@ -78,10 +78,12 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
-     "GMm/r²=mv²/r",
-     "ω=2πf"
+     "ω=2πf",
+     "F=mv²/r",
+     "F=GMm/r²",
+     "GMm/r²=mv²/r"
     ],
     "depends_on": [],
     "given": "",

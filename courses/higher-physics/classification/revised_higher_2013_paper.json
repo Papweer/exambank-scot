@@ -33,7 +33,7 @@
     "marks": 1,
     "topic": "ODU.motion",
     "skills": [],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -56,7 +56,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "formula",
     "relationships": [
      "percentage-uncertainty"
     ],
@@ -100,9 +100,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.forces",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -380,6 +380,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V2=R2Vs/(R1+R2)"
     ],
     "depends_on": [],
@@ -520,7 +521,10 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ODU.forces",
+    "topic": "ODU.motion",
+    "secondary_topics": [
+     "ODU.forces"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -647,7 +651,7 @@
     "marks": 1,
     "topic": "ODU.relativity",
     "skills": [],
-    "kind": "formula",
+    "kind": "recall",
     "relationships": [
      "l'=l√(1-v²/c²)"
     ],
@@ -728,7 +732,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation"
     ],
     "depends_on": [
      "a.i"
@@ -772,6 +777,9 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.standard_model",
+    "secondary_topics": [
+     "PW.spectra"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -832,7 +840,9 @@
     "topic": "PW.interference",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "dsinθ=mλ"
+    ],
     "depends_on": [
      "b.i"
     ],
@@ -927,8 +937,9 @@
     "marks": 3,
     "topic": "ELEC.emf",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
+     "Rs=R1+R2",
      "E=V+Ir"
     ],
     "depends_on": [],
@@ -1011,7 +1022,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

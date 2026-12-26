@@ -40,7 +40,7 @@
         "marks": 4,
         "topic": "DATA.probability",
         "skills": [],
-        "kind": "problem",
+        "kind": "graph",
         "depends_on": [],
         "challenging": true,
         "relationships": [],
@@ -51,7 +51,7 @@
         "marks": 3,
         "topic": "DATA.conditional",
         "skills": [],
-        "kind": "problem",
+        "kind": "technique",
         "depends_on": [
           "a"
         ],
@@ -199,7 +199,9 @@
         "topic": "INF.control_charts",
         "skills": [],
         "kind": "explanation",
-        "depends_on": [],
+        "depends_on": [
+          "b"
+        ],
         "challenging": true,
         "relationships": [],
         "given": "",

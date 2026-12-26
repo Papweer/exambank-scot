@@ -56,7 +56,7 @@
     "marks": 1,
     "topic": "TEST.chi_squared",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -67,9 +67,11 @@
     "marks": 2,
     "topic": "TEST.chi_squared",
     "skills": [],
-    "kind": "technique",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.ii"
+    ],
     "given": "",
     "challenging": false,
     "fixed": [
@@ -581,7 +583,7 @@
     "marks": 1,
     "topic": "TEST.nonparametric",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

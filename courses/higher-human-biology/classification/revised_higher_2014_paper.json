@@ -285,7 +285,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -304,7 +304,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.cvd",
+    "topic": "PHYS.heart",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -547,7 +547,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -771,7 +771,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -780,7 +780,7 @@
    {
     "label": "e.i",
     "marks": 1,
-    "topic": "CELLS.respiration",
+    "topic": "CELLS.pathways",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1180,6 +1180,9 @@
     "label": "c.iii",
     "marks": 2,
     "topic": "PHYS.vessels",
+    "secondary_topics": [
+     "PHYS.heart"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1225,6 +1228,11 @@
     "label": "b",
     "marks": 2,
     "topic": "PHYS.gametes",
+    "secondary_topics": [
+     "CELLS.energy",
+     "PHYS.glucose",
+     "PHYS.heart"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

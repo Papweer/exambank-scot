@@ -50,7 +50,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -182,7 +182,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "NUM.percentages",
+    "topic": "NUM.fractions",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -298,7 +298,7 @@
     "marks": 2,
     "topic": "NUM.ratio",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -364,7 +364,7 @@
     "marks": 3,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -470,7 +470,9 @@
     "relationships": [
      "standard-deviation"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -502,6 +504,9 @@
     "label": "q",
     "marks": 4,
     "topic": "GEO.composite",
+    "secondary_topics": [
+     "GEO.pythagoras"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -562,7 +567,7 @@
     "marks": 3,
     "topic": "MEAS.scale_drawing",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

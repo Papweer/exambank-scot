@@ -149,7 +149,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -250,7 +250,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.monetary",
     "skills": [],
     "kind": "describe",
     "relationships": [],

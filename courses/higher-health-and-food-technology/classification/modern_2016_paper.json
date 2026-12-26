@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "HEALTH.interrelations",
+    "topic": "HEALTH.other",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -27,6 +27,9 @@
     "label": "c",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

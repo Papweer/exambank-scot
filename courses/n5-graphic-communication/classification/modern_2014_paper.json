@@ -20,7 +20,7 @@
     "marks": 1,
     "topic": "TYPES.informational",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a"
@@ -42,7 +42,7 @@
     "marks": 1,
     "topic": "DTP.colour",
     "skills": [],
-    "kind": "reading",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -102,7 +102,7 @@
     "marks": 1,
     "topic": "DTP.techniques",
     "skills": [],
-    "kind": "reading",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -112,7 +112,7 @@
     "marks": 1,
     "topic": "DTP.techniques",
     "skills": [],
-    "kind": "reading",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -407,7 +407,7 @@
     "marks": 1,
     "topic": "CAD.modelling",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

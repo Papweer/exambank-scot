@@ -32,7 +32,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "INORG.transition_metals",
+    "topic": "INORG.orbitals",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -78,7 +78,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -291,7 +291,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.reactions",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -730,6 +730,7 @@
     "kind": "calculation",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b",
+     "n=cV",
      "mole-ratio"
     ],
     "depends_on": [],
@@ -762,6 +763,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "INORG.shapes",
+    "secondary_topics": [
+     "ORG.molecular_orbitals"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -928,6 +932,12 @@
     "label": "q",
     "marks": 3,
     "topic": "INORG.orbitals",
+    "secondary_topics": [
+     "ORG.molecular_orbitals",
+     "INORG.shapes",
+     "ORG.colour",
+     "ORG.reactions"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1192,7 +1202,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1308,7 +1320,7 @@
      "RES.preparative"
     ],
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1351,6 +1363,10 @@
     "label": "c",
     "marks": 2,
     "topic": "ORG.synthesis",
+    "secondary_topics": [
+     "ORG.alkenes",
+     "ORG.haloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

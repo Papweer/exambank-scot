@@ -10,7 +10,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -23,7 +23,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -36,7 +36,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -49,7 +49,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -540,7 +540,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -585,7 +585,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -594,7 +594,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "SUSTAIN.climate",
+    "topic": "SUSTAIN.global",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -737,7 +737,7 @@
     "marks": 10,
     "topic": "SUSTAIN.waste",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -748,7 +748,7 @@
     "marks": 10,
     "topic": "SUSTAIN.water",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -776,7 +776,7 @@
     "marks": 10,
     "topic": "EARTH.biosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -786,8 +786,11 @@
     "label": "B",
     "marks": 10,
     "topic": "EARTH.biosphere",
+    "secondary_topics": [
+     "EARTH.atmosphere"
+    ],
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

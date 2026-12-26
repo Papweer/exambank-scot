@@ -388,6 +388,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SUS.photosynthesis",
+    "secondary_topics": [
+     "MET.pathways"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -476,6 +479,9 @@
     "label": "q",
     "marks": 1,
     "topic": "SUS.breeding",
+    "secondary_topics": [
+     "SUS.crop_protection"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -661,6 +667,9 @@
     "label": "b",
     "marks": 2,
     "topic": "DNA.mutations",
+    "secondary_topics": [
+     "DNA.expression"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -889,7 +898,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false,
     "fixed": [
@@ -1106,7 +1117,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1368,7 +1379,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [

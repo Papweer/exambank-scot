@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "DNA.replication",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -115,7 +115,7 @@
     "marks": 1,
     "topic": "OFF.evolution",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -438,7 +438,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -633,7 +633,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1124,6 +1124,9 @@
     "label": "a.iv",
     "marks": 1,
     "topic": "SKILLS.design",
+    "secondary_topics": [
+     "MET.pathways"
+    ],
     "skills": [
      "SKILLS.design"
     ],
@@ -1301,6 +1304,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "MET.genetic_control",
+    "secondary_topics": [
+     "DNA.expression"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1453,7 +1459,7 @@
     "marks": 2,
     "topic": "SUS.breeding",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

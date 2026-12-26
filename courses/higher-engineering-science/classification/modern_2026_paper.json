@@ -61,7 +61,7 @@
     "marks": 1,
     "topic": "MAT.properties",
     "skills": [],
-    "kind": "reading",
+    "kind": "drawing",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -73,7 +73,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "MAT.properties",
+    "topic": "MAT.stress",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -149,7 +149,7 @@
     "marks": 1,
     "topic": "DRIVE.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -264,6 +264,9 @@
     "label": "e",
     "marks": 3,
     "topic": "DIGITAL.programs",
+    "secondary_topics": [
+     "DIGITAL.logic"
+    ],
     "skills": [],
     "kind": "program",
     "relationships": [],
@@ -311,9 +314,13 @@
     "label": "a",
     "marks": 3,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2",
      "difference"
     ],
@@ -326,7 +333,7 @@
     "marks": 2,
     "topic": "ANALOGUE.opamps",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [
      "inverting",
      "difference"
@@ -455,7 +462,7 @@
     "marks": 1,
     "topic": "MAT.safety",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -568,6 +575,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -578,10 +586,14 @@
     "label": "b.i",
     "marks": 3,
     "topic": "ANALOGUE.bjt",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR"
+     "V=IR",
+     "comparator"
     ],
     "depends_on": [],
     "given": "",
@@ -622,6 +634,9 @@
     "label": "c",
     "marks": 1,
     "topic": "SYS.control",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

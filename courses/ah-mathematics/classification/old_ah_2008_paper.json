@@ -209,6 +209,10 @@
     "label": "q",
     "marks": 4,
     "topic": "CALC.standard_integrals",
+    "secondary_topics": [
+     "ALG.proof",
+     "CALC.differentiation"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -434,7 +438,7 @@
     "marks": 10,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [
      "de-Moivre"
     ],

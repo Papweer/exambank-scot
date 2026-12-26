@@ -6,9 +6,9 @@
    {
     "label": "a",
     "marks": 10,
-    "topic": "FASHION.briefs",
+    "topic": "FASHION.trends",
     "skills": [],
-    "kind": "explain",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -47,6 +47,9 @@
     "label": "q",
     "marks": 10,
     "topic": "TEXTILES.fibres",
+    "secondary_topics": [
+     "TECHNIQUES.construction"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

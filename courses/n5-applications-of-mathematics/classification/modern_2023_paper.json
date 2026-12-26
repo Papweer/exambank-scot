@@ -239,7 +239,7 @@
     "marks": 3,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -351,6 +351,9 @@
     "label": "q",
     "marks": 6,
     "topic": "GEO.pythagoras",
+    "secondary_topics": [
+     "MEAS.quantity"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -549,7 +552,7 @@
     "marks": 2,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b"

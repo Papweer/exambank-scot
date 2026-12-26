@@ -7,6 +7,10 @@
     "label": "q",
     "marks": 2,
     "topic": "NUM.fractions",
+    "secondary_topics": [
+     "NUM.reading_scales",
+     "DATA.interpreting"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -156,6 +160,9 @@
     "label": "q",
     "marks": 5,
     "topic": "MEAS.tolerance",
+    "secondary_topics": [
+     "GEO.gradient"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -260,6 +267,9 @@
     "label": "b",
     "marks": 4,
     "topic": "NUM.percentages",
+    "secondary_topics": [
+     "NUM.area_volume"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -281,8 +291,11 @@
     "label": "a",
     "marks": 3,
     "topic": "DATA.interpreting",
+    "secondary_topics": [
+     "NUM.reading_scales"
+    ],
     "skills": [],
-    "kind": "context",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -361,6 +374,10 @@
     "label": "a",
     "marks": 4,
     "topic": "MEAS.scale_drawing",
+    "secondary_topics": [
+     "NUM.speed",
+     "MEAS.navigation"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -371,7 +388,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "MEAS.navigation",
+    "topic": "MEAS.scale_drawing",
+    "secondary_topics": [
+     "MEAS.navigation"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],

@@ -29,7 +29,7 @@
     "marks": 4,
     "topic": "DATA.continuous",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -96,11 +96,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "INF.sampling",
-     "DATA.eda"
-    ]
+    "given": ""
    }
   ],
   "q": 3,
@@ -164,7 +160,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": ""
    },
    {
@@ -175,7 +173,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": ""
    }
   ],
@@ -196,7 +196,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    },
    {
@@ -209,7 +211,9 @@
      "a"
     ],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "chi-squared-statistic"
+    ],
     "given": "The mean number of impacts per square is 0·93, and the missing expected frequencies for 1, 2 and 3 impacts are 211·4, 98·3 and 30·5 respectively."
    },
    {
@@ -254,7 +258,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "mann-whitney-normal"
+    ],
     "given": ""
    }
   ],

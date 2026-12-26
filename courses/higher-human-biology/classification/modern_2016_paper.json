@@ -221,10 +221,13 @@
     "label": "q",
     "marks": 1,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "PHYS.reproduction"
+    ],
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -671,7 +674,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -934,7 +937,7 @@
     "marks": 2,
     "topic": "NEURO.trials",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

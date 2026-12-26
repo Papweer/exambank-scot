@@ -223,6 +223,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -570,7 +573,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -662,7 +665,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -734,7 +737,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -757,7 +760,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -897,7 +900,7 @@
     "marks": 1,
     "topic": "CIS.extraction",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -916,7 +919,10 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "CCS.covalent",
+    "topic": "CCS.ph",
+    "secondary_topics": [
+     "CCS.covalent"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1081,6 +1087,9 @@
     "label": "d",
     "marks": 1,
     "topic": "CIS.cells",
+    "secondary_topics": [
+     "CIS.analysis"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1103,7 +1112,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CIS.radioisotopes",
+    "topic": "CIS.radiation",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1176,7 +1185,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1393,6 +1402,10 @@
     "label": "q",
     "marks": 3,
     "topic": "NC.carboxylic_acids",
+    "secondary_topics": [
+     "NC.alkenes",
+     "NC.carbon_chemistry"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

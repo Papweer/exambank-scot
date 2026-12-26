@@ -51,6 +51,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CELL.transport",
+    "secondary_topics": [
+     "CELL.respiration"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -440,7 +443,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -510,7 +513,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -554,6 +557,9 @@
     "label": "q",
     "marks": 1,
     "topic": "LIFE.food_production",
+    "secondary_topics": [
+     "LIFE.ecosystems"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -974,7 +980,7 @@
     "marks": 1,
     "topic": "MULTI.inheritance",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1203,7 +1209,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1345,6 +1351,9 @@
     "label": "q",
     "marks": 4,
     "topic": "LIFE.energy",
+    "secondary_topics": [
+     "LIFE.ecosystems"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1393,7 +1402,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1519,7 +1528,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "LIFE.evolution",
+    "topic": "LIFE.ecosystems",
     "skills": [],
     "kind": "recall",
     "relationships": [],

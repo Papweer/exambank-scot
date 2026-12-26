@@ -144,7 +144,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -347,7 +347,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -779,7 +779,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "CELLS.signalling",
+    "topic": "CELLS.protein_structure",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -803,7 +803,7 @@
     "marks": 2,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -824,7 +824,7 @@
     "marks": 1,
     "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -866,7 +866,10 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "INV.experimentation",
+    "topic": "INV.evaluation",
+    "secondary_topics": [
+     "ORG.field_techniques"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -965,7 +968,7 @@
     "marks": 1,
     "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1007,6 +1010,10 @@
     "label": "q",
     "marks": 5,
     "topic": "ORG.sexual_reproduction",
+    "secondary_topics": [
+     "ORG.evolution",
+     "ORG.parasitism"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

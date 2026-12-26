@@ -8,7 +8,7 @@
     "marks": 2,
     "topic": "NUM.reading_scales",
     "skills": [],
-    "kind": "context",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -327,7 +327,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "DATA.decisions",
+    "topic": "DATA.interpreting",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -441,6 +441,9 @@
     "label": "b",
     "marks": 3,
     "topic": "MEAS.time",
+    "secondary_topics": [
+     "NUM.speed"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -453,7 +456,7 @@
     "marks": 3,
     "topic": "MEAS.scale_drawing",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -462,7 +465,10 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "MEAS.scale_drawing",
+    "topic": "MEAS.navigation",
+    "secondary_topics": [
+     "NUM.proportion"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],

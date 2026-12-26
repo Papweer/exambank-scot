@@ -31,7 +31,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -366,7 +366,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -821,6 +821,9 @@
     "label": "d.i",
     "marks": 1,
     "topic": "CELLS.mutations",
+    "secondary_topics": [
+     "CELLS.expression"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -832,6 +835,9 @@
     "label": "d.ii",
     "marks": 1,
     "topic": "CELLS.mutations",
+    "secondary_topics": [
+     "CELLS.expression"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1068,6 +1074,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "PHYS.fertility",
+    "secondary_topics": [
+     "PHYS.reproduction"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1321,7 +1330,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "NEURO.neurons",
+    "topic": "NEURO.nervous_system",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1547,6 +1556,9 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "NEURO.immunisation",
+    "secondary_topics": [
+     "NEURO.specific"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

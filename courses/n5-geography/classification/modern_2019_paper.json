@@ -290,7 +290,7 @@
     "marks": 6,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "process",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": ""

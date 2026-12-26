@@ -244,13 +244,12 @@
     "label": "q",
     "marks": 1,
     "topic": "RES.stoichiometry",
-    "secondary_topics": [
-     "RES.volumetric"
-    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "c1V1/n1=c2V2/n2"
+     "n=cV",
+     "c1V1/n1=c2V2/n2",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -269,7 +268,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.acids_bases",
+    "topic": "PHYS.equilibrium",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -291,9 +290,6 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -463,7 +459,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.reactions",
+    "topic": "ORG.carbonyls",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -547,7 +543,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -739,7 +735,9 @@
      "SKILLS.experimental"
     ],
     "kind": "open",
-    "relationships": [],
+    "relationships": [
+     "Kw=[H3O+][OH-]"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -770,7 +768,7 @@
     "marks": 1,
     "topic": "RES.colorimetry",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -835,6 +833,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "mole-ratio",
      "%by-mass"
     ],
     "depends_on": [],
@@ -958,6 +957,9 @@
     "label": "b",
     "marks": 2,
     "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.isomerism"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1033,6 +1035,7 @@
      "rate-equation"
     ],
     "depends_on": [
+     "a.ii",
      "b"
     ],
     "given": "The rate equation for the reaction is rate = k[C₄H₉Br].",
@@ -1155,7 +1158,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1224,10 +1227,12 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "ORG.infrared",
-    "skills": [
-     "SKILLS.experimental"
+    "topic": "ORG.carbonyls",
+    "secondary_topics": [
+     "ORG.composition",
+     "RES.purity"
     ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1274,7 +1279,7 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a"
@@ -1286,10 +1291,14 @@
     "label": "d",
     "marks": 1,
     "topic": "ORG.nmr",
+    "secondary_topics": [
+     "ORG.infrared"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
+     "a",
      "b",
      "c"
     ],

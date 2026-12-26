@@ -6,7 +6,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CONTROLS.whitebalance",
+    "topic": "CONTROLS.exposure",
+    "secondary_topics": [
+     "CONTROLS.whitebalance"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -257,8 +260,12 @@
     "label": "q",
     "marks": 10,
     "topic": "IMAGE.planning",
+    "secondary_topics": [
+     "IMAGE.composition",
+     "IMAGE.message"
+    ],
     "skills": [],
-    "kind": "evaluate",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",

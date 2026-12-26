@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -19,7 +19,7 @@
     "marks": 2,
     "topic": "DATA.conditional",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -49,10 +49,12 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "DATA.random_variables",
+    "topic": "DATA.discrete",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "discrete-uniform"
+    ],
     "depends_on": [
      "a"
     ],
@@ -175,8 +177,11 @@
     "label": "q",
     "marks": 6,
     "topic": "DATA.continuous",
+    "secondary_topics": [
+     "DATA.expectation"
+    ],
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -293,7 +298,7 @@
     "marks": 3,
     "topic": "INF.sampling_distribution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -306,7 +311,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "challenging": false
    }
@@ -462,7 +469,7 @@
     "marks": 7,
     "topic": "INF.prediction",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "sum-of-squared-residuals",
      "prediction-interval"

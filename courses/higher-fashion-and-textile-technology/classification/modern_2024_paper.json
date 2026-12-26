@@ -6,9 +6,9 @@
    {
     "label": "a",
     "marks": 10,
-    "topic": "FASHION.briefs",
+    "topic": "FASHION.trends",
     "skills": [],
-    "kind": "describe",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": ""

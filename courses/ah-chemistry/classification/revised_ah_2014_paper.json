@@ -240,9 +240,6 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -351,7 +348,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -433,7 +430,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.haloalkanes",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -762,9 +759,6 @@
     "label": "b",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -783,6 +777,7 @@
     "kind": "calculation",
     "relationships": [
      "n=cV",
+     "c1V1/n1=c2V2/n2",
      "mole-ratio"
     ],
     "depends_on": [],
@@ -1027,7 +1022,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "ORG.reactions",
+    "topic": "ORG.carbonyls",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1040,7 +1035,7 @@
     "marks": 1,
     "topic": "RES.purity",
     "skills": [],
-    "kind": "experimental",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1224,6 +1219,8 @@
      "rate-equation"
     ],
     "depends_on": [
+     "a.i",
+     "a.ii",
      "b.i"
     ],
     "given": "The rate equation is rate = k[CH₃CHIC₂H₅].",
@@ -1251,6 +1248,9 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
+     "a.i",
+     "a.ii",
+     "b.i",
      "c"
     ],
     "given": "The reaction proceeds by an SN1 mechanism through a planar carbocation intermediate.",
@@ -1273,6 +1273,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "mole-ratio",
      "%by-mass"
     ],
     "depends_on": [],
@@ -1297,6 +1298,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "n=m/GFM",
+     "mole-ratio",
      "%by-mass"
     ],
     "depends_on": [],
@@ -1320,7 +1323,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "n=cV"
+     "n=cV",
+     "c1V1/n1=c2V2/n2"
     ],
     "depends_on": [],
     "given": "",

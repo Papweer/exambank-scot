@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.forces",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1018,7 +1018,9 @@
     "topic": "PW.nuclear",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "E=mc²"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1032,7 +1034,9 @@
     "relationships": [
      "E=mc²"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },

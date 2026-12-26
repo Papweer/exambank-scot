@@ -123,8 +123,10 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "W=mg",
      "Ep=mgh",
-     "P=E/t"
+     "P=E/t",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",
@@ -214,8 +216,9 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "W=QV",
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation",
+     "W=QV"
     ],
     "depends_on": [],
     "given": "",
@@ -594,11 +597,16 @@
    {
     "label": "b.iii",
     "marks": 3,
-    "topic": "ODU.collisions",
+    "topic": "ODU.motion",
+    "secondary_topics": [
+     "ODU.collisions"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    }
@@ -928,7 +936,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "dsinθ=mλ"
+     "dsinθ=mλ",
+     "path-difference=mλ"
     ],
     "depends_on": [],
     "given": "",
@@ -962,8 +971,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "E=V+Ir",
-     "V=IR"
+     "V=IR",
+     "Rs=R1+R2",
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -1000,7 +1010,9 @@
     "relationships": [
      "E=V+Ir"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },

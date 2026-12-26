@@ -117,10 +117,12 @@
         "marks": 4,
         "topic": "MOT.circular",
         "skills": [],
-        "kind": "proof",
+        "kind": "technique",
         "depends_on": [],
         "challenging": true,
-        "relationships": [],
+        "relationships": [
+          "F=GMm/r²"
+        ],
         "given": ""
       },
       {
@@ -171,10 +173,7 @@
         ],
         "challenging": false,
         "relationships": [],
-        "given": "The acrobat's speed at the point of release is 8·24 m s⁻¹.",
-        "secondary_topics": [
-          "MOT.linear"
-        ]
+        "given": "The acrobat's speed at the point of release is 8·24 m s⁻¹."
       }
     ],
     "q": 6,
@@ -211,11 +210,16 @@
         "label": "a",
         "marks": 5,
         "topic": "MOT.newton",
+        "secondary_topics": [
+          "TECH.partial_fractions"
+        ],
         "skills": [],
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "∫(1/x)dx"
+        ],
         "given": ""
       },
       {
@@ -231,8 +235,7 @@
         "relationships": [],
         "given": "Particle P travels 2·03 metres in reaching a speed of 5 m s⁻¹.",
         "secondary_topics": [
-          "FEM.energy",
-          "MOT.linear"
+          "FEM.energy"
         ]
       }
     ],
@@ -250,14 +253,11 @@
         "marks": 4,
         "topic": "MOT.newton",
         "skills": [],
-        "kind": "problem",
+        "kind": "technique",
         "depends_on": [],
         "challenging": true,
         "relationships": [],
-        "given": "",
-        "secondary_topics": [
-          "FEM.friction"
-        ]
+        "given": ""
       },
       {
         "label": "a.ii",
@@ -283,10 +283,7 @@
         ],
         "challenging": false,
         "relationships": [],
-        "given": "The speed of both particles when B reaches the original position of A is 1·265 m s⁻¹.",
-        "secondary_topics": [
-          "MOT.linear"
-        ]
+        "given": "The speed of both particles when B reaches the original position of A is 1·265 m s⁻¹."
       }
     ],
     "q": 9,
@@ -353,7 +350,10 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "d/dx(tanx)",
+          "d/dx(eˣ)"
+        ],
         "given": ""
       }
     ],
@@ -423,7 +423,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "∫(1/x)dx"
+        ],
         "given": ""
       }
     ],
@@ -457,7 +459,9 @@
           "a"
         ],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "∫(1/x)dx"
+        ],
         "given": "$\\dfrac{1}{1-y^{2}}=\\dfrac{1}{2}\\left(\\dfrac{1}{1+y}+\\dfrac{1}{1-y}\\right)$."
       }
     ],

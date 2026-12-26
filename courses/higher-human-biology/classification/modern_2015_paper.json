@@ -593,7 +593,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -632,7 +632,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -668,7 +668,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -689,6 +689,9 @@
     "label": "c",
     "marks": 1,
     "topic": "CELLS.respiration",
+    "secondary_topics": [
+     "CELLS.pathways"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1194,7 +1197,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

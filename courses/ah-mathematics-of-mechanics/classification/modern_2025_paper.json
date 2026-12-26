@@ -31,7 +31,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(secx)"
+     "d/dx(secx)",
+     "d/dx(eˣ)"
     ],
     "depends_on": [],
     "given": "",
@@ -51,6 +52,9 @@
     "label": "q",
     "marks": 3,
     "topic": "FEM.work",
+    "secondary_topics": [
+     "MOT.newton"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -168,7 +172,7 @@
     "marks": 4,
     "topic": "FEM.friction",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -554,7 +558,7 @@
     "marks": 2,
     "topic": "MOT.shm",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -577,7 +581,7 @@
     "marks": 6,
     "topic": "FEM.centre_of_mass",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "triangle-centre",
      "semicircle-centre"
@@ -614,7 +618,7 @@
     "marks": 4,
     "topic": "FEM.equilibrium",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

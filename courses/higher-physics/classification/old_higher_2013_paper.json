@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.forces",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -380,7 +380,9 @@
      "d=vt",
      "s=ut+½at²"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -440,6 +442,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "v=u+at",
      "v²=u²+2as"
     ],
     "depends_on": [],
@@ -494,12 +497,16 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "ODU.forces",
+    "topic": "ODU.collisions",
+    "secondary_topics": [
+     "ODU.forces"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
      "v²=u²+2as",
-     "F=ma"
+     "F=ma",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",

@@ -335,6 +335,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.alcohols_ethers",
+    "secondary_topics": [
+     "ORG.infrared"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -356,6 +359,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.amines",
+    "secondary_topics": [
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -377,6 +383,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.reactions",
+    "secondary_topics": [
+     "ORG.alkenes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -444,7 +453,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.isomerism",
+    "topic": "ORG.formulae",
+    "secondary_topics": [
+     "ORG.isomerism"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -684,7 +696,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -800,7 +812,7 @@
     "marks": 1,
     "topic": "RES.gravimetric",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -953,7 +965,7 @@
     "marks": 1,
     "topic": "ORG.nmr",
     "skills": [],
-    "kind": "graph",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1052,9 +1064,6 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1095,9 +1104,12 @@
     "kind": "calculation",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b",
+     "n=cV",
      "mole-ratio"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1184,9 +1196,6 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "RES.colorimetry",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1320,9 +1329,6 @@
     "label": "a.i",
     "marks": 2,
     "topic": "RES.volumetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1338,9 +1344,6 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "PHYS.buffers_indicators",
-    "secondary_topics": [
-     "RES.volumetric"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1422,7 +1425,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1433,7 +1438,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -1447,7 +1454,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1477,6 +1486,10 @@
     "label": "d",
     "marks": 3,
     "topic": "ORG.synthesis",
+    "secondary_topics": [
+     "ORG.haloalkanes",
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

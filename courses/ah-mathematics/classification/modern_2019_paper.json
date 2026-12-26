@@ -12,7 +12,8 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "d/dx(cotx)"
+     "d/dx(cotx)",
+     "d/dx(cosecx)"
     ],
     "depends_on": [],
     "given": "",
@@ -83,7 +84,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "challenging": true
    }
@@ -492,7 +495,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -503,7 +508,9 @@
     "skills": [],
     "kind": "problem",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    }
@@ -534,6 +541,9 @@
     "label": "b",
     "marks": 3,
     "topic": "CALC.int_applications",
+    "secondary_topics": [
+     "CALC.by_parts"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -595,7 +605,7 @@
     "marks": 2,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [],
     "given": "",

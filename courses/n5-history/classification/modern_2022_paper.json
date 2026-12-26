@@ -486,7 +486,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "GWAR.society",
+    "topic": "GWAR.politics",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
@@ -526,7 +526,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "MEDI.church",
+    "topic": "MEDI.henry",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
@@ -617,6 +617,9 @@
     "label": "q",
     "marks": 5,
     "topic": "THREE.charles",
+    "secondary_topics": [
+     "THREE.cromwell"
+    ],
     "skills": [],
     "kind": "usefulness",
     "relationships": [],
@@ -637,6 +640,9 @@
     "label": "q",
     "marks": 6,
     "topic": "THREE.challenges",
+    "secondary_topics": [
+     "THREE.charles"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -656,7 +662,11 @@
    {
     "label": "a",
     "marks": 9,
-    "topic": "THREE.challenges",
+    "topic": "THREE.cromwell",
+    "secondary_topics": [
+     "THREE.challenges",
+     "THREE.charles"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -759,7 +769,7 @@
    {
     "label": "b",
     "marks": 9,
-    "topic": "SLAVE.captives",
+    "topic": "SLAVE.triangular",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1089,7 +1099,7 @@
    {
     "label": "q",
     "marks": 9,
-    "topic": "AMER.war",
+    "topic": "AMER.independence",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1109,7 +1119,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "AMER.war",
+    "topic": "AMER.independence",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -1329,7 +1339,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "NAZI.control",
+    "topic": "NAZI.rise",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -1350,6 +1360,9 @@
     "label": "q",
     "marks": 6,
     "topic": "NAZI.control",
+    "secondary_topics": [
+     "NAZI.policies"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1369,7 +1382,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "NAZI.control",
+    "topic": "NAZI.policies",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -1379,7 +1392,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "NAZI.policies",
+    "topic": "NAZI.control",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -1439,7 +1452,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "RUSS.imperial",
+    "topic": "RUSS.first_revolution",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -1750,6 +1763,9 @@
     "label": "q",
     "marks": 9,
     "topic": "APPEASE.nazi",
+    "secondary_topics": [
+     "APPEASE.appeasement"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],

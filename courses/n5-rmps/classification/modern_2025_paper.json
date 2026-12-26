@@ -36,7 +36,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "BUDDHISM.practice",
+    "topic": "BUDDHISM.kamma",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -376,7 +376,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "JUDAISM.practice",
+    "topic": "JUDAISM.covenant",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -696,7 +696,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "ENVIRONMENT.poverty",
+    "topic": "ENVIRONMENT.trade",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -1027,6 +1027,9 @@
     "label": "q",
     "marks": 8,
     "topic": "GOD.cosmological",
+    "secondary_topics": [
+     "GOD.teleological"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1056,7 +1059,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "EVIL.explanations",
+    "topic": "EVIL.problems",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1158,7 +1161,7 @@
     "marks": 5,
     "topic": "MIRACLES.scriptural",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""

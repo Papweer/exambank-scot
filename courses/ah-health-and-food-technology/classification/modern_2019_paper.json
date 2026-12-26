@@ -47,6 +47,9 @@
     "label": "q",
     "marks": 10,
     "topic": "HEALTH.advice",
+    "secondary_topics": [
+     "HEALTH.needs"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

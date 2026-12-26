@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.collisions",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -210,7 +210,7 @@
     "marks": 1,
     "topic": "OFF.opamps",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -516,7 +516,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.density_pressure",
+    "topic": "OFF.gas_laws",
     "skills": [],
     "kind": "explanation",
     "relationships": [
@@ -662,7 +662,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "ELEC.circuits",
+    "topic": "ELEC.ac",
     "skills": [],
     "kind": "formula",
     "relationships": [

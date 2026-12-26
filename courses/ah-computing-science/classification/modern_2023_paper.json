@@ -64,7 +64,7 @@
     "marks": 1,
     "topic": "SDD.linked_lists",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -117,7 +117,7 @@
     "marks": 3,
     "topic": "SDD.classes",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -145,9 +145,11 @@
     "marks": 2,
     "topic": "SDD.arrays_of_objects",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -155,10 +157,16 @@
     "label": "c.ii",
     "marks": 3,
     "topic": "SDD.bubble_sort",
+    "secondary_topics": [
+     "SDD.classes",
+     "SDD.arrays_of_objects"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -242,6 +250,9 @@
     "label": "b",
     "marks": 6,
     "topic": "SDD.binary_search",
+    "secondary_topics": [
+     "SDD.records"
+    ],
     "skills": [],
     "kind": "design",
     "relationships": [],
@@ -310,7 +321,7 @@
     "marks": 2,
     "topic": "ADT.feasibility",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -349,7 +360,7 @@
     "marks": 3,
     "topic": "DDD.subqueries",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -409,7 +420,7 @@
     "marks": 2,
     "topic": "WDD.media_queries",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -433,7 +444,7 @@
     "marks": 1,
     "topic": "WDD.php_database",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -508,6 +519,9 @@
     "label": "c.ii",
     "marks": 3,
     "topic": "WDD.sessions",
+    "secondary_topics": [
+     "WDD.forms"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],

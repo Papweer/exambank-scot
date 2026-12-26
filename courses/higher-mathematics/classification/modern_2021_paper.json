@@ -339,7 +339,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -355,6 +355,7 @@
     "kind": "problem",
     "relationships": [],
     "depends_on": [
+     "a.i",
      "a.ii"
     ],
     "given": "B divides AC in the ratio 3:2.",
@@ -484,6 +485,9 @@
     "label": "b",
     "marks": 2,
     "topic": "ALG.composite_inverse",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -630,7 +634,7 @@
     "marks": 1,
     "topic": "TRIG.wave",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -776,7 +780,7 @@
     "marks": 2,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [
      "sin2A"
     ],
@@ -789,7 +793,7 @@
     "marks": 4,
     "topic": "CALC.diff_equations",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "∫sinax dx"
     ],

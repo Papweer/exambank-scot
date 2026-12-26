@@ -181,7 +181,7 @@
     "marks": 1,
     "topic": "OFF.gene_technology",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -311,7 +311,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -953,7 +953,7 @@
    {
     "label": "A",
     "marks": 15,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -965,6 +965,10 @@
     "label": "B",
     "marks": 15,
     "topic": "CELLS.membranes",
+    "secondary_topics": [
+     "CELLS.signalling",
+     "CELLS.cell_division"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1024,7 +1028,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1075,7 +1079,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "SKILLS.data",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],

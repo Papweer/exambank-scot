@@ -104,6 +104,9 @@
     "label": "b",
     "marks": 2,
     "topic": "CONTENT.audience",
+    "secondary_topics": [
+     "CONTENT.narrative"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

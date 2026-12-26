@@ -196,8 +196,11 @@
     "label": "b.ii",
     "marks": 4,
     "topic": "SYS.control",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -270,7 +273,10 @@
    {
     "label": "c",
     "marks": 5,
-    "topic": "ENERGY.efficiency",
+    "topic": "ENERGY.forms",
+    "secondary_topics": [
+     "ENERGY.efficiency"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -314,6 +320,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -327,7 +334,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V1/V2=R1/R2"
+     "Rs=R1+R2",
+     "V1/V2=R1/R2",
+     "comparator"
     ],
     "depends_on": [],
     "given": "",
@@ -352,12 +361,16 @@
     "label": "d",
     "marks": 4,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "drawing",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2",
-     "difference",
-     "Av=Vo/Vi"
+     "Av=Vo/Vi",
+     "difference"
     ],
     "depends_on": [],
     "given": "",

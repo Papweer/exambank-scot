@@ -571,7 +571,7 @@
     "marks": 3,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "y=Asin2π(ft-x/λ)",
      "v=fλ"
@@ -633,7 +633,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -714,7 +714,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "c.i"
@@ -790,7 +790,7 @@
     "marks": 1,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

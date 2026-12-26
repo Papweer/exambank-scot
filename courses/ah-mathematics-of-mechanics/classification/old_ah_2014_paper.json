@@ -32,7 +32,10 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "v²=ω²(a²-x²)",
+     "x=asin(ωt+α)"
+    ],
     "given": ""
    }
   ],
@@ -67,10 +70,7 @@
     ],
     "challenging": false,
     "relationships": [],
-    "given": "The total work done on the car when $x=200$ m is 200 000 J (200 kJ).",
-    "secondary_topics": [
-     "FEM.work"
-    ]
+    "given": "The total work done on the car when $x=200$ m is 200 000 J (200 kJ)."
    }
   ],
   "q": 3,
@@ -112,10 +112,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "FEM.friction"
-    ]
+    "given": ""
    }
   ],
   "q": 5,
@@ -151,7 +148,7 @@
    {
     "label": "q",
     "marks": 7,
-    "topic": "MOT.linear",
+    "topic": "MOT.vectors",
     "skills": [],
     "kind": "problem",
     "depends_on": [],
@@ -174,14 +171,11 @@
     "marks": 3,
     "topic": "FEM.energy",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "MOT.circular"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -247,7 +241,7 @@
     "marks": 2,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "explanation",
+    "kind": "context",
     "depends_on": [
      "b.i"
     ],
@@ -273,7 +267,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "",
     "secondary_topics": [
      "FEM.work",
@@ -399,11 +395,16 @@
     "label": "b",
     "marks": 5,
     "topic": "TECH.diff_equations",
+    "secondary_topics": [
+     "TECH.partial_fractions"
+    ],
     "skills": [],
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    },
    {

@@ -179,6 +179,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.fertilisers",
+    "secondary_topics": [
+     "CCS.ph"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -200,6 +203,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.energy",
+    "secondary_topics": [
+     "CIS.analysis"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -222,7 +228,12 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carboxylic_acids",
+    "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.alcohols",
+     "NC.cycloalkanes",
+     "NC.carboxylic_acids"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -243,7 +254,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "NC.carboxylic_acids",
+    "secondary_topics": [
+     "NC.alkenes",
+     "NC.carbon_chemistry"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -335,7 +350,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -504,6 +519,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CIS.radioisotopes",
+    "secondary_topics": [
+     "CIS.radiation"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -528,7 +546,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -586,7 +604,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -609,7 +627,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -672,7 +690,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -709,7 +727,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -939,7 +957,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -980,7 +998,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -993,10 +1011,11 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
-     "b.i"
+     "b.i",
+     "b.ii"
     ],
     "given": "The student's average boiling point for the 1.5 mol l⁻¹ sodium chloride solution was 106.7 °C.",
     "challenging": false
@@ -1197,10 +1216,15 @@
     "label": "b.iii",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.alcohols"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.ii"
+    ],
     "given": "",
     "challenging": true
    }
@@ -1292,7 +1316,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1305,7 +1329,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1318,7 +1342,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

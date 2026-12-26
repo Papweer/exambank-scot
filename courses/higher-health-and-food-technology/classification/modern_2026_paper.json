@@ -17,6 +17,9 @@
     "label": "b",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

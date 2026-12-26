@@ -178,7 +178,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -653,7 +653,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -685,7 +685,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "MULTI.reproduction",
+    "topic": "MULTI.new_cells",
+    "secondary_topics": [
+     "MULTI.reproduction"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -812,7 +815,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -922,7 +927,7 @@
     "marks": 1,
     "topic": "LIFE.energy",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -945,7 +950,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -958,7 +963,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -309,7 +309,10 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "ISLAM.practice",
+    "topic": "ISLAM.god",
+    "secondary_topics": [
+     "ISLAM.practice"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -470,6 +473,9 @@
     "label": "b",
     "marks": 8,
     "topic": "SIKHISM.god",
+    "secondary_topics": [
+     "SIKHISM.practice"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -941,7 +947,7 @@
     "marks": 5,
     "topic": "ORIGINS.universe",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1021,7 +1027,7 @@
     "marks": 5,
     "topic": "GOD.cosmological",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1152,7 +1158,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -1162,7 +1168,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1192,7 +1198,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "judgement",
     "relationships": [],

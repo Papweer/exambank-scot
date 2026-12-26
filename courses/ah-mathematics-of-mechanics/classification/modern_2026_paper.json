@@ -84,7 +84,7 @@
     "marks": 3,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -115,8 +115,11 @@
     "label": "b",
     "marks": 2,
     "topic": "FEM.work",
+    "secondary_topics": [
+     "FEM.energy"
+    ],
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -197,7 +200,7 @@
     "marks": 3,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -208,7 +211,7 @@
     "marks": 2,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -276,7 +279,7 @@
     "marks": 2,
     "topic": "FEM.equilibrium",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -292,7 +295,7 @@
     "marks": 2,
     "topic": "FEM.equilibrium",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a",
@@ -460,6 +463,9 @@
     "label": "a",
     "marks": 4,
     "topic": "MOT.projectiles",
+    "secondary_topics": [
+     "FEM.energy"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -471,6 +477,9 @@
     "label": "b",
     "marks": 2,
     "topic": "FEM.energy",
+    "secondary_topics": [
+     "MOT.projectiles"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -521,7 +530,7 @@
     "marks": 5,
     "topic": "MOT.circular",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -543,7 +552,10 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "MOT.projectiles",
+    "topic": "MOT.linear",
+    "secondary_topics": [
+     "FEM.energy"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -600,7 +612,7 @@
     "marks": 3,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

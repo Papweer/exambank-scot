@@ -140,10 +140,14 @@
     "label": "b.iii",
     "marks": 3,
     "topic": "DDD.dml",
+    "secondary_topics": [
+     "WDD.php_database"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
     "depends_on": [
+     "a",
      "b.i",
      "b.ii"
     ],
@@ -197,6 +201,9 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "SDD.inheritance",
+    "secondary_topics": [
+     "SDD.classes"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],

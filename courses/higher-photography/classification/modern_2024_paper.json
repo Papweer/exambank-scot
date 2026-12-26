@@ -167,7 +167,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CONTROLS.shutter",
+    "topic": "CONTROLS.exposure",
+    "secondary_topics": [
+     "CONTROLS.aperture",
+     "CONTROLS.shutter"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -210,6 +214,9 @@
     "label": "a",
     "marks": 2,
     "topic": "EQUIPMENT.lenses",
+    "secondary_topics": [
+     "EQUIPMENT.support"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -220,7 +227,11 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "CONTROLS.aperture",
+    "topic": "CONTROLS.exposure",
+    "secondary_topics": [
+     "CONTROLS.shutter",
+     "CONTROLS.aperture"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

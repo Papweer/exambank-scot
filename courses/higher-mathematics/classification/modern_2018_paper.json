@@ -52,6 +52,7 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
+     "d/dx(sinax)",
      "d/dx(cosax)"
     ],
     "depends_on": [],
@@ -175,7 +176,7 @@
     "marks": 4,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b"
@@ -315,7 +316,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "GEO.scalar_product",
+    "topic": "GEO.vector_connections",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -412,6 +413,9 @@
     "label": "q",
     "marks": 4,
     "topic": "CALC.diff_properties",
+    "secondary_topics": [
+     "ALG.polynomials"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -666,6 +670,9 @@
     "label": "c.i",
     "marks": 3,
     "topic": "ALG.sequences",
+    "secondary_topics": [
+     "ALG.polynomials"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -794,6 +801,9 @@
     "label": "a",
     "marks": 4,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],
@@ -869,6 +879,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "GEO.vector_connections",
+    "secondary_topics": [
+     "GEO.circles"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

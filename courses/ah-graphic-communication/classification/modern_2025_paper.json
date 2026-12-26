@@ -190,7 +190,7 @@
     "marks": 3,
     "topic": "PRINT.methods",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -240,7 +240,7 @@
     "marks": 2,
     "topic": "ENG.cadcam",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -250,7 +250,7 @@
     "marks": 2,
     "topic": "ENG.cadcam",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -260,7 +260,7 @@
     "marks": 2,
     "topic": "ENG.cadcam",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""

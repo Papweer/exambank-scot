@@ -29,7 +29,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DYN.acceleration",
+    "topic": "DYN.vectors",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -125,7 +125,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DYN.newton",
+    "topic": "DYN.projectiles",
+    "secondary_topics": [
+     "DYN.newton"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -282,7 +285,7 @@
     "marks": 1,
     "topic": "ELEC.circuits",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -325,8 +328,13 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MATTER.latent_heat",
-    "skills": [],
+    "topic": "MATTER.heat_capacity",
+    "secondary_topics": [
+     "MATTER.latent_heat"
+    ],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [
      "Eh=cmΔT",
@@ -376,6 +384,9 @@
     "label": "q",
     "marks": 1,
     "topic": "MATTER.gas_laws",
+    "secondary_topics": [
+     "DYN.newton"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -538,6 +549,9 @@
     "label": "q",
     "marks": 1,
     "topic": "RAD.properties",
+    "secondary_topics": [
+     "RAD.half_life"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -655,7 +669,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -978,8 +992,10 @@
     "marks": 1,
     "topic": "ELEC.power",
     "skills": [],
-    "kind": "recall",
-    "relationships": [],
+    "kind": "formula",
+    "relationships": [
+     "P=IV"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true,
@@ -1120,7 +1136,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [
      "p1/T1=p2/T2",
      "kelvin"
@@ -1296,7 +1312,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1370,7 +1386,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    },

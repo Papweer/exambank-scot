@@ -48,7 +48,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.structure",
     "skills": [],
-    "kind": "apply",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -68,7 +68,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.fallacies",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -136,7 +136,7 @@
    {
     "label": "f",
     "marks": 4,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.cogito",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

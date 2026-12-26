@@ -8,7 +8,7 @@
     "marks": 5,
     "topic": "ARGUMENTS.distinguish",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -48,7 +48,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.validity",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [
      "c.i"
@@ -85,7 +85,8 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [
-     "d.i"
+     "d.i",
+     "d.ii"
     ],
     "given": "Sasha's argument commits the slippery slope fallacy."
    },
@@ -240,7 +241,7 @@
    {
     "label": "g.ii",
     "marks": 3,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.doubt",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -260,7 +261,7 @@
    {
     "label": "h.ii",
     "marks": 3,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.cogito",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -320,7 +321,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "MORAL.criticisms",
+    "topic": "MORAL.calculus",
     "skills": [],
     "kind": "explain",
     "relationships": [],

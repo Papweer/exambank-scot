@@ -347,6 +347,9 @@
     "label": "b",
     "marks": 8,
     "topic": "SIKHISM.liberation",
+    "secondary_topics": [
+     "SIKHISM.practice"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -406,7 +409,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "JUSTICE.responses",
+    "topic": "JUSTICE.punishment",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -446,7 +449,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "RELATIONS.equality",
+    "topic": "RELATIONS.marriage",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -526,7 +529,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "ENVIRONMENT.resources",
+    "topic": "ENVIRONMENT.crises",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -627,6 +630,9 @@
     "label": "q",
     "marks": 4,
     "topic": "MEDICINE.care",
+    "secondary_topics": [
+     "MEDICINE.euthanasia"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -726,7 +732,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "CONFLICT.armaments",
+    "topic": "CONFLICT.war",
     "skills": [],
     "kind": "explain",
     "relationships": [],

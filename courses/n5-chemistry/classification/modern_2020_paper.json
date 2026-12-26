@@ -115,7 +115,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.formulae",
+    "topic": "CCS.covalent",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -223,6 +223,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.alkanes"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -244,6 +247,11 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes",
+     "NC.alcohols",
+     "NC.carboxylic_acids"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -353,6 +361,9 @@
     "label": "q",
     "marks": 1,
     "topic": "NC.carboxylic_acids",
+    "secondary_topics": [
+     "NC.carbon_chemistry"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -419,7 +430,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -653,7 +664,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -663,6 +674,9 @@
     "label": "c.iii",
     "marks": 1,
     "topic": "CCS.rates",
+    "secondary_topics": [
+     "CCS.ph"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -719,6 +733,9 @@
     "label": "c.i",
     "marks": 3,
     "topic": "CCS.percent_mass",
+    "secondary_topics": [
+     "CCS.moles"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -736,7 +753,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -759,7 +776,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -780,6 +797,9 @@
     "label": "c",
     "marks": 1,
     "topic": "CCS.moles",
+    "secondary_topics": [
+     "CCS.formulae"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -815,6 +835,9 @@
     "label": "e.ii",
     "marks": 1,
     "topic": "NC.alkanes",
+    "secondary_topics": [
+     "NC.carbon_chemistry"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -884,7 +907,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1065,7 +1088,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1080,7 +1103,9 @@
     ],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1145,7 +1170,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1242,7 +1267,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "CIS.radioisotopes",
+    "topic": "CIS.half_life",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1286,6 +1311,10 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "NC.carbon_chemistry",
+    "secondary_topics": [
+     "NC.cycloalkanes",
+     "NC.alkenes"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

@@ -221,7 +221,7 @@
     "marks": 2,
     "topic": "WDD.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -391,7 +391,10 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "SDD.standard_algorithms",
+    "topic": "SDD.predefined_functions",
+    "secondary_topics": [
+     "SDD.standard_algorithms"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -415,7 +418,7 @@
     "marks": 1,
     "topic": "OFF.information_systems",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -641,7 +644,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SDD.standard_algorithms",
+    "topic": "SDD.constructs",
     "skills": [],
     "kind": "trace",
     "relationships": [],
@@ -687,7 +690,7 @@
     "marks": 2,
     "topic": "SDD.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

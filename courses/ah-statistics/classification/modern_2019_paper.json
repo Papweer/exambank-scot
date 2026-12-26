@@ -102,7 +102,7 @@
     "marks": 3,
     "topic": "INF.sampling",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -143,6 +143,9 @@
     "label": "a",
     "marks": 3,
     "topic": "INF.sampling_distribution",
+    "secondary_topics": [
+     "DATA.continuous"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -249,7 +252,7 @@
     "marks": 3,
     "topic": "INF.control_charts",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -448,6 +451,10 @@
     "label": "a",
     "marks": 5,
     "topic": "DATA.random_variables",
+    "secondary_topics": [
+     "DATA.discrete",
+     "DATA.probability"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -462,7 +469,7 @@
     "marks": 5,
     "topic": "DATA.expectation",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"

@@ -49,7 +49,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ANALOGUE.transistor",
+    "topic": "ANALOGUE.components",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -367,6 +367,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "VR=in/out",
      "speed×size"
     ],
     "depends_on": [],
@@ -479,9 +480,9 @@
    {
     "label": "d",
     "marks": 5,
-    "topic": "ANALOGUE.divider",
+    "topic": "ANALOGUE.transistor",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -596,7 +597,7 @@
     "marks": 1,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -607,7 +608,7 @@
     "marks": 1,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -618,7 +619,7 @@
     "marks": 1,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -665,6 +666,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "M=Fx",
      "moments"
     ],
     "depends_on": [],
@@ -674,7 +676,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "STRUCT.moments",
+    "topic": "STRUCT.forces",
     "skills": [],
     "kind": "calculation",
     "relationships": [],

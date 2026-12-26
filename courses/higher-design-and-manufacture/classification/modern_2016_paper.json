@@ -19,6 +19,9 @@
     "label": "b",
     "marks": 6,
     "topic": "COM.processes",
+    "secondary_topics": [
+     "COM.production"
+    ],
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -80,7 +83,7 @@
     "marks": 3,
     "topic": "DES.research",
     "skills": [],
-    "kind": "explanation",
+    "kind": "procedure",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -89,6 +92,9 @@
     "label": "c",
     "marks": 4,
     "topic": "DES.graphics",
+    "secondary_topics": [
+     "DES.modelling"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -110,7 +116,7 @@
     "marks": 2,
     "topic": "COM.processes",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -150,7 +156,7 @@
     "marks": 3,
     "topic": "COM.assembly",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""

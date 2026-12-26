@@ -32,7 +32,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "v²=ω²(a²-x²)"
+    ],
     "given": ""
    }
   ],
@@ -71,7 +73,7 @@
     "marks": 4,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "graph",
+    "kind": "problem",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -117,10 +119,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "FEM.equilibrium"
-    ]
+    "given": ""
    }
   ],
   "q": 6,
@@ -141,10 +140,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "FEM.friction"
-    ]
+    "given": ""
    }
   ],
   "q": 7,
@@ -258,7 +254,9 @@
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "The downward motion of the ball is modelled by $v\\dfrac{dv}{dx}=-2(v^{2}+g)$."
    },
    {
@@ -292,7 +290,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "F=GMm/r²"
+    ],
     "given": ""
    },
    {
@@ -303,7 +303,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "F=GMm/r²"
+    ],
     "given": ""
    }
   ],
@@ -390,7 +392,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    }
   ],
@@ -411,7 +415,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "",
     "secondary_topics": [
      "TECH.integration",

@@ -39,6 +39,9 @@
     "label": "d",
     "marks": 5,
     "topic": "DES.function",
+    "secondary_topics": [
+     "DES.safety"
+    ],
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -220,7 +223,7 @@
     "marks": 3,
     "topic": "DES.research",
     "skills": [],
-    "kind": "explanation",
+    "kind": "procedure",
     "relationships": [],
     "depends_on": [],
     "given": ""

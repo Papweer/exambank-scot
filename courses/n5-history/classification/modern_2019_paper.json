@@ -449,7 +449,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "GWAR.economy",
+    "topic": "GWAR.society",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -709,7 +709,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "SLAVE.captives",
+    "topic": "SLAVE.triangular",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -1270,6 +1270,9 @@
     "label": "q",
     "marks": 9,
     "topic": "NAZI.rise",
+    "secondary_topics": [
+     "NAZI.weimar"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1350,6 +1353,9 @@
     "label": "q",
     "marks": 9,
     "topic": "RUSS.first_revolution",
+    "secondary_topics": [
+     "RUSS.imperial"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1470,6 +1476,9 @@
     "label": "q",
     "marks": 9,
     "topic": "ITALY.opposition",
+    "secondary_topics": [
+     "ITALY.policies"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1609,7 +1618,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "APPEASE.final",
+    "topic": "APPEASE.appeasement",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -1630,6 +1639,9 @@
     "label": "q",
     "marks": 9,
     "topic": "APPEASE.final",
+    "secondary_topics": [
+     "APPEASE.appeasement"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],

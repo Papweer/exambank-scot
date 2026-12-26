@@ -72,7 +72,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "PNEU.components",
+    "topic": "PNEU.circuits",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -83,7 +83,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "PNEU.components",
+    "topic": "PNEU.circuits",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -119,7 +119,7 @@
     "marks": 1,
     "topic": "DRIVE.gears",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -254,7 +254,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR"
+     "V=IR",
+     "Rs=R1+R2"
     ],
     "depends_on": [
      "a",
@@ -273,6 +274,8 @@
      "It=I1+I2"
     ],
     "depends_on": [
+     "a",
+     "b.i",
      "b.ii"
     ],
     "given": "The current A2 is 0·0082 A (8·2 mA).",
@@ -369,7 +372,7 @@
     "marks": 2,
     "topic": "DRIVE.motion",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -453,6 +456,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "M=Fx",
      "moments"
     ],
     "depends_on": [],
@@ -462,7 +466,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "STRUCT.moments",
+    "topic": "STRUCT.forces",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -617,7 +621,7 @@
     "marks": 2,
     "topic": "ANALOGUE.divider",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -651,7 +655,7 @@
    {
     "label": "f",
     "marks": 1,
-    "topic": "ANALOGUE.components",
+    "topic": "ANALOGUE.divider",
     "skills": [],
     "kind": "reading",
     "relationships": [],

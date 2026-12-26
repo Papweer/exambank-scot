@@ -50,7 +50,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.threats",
+    "topic": "SUS.biodiversity",
+    "secondary_topics": [
+     "SUS.threats"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -533,7 +536,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -787,7 +790,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1113,6 +1116,9 @@
     "label": "e.i",
     "marks": 1,
     "topic": "DNA.replication",
+    "secondary_topics": [
+     "DNA.structure"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

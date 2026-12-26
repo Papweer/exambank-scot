@@ -10,7 +10,7 @@
     "marks": 1,
     "topic": "COM.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -48,9 +48,9 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "DES.modelling",
+    "topic": "DES.research",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -110,7 +110,7 @@
     "marks": 1,
     "topic": "WSM.finishing",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -118,7 +118,11 @@
    {
     "label": "f",
     "marks": 4,
-    "topic": "WSM.planning",
+    "topic": "WSM.forming",
+    "secondary_topics": [
+     "WSM.cutting",
+     "WSM.finishing"
+    ],
     "skills": [],
     "kind": "procedure",
     "relationships": [],
@@ -253,7 +257,7 @@
     "marks": 1,
     "topic": "OFF.quality",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -293,7 +297,7 @@
     "marks": 2,
     "topic": "DES.market",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""

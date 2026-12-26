@@ -191,6 +191,9 @@
     "label": "b",
     "marks": 6,
     "topic": "CAD.surface",
+    "secondary_topics": [
+     "CAD.modelling"
+    ],
     "skills": [],
     "kind": "procedure",
     "relationships": [],

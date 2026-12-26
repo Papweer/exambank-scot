@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 10,
-    "topic": "FASHION.briefs",
+    "topic": "FASHION.trends",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -91,7 +91,7 @@
     "marks": 3,
     "topic": "TECHNIQUES.construction",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -111,7 +111,7 @@
     "marks": 4,
     "topic": "TECHNIQUES.decoration",
     "skills": [],
-    "kind": "explain",
+    "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": ""

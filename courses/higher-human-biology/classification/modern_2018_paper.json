@@ -98,6 +98,9 @@
     "label": "q",
     "marks": 1,
     "topic": "CELLS.mutations",
+    "secondary_topics": [
+     "CELLS.expression"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -478,7 +481,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELLS.energy",
+    "topic": "CELLS.respiration",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -489,7 +492,10 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CELLS.respiration",
+    "topic": "CELLS.energy",
+    "secondary_topics": [
+     "CELLS.respiration"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1311,6 +1317,9 @@
     "label": "A",
     "marks": 8,
     "topic": "PHYS.reproduction",
+    "secondary_topics": [
+     "PHYS.gametes"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

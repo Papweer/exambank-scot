@@ -252,8 +252,13 @@
     "label": "q",
     "marks": 10,
     "topic": "IMAGE.planning",
+    "secondary_topics": [
+     "IMAGE.composition",
+     "LIGHT.lighting",
+     "IMAGE.visual"
+    ],
     "skills": [],
-    "kind": "explain",
+    "kind": "analyse",
     "relationships": [],
     "depends_on": [],
     "given": "",

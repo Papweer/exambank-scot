@@ -107,7 +107,9 @@
     "skills": [],
     "kind": "explain",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": ""
    }
   ],

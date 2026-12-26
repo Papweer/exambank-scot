@@ -27,6 +27,9 @@
     "label": "c",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.other"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -87,6 +90,9 @@
     "label": "c",
     "marks": 3,
     "topic": "HEALTH.nutrients",
+    "secondary_topics": [
+     "HEALTH.other"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

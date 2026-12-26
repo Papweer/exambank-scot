@@ -258,7 +258,7 @@
     "marks": 3,
     "topic": "DATA.discrete",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "poisson"
     ],
@@ -352,7 +352,9 @@
     "topic": "TEST.two_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "sample-variance"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -445,7 +447,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -467,7 +469,7 @@
    {
     "label": "b.ii",
     "marks": 3,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -593,8 +595,11 @@
     "label": "b",
     "marks": 5,
     "topic": "DATA.continuous",
+    "secondary_topics": [
+     "DATA.expectation"
+    ],
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

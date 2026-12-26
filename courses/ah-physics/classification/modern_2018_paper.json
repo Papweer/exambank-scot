@@ -83,7 +83,7 @@
     "marks": 2,
     "topic": "ROT.angular_motion",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "F=mv²/r",
      "W=mg"
@@ -131,7 +131,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "ROT.angular_motion",
+    "topic": "ROT.rotational_dynamics",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -202,10 +202,12 @@
     "marks": 3,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
-     "GMm/r²=mv²/r",
-     "ω=2πf"
+     "ω=2πf",
+     "F=mv²/r",
+     "F=GMm/r²",
+     "GMm/r²=mv²/r"
     ],
     "depends_on": [],
     "given": "",
@@ -335,7 +337,7 @@
     "marks": 1,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -846,8 +848,9 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "uncertainty-power",
+     "uncertainty-total",
      "uncertainty-product",
+     "uncertainty-power",
      "percentage-uncertainty"
     ],
     "depends_on": [

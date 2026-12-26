@@ -10,7 +10,7 @@
     "skills": [
      "SKILLS.map"
     ],
-    "kind": "map",
+    "kind": "source",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -28,7 +28,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "PHY.land_use",
+    "topic": "PHY.glaciated",
     "skills": [],
     "kind": "process",
     "relationships": [],
@@ -68,7 +68,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "PHY.land_use",
+    "topic": "PHY.limestone",
     "skills": [],
     "kind": "process",
     "relationships": [],

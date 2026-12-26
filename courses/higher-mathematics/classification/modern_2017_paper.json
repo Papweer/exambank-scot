@@ -737,7 +737,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "GEO.vector_connections",
+    "topic": "GEO.straight_line",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -749,6 +749,9 @@
     "label": "b",
     "marks": 4,
     "topic": "GEO.circles",
+    "secondary_topics": [
+     "GEO.vector_connections"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -775,7 +778,7 @@
     "marks": 3,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "proof",
     "relationships": [
      "sin2A"
     ],

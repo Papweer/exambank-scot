@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "LIVING.human",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -62,7 +62,7 @@
     "marks": 2,
     "topic": "EARTH.geosphere",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -341,7 +341,7 @@
     "marks": 1,
     "topic": "SUSTAIN.water",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -445,7 +445,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -466,6 +466,9 @@
     "label": "d",
     "marks": 2,
     "topic": "EARTH.biosphere",
+    "secondary_topics": [
+     "SUSTAIN.energy"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -816,11 +819,14 @@
     "label": "f",
     "marks": 4,
     "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "LIVING.human"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -844,7 +850,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -857,7 +863,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -876,9 +882,9 @@
    {
     "label": "A",
     "marks": 7,
-    "topic": "SUSTAIN.energy",
+    "topic": "SUSTAIN.intro",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -888,8 +894,11 @@
     "label": "B",
     "marks": 7,
     "topic": "SUSTAIN.food",
+    "secondary_topics": [
+     "LIVING.interdependence"
+    ],
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

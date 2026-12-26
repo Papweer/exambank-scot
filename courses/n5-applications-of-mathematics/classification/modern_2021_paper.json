@@ -215,6 +215,9 @@
     "label": "b",
     "marks": 2,
     "topic": "NUM.ratio",
+    "secondary_topics": [
+     "DATA.interpreting"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -258,7 +261,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -269,7 +272,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -291,6 +294,9 @@
     "label": "q",
     "marks": 4,
     "topic": "NUM.proportion",
+    "secondary_topics": [
+     "MEAS.time"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -347,7 +353,7 @@
     "marks": 2,
     "topic": "GEO.gradient",
     "skills": [],
-    "kind": "explanation",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -391,7 +397,7 @@
     "marks": 3,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -432,6 +438,9 @@
     "label": "a",
     "marks": 5,
     "topic": "GEO.pythagoras",
+    "secondary_topics": [
+     "MEAS.quantity"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -486,7 +495,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "GEO.composite_solid",
+    "topic": "GEO.composite",
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -657,9 +666,12 @@
    {
     "label": "b.i",
     "marks": 3,
-    "topic": "MEAS.navigation",
+    "topic": "MEAS.scale_drawing",
+    "secondary_topics": [
+     "MEAS.navigation"
+    ],
     "skills": [],
-    "kind": "graph",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

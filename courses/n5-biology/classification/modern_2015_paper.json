@@ -444,7 +444,7 @@
     "marks": 1,
     "topic": "MULTI.new_cells",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -556,7 +556,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELL.proteins",
+    "topic": "CELL.dna",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -796,7 +796,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -884,7 +884,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -989,7 +991,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

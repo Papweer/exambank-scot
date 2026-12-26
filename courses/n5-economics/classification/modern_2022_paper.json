@@ -92,7 +92,7 @@
    {
     "label": "e.ii",
     "marks": 3,
-    "topic": "UK.growth",
+    "topic": "UK.finance",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -284,7 +284,7 @@
     "marks": 1,
     "topic": "MARKET.supply",
     "skills": [],
-    "kind": "read",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

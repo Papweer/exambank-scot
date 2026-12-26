@@ -20,7 +20,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUSTAIN.water",
+    "topic": "SUSTAIN.climate",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -88,7 +88,10 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "LIVING.human",
+    "secondary_topics": [
+     "LIVING.interdependence"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -189,11 +192,14 @@
     "label": "q",
     "marks": 5,
     "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "LIVING.human"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -359,7 +365,7 @@
     "marks": 1,
     "topic": "EARTH.hydrosphere",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -448,7 +454,7 @@
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "SUSTAIN.waste",
+    "topic": "SUSTAIN.water",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -652,7 +658,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SUSTAIN.global",
+    "topic": "SUSTAIN.food",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -791,7 +797,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -804,7 +810,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -817,7 +823,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i.B"
+    ],
     "given": "",
     "challenging": true
    },
@@ -850,7 +858,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -863,7 +871,7 @@
     "skills": [
      "SKILLS.method"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -908,7 +916,7 @@
     "marks": 10,
     "topic": "EARTH.biosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -919,7 +927,7 @@
     "marks": 10,
     "topic": "EARTH.atmosphere",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -949,7 +957,7 @@
     "marks": 10,
     "topic": "LIVING.investigating",
     "skills": [],
-    "kind": "open",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -960,7 +968,7 @@
     "marks": 10,
     "topic": "LIVING.interdependence",
     "skills": [],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

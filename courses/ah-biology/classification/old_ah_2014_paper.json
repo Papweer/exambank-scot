@@ -505,7 +505,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -526,7 +526,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -560,11 +560,14 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "INV.evaluation"
+    ],
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -692,7 +695,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -899,7 +902,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "OFF.animal_behaviour",
+    "topic": "OFF.pollution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1047,7 +1050,7 @@
     "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1067,7 +1070,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1139,7 +1142,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -1194,6 +1199,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "INV.evaluation"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1617,10 +1625,8 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "INV.evaluation",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1630,10 +1636,8 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "INV.evaluation",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],

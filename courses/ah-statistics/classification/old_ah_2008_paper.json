@@ -137,7 +137,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": ""
    }
   ],
@@ -158,7 +160,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "chi-squared-statistic"
+    ],
     "given": ""
    }
   ],
@@ -200,7 +204,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": "",
     "secondary_topics": [
      "DATA.probability"
@@ -211,7 +217,7 @@
     "marks": 2,
     "topic": "DATA.expectation",
     "skills": [],
-    "kind": "recall",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -228,7 +234,9 @@
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": "Part (a) gave $\\mathrm{P}(T=2)=0.0050$, and $T$ has mean 9 and variance 9."
    },
    {

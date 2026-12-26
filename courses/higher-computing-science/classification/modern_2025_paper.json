@@ -322,7 +322,7 @@
     "marks": 1,
     "topic": "SDD.subprograms",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -368,16 +368,18 @@
     "skills": [],
     "kind": "testing",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": false
    },
    {
     "label": "e.i",
     "marks": 2,
-    "topic": "SDD.data_structures",
+    "topic": "SDD.constructs",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -386,7 +388,7 @@
    {
     "label": "e.ii",
     "marks": 2,
-    "topic": "SDD.data_structures",
+    "topic": "SDD.constructs",
     "skills": [],
     "kind": "code",
     "relationships": [],

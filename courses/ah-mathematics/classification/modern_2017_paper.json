@@ -172,6 +172,9 @@
     "label": "q",
     "marks": 6,
     "topic": "CALC.substitution",
+    "secondary_topics": [
+     "CALC.standard_integrals"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -313,7 +316,7 @@
     "marks": 2,
     "topic": "ALG.summation",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"

@@ -768,7 +768,7 @@
     "marks": 5,
     "topic": "MEDICINE.embryos",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -996,7 +996,10 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "ORIGINS.universe",
+    "topic": "ORIGINS.creator",
+    "secondary_topics": [
+     "ORIGINS.universe"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1098,7 +1101,7 @@
     "marks": 5,
     "topic": "EVIL.explanations",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1106,7 +1109,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "EVIL.problems",
+    "topic": "EVIL.explanations",
     "skills": [],
     "kind": "judgement",
     "relationships": [],

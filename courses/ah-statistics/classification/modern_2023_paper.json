@@ -150,7 +150,7 @@
     "marks": 2,
     "topic": "INF.correlation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -191,6 +191,7 @@
     "kind": "problem",
     "relationships": [],
     "depends_on": [
+     "a.ii",
      "b.i"
     ],
     "given": "The least squares regression line of √y on x is √y = 19.8203 + 1.7322x.",
@@ -211,6 +212,9 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "SKILLS.critique",
+    "secondary_topics": [
+     "INF.regression"
+    ],
     "skills": [
      "SKILLS.critique"
     ],
@@ -227,6 +231,10 @@
     "label": "d",
     "marks": 2,
     "topic": "SKILLS.critique",
+    "secondary_topics": [
+     "INF.correlation",
+     "INF.regression"
+    ],
     "skills": [
      "SKILLS.critique"
     ],
@@ -340,7 +348,7 @@
     "marks": 6,
     "topic": "DATA.normal_approx",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "binomial"
     ],
@@ -468,7 +476,10 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
+    "secondary_topics": [
+     "DATA.conditional"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],

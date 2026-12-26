@@ -230,7 +230,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ANALOGUE.components",
+    "topic": "ANALOGUE.transistor",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -336,6 +336,9 @@
     "label": "d",
     "marks": 2,
     "topic": "DIGITAL.microcontrollers",
+    "secondary_topics": [
+     "DIGITAL.programs"
+    ],
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -445,7 +448,7 @@
     "marks": 1,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -456,7 +459,7 @@
     "marks": 1,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -470,7 +473,7 @@
     "marks": 1,
     "topic": "ROLE.disciplines",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -552,7 +555,7 @@
     "marks": 3,
     "topic": "SYS.control",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -561,7 +564,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ANALOGUE.components",
+    "topic": "ANALOGUE.divider",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -653,7 +656,10 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "STRUCT.forces",
+    "topic": "STRUCT.moments",
+    "secondary_topics": [
+     "STRUCT.forces"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [],

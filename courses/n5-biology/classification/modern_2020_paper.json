@@ -552,7 +552,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -720,8 +720,9 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "SKILLS.data",
     "skills": [
+     "SKILLS.data",
      "SKILLS.design"
     ],
     "kind": "experimental",
@@ -737,7 +738,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -791,7 +792,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "MULTI.reproduction",
+    "topic": "MULTI.new_cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],

@@ -52,7 +52,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "UK.inflation",
+    "topic": "UK.finance",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -310,7 +310,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "UK.growth",
+    "topic": "UK.finance",
     "skills": [],
     "kind": "recall",
     "relationships": [],

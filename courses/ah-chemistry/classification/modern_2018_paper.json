@@ -96,6 +96,10 @@
     "label": "q",
     "marks": 1,
     "topic": "INORG.colour",
+    "secondary_topics": [
+     "INORG.transition_metals",
+     "INORG.orbitals"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -304,7 +308,9 @@
     "topic": "PHYS.kinetics",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "rate-equation"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -348,7 +354,7 @@
      "RES.stoichiometry"
     ],
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -560,7 +566,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -602,7 +608,7 @@
     "marks": 1,
     "topic": "RES.gravimetric",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -646,7 +652,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -667,7 +673,7 @@
     "marks": 1,
     "topic": "INORG.spectra",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -817,9 +823,6 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "RES.stoichiometry",
-    "secondary_topics": [
-     "RES.volumetric"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -836,6 +839,9 @@
     "label": "c",
     "marks": 3,
     "topic": "RES.volumetric",
+    "secondary_topics": [
+     "PHYS.buffers_indicators"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -867,7 +873,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.isomerism",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],

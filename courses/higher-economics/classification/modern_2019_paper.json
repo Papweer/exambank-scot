@@ -125,9 +125,9 @@
    {
     "label": "e",
     "marks": 3,
-    "topic": "MARKET.problem",
+    "topic": "MARKET.ppd",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -197,7 +197,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "MARKET.costs",
+    "topic": "MARKET.production",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -247,7 +247,7 @@
    {
     "label": "b.ii",
     "marks": 4,
-    "topic": "UK.growth",
+    "topic": "UK.income",
     "skills": [],
     "kind": "describe",
     "relationships": [],

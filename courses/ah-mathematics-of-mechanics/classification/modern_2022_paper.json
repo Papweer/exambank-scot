@@ -206,8 +206,11 @@
     "label": "q",
     "marks": 5,
     "topic": "MOT.circular",
+    "secondary_topics": [
+     "FEM.friction"
+    ],
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -227,6 +230,9 @@
     "label": "q",
     "marks": 6,
     "topic": "TECH.applications",
+    "secondary_topics": [
+     "TECH.substitution"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -260,7 +266,7 @@
     "marks": 3,
     "topic": "MOT.circular",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -329,7 +335,7 @@
     "marks": 5,
     "topic": "FEM.friction",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -389,7 +395,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "MOT.newton",
+    "topic": "MOT.linear",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -460,7 +466,7 @@
     "marks": 2,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -476,6 +482,7 @@
     "kind": "problem",
     "relationships": [],
     "depends_on": [
+     "a.i",
      "a.ii",
      "b.i"
     ],
@@ -519,7 +526,7 @@
     "marks": 1,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b"

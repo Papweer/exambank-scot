@@ -180,9 +180,6 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -932,7 +929,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "hess-law"
+     "hess-law",
+     "mole-ratio"
     ],
     "depends_on": [
      "c"
@@ -1251,7 +1249,7 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1292,7 +1290,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.reactions",
+    "topic": "ORG.synthesis",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1303,7 +1301,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "ORG.synthesis",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1462,6 +1460,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "n=m/GFM",
      "empirical-formula"
     ],
     "depends_on": [],
@@ -1486,7 +1485,7 @@
     "marks": 1,
     "topic": "INORG.transition_metals",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "b.i"

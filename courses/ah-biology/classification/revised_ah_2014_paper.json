@@ -592,7 +592,9 @@
     ],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -860,7 +862,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1115,10 +1117,8 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "INV.experimentation",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "INV.evaluation",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

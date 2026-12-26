@@ -8,7 +8,7 @@
     "marks": 4,
     "topic": "FEM.equilibrium",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -110,7 +110,7 @@
     "marks": 4,
     "topic": "MOT.shm",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "v²=ω²(a²-x²)"
     ],
@@ -234,7 +234,7 @@
     "marks": 4,
     "topic": "FEM.energy",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -427,7 +427,9 @@
     "topic": "TECH.implicit",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -447,7 +449,7 @@
     "marks": 5,
     "topic": "MOT.circular",
     "skills": [],
-    "kind": "proof",
+    "kind": "technique",
     "relationships": [
      "F=GMm/r²"
     ],
@@ -470,7 +472,7 @@
     "marks": 5,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -510,7 +512,7 @@
     "marks": 3,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -534,7 +536,7 @@
     "marks": 5,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -556,6 +558,9 @@
     "label": "a",
     "marks": 2,
     "topic": "FEM.work",
+    "secondary_topics": [
+     "MOT.newton"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],

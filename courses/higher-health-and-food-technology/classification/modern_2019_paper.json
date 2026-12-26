@@ -27,6 +27,9 @@
     "label": "c",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -116,7 +119,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "HEALTH.advice",
+    "topic": "HEALTH.nutrients",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
@@ -197,6 +200,9 @@
     "label": "b",
     "marks": 4,
     "topic": "CONSUMER.ethical",
+    "secondary_topics": [
+     "CONSUMER.technology"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

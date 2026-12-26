@@ -28,7 +28,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CAD.tools",
+    "topic": "CAD.modelling",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -168,7 +168,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "DTP.design",
+    "topic": "DTP.techniques",
     "skills": [],
     "kind": "analysis",
     "relationships": [],
@@ -348,7 +348,7 @@
     "marks": 1,
     "topic": "TECH.file_types",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""

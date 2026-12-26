@@ -16,7 +16,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "ARGUMENTS.structure",
+    "topic": "ARGUMENTS.validity",
     "skills": [],
     "kind": "argument",
     "relationships": [],
@@ -26,7 +26,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "ARGUMENTS.structure",
+    "topic": "ARGUMENTS.validity",
     "skills": [],
     "kind": "argument",
     "relationships": [],
@@ -48,7 +48,7 @@
     "marks": 3,
     "topic": "ARGUMENTS.fallacies",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -96,7 +96,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.cogito",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -167,6 +167,9 @@
     "label": "c",
     "marks": 5,
     "topic": "MORAL.applying",
+    "secondary_topics": [
+     "MORAL.principle"
+    ],
     "skills": [],
     "kind": "apply",
     "relationships": [],
@@ -186,7 +189,10 @@
    {
     "label": "e",
     "marks": 5,
-    "topic": "MORAL.other",
+    "topic": "MORAL.applying",
+    "secondary_topics": [
+     "MORAL.other"
+    ],
     "skills": [],
     "kind": "apply",
     "relationships": [],

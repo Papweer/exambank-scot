@@ -169,6 +169,9 @@
     "label": "d.ii",
     "marks": 2,
     "topic": "OWN.rights",
+    "secondary_topics": [
+     "DTP.techniques"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -230,7 +233,7 @@
     "marks": 3,
     "topic": "PRINT.methods",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "g.i"
@@ -318,7 +321,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -328,7 +331,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -338,7 +341,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -387,6 +390,9 @@
     "label": "c.ii",
     "marks": 2,
     "topic": "ENG.file_types",
+    "secondary_topics": [
+     "ANIM.file_types"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

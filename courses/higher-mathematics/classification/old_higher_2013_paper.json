@@ -494,7 +494,7 @@
     "marks": 4,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "proof",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b",
@@ -666,6 +666,9 @@
     "label": "b",
     "marks": 5,
     "topic": "CALC.diff_properties",
+    "secondary_topics": [
+     "ALG.polynomials"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -731,6 +734,9 @@
     "label": "q",
     "marks": 5,
     "topic": "CALC.definite",
+    "secondary_topics": [
+     "TRIG.equations"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -811,6 +817,9 @@
     "label": "a",
     "marks": 4,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],

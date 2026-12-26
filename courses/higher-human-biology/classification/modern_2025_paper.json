@@ -250,7 +250,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -951,7 +951,9 @@
     ],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -1265,7 +1267,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "NEURO.cortex",
+    "topic": "NEURO.memory",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1356,7 +1358,7 @@
     "marks": 2,
     "topic": "NEURO.trials",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

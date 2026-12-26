@@ -284,6 +284,11 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.synthesis",
+    "secondary_topics": [
+     "ORG.carbonyls",
+     "ORG.haloalkanes",
+     "ORG.alcohols_ethers"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -590,7 +595,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "ΔH°=ΣΔHf°"
+     "ΔH°=ΣΔHf°",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -603,7 +609,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "ΔS°=ΣS°"
+     "ΔS°=ΣS°",
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -760,9 +767,6 @@
     "label": "b",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -924,9 +928,12 @@
     "kind": "calculation",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b",
+     "n=cV",
      "mole-ratio"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -950,7 +957,7 @@
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -974,10 +981,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.carbonyls",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1144,7 +1149,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "ORG.reactions",
+    "topic": "ORG.alcohols_ethers",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

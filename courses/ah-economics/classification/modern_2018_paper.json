@@ -65,7 +65,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -109,7 +109,7 @@
     "marks": 6,
     "topic": "NATIONAL.indicators",
     "skills": [],
-    "kind": "discuss",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -220,6 +220,9 @@
     "label": "c",
     "marks": 8,
     "topic": "NATIONAL.current",
+    "secondary_topics": [
+     "WORLD.globalisation"
+    ],
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -231,7 +234,7 @@
     "marks": 6,
     "topic": "NATIONAL.current",
     "skills": [],
-    "kind": "discuss",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -269,7 +272,7 @@
    {
     "label": "c",
     "marks": 8,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -299,7 +302,7 @@
    {
     "label": "a",
     "marks": 8,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -311,7 +314,7 @@
     "marks": 10,
     "topic": "NATIONAL.monetary",
     "skills": [],
-    "kind": "describe",
+    "kind": "discuss",
     "relationships": [],
     "depends_on": [],
     "given": ""

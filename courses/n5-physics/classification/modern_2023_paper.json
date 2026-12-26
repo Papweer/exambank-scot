@@ -31,7 +31,7 @@
     "marks": 1,
     "topic": "DYN.vectors",
     "skills": [],
-    "kind": "recall",
+    "kind": "formula",
     "relationships": [
      "d=vt"
     ],
@@ -57,7 +57,7 @@
     "marks": 1,
     "topic": "DYN.vt_graphs",
     "skills": [],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -172,7 +172,7 @@
     "marks": 1,
     "topic": "DYN.newton",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "W=mg"
     ],
@@ -236,6 +236,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -285,6 +288,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.ohms_law"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -633,7 +639,9 @@
     "topic": "DYN.vectors",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "d=vt"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -674,7 +682,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.ii"
+    ],
     "given": "",
     "challenging": true
    }
@@ -705,7 +715,10 @@
    {
     "label": "b.i",
     "marks": 3,
-    "topic": "DYN.projectiles",
+    "topic": "DYN.acceleration",
+    "secondary_topics": [
+     "DYN.projectiles"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -721,7 +734,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "DYN.projectiles",
+    "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -734,10 +747,12 @@
    {
     "label": "b.iii",
     "marks": 3,
-    "topic": "DYN.projectiles",
+    "topic": "DYN.vt_graphs",
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "d=vt"
+    ],
     "depends_on": [
      "b.i"
     ],
@@ -865,7 +880,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -898,6 +913,9 @@
     "label": "a",
     "marks": 4,
     "topic": "ELEC.ohms_law",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -925,7 +943,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "ELEC.ohms_law",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -953,7 +971,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1182,6 +1200,9 @@
     "label": "b",
     "marks": 2,
     "topic": "WAVES.parameters",
+    "secondary_topics": [
+     "WAVES.em_spectrum"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1342,7 +1363,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1391,7 +1412,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [
      "half-life"
     ],

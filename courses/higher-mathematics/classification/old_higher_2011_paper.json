@@ -390,7 +390,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "ALG.related_functions",
+    "topic": "ALG.logarithms",
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -509,6 +509,7 @@
     "kind": "graph",
     "relationships": [],
     "depends_on": [
+     "a.ii",
      "b"
     ],
     "given": "",
@@ -575,7 +576,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -792,6 +793,10 @@
     "label": "b",
     "marks": 7,
     "topic": "CALC.definite",
+    "secondary_topics": [
+     "TRIG.wave",
+     "TRIG.equations"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

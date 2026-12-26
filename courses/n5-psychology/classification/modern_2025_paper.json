@@ -18,7 +18,7 @@
     "marks": 6,
     "topic": "SLEEP.restoration",
     "skills": [],
-    "kind": "apply",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -211,6 +211,9 @@
     "label": "b",
     "marks": 8,
     "topic": "CONFORM.influence",
+    "secondary_topics": [
+     "CONFORM.factors"
+    ],
     "skills": [],
     "kind": "apply",
     "relationships": [],

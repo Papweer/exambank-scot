@@ -19,7 +19,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "MAT.properties",
+    "topic": "MAT.stress",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -132,7 +132,7 @@
     "marks": 1,
     "topic": "ANALOGUE.bjt",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -142,12 +142,16 @@
     "label": "b",
     "marks": 3,
     "topic": "ANALOGUE.mosfet",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V1/V2=R1/R2",
      "V=IR",
-     "ΣE=ΣIR"
+     "Rs=R1+R2",
+     "ΣE=ΣIR",
+     "V1/V2=R1/R2"
     ],
     "depends_on": [],
     "given": "",
@@ -181,6 +185,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "M=Fx",
      "moments"
     ],
     "depends_on": [],
@@ -205,7 +210,9 @@
     "skills": [],
     "kind": "drawing",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": false
    }
@@ -233,7 +240,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "SYS.control",
+    "topic": "SYS.diagrams",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -327,6 +334,9 @@
     "label": "c.i",
     "marks": 4,
     "topic": "MAT.safety",
+    "secondary_topics": [
+     "MAT.stress"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -380,7 +390,7 @@
     "marks": 2,
     "topic": "PNEU.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [
      "a"
@@ -392,6 +402,9 @@
     "label": "c",
     "marks": 3,
     "topic": "ANALOGUE.bjt",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -424,6 +437,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -446,9 +460,12 @@
    {
     "label": "g",
     "marks": 2,
-    "topic": "ANALOGUE.opamps",
+    "topic": "ANALOGUE.bjt",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [
      "comparator"
     ],

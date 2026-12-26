@@ -259,8 +259,12 @@
     "label": "b",
     "marks": 4,
     "topic": "ILL.uses",
+    "secondary_topics": [
+     "VIEWS.assembly",
+     "VIEWS.pictorial"
+    ],
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -360,7 +364,7 @@
     "marks": 3,
     "topic": "CAD.assembly",
     "skills": [],
-    "kind": "reading",
+    "kind": "procedure",
     "relationships": [],
     "depends_on": [],
     "given": ""

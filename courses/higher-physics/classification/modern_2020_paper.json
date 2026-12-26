@@ -122,7 +122,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",
@@ -407,6 +408,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "n=sinθ1/sinθ2",
      "sinθ1/sinθ2=λ1/λ2=v1/v2"
     ],
     "depends_on": [],
@@ -428,7 +430,7 @@
     "marks": 1,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "sinθc=1/n"
     ],
@@ -523,6 +525,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "V=IR",
      "V2=R2Vs/(R1+R2)",
      "C=Q/V"
     ],
@@ -958,7 +961,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "E=mc²"
+     "E=mc²",
+     "W=QV"
     ],
     "depends_on": [],
     "given": "",
@@ -1321,7 +1325,9 @@
     "skills": [],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    }
@@ -1417,7 +1423,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1446,7 +1452,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b.i"

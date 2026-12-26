@@ -25,7 +25,10 @@
     "kind": "calculation",
     "relationships": [
      "v²=u²+2as",
-     "F=ma"
+     "F=ma",
+     "Ew=Fd",
+     "Ek=½mv²",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",
@@ -204,6 +207,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "E=hf",
      "Ek=hf-hf0"
     ],
     "depends_on": [],
@@ -524,6 +528,9 @@
     "label": "a",
     "marks": 3,
     "topic": "ODU.forces",
+    "secondary_topics": [
+     "ODU.motion"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -912,7 +919,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "dsinθ=mλ"
+     "dsinθ=mλ",
+     "path-difference=mλ"
     ],
     "depends_on": [],
     "given": "",
@@ -949,7 +957,8 @@
     "kind": "calculation",
     "relationships": [
      "V=IR",
-     "Rs=R1+R2"
+     "Rs=R1+R2",
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -1050,7 +1059,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "ELEC.capacitors",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1088,7 +1097,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1101,7 +1110,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "b.i"

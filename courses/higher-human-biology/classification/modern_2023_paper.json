@@ -579,7 +579,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -927,7 +929,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1319,7 +1321,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -1351,7 +1355,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "NEURO.nonspecific",
+    "topic": "NEURO.nervous_system",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1454,7 +1458,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1530,6 +1534,9 @@
     "label": "a.iii",
     "marks": 2,
     "topic": "CELLS.energy",
+    "secondary_topics": [
+     "CELLS.respiration"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1571,7 +1578,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1593,7 +1600,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "NEURO.nonspecific",
     "skills": [],
     "kind": "recall",
     "relationships": [],

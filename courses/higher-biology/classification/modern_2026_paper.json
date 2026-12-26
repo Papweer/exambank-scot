@@ -390,7 +390,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -551,7 +551,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -605,7 +605,7 @@
     "marks": 1,
     "topic": "DNA.replication",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1080,7 +1080,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SUS.crop_protection",
+    "topic": "SUS.food_supply",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1121,7 +1121,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1313,6 +1313,9 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SKILLS.design",
+    "secondary_topics": [
+     "SUS.breeding"
+    ],
     "skills": [
      "SKILLS.design"
     ],

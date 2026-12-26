@@ -129,7 +129,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "F=GMm/r²"
+    ],
     "given": ""
    },
    {
@@ -195,7 +197,7 @@
     "marks": 4,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [
      "a"
     ],
@@ -234,7 +236,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "",
     "secondary_topics": [
      "FEM.work"
@@ -269,7 +273,10 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "v²=ω²(a²-x²)",
+     "x=asin(ωt+α)"
+    ],
     "given": ""
    }
   ],
@@ -356,10 +363,13 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "",
     "secondary_topics": [
-     "TECH.partial_fractions"
+     "TECH.partial_fractions",
+     "TECH.integration"
     ]
    }
   ],
@@ -380,7 +390,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    },
    {

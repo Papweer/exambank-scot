@@ -346,7 +346,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "GWAR.economy",
+    "topic": "GWAR.society",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -367,6 +367,9 @@
     "label": "q",
     "marks": 5,
     "topic": "GWAR.society",
+    "secondary_topics": [
+     "GWAR.economy"
+    ],
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -487,6 +490,9 @@
     "label": "q",
     "marks": 6,
     "topic": "THREE.charles",
+    "secondary_topics": [
+     "THREE.challenges"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -750,7 +756,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "CRUS.first",
+    "topic": "CRUS.jerusalem",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -830,7 +836,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "AMER.war",
+    "topic": "AMER.victory",
     "skills": [],
     "kind": "describe",
     "relationships": [],

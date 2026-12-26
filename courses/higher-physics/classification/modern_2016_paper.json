@@ -415,7 +415,10 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "P=I²R"
+     "V=IR",
+     "P=I²R",
+     "Rs=R1+R2",
+     "V2=R2Vs/(R1+R2)"
     ],
     "depends_on": [],
     "given": "",
@@ -624,7 +627,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "c.ii"
@@ -698,7 +701,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "ODU.motion",
+    "topic": "ODU.relativity",
     "skills": [],
     "kind": "formula",
     "relationships": [],
@@ -807,6 +810,10 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.spectra",
+    "secondary_topics": [
+     "ODU.gravitation",
+     "ODU.forces"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -968,7 +975,9 @@
     "topic": "PW.interference",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "path-difference=mλ"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -1036,6 +1045,9 @@
     "label": "q",
     "marks": 3,
     "topic": "ELEC.circuits",
+    "secondary_topics": [
+     "ELEC.semiconductors"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1060,8 +1072,9 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "E=V+Ir",
-     "V=IR"
+     "V=IR",
+     "Rs=R1+R2",
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -1155,7 +1168,7 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "ELEC.capacitors",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1174,7 +1187,9 @@
     "topic": "ELEC.capacitors",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "E=½QV"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true

@@ -57,7 +57,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -751,7 +751,9 @@
     ],
     "kind": "experimental",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1100,12 +1102,11 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "SKILLS.design",
     "skills": [
-     "SKILLS.data",
      "SKILLS.design"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1118,7 +1119,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1208,7 +1209,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1268,7 +1269,7 @@
     "marks": 2,
     "topic": "LIFE.ecosystems",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1326,7 +1327,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1437,6 +1438,9 @@
     "label": "b",
     "marks": 1,
     "topic": "SKILLS.data",
+    "secondary_topics": [
+     "LIFE.energy"
+    ],
     "skills": [
      "SKILLS.data"
     ],

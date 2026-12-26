@@ -80,7 +80,7 @@
     "marks": 1,
     "topic": "DTP.techniques",
     "skills": [],
-    "kind": "reading",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -394,7 +394,7 @@
    {
     "label": "i",
     "marks": 3,
-    "topic": "VIEWS.pictorial",
+    "topic": "VIEWS.orthographic",
     "skills": [],
     "kind": "reading",
     "relationships": [],

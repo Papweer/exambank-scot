@@ -180,7 +180,7 @@
     "marks": 1,
     "topic": "TYPES.purpose",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -190,7 +190,7 @@
     "marks": 1,
     "topic": "TYPES.purpose",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -220,7 +220,7 @@
     "marks": 1,
     "topic": "CAD.tools",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -360,7 +360,7 @@
     "marks": 2,
     "topic": "DTP.prepress",
     "skills": [],
-    "kind": "reading",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

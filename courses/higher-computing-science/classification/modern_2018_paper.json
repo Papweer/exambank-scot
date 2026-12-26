@@ -344,7 +344,7 @@
     "marks": 3,
     "topic": "WDD.testing",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -378,6 +378,9 @@
     "label": "c",
     "marks": 6,
     "topic": "SDD.standard_algorithms",
+    "secondary_topics": [
+     "SDD.file_handling"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -489,7 +492,7 @@
     "marks": 3,
     "topic": "DDD.sql_select",
     "skills": [],
-    "kind": "design",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -500,7 +503,7 @@
     "marks": 2,
     "topic": "DDD.sql_select",
     "skills": [],
-    "kind": "design",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -513,7 +516,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c"
+    ],
     "given": "",
     "challenging": false
    },
@@ -554,7 +559,7 @@
     "marks": 1,
     "topic": "SDD.constructs",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -565,7 +570,7 @@
     "marks": 3,
     "topic": "SDD.subprograms",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -618,9 +623,9 @@
    {
     "label": "e.iii",
     "marks": 2,
-    "topic": "SDD.standard_algorithms",
+    "topic": "SDD.testing",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "e.i"

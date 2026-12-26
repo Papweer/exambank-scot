@@ -112,8 +112,11 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
+     "v=rω",
+     "F=mv²/r",
+     "F=GMm/r²",
      "GMm/r²=mv²/r"
     ],
     "depends_on": [],
@@ -582,6 +585,9 @@
     "label": "a.i",
     "marks": 4,
     "topic": "EM.electric_fields",
+    "secondary_topics": [
+     "ROT.gravitation"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -597,7 +603,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -608,7 +614,7 @@
     "marks": 2,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "energy-conservation",
      "Ek=½mv²",
@@ -650,7 +656,7 @@
     "marks": 1,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "c.ii"

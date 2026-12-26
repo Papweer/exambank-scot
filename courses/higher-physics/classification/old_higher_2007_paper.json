@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.collisions",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -121,7 +121,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.density_pressure",
+    "topic": "OFF.gas_laws",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -147,6 +147,7 @@
     "kind": "calculation",
     "relationships": [
      "V=IR",
+     "Vpeak=√2Vrms",
      "Ipeak=√2Irms"
     ],
     "depends_on": [],
@@ -292,7 +293,7 @@
     "marks": 1,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "sinθc=1/n"
     ],
@@ -314,6 +315,9 @@
     "label": "q",
     "marks": 1,
     "topic": "PW.interference",
+    "secondary_topics": [
+     "PW.refraction"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -443,7 +447,7 @@
     "marks": 2,
     "topic": "ODU.motion",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "d=vt"
     ],
@@ -456,7 +460,7 @@
     "marks": 1,
     "topic": "ODU.motion",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a"
@@ -679,7 +683,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "ELEC.emf",
+    "topic": "ELEC.circuits",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -696,7 +700,7 @@
     "marks": 2,
     "topic": "ELEC.emf",
     "skills": [],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [
      "1/Rp=1/R1+1/R2",
      "E=V+Ir",

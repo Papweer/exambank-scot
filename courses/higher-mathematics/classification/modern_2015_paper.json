@@ -210,7 +210,7 @@
     "marks": 1,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -301,7 +301,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ALG.related_functions",
+    "topic": "ALG.logarithms",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -316,7 +316,9 @@
     "skills": [],
     "kind": "graph",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -473,7 +475,7 @@
     "marks": 2,
     "topic": "ALG.composite_inverse",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b"

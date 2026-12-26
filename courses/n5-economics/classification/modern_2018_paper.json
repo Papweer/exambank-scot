@@ -28,6 +28,9 @@
     "label": "b.i",
     "marks": 2,
     "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.demandshift"
+    ],
     "skills": [],
     "kind": "diagram",
     "relationships": [],
@@ -356,7 +359,7 @@
     "marks": 4,
     "topic": "MARKET.markets",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""

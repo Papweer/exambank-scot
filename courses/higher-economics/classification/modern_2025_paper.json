@@ -39,7 +39,7 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "MARKET.problem",
+    "topic": "MARKET.ppd",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -179,7 +179,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "MARKET.markets",
+    "topic": "MARKET.problem",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -191,7 +191,7 @@
     "marks": 6,
     "topic": "MARKET.costs",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -260,6 +260,9 @@
     "label": "b",
     "marks": 3,
     "topic": "UK.finance",
+    "secondary_topics": [
+     "UK.policy"
+    ],
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -299,7 +302,7 @@
    {
     "label": "e",
     "marks": 3,
-    "topic": "UK.growth",
+    "topic": "UK.income",
     "skills": [],
     "kind": "describe",
     "relationships": [],

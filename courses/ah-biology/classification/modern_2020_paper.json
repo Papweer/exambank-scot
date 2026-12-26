@@ -156,8 +156,11 @@
     "label": "q",
     "marks": 1,
     "topic": "INV.experimentation",
+    "secondary_topics": [
+     "CELLS.lab_techniques"
+    ],
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -369,7 +372,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "INV.evaluation"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -785,7 +791,7 @@
     "marks": 1,
     "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -822,7 +828,7 @@
     "marks": 1,
     "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -844,7 +850,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -963,7 +969,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "ORG.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

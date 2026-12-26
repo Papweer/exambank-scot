@@ -308,7 +308,9 @@
     "topic": "DATA.discrete",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -330,9 +332,14 @@
     "label": "b",
     "marks": 5,
     "topic": "DATA.normal_approx",
+    "secondary_topics": [
+     "DATA.discrete"
+    ],
     "skills": [],
     "kind": "problem",
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -598,7 +605,9 @@
     "relationships": [
      "z-two-means"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },

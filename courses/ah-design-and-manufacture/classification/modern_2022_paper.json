@@ -50,7 +50,7 @@
     "marks": 6,
     "topic": "EVO.evolution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -60,7 +60,7 @@
     "marks": 6,
     "topic": "EVO.evolution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -70,7 +70,7 @@
     "marks": 3,
     "topic": "EVO.evolution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -220,7 +220,7 @@
     "marks": 4,
     "topic": "DES.research",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""

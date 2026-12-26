@@ -111,7 +111,7 @@
     "marks": 1,
     "topic": "ROT.angular_motion",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -148,7 +148,8 @@
     "kind": "formula",
     "relationships": [
      "F=GMm/r²",
-     "W=mg"
+     "W=mg",
+     "F=ma"
     ],
     "depends_on": [],
     "given": "",
@@ -282,7 +283,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "challenging": true
    }
@@ -402,7 +405,7 @@
     "marks": 4,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "λ=h/p"
     ],
@@ -449,7 +452,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "formula",
     "relationships": [
      "F=qvB",
      "F=mv²/r"
@@ -461,7 +464,7 @@
    {
     "label": "b.i",
     "marks": 4,
-    "topic": "EM.magnetism",
+    "topic": "EM.electric_fields",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -534,7 +537,7 @@
     "marks": 2,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "y=Acosωt",
      "a=-ω²y"
@@ -592,7 +595,7 @@
     "marks": 1,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -879,7 +882,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -946,7 +949,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -962,7 +965,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -977,6 +980,9 @@
     "label": "c",
     "marks": 3,
     "topic": "SKILLS.experimental",
+    "secondary_topics": [
+     "ROT.rotational_dynamics"
+    ],
     "skills": [
      "SKILLS.experimental",
      "SKILLS.uncertainty"

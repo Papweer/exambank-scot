@@ -12,9 +12,11 @@
     "skills": [],
     "kind": "recall",
     "relationships": [
-     "s=rθ",
      "v=ds/dt",
-     "ω=dθ/dt"
+     "ω=dθ/dt",
+     "s=rθ",
+     "ω=2πf",
+     "d=vt"
     ],
     "depends_on": [],
     "given": "",
@@ -289,7 +291,7 @@
     "marks": 2,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "formula",
+    "kind": "recall",
     "relationships": [
      "y=Acosωt"
     ],
@@ -306,7 +308,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "v=ds/dt"
+     "v=ds/dt",
+     "y=Acosωt"
     ],
     "depends_on": [
      "b"
@@ -799,7 +802,7 @@
     "marks": 2,
     "topic": "QW.polarisation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

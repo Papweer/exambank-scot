@@ -345,6 +345,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ORG.amines",
+    "secondary_topics": [
+     "ORG.carbonyls"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -492,6 +495,9 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
+    "secondary_topics": [
+     "PHYS.feasibility"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -622,9 +628,6 @@
     "label": "q",
     "marks": 1,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -813,6 +816,7 @@
     "kind": "formula",
     "relationships": [
      "n=cV",
+     "excess",
      "back-titration"
     ],
     "depends_on": [
@@ -876,7 +880,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -943,7 +947,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "INORG.transition_metals",
+    "topic": "INORG.colour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1050,6 +1054,9 @@
     "label": "q",
     "marks": 3,
     "topic": "INORG.orbitals",
+    "secondary_topics": [
+     "INORG.spectra"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -1255,7 +1262,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ORG.isomerism",
+    "topic": "ORG.formulae",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1346,6 +1353,7 @@
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
+     "mole-ratio",
      "empirical-formula"
     ],
     "depends_on": [],
@@ -1369,6 +1377,9 @@
     "label": "c",
     "marks": 1,
     "topic": "ORG.nmr",
+    "secondary_topics": [
+     "ORG.composition"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

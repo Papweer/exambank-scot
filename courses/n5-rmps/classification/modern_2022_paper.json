@@ -116,7 +116,10 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "CHRISTIANITY.judgement",
+    "topic": "CHRISTIANITY.god",
+    "secondary_topics": [
+     "CHRISTIANITY.judgement"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -197,6 +200,9 @@
     "label": "q",
     "marks": 4,
     "topic": "HINDUISM.karma",
+    "secondary_topics": [
+     "HINDUISM.god"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -276,7 +282,10 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "ISLAM.judgement",
+    "topic": "ISLAM.god",
+    "secondary_topics": [
+     "ISLAM.judgement"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -356,7 +365,10 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "JUDAISM.judgement",
+    "topic": "JUDAISM.god",
+    "secondary_topics": [
+     "JUDAISM.judgement"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

@@ -36,7 +36,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "BUDDHISM.practice",
+    "topic": "BUDDHISM.existence",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -486,7 +486,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "SIKHISM.liberation",
+    "topic": "SIKHISM.god",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -557,6 +557,10 @@
     "label": "b",
     "marks": 4,
     "topic": "JUSTICE.causes",
+    "secondary_topics": [
+     "JUSTICE.punishment",
+     "JUSTICE.responses"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -938,7 +942,7 @@
     "marks": 4,
     "topic": "CONFLICT.alternatives",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1137,6 +1141,9 @@
     "label": "q",
     "marks": 8,
     "topic": "GOD.cosmological",
+    "secondary_topics": [
+     "GOD.teleological"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1276,7 +1283,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -1286,7 +1293,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.scriptural",
     "skills": [],
     "kind": "explain",
     "relationships": [],

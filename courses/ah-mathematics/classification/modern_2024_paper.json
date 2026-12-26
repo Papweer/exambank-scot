@@ -362,7 +362,7 @@
     "marks": 1,
     "topic": "MVC.gaussian",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a"
@@ -553,6 +553,9 @@
     "label": "q",
     "marks": 5,
     "topic": "CALC.int_applications",
+    "secondary_topics": [
+     "CALC.standard_integrals"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -716,7 +719,7 @@
     "marks": 5,
     "topic": "CALC.integrating_factor",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "∫(1/x)dx"
     ],
@@ -817,7 +820,7 @@
     "marks": 1,
     "topic": "CALC.separable",
     "skills": [],
-    "kind": "context",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

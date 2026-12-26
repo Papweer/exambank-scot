@@ -7,6 +7,9 @@
     "label": "q",
     "marks": 4,
     "topic": "EVENTS.planning",
+    "secondary_topics": [
+     "EVENTS.documents"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

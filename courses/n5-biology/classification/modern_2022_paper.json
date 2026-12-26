@@ -641,7 +641,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -665,10 +665,15 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "CELL.dna",
+    "secondary_topics": [
+     "CELL.proteins"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": true,
     "fixed": [
@@ -806,7 +811,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1253,7 +1258,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1381,7 +1386,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1504,9 +1509,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.design",
      "SKILLS.data"
     ],
     "kind": "explanation",

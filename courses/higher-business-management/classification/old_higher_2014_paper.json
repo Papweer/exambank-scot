@@ -6,7 +6,10 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "UB.decisions",
+    "topic": "UB.internal",
+    "secondary_topics": [
+     "UB.external"
+    ],
     "skills": [],
     "kind": "read",
     "relationships": [],
@@ -476,6 +479,9 @@
     "label": "c",
     "marks": 3,
     "topic": "FIN.statements",
+    "secondary_topics": [
+     "FIN.sources"
+    ],
     "skills": [],
     "kind": "compare",
     "relationships": [],

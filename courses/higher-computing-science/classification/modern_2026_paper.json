@@ -401,6 +401,9 @@
     "label": "c",
     "marks": 6,
     "topic": "SDD.standard_algorithms",
+    "secondary_topics": [
+     "SDD.data_structures"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -597,7 +600,7 @@
     "marks": 2,
     "topic": "WDD.structure",
     "skills": [],
-    "kind": "testing",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -662,6 +665,9 @@
     "label": "b",
     "marks": 2,
     "topic": "WDD.css_layout",
+    "secondary_topics": [
+     "WDD.css_selectors"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -739,7 +745,7 @@
     "marks": 2,
     "topic": "WDD.testing",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -161,7 +161,7 @@
     "marks": 1,
     "topic": "ALG.composite_inverse",
     "skills": [],
-    "kind": "technique",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -320,7 +320,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "ALG.quadratics",
+    "topic": "ALG.polynomials",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -549,7 +549,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": true
    }
@@ -768,7 +770,7 @@
     "marks": 3,
     "topic": "TRIG.wave",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -804,6 +806,9 @@
     "label": "b",
     "marks": 4,
     "topic": "ALG.exponential_models",
+    "secondary_topics": [
+     "ALG.logarithms"
+    ],
     "skills": [],
     "kind": "context",
     "relationships": [],

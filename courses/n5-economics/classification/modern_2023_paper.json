@@ -131,7 +131,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "UK.growth",
+    "topic": "UK.finance",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -241,7 +241,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "MARKET.demandshift",
+    "topic": "MARKET.markets",
+    "secondary_topics": [
+     "MARKET.supplyshift"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

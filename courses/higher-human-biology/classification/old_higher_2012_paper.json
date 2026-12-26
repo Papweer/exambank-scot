@@ -235,7 +235,7 @@
     "marks": 1,
     "topic": "OFF.blood",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -673,7 +673,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "e.i"
+    ],
     "given": "",
     "challenging": false
    }
@@ -705,7 +707,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -747,7 +749,10 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "CELLS.expression",
+    "topic": "CELLS.mutations",
+    "secondary_topics": [
+     "CELLS.expression"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

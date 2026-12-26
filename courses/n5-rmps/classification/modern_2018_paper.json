@@ -97,6 +97,10 @@
     "label": "q",
     "marks": 8,
     "topic": "BUDDHISM.buddha",
+    "secondary_topics": [
+     "BUDDHISM.existence",
+     "BUDDHISM.practice"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -126,7 +130,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CHRISTIANITY.practice",
+    "topic": "CHRISTIANITY.god",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -186,7 +190,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "CHRISTIANITY.practice",
+    "topic": "CHRISTIANITY.jesus",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -618,7 +622,7 @@
     "marks": 4,
     "topic": "JUSTICE.causes",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -708,7 +712,7 @@
     "marks": 4,
     "topic": "RELATIONS.marriage",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -888,7 +892,7 @@
     "marks": 4,
     "topic": "MEDICINE.embryos",
     "skills": [],
-    "kind": "describe",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1047,6 +1051,10 @@
     "label": "q",
     "marks": 8,
     "topic": "CONFLICT.war",
+    "secondary_topics": [
+     "CONFLICT.consequences",
+     "CONFLICT.alternatives"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1326,7 +1334,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "MIRACLES.nonscriptural",
+    "topic": "MIRACLES.intervention",
     "skills": [],
     "kind": "judgement",
     "relationships": [],

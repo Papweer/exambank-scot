@@ -45,6 +45,9 @@
     "label": "q",
     "marks": 6,
     "topic": "NATIONAL.supply",
+    "secondary_topics": [
+     "NATIONAL.fiscal"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -65,7 +68,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -86,7 +89,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "diagram",
     "relationships": [],
@@ -107,7 +110,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -252,7 +255,7 @@
    {
     "label": "b",
     "marks": 8,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "discuss",
     "relationships": [],

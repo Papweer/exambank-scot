@@ -30,7 +30,7 @@
     "marks": 4,
     "topic": "COM.materials",
     "skills": [],
-    "kind": "analysis",
+    "kind": "procedure",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -60,7 +60,7 @@
     "marks": 5,
     "topic": "EVO.evolution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -70,7 +70,7 @@
     "marks": 5,
     "topic": "EVO.evolution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -80,7 +80,7 @@
     "marks": 3,
     "topic": "EVO.evolution",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -110,7 +110,7 @@
     "marks": 2,
     "topic": "IMP.impact",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""

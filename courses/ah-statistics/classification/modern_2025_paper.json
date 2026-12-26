@@ -49,7 +49,9 @@
     "topic": "TEST.chi_squared",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -59,7 +61,7 @@
     "marks": 2,
     "topic": "TEST.chi_squared",
     "skills": [],
-    "kind": "explanation",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -113,7 +115,7 @@
     "marks": 1,
     "topic": "TEST.two_sample",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -429,7 +431,7 @@
     "marks": 3,
     "topic": "DATA.discrete",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [
      "binomial"
     ],
@@ -445,7 +447,7 @@
     "marks": 3,
     "topic": "DATA.continuous",
     "skills": [],
-    "kind": "recall",
+    "kind": "problem",
     "relationships": [
      "rectangular"
     ],
@@ -468,7 +470,7 @@
     "marks": 3,
     "topic": "INF.sampling",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

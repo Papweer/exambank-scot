@@ -8,7 +8,7 @@
     "marks": 3,
     "topic": "UB.objectives",
     "skills": [],
-    "kind": "describe",
+    "kind": "read",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -72,7 +72,7 @@
    {
     "label": "e",
     "marks": 4,
-    "topic": "PPL.technology",
+    "topic": "PPL.training",
     "skills": [],
     "kind": "discuss",
     "relationships": [],

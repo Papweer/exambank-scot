@@ -181,7 +181,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    },
    {
@@ -192,7 +194,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    }
   ],
@@ -213,7 +217,10 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "sum-of-squared-residuals",
+     "slope-test"
+    ],
     "given": ""
    },
    {
@@ -325,7 +332,7 @@
     "marks": 3,
     "topic": "DATA.expectation",
     "skills": [],
-    "kind": "proof",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -335,13 +342,18 @@
     "label": "b",
     "marks": 5,
     "topic": "DATA.expectation",
+    "secondary_topics": [
+     "DATA.continuous"
+    ],
     "skills": [],
     "kind": "problem",
     "depends_on": [
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "rectangular"
+    ],
     "given": "A continuous uniform $(a, b)$ random variable has mean $\\dfrac{1}{2}(a+b)$ and variance $\\dfrac{1}{12}(b-a)^{2}$."
    },
    {

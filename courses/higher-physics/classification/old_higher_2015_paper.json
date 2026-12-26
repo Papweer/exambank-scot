@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.motion",
+    "topic": "ODU.forces",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -213,7 +213,7 @@
     "marks": 1,
     "topic": "OFF.opamps",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -588,6 +588,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "1/Rp=1/R1+1/R2",
      "V2=R2Vs/(R1+R2)"
     ],
@@ -629,7 +630,8 @@
     "kind": "calculation",
     "relationships": [
      "V=IR",
-     "Rs=R1+R2"
+     "Rs=R1+R2",
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -779,7 +781,7 @@
     "marks": 1,
     "topic": "OFF.opamps",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "b.ii"
@@ -815,6 +817,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "E=hf",
      "Ek=hf-hf0",
      "v=fλ"
     ],

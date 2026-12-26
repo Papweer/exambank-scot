@@ -99,6 +99,9 @@
     "label": "q",
     "marks": 3,
     "topic": "SYS.diagrams",
+    "secondary_topics": [
+     "SYS.control"
+    ],
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -198,6 +201,9 @@
     "label": "c.ii",
     "marks": 2,
     "topic": "ROLE.disciplines",
+    "secondary_topics": [
+     "ROLE.impacts"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -235,6 +241,9 @@
     "label": "b",
     "marks": 2,
     "topic": "ENERGY.efficiency",
+    "secondary_topics": [
+     "ENERGY.forms"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -260,6 +269,9 @@
     "label": "d",
     "marks": 3,
     "topic": "ENERGY.forms",
+    "secondary_topics": [
+     "ENERGY.efficiency"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -406,7 +418,9 @@
     "topic": "DIGITAL.programs",
     "skills": [],
     "kind": "program",
-    "relationships": [],
+    "relationships": [
+     "duty-cycle"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -485,7 +499,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "STRUCT.beams",
+    "topic": "STRUCT.equilibrium",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -530,7 +544,7 @@
     "marks": 1,
     "topic": "ANALOGUE.mosfet",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -541,7 +555,7 @@
     "marks": 1,
     "topic": "ANALOGUE.mosfet",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -585,7 +599,8 @@
     "relationships": [
      "P=VI",
      "V=IR",
-     "Rs=R1+R2"
+     "Rs=R1+R2",
+     "V1/V2=R1/R2"
     ],
     "depends_on": [],
     "given": "",

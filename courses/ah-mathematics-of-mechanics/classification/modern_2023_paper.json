@@ -122,7 +122,9 @@
     "topic": "TECH.substitution",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "d/dx(tanx)"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -267,7 +269,7 @@
     "marks": 3,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -399,6 +401,9 @@
     "label": "q",
     "marks": 5,
     "topic": "FEM.momentum",
+    "secondary_topics": [
+     "FEM.energy"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -421,7 +426,7 @@
     "marks": 3,
     "topic": "FEM.friction",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -509,7 +514,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "MOT.projectiles",
+    "topic": "MOT.circular",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

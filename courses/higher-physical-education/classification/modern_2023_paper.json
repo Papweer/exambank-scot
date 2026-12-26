@@ -81,7 +81,10 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "PLANNING.purpose",
+    "topic": "PLANNING.interpretation",
+    "secondary_topics": [
+     "PLANNING.purpose"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

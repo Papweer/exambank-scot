@@ -315,7 +315,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.mutations",
+    "topic": "CELLS.pathways",
+    "secondary_topics": [
+     "CELLS.mutations"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -544,7 +547,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -662,10 +665,10 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.design",
-     "SKILLS.data"
+     "SKILLS.data",
+     "SKILLS.design"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -1630,7 +1633,7 @@
     "marks": 1,
     "topic": "NEURO.trials",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

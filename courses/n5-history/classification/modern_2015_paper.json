@@ -246,7 +246,10 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "MIGR.abroad",
+    "topic": "MIGR.immigration",
+    "secondary_topics": [
+     "MIGR.abroad"
+    ],
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -366,7 +369,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "GWAR.politics",
+    "topic": "GWAR.society",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -546,7 +549,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "THREE.challenges",
+    "topic": "THREE.cromwell",
     "skills": [],
     "kind": "how_fully",
     "relationships": [],
@@ -867,6 +870,9 @@
     "label": "q",
     "marks": 6,
     "topic": "AMER.independence",
+    "secondary_topics": [
+     "AMER.tension"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -1026,7 +1032,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "NAZI.policies",
+    "topic": "NAZI.control",
     "skills": [],
     "kind": "usefulness",
     "relationships": [],

@@ -231,7 +231,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "NATIONAL.current",
+    "topic": "NATIONAL.fiscal",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -242,6 +242,9 @@
     "label": "b",
     "marks": 9,
     "topic": "NATIONAL.fiscal",
+    "secondary_topics": [
+     "NATIONAL.supply"
+    ],
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -251,7 +254,7 @@
    {
     "label": "c",
     "marks": 10,
-    "topic": "NATIONAL.fiscal",
+    "topic": "NATIONAL.indicators",
     "skills": [],
     "kind": "discuss",
     "relationships": [],

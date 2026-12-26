@@ -81,6 +81,9 @@
     "label": "b",
     "marks": 2,
     "topic": "CONTENT.narrative",
+    "secondary_topics": [
+     "CONTENT.role"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

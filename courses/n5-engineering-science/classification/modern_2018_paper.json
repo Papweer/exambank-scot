@@ -82,7 +82,7 @@
     "marks": 1,
     "topic": "SYS.control",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -92,6 +92,9 @@
     "label": "b",
     "marks": 3,
     "topic": "SYS.diagrams",
+    "secondary_topics": [
+     "SYS.control"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -399,7 +402,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "STRUCT.moments",
+    "topic": "STRUCT.forces",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -434,6 +437,9 @@
     "label": "a",
     "marks": 4,
     "topic": "ANALOGUE.transistor",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -469,7 +475,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ANALOGUE.components",
+    "topic": "ANALOGUE.divider",
     "skills": [],
     "kind": "reading",
     "relationships": [],
@@ -553,7 +559,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "PNEU.components",
+    "topic": "PNEU.circuits",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

@@ -29,7 +29,7 @@
     "marks": 3,
     "topic": "DATA.probability",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -70,6 +70,9 @@
     "label": "q",
     "marks": 3,
     "topic": "FIN.budget",
+    "secondary_topics": [
+     "FIN.income"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -305,7 +308,7 @@
     "marks": 3,
     "topic": "STAT.diagrams",
     "skills": [],
-    "kind": "explanation",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -336,6 +339,9 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "MEAS.navigation",
+    "secondary_topics": [
+     "MEAS.scale_drawing"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],

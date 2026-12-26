@@ -10,8 +10,10 @@
     "marks": 1,
     "topic": "ODU.motion",
     "skills": [],
-    "kind": "graph",
-    "relationships": [],
+    "kind": "formula",
+    "relationships": [
+     "v=u+at"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -171,7 +173,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -193,7 +195,9 @@
     "topic": "PW.photoelectric",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "Ek=hf-hf0"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -281,6 +285,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "n=sinθ1/sinθ2",
      "sinθ1/sinθ2=λ1/λ2=v1/v2"
     ],
     "depends_on": [],
@@ -386,6 +391,9 @@
     "label": "q",
     "marks": 1,
     "topic": "ELEC.capacitors",
+    "secondary_topics": [
+     "ELEC.circuits"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -590,7 +598,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "v²=u²+2as"
+     "v²=u²+2as",
+     "Ek=½mv²"
     ],
     "depends_on": [],
     "given": "",
@@ -962,8 +971,10 @@
     "marks": 3,
     "topic": "PW.interference",
     "skills": [],
-    "kind": "graph",
-    "relationships": [],
+    "kind": "calculation",
+    "relationships": [
+     "dsinθ=mλ"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1148,7 +1159,7 @@
    {
     "label": "b.i",
     "marks": 3,
-    "topic": "ELEC.circuits",
+    "topic": "ELEC.semiconductors",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1197,7 +1208,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1210,7 +1221,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "b.i"

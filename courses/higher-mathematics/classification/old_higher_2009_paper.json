@@ -454,7 +454,9 @@
     "skills": [],
     "kind": "technique",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false,
     "fixed": [
@@ -937,7 +939,7 @@
     "marks": 6,
     "topic": "CALC.areas",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "∫cosax dx"
     ],

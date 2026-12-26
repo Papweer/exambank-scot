@@ -39,9 +39,13 @@
     "label": "q",
     "marks": 3,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2",
      "inverting"
     ],
@@ -120,7 +124,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ANALOGUE.mosfet",
+    "topic": "ANALOGUE.circuits",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -223,6 +227,9 @@
     "label": "a",
     "marks": 3,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [
@@ -236,6 +243,9 @@
     "label": "b",
     "marks": 4,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.divider"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -250,7 +260,10 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "ANALOGUE.opamps",
+    "topic": "ANALOGUE.divider",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -264,9 +277,9 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "ANALOGUE.opamps",
+    "topic": "ANALOGUE.divider",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -276,6 +289,9 @@
     "label": "e",
     "marks": 3,
     "topic": "ANALOGUE.circuits",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -290,6 +306,9 @@
     "label": "f",
     "marks": 4,
     "topic": "DIGITAL.pwm",
+    "secondary_topics": [
+     "DIGITAL.programs"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [
@@ -336,7 +355,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ANALOGUE.circuits",
+    "topic": "ANALOGUE.bjt",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -465,7 +484,7 @@
     "marks": 1,
     "topic": "DRIVE.components",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -533,7 +552,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "STRUCT.equilibrium",
+    "topic": "STRUCT.beams",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -545,6 +564,9 @@
     "label": "b.ii",
     "marks": 2,
     "topic": "STRUCT.equilibrium",
+    "secondary_topics": [
+     "STRUCT.beams"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [],

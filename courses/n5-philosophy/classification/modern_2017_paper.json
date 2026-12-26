@@ -108,7 +108,7 @@
     "marks": 4,
     "topic": "KNOWLEDGE.shade",
     "skills": [],
-    "kind": "evaluate",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [
      "d"
@@ -160,7 +160,7 @@
     "marks": 4,
     "topic": "MORAL.calculus",
     "skills": [],
-    "kind": "recall",
+    "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": ""

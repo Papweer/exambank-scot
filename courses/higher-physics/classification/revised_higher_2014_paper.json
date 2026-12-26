@@ -8,7 +8,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.forces",
+    "topic": "ODU.motion",
     "skills": [],
     "kind": "graph",
     "relationships": [],
@@ -239,6 +239,9 @@
     "label": "q",
     "marks": 1,
     "topic": "PW.interference",
+    "secondary_topics": [
+     "PW.refraction"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -613,6 +616,9 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.universe",
+    "secondary_topics": [
+     "ODU.relativity"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -635,7 +641,7 @@
     "marks": 3,
     "topic": "PW.spectra",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "v=fλ",
      "E=hf",
@@ -838,7 +844,7 @@
     "marks": 2,
     "topic": "PW.interference",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "path-difference=mλ"
     ],
@@ -919,11 +925,13 @@
     "marks": 2,
     "topic": "ELEC.emf",
     "skills": [],
-    "kind": "graph",
+    "kind": "formula",
     "relationships": [
      "E=V+Ir"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -934,6 +942,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "V=IR",
      "E=V+Ir"
     ],
     "depends_on": [
@@ -970,7 +979,10 @@
     "topic": "ELEC.capacitors",
     "skills": [],
     "kind": "open",
-    "relationships": [],
+    "relationships": [
+     "E=½QV",
+     "Q=It"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -992,7 +1004,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

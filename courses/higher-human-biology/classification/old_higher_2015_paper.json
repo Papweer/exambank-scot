@@ -523,7 +523,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -831,7 +831,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1171,6 +1173,9 @@
     "label": "b",
     "marks": 2,
     "topic": "NEURO.nervous_system",
+    "secondary_topics": [
+     "NEURO.neurons"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

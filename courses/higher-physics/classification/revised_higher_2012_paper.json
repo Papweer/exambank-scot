@@ -240,6 +240,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "E=hf",
      "Ek=hf-hf0"
     ],
     "depends_on": [],
@@ -267,6 +268,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "E=hf",
      "E2-E1=hf",
      "v=fλ"
     ],
@@ -375,7 +377,7 @@
     "marks": 1,
     "topic": "ELEC.emf",
     "skills": [],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [
      "E=V+Ir"
     ],
@@ -554,7 +556,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i"
+    ],
     "given": "",
     "challenging": false
    }
@@ -588,7 +592,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation"
     ],
     "depends_on": [
      "a.i"
@@ -813,6 +818,9 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.photoelectric",
+    "secondary_topics": [
+     "PW.interference"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],
@@ -959,7 +967,8 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
-     "V=IR"
+     "V=IR",
+     "E=V+Ir"
     ],
     "depends_on": [
      "a.i"
@@ -970,10 +979,11 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "ELEC.circuits",
+    "topic": "ELEC.emf",
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "P=IV",
      "P=I²R"
     ],
     "depends_on": [
@@ -989,7 +999,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "P=I²R"
+     "P=I²R",
+     "P=V²/R",
+     "E=V+Ir"
     ],
     "depends_on": [],
     "given": "",
@@ -1036,7 +1048,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1068,7 +1082,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

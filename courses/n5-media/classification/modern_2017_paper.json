@@ -19,7 +19,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "CONTENT.language",
+    "topic": "CONTENT.representation",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -86,6 +86,9 @@
     "label": "b",
     "marks": 4,
     "topic": "CONTENT.audience",
+    "secondary_topics": [
+     "CONTENT.categories"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

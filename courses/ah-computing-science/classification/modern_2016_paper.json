@@ -75,7 +75,7 @@
     "marks": 2,
     "topic": "ADT.feasibility",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -130,7 +130,7 @@
     "marks": 3,
     "topic": "OFF.stacks_queues",
     "skills": [],
-    "kind": "design",
+    "kind": "code",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -150,6 +150,9 @@
     "label": "a.i",
     "marks": 4,
     "topic": "SDD.classes",
+    "secondary_topics": [
+     "SDD.inheritance"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -219,7 +222,7 @@
     "marks": 2,
     "topic": "SDD.linked_lists",
     "skills": [],
-    "kind": "trace",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -264,7 +267,9 @@
     "skills": [],
     "kind": "design",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true
    },
@@ -272,6 +277,9 @@
     "label": "b",
     "marks": 3,
     "topic": "SDD.db_connect",
+    "secondary_topics": [
+     "DDD.dml"
+    ],
     "skills": [],
     "kind": "code",
     "relationships": [],
@@ -286,7 +294,9 @@
     "skills": [],
     "kind": "code",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": false
    },

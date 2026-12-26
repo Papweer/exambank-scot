@@ -121,6 +121,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "L=Iω",
      "angular-momentum-conservation"
     ],
     "depends_on": [],
@@ -453,7 +454,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -464,7 +465,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "F=IlBsinθ"
     ],
@@ -560,7 +561,9 @@
     "topic": "EM.circuits",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "ε=-LdI/dt"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -697,7 +700,7 @@
     "marks": 1,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "y=Asin2π(ft-x/λ)"
     ],
@@ -716,7 +719,9 @@
     "relationships": [
      "E=kA²"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    }
@@ -750,7 +755,9 @@
     "relationships": [
      "opd=mλ"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.i.B"
+    ],
     "given": "",
     "challenging": false
    },

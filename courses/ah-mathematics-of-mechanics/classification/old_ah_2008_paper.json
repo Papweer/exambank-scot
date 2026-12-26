@@ -119,7 +119,7 @@
     "marks": 4,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [],
     "challenging": true,
     "relationships": [],
@@ -190,7 +190,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "v²=ω²(a²-x²)"
+    ],
     "given": ""
    },
    {
@@ -203,7 +205,9 @@
      "a"
     ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "x=asin(ωt+α)"
+    ],
     "given": "The simple harmonic motion has amplitude 2 metres and period 6 seconds (angular frequency $\\omega=\\dfrac{\\pi}{3}$ rad s⁻¹)."
    }
   ],
@@ -259,7 +263,7 @@
     "marks": 6,
     "topic": "FEM.momentum",
     "skills": [],
-    "kind": "proof",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],
@@ -358,7 +362,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "d/dx(lnx)"
+    ],
     "given": ""
    },
    {
@@ -408,7 +414,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": ""
    },
    {

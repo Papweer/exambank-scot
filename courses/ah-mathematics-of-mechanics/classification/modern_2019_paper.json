@@ -30,7 +30,9 @@
     "topic": "TECH.differentiation",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -82,7 +84,7 @@
     "marks": 5,
     "topic": "MOT.shm",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "x=asin(ωt+α)",
      "v²=ω²(a²-x²)"
@@ -138,7 +140,7 @@
     "marks": 3,
     "topic": "FEM.moments",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -183,6 +185,9 @@
     "label": "q",
     "marks": 5,
     "topic": "MOT.linear",
+    "secondary_topics": [
+     "TECH.substitution"
+    ],
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -205,7 +210,7 @@
     "marks": 5,
     "topic": "FEM.equilibrium",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -227,7 +232,9 @@
     "topic": "TECH.implicit",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -326,7 +333,7 @@
     "marks": 3,
     "topic": "FEM.work",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -403,7 +410,7 @@
     "marks": 5,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "proof",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -416,7 +423,7 @@
     "marks": 1,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "explanation",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -439,7 +446,7 @@
     "marks": 4,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

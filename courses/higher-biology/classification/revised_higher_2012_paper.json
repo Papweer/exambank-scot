@@ -574,7 +574,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -749,7 +749,7 @@
     "marks": 1,
     "topic": "DNA.replication",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -992,7 +992,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "MET.conformers",
+    "topic": "MET.pathways",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

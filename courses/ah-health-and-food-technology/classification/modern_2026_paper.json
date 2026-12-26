@@ -37,6 +37,9 @@
     "label": "q",
     "marks": 10,
     "topic": "HEALTH.advice",
+    "secondary_topics": [
+     "HEALTH.needs"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],
@@ -77,6 +80,9 @@
     "label": "q",
     "marks": 10,
     "topic": "MANUFACTURE.technology",
+    "secondary_topics": [
+     "HEALTH.needs"
+    ],
     "skills": [],
     "kind": "evaluate",
     "relationships": [],

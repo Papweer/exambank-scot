@@ -92,7 +92,7 @@
     "marks": 1,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -739,7 +739,7 @@
     "marks": 3,
     "topic": "OFF.cells",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1368,6 +1368,7 @@
     "kind": "graph",
     "relationships": [],
     "depends_on": [
+     "a.i",
      "a.ii"
     ],
     "given": "The percentage decrease in length of egg white is 33% in tube A (pH 1), 43% in B (pH 2), 39% in C (pH 3), 18% in D (pH 5), 6% in E (pH 7) and 0% in F (pH 9).",
@@ -1383,6 +1384,7 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
+     "a.i",
      "a.ii"
     ],
     "given": "The percentage decrease in length of egg white is 33% at pH 1, 43% at pH 2, 39% at pH 3, 18% at pH 5, 6% at pH 7 and 0% at pH 9.",

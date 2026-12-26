@@ -30,7 +30,7 @@
     "marks": 2,
     "topic": "MAT.properties",
     "skills": [],
-    "kind": "reading",
+    "kind": "drawing",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -94,7 +94,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ANALOGUE.bjt",
+    "topic": "ANALOGUE.divider",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -107,7 +107,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ANALOGUE.bjt",
+    "topic": "ANALOGUE.divider",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -179,6 +179,9 @@
     "label": "a",
     "marks": 1,
     "topic": "ANALOGUE.mosfet",
+    "secondary_topics": [
+     "ANALOGUE.bjt"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -190,6 +193,9 @@
     "label": "b",
     "marks": 1,
     "topic": "ANALOGUE.mosfet",
+    "secondary_topics": [
+     "ANALOGUE.bjt"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -286,7 +292,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "SYS.control",
+    "topic": "SYS.diagrams",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -351,7 +357,7 @@
    {
     "label": "f",
     "marks": 2,
-    "topic": "ANALOGUE.mosfet",
+    "topic": "ANALOGUE.divider",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -419,7 +425,7 @@
     "marks": 1,
     "topic": "MAT.safety",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [
      "a.iii"

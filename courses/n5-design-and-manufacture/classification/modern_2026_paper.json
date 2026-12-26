@@ -10,7 +10,7 @@
     "marks": 2,
     "topic": "WSM.materials",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -18,7 +18,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "WSM.marking_out",
+    "topic": "WSM.joints",
     "skills": [],
     "kind": "procedure",
     "relationships": [],
@@ -119,6 +119,9 @@
     "label": "c.ii",
     "marks": 4,
     "topic": "WSM.turning",
+    "secondary_topics": [
+     "WSM.marking_out"
+    ],
     "skills": [],
     "kind": "procedure",
     "relationships": [],

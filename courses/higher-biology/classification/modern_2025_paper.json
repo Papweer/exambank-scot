@@ -29,7 +29,7 @@
     "marks": 1,
     "topic": "DNA.expression",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -424,7 +424,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -671,7 +671,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "DNA.expression",
+    "topic": "DNA.mutations",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -686,7 +686,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1352,7 +1352,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

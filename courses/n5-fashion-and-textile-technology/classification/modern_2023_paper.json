@@ -16,7 +16,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "TEXTILES.suitability",
+    "topic": "TEXTILES.fibres",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -79,6 +79,9 @@
     "label": "b",
     "marks": 4,
     "topic": "TEXTILES.suitability",
+    "secondary_topics": [
+     "TEXTILES.fibres"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

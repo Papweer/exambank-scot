@@ -6,7 +6,10 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "UB.decisions",
+    "topic": "UB.external",
+    "secondary_topics": [
+     "MKT.promotion"
+    ],
     "skills": [],
     "kind": "read",
     "relationships": [],
@@ -49,6 +52,9 @@
     "label": "q",
     "marks": 5,
     "topic": "FIN.statements",
+    "secondary_topics": [
+     "FIN.ratios"
+    ],
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -395,7 +401,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "UB.internal",
+    "topic": "UB.decisions",
     "skills": [],
     "kind": "explain",
     "relationships": [],

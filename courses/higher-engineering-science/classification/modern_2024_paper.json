@@ -157,9 +157,14 @@
     "label": "a",
     "marks": 2,
     "topic": "DIGITAL.programs",
+    "secondary_topics": [
+     "DIGITAL.pwm"
+    ],
     "skills": [],
     "kind": "program",
-    "relationships": [],
+    "relationships": [
+     "duty-cycle"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -231,9 +236,10 @@
     "marks": 3,
     "topic": "ANALOGUE.mosfet",
     "skills": [],
-    "kind": "calculation",
+    "kind": "reading",
     "relationships": [
-     "V=IR"
+     "V=IR",
+     "ΣE=ΣIR"
     ],
     "depends_on": [],
     "given": "",
@@ -294,6 +300,9 @@
     "label": "c",
     "marks": 4,
     "topic": "ANALOGUE.bjt",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -307,7 +316,10 @@
    {
     "label": "d",
     "marks": 3,
-    "topic": "ANALOGUE.opamps",
+    "topic": "ANALOGUE.divider",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -322,12 +334,17 @@
     "label": "e",
     "marks": 3,
     "topic": "ANALOGUE.opamps",
+    "secondary_topics": [
+     "ANALOGUE.mosfet"
+    ],
     "skills": [],
     "kind": "reading",
     "relationships": [
      "comparator"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "d"
+    ],
     "given": "",
     "challenging": true
    },
@@ -391,6 +408,9 @@
     "label": "b",
     "marks": 4,
     "topic": "MAT.safety",
+    "secondary_topics": [
+     "MAT.stress"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -406,6 +426,9 @@
     "label": "c",
     "marks": 4,
     "topic": "ENERGY.efficiency",
+    "secondary_topics": [
+     "ENERGY.forms"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -448,7 +471,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "V=IR"
+     "V=IR",
+     "ΣE=ΣIR"
     ],
     "depends_on": [],
     "given": "",
