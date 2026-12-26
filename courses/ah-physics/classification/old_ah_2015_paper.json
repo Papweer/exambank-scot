@@ -607,8 +607,10 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "OFF.doppler",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -616,8 +618,8 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
-  "course_note": "The whole question is on the Doppler effect (sound from a moving car, radar speed checks), which the current course dropped."
+  "on_course": "partial",
+  "course_note": "The question is on the Doppler effect (sound from a moving car, radar speed checks), which the current course no longer has. Part (b)(ii) only substitutes into the relationship the question gives, so it is on the course."
  },
  {
   "part": 1,

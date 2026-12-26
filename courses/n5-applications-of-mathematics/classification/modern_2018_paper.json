@@ -485,7 +485,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "NUM.fractions",
+    "topic": "STAT.diagrams",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -572,7 +572,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "NUM.calculation",
+    "topic": "MEAS.quantity",
     "skills": [],
     "kind": "problem",
     "relationships": [],

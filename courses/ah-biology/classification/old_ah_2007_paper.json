@@ -125,10 +125,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.biochemistry",
+    "skills": [],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -138,8 +136,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Working out the number of anticodons from the base pairs that code for protein is old-course content on the genetic code. The current course does not name it."
  },
  {
   "marks": 1,
@@ -297,7 +295,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -310,8 +308,8 @@
   ],
   "q": 15,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "Light absorption by water with depth in fresh water and seawater (aquatic abiotic factors) is not in the current course's key areas."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -758,10 +756,8 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ORG.parasitism",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.ecology",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -804,8 +800,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (a) tests density-dependent effects on a population, from the old ecology unit. The other parts are on the course."
  },
  {
   "marks": 3,
@@ -904,10 +900,8 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "CELLS.lab_techniques",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.gene_technology",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -917,10 +911,8 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.gene_technology",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -930,10 +922,8 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.gene_technology",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -943,8 +933,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Parts (b), (c) and (d) need restriction digestion and DNA probes, old gene technology content that the current course does not name. Part (a), on gel electrophoresis, is on the course."
  },
  {
   "marks": 15,

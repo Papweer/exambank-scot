@@ -1174,10 +1174,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.biotechnology",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -1201,7 +1199,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b), the agricultural use of Lactobacillus (starter for silage), is old AH Biotechnology content (silage) that the current course no longer has. Parts (a)(i) and (a)(ii) need only the table and figure, so they are on the course."
+  "course_note": "Parts (a)(ii) and (b) are old Biotechnology content: the nutrients a bacterial culture needs, and the use of Lactobacillus as a starter for silage. Part (a)(i) needs only the figure, so it is on the course."
  },
  {
   "marks": 4,

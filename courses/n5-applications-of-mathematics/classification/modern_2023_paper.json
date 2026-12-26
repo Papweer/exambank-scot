@@ -114,7 +114,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "FIN.best_deal",
+    "topic": "NUM.percentages",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -177,7 +177,10 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "MEAS.tolerance",
+    "topic": "GEO.gradient",
+    "secondary_topics": [
+     "MEAS.tolerance"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -392,7 +395,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "FIN.budget",
+    "topic": "DATA.interpreting",
     "skills": [],
     "kind": "problem",
     "relationships": [],

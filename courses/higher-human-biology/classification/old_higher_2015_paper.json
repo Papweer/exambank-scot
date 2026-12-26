@@ -1064,7 +1064,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "PHYS.vessels",
+    "topic": "OFF.temperature",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1108,8 +1108,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts (a), (c), (d) and (e) test temperature regulation (hypothalamus as the monitoring centre, erector muscles and hair insulation, evaporation of sweat, hypothermia risk in premature babies), which the current course does not list. Part (b) only needs vasoconstriction reducing blood flow to the skin, which is on the course."
+  "on_course": "no",
+  "course_note": "The whole question tests the control of body temperature, which the current course does not have."
  },
  {
   "marks": 5,
@@ -1380,8 +1380,10 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1392,7 +1394,7 @@
   "q": 14,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a)(ii) and (d) test fishing, overfishing, food webs and conservation (ecology), which the current Higher Human Biology course does not have. Parts (a)(i), (b) and (c) need only the table's data, so they are on the course."
+  "course_note": "Part (a)(ii) tests overfishing and conservation, which the current course does not have. The other parts need only the data and the diagram, so they are on the course."
  },
  {
   "marks": 10,

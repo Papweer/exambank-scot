@@ -967,7 +967,7 @@
    {
     "label": "a.iv",
     "marks": 2,
-    "topic": "SUS.photosynthesis",
+    "topic": "OFF.plant_growth",
     "skills": [
      "SKILLS.data"
     ],
@@ -1006,8 +1006,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (a)(iv) tests the compensation point, old-course content that the current course does not name. The other parts are on the course."
  },
  {
   "marks": 3,
@@ -1199,10 +1199,8 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.design",
-    "skills": [
-     "SKILLS.design"
-    ],
+    "topic": "OFF.plant_growth",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1289,7 +1287,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (h), the aleurone layer as the site of amylase production in germinating grains, is not on the current course. The other parts test experimental design and data handling that the course still has."
+  "course_note": "Parts (b)(ii) and (h) test gibberellic acid and amylase in germinating grains, old-course plant growth that the current course does not name. The other parts test experimental design and data handling, which are on the course."
  },
  {
   "marks": 6,

@@ -1315,11 +1315,10 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
-    "secondary_topics": [
-     "RES.preparative"
+    "topic": "RES.preparative",
+    "skills": [
+     "SKILLS.experimental"
     ],
-    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

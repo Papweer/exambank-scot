@@ -179,7 +179,7 @@
    {
     "label": "q",
     "marks": 4,
-    "topic": "PPL.motivation",
+    "topic": "OFF.people",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -190,8 +190,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Payment systems are old-course content that the current course no longer has."
  },
  {
   "marks": 3,
@@ -431,7 +431,7 @@
    {
     "label": "b",
     "marks": 6,
-    "topic": "UB.decisions",
+    "topic": "OFF.information",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -472,7 +472,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d)(i) tests job and flow production, which the current course no longer has; it lists only capital- and labour-intensive production methods. Part (d)(ii) tests methods of transporting goods (road, rail, air), which the current course no longer has. Parts (a), (b) and (c) are still on the course."
+  "course_note": "Part (b) tests the use of ICT in decision making, part (d)(i) job and flow production, and part (d)(ii) methods of transporting goods. The current course no longer has any of these. Parts (a) and (c) are on the course."
  },
  {
   "marks": 25,
@@ -491,7 +491,7 @@
    {
     "label": "b",
     "marks": 5,
-    "topic": "MKT.promotion",
+    "topic": "OFF.marketing",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -531,7 +531,7 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (b) tests product endorsement, which the current course no longer has. The other parts are on the course."
  }
 ]

@@ -976,7 +976,7 @@
    {
     "label": "a.ii",
     "marks": 4,
-    "topic": "EM.magnetism",
+    "topic": "ROT.rotational_dynamics",
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1019,7 +1019,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "EM.magnetism",
+    "topic": "ROT.rotational_dynamics",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

@@ -437,10 +437,8 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "SUSTAIN.intro",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "EARTH.geosphere",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -777,7 +775,10 @@
    {
     "label": "A",
     "marks": 7,
-    "topic": "SUSTAIN.energy",
+    "topic": "EARTH.atmosphere",
+    "secondary_topics": [
+     "SUSTAIN.energy"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

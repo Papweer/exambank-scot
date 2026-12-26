@@ -157,7 +157,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PW.charged_particles",
+    "topic": "OFF.radioactivity_basic",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -166,8 +166,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The properties of alpha, beta and gamma radiation are now part of National 5, not the current Higher."
  },
  {
   "part": 1,
@@ -684,7 +684,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "ELEC.circuits",
+    "topic": "OFF.wheatstone",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -706,8 +706,8 @@
     "challenging": true
    }
   ],
-  "on_course": "partial",
-  "course_note": "(a)(i) tests the balanced Wheatstone bridge condition and (b) tests an op-amp in differential mode with saturation; neither is on the current course. (a)(ii) is a potential-divider calculation, which is still on the course."
+  "on_course": "no",
+  "course_note": "Part (a) tests a Wheatstone bridge, balanced and unbalanced, and part (b) an op-amp in differential mode. Neither is on the current course."
  },
  {
   "part": 1,

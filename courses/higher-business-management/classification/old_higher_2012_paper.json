@@ -111,7 +111,7 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "UB.internal",
+    "topic": "OFF.information",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -122,8 +122,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The benefits of ICT in general are old-course content that the current course no longer has."
  },
  {
   "marks": 8,
@@ -185,7 +185,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "PPL.motivation",
+    "topic": "OFF.people",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -196,8 +196,8 @@
   ],
   "q": 9,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Flexible working practices are old-course content on patterns of employment that the current course no longer has."
  },
  {
   "marks": 25,

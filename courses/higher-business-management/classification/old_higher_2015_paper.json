@@ -103,7 +103,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "UB.internal",
+    "topic": "OFF.information",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -114,8 +114,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The benefits of ICT in general are old-course content that the current course no longer has."
  },
  {
   "marks": 4,

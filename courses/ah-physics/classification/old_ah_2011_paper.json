@@ -63,7 +63,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "EM.magnetism",
+    "topic": "OFF.particles",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -97,7 +97,7 @@
    }
   ],
   "on_course": "partial",
-  "course_note": "(a)(i) and (a)(ii) test relativistic mass and energy, and (c)(iii) the quark make-up of protons and neutrons; neither is on the current course."
+  "course_note": "Parts (a)(i) and (a)(ii) test relativistic mass and energy, and parts (c)(i) and (c)(iii) the strong nuclear force and the quarks in protons and neutrons. None of these is on the current Advanced Higher course. The other parts are on the course."
  },
  {
   "part": 1,

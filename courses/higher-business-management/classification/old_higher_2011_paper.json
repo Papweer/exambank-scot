@@ -411,7 +411,7 @@
    {
     "label": "c",
     "marks": 5,
-    "topic": "PPL.motivation",
+    "topic": "OFF.people",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -441,8 +441,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (c) tests payment systems, which the current course no longer has. The other parts are on the course."
  },
  {
   "marks": 25,
@@ -451,7 +451,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "UB.internal",
+    "topic": "OFF.information",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -502,6 +502,6 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (e) tests job production (job, batch and flow methods), which the current course replaces with capital- and labour-intensive production methods. Part (c) on a structured decision making model is not in the current list as such (types of decisions, quality decisions, SWOT, role of a manager), but is close to quality decisions, so it is kept on the course."
+  "course_note": "Part (a) tests the benefits of ICT in general, and part (e) job production. The current course no longer has either. The other parts are on the course."
  }
 ]

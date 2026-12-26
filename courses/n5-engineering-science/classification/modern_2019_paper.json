@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "ENERGY.forms",
+    "topic": "SYS.diagrams",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -666,7 +666,7 @@
    {
     "label": "g",
     "marks": 2,
-    "topic": "SYS.diagrams",
+    "topic": "ROLE.disciplines",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

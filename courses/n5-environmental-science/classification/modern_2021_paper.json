@@ -422,7 +422,7 @@
    {
     "label": "d.iv",
     "marks": 2,
-    "topic": "LIVING.human",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -465,7 +465,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "EARTH.atmosphere",
+    "topic": "SUSTAIN.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -545,7 +545,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "EARTH.hydrosphere",
+    "topic": "SUSTAIN.energy",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

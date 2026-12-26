@@ -27,7 +27,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MULTI.absorption",
+    "topic": "CELL.transport",
+    "secondary_topics": [
+     "CELL.respiration"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

@@ -908,7 +908,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "MET.culture",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -919,8 +919,8 @@
   ],
   "q": 8,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (c)(iii) asks for an environment where thermophilic bacteria grow, content on extremophiles that the current course no longer has. The other parts are on the course."
  },
  {
   "marks": 6,

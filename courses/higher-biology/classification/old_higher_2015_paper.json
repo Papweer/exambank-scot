@@ -1339,7 +1339,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SUS.food_supply",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1350,8 +1350,8 @@
   ],
   "q": 11,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (c) tests why plants need phosphate, old-course content on plant nutrients that the current course does not name. The other parts are on the course."
  },
  {
   "marks": 5,

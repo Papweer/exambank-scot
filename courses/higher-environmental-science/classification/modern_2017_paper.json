@@ -313,7 +313,7 @@
    {
     "label": "b.iii.B",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -421,7 +421,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SUSTAIN.food",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -473,8 +473,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (c) tests the social effects of changes in agriculture, which the current course no longer has. The other parts are on the course."
  },
  {
   "marks": 10,

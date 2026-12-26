@@ -1444,7 +1444,7 @@
    {
     "label": "B.ii",
     "marks": 2,
-    "topic": "CELLS.division",
+    "topic": "OFF.genetics",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1467,7 +1467,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Option A (membrane structure, osmotic effects on cells, endocytosis and exocytosis) is cell membrane transport content the current course does not name. In option B, B.i (the first meiotic division: crossing over, chiasmata, independent assortment) goes beyond the course, which requires only that the first division separates homologous chromosomes. B.ii (the second division separating chromatids) and B.iii (the significance of meiosis) are on the course."
+  "course_note": "Option A tests cell membrane structure, osmosis, endocytosis and exocytosis, which the current course does not name. In option B, parts (B)(i) and (B)(ii) test the details of the two meiotic divisions, which go beyond the current course. Part (B)(iii) is on the course."
  },
  {
   "marks": 10,

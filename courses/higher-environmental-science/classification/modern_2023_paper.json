@@ -63,7 +63,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
+    "topic": "LIVING.human",
     "skills": [
      "SKILLS.data"
     ],
@@ -602,7 +602,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "EARTH.biosphere",
+    "topic": "LIVING.interdependence",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -724,7 +724,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "SUSTAIN.global",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

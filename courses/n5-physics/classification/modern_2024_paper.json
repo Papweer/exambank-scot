@@ -73,7 +73,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DYN.energy",
+    "topic": "ELEC.power",
+    "secondary_topics": [
+     "DYN.energy",
+     "DYN.newton"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -392,7 +396,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MATTER.gas_laws",
+    "topic": "DYN.newton",
     "skills": [],
     "kind": "formula",
     "relationships": [],
@@ -1103,7 +1107,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "MATTER.heat_capacity",
+    "topic": "DYN.energy",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

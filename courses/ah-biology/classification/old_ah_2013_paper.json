@@ -906,7 +906,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "OFF.gene_technology",
     "skills": [
      "SKILLS.data"
     ],
@@ -944,7 +944,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) is off the course: it asks the role of a labelled probe in making a DNA profile, which is old AH DNA profiling content with no current key area (current Western blotting uses antibodies, not DNA probes). Parts (a)(i) and (a)(ii) need only the gel results and the idea that each parent passes on one of a pair of homologous chromosomes, so they are on the course."
+  "course_note": "Parts (a)(i) and (b) test DNA profiling and labelled DNA probes, old gene technology content that the current course does not name. Part (a)(ii) is on the course."
  },
  {
   "marks": 15,
@@ -1224,7 +1224,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.animal_behaviour",
+    "topic": "ORG.behaviour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1235,8 +1235,8 @@
   ],
   "q": 1,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (d) tests female crypsis and predation avoidance (defence against predators), old-course animal behaviour not in the current key areas. Parts (a), (b)(i), (b)(ii) and (c) are on the current course."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,

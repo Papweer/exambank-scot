@@ -132,10 +132,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.pathways",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.cells",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -145,8 +143,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The uptake of ions by plant tissue through active transport is old-course cell biology that the current course does not name."
  },
  {
   "marks": 1,
@@ -348,7 +346,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.conformers",
+    "topic": "OFF.homeostasis",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -359,8 +357,8 @@
   ],
   "q": 17,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Behavioural adaptations of desert mammals are old-course content on water balance that the current course does not name."
  },
  {
   "marks": 1,
@@ -1428,7 +1426,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "SUS.photosynthesis",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1439,8 +1437,8 @@
   ],
   "q": 12,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts a.i and a.ii are off the course: the function of cambium and naming xylem as the tissue of annual rings are secondary-growth content the current specification does not name. Part b is on the course: leaf loss reduces photosynthesis and so the energy available for growth."
+  "on_course": "no",
+  "course_note": "The whole question is on the annual rings of a tree (cambium, xylem and the effect of leaf loss on growth), old-course plant growth that the current course does not name."
  },
  {
   "marks": 6,
@@ -1449,10 +1447,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.homeostasis",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1496,7 +1492,7 @@
   "q": 13,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts a.ii and a.iii test osmoregulation (the hypothalamus as the site of the osmoreceptors, ADH increasing the permeability of the kidney tubules to water), which the current course does not name. Part a.i needs only the information in the flow chart and common sense, so it is on the course. Part b is negative feedback, which is on the course through thermoregulation."
+  "course_note": "Parts (a)(i), (a)(ii) and (a)(iii) test the control of blood water concentration (osmoregulation and ADH), which the current course does not name. Part (b), on negative feedback, is on the course."
  },
  {
   "marks": 4,

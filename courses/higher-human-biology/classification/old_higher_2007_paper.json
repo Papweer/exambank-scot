@@ -48,8 +48,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.screening",
-    "skills": [],
+    "topic": "CELLS.pathways",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -136,7 +138,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.expression",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -147,8 +149,8 @@
   ],
   "q": 7,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Knowing which named substances are proteins is old-course cell biology that the current course does not name."
  },
  {
   "marks": 1,
@@ -840,7 +842,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.immunity",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -862,7 +864,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.immunity",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -885,7 +887,7 @@
   "q": 4,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b) tests general characteristics of viruses (protein coat, nucleic acid, no nucleus, not visible under a light microscope, reproduce only inside host cells), which the current course does not name. Parts (a)(i)-(iii) on vaccination with a weakened virus, antigens, antibody production and artificial active immunity are on the course."
+  "course_note": "Parts (a)(i), (a)(iii) and (b) test how a virus is weakened for a vaccine, artificial active immunity and the characteristics of viruses. The current course does not name any of these. Part (a)(ii) is on the course."
  },
  {
   "marks": 8,
@@ -1364,10 +1366,8 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.behaviour",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1391,7 +1391,7 @@
   "q": 11,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) tests social facilitation, behavioural biology from the old Higher that the current course no longer has. Parts (a) to (c) need only the question's information or general investigation skills and fit the current course."
+  "course_note": "Parts (c)(ii) and (d) test the effect of practice and social facilitation, old-course behaviour that the current course no longer has. Parts (a), (b) and (c)(i) need only the data and general investigation skills, so they are on the course."
  },
  {
   "marks": 5,

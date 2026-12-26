@@ -1277,7 +1277,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "DNA.mutations",
+    "topic": "OFF.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1289,7 +1289,7 @@
   "q": 13,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) (non-disjunction as the cause of polyploidy) is chromosome behaviour at cell division that the current course does not name. The other parts are on the course: (a) and (b) are data handling, and (d) on whole genome duplication in evolution is covered by mutations and gene duplication in evolution."
+  "course_note": "Parts (c) and (d) test polyploidy (non-disjunction as its cause, and its importance in evolution), which the current course no longer has. The other parts are on the course."
  },
  {
   "marks": 9,

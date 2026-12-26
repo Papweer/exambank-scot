@@ -315,7 +315,10 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "FIN.best_deal",
+    "topic": "NUM.percentages",
+    "secondary_topics": [
+     "NUM.fractions"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -462,7 +465,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "MEAS.time",
+    "topic": "DATA.interpreting",
     "skills": [],
     "kind": "technique",
     "relationships": [],

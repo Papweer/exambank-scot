@@ -65,7 +65,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SUSTAIN.climate",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -368,7 +368,7 @@
    {
     "label": "c.ii.A",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -411,7 +411,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "EARTH.atmosphere",
+    "topic": "SUSTAIN.climate",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -500,7 +500,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "OFF.other",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -545,7 +545,7 @@
   "q": 7,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) and (b) test urban and rural population change in Scotland (historical urbanisation, recent rural growth), which the current course no longer has. Parts (c)(i), (c)(ii), (d), (e)(i) and (e)(ii) are on the course."
+  "course_note": "Parts (a), (b) and (c)(ii) test urban and rural living (population change in Scotland, and energy use in towns), which the current course no longer has. The other parts are on the course."
  },
  {
   "marks": 9,

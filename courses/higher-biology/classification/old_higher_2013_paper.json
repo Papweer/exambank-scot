@@ -721,7 +721,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -772,7 +772,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts a.i, a.ii and b test plant defences against herbivores and pathogens (cyanogenic glycosides, cyanide, sticky resin), content the current Higher course does not list. Parts a.iii and a.iv need only the graph, so they are on the course."
+  "course_note": "Parts (a)(i) and (b) test how plants defend themselves against herbivores and pathogens, which the current course does not name. Parts (a)(ii), (a)(iii) and (a)(iv) need only the graph, so they are on the course."
  },
  {
   "marks": 4,
@@ -1275,7 +1275,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "OFF.behaviour",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1286,8 +1286,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (d) tests the advantage of territorial behaviour, old-course animal behaviour that the current course does not name. The other parts are on the course."
  },
  {
   "marks": 6,

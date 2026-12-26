@@ -1035,7 +1035,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "CELLS.division",
+    "topic": "OFF.pregnancy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1046,7 +1046,7 @@
    {
     "label": "f",
     "marks": 1,
-    "topic": "PHYS.gametes",
+    "topic": "OFF.pregnancy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1058,7 +1058,7 @@
   "q": 5,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c) tests the transfer of oxygen, glucose and antibodies across the placenta (diffusion, active transport, pinocytosis), which the current course does not name. The other parts are on the course."
+  "course_note": "Parts (c), (e) and (f) test exchange across the placenta, the stages of embryo development and monozygotic twins, which the current course does not name. The other parts are on the course."
  },
  {
   "marks": 10,
@@ -1375,7 +1375,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "NEURO.nervous_system",
+    "topic": "PHYS.heart",
     "skills": [],
     "kind": "recall",
     "relationships": [],

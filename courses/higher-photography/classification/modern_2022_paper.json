@@ -226,7 +226,11 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "EQUIPMENT.camera",
+    "topic": "CONTROLS.shutter",
+    "secondary_topics": [
+     "EQUIPMENT.camera",
+     "CONTROLS.aperture"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],

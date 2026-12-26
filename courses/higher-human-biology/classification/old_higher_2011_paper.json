@@ -201,7 +201,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.division",
+    "topic": "OFF.genetics",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -212,8 +212,8 @@
   ],
   "q": 10,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Non-disjunction and the chromosome complement of abnormal sperm are old-course genetics that the current course does not name."
  },
  {
   "marks": 1,
@@ -795,10 +795,8 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.division",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.genetics",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -808,10 +806,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.division",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.genetics",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -866,7 +862,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts b.i, b.ii and b.iii test crossing over (chiasma), the resulting recombinant allele combinations and independent assortment, which the current course specification does not list (it names only meiosis producing haploid gametes). Parts a.i, a.ii and c are on the current course."
+  "course_note": "Parts (a) and (b) test the details of the two meiotic divisions, crossing over and independent assortment. The current course names only meiosis producing haploid gametes. Part (c) is on the course."
  },
  {
   "marks": 5,

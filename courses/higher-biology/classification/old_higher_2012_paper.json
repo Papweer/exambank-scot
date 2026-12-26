@@ -48,7 +48,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.pathways",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -59,8 +59,8 @@
   ],
   "q": 3,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Identifying diffusion and active transport across the plasma membrane is old-course cell biology that the current course does not name."
  },
  {
   "marks": 1,

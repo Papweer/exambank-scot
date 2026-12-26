@@ -753,7 +753,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -808,8 +808,8 @@
   ],
   "q": 4,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (a) tests competition as a negative interaction, from the old ecology unit. The other parts are on the course."
  },
  {
   "marks": 5,
@@ -1560,7 +1560,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.physiology",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1584,8 +1584,8 @@
   ],
   "q": 3,
   "type": "written",
-  "on_course": "no",
-  "course_note": "The whole question tests maximal exercise testing (Bruce protocol treadmill test, VO2 max as a measure of fitness), which belongs to the old AH Physiology, Health and Exercise unit (fitness testing and VO2 max); the current course does not list it."
+  "on_course": "partial",
+  "course_note": "Parts (a), (b) and (d) test maximal exercise testing and VO2 max as a measure of fitness, from the old Physiology, Health and Exercise unit. Part (c) is a calculation from the table, so it is on the course."
  },
  {
   "marks": 4,

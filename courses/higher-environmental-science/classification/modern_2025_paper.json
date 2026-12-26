@@ -20,7 +20,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "EARTH.hydrosphere",
+    "topic": "LIVING.interdependence",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -158,10 +158,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "EARTH.geosphere",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -343,7 +341,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -365,7 +363,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "SUSTAIN.global",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -484,7 +482,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],

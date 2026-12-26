@@ -27,7 +27,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -38,8 +38,8 @@
   ],
   "q": 2,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The active uptake of ions by plant cells is old-course cell biology that the current course does not name."
  },
  {
   "marks": 1,
@@ -689,7 +689,7 @@
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "MET.respiration",
+    "topic": "OFF.cells",
     "skills": [
      "SKILLS.data"
     ],
@@ -703,7 +703,7 @@
   "q": 1,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a) tests the structure of the plasma membrane (protein, phospholipids, porous, selectively permeable), which the current course names only as membrane proteins (pores, pumps, enzymes), so it is off the course. Part (b)(iii) is on the course through ATP from respiration. Parts (b)(i) and (b)(ii) need only the graph."
+  "course_note": "Part (a) tests the structure of the plasma membrane, and part (b)(iii) the active uptake of chloride ions. Both are old-course cell biology. Parts (b)(i) and (b)(ii) need only the graph, so they are on the course."
  },
  {
   "marks": 8,
@@ -1077,7 +1077,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "OFF.behaviour",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1100,7 +1100,7 @@
   "q": 6,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (c)(ii) tests the economics of foraging (the net energy gain from communicating where food is), old Higher animal behaviour content the current course does not list. The other parts are on the course: (a) and (b) use only the graph and table, and (c)(i) asks what a waggle dance tells other bees, as the current course's social insects do."
+  "course_note": "Parts (c)(i) and (c)(ii) test what bees communicate about food and why it saves energy, old-course foraging behaviour that the current course does not name. Parts (a) and (b) need only the graph and table, so they are on the course."
  },
  {
   "marks": 5,
@@ -1323,7 +1323,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "MET.pathways",
+    "topic": "OFF.gene_control",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1335,7 +1335,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (d) is marked mainly on the Jacob-Monod lac operon (repressor, operator, structural gene, inducer), which the current Higher Biology course does not name, so it is off the course. Parts (a)-(c) and (e) are on the course."
+  "course_note": "Parts (d) and (e) test the Jacob-Monod hypothesis of the lac operon, which the current course does not name. The other parts are on the course."
  },
  {
   "marks": 6,

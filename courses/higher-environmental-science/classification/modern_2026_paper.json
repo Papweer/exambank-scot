@@ -116,7 +116,7 @@
    {
     "label": "b.iv",
     "marks": 1,
-    "topic": "SUSTAIN.assessment",
+    "topic": "LIVING.human",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -128,7 +128,7 @@
    {
     "label": "b.v",
     "marks": 2,
-    "topic": "SUSTAIN.assessment",
+    "topic": "LIVING.human",
     "skills": [
      "SKILLS.data"
     ],
@@ -645,7 +645,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "EARTH.atmosphere",
+    "topic": "SUSTAIN.climate",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

@@ -90,8 +90,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -101,8 +103,8 @@
   ],
   "q": 5,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The question needs knowledge of the Benedict's, Barfoed's and Clinistix tests for identifying carbohydrates (glucose, fructose, lactose, sucrose, glycogen). This content is not in the current course specification."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -1210,7 +1212,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "NEURO.nervous_system",
+    "topic": "PHYS.heart",
     "skills": [],
     "kind": "recall",
     "relationships": [],

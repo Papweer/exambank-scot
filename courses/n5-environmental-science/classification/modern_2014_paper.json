@@ -285,7 +285,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "EARTH.hydrosphere",
+    "topic": "SUSTAIN.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -307,7 +307,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SUSTAIN.water",
+    "topic": "EARTH.hydrosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -514,7 +514,7 @@
    {
     "label": "f",
     "marks": 1,
-    "topic": "LIVING.human",
+    "topic": "SUSTAIN.water",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -572,7 +572,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "EARTH.atmosphere",
+    "topic": "SUSTAIN.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -673,7 +673,7 @@
    {
     "label": "a",
     "marks": 7,
-    "topic": "SUSTAIN.energy",
+    "topic": "EARTH.atmosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],

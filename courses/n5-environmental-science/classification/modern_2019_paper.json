@@ -114,7 +114,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "EARTH.atmosphere",
+    "topic": "SUSTAIN.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -321,7 +321,7 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "SUSTAIN.food",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -343,7 +343,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "EARTH.biosphere",
+    "topic": "LIVING.interdependence",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -550,7 +550,7 @@
    {
     "label": "d.iii",
     "marks": 1,
-    "topic": "LIVING.human",
+    "topic": "SUSTAIN.water",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -561,7 +561,7 @@
    {
     "label": "e.i",
     "marks": 1,
-    "topic": "SUSTAIN.intro",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -575,7 +575,7 @@
    {
     "label": "e.ii",
     "marks": 1,
-    "topic": "SUSTAIN.intro",
+    "topic": "EARTH.geosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -661,7 +661,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "SUSTAIN.intro",
+    "topic": "EARTH.geosphere",
     "skills": [
      "SKILLS.data"
     ],

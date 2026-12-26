@@ -376,7 +376,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ELEC.circuits",
+    "topic": "OFF.wheatstone",
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -388,8 +388,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "An unbalanced Wheatstone bridge is not on the current course."
  },
  {
   "part": 1,

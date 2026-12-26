@@ -6,7 +6,7 @@
    {
     "label": "a",
     "marks": 10,
-    "topic": "CONSUMER.choice",
+    "topic": "MANUFACTURE.development",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -16,7 +16,10 @@
    {
     "label": "b",
     "marks": 10,
-    "topic": "MANUFACTURE.development",
+    "topic": "HEALTH.advice",
+    "secondary_topics": [
+     "MANUFACTURE.development"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

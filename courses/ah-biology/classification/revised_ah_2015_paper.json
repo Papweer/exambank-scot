@@ -974,7 +974,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "CELLS.protein_structure",
+    "topic": "OFF.muscle",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -985,8 +985,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts (a), (b) and (c) test muscle contraction (naming actin and myosin, the ATPase activity of the cross bridges, the power-stroke sequence), which the current AH key areas do not list. Part (d) asks about the significance of reversible phosphate binding, which is on the course as reversible phosphorylation and conformational change."
+  "on_course": "no",
+  "course_note": "The whole question tests muscle contraction (actin and myosin, the cross bridges, the power stroke and its reset), which the current course does not name."
  },
  {
   "marks": 4,

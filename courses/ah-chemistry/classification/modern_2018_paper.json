@@ -540,10 +540,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.alcohols_ethers",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
+    "topic": "RES.preparative",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

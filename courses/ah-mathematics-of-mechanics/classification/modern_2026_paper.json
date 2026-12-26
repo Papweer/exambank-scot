@@ -232,7 +232,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "MOT.linear",
+    "topic": "TECH.diff_equations",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -243,7 +243,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "MOT.linear",
+    "topic": "TECH.diff_equations",
     "skills": [],
     "kind": "technique",
     "relationships": [],

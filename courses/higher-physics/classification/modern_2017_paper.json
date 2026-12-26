@@ -629,7 +629,7 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "PW.interference",
+    "topic": "ODU.motion",
     "skills": [],
     "kind": "open",
     "relationships": [
@@ -1172,7 +1172,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "ELEC.semiconductors",
+    "topic": "PW.photoelectric",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

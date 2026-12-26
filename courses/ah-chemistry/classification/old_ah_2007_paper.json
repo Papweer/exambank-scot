@@ -125,10 +125,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.bonding",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -136,8 +134,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Isoelectronic species are old-course bonding content that the current course does not name."
  },
  {
   "part": 1,

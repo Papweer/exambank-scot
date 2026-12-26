@@ -436,7 +436,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.mutations",
+    "topic": "OFF.gene_control",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -447,8 +447,8 @@
   ],
   "q": 21,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Phenylketonuria is an old-course example of a blocked metabolic pathway that the current course does not name."
  },
  {
   "marks": 1,
@@ -991,7 +991,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "OFF.behaviour",
     "skills": [
      "SKILLS.data"
     ],
@@ -1004,8 +1004,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (e) tests the size of an animal's territory, old-course animal behaviour that the current course does not name. The other parts are on the course."
  },
  {
   "marks": 5,

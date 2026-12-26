@@ -543,7 +543,7 @@
    {
     "label": "a.ii",
     "marks": 4,
-    "topic": "TRIG.formulae",
+    "topic": "GEO.straight_line",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -785,7 +785,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ALG.polynomials",
+    "topic": "CALC.areas",
     "skills": [],
     "kind": "technique",
     "relationships": [],

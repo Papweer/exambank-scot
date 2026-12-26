@@ -415,10 +415,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.ecology",
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -428,8 +426,8 @@
   ],
   "q": 20,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The effect of removing a key predator on its community is old-course ecology that the current course does not name."
  },
  {
   "marks": 1,

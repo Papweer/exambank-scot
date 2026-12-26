@@ -496,7 +496,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "INORG.transition_metals",
+    "topic": "OFF.electrochemistry",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -505,8 +505,8 @@
     "challenging": false
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Judging whether a redox reaction is feasible from standard electrode potentials is old-course electrochemistry that the current course no longer has."
  },
  {
   "part": 1,

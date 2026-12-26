@@ -1237,7 +1237,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.thermochemistry",
+    "topic": "PHYS.feasibility",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1257,8 +1257,8 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
-  "course_note": "All parts are on Ellingham diagrams (reading where one metal reduces another's oxide, and what a line's slope and change of gradient mean), which the current course has dropped; OFF.thermochemistry lists Ellingham diagrams."
+  "on_course": "partial",
+  "course_note": "Parts (a) and (c) test Ellingham diagrams, which the current course no longer has. Part (b) needs only the change in entropy and its effect on ΔG°, so it is on the course."
  },
  {
   "part": 2,

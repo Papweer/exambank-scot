@@ -219,7 +219,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "TEST.chi_squared",
+    "topic": "DATA.discrete",
     "skills": [],
     "kind": "explanation",
     "depends_on": [

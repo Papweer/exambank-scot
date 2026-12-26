@@ -174,7 +174,7 @@
    {
     "label": "q",
     "marks": 2,
-    "topic": "TRIG.equations",
+    "topic": "ALG.related_functions",
     "skills": [],
     "kind": "technique",
     "relationships": [],
@@ -541,7 +541,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "GEO.straight_line",
+    "topic": "CALC.diff_applications",
     "skills": [],
     "kind": "context",
     "relationships": [],

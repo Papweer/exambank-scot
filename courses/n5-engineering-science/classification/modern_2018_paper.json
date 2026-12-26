@@ -367,7 +367,10 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "DIGITAL.microcontrollers",
+    "topic": "ROLE.impacts",
+    "secondary_topics": [
+     "DIGITAL.microcontrollers"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

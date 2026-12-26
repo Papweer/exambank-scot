@@ -884,10 +884,7 @@
    {
     "label": "f.iii",
     "marks": 1,
-    "topic": "RES.stoichiometry",
-    "secondary_topics": [
-     "RES.gravimetric"
-    ],
+    "topic": "INORG.complexes",
     "skills": [],
     "kind": "explanation",
     "relationships": [

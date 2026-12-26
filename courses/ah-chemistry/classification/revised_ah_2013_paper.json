@@ -71,7 +71,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "INORG.spectra",
+    "topic": "ORG.colour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -627,7 +627,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.carbonyls",
+    "topic": "OFF.organic",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -636,8 +636,8 @@
     "challenging": true
    }
   ],
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "The reaction of aldehydes and ketones with hydrogen cyanide is old-course organic chemistry that the current course no longer has."
  },
  {
   "part": 2,

@@ -469,7 +469,10 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "QW.quantum",
+    "topic": "EM.electric_fields",
+    "secondary_topics": [
+     "ROT.angular_motion"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [

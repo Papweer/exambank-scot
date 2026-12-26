@@ -285,7 +285,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "DATA.discrete",
+    "topic": "INF.prediction",
     "skills": [],
     "kind": "explanation",
     "depends_on": [

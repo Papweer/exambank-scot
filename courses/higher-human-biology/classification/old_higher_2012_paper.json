@@ -1061,10 +1061,8 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.other",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1085,8 +1083,8 @@
   ],
   "q": 7,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (d)(ii) tests the limit on the volume of a breath, old-course content on breathing that the current course does not name. The other parts are on the course."
  },
  {
   "marks": 5,

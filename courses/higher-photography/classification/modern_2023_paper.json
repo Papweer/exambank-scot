@@ -66,7 +66,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "EQUIPMENT.filters",
+    "topic": "CONTROLS.exposure",
+    "secondary_topics": [
+     "EQUIPMENT.filters"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -187,7 +190,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "EQUIPMENT.post",
+    "topic": "CONTROLS.exposure",
+    "secondary_topics": [
+     "EQUIPMENT.post"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

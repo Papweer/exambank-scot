@@ -744,7 +744,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "OFF.muscle",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -756,7 +756,7 @@
   "q": 2,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Parts (a) and (d) test proteins and fats as respiratory substrates (amino acids, fats, starvation), which the current course does not name. Parts (b), (c) and (e) are on the course."
+  "course_note": "Parts (a) and (d) test proteins and fats as respiratory substrates, and part (e) the storage of glycogen in the liver and muscles. The current course does not name any of these. Parts (b) and (c) are on the course."
  },
  {
   "marks": 7,
