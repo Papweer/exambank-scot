@@ -241,7 +241,7 @@
     "marks": 1,
     "topic": "ROT.general_relativity",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -261,8 +261,10 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "ROT.general_relativity",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -272,8 +274,10 @@
    {
     "label": "c.ii.A",
     "marks": 2,
-    "topic": "ROT.general_relativity",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -663,11 +667,11 @@
    {
     "label": "c.i",
     "marks": 3,
-    "topic": "QW.waves",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -676,8 +680,9 @@
    {
     "label": "c.ii.A",
     "marks": 1,
-    "topic": "SKILLS.uncertainty",
+    "topic": "SKILLS.experimental",
     "skills": [
+     "SKILLS.experimental",
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
@@ -686,7 +691,8 @@
     ],
     "depends_on": [
      "b.i",
-     "b.ii"
+     "b.ii",
+     "c.i"
     ],
     "given": "The value obtained in (b) is (370 ± 8) m s⁻¹.",
     "challenging": true
@@ -746,8 +752,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "QW.interference",
+    "topic": "SKILLS.uncertainty",
     "skills": [
+     "SKILLS.uncertainty",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
@@ -877,8 +884,11 @@
     "label": "b.i",
     "marks": 3,
     "topic": "EM.magnetism",
+    "secondary_topics": [
+     "EM.electric_fields"
+    ],
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "F=QE",
      "F=qvB",

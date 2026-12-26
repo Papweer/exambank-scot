@@ -84,7 +84,10 @@
    {
     "label": "a.ii",
     "marks": 3,
-    "topic": "ROT.angular_motion",
+    "topic": "ROT.rotational_dynamics",
+    "secondary_topics": [
+     "ROT.angular_motion"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

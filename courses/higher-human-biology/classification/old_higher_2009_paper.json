@@ -1428,7 +1428,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "NEURO.nervous_system",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1451,7 +1451,7 @@
   "q": 10,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (b)(i) (definition of a reflex action) and (b)(ii) (plasticity of response, i.e. suppression of reflexes) are not named in the current course, which lists converging, diverging and reverberating pathways but not reflex arcs or plasticity."
+  "course_note": "Part (b)(ii) (plasticity of response, the suppression of reflexes) is not named in the current course. The other parts are on the course."
  },
  {
   "marks": 5,

@@ -55,7 +55,7 @@
     "marks": 4,
     "topic": "DATA.probability",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -283,7 +283,6 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "S-sums",
      "correlation-coefficient"
     ],
     "depends_on": [],
@@ -297,9 +296,12 @@
     "skills": [],
     "kind": "technique",
     "relationships": [
+     "correlation-coefficient",
      "correlation-test"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "challenging": true
    },
@@ -397,7 +399,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
     "skills": [],
     "kind": "problem",
     "relationships": [],

@@ -349,8 +349,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "F=QE",
      "V=Ed",
-     "F=QE"
+     "F=ma"
     ],
     "depends_on": [
      "b.i"
@@ -433,7 +434,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

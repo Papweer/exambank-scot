@@ -246,9 +246,7 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.reproduction",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -948,6 +946,9 @@
     "label": "a.ii",
     "marks": 2,
     "topic": "PHYS.reproduction",
+    "secondary_topics": [
+     "PHYS.gametes"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1153,7 +1154,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "PHYS.cvd",
+    "topic": "PHYS.heart",
     "skills": [],
     "kind": "recall",
     "relationships": [],

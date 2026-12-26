@@ -222,7 +222,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -243,11 +243,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
-    "skills": [
-     "SKILLS.data"
-    ],
-    "kind": "calculation",
+    "topic": "OFF.gene_technology",
+    "skills": [],
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

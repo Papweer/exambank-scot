@@ -258,7 +258,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",

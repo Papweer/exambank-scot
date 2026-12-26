@@ -485,9 +485,7 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "CELLS.protein_structure",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -541,7 +539,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "open",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

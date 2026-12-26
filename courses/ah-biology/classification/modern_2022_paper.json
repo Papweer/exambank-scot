@@ -323,9 +323,7 @@
     "label": "q",
     "marks": 1,
     "topic": "INV.experimentation",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -488,7 +486,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -535,7 +533,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1272,7 +1270,7 @@
     "marks": 3,
     "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

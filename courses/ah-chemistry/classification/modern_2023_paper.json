@@ -808,11 +808,9 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "INORG.spectra",
+    "topic": "RES.volumetric",
     "secondary_topics": [
-     "RES.colorimetry",
-     "RES.gravimetric",
-     "RES.volumetric"
+     "INORG.spectra"
     ],
     "skills": [],
     "kind": "open",
@@ -1340,7 +1338,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii.A"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1431,9 +1431,6 @@
     "label": "e.iii.A",
     "marks": 1,
     "topic": "ORG.nmr",
-    "secondary_topics": [
-     "RES.purity"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

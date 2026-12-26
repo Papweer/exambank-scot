@@ -153,7 +153,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "OFF.immunity",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -164,8 +164,8 @@
   ],
   "q": 8,
   "type": "mcq",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "no",
+  "course_note": "Active and passive immunity compared, naturally and artificially acquired, is content of the old Higher that the current specification does not name."
  },
  {
   "marks": 1,
@@ -989,10 +989,8 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "PHYS.vessels",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1015,7 +1013,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "PHYS.vessels",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1039,8 +1037,8 @@
   ],
   "q": 6,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Parts (a) and (c) are off the course. (a) needs the names arteriole and venule, and (c) needs the arteriole's large pressure drop explained by its small diameter and friction. The current specification names only arteries, capillaries and veins, and says only that pressure falls away from the heart. Parts (b) and (d) are on the course: pulsing pressure in arteries from the cardiac cycle, and vein valves and muscle squeezing."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,

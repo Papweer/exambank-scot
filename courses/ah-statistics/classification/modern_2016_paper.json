@@ -213,7 +213,7 @@
     "marks": 1,
     "topic": "INF.control_charts",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -259,7 +259,7 @@
     "marks": 4,
     "topic": "DATA.normal_approx",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "d"

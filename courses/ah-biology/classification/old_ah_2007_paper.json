@@ -92,10 +92,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.biochemistry",
+    "skills": [],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -1121,10 +1119,8 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "OFF.biotechnology",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1134,7 +1130,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1146,7 +1142,7 @@
   "q": 3,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Only part (d) is off the course: the role of CAP and cAMP in switching on the β-galactosidase gene (diauxic growth, old Biotechnology unit). The current course has no gene regulation of this kind. Parts (a), (b), (c)(i) and (c)(ii) are on the course."
+  "course_note": "Parts (c)(ii) and (d) are off the course: using growth rate constants to judge culture conditions, and the role of CAP and cAMP in switching on the β-galactosidase gene (diauxic growth), both from the old Biotechnology unit. Parts (a), (b) and (c)(i) are on the course."
  },
  {
   "marks": 4,

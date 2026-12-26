@@ -961,7 +961,9 @@
     "label": "a.ii",
     "marks": 3,
     "topic": "EM.circuits",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [
      "ε=-LdI/dt"
@@ -999,8 +1001,13 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "EM.circuits",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "EM.circuits"
+    ],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [
      "ω=2πf"

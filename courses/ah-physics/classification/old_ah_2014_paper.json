@@ -367,7 +367,9 @@
     "topic": "EM.magnetism",
     "skills": [],
     "kind": "formula",
-    "relationships": [],
+    "relationships": [
+     "F=qvB"
+    ],
     "depends_on": [
      "a.i"
     ],
@@ -432,7 +434,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -627,7 +629,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [
      "b.ii"

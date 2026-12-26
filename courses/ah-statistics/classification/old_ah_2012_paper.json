@@ -119,10 +119,12 @@
     "skills": [
      "SKILLS.critique"
     ],
-    "kind": "proof",
+    "kind": "problem",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "correlation-test"
+    ],
     "given": ""
    }
   ],
@@ -151,10 +153,12 @@
     "marks": 3,
     "topic": "TEST.chi_squared",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": "",
     "secondary_topics": [
      "DATA.discrete"
@@ -291,7 +295,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "mann-whitney-normal"
+    ],
     "given": "",
     "secondary_topics": [
      "INF.confidence"

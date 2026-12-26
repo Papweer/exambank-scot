@@ -333,7 +333,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -682,7 +682,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -734,7 +734,7 @@
     "marks": 1,
     "topic": "INV.principles",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -745,7 +745,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1164,7 +1164,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "ORG.evolution",
+    "topic": "ORG.behaviour",
     "skills": [
      "SKILLS.data"
     ],

@@ -170,9 +170,7 @@
     "topic": "INF.prediction",
     "skills": [],
     "kind": "problem",
-    "relationships": [
-     "prediction-interval"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -182,7 +180,7 @@
     "marks": 1,
     "topic": "INF.prediction",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -199,7 +197,8 @@
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
-     "d"
+     "d",
+     "e"
     ],
     "given": "The 99% prediction interval for Katarina's sprint time is (22.5224, 25.7508).",
     "challenging": true

@@ -18,9 +18,7 @@
     "label": "b",
     "marks": 4,
     "topic": "INF.sampling",
-    "skills": [
-     "SKILLS.critique"
-    ],
+    "skills": [],
     "kind": "explanation",
     "depends_on": [],
     "challenging": false,

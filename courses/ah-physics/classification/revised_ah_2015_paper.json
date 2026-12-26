@@ -704,7 +704,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -750,7 +750,7 @@
     "marks": 1,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "XL=2πfL",
      "XC=1/2πfC"
@@ -779,10 +779,8 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "At the frequency f0 at which the impedance of the circuit is a minimum, the inductive and capacitive reactances are equal.",
+    "depends_on": [],
+    "given": "",
     "challenging": false
    }
   ],

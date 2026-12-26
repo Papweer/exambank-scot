@@ -707,15 +707,11 @@
     "label": "c",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
      "n=m/GFM",
-     "mole-ratio",
-     "c1V1/n1=c2V2/n2"
+     "mole-ratio"
     ],
     "depends_on": [],
     "given": "",
@@ -772,7 +768,7 @@
     "marks": 1,
     "topic": "PHYS.feasibility",
     "skills": [],
-    "kind": "formula",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -810,6 +806,7 @@
     "topic": "ORG.isomerism",
     "secondary_topics": [
      "RES.preparative",
+     "ORG.alkenes",
      "RES.purity"
     ],
     "skills": [],
@@ -936,9 +933,6 @@
     "label": "d.ii",
     "marks": 2,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

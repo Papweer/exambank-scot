@@ -445,7 +445,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -469,6 +469,9 @@
     "label": "c",
     "marks": 2,
     "topic": "EM.magnetism",
+    "secondary_topics": [
+     "EM.electric_fields"
+    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -486,7 +489,7 @@
     "marks": 1,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "explanation",
+    "kind": "calculation",
     "relationships": [
      "Ek=½mv²",
      "V=Q/4πε0r",
@@ -658,7 +661,9 @@
      "y=Asin2π(ft-x/λ)",
      "v=fλ"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    },
@@ -667,7 +672,7 @@
     "marks": 2,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [
      "y=Asin2π(ft-x/λ)",
      "E=kA²"

@@ -264,7 +264,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.biotechnology",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -604,7 +604,10 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "SKILLS.data",
+    "topic": "CELLS.membranes",
+    "secondary_topics": [
+     "INV.evaluation"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1379,7 +1382,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "INV.evaluation",
     "skills": [
      "SKILLS.data"
     ],
@@ -1416,9 +1419,9 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "INV.experimentation",
+    "topic": "ORG.field_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

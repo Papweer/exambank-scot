@@ -437,7 +437,9 @@
     "topic": "TEST.one_sample",
     "skills": [],
     "kind": "technique",
-    "relationships": [],
+    "relationships": [
+     "sample-variance"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": false

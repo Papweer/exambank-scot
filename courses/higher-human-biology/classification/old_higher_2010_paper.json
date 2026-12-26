@@ -75,7 +75,7 @@
     "marks": 1,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1279,9 +1279,11 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
-    "skills": [],
-    "kind": "explanation",
+    "topic": "SKILLS.design",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1316,8 +1318,8 @@
   ],
   "q": 10,
   "type": "written",
-  "on_course": "partial",
-  "course_note": "Part (a) is off the course: it needs the idea that monozygotic twins are genetically identical, so any difference between them is environmental, which is twin-study reasoning on genetic versus environmental influence on behaviour. The current specification does not list this. Parts (b)(i) and (b)(ii) are on the course because they only need the bar graph."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,

@@ -494,6 +494,7 @@
     "skills": [],
     "kind": "formula",
     "relationships": [
+     "ω=dθ/dt",
      "ω=2πf"
     ],
     "depends_on": [],

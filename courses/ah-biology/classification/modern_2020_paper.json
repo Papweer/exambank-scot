@@ -177,9 +177,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CELLS.signalling",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],

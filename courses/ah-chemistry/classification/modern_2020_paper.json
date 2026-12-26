@@ -663,9 +663,7 @@
     "topic": "PHYS.kinetics",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "rate-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1157,6 +1155,9 @@
     "label": "d",
     "marks": 3,
     "topic": "ORG.isomerism",
+    "secondary_topics": [
+     "ORG.pharmaceutical"
+    ],
     "skills": [],
     "kind": "open",
     "relationships": [],

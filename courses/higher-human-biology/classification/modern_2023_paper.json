@@ -1676,6 +1676,9 @@
     "label": "B",
     "marks": 8,
     "topic": "NEURO.trials",
+    "secondary_topics": [
+     "NEURO.immunisation"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

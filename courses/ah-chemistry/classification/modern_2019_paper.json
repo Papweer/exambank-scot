@@ -618,11 +618,8 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
-    "kind": "formula",
+    "kind": "explanation",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b"
     ],
@@ -778,7 +775,7 @@
     "marks": 1,
     "topic": "RES.colorimetry",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -788,7 +785,9 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "RES.colorimetry",
-    "skills": [],
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -799,9 +798,6 @@
     "label": "b.iii",
     "marks": 3,
     "topic": "RES.colorimetry",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

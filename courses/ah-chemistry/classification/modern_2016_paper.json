@@ -541,9 +541,7 @@
     "label": "q",
     "marks": 1,
     "topic": "RES.stoichiometry",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "formula",
     "relationships": [
      "ppm"
@@ -1239,9 +1237,6 @@
     "label": "b.ii",
     "marks": 1,
     "topic": "ORG.carbonyls",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

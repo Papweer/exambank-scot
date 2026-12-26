@@ -1091,7 +1091,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "NEURO.nonspecific",
+    "secondary_topics": [
+     "NEURO.specific"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1103,7 +1106,7 @@
   "q": 11,
   "type": "written",
   "on_course": "partial",
-  "course_note": "Part (a)(ii) tests natural killer cells inducing apoptosis in infected cells, and part (b) tests phagocytes displaying pathogen antigens (antigen presentation) to activate T lymphocytes. The current specification names neither: its non-specific defences are phagocytosis, cytokines and the inflammatory response. Part (a)(i) (mast cells, histamine, cytokines) is on the course."
+  "course_note": "Part (a)(ii) tests natural killer cells inducing apoptosis in infected cells, which the current specification does not name: its non-specific defences are phagocytosis, cytokines and the inflammatory response. Parts (a)(i) and (b) are on the course."
  },
  {
   "marks": 4,

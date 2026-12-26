@@ -315,7 +315,9 @@
     "skills": [],
     "kind": "recall",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -335,8 +337,10 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "ROT.stellar_physics",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

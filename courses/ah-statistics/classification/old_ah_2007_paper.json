@@ -67,7 +67,9 @@
      "SKILLS.critique"
     ],
     "kind": "explanation",
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "challenging": false,
     "relationships": [],
     "given": ""
@@ -96,7 +98,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "DATA.continuous",
+    "topic": "INF.sampling_distribution",
     "skills": [],
     "kind": "technique",
     "depends_on": [
@@ -303,7 +305,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "chi-squared-statistic"
+    ],
     "given": ""
    }
   ],

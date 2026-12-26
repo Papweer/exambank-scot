@@ -803,7 +803,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1023,7 +1023,7 @@
     "marks": 2,
     "topic": "INORG.spectra",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "c=fλ",
      "E=Lhf"

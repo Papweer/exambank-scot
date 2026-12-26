@@ -899,11 +899,11 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "RES.preparative",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -913,10 +913,6 @@
     "label": "c",
     "marks": 3,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.volumetric",
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

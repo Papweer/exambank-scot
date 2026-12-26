@@ -285,15 +285,13 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.acids_bases",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "pH=-log[H3O+]",
      "n=cV",
-     "excess",
-     "pH=-log[H3O+]"
+     "mole-ratio",
+     "excess"
     ],
     "depends_on": [],
     "given": "",
@@ -1130,7 +1128,7 @@
     "marks": 1,
     "topic": "RES.volumetric",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1168,9 +1166,6 @@
     "label": "c",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -1187,9 +1182,6 @@
     "label": "d.i",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1430,7 +1422,7 @@
     "marks": 1,
     "topic": "RES.preparative",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1441,7 +1433,7 @@
     "marks": 1,
     "topic": "OFF.organic",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1474,7 +1466,7 @@
     "marks": 1,
     "topic": "ORG.composition",
     "skills": [],
-    "kind": "recall",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

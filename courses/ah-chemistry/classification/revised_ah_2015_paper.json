@@ -577,11 +577,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "RES.volumetric",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

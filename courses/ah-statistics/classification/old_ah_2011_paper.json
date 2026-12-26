@@ -218,7 +218,12 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "S-sums",
+     "regression-coefficients",
+     "sum-of-squared-residuals",
+     "slope-test"
+    ],
     "given": "",
     "secondary_topics": [
      "INF.regression"
@@ -229,12 +234,14 @@
     "marks": 4,
     "topic": "INF.prediction",
     "skills": [],
-    "kind": "explanation",
+    "kind": "technique",
     "depends_on": [
      "a"
     ],
     "challenging": true,
-    "relationships": [],
+    "relationships": [
+     "prediction-interval"
+    ],
     "given": "The regression line of $y$ on $x$ is $y=5.5086-0.2771x$, with $S_{xx}=28$ and $s=0.4709$."
    }
   ],

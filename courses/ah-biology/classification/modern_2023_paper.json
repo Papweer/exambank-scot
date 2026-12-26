@@ -178,11 +178,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "INV.evaluation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

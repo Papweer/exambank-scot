@@ -208,7 +208,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1183,7 +1183,10 @@
    {
     "label": "A.ii",
     "marks": 6,
-    "topic": "CELLS.membranes",
+    "topic": "CELLS.protein_structure",
+    "secondary_topics": [
+     "CELLS.membranes"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

@@ -229,7 +229,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1402,7 +1402,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "ORG.evolution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],

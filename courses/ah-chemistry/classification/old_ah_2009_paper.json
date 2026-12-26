@@ -269,10 +269,6 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.volumetric",
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
@@ -377,9 +373,7 @@
     "topic": "PHYS.kinetics",
     "skills": [],
     "kind": "recall",
-    "relationships": [
-     "rate-equation"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -1127,7 +1121,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1138,7 +1132,7 @@
     "marks": 1,
     "topic": "RES.volumetric",
     "skills": [],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",

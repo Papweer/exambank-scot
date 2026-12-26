@@ -926,7 +926,8 @@
     "kind": "calculation",
     "relationships": [
      "W=QV",
-     "Ek=½mv²"
+     "Ek=½mv²",
+     "energy-conservation"
     ],
     "depends_on": [],
     "given": "",

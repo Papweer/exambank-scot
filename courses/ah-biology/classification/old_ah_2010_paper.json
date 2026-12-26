@@ -797,7 +797,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -845,8 +845,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "yes",
-  "course_note": ""
+  "on_course": "partial",
+  "course_note": "Part (a) compares the intensity of intraspecific and interspecific competition, content of the old AH ecology unit that the current key areas do not name. The other parts are on the course."
  },
  {
   "marks": 5,

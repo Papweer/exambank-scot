@@ -1043,9 +1043,6 @@
     "label": "c.ii",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
@@ -1154,7 +1151,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1314,7 +1311,9 @@
     "skills": [],
     "kind": "experimental",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "c.i.A"
+    ],
     "given": "",
     "challenging": false
    },

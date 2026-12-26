@@ -56,7 +56,7 @@
     "marks": 2,
     "topic": "TEST.nonparametric",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -79,9 +79,7 @@
     "label": "f",
     "marks": 3,
     "topic": "TEST.nonparametric",
-    "skills": [
-     "SKILLS.critique"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -139,9 +137,7 @@
     "topic": "INF.correlation",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "correlation-coefficient"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": false
@@ -165,9 +161,7 @@
     "topic": "INF.prediction",
     "skills": [],
     "kind": "technique",
-    "relationships": [
-     "mean-response-interval"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true
@@ -175,7 +169,7 @@
    {
     "label": "f.i",
     "marks": 1,
-    "topic": "INF.prediction",
+    "topic": "INF.regression",
     "skills": [
      "SKILLS.critique"
     ],
@@ -256,7 +250,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -453,8 +447,11 @@
     "label": "b",
     "marks": 3,
     "topic": "INF.sampling_distribution",
+    "secondary_topics": [
+     "DATA.continuous"
+    ],
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "rectangular"
     ],
@@ -524,10 +521,8 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The random variable C = A − B has expectation £1·50 and variance 41.",
+    "depends_on": [],
+    "given": "",
     "challenging": true
    },
    {
@@ -535,7 +530,7 @@
     "marks": 3,
     "topic": "DATA.expectation",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -567,12 +562,10 @@
     "marks": 3,
     "topic": "INF.confidence",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
-    "depends_on": [
-     "a"
-    ],
-    "given": "The estimated proportion of shops selling produce past its sell-by date from the original sample is 0·26.",
+    "depends_on": [],
+    "given": "",
     "challenging": true
    }
   ],
@@ -647,6 +640,9 @@
     "label": "b.i",
     "marks": 4,
     "topic": "INF.control_charts",
+    "secondary_topics": [
+     "DATA.discrete"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [
@@ -710,7 +706,7 @@
     "marks": 1,
     "topic": "TEST.chi_squared",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
      "chi-squared-statistic"
     ],

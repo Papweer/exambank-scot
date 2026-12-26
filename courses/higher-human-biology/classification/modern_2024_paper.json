@@ -715,7 +715,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -745,7 +745,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

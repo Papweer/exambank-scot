@@ -141,7 +141,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "sum-of-squared-residuals"
+    ],
     "given": ""
    }
   ],

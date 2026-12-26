@@ -909,9 +909,7 @@
      "RES.volumetric",
      "RES.gravimetric"
     ],
-    "skills": [
-     "SKILLS.experimental"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

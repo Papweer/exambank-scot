@@ -241,7 +241,8 @@
      "Ek=½mv²"
     ],
     "depends_on": [
-     "a"
+     "a",
+     "c.i"
     ],
     "given": "The angular velocity of the star is 1·3 × 10⁻⁵ rad s⁻¹.",
     "challenging": false

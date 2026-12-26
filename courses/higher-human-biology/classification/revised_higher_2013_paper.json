@@ -221,9 +221,7 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.reproduction",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1387,12 +1385,13 @@
     "marks": 1,
     "topic": "NEURO.memory",
     "skills": [
-     "SKILLS.design",
      "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "d.i"
+    ],
     "given": "",
     "challenging": true
    },

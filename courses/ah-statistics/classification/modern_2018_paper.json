@@ -42,7 +42,7 @@
    {
     "label": "a",
     "marks": 3,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
     "skills": [],
     "kind": "problem",
     "relationships": [],
@@ -383,6 +383,9 @@
     "label": "b",
     "marks": 6,
     "topic": "INF.regression",
+    "secondary_topics": [
+     "INF.correlation"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [

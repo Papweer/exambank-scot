@@ -152,7 +152,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.ii"
+    ],
     "given": "",
     "challenging": false
    }
@@ -516,8 +518,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
-     "y=Acosωt",
+     "a=dv/dt",
      "a=-ω²y",
+     "y=Acosωt",
      "F=ma"
     ],
     "depends_on": [],
@@ -905,7 +908,9 @@
     "label": "a.ii",
     "marks": 4,
     "topic": "EM.circuits",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [
      "ε=-LdI/dt"

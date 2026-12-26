@@ -1222,7 +1222,7 @@
     "marks": 2,
     "topic": "PHYS.acids_bases",
     "skills": [],
-    "kind": "formula",
+    "kind": "calculation",
     "relationships": [
      "pH=½pKa-½logc"
     ],
@@ -1247,11 +1247,11 @@
    {
     "label": "b.ii.A",
     "marks": 1,
-    "topic": "RES.preparative",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],
-    "kind": "recall",
+    "kind": "experimental",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1261,9 +1261,6 @@
     "label": "b.ii.B.I",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1278,16 +1275,15 @@
     "label": "b.ii.B.II",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b",
      "n=cV"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b.ii.B.I"
+    ],
     "given": "",
     "challenging": true
    },
@@ -1331,7 +1327,7 @@
    {
     "label": "c.ii.B",
     "marks": 2,
-    "topic": "ORG.isomerism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

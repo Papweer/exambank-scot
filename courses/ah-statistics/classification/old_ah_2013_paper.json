@@ -43,7 +43,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "binomial"
+    ],
     "given": ""
    },
    {
@@ -52,7 +54,9 @@
     "topic": "DATA.normal_approx",
     "skills": [],
     "kind": "technique",
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "challenging": false,
     "relationships": [],
     "given": ""
@@ -83,7 +87,7 @@
     "marks": 2,
     "topic": "DATA.expectation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "technique",
     "depends_on": [],
     "challenging": false,
     "relationships": [],

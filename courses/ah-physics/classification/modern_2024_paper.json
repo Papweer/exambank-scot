@@ -299,7 +299,7 @@
     "marks": 1,
     "topic": "ROT.general_relativity",
     "skills": [],
-    "kind": "explanation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -732,9 +732,8 @@
    {
     "label": "c.ii.A",
     "marks": 1,
-    "topic": "QW.interference",
+    "topic": "SKILLS.uncertainty",
     "skills": [
-     "SKILLS.experimental",
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",
@@ -746,7 +745,7 @@
    {
     "label": "c.ii.B",
     "marks": 1,
-    "topic": "QW.interference",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

@@ -111,7 +111,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "chi-squared-statistic"
+        ],
         "given": ""
       }
     ],
@@ -153,7 +155,10 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": true,
-        "relationships": [],
+        "relationships": [
+          "sum-of-squared-residuals",
+          "mean-response-interval"
+        ],
         "given": ""
       }
     ],
@@ -231,7 +236,9 @@
         "kind": "technique",
         "depends_on": [],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "mann-whitney-normal"
+        ],
         "given": ""
       }
     ],
@@ -265,20 +272,27 @@
           "a"
         ],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "poisson"
+        ],
         "given": "$F \\sim \\mathrm{Bin}(300, 0.002)$."
       },
       {
         "label": "c",
         "marks": 3,
         "topic": "DATA.random_variables",
+        "secondary_topics": [
+          "DATA.discrete"
+        ],
         "skills": [],
         "kind": "problem",
         "depends_on": [
           "b"
         ],
         "challenging": false,
-        "relationships": [],
+        "relationships": [
+          "poisson"
+        ],
         "given": "Using the Poisson(0·6) approximation, $\\mathrm{P}(F\\ge 4)\\approx 1-1.816e^{-0.6}\\approx 0.00336$."
       },
       {

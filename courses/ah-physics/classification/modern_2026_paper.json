@@ -75,7 +75,8 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
-     "ω=dθ/dt"
+     "ω=dθ/dt",
+     "ω=2πf"
     ],
     "depends_on": [
      "a.i"
@@ -586,7 +587,9 @@
     "topic": "QW.shm",
     "skills": [],
     "kind": "graph",
-    "relationships": [],
+    "relationships": [
+     "Ep=½mω²y²"
+    ],
     "depends_on": [
      "b.i"
     ],
@@ -871,7 +874,8 @@
     ],
     "kind": "experimental",
     "relationships": [
-     "uncertainty-product"
+     "uncertainty-product",
+     "percentage-uncertainty"
     ],
     "depends_on": [
      "a.i"
@@ -884,8 +888,7 @@
     "marks": 1,
     "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.experimental",
-     "SKILLS.uncertainty"
+     "SKILLS.experimental"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -1132,7 +1135,9 @@
      "SKILLS.experimental"
     ],
     "kind": "open",
-    "relationships": [],
+    "relationships": [
+     "XC=1/2πfC"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true

@@ -27,7 +27,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SKILLS.critique",
+    "topic": "INF.sampling",
     "skills": [
      "SKILLS.critique"
     ],
@@ -35,10 +35,7 @@
     "depends_on": [],
     "challenging": false,
     "relationships": [],
-    "given": "",
-    "secondary_topics": [
-     "INF.sampling"
-    ]
+    "given": ""
    },
    {
     "label": "b",
@@ -101,7 +98,11 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "regression-coefficients",
+     "sum-of-squared-residuals",
+     "slope-test"
+    ],
     "given": "",
     "secondary_topics": [
      "INF.regression"
@@ -272,7 +273,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "mann-whitney-normal"
+    ],
     "given": ""
    }
   ],

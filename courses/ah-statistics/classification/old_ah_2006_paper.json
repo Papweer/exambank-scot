@@ -122,7 +122,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "chi-squared-statistic"
+    ],
     "given": ""
    }
   ],
@@ -288,7 +290,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "slope-test"
+    ],
     "given": ""
    },
    {
@@ -299,7 +303,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "prediction-interval"
+    ],
     "given": ""
    },
    {

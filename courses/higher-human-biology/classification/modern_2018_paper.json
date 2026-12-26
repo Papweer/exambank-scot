@@ -230,7 +230,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -281,7 +281,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "calculation",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -842,7 +842,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "PHYS.cvd",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

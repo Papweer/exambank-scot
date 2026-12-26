@@ -244,9 +244,7 @@
     "label": "q",
     "marks": 1,
     "topic": "OFF.gene_technology",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
