@@ -986,7 +986,7 @@
    {
     "label": "a.i",
     "marks": 3,
-    "topic": "ELEC.ohms_law",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -999,7 +999,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "ELEC.ohms_law",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1216,7 +1216,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "WAVES.parameters",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

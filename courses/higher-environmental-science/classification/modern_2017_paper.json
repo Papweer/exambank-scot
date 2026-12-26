@@ -162,7 +162,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "SUSTAIN.assessment",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -186,9 +186,8 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "SKILLS.decision",
+    "topic": "SUSTAIN.waste",
     "skills": [
-     "SKILLS.decision",
      "SKILLS.data"
     ],
     "kind": "explanation",
@@ -659,7 +658,10 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "SUSTAIN.energy",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "SUSTAIN.energy"
+    ],
     "skills": [
      "SKILLS.data"
     ],

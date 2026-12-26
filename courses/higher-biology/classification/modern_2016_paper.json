@@ -682,7 +682,10 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "SUS.photosynthesis"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -996,7 +999,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "MET.metabolic_rate",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],

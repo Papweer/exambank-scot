@@ -1460,7 +1460,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "ODU.collisions",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1475,8 +1475,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ODU.collisions",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [

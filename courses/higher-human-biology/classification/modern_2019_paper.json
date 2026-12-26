@@ -778,7 +778,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1085,7 +1085,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1098,7 +1098,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

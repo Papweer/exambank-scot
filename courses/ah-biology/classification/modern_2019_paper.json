@@ -403,7 +403,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.field_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -608,7 +608,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

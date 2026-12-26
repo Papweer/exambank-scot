@@ -928,7 +928,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "DNA.structure",
     "skills": [
      "SKILLS.data"
     ],
@@ -1269,7 +1269,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "MET.conformers",
     "skills": [
      "SKILLS.data"
     ],

@@ -315,8 +315,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.energy",
+    "topic": "SKILLS.apparatus",
     "skills": [
+     "SKILLS.apparatus",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
@@ -661,7 +662,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "NC.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -795,7 +796,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "CCS.rates",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -818,7 +819,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CCS.atoms",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

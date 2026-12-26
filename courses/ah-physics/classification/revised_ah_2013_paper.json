@@ -271,8 +271,10 @@
    {
     "label": "f",
     "marks": 2,
-    "topic": "ROT.stellar_physics",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

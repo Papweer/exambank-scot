@@ -412,7 +412,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.distribution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -459,7 +459,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -524,7 +524,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.food_production",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1025,7 +1025,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "MULTI.blood",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1038,7 +1038,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "MULTI.blood",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1051,7 +1051,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "MULTI.blood",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

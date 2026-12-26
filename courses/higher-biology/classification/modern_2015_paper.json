@@ -118,7 +118,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.structure",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -663,7 +663,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1150,7 +1150,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "DNA.differentiation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

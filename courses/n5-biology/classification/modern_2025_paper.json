@@ -523,7 +523,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -703,7 +703,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELL.proteins",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -745,7 +745,7 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "CELL.proteins",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -1073,7 +1073,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "MULTI.plant_transport",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -1089,7 +1089,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "MULTI.plant_transport",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],

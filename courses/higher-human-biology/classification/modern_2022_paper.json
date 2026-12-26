@@ -517,7 +517,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NEURO.specific",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -730,7 +730,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "CELLS.mutations",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1307,7 +1307,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "NEURO.neurons",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1515,7 +1515,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "NEURO.immunisation",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1583,7 +1583,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "NEURO.specific",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

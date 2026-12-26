@@ -291,8 +291,10 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "ROT.general_relativity",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [
@@ -438,8 +440,10 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "QW.particles_from_space",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

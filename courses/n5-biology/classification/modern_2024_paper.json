@@ -172,7 +172,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELL.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -667,7 +667,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CELL.transport",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1241,7 +1241,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "LIFE.distribution",
     "skills": [
      "SKILLS.design"
     ],
@@ -1292,7 +1292,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "LIFE.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

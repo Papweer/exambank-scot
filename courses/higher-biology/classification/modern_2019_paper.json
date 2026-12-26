@@ -890,7 +890,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "DNA.genome",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -916,7 +916,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "DNA.genome",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -987,7 +987,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "MET.genetic_control",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1130,7 +1130,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "MET.culture",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1316,7 +1316,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "DNA.mutations",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1504,7 +1504,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

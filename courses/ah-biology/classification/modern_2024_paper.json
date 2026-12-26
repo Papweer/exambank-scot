@@ -141,7 +141,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.membranes",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -515,7 +515,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "ORG.behaviour",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -590,7 +590,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -641,7 +641,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "CELLS.membranes",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1019,7 +1019,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "ORG.sexual_reproduction",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1203,7 +1203,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

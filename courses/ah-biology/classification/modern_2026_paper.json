@@ -985,7 +985,10 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "INV.principles",
+    "topic": "ORG.field_techniques",
+    "secondary_topics": [
+     "INV.principles"
+    ],
     "skills": [],
     "kind": "explanation",
     "relationships": [],

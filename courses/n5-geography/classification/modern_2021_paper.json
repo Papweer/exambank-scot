@@ -218,7 +218,7 @@
    {
     "label": "a",
     "marks": 5,
-    "topic": "HUM.urban",
+    "topic": "SKILLS.map",
     "skills": [
      "SKILLS.map"
     ],
@@ -314,7 +314,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.climate",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -346,7 +346,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.natural_regions",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -381,7 +381,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.hazards",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -448,7 +448,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.tourism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -483,7 +483,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.health",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

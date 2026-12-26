@@ -798,8 +798,10 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "QW.waves",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [
      "W=mg"

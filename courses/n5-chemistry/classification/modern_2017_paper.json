@@ -833,7 +833,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -846,7 +846,10 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "NC.carbon_chemistry"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1072,7 +1075,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "NC.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1108,9 +1111,17 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "CCS.ph",
+    "topic": "SKILLS.experimental",
+    "secondary_topics": [
+     "CCS.rates",
+     "CCS.neutralisation",
+     "CCS.moles",
+     "CCS.titration",
+     "CCS.ph"
+    ],
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.experimental",
+     "SKILLS.techniques"
     ],
     "kind": "open",
     "relationships": [],

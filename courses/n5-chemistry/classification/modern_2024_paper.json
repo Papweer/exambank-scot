@@ -368,7 +368,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.energy",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -833,7 +833,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NC.alcohols",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1095,7 +1095,10 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "CCS.titration",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "CCS.titration"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1255,7 +1258,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "NC.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1268,7 +1271,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NC.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

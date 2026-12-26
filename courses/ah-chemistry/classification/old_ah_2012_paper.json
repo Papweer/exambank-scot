@@ -1078,7 +1078,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "RES.volumetric",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1114,7 +1114,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "RES.preparative",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],

@@ -587,7 +587,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -600,7 +600,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -613,7 +613,7 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

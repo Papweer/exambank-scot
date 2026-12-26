@@ -347,7 +347,7 @@
    {
     "label": "b.iv",
     "marks": 2,
-    "topic": "EARTH.geosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -687,7 +687,7 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "EARTH.biosphere",
+    "topic": "SKILLS.method",
     "skills": [
      "SKILLS.method"
     ],

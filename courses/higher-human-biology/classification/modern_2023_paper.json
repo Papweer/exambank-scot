@@ -165,7 +165,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -1467,7 +1467,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "NEURO.memory",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

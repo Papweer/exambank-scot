@@ -687,7 +687,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -746,9 +746,9 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "CCS.rates",
+    "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -880,7 +880,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "NC.energy",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -981,7 +981,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "NC.alkanes",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

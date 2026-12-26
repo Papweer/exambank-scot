@@ -528,7 +528,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "CELL.transport",
     "skills": [
      "SKILLS.design"
     ],
@@ -891,7 +891,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "LIFE.distribution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

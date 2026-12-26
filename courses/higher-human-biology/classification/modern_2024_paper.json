@@ -1202,7 +1202,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "PHYS.heart",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1268,7 +1268,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

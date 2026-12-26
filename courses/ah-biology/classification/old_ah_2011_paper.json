@@ -574,10 +574,8 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.parasitism",
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -611,10 +609,8 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.parasitism",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -624,10 +620,8 @@
    {
     "label": "d.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.parasitism",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

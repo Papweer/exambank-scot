@@ -776,7 +776,7 @@
    {
     "label": "d.iii",
     "marks": 1,
-    "topic": "CIS.cells",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -999,7 +999,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1138,7 +1138,7 @@
    {
     "label": "f",
     "marks": 1,
-    "topic": "CCS.formulae",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

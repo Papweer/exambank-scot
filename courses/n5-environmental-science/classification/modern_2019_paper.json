@@ -777,7 +777,7 @@
    {
     "label": "c.vi",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -801,7 +801,10 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "SUSTAIN.intro",
+    "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "LIVING.human"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"

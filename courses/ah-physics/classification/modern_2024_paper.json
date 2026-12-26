@@ -188,8 +188,10 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "ROT.rotational_dynamics",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -453,8 +455,10 @@
    {
     "label": "c.i",
     "marks": 3,
-    "topic": "QW.quantum",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -901,8 +905,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "EM.magnetism",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

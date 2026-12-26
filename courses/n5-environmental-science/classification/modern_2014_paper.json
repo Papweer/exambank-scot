@@ -73,7 +73,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "SKILLS.method",
     "skills": [
      "SKILLS.method"
     ],
@@ -421,7 +421,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "SUSTAIN.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -488,7 +488,10 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "LIVING.human"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -501,7 +504,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

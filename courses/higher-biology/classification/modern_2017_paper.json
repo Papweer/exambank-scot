@@ -705,7 +705,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -718,7 +718,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1179,7 +1179,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "MET.genetic_control",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

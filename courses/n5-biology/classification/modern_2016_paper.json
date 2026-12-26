@@ -136,7 +136,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.photosynthesis",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -201,7 +201,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MULTI.hormones",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -737,7 +737,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "MULTI.plant_transport",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],

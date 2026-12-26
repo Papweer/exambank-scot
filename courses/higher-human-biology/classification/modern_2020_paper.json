@@ -333,7 +333,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "PHYS.glucose"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -627,7 +630,7 @@
    {
     "label": "a.v",
     "marks": 1,
-    "topic": "PHYS.cvd",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -761,8 +764,10 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CELLS.pathways",
-    "skills": [],
+    "topic": "SKILLS.design",
+    "skills": [
+     "SKILLS.design"
+    ],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],
@@ -858,7 +863,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "NEURO.trials",
     "skills": [
      "SKILLS.design"
     ],
@@ -1155,7 +1160,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "PHYS.heart",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

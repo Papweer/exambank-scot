@@ -176,7 +176,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.signalling",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -569,7 +569,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -653,7 +653,10 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "CELLS.lab_techniques"
+    ],
     "skills": [
      "SKILLS.data"
     ],

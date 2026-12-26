@@ -202,7 +202,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -893,7 +893,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "CELLS.pathways",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -932,7 +932,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "PHYS.glucose",
     "skills": [
      "SKILLS.data"
     ],
@@ -1519,8 +1519,10 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "NEURO.immunisation",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

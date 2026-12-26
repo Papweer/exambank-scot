@@ -92,7 +92,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -287,7 +287,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.distribution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -940,7 +940,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "LIFE.distribution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -953,7 +953,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "LIFE.ecosystems",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

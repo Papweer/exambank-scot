@@ -837,7 +837,7 @@
    {
     "label": "a.i",
     "marks": 3,
-    "topic": "ELEC.ohms_law",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -861,7 +861,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "ELEC.ohms_law",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -876,7 +876,7 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "ELEC.ohms_law",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

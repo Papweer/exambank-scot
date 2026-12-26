@@ -56,7 +56,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "LIVING.investigating",
+    "topic": "SKILLS.method",
     "skills": [
      "SKILLS.method"
     ],
@@ -167,7 +167,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "LIVING.investigating",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -248,7 +248,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SUSTAIN.waste",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -714,7 +714,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "EARTH.hydrosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

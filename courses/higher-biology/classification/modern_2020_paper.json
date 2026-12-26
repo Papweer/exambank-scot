@@ -357,7 +357,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.culture",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -424,7 +424,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1161,7 +1161,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],

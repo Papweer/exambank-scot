@@ -104,7 +104,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MATTER.heat_capacity",
+    "topic": "SKILLS.experimental",
+    "secondary_topics": [
+     "MATTER.heat_capacity"
+    ],
     "skills": [
      "SKILLS.experimental"
     ],
@@ -670,7 +673,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "WAVES.parameters",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -771,7 +774,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "RAD.half_life",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

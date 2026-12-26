@@ -762,7 +762,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "CIS.fertilisers",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -995,7 +995,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1112,7 +1112,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "NC.energy",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1125,7 +1125,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1314,9 +1314,8 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CCS.titration",
+    "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.techniques",
      "SKILLS.experimental"
     ],
     "kind": "experimental",

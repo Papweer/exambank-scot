@@ -660,7 +660,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "CCS.rates",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -972,7 +972,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "CCS.titration",
+    "topic": "SKILLS.techniques",
     "skills": [
      "SKILLS.techniques"
     ],
@@ -1084,7 +1084,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "CIS.extraction",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

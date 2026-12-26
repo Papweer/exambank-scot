@@ -1419,7 +1419,11 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "PW.photoelectric",
+    "topic": "SKILLS.experimental",
+    "secondary_topics": [
+     "PW.photoelectric",
+     "ELEC.semiconductors"
+    ],
     "skills": [
      "SKILLS.experimental"
     ],

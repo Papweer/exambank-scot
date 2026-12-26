@@ -247,7 +247,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -379,7 +379,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.food_supply",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -600,7 +600,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "DNA.expression",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1010,7 +1010,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "MET.culture",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

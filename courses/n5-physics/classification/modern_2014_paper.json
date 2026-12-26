@@ -516,7 +516,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "ELEC.circuits",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -609,7 +609,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "MATTER.heat_capacity",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

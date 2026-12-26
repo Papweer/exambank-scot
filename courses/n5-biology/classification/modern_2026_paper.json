@@ -266,7 +266,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MULTI.plant_transport",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -615,7 +615,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELL.transport",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -693,7 +693,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CELL.dna",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1056,7 +1056,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "MULTI.hormones",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1412,7 +1412,10 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "LIFE.photosynthesis",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "LIFE.photosynthesis"
+    ],
     "skills": [
      "SKILLS.data"
     ],

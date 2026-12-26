@@ -455,8 +455,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "INORG.spectra",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

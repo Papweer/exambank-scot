@@ -203,8 +203,10 @@
    {
     "label": "b",
     "marks": 3,
-    "topic": "ROT.gravitation",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "calculation",
     "relationships": [],
     "depends_on": [],
@@ -319,8 +321,10 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "QW.quantum",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -710,7 +714,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "QW.interference",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -762,7 +766,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "QW.polarisation",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

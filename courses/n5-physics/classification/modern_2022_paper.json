@@ -712,7 +712,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "DYN.projectiles",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1132,7 +1132,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "MATTER.gas_laws",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1308,7 +1308,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "WAVES.em_spectrum",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

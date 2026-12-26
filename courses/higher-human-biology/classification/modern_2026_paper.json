@@ -315,7 +315,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PHYS.glucose",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -873,7 +873,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "CELLS.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -886,7 +886,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1151,7 +1151,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "PHYS.gametes",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1507,7 +1507,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "NEURO.neurons",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

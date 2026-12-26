@@ -709,7 +709,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "SKILLS.data",
+    "topic": "SUS.photosynthesis",
     "skills": [
      "SKILLS.data"
     ],
@@ -1262,11 +1262,8 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SKILLS.design",
-    "skills": [
-     "SKILLS.design",
-     "SKILLS.data"
-    ],
+    "topic": "MET.pathways",
+    "skills": [],
     "kind": "experimental",
     "relationships": [],
     "depends_on": [],

@@ -343,8 +343,10 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "ROT.stellar_physics",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -649,9 +651,8 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "QW.interference",
+    "topic": "SKILLS.uncertainty",
     "skills": [
-     "SKILLS.experimental",
      "SKILLS.uncertainty"
     ],
     "kind": "experimental",

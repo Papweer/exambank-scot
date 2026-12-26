@@ -307,9 +307,8 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "PW.inverse_square",
+    "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.uncertainty",
      "SKILLS.experimental"
     ],
     "kind": "experimental",
@@ -1483,8 +1482,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ODU.forces",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [

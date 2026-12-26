@@ -113,7 +113,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CCS.covalent",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -623,7 +623,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "CCS.rates",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -652,7 +652,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CCS.rates",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -841,7 +841,10 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "CCS.neutralisation",
+    "topic": "SKILLS.experimental",
+    "secondary_topics": [
+     "CCS.neutralisation"
+    ],
     "skills": [
      "SKILLS.experimental"
     ],
@@ -913,7 +916,7 @@
    {
     "label": "b.iv",
     "marks": 2,
-    "topic": "NC.energy",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],
@@ -1055,9 +1058,9 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "CCS.salts",
+    "topic": "SKILLS.techniques",
     "skills": [
-     "SKILLS.experimental"
+     "SKILLS.techniques"
     ],
     "kind": "experimental",
     "relationships": [],

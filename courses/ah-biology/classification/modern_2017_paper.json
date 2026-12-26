@@ -273,7 +273,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -833,7 +833,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "ORG.field_techniques",
+    "topic": "INV.experimentation",
     "skills": [],
     "kind": "recall",
     "relationships": [],

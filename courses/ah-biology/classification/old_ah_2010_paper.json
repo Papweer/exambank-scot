@@ -576,10 +576,8 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "CELLS.cell_division",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -589,10 +587,8 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "CELLS.cell_division",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -1180,7 +1176,7 @@
    {
     "label": "b.iv",
     "marks": 2,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

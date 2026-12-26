@@ -537,7 +537,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ORG.parasitism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -582,7 +582,7 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "CELLS.membranes",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -729,7 +729,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.signalling",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

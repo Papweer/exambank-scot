@@ -136,7 +136,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELL.respiration",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -734,7 +734,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "CELL.respiration",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -942,7 +942,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "MULTI.plant_transport",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1226,7 +1226,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "LIFE.evolution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1367,7 +1367,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "LIFE.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

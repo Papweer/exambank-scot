@@ -908,10 +908,8 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "DNA.evolution",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [

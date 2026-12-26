@@ -31,7 +31,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.carbon_chemistry",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -225,7 +225,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "NC.alkanes",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental",
      "SKILLS.data"
@@ -1050,7 +1050,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "CCS.titration",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

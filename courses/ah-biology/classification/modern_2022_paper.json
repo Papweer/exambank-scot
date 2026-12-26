@@ -579,7 +579,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -866,7 +866,11 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "CELLS.lab_techniques",
+    "topic": "INV.experimentation",
+    "secondary_topics": [
+     "CELLS.lab_techniques",
+     "INV.principles"
+    ],
     "skills": [],
     "kind": "experimental",
     "relationships": [],

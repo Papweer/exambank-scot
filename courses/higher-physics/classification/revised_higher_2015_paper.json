@@ -380,8 +380,10 @@
    {
     "label": "a.i.A",
     "marks": 1,
-    "topic": "ODU.gravitation",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "graph",
     "relationships": [],
     "depends_on": [],
@@ -1136,7 +1138,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "PW.charged_particles",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],

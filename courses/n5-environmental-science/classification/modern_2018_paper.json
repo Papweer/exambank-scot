@@ -135,7 +135,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -251,7 +251,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -279,7 +279,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "SUSTAIN.energy",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -724,7 +724,7 @@
    {
     "label": "d.ii",
     "marks": 2,
-    "topic": "EARTH.biosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -751,7 +751,10 @@
    {
     "label": "e",
     "marks": 4,
-    "topic": "SUSTAIN.energy",
+    "topic": "SKILLS.decision",
+    "secondary_topics": [
+     "SUSTAIN.energy"
+    ],
     "skills": [
      "SKILLS.decision",
      "SKILLS.data"

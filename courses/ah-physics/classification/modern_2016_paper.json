@@ -878,7 +878,7 @@
    {
     "label": "a.i",
     "marks": 3,
-    "topic": "EM.electric_fields",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -945,7 +945,7 @@
    {
     "label": "b.i",
     "marks": 3,
-    "topic": "ROT.rotational_dynamics",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

@@ -72,7 +72,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.metabolic_rate",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -189,7 +189,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.photosynthesis",
+    "topic": "SKILLS.design",
     "skills": [
      "SKILLS.design"
     ],
@@ -943,7 +943,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "SUS.food_supply",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

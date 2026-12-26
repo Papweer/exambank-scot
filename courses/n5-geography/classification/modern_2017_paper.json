@@ -150,7 +150,10 @@
    {
     "label": "q",
     "marks": 5,
-    "topic": "HUM.urban",
+    "topic": "SKILLS.map",
+    "secondary_topics": [
+     "HUM.urban"
+    ],
     "skills": [
      "SKILLS.map"
     ],
@@ -215,7 +218,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.climate",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -311,7 +314,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.trade",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -343,7 +346,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.tourism",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

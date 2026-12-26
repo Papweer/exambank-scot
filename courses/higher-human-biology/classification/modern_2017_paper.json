@@ -975,7 +975,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "NEURO.trials",
     "skills": [
      "SKILLS.design"
     ],
@@ -1128,7 +1128,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "PHYS.heart",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

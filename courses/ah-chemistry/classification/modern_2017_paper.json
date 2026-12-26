@@ -553,7 +553,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "RES.volumetric",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1002,7 +1002,7 @@
    {
     "label": "b.iii.A",
     "marks": 1,
-    "topic": "RES.gravimetric",
+    "topic": "SKILLS.apparatus",
     "skills": [
      "SKILLS.apparatus"
     ],

@@ -113,7 +113,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "CELLS.signalling",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -528,10 +528,8 @@
    {
     "label": "c.iii",
     "marks": 1,
-    "topic": "SKILLS.data",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "ORG.behaviour",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

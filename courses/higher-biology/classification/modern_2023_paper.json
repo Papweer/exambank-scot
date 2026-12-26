@@ -138,7 +138,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -455,7 +455,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.crop_protection",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -729,7 +729,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "MET.culture",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -817,7 +817,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "DNA.genomics",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1443,7 +1443,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "SUS.food_supply",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1541,7 +1541,7 @@
    {
     "label": "b.iii",
     "marks": 1,
-    "topic": "SKILLS.design",
+    "topic": "SUS.breeding",
     "skills": [
      "SKILLS.design"
     ],

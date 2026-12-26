@@ -176,7 +176,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "MET.respiration",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -498,7 +498,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "SUS.social",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1328,7 +1328,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "SUS.breeding",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1354,7 +1354,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "SUS.breeding",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

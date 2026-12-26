@@ -1173,9 +1173,13 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "PW.interference",
+    "topic": "SKILLS.uncertainty",
+    "secondary_topics": [
+     "PW.interference"
+    ],
     "skills": [
-     "SKILLS.uncertainty"
+     "SKILLS.uncertainty",
+     "SKILLS.experimental"
     ],
     "kind": "explanation",
     "relationships": [],

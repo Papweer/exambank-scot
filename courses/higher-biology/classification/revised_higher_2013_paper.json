@@ -960,7 +960,10 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "DNA.mutations",
+    "topic": "SKILLS.data",
+    "secondary_topics": [
+     "DNA.evolution"
+    ],
     "skills": [
      "SKILLS.data"
     ],
@@ -1037,7 +1040,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "DNA.genomics",
     "skills": [
      "SKILLS.data"
     ],
@@ -1050,7 +1053,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.data",
+    "topic": "DNA.genomics",
     "skills": [
      "SKILLS.data"
     ],

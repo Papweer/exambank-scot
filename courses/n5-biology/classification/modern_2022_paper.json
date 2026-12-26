@@ -383,7 +383,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "LIFE.distribution",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1183,7 +1183,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "MULTI.blood",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1212,7 +1212,7 @@
    {
     "label": "d",
     "marks": 1,
-    "topic": "MULTI.blood",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1334,7 +1334,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "LIFE.ecosystems",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

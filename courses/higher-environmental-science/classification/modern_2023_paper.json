@@ -48,10 +48,9 @@
    {
     "label": "a.iv",
     "marks": 1,
-    "topic": "SKILLS.method",
+    "topic": "LIVING.investigating",
     "skills": [
-     "SKILLS.method",
-     "SKILLS.data"
+     "SKILLS.method"
     ],
     "kind": "experimental",
     "relationships": [],
@@ -489,10 +488,8 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "SKILLS.method",
-    "skills": [
-     "SKILLS.method"
-    ],
+    "topic": "EARTH.biosphere",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [
@@ -576,7 +573,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "EARTH.biosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -589,7 +586,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "EARTH.biosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -629,7 +626,7 @@
    {
     "label": "b.iii",
     "marks": 2,
-    "topic": "EARTH.biosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

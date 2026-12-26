@@ -141,8 +141,10 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "ODU.forces",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],
@@ -827,8 +829,10 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "ODU.universe",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

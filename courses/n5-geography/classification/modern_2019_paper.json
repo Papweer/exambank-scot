@@ -308,7 +308,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.climate",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -340,7 +340,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.natural_regions",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -375,7 +375,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.hazards",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -407,7 +407,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.trade",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -477,7 +477,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "GLO.health",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

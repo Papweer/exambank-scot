@@ -57,7 +57,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -86,7 +86,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "LIVING.interdependence",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -254,7 +254,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "LIVING.investigating",
+    "topic": "SKILLS.method",
     "skills": [
      "SKILLS.method"
     ],
@@ -425,7 +425,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SUSTAIN.water",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -714,7 +714,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "EARTH.atmosphere",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
