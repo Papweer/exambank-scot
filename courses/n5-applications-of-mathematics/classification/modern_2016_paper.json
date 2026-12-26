@@ -8,7 +8,7 @@
     "marks": 3,
     "topic": "FIN.best_deal",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -50,7 +50,7 @@
     "marks": 2,
     "topic": "MEAS.time",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -71,7 +71,7 @@
     "marks": 3,
     "topic": "FIN.budget",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -103,7 +103,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -261,7 +261,7 @@
     "marks": 3,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -284,7 +284,7 @@
     "marks": 2,
     "topic": "MEAS.time",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -460,7 +460,7 @@
     "marks": 3,
     "topic": "NUM.speed",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -564,7 +564,7 @@
     "marks": 7,
     "topic": "GEO.composite_solid",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [
      "volume-of-cylinder",
      "volume-of-cone"

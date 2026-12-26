@@ -29,7 +29,7 @@
     "marks": 3,
     "topic": "FIN.budget",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -215,7 +215,7 @@
     "marks": 3,
     "topic": "MEAS.time",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -270,7 +270,7 @@
     "marks": 3,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [
      "circumference-of-circle"
     ],
@@ -371,7 +371,7 @@
     "marks": 3,
     "topic": "GEO.gradient",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [
      "gradient"
     ],
@@ -481,7 +481,7 @@
     "marks": 2,
     "topic": "NUM.fractions",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -492,7 +492,7 @@
     "marks": 2,
     "topic": "NUM.speed",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -513,7 +513,7 @@
     "marks": 3,
     "topic": "NUM.proportion",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -672,7 +672,7 @@
     "marks": 2,
     "topic": "MEAS.precedence",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -696,7 +696,7 @@
     "marks": 3,
     "topic": "MEAS.time",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -775,7 +775,7 @@
     "marks": 2,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -786,7 +786,7 @@
     "marks": 2,
     "topic": "MEAS.quantity",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -799,7 +799,7 @@
     "marks": 4,
     "topic": "GEO.composite_solid",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [
      "volume-of-prism"
     ],

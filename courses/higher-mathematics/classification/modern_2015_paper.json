@@ -539,7 +539,7 @@
     "marks": 7,
     "topic": "CALC.areas",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -721,7 +721,7 @@
     "marks": 8,
     "topic": "CALC.diff_applications",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",

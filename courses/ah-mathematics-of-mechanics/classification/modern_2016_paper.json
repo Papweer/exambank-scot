@@ -128,7 +128,7 @@
     "marks": 2,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -162,7 +162,7 @@
     "marks": 4,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -260,7 +260,7 @@
     "marks": 2,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -273,7 +273,7 @@
     "marks": 2,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -320,7 +320,7 @@
     "marks": 3,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -342,7 +342,7 @@
     "marks": 4,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -378,7 +378,7 @@
     "marks": 3,
     "topic": "TECH.applications",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [
      "∫eᵃˣdx"
     ],

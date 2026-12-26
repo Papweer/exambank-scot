@@ -29,7 +29,7 @@
     "marks": 3,
     "topic": "MEAS.tolerance",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -97,7 +97,7 @@
     "marks": 3,
     "topic": "FIN.budget",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -120,7 +120,7 @@
     "marks": 4,
     "topic": "NUM.speed",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -231,7 +231,7 @@
     "marks": 5,
     "topic": "FIN.currency",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -428,7 +428,7 @@
     "marks": 6,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [
      "area-of-circle"
     ],
@@ -464,7 +464,7 @@
     "marks": 5,
     "topic": "NUM.speed",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -475,7 +475,7 @@
     "marks": 4,
     "topic": "MEAS.time",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -496,7 +496,7 @@
     "marks": 9,
     "topic": "MEAS.quantity",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -507,7 +507,7 @@
     "marks": 3,
     "topic": "FIN.best_deal",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

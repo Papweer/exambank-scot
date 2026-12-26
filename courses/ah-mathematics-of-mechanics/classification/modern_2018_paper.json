@@ -8,7 +8,7 @@
     "marks": 5,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -234,7 +234,7 @@
     "marks": 3,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -341,7 +341,7 @@
     "marks": 4,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -352,7 +352,7 @@
     "marks": 4,
     "topic": "FEM.energy",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -396,7 +396,7 @@
     "marks": 5,
     "topic": "FEM.energy",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -428,7 +428,7 @@
     "marks": 1,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -473,7 +473,7 @@
     "marks": 5,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -496,7 +496,7 @@
     "marks": 5,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

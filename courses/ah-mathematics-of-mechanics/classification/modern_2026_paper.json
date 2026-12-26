@@ -371,7 +371,7 @@
     "marks": 4,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -382,7 +382,7 @@
     "marks": 3,
     "topic": "FEM.friction",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -627,7 +627,7 @@
     "marks": 2,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -643,7 +643,7 @@
     "marks": 1,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

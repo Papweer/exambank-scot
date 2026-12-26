@@ -136,7 +136,7 @@
     "marks": 4,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -223,7 +223,7 @@
     "marks": 2,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -234,7 +234,7 @@
     "marks": 1,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -245,7 +245,7 @@
     "marks": 2,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -353,7 +353,7 @@
     "marks": 3,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "context",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a"
@@ -479,7 +479,7 @@
     "marks": 5,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "context",
+    "kind": "problem",
     "relationships": [
      "∫(1/x)dx"
     ],
