@@ -1,9 +1,9 @@
 # National 5 Geography: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the geography
-family's (`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course is classified.
-The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the geography family's
+(`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test, and a question's unit is the content unit with most of its marks. The
@@ -75,10 +75,3 @@ numbered straight through each paper.
 ### SKILLS — Geographical skills
 - `SKILLS.map` — Ordnance Survey map skills
 - `SKILLS.data` — Graphs and tables
-
-## Challenging — in National 5 Geography
-The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was: "few
-candidates", "many candidates struggled", "candidates found this question challenging", "a significant number of
-candidates did not attempt", or a type the reports call weakly answered in that year; otherwise `false`. A part whose
-year has no report is judged from the reports of its type in other years only where they agree, year after year (the
-map evidence and the "advantages and disadvantages of the map area" types are the ones the reports name most often).

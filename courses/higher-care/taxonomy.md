@@ -1,7 +1,7 @@
 # Higher Care: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and which parts are challenging. The fields themselves
-are defined for every course in `shared/classification/fields.md`, and the kinds of task are the social family's
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the social family's
 (`shared/classification/kinds/social.md`); `docs/courses/classification.md` says how a course is classified. The course
 has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
@@ -27,14 +27,3 @@ codes, so a part's skills are always empty.
 - `VALUES.role` — Role and conduct of carers
 - `VALUES.legislation` — Care legislation
 - `VALUES.standards` — Health and Social Care Standards
-
-## Challenging — in Higher Care
-Most candidates manage: describing a named theory's features (Rogers' core conditions, Worden's tasks, Parkes' phases), human
-development in general terms, nature or nurture linked to a case study, the stages of care planning described.
-
-Only some or a few manage, year after year (2022–2026 reports):
-- applying a theory to the person in the case study, against describing it;
-- a sociological theory used to explain what the question names, difference and similarity between two theories;
-- how the government or society acts on life chances;
-- two pieces of legislation named and used, what a named Act gives a service user;
-- a question's care term in its professional sense (supervision, accountability), evaluation with a reason given for each point.

@@ -1,10 +1,10 @@
 # Advanced Higher Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
-(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
-codes exactly. The topics follow the key areas of the course specification (valid from 2026–27); the course has no
-relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the sciences' (`shared/classification/kinds/sciences.md`);
+`docs/courses/classification.md` says how a course is classified. Use the codes exactly. The topics follow the key areas
+of the course specification (valid from 2026–27); the course has no relationships sheet, so no relationships are asked
+for.
 
 ## Topics
 A part's topic is the content its marks test (`CELLS`, `ORG`, `INV`); its skills are the `SKILLS` topics it also tests,
@@ -73,23 +73,3 @@ microscopy, haemocytometers, the eye's photoreceptors, GLUT4, retinoblastoma pro
 Hardy-Weinberg, the Red Queen hypothesis, X inactivation, leks, retroviruses, the extended phenotype, the herd immunity
 threshold, randomised block designs, placebos, in vivo and in vitro studies. A context the paper explains is on the
 course when the answer needs only course content and the question's information.
-
-## Challenging — in Advanced Higher Biology
-A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
-courses/ah-biology/reports/; part by part) define "most" as over 70%, "many" 50–69%, "some" 25–49%, "a few" under 25%;
-the item statistics measure Section 1 and, from 2022, Section 2. Most challenging parts are standard tasks; the
-data-handling and experimental questions are often challenging too.
-
-Challenging (`true`), typically:
-- Experimental design and evaluation in a research context: confounding variables named precisely, why a feature of a
-  study was used, a valid conclusion with its limits, statistics read correctly (overlapping error bars, significance).
-- Extended responses whose full marks need many precise points, and precise terms (allosteric site and modulator,
-  co-operativity, transducin, phosphodiesterase, cyclin-CDK, chiasmata, fundamental and realised niche, extended
-  phenotype, antigenic variation, latency).
-- Explanations linking several ideas: how phosphorylation changes activity, why a receptor gives a tissue-specific
-  response, how a parasite's behaviour change increases transmission, why sexual reproduction persists.
-- Calculations beyond a simple percentage: Hardy-Weinberg, fitness, dilutions and haemocytometer counts.
-
-Not challenging (`false`), typically: recall of the main structures and processes in their usual words, reading a
-value from a graph or table, a simple mean or percentage, mark and recapture with its formula, naming techniques, the
-definitions of Investigative biology's terms.

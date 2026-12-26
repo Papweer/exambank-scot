@@ -1,10 +1,10 @@
 # Higher Human Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
-(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
-codes exactly. The topics follow the key areas of the course specification (valid from 2026–27); the course has no
-relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the sciences' (`shared/classification/kinds/sciences.md`);
+`docs/courses/classification.md` says how a course is classified. Use the codes exactly. The topics follow the key areas
+of the course specification (valid from 2026–27); the course has no relationships sheet, so no relationships are asked
+for.
 
 ## Topics
 A part's topic is the content its marks test (`CELLS`, `PHYS`, `NEURO`); its skills are the `SKILLS` topics it also
@@ -77,22 +77,3 @@ pharmacogenetics, lactate metabolism and muscle fibres, ICSI and PGD, karyotypes
 cholesterol and statins, the glucose tolerance test, BMI, the working memory model, recreational drugs, herd
 immunity, clinical trials. A context the paper explains is on the course when the answer needs only course content
 and the question's information.
-
-## Challenging — in Higher Human Biology
-A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
-courses/higher-human-biology/reports/; part by part) define "most" as over 70%, "many" 50–69%, "some" 25–49%, "a few"
-under 25%; the item statistics measure Paper 1 and, from 2022, Paper 2. Most challenging parts are standard tasks.
-
-Challenging (`true`), typically:
-- Experimental design and evaluation, and conclusions that must use all the data.
-- Extended responses whose full marks need many precise points, and the precise terms the marks need (the luteal
-  phase's hormones and their targets; prothrombin and fibrinogen; LDL receptors and negative feedback; summation and
-  filtering at synapses; agonist and antagonist; clonal selection; splice-site).
-- Explanations linking several ideas: negative feedback between the ovary's and the pituitary's hormones, how a drug
-  changes neurotransmission, why insulin resistance raises blood glucose, why herd immunity protects the
-  unvaccinated.
-- Calculations beyond a simple percentage: percentage change from a graph, a probability from a pedigree.
-
-Not challenging (`false`), typically: recall of the main structures and processes in their usual words, reading a
-value from a graph or table, a simple average or percentage, cardiac output from its formula, naming the parts of a
-neuron or the stages of a process, the main features of vaccination.

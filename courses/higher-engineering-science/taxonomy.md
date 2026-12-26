@@ -1,9 +1,9 @@
 # Higher Engineering Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the technologies' (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the technologies'
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 The units are the course specification's areas: the systems approach, energy and efficiency, engineering roles and
@@ -68,25 +68,3 @@ Electrical and electronic: `V=IR`, `Rs=R1+R2`, `ΣI=0` (Kirchhoff's first law), 
 Transistors: `hFE=Ic/Ib`
 Operational amplifiers: `Av=Vo/Vi` (gain), `inverting` (Vo/Vi = −Rf/Ri), `non-inverting` (Vo/Vi = 1 + Rf/Ri), `comparator` (Vo saturates by Vi against Vref), `difference` (Vo = (V2 − V1) Rf/Ri), `summing` (Vo = −Rf(V1/R1 + V2/R2 + …))
 Methods: `duty-cycle` (a mark-space ratio or a duty cycle)
-
-## Challenging — in Higher Engineering Science
-Most candidates manage: gear ratios and output speeds, efficiency of a system, energy audits, a straightforward
-stress or strain, a truth table from a specification, a logic diagram of a given form, the social or environmental
-impact of a named system, a transistor's gain.
-
-Only some or a few manage, year after year (2023–2025 reports); many leave such parts blank:
-- describing the operation of a pneumatic circuit in the course's terms, and describing its faults with their
-  corrections; a valve's function;
-- how a MOSFET operates in a given circuit: the voltage across the load, then the drain–source current; threshold
-  voltage; its advantage over a bipolar transistor;
-- rearranging V1/V2 = R1/R2 to find a resistor; the range of values for a switching condition;
-- describing a circuit's stages together; what changes when an input rises; an adaptation to change a switching point;
-- op-amps: gain from a graph's peaks and troughs, saturation and clipping named as the cause;
-- the direction of a reaction, using trigonometry, and the magnitude and direction of a reaction taken together;
-- nodal analysis: writing a node's equations for the vertical and horizontal forces; simultaneous equations carried
-  through to a member's force;
-- what a program's switching of a pin does; a Boolean equation completed;
-- a discipline's skills, specifically: a mechanical, structural or environmental engineer's on a named project;
-- factor of safety explained; the properties of a material read from a stress–strain graph;
-- intermediate values rounded in a chain of calculation so that the final answer is wrong;
-- an area, a wall thickness or a section found by working backwards from a stress.

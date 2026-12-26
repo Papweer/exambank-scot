@@ -1,9 +1,9 @@
 # National 5 Design and Manufacture: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
-family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DES`, `WSM`, `COM`, `IMP`), and a question's unit is the content unit
@@ -164,86 +164,3 @@ for the wood lathe; a vacuum-forming pattern, die casting's benefits, injection 
 CAM methods for cutting plywood, CNC and CADCAM; standard components and flat-pack products; mass production's
 benefits; a product's environmental impact, a long lifespan and sustainably sourced wood. A part on one of these is
 on the course.
-
-## Challenging — in National 5 Design and Manufacture
-Most of the parts the reports find challenging are standard: workshop processes and tools that must be named or
-described exactly, the commercial processes candidates seem not to have met, the course's terms, and answers that must
-keep to what the question asks. The reports (Qualifications Scotland, 2022–2026, the 2026 one under its own headings;
-courses/n5-design-and-manufacture/reports/; part by part: course_reports.json, tools/reports.py) name 10–12 parts a year
-that most candidates answered well and 5–10 that they found demanding. They define "most" as over 70% (70% or more from
-2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. "Many candidates found this demanding", "many did not", "many
-appeared to be unfamiliar" and "most did not gain marks" mean fewer than half managed the part; a part's band is for its
-full marks, so "most gained 1 mark ..., but many struggled to gain the second" makes it challenging (2025 Q7(c), 2026
-Q1(a)(vi)); "some candidates appeared to be unfamiliar" leaves most managing (2026 Q7(b)), and a part the reports do not
-name is left to its kind. The schemes print no item statistics, and there is no report in the course's folder before
-2022: the labels of 2014–2021 rest on the kinds below. Each year's paper was judged as a whole too: in 2022 "some were
-more demanding than intended", in 2024 Q5(b), Q7(b) and Q8(a) "were less demanding than anticipated", in 2025 the paper
-"performed slightly better than expected", and in 2026 it "was more demanding than intended". Every report since 2022
-warns that a single word does not answer "outline", "describe" or "explain", and since 2023 that unqualified "quick",
-"easy" and "cheap" earn nothing.
-
-Not challenging (`false`): what most candidates manage, year after year.
-- Materials named and justified: a softwood (2022 Q1(a)(i), 2023 Q1(a)(i)), a hardwood (2022 Q1(e)(i), 2024 Q1(d)(i),
-  2025 Q1(a)(iii), 2026 Q1(c)(i)), a manufactured board (2024 Q1(a)(i), 2025 Q1(a)(i)); MDF's benefit over softwood
-  (2022 Q1(a)(ii)), softwoods' benefits (2026 Q1(a)(i)), aluminium for the rail (2026 Q1(b)(i)); for a commercial
-  product, a metal and its property (2022 Q9(a)(i)), a plastic for a tap (2023 Q8(a)(ii)), stainless steel for a
-  splashback (2024 Q8(a)(i)), brass for stirrups (2025 Q7(a)(ii)).
-- Workshop practice: dowel positions marked out (2022 Q1(b)(i), 2026 Q1(a)(ii)), centre lines on metal (2023
-  Q1(c)(ii)), a housing joint marked out and cut (2025 Q1(b)), alternative corner joints (2025 Q1(d)(i)); glued pieces
-  held while the adhesive sets (2022 Q1(c)(ii)), PVA (2023 Q1(b)(iv)) and epoxy resin (2023 Q1(d)(iv)); a saw for
-  acrylic (2022 Q1(d)(i)); a drill bit (2024 Q1(c)(i), which the report calls (c)(ii)), drilling to a depth (2026
-  Q1(a)(iv)), the pillar drill's safety checks (2024 Q1(c)(iii)), acrylic kept from cracking (2023 Q1(e)(i)), why the
-  hole is drilled before the bend (2023 Q1(e)(iii)); corners removed from sheet steel (2026 Q1(d)(ii)); the benefits of
-  paint (2024 Q1(e)(iii)) and varnish (2025 Q1(e)(i)), a high-quality brushed varnish finish (2025 Q1(e)(ii)), acrylic
-  edges finished (2025 Q1(g)(iii)).
-- Design: a questionnaire's key stages (2022 Q2(b), 2025 Q2(a)), the features a user trip would evaluate (2024 Q2),
-  another idea generation technique (2023 Q3(b), 2024 Q3(b)), sketching for ideas (2023 Q4(a)), an exploded view (2024
-  Q4(a)(ii), 2026 Q4(a)), physical models' benefits (2023 Q4(c), 2026 Q5), marketing techniques (2022 Q7(c), 2024
-  Q7(a)), a strong brand image (2023 Q7(b), 2025 Q6(b)), the roles of the people who influence design (2024 Q7(b)),
-  safety on a product shown (2025 Q5(c), 2026 Q6(a)(iii)) and function (2026 Q6(a)(ii)).
-- Commercial manufacture and impact: CAM's benefits to the manufacturer (2026 Q8(a)), laser cutters' benefits (2025
-  Q9), the environmental impact of materials and how to reduce a product's (2022 Q11(b), 2024 Q9).
-
-Challenging (`true`): the kinds of task and the traps the reports find only some or a few candidates manage, year
-after year.
-- Workshop processes and tools that must be exact, which many candidates "appeared to be unfamiliar" with:
-  - lathe processes named: the two for the turned piece (2023 Q1(d)(ii)), the turning process that reduces a diameter
-    (2024 Q1(d)(ii)), the centre lathe process at each step of the handle's end (2025 Q1(f)(iii)): many could not;
-  - a blank prepared for the wood lathe in four stages (2022 Q1(e)(ii), 2026 Q1(c)(ii)): many no more than 2 marks;
-  - a good-quality thread (2023 Q1(d)(iii): many no marks; 2024 Q1(f): most no marks, an internal thread confused with
-    an external one);
-  - rounded corners marked out on metal (2024 Q1(e)(i): many unable), though centre lines and dowel positions go well;
-  - the exact tool or method: the Forstner bit for a flat-bottomed hole (2023 Q1(a)(ii): many), outside callipers, not
-    "callipers" (2024 Q1(d)(iii): many), a mortise's depth set by the depth stop or a mark on the chisel, not checked
-    with a rule (2024 Q1(b)(ii): most wrong), why holes are countersunk (2025 Q1(g)(ii): many), a finish for mild
-    steel (2026 Q1(d)(iii): many).
-- A choice that turns on the product or the stem: an alternative joint for a frame that runs past the joint (2024
-  Q1(b)(iii): many named a lap joint); a reason the stem has not already given (2025 Q1(a)(ii): many repeated "strong"
-  and "durable"); a second reason (wood stain for the base, 2026 Q1(a)(vi): most gained one mark, many no second).
-- Commercial processes' features and uses, beyond the most familiar: rotational moulding's identifying features (2022
-  Q9(b): many could not name any), the process for a tank (2023 Q8(e): many did not name rotational moulding), why it
-  suits a rocking horse (2025 Q7(b): many unfamiliar); vacuum forming's features (2024 Q8(b): most unfamiliar) and its
-  pattern's tapered edges and rounded corners (2026 Q7(c)(i)–(ii): most unfamiliar); sand casting's second feature
-  (2025 Q7(c): many); die casting's reasons kept different from the injection moulding features just given (2023
-  Q8(d): many repeated them).
-- Technology push and market pull (2022 Q7(a)–(b), 2026 Q6(c)(i)–(ii): many unfamiliar with the terms).
-- The ergonomics part's full marks (2022 Q6(a): many no more than 2 of 4; 2026 Q6(a)(i): many could not gain the final
-  2), though 2024 Q5(b) proved less demanding than anticipated.
-- Design techniques told apart and their own reasons: a user trip, not a user trial (2026 Q2(a): many), a research
-  technique, not an idea generation technique (2025 Q2(b): many), morphological analysis's stages (2026 Q3: many
-  unfamiliar), two reasons for working drawings (2023 Q4(b): many only one), reasons that belong to a rendered pictorial
-  rather than to graphics in general (2024 Q4(a)(i): many).
-- A comparison, not a description: clocks compared aesthetically (2023 Q7(a): many used the right terms but did not
-  compare).
-- Answering for the one the question names: the benefits of standard components to the manufacturer (2023 Q10: many
-  gave general benefits), the methods a designer uses to make products sustainable (2025 Q10: many gave a
-  manufacturer's), the steps that extend a product's life rather than general environmental concerns (2023 Q11: many).
-- A question that looks like a familiar one but asks something else: a user trip rather than a user trial, a research
-  technique rather than an idea generation technique, the manufacturer's benefits rather than everyone's, a frame whose
-  rails run past the joint, a reason the stem has not used, the identifying features of rotational moulding rather than
-  of injection moulding.
-
-Costing some candidates a mark, not challenging alone: an unqualified "quick", "easy" or "cheap" (zero marks in the
-schemes, warned of in every report since 2023); a one-word answer to "outline", "describe" or "explain" (2022, 2023);
-die casting's identifying features (2026 Q7(b): some unfamiliar); a list of aesthetic terms, or "colourful", not tied
-to the product (zero marks in the schemes); percentiles alone in an ergonomics answer (zero marks, 2024 scheme).

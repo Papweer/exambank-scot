@@ -1,9 +1,9 @@
 # Advanced Higher Mathematics of Mechanics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the mathematics family's
+(`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`FEM`, `MOT`, `TECH`). The course has no skills codes, so a part's skills
@@ -75,22 +75,3 @@ Forces and motion: `F=GMm/r²`, `v²=ω²(a²-x²)`, `x=asin(ωt+α)`
 Centre of mass: `triangle-centre`, `semicircle-centre`, `lamina-x`, `lamina-y`
 Standard derivatives: `d/dx(tanx)`, `d/dx(secx)`, `d/dx(cosecx)`, `d/dx(lnx)`, `d/dx(eˣ)`
 Standard integrals: `∫sec²(ax)dx`, `∫(1/x)dx`, `∫eᵃˣdx`
-
-## Challenging — in Advanced Higher Mathematics of Mechanics
-The reports list what candidates did well and found demanding. From 2022 the words are defined: "most" (over 70%),
-"many" (50–69%), "some" (25–49%) and "a few" (under 25%). Challenging is how candidates did, not what the setters
-meant. The pure techniques are done well; the parts fewer than half manage are mostly set-ups of a physical situation.
-
-Not challenging (`false`): what most or many candidates manage, year after year: the product rule, integration by
-substitution and by parts, a volume of revolution, a second-order differential equation (2025 Q2, Q4, Q9, Q13, Q15); a
-projectile (2025 Q1); P = Fv (2025 Q3); resolving on an inclined plane (2025 Q8); Hooke's law in an equilibrium (2025
-Q11(a)); nearest approach by vectors (2025 Q5).
-
-Challenging (`true`): what fewer than half manage, or the parts a report says many or most did not gain.
-- Variable acceleration, where candidates use the uniform equations (2025 Q7, Q17), and a velocity-time graph for an
-  exponential motion with the distance from its area (2024 Q12).
-- Resultant velocity set up from a description (2025 Q10(a)).
-- Equations of motion for two bodies (2024 Q15).
-- Showing a motion is simple harmonic (2025 Q18(a)); elasticity (2025 Q18, Q20).
-- Circular motion in a gravitational context, algebraically (2024 Q17); a slope that is part of a circle (2024 Q10).
-- A quartic equation in a trajectory (2025 Q16(b)(ii)).

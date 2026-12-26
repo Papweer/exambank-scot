@@ -1,10 +1,10 @@
 # National 5 Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
-family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
-and skills are always empty.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
+always empty.
 
 ## Topics
 A part's topic is the content its marks test (`CAD`, `ILL`, `VIEWS`, `DRAW`, `BUILD`, `DTP`, `TYPES`, `TECH`, `SOC`),
@@ -142,95 +142,3 @@ parts and what is not hatched (2017 Q1(e)–(f)); dimensions added to British St
 of sale graphics, postcards, billboards and webpages judged against a specification (2015 Q1(j), Q3(c); 2016 Q1(c)–(d);
 2017 Q2(b)); electronic promotional items, electronic advertising boards and apps (2014 Q2(g), 2015 Q3(d)–(e)); a model
 edited through its order of features (2016 Q3(d)); colour mixing (2017 Q3(a)). A part on one of these is on the course.
-
-## Challenging — in National 5 Graphic Communication
-Most of the parts the reports find challenging are standard tasks (alignment described, constraints named, rendering
-techniques named, 3D printing's and CAD's advantages explained, tertiary colours), and the higher-tariff modelling
-descriptions are nearly always challenging for their full marks. The reports (2022–2026;
-courses/n5-graphic-communication/reports/; part by part; 2026's is Qualifications Scotland's) name each year the parts
-candidates performed well in and the parts they found demanding. They define "most" as over 70% (70% or more from 2025),
-"many" 50–69%, "some" 25–49%, "a few" under 25%. The band word decides, not the list a part is under: 2025's "performed
-well" list includes parts only some managed (Q3(c)(iii) the WC symbol, Q3(d) a CAD library, Q3(e) remote working, Q5(a)
-rendering techniques, Q5(b)(ii) the arc tool, Q5(e) the assembly). "Many candidates did not …" and "most candidates did
-not …" mean fewer than half managed the part. For a part of several marks, judge the share of its marks a typical
-candidate gains: "most candidates achieved between 0 and 3 marks" of 6 (2022 Q2(a)) or "0 or 1 mark" of 3 (2022 Q5(e))
-is challenging; "most were able to identify three errors … some … four to six" of 6 (2025 Q2(d)) is not; a comment that
-only names the common errors leaves the part to its kind, as does a part the report does not name. The marking
-instructions print no item statistics, and no report before 2022 was to hand: the labels of 2014–2021 rest on the kinds
-below. Every report asks for the type of alignment, for answers tied to the given graphic ("Generic responses will not
-achieve marks, for example 'green and red create contrast'", 2025), for the course's CAD terms ("'extrude-cut' is not an
-acceptable term", 2022) and for "more than simply bullet-pointed responses for 'describe' questions" (2024).
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Views chosen from a set: sections (2022 Q3(f): most), developments (2022 Q4(f)(i)–(ii), 2024 Q1(a)(iii)–(iv): most),
-  panels and features on a development (2023 Q1(a), 2025 Q1(f): most), true shapes (2023 Q1(b): most; 2024 Q1(a)(ii),
-  2026 Q4(d): many), plans and elevations (2023 Q1(c), 2025 Q3(f): most; 2023 Q5(b), 2024 Q1(a)(i): many), exploded and
-  pictorial views and arrangements (2022 Q6(d), 2023 Q3(c), 2024 Q4(e), 2025 Q1(d), 2026 Q5(a): most), components
-  labelled on a section (2022 Q6(e): most).
-- Sizes: minimum dimensions on a development (2022 Q2(b): most), sizes from a drawing (2024 Q4(d), 2025 Q2(e): most), a
-  scale applied (2025 Q1(e): many) or stated (2024 Q1(c): many).
-- Names read from a graphic: pictorial views (2022 Q3(c): most; 2023 Q3(b), 2025 Q2(a): many), line types (2024
-  Q1(b)(i): many; Q1(b)(iii): most), the square symbol (2024 Q2(g): many), the door and socket symbols (2025 Q3(c)(i),
-  2026 Q4(e): most; 2025 Q3(c)(iv)–(v), lamp and socket: many), the 3D CAD feature or edit between stages (2025 Q5(c),
-  2026 Q3(b): most), common 2D tools (2022 Q5(a): many; 2024 Q2(h)(v), mirror, line and trim: most), mate (2024
-  Q2(d)(ii): many), graphs and charts (2024 Q3(f)(i), Q3(g)(i), Q3(h)(i), 2026 Q1(a)(i), Q1(c)(i): most) and why they
-  suit their data (2024 Q3(f)(ii), Q3(g)(ii), 2026 Q1(a)(ii): many; 2026 Q1(c)(ii): most).
-- Drawings and modelling of the familiar kinds: errors in a drawing (2024 Q2(h)(i)–(iv), 2026 Q6(d): many; 2025 Q2(d):
-  most three of six), an exploded view's good or poor practice (2024 Q2(b), 2025 Q2(b): most), a title block (2026
-  Q6(e)(ii): most), features added to a model (2023 Q1(d): most), a circle sketched on a face and extruded (2024
-  Q2(e)(i): most), a stage extruded and filleted (2024 Q2(e)(ii): many), smaller components modelled (2025 Q2(c), Q5(d):
-  many).
-- Layouts: depth and contrast (2022 Q1(b)(ii)–(iii): most), line and unity (2022 Q6(a): most), depth, contrast and
-  dominance (2023 Q2(a): many), contrast, unity and dominance (2025 Q1(a)–(b): many), depth, unity and contrast at least
-  once (2026 Q1(d): many); DTP techniques located on a layout (2023 Q2(c), 2025 Q4(c): most), cropping, reverse and drop
-  shadow (2025 Q4(e)–(f), 2026 Q5(b)(i): many or most); sans serif identified or justified (2022 Q6(b), 2024 Q3(c), 2025
-  Q4(g): most); portrait orientation and A3 against A4 (2023 Q2(e): most, many); a sign or a homepage judged (2022
-  Q1(a): many; Q3(g): most); instructions easy to follow (2023 Q3(e): many; 2026 Q5(e): most).
-- Colour: contrasting and harmonising colours (2022 Q4(c)–(d): most), tints (2023 Q4(c)(i), 2025 Q4(d)(i): most),
-  secondary colours (2023 Q4(c)(ii): most), primary, secondary and tertiary told apart (2026 Q5(d): most), a colour's
-  effect on a title (2026 Q5(c): many).
-- Learnt accounts: input devices (2022 Q3(b), 2025 Q4(b), 2026 Q2(a)(ii): most), reducing environmental impact (2022
-  Q2(c), Q4(b), 2023 Q2(f)(ii), 2024 Q1(d), 2025 Q1(g): most), remote working's environmental advantage (2023 Q2(f)(i):
-  many), online against printed media (2025 Q1(c), 2026 Q4(c): most), icons (2023 Q1(f): most), thumbnails (2023 Q2(b),
-  2025 Q4(a)(i): many) and annotation (2025 Q4(a)(ii): most), promotional graphics' purpose (2025 Q3(a), 2026 Q2(a)(i):
-  most), the scale of a floor plan (2025 Q3(b): many).
-
-Challenging (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
-- Alignment described in a given layout: the type of alignment between two or more named elements, not "they are
-  aligned" (2022 Q1(b)(i): few; 2023 Q2(d): most did not; 2024 Q4(c)(iii): many did not; 2026 Q1(e): many did not; 2025
-  Q1(a)(ii): some).
-- The higher-tariff modelling descriptions for their full marks (2022 Q2(a): few full marks, most 0–3; 2023 Q3(d): only
-  some; 2024 Q4(b): many did not use the correct terms; 2026 Q6(c): many did not remove the internal material), and the
-  traps in modelling of any size: the centre axis and the angle of revolution stated (2024 Q2(c): many did not describe
-  a 360 degree revolve; the 2023 and 2024 advice), every relevant dimension at each stage, subtract or extrude-subtract
-  rather than software terms, the edits in a workable order (the shell last in 2026 Q3(a); at the end it "would not
-  work" in 2025 Q5(d)), the internal fillet's size (2025 Q5(d)), material removed by subtraction rather than a shell
-  (2026 Q6(c)), a feature's position (2023 Q3(d)), a component modelled without dimensions from a detail section (2022
-  Q5(e): very few full marks, most 0 or 1).
-- Constraints: align (2022 Q3(d)(i): few) and centre axis (2024 Q2(d)(i): most did not) named; two components fully
-  constrained, the faces mated and the axes aligned described (2025 Q5(e): some; 2026 Q3(d): many did not).
-- CAD terms named from what is shown, beyond the commonest: rendering techniques (2023 Q4(b), 2024 Q2(a): most did not;
-  2025 Q5(a): some, giving colour, highlights or shadows, "by-products of applying lighting or materials"); 2D tools
-  beyond the commonest (2023 Q1(e): many did not name all five, most missing trim and scale or zoom; 2025 Q5(b)(ii), the
-  arc: some); chain and parallel dimensioning (2024 Q2(f): many did not); DTP techniques named from a layout, rather
-  than located when named (2024 Q3(b): many did not).
-- Learnt advantages that must be specific: a CAD library (2022 Q3(e): few; 2025 Q3(d): some), 3D CAD models for
-  manufacturing (2022 Q5(c): few), 3D printing (2023 Q4(a): many did not; 2024 Q1(e): most did not; "statements such as
-  'it is cheap' or 'it is quick' are incorrect"), remote working other than for the environment (2025 Q3(e): some),
-  guidelines and snap (2023 Q3(f): some), the features only online publications can have (2023 Q3(g): some; 2024 Q3(e):
-  most did not), DTP software's benefits shown by the layout's features (2024 Q3(d): most did not).
-- An explanation that needs a second reason or a second point of view: the purpose of preliminary sketching for both
-  marks (2022 Q3(a): few 2 marks, many 1), wordless instructions' advantage to the manufacturer (2022 Q4(a)(ii): very
-  few; to the user, Q4(a)(i): some), a second benefit of digital sketching (2026 Q4(b): few), how orthographic drawings
-  are used in manufacturing (2023 Q3(a): many did not), the effect of a title on a layout (2024 Q3(a): many did not).
-- Colour beyond tints and secondaries: harmonising tertiary colours (2023 Q4(d): a few), why primary colours suit a
-  school garden (2022 Q4(e)(ii): very few), why the tints chosen suit a magazine layout (2025 Q4(d)(ii): some).
-- Sizes that need the supplementary sheet's components combined (2023 Q5(a)(v)–(vi): many did not; some had all six).
-- A building symbol other than the commonest: the WC (2025 Q3(c)(iii): some).
-
-Costing some candidates a mark, not challenging alone: a software-specific term ("extrude-cut", 2022; noticeably fewer
-since), oblique or perspective for an isometric view (2025 Q2(a)), flow text along a path taken for text wrap, or a
-column for a gutter (2025 Q4(c)), a second advantage of thumbnails (2025 Q4(a)(i)), contrast, unity or depth described
-without naming two or more elements of the given graphic (2025 advice), answers in pencil or highlighter that the
-scanned paper does not show (2025), a drawing's errors described without annotating it (2025, 2026: nearly all who did
-well annotated).

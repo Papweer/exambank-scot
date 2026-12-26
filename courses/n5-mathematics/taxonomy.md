@@ -1,9 +1,9 @@
 # National 5 Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the mathematics family's
+(`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`NUM`, `ALG`, `GEO`, `TRIG`, `STAT`). The course has no skills codes, so
@@ -88,31 +88,3 @@ Quadratic formula: `quadratic-formula`
 Trigonometry: `sine-rule`, `cosine-rule` (either form: a side or an angle), `area-of-triangle`
 Volumes: `volume-of-sphere`, `volume-of-cone`, `volume-of-pyramid`
 Statistics: `standard-deviation` (either form)
-
-## Challenging — in National 5 Mathematics
-The reports from 2022 name nearly every question by the skill it tests and define "most" (over 70%), "many" (50–69%),
-"some" (25–49%) and "a few" (under 25%). Candidates attempt most questions and show their working. Challenging is how
-candidates did, not what the setters meant: a question can prove less demanding than intended, and an unfamiliar part is
-not challenging for that alone.
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Expanding brackets and simplifying; multiplying or adding mixed numbers; a reverse percentage (a few slip by adding
-  20% or dividing by the wrong figure); a median and interquartile range from a list; a straight line's equation; an
-  inequation's first steps; functional notation; simultaneous equations; changing the subject where it takes two
-  steps; a parabola's turning point and axis of symmetry read from its completed square; the discriminant's value.
-
-Challenging (`true`): what fewer than half manage, or the parts a report says many got wrong.
-- Comparing two data sets in words: both the average and the spread, in context, with the terms understood (2025 P2
-  Q4(b); 2026 P1 Q3(b)); most marks go on the wording.
-- Indices and fractions in algebra: an expression with fractional or negative indices simplified (2024 P1 Q13; 2026 P2
-  Q11), fractions added or divided algebraically (2026 P2 Q9), an equation with fractional coefficients (2025 P2 Q13,
-  Q14).
-- Quadratic graphs and equations in harder settings: sketching a parabola with its intercepts and turning point (2026
-  P1 Q12), interpreting one (2024 P1 Q12(c)), solving by factorising after rearranging (2026 P1 Q14; 2025 P1 Q15(c)),
-  a quadratic equation formed from a shape (2025 P1 Q15(b); 2026 P2 Q13(b), (c)).
-- Trigonometric identities (2026 P2 Q12) and reading a trigonometric graph (2025 P1 Q8).
-- Vector pathways (2024 P2 Q14; 2025 P2 Q15) and Pythagoras' theorem in three dimensions (2025 P2 Q8(b)).
-- Two-stage geometry: the sine rule followed by a right-angled triangle (2024 P2 Q13), the sine rule with bearings
-  (2025 P2 Q12), a segment's area (2026 P2 Q10), linear and area scale factors together (2025 P2 Q11), a sector's area
-  from its arc length (2024 P2 Q15).
-- The last marks of completing the square (2024 P1 Q12(a); 2025 P2 Q5).

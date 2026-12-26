@@ -1,9 +1,9 @@
 # National 5 Applications of Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the mathematics family's
+(`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`NUM`, `FIN`, `STAT`, `MEAS`, `GEO`, `DATA`). The course has no skills
@@ -84,36 +84,3 @@ Pythagoras: `theorem-of-pythagoras`
 Volumes: `volume-of-cylinder`, `volume-of-prism`, `volume-of-cone`, `volume-of-sphere`
 Statistics: `standard-deviation` (either form)
 Gradient: `gradient`
-
-## Challenging — in National 5 Applications of Mathematics
-The reports from 2022 name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a
-few" (under 25%), of the candidates who managed it; "Most candidates did not …" means few did. Challenging is how
-candidates did, not what the setters meant. More of this course's parts are challenging than in National 5 Mathematics:
-its everyday calculations lose marks, a task taught many times among them.
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Compound percentages (2023, 2024, 2025, 2026 P2's first questions), fractions (2024 P1 Q6; 2026 P1 Q2), reading a
-  scale (2024 P1 Q1; 2026 P1 Q1), speed (2022 P2 Q5(b); 2025 P2 Q10(a)).
-- Time zones and timetables (2022 P2 Q5(c); 2026 P2 Q4(b)), currency exchange (2022 P2 Q5(d); 2025 P2 Q7(b)), tolerance
-  (2022 P2 Q6(d); 2023 P1 Q9; 2024 P1 Q2), gradient (2025 P2 Q10(b); 2026 P1 Q6).
-- Completing a precedence table (2022 P1 Q4(a); 2026 P1 Q4(a)), container packing (2024 P1 Q8; 2025 P2 Q5(b); 2026 P2
-  Q7(d)), bearings and scale drawing (2025 P2 Q8; 2026 P2 Q4(c)(i)).
-- Calculating statistics: the median and quartiles (2022 P1 Q3(a)), the mean and standard deviation (2022 P2 Q2(a)(i)), a
-  line of best fit (2025 P1 Q4(e)), a pie chart (2025 P2 Q3).
-- Pythagoras' theorem on its own (2023 P2 Q3; 2026 P2 Q7(c)), the volume of a sphere or a composite of spheres (2024 P2
-  Q2(a); 2025 P2 Q5(a)), payment plans (2024 P2 Q8(d)), a best buy with its figures laid out (2026 P2 Q5(b)).
-
-Challenging (`true`): what fewer than half manage.
-- Comparing data sets in words: an average and a spread, in context (2022 P1 Q3(d), P2 Q2(b); 2023 P2 Q5(b), Q7(d)(ii);
-  2024 P1 Q5(b); 2025 P2 Q5(d); 2026 P2 Q6(c)). Extracting and comparing data from a table (2022 P1 Q10; 2024 P1 Q10; 2026
-  P1 Q13).
-- Pay: National Insurance from a table (2023 P2 Q7(e)(i); 2024 P2 Q5(a); 2025 P2 Q4(a)), net pay (2023 P2 Q7(e)(ii); 2024
-  P2 Q5(b); 2025 P2 Q4(b); 2026 P2 Q3(b)), commission (2025 P1 Q6; 2026 P1 Q7).
-- Critical paths and the least time (2024 P2 Q7(c)(ii); 2025 P1 Q3(a); 2026 P1 Q4(b)).
-- Perimeters and areas with part of a circle (2023 P2 Q2; 2024 P1 Q9; 2025 P1 Q7(a); 2026 P1 Q12, P2 Q2), a composite
-  shape (2023 P2 Q4), a prism or a compound solid (2023 P2 Q6(c); 2024 P1 Q7).
-- Proportion and ratio: direct proportion and best value worked out (2023 P1 Q12; 2025 P2 Q9(b); 2026 P1 Q10), inverse
-  proportion (2024 P2 Q7(d); 2025 P2 Q9(c)), ratio (2025 P1 Q9).
-- Percentages of change: loss, increase and profit (2022 P2 Q4(c); 2025 P2 Q10(c); 2026 P2 Q5(d)).
-- Using a formula (2025 P2 Q1; 2026 P1 Q9), probability and expected frequency (2023 P1 Q5; 2024 P2 Q3; 2025 P1 Q8),
-  Pythagoras' theorem inside a longer problem (2022 P1 Q11, P2 Q7(c); 2024 P2 Q6), a navigation course (2024 P1 Q11(b)).

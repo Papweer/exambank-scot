@@ -97,7 +97,6 @@ What each label means and which codes it takes:
     as short as a topic's ("The Russian Revolution, 1894–1921", on a card "Russian Revolution").
 - `## Relationships`: ``Group name: `code`, `code` …``, continued on lines starting with a backtick. A group's name has
   no digits.
-- `## Challenging`: what most manage, what few do, and the traps. For people: no tool reads it.
 
 When a topic, unit, relationship or kind code goes or is renamed, add it to the course's `moved.json` with the codes that
 replaced it, or `[]` for none. Shared links, addresses and kept filters then still find the questions. The export stops

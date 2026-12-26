@@ -1,7 +1,7 @@
 # Higher Health and Food Technology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and which parts are challenging. The fields themselves
-are defined for every course in `shared/classification/fields.md`, and the kinds of task are the food_textiles family's
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the food_textiles family's
 (`shared/classification/kinds/food_textiles.md`); `docs/courses/classification.md` says how a course is classified. The
 course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
@@ -30,15 +30,3 @@ empty.
 - `CONSUMER.technology` — Technological developments
 - `CONSUMER.organisations` — Consumer protection
 - `CONSUMER.labelling` — Food labelling
-
-## Challenging — in Higher Health and Food Technology
-Most candidates manage: explaining how a stated need or a nutrient affects health in general terms, the results of sensory
-tests, the stages of product development named.
-
-Only some or a few manage, year after year (2018, 2019, 2024–2026 reports):
-- evaluating, against describing: ethical issues, technological developments and dietary advice for a consumer;
-- knowledge of organisations that support consumers, their roles;
-- inter-relationships of nutrients, vitamin C and iron, connections in depth;
-- functional properties of eggs and fat in a baked product;
-- sustainability, alternative proteins, oily fish;
-- applying what is known to the group named, children and obesity against obesity in general.

@@ -1,7 +1,7 @@
 # National 5 Philosophy: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and which parts are challenging. The fields themselves
-are defined for every course in `shared/classification/fields.md`, and the kinds of task are the social family's
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the social family's
 (`shared/classification/kinds/social.md`); `docs/courses/classification.md` says how a course is classified. The course
 has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
@@ -41,15 +41,3 @@ calling it off the course.
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has
-
-## Challenging — in National 5 Philosophy
-Most candidates manage: stating a conclusion or a premise, defining a term, naming a fallacy, the tripartite theory, the
-greatest happiness principle, the parts of the hedonic calculus.
-
-Only some or a few manage, year after year (2022–2026 reports):
-- explaining a fallacy, why the argument commits it, against naming it;
-- why an argument is valid or invalid, by reference to the argument;
-- criticisms: of Descartes' sceptical arguments, of his method, of Hume's distinction between impressions and ideas, explained and not listed;
-- the answer asked for in the text, Hume's own examples against the golden mountain and the virtuous horse, what Descartes held to be the foundation of knowledge;
-- the missing shade of blue described in full;
-- applying a moral theory to the situation: what a utilitarian, or a follower of the other theory, would advise and why.

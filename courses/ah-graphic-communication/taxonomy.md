@@ -1,10 +1,10 @@
 # Advanced Higher Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
-family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
-and skills are always empty.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
+always empty.
 
 ## Topics
 A part's topic is the content its marks test (`OWN`, `CAD`, `ILL`, `DRAW`, `BUILD`, `ENG`, `DTP`, `PRINT`, `ANIM`,
@@ -157,104 +157,3 @@ underground surveys and a planning chart changed by a discovery (2018 Q3); CFD s
 Q4(c)); model manipulation and tolerances before 3D printing (2018 Q5(b)(ii)); datum faces (2019 Q1(b)(ii)); a website's
 wireframe (2019 Q5(a), a planning strategy); the architectural technician's use of a preliminary graphic (2019
 Q4(b)(ii), a professional the specification lists for the project). A part on one of these is on the course.
-
-## Challenging — in Advanced Higher Graphic Communication
-Most of the parts the reports find challenging are standard tasks taken to Advanced Higher depth or tied to the
-question's context (a format's specific advantages, a printing method's process, surface and freeform modelling terms,
-the Advanced Higher design principles, a survey's or a professional's precise role), and the higher-tariff modelling
-descriptions are often challenging for their full marks. The reports (2022–2026; courses/ah-graphic-communication/
-reports/; 2026's is Qualifications Scotland's) comment part by part on the question paper, and on the project. They
-define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. "Many candidates did
-not …" and "most candidates did not …" mean fewer than half managed the part. For a part of several marks, judge the
-share of its marks a typical candidate gains: "many candidates accessed 4 out of 8 marks", none full (2022 Q3(c)), is
-challenging; "most candidates gained at least 1 mark" of 2 (2025 Q1(b)) is not; "many candidates were not able achieve
-above 4 marks" of 8 (2025 Q2(b)) is. A part they do not name is left to its kind. The marking instructions print no item
-statistics, and no report before 2022 was to hand: the labels of 2016–2021 rest on the kinds below. The reports' steady
-complaint: answers that state a fact without relating it to the question's context ("a generic list of answers or facts
-about a topic", 2025), Higher or National 5 knowledge where Advanced Higher content is asked (2023, 2026), and 'explain'
-answers without depth.
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Simulation and CAD/CAM: FEA (2022 Q5(a), 2024 Q1(a): most; 2026 Q3(e): most scored highly), CFD in general (2023:
-  "very well"; 2024 Q1(b): most), digital testing's design changes (2023 Q3(e): most), 3D printing set-up (2024 Q1(c):
-  most), the format for laser cutting (2023 Q3(a): most).
-- Professionals and surveys: the professionals in an extension (2024 Q5(a): most), engineers' roles (2025 Q5(a):
-  strong), interior designers (2026 Q4(c): many), topographical surveys (2022 Q5(b): most), underground surveys (2023
-  Q6(a): most 2 marks; 2026 Q4(b)(i), with drainage (ii): many).
-- Design and branding: an invitation against its brief (2022 Q1(a): most), branding and a logo's purpose (2023 Q1(a):
-  most), a logo across media and digital rights (2025 Q1(f)–(g): "variations of these questions have been asked in
-  previous years. Most candidates continue to give strong responses"), focal points (2024 Q2(b)(i): most), depth of
-  field and the rule of thirds understood (2025 Q1(c)), dynamic effects (2025 Q1(e): well; 2026 Q2(d)(ii): most full
-  marks).
-- Illustration: bump and texture mapping recognised (2022 Q4(a): most; 2023 Q2(c), bump mapping: most 2 of 2),
-  illustration techniques described (2024 Q2(e): most).
-- Ownership and planning: intellectual property (2024 Q2(c): most), digital rights management (2026 Q1(d): most), stock
-  libraries (2024 Q3(d): most), Gantt charts' use and review (2024 Q5(b): most).
-- Print and media: offset lithography for a given specification (2023 Q4(b): most), paper opacity (2024 Q2(d): most),
-  printed and digital media's factors (2023 Q1(c): most, many 4 of 6), an image converted and edited (2023 Q1(d): most),
-  text to vector's scalability (2026 Q1(c)(ii): most), colour space and resolution (2026 Q1(c)(i), (iii): many), digital
-  against printed advertising for the environment (2025 Q4(c): most).
-- Animation and formats: motion tweening's advantages (2022 Q5(c): most), motion capture against tweening (2023 Q5(a):
-  most), stop frame animation (2024 Q3(a)–(b): most), animation against printed instructions (2024 Q4(e): most), motion
-  capture (2025 Q2(a): "a significant improvement"); .ai (2024 Q3(e): most), .mpeg (2024 Q4(d): most), vrml (2025 Q1(d):
-  most; 2026 Q4(d): many near full).
-- Modelling, staged or of the familiar kinds: solid modelling (2023 Q3(d): most answered well), freeform stages (2026
-  Q3(a): many), a helix (2022 Q2(a): "mainly done well").
-
-Challenging (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
-- Surface and freeform modelling in their own terms: a surface thickened, not a solid shelled (2024 Q4(c): most modelled
-  a solid and shelled it; 2026 Q3(b): some shelled; 2023 Q3(d): surface terms missed); surface modelling's suitability
-  (2025 Q3(b)(ii): very few the maximum); the mesh and its size, symmetry, nodes, edges and faces, conversion to a solid
-  (2022 Q2(b): very few said "mesh"; 2024 Q4(b): most did not; 2025 Q2(c): few beyond one mark); polygons (2026 Q2(c):
-  most one of two).
-- Unstaged solid modelling's details: a path and its dimensions, pitch, taper and the axis's distance (2022 Q2(a)), an
-  extrusion along a path with a taper rather than a loft, a 2 mm gap (2024 Q4(a): many), revolve rather than loft (2023
-  Q3(d): some), an irregular fillet's start and end and a 2D sketch constraint rather than a 3D fillet (2022
-  Q7(b)(i)–(ii): not strong); top-down modelling for a given component, not in general (2025 Q3(b)(i): only a few).
-- British Standards at Advanced Higher depth: errors that are British Standards, not in-house matters (2022 Q7(a):
-  many), surface finish symbols (2023 Q3(b), 2024 Q1(e): many did not), symbols' relevance to the model (2025 Q3(c)),
-  tolerances' functions and limits (2023 Q3(c): very few, missing the general ±0.01; 2025 Q3(d): poorly by most).
-- The Advanced Higher design principles in a given graphic: negative space, not white space (2023 Q1(b): very few; 2024
-  Q2(b)(ii)–(iii): many), radial balance (2022 Q6(c)(i): poor), the golden ratio explained (2024 Q2(a): many did not;
-  2026 Q5(c): most did not), pace (2026 Q5(b): many did not), depth of field told from dynamic effects (2023 Q5(c):
-  most), silhouettes beyond clarity (2025 Q6(b)); the item the question names, not the whole screen, and why rather than
-  how (2022 Q6(a)–(b)).
-- Illustration and lighting at depth: HDRI (2022 Q4(b): few 2 marks), volumetrics and image-based lighting (2023 Q2(c):
-  many did not), lighting types named correctly (2024 Q2(f): some did not), IBL and specularity in an image (2026
-  Q2(d)(i): some found it challenging), eight techniques for films and games (2025 Q2(b): many not above 4 of 8).
-- Print at depth: calendaring and duplexing (2022 Q1(b): many did not know), ppi against dpi (2022 Q3(b): only a few
-  full marks), artwork guidelines related to the company (2022 Q3(c): no full marks), screen printing's suitability
-  (2022 Q3(d): some; 2025 Q4(a): many reworded the question), colour space, bleed and dpi to Advanced Higher standard
-  (2023 Q4(a): many did not), a test print's function and printing methods told apart (2023 Q4(c): many did not),
-  resolution and colour space with specific values (2024 Q3(c): most did not), solid ink systems (2024 Q6(a): many),
-  offset lithography's process (2026 Q1(e): most did not), resolution too high or too low (2026 Q1(c)(iii): many did
-  not).
-- Formats' specific advantages, not "a small file size": mpeg against 3gp (2022 Q3(e): most the same answer), STL (2023
-  Q2(a): many unclear), mov (2023 Q3(g): many poor), dwg (2025 Q4(b): generic vector answers), avi and 3gp (2026 Q5(d):
-  many rephrased the question); jpg went better (2025 Q1(b): most at least one of two marks, many generic for the
-  other).
-- CAD/CAM and conversion: volume and model mass (2023 Q2(b): many did not, though most explained the centre of mass and
-  supports), vinyl cutters (2026 Q1(f): most did not), a raster image traced to vectors (2026 Q1(b): most did not),
-  features complex to reproduce in vector software (2024 Q3(f): many did not say why).
-- CFD worked through the question's product rather than described in general: a kayak's flow of water, not air (2022
-  Q7(c)(i), the commonest mistake), a car's ventilation, its data used to suggest changes (2026 Q2(a): most responses
-  poor). In general most manage it, though many do not link it to the product (2024 Q1(b)), and most give one valid use
-  of CFD beside FEA's (2025 Q5(b), only a few full marks).
-- Animation at depth: a motion tween's set-up (2024 Q4(f): most did not), motion tweening told from stop motion (2026
-  Q5(a): most confused), animation and transition terms in context (2022 Q6(d): a large majority could not), video
-  post-editing rather than game features (2023 Q5(d): many), a second advantage or disadvantage of motion capture (2025
-  Q2(a): some).
-- Professionals and surveys described precisely: a landscape architect, a quantity surveyor and construction trades
-  using a location plan (2023 Q6(b)(i)–(iii): many), layers for a location plan (2023 Q6(c): most did not), professional
-  roles in a restoration (2026 Q4(a)(i)–(iii): many not concise; the quantity surveyor better), a feature survey told
-  from a topographical one (2026 Q4(b)(iii): many confused them), a model maker in the built environment (2025 Q5(a)(i):
-  less familiar).
-- Impact tied to the case: 3D printing's environmental impact (2024 Q1(d): many generic), packaging production's (2024
-  Q6(b): many generic); a Gantt chart's role in managing personnel, synchronous events, sub-contracting and contingency
-  (2025 Q6(d): fewer).
-
-Costing some candidates a mark, not challenging alone: a rehearsed answer regardless of the question ("this file type
-has a small file size", 2025), "applied lighting" for a named lighting type (2022), a wall thickness from diameters
-rather than radii (2022), the colour of a letter taken as a dynamic effect (2025 Q1(e)), texture identified without its
-impact (2022 Q6(c)(ii)), white space described as reverse (2024 Q3(g)), the free and paid elements of stock images
-confused (2024 Q3(d)).

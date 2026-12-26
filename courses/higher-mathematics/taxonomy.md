@@ -1,9 +1,9 @@
 # Higher Mathematics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the mathematics family's
+(`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`ALG`, `TRIG`, `GEO`, `CALC`). The course has no skills codes, so a
@@ -81,29 +81,3 @@ Scalar product: `a.b=|a||b|cosθ`, `a.b=a₁b₁+a₂b₂+a₃b₃`
 Trigonometric formulae: `sin(A±B)`, `cos(A±B)`, `sin2A`, `cos2A`
 Standard derivatives: `d/dx(sinax)`, `d/dx(cosax)`
 Standard integrals: `∫sinax dx`, `∫cosax dx`
-
-## Challenging — in Higher Mathematics
-The reports from 2022 name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a
-few" (under 25%). Challenging is how candidates did, not what the setters meant, and an unfamiliar part is not
-challenging for that alone. Candidates are well drilled in the standard routines; the parts fewer than half get right
-are mostly trigonometry beyond a single formula, logarithms in graphs, functions, vectors in figures, and the last parts
-of the longer questions.
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Differentiating and integrating powers and simple composites; the equation of a tangent; stationary points of a
-  cubic; a definite integral; the discriminant; completing the square; synthetic division and factorising a cubic; a
-  recurrence relation's terms and limit set plainly; the equation of a straight line, a median, an altitude; a circle's
-  centre and radius; the wave function (2024 P1 Q11(a), most).
-
-Challenging (`true`): what fewer than half manage, or the parts a report says many got wrong.
-- Logarithmic graphs and equations: a straight-line graph confirming a relationship (2024 P2 Q6; 2026 P2 Q11), an
-  exponential equation in context (2024 P2 Q11(b)).
-- Trigonometric identities and the double angle formulae (2024 P1 Q6; 2026 P2 Q15) and equations needing them (2025
-  P2 Q11).
-- Functions: using a domain (2024 P2 Q8(b)), a polynomial's equation from its graph (2024 P2 Q13), transforming a graph
-  (2025 P1 Q5), sketching a derivative's graph (2024 P2 Q4(b)), sketching a cubic from its stationary points (2025 P1
-  Q13).
-- The equation of a circle in harder settings (2024 P1 Q13(b); 2024 P2 Q10(b)).
-- Vector pathways, collinearity and an internal division point (2024 P1 Q4; 2025 P2 Q5, Q8).
-- A recurrence relation built from a context (2026 P2 Q5).
-- Rates of change and optimisation (2024 P1 Q12; 2025 P2 Q10).

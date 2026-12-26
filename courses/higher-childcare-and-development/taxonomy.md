@@ -1,7 +1,7 @@
 # Higher Childcare and Development: classification vocabulary
 
-The course's own vocabulary for the classification: its topics and which parts are challenging. The fields themselves
-are defined for every course in `shared/classification/fields.md`, and the kinds of task are the social family's
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the social family's
 (`shared/classification/kinds/social.md`); `docs/courses/classification.md` says how a course is classified. The course
 has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
@@ -24,13 +24,3 @@ codes, so a part's skills are always empty.
 - `SERVICES.legislation` — Legislation and initiatives
 - `SERVICES.partnership` — Services and partnership
 - `SERVICES.role` — Role of professionals
-
-## Challenging — in Higher Childcare and Development
-Most candidates manage: identifying health checks, checklists and milestones, naming a theory, evaluating an influence on
-holistic development, partnership working described in general.
-
-Only some or a few manage, year after year (2024–2026 reports):
-- explanation with depth, against description: "questions that required description and explanation continue to be challenging";
-- how a theory is applied by practitioners with children of the age the question gives;
-- legislation: identifying the Act the question means, how an Act is applied in practice;
-- why registration with a regulatory body matters for safeguarding.

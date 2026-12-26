@@ -1,9 +1,9 @@
 # Higher Design and Manufacture: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
-family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DES`, `COM`, `IMP`), and a question's unit is the content unit with most
@@ -136,92 +136,3 @@ technical specifications; market research and research into a target market's ne
 generation techniques and why they are effective; models and their use; rapid prototyping; technology push and market
 pull; planned obsolescence; a product's market share through its life; composite materials; brand image; the
 environment's influence on products. A part on one of these is on the course.
-
-## Challenging — in Higher Design and Manufacture
-Most of the parts the reports find challenging are standard: learnt answers that must be described "in sufficient detail
-for a question paper at Higher level" rather than named, the course's terms applied to products, and answers that must
-keep to what the question asks. The reports (Qualifications Scotland, 2022–2026, the 2026 one under its own headings;
-courses/higher-design-and-manufacture/reports/; part by part: course_reports.json, tools/reports.py) name 8–15 parts a
-year that candidates answered well and 3–9 that they found demanding; the CfE reports of 2016 and 2018 (read by hand)
-name about ten each way. From 2022 "most" is over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few"
-under 25%; the 2016 and 2018 reports use the words undefined ("answered poorly", "many candidates did not"). "Answered
-poorly by many candidates", "many did not" and "most demonstrated a limited knowledge" mean fewer than half managed the
-part; "answered reasonably well by most", "most were able to access at least 1 mark" or "most gained at least half of
-the marks" speak of partial marks and leave the part to its kind, as does a part the reports do not name. The reports
-number a few parts wrongly (2024's "Question 1(d)" among the parts done well is Q1(e), CAD). The schemes print no item
-statistics, and there is no report in the course's folder for 2015, 2017, 2019 or 2021: those labels rest on the kinds
-below. Each year's paper was judged as a whole too: 2016 and 2018 "in line with expectations", 2022 to 2025 "as
-expected", the mean mark rising in 2024 and 2025, and in 2026 "overall performance was lower than expected". Every
-report asks for detailed descriptions and explanations ("a four-mark question generally means ... four different correct
-statements ... or an extended response").
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Section 1's materials explained (2016, 2018, 2022 Q1(a): most; 2024, 2025 Q1(a): many; 2026 Q1(a): most; though in
-  2023 many stated properties without tying them to the product) and processes named and explained (2016, 2018, 2022
-  Q1(b): most; 2023, 2024, 2025 Q1(b): many; 2026 Q1(b): most).
-- Section 1's design factors and systems, except ergonomics and production and planning: function (2016 Q1(e): most;
-  2024 Q1(c): many; 2025, 2026 Q1(c): most), function and safety (2018 Q1(d), 2022 Q1(d): most; 2023 Q1(c): many),
-  standard components (2023 Q1(e): many reasonably; 2025 Q1(d): many), CAD (2024 Q1(e): many), physical modelling
-  (2025 Q1(e): many).
-- Materials and processes asked of a product in Section 2: thermosetting plastics (2018 Q2(a): generally well; 2022
-  Q2(a): most), elastomers (2023 Q5(a): many), stainless steel (2018 Q4(a): most), a material for rotational moulding
-  (2024 Q2(b): many), injection moulding (2016 Q3(a): most), compression moulding (2022 Q2(b): most at least 1 mark),
-  drop forging (2023 Q2(b): most), nuts and bolts (2016 Q4(b): most); CAD in design (2022 Q3(b): most; 2023 Q2(c):
-  many); standard components to the consumer (2022 Q3(a): reasonably by most).
-- Impact: automation and society or the workforce (2018 Q4(c): most; 2022 Q3(c): reasonably by most), the steps that
-  reduce environmental impact (2018 Q4(d): well; 2022 Q7(b): most; 2023 Q6(c), 2024 Q2(c): many).
-- The market and intellectual property: market research's information (2018 Q5(b): most), marketing to keep market
-  share (2023 Q5(c): many) or to launch a product (2025 Q4(a): many), the factors in a product's decline and the steps
-  that delay it (2024 Q5(c), 2025 Q4(b): many), planned obsolescence (2023 Q4(c): many), a successful brand name (2026
-  Q2(c): many), methods of protecting intellectual property (2024 Q5(d): many, many full marks; 2025 Q5(c): many; 2026
-  Q3(a): most; 2022 Q5(b): most at least 1 mark).
-- Design: research techniques for a user group (2016 Q2(b): most), why idea generation techniques are effective (2016
-  Q6(a): reasonably by most), an open brief (2025 Q3(a): many), a product design specification's information (2025
-  Q3(b): most), sub-contractors (2023 Q3(c): many), the design team's roles (2022 Q6: most at least half the marks),
-  anthropometrics and physiology for 2 marks (2018 Q3(b): most; Q3(c): many).
-
-Challenging (`true`): the kinds of task and the traps the reports find only some or a few candidates manage, year
-after year.
-- Material identification, every year it is set (2022 Q7(a)(i), 2023 Q6(a), 2024 Q6(a), 2025 Q6(a), 2026 Q6(a): many
-  poorly): a test named without what it shows ("a flame test could be used" gains nothing), the materials (wood, metal,
-  plastics) not specified; "many responses suggested that no practical material identification tasks had been carried
-  out" (2024).
-- Manufacturing features and assembly: features that aid accurate and efficient assembly (2022 Q7(a)(ii): very poorly;
-  2024 Q6(b): many, naming jigs and templates, which manufacture does not create), the factors that decide an assembly
-  method (2023 Q6(b): many), knock-down fittings' advantages (2026 Q6(b): most limited or too thin).
-- Production and planning systems described for how they improve efficiency, not listed (2018 Q1(e): poorly; 2022
-  Q1(e), 2023 Q5(b), 2026 Q1(e): many; the extended response 2024 Q7: many).
-- Ergonomics applied to products: anthropometrics tied to a part of the body and how it meets the product, physiology
-  to stress and strain, each point under its right heading (2022 Q1(c): very mixed; 2023 Q3(a): many poorly; 2024
-  Q1(d): many 0 or 1 mark; 2025 Q5(a): many not across all three areas), though a 2-mark part goes well (2018 Q3(b)).
-- Aesthetics discussed, four aspects tied to the products (2016 Q1(c): many not four aspects; 2018 Q1(c): poorly, "it
-  looked safe" instead; 2023 Q1(d): many poorly), though a kettle's went reasonably well (2022 Q5(a)).
-- Technology push and market pull applied to products the candidate knows, not defined (2018 Q5(a): poorly; 2023
-  Q4(a)(i)–(ii): many; 2025 Q5(b): many stated what market pull is).
-- Research and evaluation described in detail, the method and the information it gives (2018 Q5(d): poorly; 2022
-  Q4(b), 2023 Q4(b): many; 2024 Q3(a): many; 2025 Q2(c): many not to full marks); a specification's purpose with an
-  example (2022 Q4(c)(i): poorly; (c)(ii), the technical specification: very poorly), though a product design
-  specification's information went well in 2025 (Q3(b)).
-- Idea generation techniques described, not their benefits (2018 Q3(a): poorly; 2022 Q2(c): poorly).
-- Graphics and models in the design process, described for the stage and the information they give (2016 Q2(c): many
-  no response; 2016 Q6(b): struggled to describe models' use; 2024 Q4(a): many generic).
-- The 8-mark extended response's full range (2016 Q7: many generic, not all three areas; 2018 Q6: many brief, no
-  reference to how members influence each other; 2022 Q8, 2023 Q7: many generic, models given for graphics; 2024 Q7:
-  many too thin; 2025 Q7: many not in the top two bands).
-- Terms and processes that must be exact: planned obsolescence (2018 Q5(e): many did not understand it, though 2023
-  Q4(c) went well), rapid prototyping's own benefits (2018 Q5(c): many generic), compression moulding named (2018
-  Q2(b): many), the suitability of press forming (2018 Q4(b): many) or of piercing, blanking and pressing (2016
-  Q4(a)), thermosetting plastics' second reason (2016 Q2(a): many one).
-- Answering what the question asks: the impact on society, not automation's benefits (2016 Q3(b): many); the
-  drawbacks to the manufacturer specifically (2016 Q4(c): many); a technique described, not its benefits (2018 Q3(a));
-  graphics, not models (2023 Q7); how team members influence each other, not only their roles (2018 Q6).
-- A question that looks like a familiar one but asks something else: how market pull shaped products rather than what
-  it is, the features moulding creates rather than jigs and templates, the impact on society rather than the benefits,
-  a technique's stages rather than its benefits, graphics rather than models.
-
-Costing some candidates a mark, not challenging alone: a property stated without why it suits the part ("the tubular
-stainless-steel frame is strong", 0 marks); the same explanation twice across the six for materials; a correct
-explanation of a wrong process (credited); wrong percentile ranges (ignored); a thermosetting plastic hard to name
-(2018 Q2(a), credited for the explanation); Gantt charts and just-in-time (2025 Q6(c): some poorly); the consumer's
-benefits given for the manufacturer's or the other way round (2022 Q3(a), 2023 Q1(e): most or many still managed);
-CAD in manufacture given for CAD in design (2024 Q1(e), 2023 Q2(c), 2022 Q3(b): some).

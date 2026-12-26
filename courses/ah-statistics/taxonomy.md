@@ -1,9 +1,9 @@
 # Advanced Higher Statistics: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the mathematics family's
+(`shared/classification/kinds/mathematics.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DATA`, `INF`, `TEST`); its skills are the `SKILLS` topics it also tests,
@@ -76,20 +76,3 @@ expectation and variance, the mean of a sample, Bayes' theorem, a z-interval): a
 Distributions: `binomial`, `poisson`, `discrete-uniform`, `rectangular`, `sample-variance`
 Bivariate data: `S-sums`, `correlation-coefficient`, `regression-coefficients`, `sum-of-squared-residuals`, `prediction-interval`, `mean-response-interval`
 Test statistics: `z-two-means`, `t-pooled`, `z-two-proportions`, `chi-squared-statistic`, `wilcoxon-normal`, `mann-whitney-normal`, `slope-test`, `correlation-test`
-
-## Challenging — in Advanced Higher Statistics
-The reports name nearly every part and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a few" (under
-25%). Challenging is how candidates did, not what the setters meant. The parts fewer than half get right are mostly
-words: assumptions, definitions and conclusions phrased precisely.
-
-Not challenging (`false`): what most or many candidates manage, year after year: a probability from a distribution,
-the statistic of a named test, a table's critical value, a hypothesis-test calculation (2025 P1 Q1(f)(ii); 2025 P1
-Q2(b), (d)).
-
-Challenging (`true`): what fewer than half manage, or the parts a report says many or most did not gain.
-- Assumptions: the common assumption of a test (2025 P1 Q1(g)), comments on the validity of assumptions from a
-  residual plot (2025 P1 Q2(c)).
-- The meaning of an interval, phrased precisely (2025 P1 Q2(f)).
-- Degrees of freedom when a parameter is estimated (2025 P1 Q1(e)), a mean rate from a frequency table (2025 P1 Q1(c)),
-  a Poisson probability at the tail (2025 P1 Q1(d)).
-- Defining a random variable precisely, in context (2025 P1 Q1(a)).

@@ -1,10 +1,10 @@
 # Higher Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the technologies
-family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
-and skills are always empty.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
+always empty.
 
 ## Topics
 A part's topic is the content its marks test (`CAD`, `ILL`, `VIEWS`, `DRAW`, `BUILD`, `DTP`, `TYPES`, `TECH`, `SOC`),
@@ -130,59 +130,3 @@ vector, watermarks, the design elements and principles, DTP techniques and pre-p
 ### SOC — Society and the environment
 - `SOC.environment` — Environmental impact
 - `SOC.digital` — Digital working and society
-
-## Challenging — in Higher Graphic Communication
-Most of the parts the reports find challenging are standard tasks ('explain' answers, the Higher design principles,
-tangency, constraints named in the course's terms, file types explained), and the higher-tariff modelling descriptions
-are often challenging for their full marks, though less often than at National 5 once the reports find the CAD questions
-done "very well" (2025, 2026). The reports (2022–2026; courses/higher-graphic-communication/reports/; 2026's is
-Qualifications Scotland's) name parts less often than the National 5 and Advanced Higher ones: a few each year, and in
-2025 and 2026 mostly groups of questions. They define "most" as over 70% (70% or more from 2025), "many" 50–69%, "some"
-25–49%, "a few" under 25%. "Many candidates did not …" and "most candidates did not …" mean fewer than half managed the
-part; a comment that some candidates found a group of questions very demanding (2025's digital technology questions)
-means most or many managed them. The marking instructions print no item statistics, and no report before 2022 was to
-hand: the labels of 2015–2021 rest on the kinds below. Every report since 2022 finds 'explain' answers weak: "In an
-'explain' response, candidates must give cause and effect, or a link between two things" (2026); answers in a DTP
-context "must refer to something they see in the related graphic item" (2024).
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- CAD modelling and modelling concepts: the main arm modelled (2024 Q2(a): most), a sweep or extrusion along a path
-  (2023 Q1(c): many), a helix fairly well (2023 Q2(c): many, though many lost the mark for completing it), top-down
-  modelling's advantages (2024 Q2(f): most), a radial array named (2026 Q2(d)(ii): most); "computer-aided design
-  techniques questions performed very well" (2025; 2026 likewise), assembly constraints much improved (2025 Q3(g)).
-- Views: the purpose of an exploded isometric view (2023 Q1(b)(iii): many; 2026 Q4(a)(ii): most) and good practice in
-  one (2026 Q4(a)(i): most).
-- Illustration: CAD illustrations' benefits and sited environments (2023 Q3(b)–(c): many; 2024 Q4(c)(i)–(ii): most).
-- Technology: cloud storage's advantages (2024 Q2(b): most).
-- Layouts: emphasis, depth and shape (2023 Q5(a)(ii), Q5(b)(i), Q5(b)(iv): most), emphasis, proportion and shape (2024
-  Q3(f)(i), (iv), (v): most).
-
-Challenging (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
-- 'Explain' answers that need a cause and its effect, in the question's context: a CAD library's and dxf's suitability
-  (2022 Q1(c)(i)–(ii)), why alignment, depth and unity improve a draft (2022 Q2(g)(i)–(iii)), placeholder text (2022
-  Q4(f)), reading online (2022 Q4(h)): many did not; proportion and emphasis (2025 Q1(d)–(e)) and cloud storage (2025
-  Q4(g)): most struggle; why STEP or IGES helps technicians using different software (2026 Q2(f)(ii)).
-- The Higher design principles applied to a given layout: proportion, rhythm and mass (2023 Q5(b)(ii), (iii), (v): only
-  a few full marks), value and rhythm (2024 Q3(f)(ii)–(iii): almost all did not), grid structure (2025 Q1(c): many found
-  it demanding), rhythm told from unity (2026 Q1(b): many referred to unity), balance as symmetrical or asymmetrical
-  (2022 Q4(a): many did not), alignment described specifically (2022 Q2(g)(i): many generic).
-- Tangency and other information interpreted from technical graphics: distances between arc centres (2023 Q2(b)(ii):
-  many did not; 2024 Q2(h)(i)–(ii): almost all did not), a thread's maximum length and its size (2023 Q4(c)(i)–(ii):
-  many did not); "Higher candidates should be able to extract information from technical graphics" (2023).
-- Constraints in the course's terms, the components fully constrained (2023 Q1(a)(i): most did not; 2024 Q2(g): most did
-  not, the assembly questions "more demanding than expected"), though much improved in 2025.
-- Arrays: the box array named (2022 Q1(e)(i): many used the wrong term) and its spacing by the gaps, not the instances
-  (2022 Q1(e)(ii): most did not); the intersect edit named (2022 Q2(c): most did not).
-- Modelling traps: a component broken into primitives (2022 Q1(f): not answered well); a tube extruded from two
-  concentric circles rather than shelled, both ends removed if shelled (2022 Q2(f): many shelled); a helix's pitch and
-  revolutions and a path's dimensions (2025 Q4(b): many did not); drawings misread (2022 Q1(f), Q2(e)–(f): some).
-- File types and technology explained: why raster suits CAD illustrations or images (2023 Q3(d), 2024 Q1(b): most did
-  not), cloud computing told from cloud storage (2023 Q3(e): most answered about storage).
-- Standards: hatching (2024 Q2(e)(ii): many did not), a standard symbol identified and an internal thread applied (2025
-  Q2(c), Q5(d): very poorly attempted).
-- A surface development seen from the outside, as printed packaging is (2026 Q4(e): most answered as if from inside).
-
-Costing some candidates a mark, not challenging alone: 2D commands described inside a 3D modelling answer, which gain
-nothing ("a simple recreation of a profile with all relevant dimensions is sufficient", 2023, 2024), a "nearly complete"
-helix in the wrong terms (2023 Q2(c)), a generic answer where the layout's own elements are needed, a bullet-pointed
-answer to 'describe', answers in pencil or highlighter that the scanned paper does not show (2025).

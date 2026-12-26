@@ -1,9 +1,9 @@
 # Advanced Higher Engineering Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, its relationships, and what challenging looks like in
-it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are
-the technologies' (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is
-classified. Use the codes exactly.
+The course's own vocabulary for the classification: its topics and its relationships. The fields themselves are defined
+for every course in `shared/classification/fields.md`, and the kinds of task are the technologies'
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly.
 
 ## Topics
 The units are the course specification's themes and areas: the systems approach and energy, engineering project
@@ -64,21 +64,3 @@ Transistors: `hFE=Ic/Ib`
 Operational amplifiers: `Av=Vo/Vi` (gain), `inverting` (Vo/Vi = −Rf/Ri), `non-inverting` (Vo/Vi = 1 + Rf/Ri), `comparator` (Vo saturates by Vi against Vref), `difference` (Vo = (V2 − V1) Rf/Ri), `summing` (Vo = −Rf(V1/R1 + V2/R2 + …)), `integrator` (ΔVout = −(1/RC) ∫ Vin dt)
 Oscillators: `f=1/2πRC` (Wien bridge), `555-mark` (T1 = 0·7(R1 + R2)C), `555-space` (T2 = 0·7 R2 C)
 Transformers: `V2/V1=N2/N1` (the ideal transformer's voltages, currents and turns)
-
-## Challenging — in Advanced Higher Engineering Science
-Most candidates manage: critical path analysis and Gantt charts (the network, the critical path, most of the
-timescales), direct and on costs by example, overall efficiency, shear force diagrams, three-dimensional forces on a
-driveshaft in their given planes, a transformer's function, a 555's frequency with correct magnitudes.
-
-Only some or a few manage, year after year (2024–2025 reports); many omit digital electronics and drive questions:
-- float on a Gantt chart; both project cost classifications defined; a list of project activities given with why each
-  is needed;
-- a busbar's and a circuit breaker's function, precisely; peak and base load in precise terms;
-- the number of input combinations of a converter; a converter's resolution, including the least significant bit;
-- logic and truth tables from lower levels, applied here;
-- a Wien bridge's gain and how its resistors set it; an attenuating waveform read for what is wrong;
-- an integrator stage with what else the specification needs (a unity-gain inverting amplifier);
-- nodal analysis carried past the equations: the algebra, a transistor's biasing;
-- power transmitted by a drive from a pulley's speed and torque; a pulse's duty cycle;
-- the sub-systems of a power supply (rectifier, step-down transformer) and what each does;
-- magnitudes: a deflection's order of magnitude in manipulating an unfamiliar formula; the units of a second moment.

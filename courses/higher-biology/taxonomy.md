@@ -1,10 +1,10 @@
 # Higher Biology: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the sciences'
-(`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is classified. Use the
-codes exactly. The topics follow the key areas of the course specification (valid from 2026–27); the course has no
-relationships sheet, so no relationships are asked for.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the sciences' (`shared/classification/kinds/sciences.md`);
+`docs/courses/classification.md` says how a course is classified. Use the codes exactly. The topics follow the key areas
+of the course specification (valid from 2026–27); the course has no relationships sheet, so no relationships are asked
+for.
 
 ## Topics
 A part's topic is the content its marks test (`DNA`, `MET`, `SUS`); its skills are the `SKILLS` topics it also tests,
@@ -79,24 +79,3 @@ ethics, phylogenetics and molecular clocks, the heart and circulation of fish, a
 migration, growth phases, recombinant yeast, field trials, F1 hybrids, animal welfare indicators, social insects,
 habitat corridors, invasive species. A context the paper explains is on the course when the answer needs only course
 content and the question's information.
-
-## Challenging — in Higher Biology
-A part is challenging when fewer than half of candidates gain its marks. The reports (2022–2026;
-courses/higher-biology/reports/; part by part) define "most" as over 70%, "many" 50–69%, "some" 25–49%, "a few" under
-25%; the item statistics measure Paper 1 and, from 2022, Paper 2. Most challenging parts are standard tasks.
-
-Challenging (`true`), typically:
-- Experimental design and evaluation: why a particular step or control was used, how to improve validity, the
-  independent variable named precisely, an error's effect.
-- Extended responses whose full marks need many precise points, and the precise terms the marks need (RuBisCO, RuBP,
-  3PG, G3P; hydrogen ions and ATP synthase; acetyl coenzyme A; NAD/NADH; splice-site; restriction endonuclease;
-  selectable markers; behavioural indicators of poor welfare named exactly).
-- Explanations linking several ideas: horizontal gene transfer and the speed of selection, why a regulator's costs
-  are higher, why habitat fragments lose species, why inbreeding reduces fitness.
-- Calculations beyond a simple percentage or ratio: percentage change from a graph, a rate per unit time from
-  combined data, a value after several cycles or doublings.
-- Graph descriptions that need both variables and values, and conclusions that must refer to all the data.
-
-Not challenging (`false`), typically: recall of the main structures and processes in their usual words, reading a
-value from a graph or table, a simple average or percentage, drawing a graph, naming the types of selection or
-mutation from a description, the three domains, the stages of PCR.

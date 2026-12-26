@@ -1,9 +1,9 @@
 # Higher Computing Science: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what challenging looks like in it. The fields
-themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the computing
-family's (`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is classified.
-Use the codes exactly. Computing has no relationships sheet, so this file has no Relationships section.
+The course's own vocabulary for the classification: its topics. The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the computing family's
+(`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is classified. Use the
+codes exactly. Computing has no relationships sheet, so this file has no Relationships section.
 
 ## Topics
 A part's topic is the content its marks test (`SDD`, `CS`, `DDD`, `WDD`), and a question's unit is the content unit with
@@ -180,117 +180,3 @@ foreign and compound keys, the items of a data dictionary, the tables, fields an
 external stylesheets and their load times, the link to a stylesheet in the head, CSS rules for headings' font, colour
 and alignment, inline styles, multi-level websites, JavaScript functions that change a heading's colour or an image's
 size on onmouseover and onmouseout, a form's usability (labels, a drop-down list or radio buttons for a fixed choice).
-
-## Challenging — in Higher Computing Science
-Most of the parts the reports find challenging are standard tasks (explanations applied to the question, analysis, data
-flow, evaluation, exact SQL and CSS), and an unfamiliar part need not be challenging. The reports (Qualifications
-Scotland, 2022–2025; courses/higher-computing-science/reports/; part by part: course_reports.json, tools/reports.py)
-name 6–12 parts a year that only some or a few candidates managed, or that many or most could not, and 14–19 that most
-or many managed, across the three sections (a candidate sits Section 1 and one of the other two). They define "most" as
-over 70% (70% or more from 2025), "many" 50–69%, "some" 25–49%, "a few" under 25%. "Many were not able to …" and "most
-did not …" mean fewer than half managed the part; "many could access at least 2 of the 3 marks", "most gained 2 or 3
-marks" speak of partial marks and leave the part to its kind, as does a part they do not name. Their parts that "proved
-more demanding than intended" (2022 Q6(e), Q7(c), Q8(b), Q8(c)(ii), Q8(d); 2023 Q9(d)(iii), Q10(a), Q17(a); 2025 Q9(e))
-are how candidates did, taken into account in the grade boundaries, not a label of the part's demand. 2022's candidates
-were weaker than usual ("a greater number of candidates who had not achieved the level of progression from National 5
-than would normally be expected"). The schemes print no item statistics, there is no report for 2026 yet, and none
-before 2022 was to be had (the Internet Archive was offline when they were looked for): the labels of 2015–2021 and 2026
-rest on the kinds below. Every report finds code improving ("candidates appear to be improving at writing all forms of
-code", 2024, 2025) and extended answers weak ("questions requiring an extended response using command words 'describe'
-or 'explain' remain the most challenging", 2025; 2024 likewise).
-
-Not challenging (`false`): what most or many candidates manage, year after year.
-- Data representation: two's complement (2023 Q1: many; 2024 Q1(a): most, Q1(b): many; 2025 Q1(a): most, Q1(b): many);
-  floating-point conversions (2024 Q3(a), 2025 Q8(c): most gained 2 or 3 of the 3 marks; "continued improvement",
-  2024).
-- Content learnt as the specification states it: the control bus's read line (2025 Q5(a): many), an
-  improvement to a processor and why it helps (2025 Q5(b)(i)–(ii): most), a public key's purpose (2023 Q4: many), a cost
-  of a DOS attack (2024 Q9(d)(ii): most); agile's suitability for a client who changes requirements (2025 Q4: many).
-- Records and arrays: a record structure defined (2022 Q6(b)(i): most) and an array of records declared (2022
-  Q6(b)(ii): many; 2023 Q11(a): most gained 3 of the 4 marks).
-- Algorithms and code of the practised kinds: standard algorithms designed (2024 Q4: "the majority … made a good
-  attempt"; 2025 Q3: most gained 3 or 4 of the 4 marks; 2025 Q7(b): many 3 or 4) or coded with records (2022 Q6(c):
-  many); "much more familiar with the standard algorithms, and the coding and algorithm design questions were often well
-  attempted" (2025); the first character as a substring (2022 Q8(c)(i): many); processes identified (2022 Q8(a): many);
-  a design checked against its problem (2022 Q6(a): many).
-- Sub-programs, improving since 2022: formal and actual parameters picked out (2023 Q9(b): improved; 2024 Q8(d):
-  most), a function called with its result assigned (2024 Q6(b): many), a local variable identified (2023 Q9(d)(i):
-  most), a local variable's scope explained (2024 Q10(d): most).
-- Trace tables (2022 Q5(a): many, and the line corrected; 2024 Q10(a): many); a debugging technique named (2024
-  Q10(c): many).
-- Databases: entity-relationship diagrams (2022 Q9(b), 2023 Q12, 2025 Q11: most), an entity-occurrence diagram (2024
-  Q11(b): most), a functional requirement with its aggregate function (2024 Q11(a): most); query designs with wildcards
-  (2022 Q11(a): most) or with an aggregate and grouping (2024 Q13(c), 2025 Q12(a): many); a saved query's result used
-  in a second query (2022 Q11(b)(ii), which the report calls (b)(i): most); SQL with a calculation and an equi-join (2022
-  Q12(c): many), with an aggregate, two tables and GROUP BY (2023 Q15(b): many), with an aggregate, an alias and OR
-  (2024 Q14(c): most); DELETE with a wildcard (2024 Q13(b): many); a SELECT's output on given data (2023 Q13: many; 2024
-  Q14(b)(i), with a double sort, and 2025 Q10: most).
-- Web pages: page elements identified (2022 Q13: many); wireframes of forms (2022 Q14, 2024 Q18(b)(i): many; 2023
-  Q19(a), 2025 Q17(a): most); navigational structures drawn (2023 Q17(b), 2025 Q18(a): most) or checked (2022 Q15(a):
-  many); grouping selectors (2022 Q15(c), 2023 Q18(a), 2024 Q15: most; 2025 Q18(c)(ii): many); float or inline for
-  content side by side (2023 Q18(b): many); a descendant selector named and its effect (2025 Q17(b): many); personas
-  (2024 Q16(a): many); compatibility tests by browser and device (2023 Q19(c), 2024 Q18(d): most).
-
-Challenging (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
-- Analysis, "an area of relatively poor performance" (2023):
-  - boundaries, restated from the stem instead of elicited (2022 Q7(a): few; 2023 Q10(a): most could not; 2024 Q8(a):
-    only some);
-  - a website's functional requirements naming the feature (a form, an element, JavaScript) rather than restating the
-    stem (2023 Q17(a): most could not; the assignment's 2023 and 2025 tasks likewise).
-- The data flow of a top-level design, named as an area of challenge in 2022 and still with "room for improvement" in
-  2024: each step's mark needs exactly the data in and out, arrays bracketed and single variables not, no extra
-  parameters (2023 advice; the assignment's 2023 and 2025 tasks: many or some added or missed parameters).
-- An explanation that must be applied to the question's context rather than stated generically, the reports' commonest
-  complaint:
-  - bit-mapped against vector for the edit shown (2022 Q3: most stated a characteristic instead); the vector graphic
-    justified in technical terms (2025 Q6(a): many identified it without them);
-  - why a larger cache outperforms a smaller (2022 Q4: many stated facts about having cache at all);
-  - a resource starvation DOS attack (2024 Q9(d)(i): very few named a resource);
-  - two benefits of a digital signature (2025 Q2: many gave one, some gave a certificate's);
-  - agile and iterative development compared (2024 Q2: only some);
-  - local variables and maintainability (2023 Q9(d)(iii): most did not make the link);
-  - a comprehensive test plan's benefit (2022 Q6(e): few; test data instead of functional requirements);
-  - given code evaluated in its context: its efficiency (2024 Q8(c): only some), its robustness (2025 Q9(f): only a
-    few); the assignment's evaluations "generic" or "of a National 5 standard" (2022, 2023, 2025);
-  - why GROUP BY is needed (2024 Q14(b)(ii): only some);
-  - a key's rule applied: a key must be unique (2023 Q15(d): many left it out), a compound key's part cannot be blank
-    (2024 Q12: only some);
-  - block against inline elements (2025 Q18(e): few).
-- Given code explained ("understanding code in an unfamiliar context and being able to answer 'explain' type questions
-  about code is one of the more demanding areas of the course", 2024):
-  - why it gives a wrong result, with reference to the code (2023 Q8(b): many did not reference it enough);
-  - a call whose actual parameters do not match the formal ones, found and corrected (2022 Q7(d)(i)–(ii): many could
-    not);
-  - a missing call or event in HTML (2024 Q17(b)(i): only some);
-  - a function's flaw and the code to add to it (2025 Q9(e)(i)–(ii): "very challenging"; many described a change
-    rather than the addition).
-- Design and code beyond the practised patterns, or turning on a trap:
-  - a file read into a data structure in a design (2022 Q8(b): most could not, "despite this being an often-undertaken
-    practical task");
-  - a substring whose position is a variable (2022 Q8(c)(ii): few, where the first character went well);
-  - logic of the candidate's own (2022 Q8(d): many could not cope with "the level of problem-solving"); holes won
-    counted for each player with drawn holes counted for neither (2022 Q7(c), more demanding than intended).
-- SQL with a trap:
-  - an aggregate of a computed value (2025 Q13(b): only some combined SUM with the calculation);
-  - the errors in a statement described exactly, which join and which table (2025 Q12(c): answers often incomplete);
-  - a link entity's cardinality for a many-to-many relationship (2025 Q13(d): only a few; the assignment's 2025 task,
-    only some).
-- CSS and layout read closely:
-  - the effect of rules on given HTML, element by element (2022 Q15(d): many could not say which colours went to which
-    list items; 2023 Q19(b)(i): most missed grey text on a grey background);
-  - a navigation bar's CSS completed in full (2024 Q17(a)(ii): only some);
-  - clear: both after floated sections (2025 Q18(c)(i): some saw the float, fewer the clear);
-  - margins added to widths (2025 Q18(d)(i): few), a device's resolution rather than its screen size (2025 Q18(d)(ii):
-    few).
-- A question that looks like a familiar one but asks something else: a larger cache rather than cache at all, a
-  signature's benefits rather than a certificate's, the code to add rather than the code to change, a test plan's
-  benefit rather than test data, a boundary rather than a restatement, processes rather than inputs or outputs, a
-  website's feature rather than a user's wish, local variables' effect on maintainability rather than readability, a
-  stem that makes a lower score the better one (a shorter race time, fewer shots on a hole: 2022).
-
-Costing some candidates a mark, not challenging alone: the exponent of a floating-point number (2022 Q2: some gave a
-negative exponent; 2023 Q3(a): "the exponent mark continuing to be the most challenging"), a submit button or a required
-element left out of a form's wireframe (2023 Q19(a), 2025 Q17(a)), grouping left out of a query design (2025 Q12(a)), the
-syntax to increase a field in UPDATE (2025 Q12(b): most gained 2 or 3 of 3; 2022 Q12(d), many could not, in a weaker
-year), a debugging technique described once named (2024 Q10(c)), an element's technical name ("NAV is a suitable response
-and not 'nav bar'", 2022), an answer in a hybrid of two languages (2022).
