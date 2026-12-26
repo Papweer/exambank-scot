@@ -10,46 +10,46 @@ The units are the course specification's five areas of study. Section 1's questi
 them. The course has no skills codes, so a part's skills are always empty.
 
 ### UB — Understanding business
-- `UB.society` — Business in society (The role of business in society (factors of production, goods and services, satisfaction of human wants, sectors of industry and of the economy))
-- `UB.customer` — Customer satisfaction (methods of maximising customer service, their importance)
-- `UB.types` — Types of business organisations (sole traders, partnerships, private limited companies, public sector, non-profit-making organisations, social enterprises: ownership, control, finance, advantages and disadvantages)
-- `UB.enterprise` — Entrepreneurs and business plans (the skills and qualities of entrepreneurs, the content and purpose of a simple business plan)
-- `UB.objectives` — Objectives (profit, provision of a service, social responsibility, survival, customer satisfaction, market share, innovation)
-- `UB.external` — External factors (political, environmental, social, technological, economic, competitive)
-- `UB.internal` — Internal factors (finance, human resources, current technology)
-- `UB.stakeholders` — Stakeholders (the interest in, influence of and impact on an organisation of owners, employees, banks, customers, suppliers, the local community, the government)
+- `UB.society` — Business in society
+- `UB.customer` — Customer satisfaction
+- `UB.types` — Types of business organisations
+- `UB.enterprise` — Entrepreneurs and business plans
+- `UB.objectives` — Objectives
+- `UB.external` — External factors
+- `UB.internal` — Internal factors
+- `UB.stakeholders` — Stakeholders
 
 ### MKT — Management of marketing
-- `MKT.customers` — Customers (market segments and target markets)
-- `MKT.research` — Market research (desk and field; methods; costs and benefits)
-- `MKT.mix` — Marketing mix (The marketing mix as a whole)
-- `MKT.product` — Product (product development, the product life cycle, branding)
-- `MKT.price` — Price (factors in setting price)
-- `MKT.place` — Place (business location, distribution methods)
-- `MKT.promotion` — Promotion (promotional strategies, advertising, ethical marketing)
-- `MKT.technology` — Technology in marketing (The role of technology in managing marketing)
+- `MKT.customers` — Customers
+- `MKT.research` — Market research
+- `MKT.mix` — Marketing mix
+- `MKT.product` — Product
+- `MKT.price` — Price
+- `MKT.place` — Place
+- `MKT.promotion` — Promotion
+- `MKT.technology` — Technology in marketing
 
 ### OPS — Management of operations
-- `OPS.suppliers` — Suppliers (factors in choosing a supplier)
-- `OPS.inventory` — Inventory management (overstocking, understocking, reading an inventory chart)
-- `OPS.production` — Methods of production (job, batch, flow)
-- `OPS.quality` — Quality (quality control, quality assurance, quality inputs)
-- `OPS.ethical` — Ethical and environmental (Producing ethically and in an environmentally friendly way)
-- `OPS.technology` — Technology in operations (The role of technology in managing operations)
+- `OPS.suppliers` — Suppliers
+- `OPS.inventory` — Inventory management
+- `OPS.production` — Methods of production
+- `OPS.quality` — Quality
+- `OPS.ethical` — Ethical and environmental
+- `OPS.technology` — Technology in operations
 
 ### PPL — Management of people
-- `PPL.recruitment` — Recruitment and selection (stages and methods of recruitment, methods of selection, the contract of employment)
-- `PPL.training` — Training (types, costs, benefits)
-- `PPL.motivation` — Motivating and retaining staff (payment systems, working practices, industrial action, trade unions)
-- `PPL.legislation` — Legislation (equality, health and safety)
-- `PPL.technology` — Technology in managing people (The role of technology in managing people)
+- `PPL.recruitment` — Recruitment and selection
+- `PPL.training` — Training
+- `PPL.motivation` — Motivating and retaining staff
+- `PPL.legislation` — Legislation
+- `PPL.technology` — Technology in managing people
 
 ### FIN — Management of finance
-- `FIN.sources` — Sources of finance (for each type of organisation, advantages and disadvantages)
-- `FIN.breakeven` — Break-even (types of costs, profit, the break-even point)
-- `FIN.cash` — Cash budgeting (interpretation, cash-flow issues and solutions)
-- `FIN.income` — Income statement (The income statement (sales revenue, cost of sales, gross profit, expenses, profit or loss for the year))
-- `FIN.technology` — Technology in finance (The role of technology in managing finance)
+- `FIN.sources` — Sources of finance
+- `FIN.breakeven` — Break-even
+- `FIN.cash` — Cash budgeting
+- `FIN.income` — Income statement
+- `FIN.technology` — Technology in finance
 
 ## Challenging — in National 5 Business Management
 Most candidates manage: identifying a sector, a stakeholder or a trend from the case study or an exhibit, an objective, a

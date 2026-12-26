@@ -13,20 +13,20 @@ data) take `SOURCES`. A part's topic is the area of the specification its marks 
 two takes the one with most of them. The course has no skills codes, so a part's skills are always empty.
 
 ### THEORY — Political theory
-- `THEORY.power` — Power, authority and legitimacy (Lukes' three faces of power; Weber's traditional, charismatic and legal-rational authority; legitimacy)
-- `THEORY.democracy` — Democracy (direct and representative democracy; theorists such as Plato, Schumpeter, Dahl)
-- `THEORY.ideologies` — Political ideologies (Liberalism, Conservatism, Socialism, Nationalism, Fascism)
+- `THEORY.power` — Power, authority and legitimacy
+- `THEORY.democracy` — Democracy
+- `THEORY.ideologies` — Political ideologies
 
 ### SYSTEMS — Political systems
 - `SYSTEMS.constitutions` — Constitutional arrangements (type, origins, principles, flexibility, judiciary, safeguarding rights across UK, Scottish, USA, EU, China)
-- `SYSTEMS.legislature` — The legislative branch (passage of legislation, scrutiny of government, committees)
-- `SYSTEMS.executive` — The executive branch (distribution of power, policy-making, relationship with other branches)
+- `SYSTEMS.legislature` — The legislative branch
+- `SYSTEMS.executive` — The executive branch
 
 ### PARTIES — Political parties and elections
-- `PARTIES.ideas` — Dominant ideas (ideas within or between Scottish and UK political parties)
-- `PARTIES.campaigns` — Campaign management strategies (traditional grassroots, media strategies, new technology)
-- `PARTIES.voting` — Theories of voting behaviour (rational choice, sociological, party identification models)
+- `PARTIES.ideas` — Dominant ideas
+- `PARTIES.campaigns` — Campaign management strategies
+- `PARTIES.voting` — Theories of voting behaviour
 
 ### SOURCES — Source-based and information-handling skills
-- `SOURCES.compare` — Comparing sources (identifying points of comparison and reaching an overall conclusion)
-- `SOURCES.data` — Electoral data (interpreting data sources and evaluating the validity of a viewpoint)
+- `SOURCES.compare` — Comparing sources
+- `SOURCES.data` — Electoral data

@@ -56,53 +56,53 @@ assessments, almost all of whose content is on the current course: its esters, f
 polymers are not (`OFF`).
 
 ### CCS — Chemical changes and structure
-- `CCS.rates` — Rates of reaction (a reaction followed by changes in mass, volume or another quantity; progress graphs read for the end-point, the quantity of product and of reactant used and the effect of changing conditions; temperature, concentration, surface area and particle size, catalysts, and catalysts recovered chemically unchanged; the average rate = Δquantity/Δt and its unit, a quantity or a time from a given rate; why the rate decreases as a reaction goes on)
-- `CCS.atoms` — Periodic table and atoms (elements in order of atomic number, metals and non-metals, groups, their outer electrons, valency and similar properties, the noble gases' stability; electron arrangements of the first 20 elements; protons, neutrons and electrons: their charges, masses and places; atomic and mass numbers, a neutral atom; isotopes; nuclide notation of atoms and ions and the particles it shows; relative atomic mass as the average of isotopes' masses, the most common isotope)
-- `CCS.covalent` — Covalent bonding and structure (the covalent bond as two nuclei held by their common attraction for a shared pair of electrons; diagrams showing all outer electrons; the seven diatomic elements; double and triple bonds; linear, angular, trigonal pyramidal and tetrahedral shapes; covalent molecular substances: strong bonds within, weak forces between molecules, low melting and boiling points, no conduction, insoluble ones dissolving in other solvents; covalent networks: very high melting points, insoluble, no conduction; a covalent structure deduced from properties)
-- `CCS.ionic` — Ionic compounds (ions formed by losing or gaining electrons to a noble gas's arrangement, metals forming positive and non-metals negative ions, ions' electron arrangements; the ionic bond as the electrostatic attraction between oppositely charged ions; lattices; high melting points, solubility in water; conduction only when molten or in solution, the ions moving to the oppositely charged electrodes; an ionic lattice deduced from properties)
-- `CCS.formulae` — Chemical formulae (compound names from their elements, -ide, -ite and -ate; formulae of two-element compounds by valency and a periodic table, from Roman numerals and from prefixes; molecular and network formulae; group ions from the data booklet; ionic formulae showing the charges, superscript charges and subscript numbers; an ion's charge found from a formula)
-- `CCS.moles` — Mole calculations (Balanced equations and mole calculations (equations written with formulae and state symbols and balanced, an equation from a description; gram formula mass; moles from masses and masses from moles; solutions: solute, solvent and solution, concentration in mol l⁻¹, moles, mass of solute and volume; the mass of solute for a solution of a given concentration; reacting masses or moles from a balanced equation, with any mole ratio))
-- `CCS.percent_mass` — Percentage composition (an element's percentage by mass in a compound from its formula, the expression for it chosen)
-- `CCS.ph` — Acids, bases and pH (the pH scale and hydrogen ion concentration; water dissociating into equal concentrations of H⁺ and OH⁻, the reversible-reaction symbol; acidic and alkaline solutions by their H⁺ and OH⁻ concentrations; dilution's effect on the concentration of ions and on pH; soluble non-metal oxides acidic and soluble metal oxides alkaline in water; bases that dissolve forming alkalis)
-- `CCS.neutralisation` — Neutralisation (bases: metal oxides, hydroxides and carbonates and ammonia; neutralisation forming water and a salt; equations for acids with metal oxides, hydroxides and carbonates; salts named from their acid: chlorides, sulfates, nitrates; spectator ions, and equations without them, in any reaction)
-- `CCS.salts` — Preparing soluble salts (an excess of an insoluble metal carbonate, oxide or a metal added to an acid, filtered and the filtrate evaporated to dryness; knowing when the acid is used up; a titration repeated without the indicator; the salt named and the order of the steps)
-- `CCS.titration` — Titration (titration to an end-point shown by an indicator and its colour change; volumes measured accurately with a pipette and a burette; concordant titres within 0·2 cm³ and their mean; standard solutions; a concentration or a volume from a titration through the balanced equation; precipitation and redox titrations the question sets up, self-indicating ones included)
+- `CCS.rates` — Rates of reaction
+- `CCS.atoms` — Periodic table and atoms
+- `CCS.covalent` — Covalent bonding and structure
+- `CCS.ionic` — Ionic compounds
+- `CCS.formulae` — Chemical formulae
+- `CCS.moles` — Mole calculations
+- `CCS.percent_mass` — Percentage composition
+- `CCS.ph` — Acids, bases and pH
+- `CCS.neutralisation` — Neutralisation
+- `CCS.salts` — Preparing soluble salts
+- `CCS.titration` — Titration
 
 ### NC — Nature's chemistry
-- `NC.carbon_chemistry` — Systematic carbon chemistry (homologous series: the same general formula and similar chemical properties, a general formula found from members; boiling and melting points rising along a series as the forces between molecules strengthen; hydrocarbons; saturated and unsaturated compounds, told apart with bromine solution; full and shortened structural formulae; isomers: the same molecular formula, different structural formulae, drawn from a structure or a molecular formula; families the course does not teach, named, drawn or reacted from the question's examples)
-- `NC.alkanes` — Alkanes (saturated hydrocarbons, CnH2n+2, used as fuels, insoluble in water; straight-chain and branched alkanes with up to eight carbons in the longest chain named from structures, drawn from names and given molecular formulae)
-- `NC.cycloalkanes` — Cycloalkanes (saturated cyclic hydrocarbons, CnH2n, used as fuels and solvents, insoluble in water; unbranched cycloalkanes C3–C8 named, drawn and given molecular formulae)
-- `NC.alkenes` — Alkenes (unsaturated hydrocarbons with the C=C group, CnH2n, used to make polymers and alcohols, insoluble in water; straight-chain and branched alkenes with up to eight carbons in the longest chain named with the double bond's position, drawn and given molecular formulae; addition reactions: hydrogenation to alkanes, halogens to dihaloalkanes, hydration to alcohols, their equations and products)
-- `NC.alcohols` — Alcohols (the hydroxyl group, CnH2n+1OH; flammable fuels with clean flames, solvents; miscibility with water and boiling points as size increases; straight-chain alcohols up to eight carbons named with the hydroxyl group's position, drawn and given molecular formulae)
-- `NC.carboxylic_acids` — Carboxylic acids (the carboxyl group, CnH2n+1COOH; preservatives, soaps and medicines; vinegar as a solution of ethanoic acid, a non-toxic acid for household cleaning; miscibility with water and boiling points as size increases; straight-chain acids up to eight carbons named, drawn and given molecular formulae; pH below 7, reactions with metals, metal oxides, hydroxides and carbonates, the salts named)
-- `NC.energy` — Energy from fuels (exothermic and endothermic reactions and processes; combustion: a substance reacting with oxygen releasing energy, fuels, hydrocarbons and alcohols burning in plenty of oxygen to carbon dioxide and water, their equations; fuels releasing different quantities of energy; the heat energy released, Eh = cmΔT, with Eh, c, m or ΔT found in the correct units, liquids other than water included; measuring it by burning a fuel under a container of water)
+- `NC.carbon_chemistry` — Systematic carbon chemistry
+- `NC.alkanes` — Alkanes
+- `NC.cycloalkanes` — Cycloalkanes
+- `NC.alkenes` — Alkenes
+- `NC.alcohols` — Alcohols
+- `NC.carboxylic_acids` — Carboxylic acids
+- `NC.energy` — Energy from fuels
 
 ### CIS — Chemistry in society
-- `CIS.metals` — Metals (metallic bonding: the electrostatic attraction between positive ions and delocalised electrons, metals conducting electricity; metals' reactions with oxygen, water and dilute acids, their products and equations; metals arranged in order of reactivity from how fast they react; a metal's properties from data)
-- `CIS.redox` — Redox (reduction as a gain and oxidation as a loss of electrons, together in a redox reaction; the species oxidised or reduced, the reaction named; ion-electron equations written, completed with electrons or taken from the data booklet, and combined into redox equations, in a cell, an electrolysis, an extraction or any reaction)
-- `CIS.extraction` — Extraction of metals and electrolysis (ores; metal ions reduced to atoms; heat alone, heating with carbon or carbon monoxide, or electrolysis, chosen by the metal's place in the reactivity series; extraction equations; electrolysis as an ionic compound decomposed into its elements by electricity, why a d.c. supply, positive ions gaining electrons at the negative electrode and negative ions losing them at the positive)
-- `CIS.cells` — Electrochemical cells (electrolytes; a simple cell of two metals in an electrolyte; half-cells joined by an ion bridge, its purpose; cells with non-metal half-cells and graphite electrodes; voltages and the electrochemical series, the further apart the greater the voltage; the direction of electron flow in the external circuit; a series arranged from cells' voltages)
-- `CIS.plastics` — Plastics (polymers as long chains of monomers; addition polymerisation of unsaturated monomers, polymers named from their monomer; the repeating unit; a polymer section drawn from a monomer or a repeating unit, and the monomer or the repeating unit from a polymer; copolymers the question introduces)
-- `CIS.fertilisers` — Fertilisers (nitrogen, phosphorus and potassium for healthy plant growth; fertilisers restoring them, soluble salts; ammonia: a pungent, colourless gas dissolving to an alkaline solution, reacting with acids to ammonium salts; the Haber process, its reversible reaction, the temperature compromise and the iron catalyst; the Ostwald process from ammonia, oxygen and water to nitric acid with a platinum catalyst)
-- `CIS.radiation` — Radiation (radioactive decay as a change in unstable nuclei; alpha particles, beta particles and gamma rays: what each is, its charge, its range in air, what stops it, its path in an electric field)
-- `CIS.nuclear_equations` — Nuclear equations (balanced nuclear equations in nuclide notation, atomic and mass numbers summed on each side; alpha and beta particles, protons and neutrons in nuclide notation; an element or a particle found from an equation; a series of decays)
-- `CIS.half_life` — Half-life (the time for half of the nuclei of an isotope to decay; a constant, unaffected by chemical or physical conditions, an element's or a compound's; a half-life from a decay curve; the number of half-lives, the time and the proportion remaining or decayed; dating materials)
-- `CIS.radioisotopes` — Uses of radioisotopes (radioisotopes in medicine and industry; an isotope's suitability for a use judged from its radiation and its half-life)
-- `CIS.analysis` — Chemical analysis (flame tests and the data booklet's flame colours; the tests for oxygen, hydrogen and carbon dioxide with their results; precipitation: the reaction named, a precipitate predicted from the data booklet's solubilities, an insoluble salt prepared by it, an ion identified by it; the colours of ions in solution)
+- `CIS.metals` — Metals
+- `CIS.redox` — Redox
+- `CIS.extraction` — Extraction of metals and electrolysis
+- `CIS.cells` — Electrochemical cells
+- `CIS.plastics` — Plastics
+- `CIS.fertilisers` — Fertilisers
+- `CIS.radiation` — Radiation
+- `CIS.nuclear_equations` — Nuclear equations
+- `CIS.half_life` — Half-life
+- `CIS.radioisotopes` — Uses of radioisotopes
+- `CIS.analysis` — Chemical analysis
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic (Chemical analysis's apparatus, techniques and reporting of experimental
 work, and the skills of the question paper).
-- `SKILLS.apparatus` — Apparatus (the course's apparatus named, chosen or drawn: conical flask, beaker, measuring cylinder, delivery tube, dropper, test and boiling tubes, funnel, filter paper, evaporating basin, pipette with safety filler, burette, thermometer, balance; which measures a volume most accurately; labelled, sectional diagrams of apparatus drawn or completed so that they work, and a mistake in one found)
-- `SKILLS.techniques` — Practical techniques (filtration: residue and filtrate; evaporation to dryness; using a balance; collecting a gas over water or by downward or upward displacement of air, chosen by its solubility and density; heating with a Bunsen burner, an electric hotplate or a water bath, a flammable mixture safely; testing the conductivity of solids and solutions; setting up a cell with an ion bridge; electrolysis with a d.c. supply; measuring the heat from a burning fuel; titration: a pipette and a burette, a scale read at the meniscus, the end-point: each named, or its steps described; how to tell that a step is finished)
-- `SKILLS.experimental` — Planning and evaluating experiments (a fair test: a variable kept the same, which experiments or data to compare to test a hypothesis; a measurement to follow a reaction's progress; an improvement to a procedure suggested and justified: a draught shield, a metal can, insulation or a lid; the reason for a step, for a piece of apparatus or for a way of heating, but not how the step is done; why a result is lower than expected; a hazard)
-- `SKILLS.data` — Graphs and tables (Data and information: information selected from a passage, a table, a graph or a diagram; tables with headings and units; bar, line and scatter graphs with suitable scales, labels and units, points plotted and a line or curve of best fit; the mean of results and which titres are concordant; values, trends and relationships read; predictions and generalisations from data; conclusions; Numeracy: Numeracy in a chemical context (proportion, percentages and ratios, a cost, scaling a quantity up or down, a quantity per gram or per litre, units converted: arithmetic rather than a course relationship))
+- `SKILLS.apparatus` — Apparatus
+- `SKILLS.techniques` — Practical techniques
+- `SKILLS.experimental` — Planning and evaluating experiments
+- `SKILLS.data` — Graphs and tables
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) had and the current course
 dropped.
-- `OFF.esters` — Esters, fats and oils (the ester link and the ester family recognised or named without the question's help, esters' uses as flavourings, fragrances and solvents, fats and oils as esters of glycerol; a question that names an ester or shows its structure and asks only what the course teaches, or what its examples show, is on the course)
-- `OFF.condensation` — Condensation polymerisation (condensation polymers and polyesters, monomers with two functional groups, the repeating unit of a polyester drawn from a diol and a dicarboxylic acid, the reaction named condensation)
+- `OFF.esters` — Esters, fats and oils
+- `OFF.condensation` — Condensation polymerisation
 
 Still on the current course, though they may look old: electrolysis and its products, the extraction of metals by
 heat, carbon or electrolysis, cells with non-metal half-cells, nuclear equations and half-life, the uses of

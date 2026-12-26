@@ -86,50 +86,50 @@ developments, hatching, threads, knurling, tolerances, the 3P's, location and si
 vector, watermarks, the design elements and principles, DTP techniques and pre-press).
 
 ### CAD — Computer-aided design
-- `CAD.modelling` — 3D CAD modelling (features: extrude, revolve about an identified axis through an angle, loft between profiles on offset work planes, helix with its profile, pitch, revolutions or height and taper, extrude or sweep along a path with its profile and dimensioned path; edits: shell, regular and irregular fillets and chamfers, mirror, linear, box and radial arrays, add, subtract and intersect: a component or a stage modelled from its drawings in a workable order with their dimensions, features added using only a named technique, the feature or edit between pictured steps named)
-- `CAD.tools` — 2D CAD and libraries (2D CAD tools and constraints: line, circle, rectangle, ellipse, trim, offset, mirror, project edge, extend, fillet and chamfer; arrays, linear, box and radial: their type named, their repeats and spacing worked out; the 2D techniques that turn one stage of a sketch into the next; 2D constraints: linear, radius, diameter, perpendicular, parallel, fixed, tangent, concentric; CAD libraries and stock models: their use and benefits in construction drawings, floor plans, assemblies and component libraries)
-- `CAD.assembly` — Assembly (3D constraints mate, align, centre axis, orientate, offset, angle and tangent: the constraints and faces that fully assemble components, at a stated angle or position, described or annotated; components, sub-assemblies and stock components)
-- `CAD.concepts` — Modelling concepts (top-down and bottom-up modelling described, and their advantages for given components; the modelling tree or hierarchy: a feature edited through it, an error fixed by reordering it, why editing it is efficient; the terms component, sub-assembly, work plane, axis, feature, profile, sketch, face, edge, datum and suppress; the modelling plan)
-- `CAD.uses` — Uses of CAD (CAD in design, manufacture and promotion (3D CAD models used to aid production, testing, CAD/CAM, advertising and discussions with clients; the advantages and limitations of CAD; software that turns scanned plans into rendered 3D models))
+- `CAD.modelling` — 3D CAD modelling
+- `CAD.tools` — 2D CAD and libraries
+- `CAD.assembly` — Assembly
+- `CAD.concepts` — Modelling concepts
+- `CAD.uses` — Uses of CAD
 
 ### ILL — Illustration and rendering
-- `ILL.techniques` — Rendering and its uses (Rendering techniques: 3D rendering and illustration techniques (light source, materials, textures and decals, reflections, shade and shadow, tone: named and described from an illustration, applied to make a model realistic); Rendered illustrations in use: rendered 3D CAD illustrations and pictorials used to show a design to clients, a community or a target market, and their benefits over line drawings)
-- `ILL.sited` — Sited environments (a 3D model placed in a relevant scene: the purpose of a sited environment, how one would improve an illustration, its use when presenting work to clients)
+- `ILL.techniques` — Rendering and its uses
+- `ILL.sited` — Sited environments
 
 ### VIEWS — Views and spatial awareness
-- `VIEWS.orthographic` — Orthographic and pictorial views (Orthographic and detail views: third-angle views of components and assemblies read and interpreted; enlarged detail views and their purpose; Pictorial views: oblique, isometric and planometric views: their role and benefits)
-- `VIEWS.true_shapes` — True shapes and developments (Auxiliary views and true shapes: Auxiliary views, true shapes and true lengths (the correct auxiliary view in a stated direction identified, measured with a ruler, compasses or trammel; the views in which a length is true); Surface developments: the positions of faces and features on a development shown from the outside, a development identified)
-- `VIEWS.sections` — Sectional views (full, half, part, revolved, removed and stepped sections and cut-aways: the type named, other types named, why one was used)
-- `VIEWS.assembly` — Assembly views, sizes and scale (Exploded and assembly views: exploded views, full and sectioned, and assembly drawings of three or more parts: their purpose, good practice in them, part numbers and parts lists read from them; Sizes and scale: a drawing's scale measured and calculated; sizes worked out from component drawings: a dowel's protrusion, a hole's minimum depth, a boss's maximum size, missing dimensions on an assembly; the angle between equally spaced features)
-- `VIEWS.geometry` — Tangency and geometric forms (tangency explained; the radii that locate an arc's centre for internal and external tangency, and distances between arc centres; an ellipse's major and minor axes; interpenetration and intersections of prisms and cylinders)
+- `VIEWS.orthographic` — Orthographic and pictorial views
+- `VIEWS.true_shapes` — True shapes and developments
+- `VIEWS.sections` — Sectional views
+- `VIEWS.assembly` — Assembly views, sizes and scale
+- `VIEWS.geometry` — Tangency and geometric forms
 
 ### DRAW — Drawing standards and conventions
-- `DRAW.conventions` — Conventions and line types (Line types: dimension lines, centre lines, hidden detail, cutting planes, fold lines, and the National 5 line types; Conventions and symbols: internal and external screw threads, their diameter, length and size such as M5 or M15; straight and diamond knurling; flats on shafts; springs; PCD and equally spaced features; the third-angle projection symbol, its purpose, and title blocks; British Standard symbols on technical drawings named and why useful; Checking against British Standards: Drawings checked against the British Standards (the errors in a given drawing found and described: units, precision, missing centre lines and symbols, dimensions, labels and title block entries))
-- `DRAW.dimensioning` — Dimensioning and tolerances (Dimensioning: linear, radial, angular and diameter dimensioning; chain and parallel dimensions named and their advantages: chain from one feature to the next, parallel from a datum, avoiding accumulated error; Tolerances: common, asymmetrical and symmetrical methods named and applied to British Standard conventions; functional and non-functional tolerances; maximum and minimum sizes, and the assembled sizes they allow, calculated)
-- `DRAW.hatching` — Hatching (hatching applied to an assembly section to British Standards: each part at its own angle or spacing, adjacent parts opposed, bolts, shafts, nuts and pins left unhatched; why cross-hatching helps a sectional construction drawing)
+- `DRAW.conventions` — Conventions and line types
+- `DRAW.dimensioning` — Dimensioning and tolerances
+- `DRAW.hatching` — Hatching
 
 ### BUILD — Building drawings
-- `BUILD.plans` — Location, site and floor plans (the features a British Standards location plan shows, what a site plan communicates to a local community or customers, floor plans; the scales used for each and the factors that decide them; features read from a plan: trees counted, removed or kept, boundaries, contours, areas relocated; a plan made suitable for electronic devices)
-- `BUILD.symbols` — Building symbols (British Standard building and construction symbols and conventions named: materials such as insulation board, contours, sanitary fittings, doors and windows)
+- `BUILD.plans` — Location, site and floor plans
+- `BUILD.symbols` — Building symbols
 
 ### DTP — Layout and desktop publishing
-- `DTP.design` — Design principles and colour (Design elements and principles: line, shape, texture, value, mass or weight, alignment, balance (symmetrical and asymmetrical), contrast, depth, dominance, emphasis, proportion, rhythm, unity and proximity, white space and grid structure: how and why a designer used them in a given layout, two versions compared, a layout's connection with its target audience; Colour: warm, cool, contrasting, harmonising, accent, advancing and receding colours; a limited colour palette and why; colours matched across a layout)
-- `DTP.techniques` — DTP techniques and planning (DTP terms and techniques: master pages, layers and their advantages, grids, guides and snap, square and full cropping and their effects, text wrap, flow text along a path, transparency, colour picking, gradient and textured fills, drop shadow, reverse, drop caps, pull quotes, columns, margins, gutters, captions, headers and footers, running headlines, folios, rules, indents, line spacing, placeholder text: named from a layout, described, their purpose or benefit; DTP features that improve a draft; Planning strategies: thumbnails, visuals and annotation: their purpose in planning a layout)
-- `DTP.typography` — Typefaces and justification (serif, sans serif and script fonts: their characteristics, their suitability for a layout, a readership or a range of devices, the effect of using both; the justification of headings, sub-headings and body text, and its types named)
-- `DTP.prepress` — Pre-press (proofs, registration marks, crop marks, colour bars and bleed beyond the crop marks: named, and their purpose to the designer and the print house)
+- `DTP.design` — Design principles and colour
+- `DTP.techniques` — DTP techniques and planning
+- `DTP.typography` — Typefaces and justification
+- `DTP.prepress` — Pre-press
 
 ### TYPES — Graphic types
-- `TYPES.purpose` — Types of graphics (Preliminary, production and promotional graphics (the role of each in the design, manufacture and marketing of a product, a building or an event: a figure's type, purpose and intended user))
+- `TYPES.purpose` — Types of graphics
 
 ### TECH — Digital technology
-- `TECH.methods` — Digital and manual methods (Digital and manual methods: digital sketching on a tablet, digital thumbnails and online design tools against manual sketching: their advantages; Digital input and output devices: scanners, cameras and tablets to digitise sketches or capture textures; output devices)
-- `TECH.cloud` — Cloud computing and cloud storage (their advantages and disadvantages to designers, engineers on site visits and companies, told apart; file management)
-- `TECH.rights` — Digital rights and image ownership (digital rights management; watermarks on stock and sample images and why they are added; the advantages of using images the company or its staff own over stock images)
-- `TECH.file_types` — File types (raster, tiff, jpg, png and bmp, and vector, svg and dxf: their features, why one suits a logo, a photograph, CAD illustrations or production drawings; high resolution; the CAD exchange formats dxf, 3ds and step/iges, and why they suit technicians and manufacturers using different software)
+- `TECH.methods` — Digital and manual methods
+- `TECH.cloud` — Cloud computing and cloud storage
+- `TECH.rights` — Digital rights and image ownership
+- `TECH.file_types` — File types
 
 ### SOC — Society and the environment
-- `SOC.environment` — Environmental impact (edits to layouts and printing that reduce environmental impact, a company's carbon footprint, the environment considered in planning a site, the environmental benefits of digital media)
-- `SOC.digital` — Digital working and society (Paperless office: Digital publication and the paperless office (online and digital publications against hardcopy: their advantages to consumers, advertisers and companies, the disadvantages of digital distribution; digital screens against printed timetables; live links and social media; the paperless office's advantages other than environmental ones; DTP in marketing and promotion); International communication: Communication across international boundaries (publications offered in several languages, graphics understood without a common language); Remote working: its advantages to companies and designers)
+- `SOC.environment` — Environmental impact
+- `SOC.digital` — Digital working and society
 
 ## Challenging — in Higher Graphic Communication
 Most of the parts the reports find challenging are standard tasks ('explain' answers, the Higher design principles,

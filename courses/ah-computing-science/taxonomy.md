@@ -91,36 +91,36 @@ is the current course's; their stacks and queues, recursion, quicksort, concurre
 methodologies, big data and the legal, ethical, social and environmental implications of computing are not (`OFF`).
 
 ### SDD — Software design and development
-- `SDD.two_d_arrays` — 2-D arrays (declared with their dimensions and data type in a language of the candidate's choice, 2-D arrays of records included; an element assigned or read by its row and column; traversed with nested loops; algorithms on a grid or a table: a board initialised, an item found and moved, random empty cells filled, neighbours or clusters counted, a seat found and priced, positions numbered along a path; which element holds a given square)
-- `SDD.records` — Records and parallel arrays (Records, arrays of records and parallel 1-D arrays (a record structure defined with its fields' types; an array of records declared with its size; fields reached by index and name; parallel arrays kept in step; an array of records chosen over a 2-D array for mixed types; algorithms on them: unique values extracted, totals and averages for each group, a record matched with an earlier one, rows moved to make room, random selection without repeats))
-- `SDD.arrays_of_objects` — Arrays of objects (an array of a class's objects declared with its size, an object assigned to an element, the array traversed calling each object's methods: a count, a total or an average of what its getters return, the objects that meet a condition displayed)
-- `SDD.linked_lists` — Linked lists (single and double: nodes holding data and pointers, the head, the tail, null; a node added, inserted or removed, the list sorted, each node's pointer and the head's value after a change; traversal from the head; a single or a double list chosen for a use and justified; linked lists compared with arrays: dynamic size, no contiguous memory, no direct access by index)
-- `SDD.binary_search` — Binary search (low, high and middle, the loop's complex condition, the comparison and the updates; why the list must be sorted on the field searched; the comparisons made for a target, the most needed for a list's size; errors in a given design found and corrected; designed or coded on an array of records, a 2-D array or an array of objects, the found element's details used)
-- `SDD.insertion_sort` — Insertion sort (the list after an iteration, each comparison, move and insertion traced; the outer fixed loop from the second element, the inner loop's complex condition, larger values moved up and the current one inserted; ascending or descending order; completed, coded or designed on an array of records by a field, a 2-D array moving whole rows, or an array of objects through getters; told apart from bubble sort)
-- `SDD.bubble_sort` — Bubble sort (the list after a pass, each comparison and swap traced; passes controlled by a swapped flag and a shrinking range; the comparison for ascending or descending order, a swap through a temporary variable; completed, coded or designed on an array of records, a 2-D array or an array of objects through getters; the first items displayed after the sort)
-- `SDD.classes` — Classes and objects (a class's properties with their types, its methods and its constructor with default values; instantiation explained, the values it assigns to each instance variable; getters, setters and other methods written as procedures or functions using the class's own properties and methods; encapsulation: private properties reached only through methods, why a statement that reads or sets one fails; the output of a sequence of method calls; UML class diagrams read, drawn or completed with types, visibility and methods)
-- `SDD.inheritance` — Inheritance and polymorphism (superclasses and subclasses in a UML class diagram; a subclass declared with INHERITS … WITH and its added properties with their types; what a subclass inherits; overriding a method and why, in the scenario's terms; polymorphism: an array of a superclass type holding subclass objects, the version of a method each object runs, why an element of that array cannot call a method only its subclass has and how the object could be reached instead; a class whose objects are all of its subclasses; how a new feature fits the hierarchy)
-- `SDD.db_connect` — Connecting to a database (Connecting to a database from a program (opening and closing the connection to a database server, executing an SQL query and placing or formatting the results: a table read into an array of records, a record updated from a program; designed in pseudocode or coded in a language that is not PHP))
-- `SDD.design` — Top-level design and refinement (a program's top-level design with its modules and the data flow between them, IN and OUT parameters; a step refined into its own steps; structure diagrams and pseudocode designs read and explained; the data structures a design declares)
+- `SDD.two_d_arrays` — 2-D arrays
+- `SDD.records` — Records and parallel arrays
+- `SDD.arrays_of_objects` — Arrays of objects
+- `SDD.linked_lists` — Linked lists
+- `SDD.binary_search` — Binary search
+- `SDD.insertion_sort` — Insertion sort
+- `SDD.bubble_sort` — Bubble sort
+- `SDD.classes` — Classes and objects
+- `SDD.inheritance` — Inheritance and polymorphism
+- `SDD.db_connect` — Connecting to a database
+- `SDD.design` — Top-level design and refinement
 
 ### DDD — Database design and development
-- `DDD.er_diagrams` — Entity-relationship diagrams (three or more entities: strong and weak entities and why each is so, relationship names, one-to-many cardinality, mandatory and optional participation on both sides from the scenario's rules or from an entity-occurrence diagram; drawn, completed or described)
-- `DDD.keys` — Keys and surrogate keys (primary, foreign and compound keys; the problems of a key built from data that can change or repeat; a surrogate key: what it replaces and its benefits in the scenario — never changing, unique by auto increment, simpler and faster joins, easier reference to historical data, a record allowed to repeat what a compound key forbade)
-- `DDD.data_dictionary` — Data dictionaries (entity, attribute, primary and foreign keys, type: varchar, integer, float, date, time; size, required, validation: presence check, restricted choice, field length, range; completed or read; the effect of the types and sizes chosen on implementation and testing)
-- `DDD.create_tables` — Creating and dropping tables (CREATE DATABASE and CREATE TABLE to match a design: types and sizes, NOT NULL, AUTO_INCREMENT, PRIMARY KEY, FOREIGN KEY … REFERENCES, CHECK with IN or a range; a statement that is not fit for purpose corrected; DROP TABLE and DROP DATABASE, and what a related table's mandatory participation does to a DROP)
-- `DDD.query_design` — Query design (fields and calculations, tables and queries, search criteria, grouping, having and sort order, an inner query; a design completed with Advanced Higher operators, or its faults found and corrected: an aggregate in the search criteria rather than in having, a field the tables do not hold)
-- `DDD.select` — SELECT queries (joins on keys; conditions with the Advanced Higher operators IN, NOT and BETWEEN, and AND, OR, comparisons and LIKE; COUNT, SUM, MAX, MIN and AVG; GROUP BY and HAVING; ORDER BY and why the order matters; aliases; queries written, completed, rewritten with Advanced Higher operators, explained, or their output on given data stated)
-- `DDD.subqueries` — Subqueries (a SELECT inside a WHERE clause, linked by ANY, IN, NOT IN, EXISTS or NOT EXISTS or compared with its single value; written, completed or explained: what the subquery returns and how the outer query uses it; the output of each on given data; ANY and EXISTS compared; EXISTS used to check a record before an UPDATE)
-- `DDD.dml` — INSERT, UPDATE and DELETE (records added with a field list matching the values, an auto-incremented key left out; records changed with SET and WHERE; records deleted; in any section, executed from PHP or a program, the statement's own marks)
+- `DDD.er_diagrams` — Entity-relationship diagrams
+- `DDD.keys` — Keys and surrogate keys
+- `DDD.data_dictionary` — Data dictionaries
+- `DDD.create_tables` — Creating and dropping tables
+- `DDD.query_design` — Query design
+- `DDD.select` — SELECT queries
+- `DDD.subqueries` — Subqueries
+- `DDD.dml` — INSERT, UPDATE and DELETE
 
 ### WDD — Web design and development
-- `WDD.wireframes` — Wireframes and prototypes (Wireframes, prototypes and navigation (wireframes showing visual layout, navigation, consistency, inputs, validation, underlying processes and outputs, read or completed, a program's user interface included; low-fidelity prototypes made from wireframes; a site's navigation structure, its links and redirects, the data passed between its pages))
-- `WDD.media_queries` — CSS media queries (@media screen and @media print, max-width; what a rule does below, at and above its width; a layout for A4 paper adapted from a screen layout: hidden images, background colour, font sizes; a media query written for a mobile layout)
-- `WDD.forms` — HTML forms and form data (a form's action and method, GET or POST and when each suits; input types text, number, password, radio and submit, textarea, a select element with options, their name and value attributes; required and length or range validation; a drop-down list's options generated from a PHP array; form data assigned to server-side variables with $_GET or $_POST by the elements' names)
-- `WDD.tables` — HTML tables (table, tr, th and td; a row of headings or of data written, echoed by PHP with each record's fields concatenated)
-- `WDD.server_processes` — Server-side processing (PHP assignment, selection and repetition with local and global variables; designs of server-side processes in pseudocode or structure diagrams read, completed or written: query results processed row by row, points allocated, a maximum found, records updated by rules, results displayed with gaps; a design's purpose described or a problem in it found; a complex loop condition explained)
-- `WDD.php_database` — PHP database functions (mysqli_connect with server, user, password and database in that order, die, mysqli_close; mysqli_query with the connection and the query; mysqli_fetch_array in a loop; mysqli_num_rows to check for results; fields echoed; errors in their use found and corrected; query results turned into HTML, such as a drop-down list's options)
-- `WDD.sessions` — Sessions (session_start and session_destroy, $_SESSION variables: data kept across three or more pages, a login and the logged-in user's details, a value from one page shown or used in a query on a later one; why $_GET or $_POST is enough between two pages)
+- `WDD.wireframes` — Wireframes and prototypes
+- `WDD.media_queries` — CSS media queries
+- `WDD.forms` — HTML forms and form data
+- `WDD.tables` — HTML tables
+- `WDD.server_processes` — Server-side processing
+- `WDD.php_database` — PHP database functions
+- `WDD.sessions` — Sessions
 
 ### ADT — Analysis, testing and evaluation
 Cross-cutting: the specification's analysis, testing and evaluation, set out once for all three areas and asked in
@@ -129,20 +129,20 @@ and implementation). A part on one of them usually tests nothing else and takes 
 test an area's content beside it has both (the impact of a data dictionary's types on testing, 2026 Q6(a)). Design and
 implementation are each area's content and have no code here; neither has problem solving, nor integration, which the
 part's topic shows (an HTML form in Section 2 is `WDD`'s, an SQL query in Section 3 `DDD`'s).
-- `ADT.feasibility` — Feasibility and requirements (Requirements: a problem's purpose, inputs, processes and outputs; end-user and functional requirements told apart and stated for a scenario, functional ones about its processing and data; scope, boundaries and constraints; requirement specifications; Feasibility studies and user surveys: economic, time, legal and technical feasibility: the type a scenario shows, named and justified, and why one must be considered before development; user surveys: their uses at analysis, their benefits to developers and to users; Project planning: scheduling, resources and Gantt charts: a Gantt chart drawn with durations and concurrent tasks, or claims about its use for efficiency, deadlines and resources judged from the chart shown)
-- `ADT.use_case` — UML use case diagrams (actors, an external database among them, use cases, associations, include and extend relationships, generalisation between actors; drawn from a description, completed, read, or their errors found)
-- `ADT.testing` — Testing and evaluation (Testing: component testing with stubs and drivers, integrative testing, usability testing based on prototypes, final testing and end-user testing: which one a scenario shows, who carries it out, when and why; personas and test cases and how the development team adopts them; the evidence that a sort, a search or a query works; normal, extreme and exceptional test data; Evaluation: fitness for purpose judged against the requirements and the evidence given; robustness; efficiency; usability of a program's or a page's interface, a design's suitability for a device; accuracy of output)
-- `ADT.maintenance` — Maintenance (perfective, corrective and adaptive: the type a change needs, named and justified from the scenario; who pays for it)
+- `ADT.feasibility` — Feasibility and requirements
+- `ADT.use_case` — UML use case diagrams
+- `ADT.testing` — Testing and evaluation
+- `ADT.maintenance` — Maintenance
 
 ### OFF — Old course topics
 Not on the current course: content the first CfE AH course (the 2016–2019 papers) had and the current course dropped.
-- `OFF.stacks_queues` — Stacks and queues (push and pop, adding at the rear and removing from the front, their pointers, overflow and underflow, LIFO and FIFO; a stack or a queue chosen or rejected for a use; implemented as a 1-D array; a linked list that implements one is `SDD.linked_lists`)
-- `OFF.recursion` — Recursion (a recursive subprogram named, traced and explained; its base case and why it is needed; the call stack's role)
-- `OFF.quicksort` — Quicksort (pivots and sub-arrays traced; its efficiency against a bubble sort for a large list)
-- `OFF.concurrency` — Concurrent programming (multiple threads: their benefit to a program's responsiveness, and the problems they can cause, such as two threads booking the same seat)
-- `OFF.methodologies` — Development methodologies (iterative prototyping, rapid application development and agile methods named, and their benefits)
-- `OFF.implications` — Legal, ethical, social, economic and environmental implications (intellectual property rights, copyright, design right and trademarks, a licence to users' images; consent and data protection in marketing; the energy and carbon emissions of servers and cloud services; the ethics and social effects of intelligent systems such as driverless vehicles; a legal question asked as a feasibility study is `ADT.feasibility`)
-- `OFF.big_data` — Big data and analytics (sources of big data and the benefit or the implication of analysing it for an organisation)
+- `OFF.stacks_queues` — Stacks and queues
+- `OFF.recursion` — Recursion
+- `OFF.quicksort` — Quicksort
+- `OFF.concurrency` — Concurrent programming
+- `OFF.methodologies` — Development methodologies
+- `OFF.implications` — Legal, ethical, social, economic and environmental implications
+- `OFF.big_data` — Big data and analytics
 
 Still on the current course, though they may look old: 2-D arrays, arrays of records and arrays of objects and the
 standard algorithms on them; a linked list that implements a stack (2016 Q3(d)(ii)) or that a stack would be built

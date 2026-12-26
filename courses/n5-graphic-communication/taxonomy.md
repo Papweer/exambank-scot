@@ -82,55 +82,55 @@ shapes, CAD modelling and assembly, standards, building drawings, colour, layout
 course; only the test print they once asked about is not (`OFF`).
 
 ### CAD — Computer-aided design
-- `CAD.modelling` — 3D CAD modelling (a component modelled from its drawings: a 2D sketch or profile on a face or a work plane, extruded to a length, or revolved through an angle about a centre axis that must be identified, features added on faces, material removed by subtract or extrude-subtract, edges filleted or chamfered, a shell with its wall thickness and the face removed, in a workable order and with the drawing's dimensions; one stage of a model, or the features added to a pictured original; the 3D feature or edit used between pictured stages named; loft and sweep where the marking instructions accept them)
-- `CAD.tools` — 2D CAD drawing tools (line, circle, ellipse, arc, rectangle, copy, zoom, mirror, trim, rotate, chamfer, fillet, pattern fill and scale: the single tool used at each stage of a sketch named, a tool's use or benefit described, a shape repeated without redrawing it)
-- `CAD.assembly` — 3D CAD assembly (the constraints mate, align and centre axis: the constraint used at a stage named, the surfaces or edges constrained shaded or described, two components fully assembled; the other constraints named)
-- `CAD.libraries` — CAD libraries (standard components and symbols stored and inserted: no need to redraw or remodel, consistency, accuracy and speed; a library's use in a plan, an assembly or a range of arrangements)
-- `CAD.uses` — CAD in design and manufacture (CAD's advantages and disadvantages against manual drawing and physical models; a 2D CAD drawing against a 3D CAD model; what 3D CAD models give manufacturers: production drawings generated, testing, CAD/CAM; import and export)
+- `CAD.modelling` — 3D CAD modelling
+- `CAD.tools` — 2D CAD drawing tools
+- `CAD.assembly` — 3D CAD assembly
+- `CAD.libraries` — CAD libraries
+- `CAD.uses` — CAD in design and manufacture
 
 ### ILL — CAD illustration
-- `ILL.techniques` — Rendering techniques (the National 5 techniques, materials, textures and light source, applied to a 3D CAD model: named from a rendered illustration or a stage, their effect on the model; a dark or pixelated render improved; highlights, shadows and colour are by-products, not techniques)
-- `ILL.uses` — Rendered illustrations in use (why a rendered 3D CAD illustration suits promotion, a client or a consumer: realism, materials and textures shown before manufacture; a rendered illustration against a pictorial line drawing or an exploded isometric view, for promotion or for instructions)
+- `ILL.techniques` — Rendering techniques
+- `ILL.uses` — Rendered illustrations in use
 
 ### VIEWS — Views and spatial awareness
-- `VIEWS.orthographic` — Orthographic views (third-angle views of geometric forms, everyday objects and combinations of two components: the correct elevation, plan, end elevation or group of views identified, a view's orientation, elevations matched with their pictorials)
-- `VIEWS.true_shapes` — True shapes and true lengths (the true shape of a sloping or cut surface identified, measured with a ruler, compasses or trammel)
-- `VIEWS.developments` — Surface developments (the correct development of a box, sleeve, lid or wrap identified, or the one opened at a given generator; flaps, panels, text, holes and cut-outs placed on a development; the layouts in which parts are cut from one sheet)
-- `VIEWS.sections` — Sectional views (the correct sectional view for a cutting plane identified; the components of an assembly labelled on a section; why a section is or is not needed; the purpose of sectional views)
-- `VIEWS.pictorial` — Pictorial views (isometric, oblique, planometric, one- and two-point perspective: named, another suitable type, a type's benefit; the correct pictorial view or views of an object identified from its orthographic views)
-- `VIEWS.assembly` — Exploded and assembly views (an exploded isometric view's good and poor practice: spacing, no overlaps, alignment, order of assembly, every part in view, labels; its benefit; the correct exploded view or assembled arrangement identified from orthographic views; a parts list's quantities read from a graphic; the purpose of assembly drawings; which view of an assembly better suits users)
-- `VIEWS.sizes` — Sizes and scale (missing dimensions worked out from a drawing's given ones, a part's minimum sizes, measurements on a scaled drawing calculated at full size, a scale stated for an enlargement or explained (5:1, 2:1), a factor that decides the choice of scale)
+- `VIEWS.orthographic` — Orthographic views
+- `VIEWS.true_shapes` — True shapes and true lengths
+- `VIEWS.developments` — Surface developments
+- `VIEWS.sections` — Sectional views
+- `VIEWS.pictorial` — Pictorial views
+- `VIEWS.assembly` — Exploded and assembly views
+- `VIEWS.sizes` — Sizes and scale
 
 ### DRAW — Drawing standards and conventions
-- `DRAW.conventions` — Lines, hatching and symbols (Line types: outline, projection, dimension, centre, hidden detail, cutting plane and fold lines: named from a drawing or their uses stated; Conventions and symbols: Conventions, symbols and title blocks (the third-angle projection symbol and its purpose, the information in a title block, centre marks; the other conventions of the specification's appendix); Sectioning and hatching: how hatching varies to tell parts apart, the components and features not hatched in a section)
-- `DRAW.dimensioning` — Dimensioning (linear, chain, parallel, radial, diameter, angular, square, across flats and across corners: a method named from a drawing, a symbol's meaning (A/F, the square symbol), dimensions added to British Standard conventions)
-- `DRAW.checking` — Checking against British Standards (Drawings checked against the British Standards (the errors in a given orthographic or assembly drawing found and described: leader lines touching views, missing centre lines and centre marks, repeated or missing dimensions, a diameter for a radius, intersecting leader lines, units on dimensions, views not in third-angle positions, missing labels and titles; why drawings shared with others follow the standards))
+- `DRAW.conventions` — Lines, hatching and symbols
+- `DRAW.dimensioning` — Dimensioning
+- `DRAW.checking` — Checking against British Standards
 
 ### BUILD — Building drawings
-- `BUILD.plans` — Building plans and symbols (Location, site and floor plans: the type of plan named, a scale commonly used for it, real distances calculated from its scale, directions read from the north point, contours and other features named and their purpose, what a plan shows; Building drawing symbols: the specification's British Standard symbols: lamp, switch, socket, radiator, shower tray, bath, wash basin, sink, WC, heated towel rail, door, windows, concrete, brickwork, block work, insulation board, sawn wood, drainage, north point, trees and contours, named or identified)
+- `BUILD.plans` — Building plans and symbols
 
 ### DTP — Colour, layout and desktop publishing
-- `DTP.design` — Design elements and principles (alignment, its type between named elements: left, right, central; dominance, unity, depth, contrast, line and the use of colour in a given layout: how the designer used them, the effect of a title, an image or a shape; how a layout meets a brief, a specification or its setting)
-- `DTP.colour` — Colour theory (primary, secondary and tertiary colours and the colour wheel; tints and shades and how they are made; warm and cool, advancing and receding colours; contrasting and harmonising colours; the moods of colours; colours chosen for a stated use and why they suit it)
-- `DTP.techniques` — DTP techniques (text wrap, reverse, drop shadow, flow text along a path, transparency, bleed, cropping and a background removed, rotate, colour fill, text boxes and handles for resizing in proportion, columns, gutters, margins, captions, headers and footers, lines, grids, guidelines and snap: named from a layout, located on it or described; paper sizes and orientation, A4 against A3; improvements to a layout from feedback; the benefits of producing a layout with DTP software)
-- `DTP.typography` — Fonts, thumbnails and annotation (Fonts: serif and sans serif fonts identified and why one suits a layout, a theme or an audience; titles and extended text; Thumbnails and annotation: why thumbnails are produced when planning a layout, what annotation adds to them)
+- `DTP.design` — Design elements and principles
+- `DTP.colour` — Colour theory
+- `DTP.techniques` — DTP techniques
+- `DTP.typography` — Fonts, thumbnails and annotation
 
 ### TYPES — Graphic types
-- `TYPES.purpose` — Types of graphics (Preliminary, production and promotional graphics (a graphic's type identified and its purpose: preliminary sketches to generate, develop and share ideas, production drawings to manufacture, how orthographic drawings are used in manufacturing, promotional graphics to advertise))
-- `TYPES.informational` — Informational graphics (pie, bar and line graphs and charts: the type named, the most suitable type for given data and why; how a graphic communicates information or a sequence: icons, colour and shape coding, numbering, size and proportion, drop shadows on the largest values; what makes instructions easy to follow)
+- `TYPES.purpose` — Types of graphics
+- `TYPES.informational` — Informational graphics
 
 ### TECH — Manual and electronic methods
-- `TECH.methods` — Manual and electronic methods (Manual and electronic methods compared (digital sketching and electronic thumbnails against manual ones, their advantages and disadvantages; digital techniques' drawbacks; modern printed graphics against hand painting))
-- `TECH.devices` — Digital input devices and files (scanners, cameras, tablets and digital pens to make a digital file of manual work; output devices; digital elements stored, shared and reused)
+- `TECH.methods` — Manual and electronic methods
+- `TECH.devices` — Digital input devices and files
 
 ### SOC — Society and the environment
-- `SOC.environment` — Environmental impact (packaging and printed materials made more environmentally friendly: recycled and recyclable materials, thinner card, less ink, soy and wax inks, packaging made smaller, parts laid out to use one sheet; the environmental benefits of digital media and remote working)
-- `SOC.digital` — Digital working and society (Digital and online media: websites, apps, online portfolios, electronic boards, slide presentations and online instructions against printed ones: their advantages to a company, a designer or a consumer, and the features only digital media can have: video, animation, sound, links, interactivity; the paperless office; DTP in marketing and promotion; touchscreen devices; Remote working: its advantages to a company, a team or a designer working from home, other than environmental ones; 3D printing: its advantages and uses in developing and producing products: prototypes tested, strong and light parts, low cost per print, accuracy, little waste; "cheap" or "quick" alone are not answers; International communication: Communication across international boundaries (graphic icons, symbols and wordless instructions understood without a common language: their advantages to users and to manufacturers))
+- `SOC.environment` — Environmental impact
+- `SOC.digital` — Digital working and society
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) tested that the current
 specification does not have. The 2018 and later papers are all on it.
-- `OFF.printing` — Proofs and printing processes (a test print or proof made before commercial printing and why; printing processes and their set-up: Higher and Advanced Higher content)
+- `OFF.printing` — Proofs and printing processes
 
 Off the course in the first course's papers: the scaled-down test print made before the vinyl point of sale was printed
 (2015 Q4(d)).

@@ -188,8 +188,8 @@ again. A question merged in `identical.json` stops converting and keeps its old 
 The Python tools take `COURSE=<course>`, required. Tools, files and checks: [classification.md](classification.md).
 
 1. `taxonomy.md` from the specification: units (`### CODE — Name`), topics (``- `UNIT.topic` — Name``), `OFF`,
-   `SKILLS`; relationships, a code a line, with LaTeX or words in `relationships.json`. `decision.md`: what each topic teaches and where one ends and
-   another begins.
+   `SKILLS`; relationships, a code a line, with LaTeX or words in `relationships.json`. `decision.md`: what each topic
+   teaches and where one ends and another begins.
 2. Course reports: `tools/reports.py`, prose reports by hand, `tools/itemstats.py`.
 3. `identical.json`, the newest kept.
 4. The labels from Gemini Decision 2 ([decision.md](decision.md#commands)): `decision.py run NAME --all`, `diff NAME`,

@@ -11,47 +11,47 @@ and its topic too only when it has no content of its own. A question's unit is t
 `SKILLS` only when it has no content topic.
 
 ### ODU — Our Dynamic Universe
-- `ODU.motion` — Motion: equations and graphs (suvat in a straight line, displacement/velocity/acceleration-time graphs, bouncing objects and objects thrown upwards)
-- `ODU.forces` — Forces, energy and power (Newton's laws, free-body diagrams, resolving forces on slopes, tension, lifts, terminal velocity, work done, Ep/Ek, power, conservation of energy)
-- `ODU.collisions` — Collisions, explosions and impulse (momentum conservation, elastic/inelastic, kinetic energy in collisions, impulse, force-time graphs, Newton's 3rd law in explosions)
-- `ODU.gravitation` — Gravitation (projectiles, satellites/orbits, Newton's universal law of gravitation)
-- `ODU.relativity` — Special relativity (relative velocity at everyday speeds, frames of reference, constancy of c, time dilation, length contraction)
-- `ODU.universe` — The expanding Universe (Doppler effect for sound, redshift, Hubble's law, age/expansion of universe, dark matter/dark energy, Big Bang evidence, CMB, peak wavelength vs temperature of stellar objects)
+- `ODU.motion` — Motion: equations and graphs
+- `ODU.forces` — Forces, energy and power
+- `ODU.collisions` — Collisions, explosions and impulse
+- `ODU.gravitation` — Gravitation
+- `ODU.relativity` — Special relativity
+- `ODU.universe` — The expanding Universe
 
 ### PW — Particles and Waves
-- `PW.standard_model` — Standard Model (orders of magnitude, fermions/bosons, quarks/leptons, hadrons/baryons/mesons, antimatter, beta decay & neutrinos, forces & exchange particles)
-- `PW.charged_particles` — Forces on charged particles (electric fields, field lines, W=QV, particle accelerators, magnetic fields & moving charges, direction rules)
-- `PW.nuclear` — Nuclear reactions (fission, fusion, nuclear equations, E=mc², mass defect, plasma containment)
-- `PW.inverse_square` — Inverse square law (irradiance, I=P/A, I ∝ 1/d²)
-- `PW.photoelectric` — Wave-particle duality (photoelectric effect, threshold frequency, work function, E=hf)
-- `PW.interference` — Interference (coherence, path difference, phase, gratings dsinθ=mλ, constructive/destructive)
-- `PW.spectra` — Spectra (energy levels, emission/absorption line spectra, continuous spectra, E2−E1=hf)
-- `PW.refraction` — Refraction of light (refractive index, wavelength/frequency/speed changes, critical angle, total internal reflection, dispersion)
+- `PW.standard_model` — Standard Model
+- `PW.charged_particles` — Forces on charged particles
+- `PW.nuclear` — Nuclear reactions
+- `PW.inverse_square` — Inverse square law
+- `PW.photoelectric` — Wave-particle duality
+- `PW.interference` — Interference
+- `PW.spectra` — Spectra
+- `PW.refraction` — Refraction of light
 
 ### ELEC — Electricity
-- `ELEC.ac` — Monitoring and measuring a.c. (peak/r.m.s., oscilloscope traces, frequency)
-- `ELEC.circuits` — Circuits (Current, potential difference, power and resistance (Ohm's law, series/parallel resistance, potential dividers, power))
-- `ELEC.emf` — Internal resistance (Electrical sources and internal resistance (e.m.f., t.p.d., lost volts, short circuit current, graphs of V vs I))
-- `ELEC.capacitors` — Capacitors (C=Q/V, energy stored, charging/discharging graphs, time constant behaviour qualitatively)
-- `ELEC.semiconductors` — Semiconductors and p-n junctions (Conductors, semiconductors and insulators; p-n junctions (band theory, doping, LEDs, photodiodes/solar cells))
+- `ELEC.ac` — Monitoring and measuring a.c.
+- `ELEC.circuits` — Circuits
+- `ELEC.emf` — Internal resistance
+- `ELEC.capacitors` — Capacitors
+- `ELEC.semiconductors` — Semiconductors and p-n junctions
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.uncertainty` — Uncertainties (random/scale-reading/systematic, mean, percentage uncertainty, combining)
-- `SKILLS.experimental` — Experimental skills (Experimental design / evaluation / data analysis / graph-drawing / values from a gradient / relationships and conclusions shown by results)
+- `SKILLS.uncertainty` — Uncertainties
+- `SKILLS.experimental` — Experimental skills
 
 ### OFF — Old course topics
 Not on the current course: its earlier courses' content.
-- `OFF.density_pressure` — Density and pressure (pressure in fluids, upthrust and buoyancy)
-- `OFF.gas_laws` — Gas laws (kinetic theory, absolute zero and Kelvin conversions as a topic)
-- `OFF.wheatstone` — Wheatstone bridge (balanced and unbalanced)
+- `OFF.density_pressure` — Density and pressure
+- `OFF.gas_laws` — Gas laws
+- `OFF.wheatstone` — Wheatstone bridge
 - `OFF.opamps` — Operational amplifiers
-- `OFF.mosfet_transistors` — Transistors (MOSFETs and transistors; a photodiode's photoconductive and photovoltaic modes in detail beyond the current course)
-- `OFF.lasers` — Lasers (stimulated emission)
-- `OFF.dosimetry` — Dosimetry (absorbed dose, equivalent dose, radiation weighting factor, half-value thickness, background radiation, radiation safety)
-- `OFF.radioactivity_basic` — Radioactivity (activity, half-life, alpha, beta and gamma properties: now National 5)
-- `OFF.ac_capacitor_frequency` — Resistors and capacitors in a.c. circuits (current against frequency in capacitive and resistive circuits)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
+- `OFF.mosfet_transistors` — Transistors
+- `OFF.lasers` — Lasers
+- `OFF.dosimetry` — Dosimetry
+- `OFF.radioactivity_basic` — Radioactivity
+- `OFF.ac_capacitor_frequency` — Resistors and capacitors in a.c. circuits
+- `OFF.other` — Other topics
 
 Still on the current course, though they may look old: vectors, suvat, projectiles, momentum, impulse, a.c.,
 capacitors, internal resistance, semiconductors and LEDs, the photoelectric effect, interference, refraction, spectra,

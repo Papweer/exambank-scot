@@ -24,41 +24,41 @@ same content: their questions are on the course. The old AH papers (2007–2015)
 (Mechanics; Electrical Phenomena; Wave Phenomena), most of whose content is in these topics.
 
 ### ROT — Rotational motion and astrophysics
-- `ROT.kinematics` — Kinematic relationships (velocity and acceleration as the first and second derivatives of displacement, differentiating a given displacement or velocity and integrating a given velocity or acceleration between limits, deriving v = u + at and s = ut + ½at² by calculus, the equations of motion for a constant acceleration, gradients of and areas under motion–time graphs, sketching a motion's graph)
-- `ROT.angular_motion` — Angular motion (the radian and conversions from degrees and revolutions per minute, angular displacement, velocity and acceleration, the angular equations of motion, s = rθ, v = rω and a_t = rα, angular velocity from period and frequency, centripetal acceleration and force and the forces that provide it: tension, friction, a reaction, weight; conical pendulums, vertical circles, rotating rides, losing contact or sliding, the direction of motion once the force goes)
-- `ROT.rotational_dynamics` — Rotational dynamics (torque and an unbalanced torque, frictional torque, moment of inertia and its dependence on mass and its distribution about the axis, I = Σmr² and the rod, disc and sphere relationships, a body's moment of inertia as the sum of its parts', τ = Iα, angular momentum L = mvr = Iω and its conservation: stating the principle, masses dropped onto turntables, skaters and divers, collapsing stars; rotational kinetic energy and energy conservation for rolling bodies and for flywheels turned by falling masses)
-- `ROT.gravitation` — Gravitation (astronomical units and light-years in metres, gravitational field strength and its definition, field lines around one body and two, Newton's law of gravitation, circular orbits: speed, period, T² against r³, a central body's mass; gravitational potential and its definition, V = −GM/r, gravitational potential energy and its change between orbits, an orbit's total energy, the energy to move a mass independent of the path; escape velocity: its definition, derivation and use)
-- `ROT.general_relativity` — General relativity (inertial and non-inertial frames, special and general relativity compared, the equivalence principle and its consequences: clocks running at different rates with height or acceleration, light bending in an accelerating frame; spacetime, mass curving it and gravity as its curvature, geodesics, gravitational lensing, world lines of stationary, steadily moving and accelerating objects; black holes: the event horizon, an escape velocity equal to c, time frozen at the horizon for a distant observer, the Schwarzschild radius)
-- `ROT.stellar_physics` — Stellar physics (stars as black bodies: luminosity, apparent brightness, distance, power per unit area, radius and surface temperature, b = L/4πd², P/A = σT⁴, L = 4πr²σT⁴; how stars form; the proton–proton chain and its particles; the Hertzsprung–Russell diagram: main sequence, giants, supergiants, white dwarfs, a star placed on it, its colour and properties read from it; leaving the main sequence: core hydrogen fusion ends, shell fusion, expansion and cooling, helium fusion; a star's mass setting its lifetime and its fate as a white dwarf, a neutron star or a black hole)
+- `ROT.kinematics` — Kinematic relationships
+- `ROT.angular_motion` — Angular motion
+- `ROT.rotational_dynamics` — Rotational dynamics
+- `ROT.gravitation` — Gravitation
+- `ROT.general_relativity` — General relativity
+- `ROT.stellar_physics` — Stellar physics
 
 ### QW — Quanta and waves
-- `QW.quantum` — Introduction to quantum theory (what classical physics cannot explain: black-body radiation and the ultraviolet catastrophe, line spectra, the photoelectric effect; E = hf; the Bohr model: quantised angular momentum mvr = nh/2π, the principal quantum number, energy levels and spectra; wave–particle duality and its evidence: electron diffraction, single particles through a double slit, the photoelectric effect, Compton scattering; the de Broglie wavelength λ = h/p, a photon's momentum, when a particle's wave-like behaviour shows; the Heisenberg uncertainty principle in position and momentum and in energy and time, its implications for measurement; quantum tunnelling)
-- `QW.particles_from_space` — Particles from space (cosmic rays: their origin and composition, the showers they make in the atmosphere, muons; the solar wind as a plasma of charged particles; charged particles in the Earth's magnetic field: the magnetic force, circular and helical paths, radius, period and pitch, aurorae and the poles)
-- `QW.shm` — Simple harmonic motion (its definition by a restoring force or acceleration proportional and opposite to the displacement, a = −ω²y and showing by calculus that y = A sin ωt or A cos ωt satisfies it, ω = 2πf = 2π/T, F = −ky and ω = √(k/m), v = ±ω√(A² − y²), maximum speed and acceleration, kinetic and potential energy, graphs of displacement, velocity, acceleration and energy, pendulums and masses on springs, under-, critical and over-damping)
-- `QW.waves` — Waves (a wave's energy and amplitude, E = kA²; the travelling-wave equation y = A sin 2π(ft − x/λ): frequency, wavelength, speed and direction from it, the equation of a changed or reflected wave; phase difference and phase angle; stationary waves: two waves travelling in opposite directions, nodes, antinodes, harmonics, resonance in strings and tubes)
-- `QW.interference` — Interference (coherence and the conditions for constructive and destructive interference; optical path difference, opd = n × gpd, and phase; the phase change of π on reflection at a denser medium; division of amplitude: thin films and their colours, wedge fringes Δx = λl/2d, non-reflecting coatings d = λ/4n and their tint; division of wavefront: Young's slits Δx = λD/d, two-dimensional patterns from meshes and tracks)
-- `QW.polarisation` — Polarisation (plane-polarised waves, only transverse waves polarised, polarisers and analysers, polarisation by reflection: Brewster's angle and n = tan i_p and its derivation, polarising sunglasses and glare, screens, testing whether light is polarised)
+- `QW.quantum` — Introduction to quantum theory
+- `QW.particles_from_space` — Particles from space
+- `QW.shm` — Simple harmonic motion
+- `QW.waves` — Waves
+- `QW.interference` — Interference
+- `QW.polarisation` — Polarisation
 
 ### EM — Electromagnetism
-- `EM.electric_fields` — Electric fields (electric field and field strength and their definitions, field patterns around point charges, systems of charges and between plates, Coulomb's law, field strength and potential around point charges and systems of charges, electrical potential and its definition, the energy to move a charge independent of the path; uniform fields: F = QE, V = Ed, W = QV; charged particles accelerated and deflected in uniform fields, Millikan's oil-drop experiment, the electronvolt, a charged particle's closest approach to a nucleus)
-- `EM.magnetism` — Magnetic fields and forces (the magnetic effect of moving electrons, ferromagnetism, field patterns of magnets, solenoids and the Earth, gravitational, electrostatic, magnetic and nuclear forces compared in strength and range, B = μ0I/2πr around a wire, the force on a wire F = IlB sinθ, forces between wires, motors and pumps; the force on a moving charge F = qvB and its circular or helical path in apparatus: accelerators and cyclotrons, velocity selectors, mass spectrometers, bubble chambers, magnetic bottles, the Hall effect)
-- `EM.circuits` — Circuits (RC circuits: current and p.d. against time while charging and discharging, the time constant τ = RC and its definition, 63% and 37%, fully charged or discharged after about 5τ, the time constant from a graph; capacitive reactance X_C = V/I = 1/2πfC; inductors: self-inductance, Lenz's law, back EMF ε = −L dI/dt, the growth and decay of current, energy stored E = ½LI², the large back EMF when the current stops: neon lamps, sparks, protective diodes; inductive reactance X_L = V/I = 2πfL; capacitors and inductors in a.c. circuits: current against frequency, filters and crossovers, resonance where the reactances are equal)
-- `EM.em_radiation` — Electromagnetic radiation (the unification of electricity and magnetism, electromagnetic waves as electric and magnetic fields oscillating in phase, perpendicular to each other and to the direction of travel, c = 1/√(ε0μ0) and a wave's speed in a medium from its permittivity and permeability)
+- `EM.electric_fields` — Electric fields
+- `EM.magnetism` — Magnetic fields and forces
+- `EM.circuits` — Circuits
+- `EM.em_radiation` — Electromagnetic radiation
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.uncertainty` — Uncertainties (scale-reading, random, calibration and systematic uncertainties; a mean of repeated readings and its random uncertainty; absolute and fractional or percentage uncertainties; combining uncertainties in one measurement and in a value calculated from several, a power's included, one under a third of another ignored; the uncertainty in a gradient or intercept, or in a value found from one, graphing software's uncertainties included; significant figures in a result and its uncertainty; the dominant uncertainty; why measuring many fringes or oscillations, or a larger distance, makes an uncertainty smaller)
-- `SKILLS.data` — Graphs and tables (what to plot to give a straight line, drawing a graph with a line of best fit and error bars, a gradient or intercept read and a constant found from it, graphing software's equation used, what an intercept means, a relationship established from results)
-- `SKILLS.experimental` — Experimental methods and evaluation (describing an experiment or a measurement and its circuit, a source of systematic uncertainty and why a line misses the origin, an improvement to accuracy or precision, accuracy and precision told apart, evaluating a procedure, a result or a claim)
+- `SKILLS.uncertainty` — Uncertainties
+- `SKILLS.data` — Graphs and tables
+- `SKILLS.experimental` — Experimental methods and evaluation
 
 ### OFF — Old course topics
 Not on the current course: content the old AH course (the 2007–2015 papers; its arrangements, fourth edition, 2004)
 had and the current course dropped.
-- `OFF.relativistic` — Relativistic mass and energy (a moving body's relativistic mass and its speed, its energy E = mc² at relativistic speed, relativistic effects above about a tenth of the speed of light in accelerators and cyclotrons)
-- `OFF.doppler` — The Doppler effect (the frequency heard from a moving source of sound or by a moving observer, its derivation from wavefronts, radar speed checks, the shift of a star's spectral lines in a binary system or from its motion)
-- `OFF.conductors` — Conductors in electric fields (charging by induction, the charge on a conductor's surface, no field and a constant potential inside a hollow conductor, an uncharged conductor attracted to a charged one)
-- `OFF.particles` — Elementary particles and quarks (the quark make-up and charges of protons, neutrons and mesons, baryon number, a quark changing in beta decay, the weak force's link with beta decay: the old course's forces of nature, now Higher's)
-- `OFF.other` — Other topics (anything else not on the current course, such as the definition of the tesla; the question's note says what)
+- `OFF.relativistic` — Relativistic mass and energy
+- `OFF.doppler` — The Doppler effect
+- `OFF.conductors` — Conductors in electric fields
+- `OFF.particles` — Elementary particles and quarks
+- `OFF.other` — Other topics
 
 Still on the current course, though they may look old: angular motion and rotational dynamics, gravitation, escape
 velocity and black holes, SHM, the Bohr model and the de Broglie wavelength, travelling and stationary waves, thin

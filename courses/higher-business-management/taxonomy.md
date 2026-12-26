@@ -10,47 +10,47 @@ The units are the course specification's five areas of study. Section 1's questi
 them. The course has no skills codes, so a part's skills are always empty.
 
 ### UB — Understanding business
-- `UB.society` — Business in society (The role of business in society (sectors of industry and of the economy))
-- `UB.types` — Types of organisations (public-sector organisations, private and public limited companies, franchising, multinationals, third-sector organisations)
-- `UB.objectives` — Objectives (profit maximisation, a quality or free service, social responsibility, growth, satisficing, managerial objectives, working within a budget)
-- `UB.growth` — Methods of growth (internal; external: acquisitions, horizontal, vertical, lateral, conglomerate; outsourcing; franchising)
-- `UB.external` — External factors (PESTEC, economic and competition policy)
-- `UB.internal` — Internal factors (corporate culture, availability of finance, staffing, technology)
-- `UB.stakeholders` — Stakeholders (conflicts of interest and interdependence)
-- `UB.structures` — Structures (features, benefits and drawbacks of organisational structures; groupings by function, place, product, technology and customer)
-- `UB.decisions` — Decision making (types of decisions, quality decisions, ways of measuring success, SWOT analysis, the role of a manager)
+- `UB.society` — Business in society
+- `UB.types` — Types of organisations
+- `UB.objectives` — Objectives
+- `UB.growth` — Methods of growth
+- `UB.external` — External factors
+- `UB.internal` — Internal factors
+- `UB.stakeholders` — Stakeholders
+- `UB.structures` — Structures
+- `UB.decisions` — Decision making
 
 ### MKT — Management of marketing
-- `MKT.customers` — Customers (market-led against product-led, consumer behaviour)
-- `MKT.research` — Market research (methods and their justification, sampling)
-- `MKT.product` — Product (the product life cycle, extension strategies, the product portfolio)
-- `MKT.price` — Price (pricing strategies: cost-based, skimming, penetration, price discrimination, destroyer, loss leaders, promotional, psychological)
-- `MKT.place` — Place (channels of distribution, wholesalers and retailers, types of retailers)
-- `MKT.promotion` — Promotion (into and out of the pipeline, public relations)
-- `MKT.service` — People, process and physical evidence (those delivering customer satisfaction, after-sales service, systems of delivery, the physical environment)
-- `MKT.technology` — Technology in marketing (The role of technology in marketing)
+- `MKT.customers` — Customers
+- `MKT.research` — Market research
+- `MKT.product` — Product
+- `MKT.price` — Price
+- `MKT.place` — Place
+- `MKT.promotion` — Promotion
+- `MKT.service` — People, process and physical evidence
+- `MKT.technology` — Technology in marketing
 
 ### OPS — Management of operations
-- `OPS.inventory` — Inventory management (control systems: maximum, minimum and re-order levels, re-order quantity, buffer inventory, lead time; just-in-time; storage and warehousing)
-- `OPS.production` — Methods of production (capital- and labour-intensive)
-- `OPS.quality` — Quality (quality control and assurance, quality management, standards and symbols, benchmarking, quality circles, mystery shopping)
-- `OPS.ethical` — Ethical and environmental (ethical operations, environmental responsibility, fair trade)
-- `OPS.technology` — Technology in operations (The role of technology in operations)
+- `OPS.inventory` — Inventory management
+- `OPS.production` — Methods of production
+- `OPS.quality` — Quality
+- `OPS.ethical` — Ethical and environmental
+- `OPS.technology` — Technology in operations
 
 ### PPL — Management of people
-- `PPL.planning` — Workforce planning (its elements, the costs and benefits of recruitment and selection)
-- `PPL.training` — Training and development (staff development, training schemes, work-based qualifications, appraisal)
-- `PPL.motivation` — Motivation and leadership (reasons for motivation, theories and practices, leadership styles)
-- `PPL.relations` — Employee relations (institutions, processes)
-- `PPL.legislation` — Employment legislation (The impact of current employment legislation)
-- `PPL.technology` — Technology in human resources (The role of technology in human resources)
+- `PPL.planning` — Workforce planning
+- `PPL.training` — Training and development
+- `PPL.motivation` — Motivation and leadership
+- `PPL.relations` — Employee relations
+- `PPL.legislation` — Employment legislation
+- `PPL.technology` — Technology in human resources
 
 ### FIN — Management of finance
-- `FIN.sources` — Sources of finance (Sources of finance for larger organisations)
-- `FIN.cash` — Cash budgeting (analysis, cash flow issues and solutions)
-- `FIN.statements` — Financial statements (interpreting Income Statements and Statements of Financial Position)
-- `FIN.ratios` — Ratios (profitability, liquidity, efficiency)
-- `FIN.technology` — Technology in finance (The role of technology in finance)
+- `FIN.sources` — Sources of finance
+- `FIN.cash` — Cash budgeting
+- `FIN.statements` — Financial statements
+- `FIN.ratios` — Ratios
+- `FIN.technology` — Technology in finance
 
 ### OFF — Old course topics
 - `OFF.production` — Job, batch and flow production

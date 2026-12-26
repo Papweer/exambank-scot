@@ -15,29 +15,29 @@ sets structured questions then two extended responses, each a choice of A or B; 
 The 2027 exam's Paper 2 is 80 marks; the content is the same.
 
 ### LIVING — Living environment
-- `LIVING.investigating` — Investigating ecosystems (Investigating ecosystems and biodiversity (assessing biodiversity, species and genetic diversity, sampling plants and animals, random and systematic methods, measuring abiotic factors, biotic indices, keys, the apparatus and techniques of the course))
-- `LIVING.interdependence` — Interdependence (succession and climax communities; energy conversion, transfer and loss in food chains and webs, productivity, trophic levels; population dynamics: density-dependent factors, predator-prey cycles, competition, exponential and logistic growth, carrying capacity, population oscillations, overshoot)
-- `LIVING.human` — Human influences on biodiversity (species reduction or increase through human activities, invasive non-native species, habitat fragmentation and destruction, rewilding, conservation practices, national organisations, biodiversity's value)
+- `LIVING.investigating` — Investigating ecosystems
+- `LIVING.interdependence` — Interdependence
+- `LIVING.human` — Human influences on biodiversity
 
 ### EARTH — Earth's resources
-- `EARTH.geosphere` — Geosphere (Earth's internal heat, mechanisms of plate boundaries, rocks, minerals and ores, aluminium and its extraction, geothermal energy)
-- `EARTH.hydrosphere` — Hydrosphere (the hydrological cycle, oceanic circulation, gyres, currents, water's properties)
-- `EARTH.biosphere` — Biosphere (soils: inputs, formation, weathering, translocation, composition, profiles, podzols and brown earths, soil organisms; processed biofuels: biodiesel, bio-crude oil, biomethanol, bioethanol; biomes and global productivity)
-- `EARTH.atmosphere` — Atmosphere (composition, the global energy budget, atmospheric circulation and pressure, natural climate change: Earth–Sun geometry, Milankovitch cycles, sunspots and the solar cycle)
+- `EARTH.geosphere` — Geosphere
+- `EARTH.hydrosphere` — Hydrosphere
+- `EARTH.biosphere` — Biosphere
+- `EARTH.atmosphere` — Atmosphere
 
 ### SUSTAIN — Sustainability
-- `SUSTAIN.global` — Global challenges (demand for global resources, human population growth, security of access to food, water and energy)
-- `SUSTAIN.food` — Food (strategies to increase food production: intensive agriculture, land management, mechanisation, agrochemicals, irrigation, selective breeding, high yield varieties, GM crops, hydroponics, aquaculture, marine fisheries; impacts: eutrophication, algal blooms, persistent organic pollutants, bioaccumulation, biomagnification)
-- `SUSTAIN.water` — Water (sustainable management of water resources, improving water quality, treatment stages, sewage treatment, biological oxygen demand, conservation)
-- `SUSTAIN.energy` — Energy (shale gas, hydrogen power, nuclear energy, their siting, advantages and disadvantages, energy policy)
-- `SUSTAIN.waste` — Waste management (life cycle analysis, waste generation, the waste hierarchy, the impact of waste on the environment, a linear or circular economy, recycling models, anaerobic digestion, landfill)
-- `SUSTAIN.climate` — Anthropogenic climate change (anthropogenic greenhouse gases and their sources, the impacts of global warming and climate change, minimising them: adaptation, mitigation, carbon sequestration and credits)
-- `SUSTAIN.assessment` — Environmental assessment (Environmental assessment and monitoring (environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims))
+- `SUSTAIN.global` — Global challenges
+- `SUSTAIN.food` — Food
+- `SUSTAIN.water` — Water
+- `SUSTAIN.energy` — Energy
+- `SUSTAIN.waste` — Waste management
+- `SUSTAIN.climate` — Anthropogenic climate change
+- `SUSTAIN.assessment` — Environmental assessment
 
 ### SKILLS — Skills
-- `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, how a sampling or measuring technique is carried out, sampling design, reliability, validity, sources of error, improvements)
-- `SKILLS.data` — Graphs and tables (Handling data: a graph drawn or read, a table, a percentage, a ratio, a mean or a difference calculated, a trend described, a conclusion from data; Selecting information from sources: reading a source in the case study's booklet, a map, a diagram for what it shows)
-- `SKILLS.decision` — Making and justifying a decision (the case study's decision-making question, drawing on its sources and the candidate's knowledge)
+- `SKILLS.method` — Experimental and fieldwork method
+- `SKILLS.data` — Graphs and tables
+- `SKILLS.decision` — Making and justifying a decision
 
 ### OFF — Old course topics
 - `OFF.other` — Anything the current course no longer has (a topic of the 2016–2018 papers that is not above). This list

@@ -30,47 +30,47 @@ marks, 1 hour 40 minutes), and the same two papers in 2014–2017 under the name
 papers were longer, 45 and 65 marks. The 2021 papers are the year's assessment resources.
 
 ### NUM — Numeracy
-- `NUM.calculation` — Choosing calculations (Selecting and carrying out calculations (the four operations with decimals, rounding, units, simple formulae used))
-- `NUM.fractions` — Fractions, decimals and percentages (mixed numbers, simple fractions added and subtracted, equivalences, a fraction of a quantity)
-- `NUM.percentages` — Percentages (of a quantity, one quantity as a percentage of another, compound percentage increase and decrease, percentage profit)
-- `NUM.ratio` — Ratio and scale (ratio, dimensions from a scale drawing)
+- `NUM.calculation` — Choosing calculations
+- `NUM.fractions` — Fractions, decimals and percentages
+- `NUM.percentages` — Percentages
+- `NUM.ratio` — Ratio and scale
 - `NUM.proportion` — Direct and inverse proportion
 - `NUM.speed` — Speed, time and distance
-- `NUM.area_volume` — Perimeter, area and volume (Perimeter, circumference, area and volume of simple shapes (triangles, cylinders, triangular prisms))
-- `NUM.reading_scales` — Reading scales (Recording a measurement from a scale on an instrument)
+- `NUM.area_volume` — Perimeter, area and volume
+- `NUM.reading_scales` — Reading scales
 
 ### FIN — Financial skills
-- `FIN.budget` — Budgets (planning for personal use or an event, incomings and outgoings)
-- `FIN.income` — Income and deductions (basic, gross and net pay, overtime, bonus and commission, benefits and allowances, National Insurance, income tax, pension contributions)
-- `FIN.best_deal` — Best deal (Determining the best deal (at least three products on three pieces of information))
-- `FIN.currency` — Currency conversion (Converting between currencies (either direction, in a multi-stage task))
-- `FIN.interest` — Interest on savings and loans (Interest on savings and borrowing (loans, savings, credit and store cards, credit agreements, payment plans))
+- `FIN.budget` — Budgets
+- `FIN.income` — Income and deductions
+- `FIN.best_deal` — Best deal
+- `FIN.currency` — Currency conversion
+- `FIN.interest` — Interest on savings and loans
 
 ### STAT — Statistical skills
-- `STAT.risk` — Probability and risk (the link between simple probability and expected frequency, the impact of a risk on life)
-- `STAT.diagrams` — Statistical diagrams (Constructing, interpreting and comparing boxplots, scattergraphs and pie charts)
-- `STAT.statistics` — Averages and spread (Calculating and comparing the mean, median, mode, range, interquartile range and standard deviation)
-- `STAT.best_fit` — Line of best fit (A line of best fit drawn from data and an estimate from it)
+- `STAT.risk` — Probability and risk
+- `STAT.diagrams` — Statistical diagrams
+- `STAT.statistics` — Averages and spread
+- `STAT.best_fit` — Line of best fit
 
 ### MEAS — Measurement skills
-- `MEAS.scale_drawing` — Scale drawings (Scale drawings, a scale chosen, lines and angles drawn)
-- `MEAS.navigation` — Navigation (Planning a navigation course (bearings and lengths on a map or plan))
-- `MEAS.packing` — Container packing (Efficient container packing)
-- `MEAS.precedence` — Precedence tables (Precedence tables and planning tasks (a diagram, the critical path, the least time))
-- `MEAS.time` — Time management (timing activities, time zones)
-- `MEAS.tolerance` — Tolerance (limits from a tolerance; whether two parts fit)
-- `MEAS.quantity` — Related quantities (Calculating a quantity from two related pieces of information (materials, a rate of work, a dosage))
+- `MEAS.scale_drawing` — Scale drawings
+- `MEAS.navigation` — Navigation
+- `MEAS.packing` — Container packing
+- `MEAS.precedence` — Precedence tables
+- `MEAS.time` — Time management
+- `MEAS.tolerance` — Tolerance
+- `MEAS.quantity` — Related quantities
 
 ### GEO — Geometric skills
-- `GEO.gradient` — Gradient (vertical and horizontal distances, coordinates; whether a slope meets a limit)
-- `GEO.composite` — Composite shapes (A composite shape, which may include part of a circle (its area or perimeter))
-- `GEO.composite_solid` — Composite solids (The volume of a composite solid, simple fractional parts of solids included)
-- `GEO.pythagoras` — Pythagoras' theorem (Pythagoras' theorem within a two-stage calculation)
+- `GEO.gradient` — Gradient
+- `GEO.composite` — Composite shapes
+- `GEO.composite_solid` — Composite solids
+- `GEO.pythagoras` — Pythagoras' theorem
 
 ### DATA — Graphical data and probability
-- `DATA.interpreting` — Interpreting data (Extracting and interpreting data from tables, charts, graphs and diagrams (compound bar charts, conversion graphs, stem and leaf, scatter diagrams, maps))
-- `DATA.decisions` — Decisions from data (patterns, trends and relationships; the effects of bias and sample size)
-- `DATA.probability` — Decisions on probability (combined events, probability as percentages, decimals, fractions and ratio)
+- `DATA.interpreting` — Interpreting data
+- `DATA.decisions` — Decisions from data
+- `DATA.probability` — Decisions on probability
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper. A part uses a formula when the candidate

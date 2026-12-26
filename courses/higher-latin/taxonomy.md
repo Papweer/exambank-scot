@@ -15,19 +15,19 @@ Kinds in this course: Paper 1 (literary appreciation) sets `understanding`, `ana
 covering the wider prescribed text) — never `translation` or `writing`. Paper 2 (translating) is always `translation`.
 
 ### CAT — Catullus: Poems
-- `CAT.catullus` — Poems (Catullus: Poems, Paper 1 literary appreciation)
+- `CAT.catullus` — Poems
 
 ### OVID — Ovid: Metamorphoses IV and VIII
-- `OVID.ovid` — Metamorphoses IV and VIII (Ovid: Metamorphoses IV and VIII, Paper 1 literary appreciation)
+- `OVID.ovid` — Metamorphoses IV and VIII
 
 ### VIRG — Virgil: Aeneid I, IV and VI
-- `VIRG.virgil` — Aeneid I, IV and VI (Virgil: Aeneid I, IV and VI, Paper 1 literary appreciation)
+- `VIRG.virgil` — Aeneid I, IV and VI
 
 ### PLINY — Pliny: Letters
-- `PLINY.pliny` — Letters (Pliny: Letters, Paper 1 literary appreciation)
+- `PLINY.pliny` — Letters
 
 ### CIC — Cicero: In Verrem V
-- `CIC.cicero` — In Verrem V (Cicero: In Verrem V, Paper 1 literary appreciation)
+- `CIC.cicero` — In Verrem V
 
 ### TRANS — Translating
-- `TRANS.translating` — Translating (Paper 2 unseen Latin translation)
+- `TRANS.translating` — Translating

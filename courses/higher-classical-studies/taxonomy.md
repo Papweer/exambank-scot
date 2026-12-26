@@ -16,29 +16,29 @@ Kinds in this course: Paper 1's 20-mark essays ("Discuss the view that …") tak
 - `LIT.women` — Women in society
 
 ### GPOWER — Life in classical Greece: power and freedom
-- `GPOWER.citizenship` — Athenian citizenship and democracy (qualifications, benefits, metics, direct democracy, the Assembly, the Council of 500, archons, generals, ostracism, strengths and weaknesses)
-- `GPOWER.legal` — The Athenian legal system (law courts, structure of a trial, jurors and their pay, strengths and weaknesses)
-- `GPOWER.enslaved` — Enslaved people in classical Athens (attitudes, enslavement, jobs, public and private ownership, treatment, freeing, impact)
-- `GPOWER.women` — Women in classical Athens (attitudes, education, jobs, status, the household, marriage, childbirth and divorce, contribution)
-- `GPOWER.empire` — Delian League and empire (purpose, move to empire, revolts, advantages and disadvantages for Athens and its allies)
+- `GPOWER.citizenship` — Athenian citizenship and democracy
+- `GPOWER.legal` — The Athenian legal system
+- `GPOWER.enslaved` — Enslaved people in classical Athens
+- `GPOWER.women` — Women in classical Athens
+- `GPOWER.empire` — Delian League and empire
 
 ### GRELIG — Life in classical Greece: religion and belief
-- `GRELIG.state` — Greek state religion (nature of religion and the gods, rituals of worship, the Parthenon, priests, divination, oracles, festivals, importance)
-- `GRELIG.cults` — Cults and mystery religions (Asclepius at Epidaurus, Dionysus, Eleusinian mysteries, attraction, attitudes towards them)
-- `GRELIG.women` — Women within religious worship (priestesses, midwives and preparing the dead, festivals, impact)
-- `GRELIG.death` — Death and the afterlife (burial customs, beliefs, remembrance, Orphism and Pythagoreanism, attitudes towards the dead)
-- `GRELIG.challengers` — Challengers of traditional beliefs (philosophical attitudes to the gods and the dead, impact on belief)
+- `GRELIG.state` — Greek state religion
+- `GRELIG.cults` — Cults and mystery religions
+- `GRELIG.women` — Women within religious worship
+- `GRELIG.death` — Death and the afterlife
+- `GRELIG.challengers` — Challengers of traditional beliefs
 
 ### RPOWER — Life in the Roman world: power and freedom
-- `RPOWER.republic` — The Roman Republic up to 44 BC (SPQR, social classes, the Senate, assemblies, elected officials, strengths and weaknesses)
-- `RPOWER.enslaved` — Enslaved people in the Roman world (attitudes, enslavement, jobs, public and private ownership, treatment, rebellions such as Spartacus', freeing, impact)
-- `RPOWER.women` — Roman women (attitudes, education, jobs, status, the household, marriage, childbirth and divorce, contribution)
-- `RPOWER.empire` — The Roman empire (provincial administration, governors, client kingdoms, taxation, Romanisation, advantages and disadvantages of living in it)
-- `RPOWER.revolts` — Revolts in the empire (Boudicca and others: causes, course and results)
+- `RPOWER.republic` — The Roman Republic up to 44 BC
+- `RPOWER.enslaved` — Enslaved people in the Roman world
+- `RPOWER.women` — Roman women
+- `RPOWER.empire` — The Roman empire
+- `RPOWER.revolts` — Revolts in the empire
 
 ### RRELIG — Life in the Roman world: religion and belief
-- `RRELIG.state` — Roman state religion (the gods, rituals, priests and priestesses, Vestal Virgins, divination, festivals, emperor worship)
-- `RRELIG.domestic` — Domestic religion (household gods, the paterfamilias, family rites)
-- `RRELIG.mystery` — Mystery religions (Isis, Mithras, Bacchus, attraction, attitudes towards them)
-- `RRELIG.tolerance` — Religious tolerance (Judaism, Christianity, Druidism, Roman treatment of them)
-- `RRELIG.philosophy` — Philosophy and religion (philosophical attitudes towards religious beliefs)
+- `RRELIG.state` — Roman state religion
+- `RRELIG.domestic` — Domestic religion
+- `RRELIG.mystery` — Mystery religions
+- `RRELIG.tolerance` — Religious tolerance
+- `RRELIG.philosophy` — Philosophy and religion

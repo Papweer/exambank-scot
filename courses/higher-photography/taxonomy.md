@@ -13,30 +13,30 @@ topic is what its marks test, a part whose marks reach across two taking the one
 codes, so a part's skills are always empty.
 
 ### CONTROLS — Exposure and camera controls
-- `CONTROLS.exposure` — Exposure triangle (The exposure triangle; light intensity and time value; under- and over-exposure; exposure compensation (EV numbers, auto-bracketing))
-- `CONTROLS.iso` — ISO and noise (ISO numbers, light sensitivity, grain and noise)
-- `CONTROLS.aperture` — Aperture and depth of field (The aperture, f-numbers, depth of field)
-- `CONTROLS.shutter` — Shutter speed (The shutter, its speeds, freezing movement, motion blur)
+- `CONTROLS.exposure` — Exposure triangle
+- `CONTROLS.iso` — ISO and noise
+- `CONTROLS.aperture` — Aperture and depth of field
+- `CONTROLS.shutter` — Shutter speed
 - `CONTROLS.focus` — Auto and manual focus
-- `CONTROLS.whitebalance` — White balance (Colour temperature, colour casts, white balance modes)
-- `CONTROLS.tonal` — Histograms and tone (Histograms, tonal issues, highlights, mid-tones and shadows, contrast, white and black points)
+- `CONTROLS.whitebalance` — White balance
+- `CONTROLS.tonal` — Histograms and tone
 
 ### EQUIPMENT — Equipment
-- `EQUIPMENT.camera` — Camera modes (SLR and DSLR camera modes: aperture priority, shutter priority, manual, programme, automatic; pre-set modes)
-- `EQUIPMENT.support` — Tripods and light meters (Tripod, remote or cable shutter release, light meter)
-- `EQUIPMENT.lenses` — Lenses and focal length (zoom, telephoto, portrait, standard, macro, wide angle, fisheye; panning, tilting, zooming)
-- `EQUIPMENT.filters` — Filters (neutral density, polarising)
-- `EQUIPMENT.flash` — Flash and continuous lighting (Continuous and flash lighting, fill-in flash; reflectors and diffusers)
+- `EQUIPMENT.camera` — Camera modes
+- `EQUIPMENT.support` — Tripods and light meters
+- `EQUIPMENT.lenses` — Lenses and focal length
+- `EQUIPMENT.filters` — Filters
+- `EQUIPMENT.flash` — Flash and continuous lighting
 - `EQUIPMENT.post` — Post-production enhancement
 
 ### LIGHT — Lighting and properties of light
-- `LIGHT.properties` — Properties of light (Incident and reflected light, specular and diffuse reflection)
-- `LIGHT.lighting` — Natural and artificial lighting (Daylight and artificial sources; high key, low key, hard, soft, back lighting, rim lighting, contre-jour)
+- `LIGHT.properties` — Properties of light
+- `LIGHT.lighting` — Natural and artificial lighting
 
 ### IMAGE — Composition and the image
-- `IMAGE.composition` — Composition (Camera angle, viewpoint, location, pose, framing, cropping, centre of interest, leading lines, use of space, rule of thirds, balance, symmetry, scale, proportion, perspective)
-- `IMAGE.visual` — Visual elements (colour, tone, shape, form, line, texture)
-- `IMAGE.genre` — Genre and subject (Genre, choice of subject, use of subject matter, models, props and location)
-- `IMAGE.message` — Symbolism and message (Symbolism, mood, a message communicated; social, cultural, historical and scientific influences on photographers' work)
-- `IMAGE.planning` — Planning an image (Technical and creative factors a photographer would consider in planning and taking the image)
+- `IMAGE.composition` — Composition
+- `IMAGE.visual` — Visual elements
+- `IMAGE.genre` — Genre and subject
+- `IMAGE.message` — Symbolism and message
+- `IMAGE.planning` — Planning an image
 

@@ -19,44 +19,44 @@ National 5 course, in three units (Electricity and Energy; Waves and Radiation; 
 almost all in these topics.
 
 ### DYN — Dynamics
-- `DYN.vectors` — Vectors and scalars (vector and scalar quantities, the resultant of two vectors in one dimension or at right angles by scale drawing or calculation, displacement and velocity, distance and speed, average and instantaneous speed and how to measure them)
-- `DYN.vt_graphs` — Velocity–time graphs (drawing or sketching velocity–time and speed–time graphs, describing motion from them, displacement or distance from the area under them)
-- `DYN.acceleration` — Acceleration (its definition, a = (v − u)/t, acceleration from the gradient of a velocity–time graph, measuring it)
-- `DYN.newton` — Newton's laws (balanced and unbalanced forces, friction, F = ma with one force or several in one dimension or at right angles, weight W = mg, Newton's third law, free-fall and terminal velocity)
-- `DYN.energy` — Energy (conservation, conversion and transfer of energy, work done Ew = Fd, gravitational potential energy Ep = mgh, kinetic energy Ek = ½mv², energy conservation problems)
-- `DYN.projectiles` — Projectile motion (horizontal launch: constant horizontal velocity and constant vertical acceleration, range, height and time of flight from equations and velocity–time graphs, satellite orbits as projectile motion)
+- `DYN.vectors` — Vectors and scalars
+- `DYN.vt_graphs` — Velocity–time graphs
+- `DYN.acceleration` — Acceleration
+- `DYN.newton` — Newton's laws
+- `DYN.energy` — Energy
+- `DYN.projectiles` — Projectile motion
 
 ### SPACE — Space
-- `SPACE.exploration` — Space exploration (the objects of the universe: planet, dwarf planet, moon, Sun, asteroid, solar system, star, exoplanet, galaxy; the benefits of satellites; geostationary satellites and how an orbit's period depends on its altitude; the challenges and risks of space travel: ion drives, catapulting, manoeuvring and docking, solar cells, fuel load, radiation, pressure differential, re-entry and heat shields; Newton's laws in rocket launch and landing)
-- `SPACE.cosmology` — Cosmology (the light-year and its conversion to metres, the Big Bang and the age of the universe, the whole electromagnetic spectrum in astronomy, continuous and line spectra, elements in stars from their spectra)
+- `SPACE.exploration` — Space exploration
+- `SPACE.cosmology` — Cosmology
 
 ### ELEC — Electricity
-- `ELEC.charge` — Electrical charge carriers (current as the charge passing per second, Q = It, a.c. and d.c., an oscilloscope trace or data-logger image read as a.c. or d.c.)
-- `ELEC.fields` — Electric fields and potential difference (the force on a charge in an electric field, the paths of charged particles between charged plates and near charged points, a supply's p.d. as the energy given to the charges)
-- `ELEC.ohms_law` — Ohm's law (V = IR, resistance from the gradient of a V–I graph, potential dividers, temperature and a conductor's resistance, verifying Ohm's law)
-- `ELEC.circuits` — Practical circuits (Practical electrical and electronic circuits (meters and how they are connected; the symbols, functions and uses of components: LED, LDR, thermistor, diode, capacitor, relay, motor, microphone, loudspeaker, photovoltaic cell, fuse; transistor switching circuits with an npn transistor or an n-channel MOSFET; current and p.d. in series and parallel circuits; the total resistance of series, parallel and combination circuits))
-- `ELEC.power` — Electrical power (P = E/t, P = IV, P = I²R, P = V²/R, the effect of p.d. and resistance on current and power, a fuse's rating)
+- `ELEC.charge` — Electrical charge carriers
+- `ELEC.fields` — Electric fields and potential difference
+- `ELEC.ohms_law` — Ohm's law
+- `ELEC.circuits` — Practical circuits
+- `ELEC.power` — Electrical power
 
 ### MATTER — Properties of matter
-- `MATTER.heat_capacity` — Specific heat capacity (Eh = cmΔT, materials needing different energies to heat, temperature as a measure of the particles' mean kinetic energy, heat transferred found by conservation of energy)
-- `MATTER.latent_heat` — Specific latent heat (Eh = ml, changes of state: fusion and vaporisation)
-- `MATTER.gas_laws` — Gas laws and the kinetic model (pressure p = F/A, the kinetic model of a gas, kelvin and degrees Celsius, absolute zero, the pressure–volume, pressure–temperature and volume–temperature laws and pV/T = constant, the experiments that verify them)
+- `MATTER.heat_capacity` — Specific heat capacity
+- `MATTER.latent_heat` — Specific latent heat
+- `MATTER.gas_laws` — Gas laws and the kinetic model
 
 ### WAVES — Waves
-- `WAVES.parameters` — Wave parameters and behaviours (waves transferring energy, transverse and longitudinal waves, frequency, period, wavelength, amplitude and speed: v = d/t, f = N/t, v = fλ, T = 1/f; diffraction through a gap or round an object, long and short waves, wavefront diagrams)
-- `WAVES.em_spectrum` — Electromagnetic spectrum (the bands in order of frequency and wavelength, their sources, detectors and uses, all transverse and travelling at the speed of light)
-- `WAVES.refraction` — Refraction of light (the change of speed, wavelength and direction between materials, the normal and the angles of incidence and refraction in ray diagrams)
+- `WAVES.parameters` — Wave parameters and behaviours
+- `WAVES.em_spectrum` — Electromagnetic spectrum
+- `WAVES.refraction` — Refraction of light
 
 ### RAD — Radiation
-- `RAD.properties` — Nuclear radiation and its uses (alpha, beta and gamma: what each is, ionisation and its effect on atoms, penetration and absorption; sources of background radiation; uses in medicine, industry and generating electricity)
-- `RAD.dose` — Dose and safety (the dangers of ionising radiation to living cells, absorbed dose D = E/m, equivalent dose H = Dwr and radiation weighting factors, equivalent dose rate Ḣ = H/t, natural and artificial sources, annual dose limits)
-- `RAD.half_life` — Activity and half-life (activity A = N/t in becquerels, half-life from a graph or data, measuring half-life)
-- `RAD.fission_fusion` — Fission and fusion (nuclear fission and chain reactions, fusion and plasma containment, their use in generating energy)
+- `RAD.properties` — Nuclear radiation and its uses
+- `RAD.dose` — Dose and safety
+- `RAD.half_life` — Activity and half-life
+- `RAD.fission_fusion` — Fission and fusion
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.experimental` — Experimental methods and evaluation (describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, why readings are repeated, evaluating a procedure or a claim made from it)
-- `SKILLS.data` — Graphs and tables (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship or drawing a conclusion from data, a mean of repeated readings)
+- `SKILLS.experimental` — Experimental methods and evaluation
+- `SKILLS.data` — Graphs and tables
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships from the National 5 Physics relationships sheet (plus a few for methods).

@@ -11,13 +11,13 @@ The units are the exam's two papers: Paper 1, literary study, and Paper 2, textu
 topic come from its paper and printed genre heading, and every question's kind is `essay`.
 
 ### LIT — Literary study
-- `LIT.drama` — Drama (literary study essay on studied drama texts)
-- `LIT.prose_fiction` — Prose fiction (literary study essay on studied prose fiction texts)
-- `LIT.prose_non_fiction` — Prose non-fiction (literary study essay on studied prose non-fiction texts)
-- `LIT.poetry` — Poetry (literary study essay on studied poetry)
+- `LIT.drama` — Drama
+- `LIT.prose_fiction` — Prose fiction
+- `LIT.prose_non_fiction` — Prose non-fiction
+- `LIT.poetry` — Poetry
 
 ### TEXT — Textual analysis
-- `TEXT.drama` — Drama (unseen textual analysis of a drama extract)
-- `TEXT.prose_fiction` — Prose fiction (unseen textual analysis of a prose fiction extract)
-- `TEXT.prose_non_fiction` — Prose non-fiction (unseen textual analysis of a prose non-fiction extract)
-- `TEXT.poetry` — Poetry (unseen textual analysis of an unseen poem)
+- `TEXT.drama` — Drama
+- `TEXT.prose_fiction` — Prose fiction
+- `TEXT.prose_non_fiction` — Prose non-fiction
+- `TEXT.poetry` — Poetry

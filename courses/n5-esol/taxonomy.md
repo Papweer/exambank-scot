@@ -17,10 +17,10 @@ whole text) — never `analysis`, `background`, `extended`, `translation` or `wr
 `writing`.
 
 ### LIFE — Everyday life
-- `LIFE.life` — Everyday life (home, family, friends, leisure, travel, shopping, food, health, community and daily life)
+- `LIFE.life` — Everyday life
 
 ### WORK — Work
-- `WORK.work` — Work (jobs, careers, workplaces, applications, training, volunteering and working life)
+- `WORK.work` — Work
 
 ### STUDY — Study
-- `STUDY.study` — Study (school, college, university, learning, courses, exams and student life)
+- `STUDY.study` — Study

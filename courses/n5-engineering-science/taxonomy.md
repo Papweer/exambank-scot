@@ -13,45 +13,45 @@ takes the topic of the engineering its marks test, not of its context; a questio
 part is judged by itself. The course's papers run from 2014: 90 marks to 2017, 110 from 2018, the same content.
 
 ### SYS — The systems approach
-- `SYS.diagrams` — System and sub-system diagrams (the universal system diagram, input, process and output, a system boundary, how sub-systems interact, a sub-system's function)
-- `SYS.control` — Open-loop and closed-loop control (what each is, feedback loops, how a sensor's feedback controls an output, why a system uses it)
+- `SYS.diagrams` — System and sub-system diagrams
+- `SYS.control` — Open-loop and closed-loop control
 
 ### ENERGY — Energy and efficiency
-- `ENERGY.forms` — Forms of energy (Forms of energy and their calculations (conservation of energy, kinetic, potential, electrical and heat energy, work done, power))
-- `ENERGY.efficiency` — Efficiency and energy audits (energy transfers, losses and transformations in a system, overall efficiency, an energy audit)
+- `ENERGY.forms` — Forms of energy
+- `ENERGY.efficiency` — Efficiency and energy audits
 
 ### ROLE — Engineering roles and impacts
-- `ROLE.disciplines` — Engineering roles and disciplines (what environmental, civil, structural, mechanical, chemical, electrical and electronic engineers do; how branches of engineering work together on a challenge)
-- `ROLE.impacts` — Impacts of engineering (social, economic and environmental impacts; tackling climate change; emerging technologies)
+- `ROLE.disciplines` — Engineering roles and disciplines
+- `ROLE.impacts` — Impacts of engineering
 
 ### ANALOGUE — Analogue electronic control systems
-- `ANALOGUE.components` — Components and their functions (battery, switch, resistor, variable resistor, LDR, thermistor, LED, buzzer, diode, motor, lamp, ammeter, voltmeter: symbols and purpose in a circuit; a circuit described as input, process and output)
-- `ANALOGUE.circuits` — Ohm's law and resistors (voltage, current and resistance, resistors in series and parallel, current and voltage in series and parallel circuits, electrical power)
-- `ANALOGUE.divider` — Voltage dividers (fixed and variable, designing one for a control circuit, using LDR and NTC thermistor characteristics)
-- `ANALOGUE.transistor` — Transistors and relays (the transistor as a switch, relays, a protection diode, operating a control circuit of a voltage divider, transistor, relay and output transducer)
+- `ANALOGUE.components` — Components and their functions
+- `ANALOGUE.circuits` — Ohm's law and resistors
+- `ANALOGUE.divider` — Voltage dividers
+- `ANALOGUE.transistor` — Transistors and relays
 
 ### DIGITAL — Digital electronic control systems
-- `DIGITAL.logic` — Logic (AND, OR and NOT gates and combinations with up to three inputs, truth tables, logic diagrams, Boolean expressions)
-- `DIGITAL.microcontrollers` — Microcontrollers (examples of their use, advantages and disadvantages against a hard-wired equivalent)
-- `DIGITAL.programs` — Flowcharts and programs (flowchart symbols, flowcharts and control programs with time delays and continuous and fixed loops, reading what a program does)
+- `DIGITAL.logic` — Logic
+- `DIGITAL.microcontrollers` — Microcontrollers
+- `DIGITAL.programs` — Flowcharts and programs
 
 ### DRIVE — Drive systems
-- `DRIVE.motion` — Motion (rotary, linear, reciprocating and oscillating; mechanisms that change one to another)
-- `DRIVE.gears` — Gear trains (simple and compound gear trains, idler gears, direction of rotation, velocity ratio, torque, British Standards symbols for them)
-- `DRIVE.friction` — Friction and wear (Friction and wear in drive systems (its effects, reducing it))
+- `DRIVE.motion` — Motion
+- `DRIVE.gears` — Gear trains
+- `DRIVE.friction` — Friction and wear
 
 ### PNEU — Pneumatics
-- `PNEU.components` — Pneumatic components and symbols (restrictor, uni-directional restrictor, reservoir, 5/2 valve, diaphragm and solenoid actuators, single-acting and double-acting cylinders)
-- `PNEU.circuits` — Pneumatic circuits (how a circuit operates, time delays, AND and OR control, controlling speed and force)
-- `PNEU.force` — Force, pressure and area (in single-acting and double-acting cylinders, a piston's area)
+- `PNEU.components` — Pneumatic components and symbols
+- `PNEU.circuits` — Pneumatic circuits
+- `PNEU.force` — Force, pressure and area
 
 ### STRUCT — Structures and forces
-- `STRUCT.forces` — Forces in structures (the effects of a force, tensile and compressive; concurrent forces and equilibrium, triangle of forces, free-body diagrams)
-- `STRUCT.moments` — Moments (moment of a force, the principle of moments, a balance beam, a simply supported beam, reaction forces)
+- `STRUCT.forces` — Forces in structures
+- `STRUCT.moments` — Moments
 
 ### MAT — Materials
-- `MAT.selection` — Selecting materials (an appropriate material for an application, with justification, from a table of properties)
-- `MAT.stress` — Stress and strain (direct stress, force and area; strain)
+- `MAT.selection` — Selecting materials
+- `MAT.stress` — Stress and strain
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the National 4/5 Engineering Science Data Booklet (plus a few for methods).

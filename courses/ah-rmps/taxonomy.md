@@ -13,16 +13,16 @@ its marks test; a part whose marks reach across two takes the one with most of t
 a part's skills are always empty.
 
 ### PHILOSOPHY — Philosophy of religion
-- `PHILOSOPHY.cosmological` — Cosmological argument and responses (Aquinas on motion, contingency and causation; Leibniz; Kalam argument; responses)
-- `PHILOSOPHY.teleological` — Teleological argument and responses (Aquinas, Paley, intelligent design; responses)
-- `PHILOSOPHY.atheism` — Atheism and responses (improbability of God, incoherence of classical theism, presumption of atheism; responses)
+- `PHILOSOPHY.cosmological` — Cosmological argument and responses
+- `PHILOSOPHY.teleological` — Teleological argument and responses
+- `PHILOSOPHY.atheism` — Atheism and responses
 
 ### EXPERIENCE — Religious experience
-- `EXPERIENCE.understandings` — Understandings of religious experience (James, Otto, Swinburne)
-- `EXPERIENCE.perspectives` — Faith perspectives (mystical, conversion, miracles, sensory, personal relationship, meditative experiences)
-- `EXPERIENCE.alternatives` — Alternative accounts (psychological, scientific and sociological accounts)
+- `EXPERIENCE.understandings` — Understandings of religious experience
+- `EXPERIENCE.perspectives` — Faith perspectives
+- `EXPERIENCE.alternatives` — Alternative accounts
 
 ### MEDICAL — Medical ethics
-- `MEDICAL.beginning` — Beginning of life (sanctity of life, treatment and use of embryos, abortion; religious and non-religious responses)
-- `MEDICAL.organs` — Organ transplants (sanctity of life, organ procurement and allocation; religious and non-religious responses)
-- `MEDICAL.end_of_life` — End of life (sanctity of life, end-of-life care, assisted dying; religious and non-religious responses)
+- `MEDICAL.beginning` — Beginning of life
+- `MEDICAL.organs` — Organ transplants
+- `MEDICAL.end_of_life` — End of life

@@ -13,13 +13,13 @@ part's topic is the area of the specification its marks test; a part whose marks
 most of them. The course has no skills codes, so a part's skills are always empty.
 
 ### TEXT — Theatre production: text in context
-- `TEXT.director` — Director perspective (contextual analysis, directing concepts and rehearsal techniques for a selected text)
-- `TEXT.actor` — Actor perspective (contextual analysis, acting concepts and rehearsal techniques for a selected text)
-- `TEXT.designer` — Designer perspective (contextual analysis and design concepts for a selected text)
+- `TEXT.director` — Director perspective
+- `TEXT.actor` — Actor perspective
+- `TEXT.designer` — Designer perspective
 
 ### ANALYSIS — Performance analysis
-- `ANALYSIS.performance` — Performance analysis (Choice and use of performance space; Director's intentions and effectiveness; Acting and development of characters; Design concepts and their effectiveness; General performance analysis: essays covering multiple production areas equally)
+- `ANALYSIS.performance` — Performance analysis
 
 ### OFF — Old course topics
 Not on the current course: its earlier courses' content.
-- `OFF.application` — Theatre production: application (2019–25 Section 2 10-mark questions applying acting, directing and design concepts)
+- `OFF.application` — Theatre production: application

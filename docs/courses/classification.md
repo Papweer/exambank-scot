@@ -90,13 +90,14 @@ What each label means and which codes it takes:
   skills beside content.
   - A topic's name is what the site shows: everything before the first bracket. Before a colon or semicolon is the short
     name on cards and chips, the whole name in the filters.
-  - The specification's wording goes in the bracket after the name, which the site does not show.
+  - What a topic teaches is in `decision.md`'s `TOPIC LIST`. A bracket after the name, which nothing reads, holds only
+    detail that `decision.md` leaves out.
   - A unit keeps the specification's name here: `context_unit` matches it against a paper's part titles. The site's
     names for it are `course.json`'s `unit_names` (the filters, the start page) and `units_short` (cards, the builder),
     as short as a topic's ("The Russian Revolution, 1894–1921", on a card "Russian Revolution").
 - `## Relationships`: ``Group name: `code`, `code` …``, continued on lines starting with a backtick. A group's name has
   no digits.
-- `## Challenging`: what most manage, what few do, and the traps.
+- `## Challenging`: what most manage, what few do, and the traps. For people: no tool reads it.
 
 When a topic, unit, relationship or kind code goes or is renamed, add it to the course's `moved.json` with the codes that
 replaced it, or `[]` for none. Shared links, addresses and kept filters then still find the questions. The export stops

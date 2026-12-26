@@ -11,20 +11,20 @@ one with most of them. A brief or a picture is the setting. The course has no sk
 empty.
 
 ### TEXTILES — Textiles and their properties
-- `TEXTILES.fibres` — Fibres and their properties (Fibres and their characteristics and properties: natural, regenerated and synthetic fibres)
-- `TEXTILES.construction` — Fabric construction (Types of fabric construction: woven, knitted, felted, bonded)
-- `TEXTILES.suitability` — Suitability of textiles (Evaluating the suitability of textiles for a purpose from their characteristics and properties)
+- `TEXTILES.fibres` — Fibres and their properties
+- `TEXTILES.construction` — Fabric construction
+- `TEXTILES.suitability` — Suitability of textiles
 
 ### TECHNIQUES — Construction techniques
-- `TECHNIQUES.construction` — Construction techniques (Construction techniques and their suitability for purpose: seams, hems, edge finishes, fastenings and others)
+- `TECHNIQUES.construction` — Construction techniques
 - `TECHNIQUES.decoration` — Surface decoration techniques
-- `TECHNIQUES.patterns` — Paper patterns (Information used in paper patterns: pattern symbols and markings, grain line, layout)
-- `TECHNIQUES.equipment` — Equipment and tools (Selection, setting up, adjusting and use of equipment and tools; items' quality)
+- `TECHNIQUES.patterns` — Paper patterns
+- `TECHNIQUES.equipment` — Equipment and tools
 
 ### FASHION — Fashion and consumer choice
-- `FASHION.trends` — Fashion and textile trends (Fashion and textile trends, past and present)
-- `FASHION.consumers` — Consumer choices (Consumers' fashion and textile choices: peer pressure, celebrity and role models, online shopping, environmental issues)
-- `FASHION.briefs` — Working to a brief (Investigating given briefs; developing, presenting and justifying solutions to a brief (end use, techniques, textiles or components, a trend, a target consumer group))
+- `FASHION.trends` — Fashion and textile trends
+- `FASHION.consumers` — Consumer choices
+- `FASHION.briefs` — Working to a brief
 
 ## Challenging — in National 5 Fashion and Textile Technology
 Most candidates manage: identifying properties of a named fibre, describing features important in a design for a named

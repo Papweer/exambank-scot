@@ -11,25 +11,25 @@ The units are the course specification's three areas of study. Section 1's quest
 them. The course has no skills codes, so a part's skills are always empty.
 
 ### MARKET — Economics of the market
-- `MARKET.personal` — Personal economics (to spend, save or borrow, types of savings and interest rates, personal borrowing, budgeting)
-- `MARKET.problem` — The basic economic problem (needs and wants, scarcity, choice, opportunity cost, factors of production)
-- `MARKET.demand` — Theory of demand (effective demand, demand schedules and curves, movements along the curve, utility)
-- `MARKET.demandshift` — Shifts in demand (Determinants of demand and shifts of the demand curve)
+- `MARKET.personal` — Personal economics
+- `MARKET.problem` — The basic economic problem
+- `MARKET.demand` — Theory of demand
+- `MARKET.demandshift` — Shifts in demand
 - `MARKET.costs` — Costs, revenue and profit
-- `MARKET.supply` — Theory of supply (supply schedules and curves, movements along the curve)
-- `MARKET.supplyshift` — Shifts in supply (Determinants of supply and shifts of the supply curve)
-- `MARKET.markets` — Markets (types, prices set by market forces, equilibrium price and quantity, the effects of changes in demand and supply)
+- `MARKET.supply` — Theory of supply
+- `MARKET.supplyshift` — Shifts in supply
+- `MARKET.markets` — Markets
 
 ### UK — UK economic activity
-- `UK.finance` — Government finance (direct and indirect taxation, current and capital spending, transfer payments, reasons for spending, the circular flow of income)
-- `UK.inflation` — Inflation (definition, measurement, real and money terms, causes, effects)
-- `UK.employment` — Unemployment (definition, measurement, causes, effects)
-- `UK.growth` — Growth and living standards (Economic growth and standards of living (definition, means of increasing output))
-- `UK.scotland` — Scotland's place in the UK economy (types of industry, specialism, Scottish entrepreneurs)
+- `UK.finance` — Government finance
+- `UK.inflation` — Inflation
+- `UK.employment` — Unemployment
+- `UK.growth` — Growth and living standards
+- `UK.scotland` — Scotland's place in the UK economy
 
 ### GLOBAL — Global economic activity
-- `GLOBAL.trade` — Global trade (advantages and disadvantages, UK imports, exports and trading partners, trading blocs, barriers to trade)
-- `GLOBAL.multinationals` — Multinationals (definition, location, choices and reasons)
-- `GLOBAL.exchange` — Exchange rates (definition, effects on individuals, firms, and the prices of imports and exports)
-- `GLOBAL.developing` — Developing and emerging economies (characteristics, types and methods of aid)
+- `GLOBAL.trade` — Global trade
+- `GLOBAL.multinationals` — Multinationals
+- `GLOBAL.exchange` — Exchange rates
+- `GLOBAL.developing` — Developing and emerging economies
 

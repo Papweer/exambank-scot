@@ -12,18 +12,18 @@ with most of them. A case study is the setting: the topic is the childcare knowl
 codes, so a part's skills are always empty.
 
 ### DEVELOP — Child development
-- `DEVELOP.aspects` — Aspects of development (Aspects of development in children and young people: cognitive, emotional, linguistic, physical, social; their interrelationship; holistic development)
-- `DEVELOP.milestones` — Developmental milestones (Normative development and developmental milestones relevant to the child's or young person's age)
-- `DEVELOP.assessing` — Assessing development (Methods for assessing development: developmental checklists, diagnostic tests, diaries, logbooks, health checks, naturalistic observations, questionnaires and records; observation methods (time-sampling, event-sampling, structured descriptions))
-- `DEVELOP.influences` — Influences on development (cultural, economic, environmental, familial, genetic, political, social, technological or other relevant influences)
+- `DEVELOP.aspects` — Aspects of development
+- `DEVELOP.milestones` — Developmental milestones
+- `DEVELOP.assessing` — Assessing development
+- `DEVELOP.influences` — Influences on development
 
 ### THEORY — Child development theory
 - `THEORY.theories` — Child development theories (Theories of social development: Bandura, Bronfenbrenner, Rogoff, Erikson; Theories of emotional development: Bowlby, Rutter, Schaffer and Emerson, Zeedyk on attachment; Maslow, Kellmer Pringle on needs; Theories of language development: Chomsky, Skinner, Bruner, Trevarthen, Brown, Pinker, Sercombe; Theories of cognitive development: Piaget, Vygotsky, Bruner, Hughes, Fischer, Gardner, Dweck; Theories of physical development: Shonkoff and others on neuroscience, maturation; Theories of play: Bruce, Sylva, Moyles; Applying a theory: How a theory is applied in working with children and young people, where the question names no aspect; evaluating a theory)
 
 ### SERVICES — Services for children and young people
-- `SERVICES.legislation` — Legislation and initiatives (Initiatives and strategies: Initiatives and strategies that impact on working with children and young people: local, national or international, relevant in Scotland; Legislation: Legislation current and relevant to working with children and young people in Scotland)
-- `SERVICES.partnership` — Services and partnership (Current services: Current services that support children and young people: the statutory, private and third sectors; Working in partnership with others)
-- `SERVICES.role` — Role of professionals (The role of professionals and others working with children and young people: codes of practice, registration and training, safeguarding)
+- `SERVICES.legislation` — Legislation and initiatives
+- `SERVICES.partnership` — Services and partnership
+- `SERVICES.role` — Role of professionals
 
 ## Challenging — in Higher Childcare and Development
 Most candidates manage: identifying health checks, checklists and milestones, naming a theory, evaluating an influence on

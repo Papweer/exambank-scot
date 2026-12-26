@@ -63,66 +63,66 @@ set for a course in three units (Electronic Structure and the Periodic Table; Pr
 Chemistry) with prescribed practical activities (PPAs), part of whose content is off it (`OFF`).
 
 ### INORG — Inorganic chemistry
-- `INORG.spectra` — Radiation and atomic spectra (Electromagnetic radiation and atomic spectra (waves and photons, c = fλ, the spectrum's order, nanometres and wavenumbers; a photon's E = hf or hc/λ and a mole's E = Lhf or Lhc/λ in kJ mol⁻¹; electrons promoted and photons emitted as they fall; emission and absorption line spectra as evidence of energy levels, a series of lines, a line's energy as the gap; atomic emission and absorption spectroscopy to identify an element and measure it by intensity; flame colours and spectral lines; the wavelength of an ionisation energy))
-- `INORG.orbitals` — Orbitals and electron configuration (Atomic orbitals, electronic configurations and the periodic table (electrons as standing waves; s, p, d and f orbitals and the shapes of s, p and d; the quantum numbers n, l, ml and ms; the aufbau principle, Hund's rule, the Pauli exclusion principle, degenerate orbitals; spectroscopic and orbital box notation for elements 1 to 36 and their ions, excited states; the s, p, d and f blocks; ionisation energies and their anomalies from the stability of half-filled and full subshells))
-- `INORG.shapes` — Shapes of molecules and polyatomic ions (VSEPR: electron pairs counted from the central atom's valence electrons, the atoms attached and the charge; linear to octahedral arrangements and the shapes the atoms adopt; electron dot diagrams; lone pair repulsion and bond angles compared)
-- `INORG.transition_metals` — Transition metals and oxidation states (an incomplete d subshell in at least one ion, why zinc and scandium are not transition metals; configurations of their atoms and ions, the chromium and copper exceptions, 4s lost first, unpaired electrons; oxidation numbers of any element by the rules; oxidation and reduction as their change; variable oxidation states and colours; oxidising and reducing agents; ion-electron and redox equations; a definition the question gives, such as disproportionation)
-- `INORG.complexes` — Ligands and complexes (ligands donating non-bonding pairs, dative bonds; monodentate to hexadentate, EDTA; the coordination number; IUPAC names and formulae of complexes, cuprate and ferrate, a Latin name the question gives, aqua, ammine, chlorido, fluorido, cyanido, hydroxido, oxalato; a complex's shape and isomers)
-- `INORG.colour` — Colour of complexes (Colour of transition metal complexes (d orbitals split by the repulsion of the ligands' electrons, octahedral and tetrahedral patterns; strong and weak field ligands, the spectrochemical series; d–d transitions absorbing visible or ultraviolet light; the colour seen as the complement of the colour absorbed, from the colour wheel or an absorption spectrum; splittings compared; high and low spin when the question gives them; colourless d⁰ and d¹⁰ ions))
-- `INORG.catalysis` — Transition metal catalysts (heterogeneous: a different state, adsorption onto active sites, activated complexes, unpaired d electrons or unfilled d orbitals; homogeneous: the same state, changing oxidation states through intermediate complexes)
+- `INORG.spectra` — Radiation and atomic spectra
+- `INORG.orbitals` — Orbitals and electron configuration
+- `INORG.shapes` — Shapes of molecules and polyatomic ions
+- `INORG.transition_metals` — Transition metals and oxidation states
+- `INORG.complexes` — Ligands and complexes
+- `INORG.colour` — Colour of complexes
+- `INORG.catalysis` — Transition metal catalysts
 
 ### PHYS — Physical chemistry
-- `PHYS.equilibrium` — Chemical equilibrium (constant composition; the expression for K and its value from equilibrium concentrations, or from initial amounts and one equilibrium amount; no units, pure solids and liquids as 1; the position of equilibrium from K; K changed by temperature only, as the reaction is endothermic or exothermic, not by concentration, pressure or a catalyst; a solvent extraction's K and the amounts in each layer)
-- `PHYS.acids_bases` — Acids, bases and pH (water's ionisation and Kw, its change with temperature; pH and pOH, [H3O⁺] and [OH⁻] from each other, a strong acid's or alkali's pH; amphoteric water; Brønsted–Lowry acids, bases and conjugate pairs; strong and weak acids and bases, equations for their equilibria, equimolar ones compared; Ka and pKa, strengths compared; a weak acid's pH, concentration or [H3O⁺]; salts' solutions neutral, acidic or alkaline, explained by the equilibria)
-- `PHYS.buffers_indicators` — Buffers and indicators (acid and basic buffers, their make-up and how they resist added acid, base or water; an acid buffer's pH from its composition, from masses or volumes; indicators as weak acids, KIn, the colour change at [H3O⁺] = KIn and the range pKIn ± 1; titration curves and an indicator chosen from them or from pH data)
-- `PHYS.feasibility` — Reaction feasibility (standard enthalpy of formation, its equation, standard states; ΔH° from enthalpies of formation, Hess's law and bond enthalpies as at Higher; entropy as disorder, its rise with temperature and at melting and boiling; the second law and the surroundings' entropy, the third law; ΔS° from standard entropies; ΔG = ΔH − TΔS, ΔG° from free energies of formation or from ΔH° and ΔS°; feasibility, the temperature where ΔG° = 0, ΔG° against temperature; ΔG = 0 at equilibrium; ΔG under non-standard conditions; feasibility saying nothing of rate)
-- `PHYS.kinetics` — Kinetics (zero, first, second and third orders, the overall order, rate equations; orders from initial-rate data and from graphs; the rate constant and its units, a rate or a concentration found from them; mechanisms, the rate-determining step, a mechanism matched to a rate equation; a catalyst in a mechanism; collision theory as at Higher, and an activation energy from a relationship the question gives)
+- `PHYS.equilibrium` — Chemical equilibrium
+- `PHYS.acids_bases` — Acids, bases and pH
+- `PHYS.buffers_indicators` — Buffers and indicators
+- `PHYS.feasibility` — Reaction feasibility
+- `PHYS.kinetics` — Kinetics
 
 ### ORG — Organic chemistry and instrumental analysis
-- `ORG.molecular_orbitals` — Molecular orbitals and hybridisation (bonding and antibonding orbitals from atomic orbitals; polar bonds as asymmetric bonding orbitals, ionic bonding the extreme; sigma bonds by end-on and pi bonds by side-on overlap, counted; sp³, sp² and sp hybridisation in alkanes, alkenes, alkynes and benzene and their shapes; benzene's delocalised pi system; why a pi bond breaks before a sigma bond)
-- `ORG.colour` — Colour in organic molecules (HOMO and LUMO, electrons promoted between them; most organic molecules colourless, absorbing ultraviolet; chromophores and conjugated systems, a chromophore found in a structure; a longer conjugated system, a smaller gap, a longer wavelength absorbed; the complementary colour seen; an indicator's or a dye's colour changing with its conjugation)
-- `ORG.reactions` — Reaction mechanisms (Bond fission, mechanisms and reaction types (homolytic fission into radicals and why it gives mixtures unsuited to synthesis; heterolytic fission into ions; curly arrows, single- and double-headed; nucleophiles and electrophiles and what each does; substitution, addition, elimination, condensation, hydrolysis, oxidation, reduction and neutralisation told from an equation; free radical chain steps as at Higher))
-- `ORG.formulae` — Formulae and systematic names (full, shortened and skeletal formulae drawn from one another and from names; molecular formulae; systematic names of alkanes, alkenes, alcohols, carboxylic acids, aldehydes, ketones, haloalkanes and ethers up to eight carbons in the longest chain, and of straight-chain esters; functional groups and classes of compound identified; a name by a rule the question gives)
-- `ORG.haloalkanes` — Haloalkanes (primary, secondary and tertiary; elimination with a strong base in ethanol; nucleophilic substitution by aqueous alkali, alkoxides and ethanolic cyanide; SN1 through a carbocation and SN2 through a five-centred transition state, their curly arrows and rate equations, the mechanism preferred from steric hindrance and inductive stabilisation; optical activity kept or lost)
-- `ORG.alcohols_ethers` — Alcohols and ethers (alcohols from haloalkanes, by hydrating alkenes and by reducing aldehydes and ketones; dehydration with aluminium oxide or concentrated sulfuric or phosphoric acid; oxidation of primary and secondary alcohols with acidified permanganate or dichromate or hot copper(II) oxide; alkoxides with sodium or potassium; esters with acids and a catalyst, or faster with acid chlorides; hydrogen bonding and alcohols' properties; ethers: the alkoxy group, the Williamson synthesis, lower boiling points than isomeric alcohols, solubility, solvents)
-- `ORG.alkenes` — Alkenes (made by dehydration and by base-induced elimination; electrophilic addition of hydrogen, halogens, hydrogen halides and water; Markovnikov's rule, major and minor products explained by the carbocation's stability; the mechanisms through a carbocation or, for a halogen, a cyclic ion with the charge on the halogen; why a halogen molecule polarises)
-- `ORG.carbonyls` — Aldehydes, ketones and acids (Aldehydes, ketones, carboxylic acids and their derivatives (aldehydes and ketones reduced by lithium aluminium hydride; aldehydes oxidised by acidified permanganate or dichromate, Fehling's and Tollens'; acids made by oxidation and by hydrolysing nitriles, esters and amides; salts, esters, alkylammonium salts and amides from acids; acids reduced to primary alcohols; acid chlorides; the carbonyl group's partial charges and nucleophilic attack on it))
-- `ORG.amines` — Amines (primary, secondary and tertiary; salts with acids; hydrogen bonding in primary and secondary amines, boiling points compared; solubility of short-chain amines; amines as weak bases, the nitrogen's lone pair accepting a proton)
-- `ORG.aromatics` — Benzene and aromatic compounds (benzene's structure, its delocalised system's stability and no addition; the phenyl group; electrophilic substitution: halogenation, alkylation with a haloalkane and aluminium chloride, nitration and the nitronium ion, sulfonation; phenols as weak acids when the question gives their data)
-- `ORG.synthesis` — Synthetic routes (routes of up to three steps with their reagents, conditions and intermediates; the reactions a molecule can take from its structure; a step's reagent or reaction type when the scheme as a whole is asked about)
-- `ORG.isomerism` — Isomerism and stereochemistry (structural isomers and stereoisomers; geometric isomers from restricted rotation about a double bond or in a ring and two different groups on each carbon, cis and trans, their properties; optical isomers from a chiral carbon, enantiomers as non-superimposable mirror images, identical but for rotating plane-polarised light equally in opposite directions and in a chiral environment; racemic mixtures and optical inactivity; chiral centres circled, stereoisomers counted)
-- `ORG.composition` — Microanalysis and mass spectrometry (Elemental microanalysis and mass spectrometry (an empirical formula from combustion products' masses or percentages, oxygen by difference; the parent ion, its fragments and m/z; the gram formula mass and molecular formula from the parent ion; a fragment's formula with its charge; isotope peaks; the sample destroyed))
-- `ORG.infrared` — Infrared spectroscopy (bonds vibrating, stretching and bending, by absorbing infrared; absorptions depending on the atoms and the bond's strength; wavenumbers; bonds and functional groups identified from the correlation table; a product's formation shown by an absorption gained or lost)
-- `ORG.nmr` — Proton NMR spectroscopy (nuclei aligned with or against a strong field, flipped by radio waves; chemical shift in ppm from the correlation chart; TMS at 0 ppm; environments counted, symmetry included; peak areas and integration as the ratio of hydrogens; low and high resolution, splitting by the n + 1 rule; spectra analysed and low-resolution ones sketched; a structure deduced with other evidence, purity judged)
-- `ORG.pharmaceutical` — Pharmaceutical chemistry (drugs and medicines; drugs binding to receptors or enzymes; agonists, antagonists and enzyme inhibitors at the active site; a drug's shape and its interactions: van der Waals forces, ionic bonds, hydrogen bonds and their donors and acceptors; the structural fragment found by comparing drugs; a drug classified from what it does)
+- `ORG.molecular_orbitals` — Molecular orbitals and hybridisation
+- `ORG.colour` — Colour in organic molecules
+- `ORG.reactions` — Reaction mechanisms
+- `ORG.formulae` — Formulae and systematic names
+- `ORG.haloalkanes` — Haloalkanes
+- `ORG.alcohols_ethers` — Alcohols and ethers
+- `ORG.alkenes` — Alkenes
+- `ORG.carbonyls` — Aldehydes, ketones and acids
+- `ORG.amines` — Amines
+- `ORG.aromatics` — Benzene and aromatic compounds
+- `ORG.synthesis` — Synthetic routes
+- `ORG.isomerism` — Isomerism and stereochemistry
+- `ORG.composition` — Microanalysis and mass spectrometry
+- `ORG.infrared` — Infrared spectroscopy
+- `ORG.nmr` — Proton NMR spectroscopy
+- `ORG.pharmaceutical` — Pharmaceutical chemistry
 
 ### RES — Researching chemistry
-- `RES.stoichiometry` — Stoichiometric calculations (balanced equations, mole ratios through several steps; gram formula mass; moles from masses, solutions and gas volumes; mol l⁻¹ and g l⁻¹; percentage by mass and by volume of a solution; ppm; the reactant in excess; theoretical and percentage yield, forwards or backwards, and why a yield is lower; empirical formulae of inorganic compounds; ions or molecules in an amount)
-- `RES.gravimetric` — Gravimetric analysis (an accurate balance and its tare, a weighing boat, weighing by difference, "weighing accurately approximately"; heating to constant mass with a desiccator; a precipitate formed, the filtrate tested, washed, dried and weighed; water of crystallisation driven off; a mass, a percentage or a hydrate's formula calculated)
-- `RES.volumetric` — Volumetric analysis (a standard solution by weighing or by accurate dilution; primary standards and what one must be, why sodium hydroxide is not; standardising; titrating to concordancy; an indicator chosen; acid–base, redox and complexometric titrations with EDTA; back titrations and why one is needed; results calculated from titres)
-- `RES.colorimetry` — Colorimetry (standard solutions, a complementary filter or wavelength, a blank, a calibration graph and its straight-line region, a sample diluted to fit; a concentration, mass or percentage from an absorbance)
-- `RES.preparative` — Preparing and purifying products (heating under reflux with anti-bumping granules, distillation to purify and identify, vacuum filtration and why it is faster, recrystallisation's steps and solvent, solvent extraction's steps in a separating funnel, its solvent, and several small extractions rather than one)
-- `RES.purity` — Melting points and TLC (Melting points and thin-layer chromatography (a melting point range lowered and broadened by impurities, mixed melting points; TLC: the plate, the pencil base line, the solvent, visualising, Rf values, a co-spot, purity from the number of spots))
+- `RES.stoichiometry` — Stoichiometric calculations
+- `RES.gravimetric` — Gravimetric analysis
+- `RES.volumetric` — Volumetric analysis
+- `RES.colorimetry` — Colorimetry
+- `RES.preparative` — Preparing and purifying products
+- `RES.purity` — Melting points and TLC
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic, or a part's topic when it tests nothing else.
-- `SKILLS.apparatus` — Common chemical apparatus (conical flask, balance, pipette with safety filler, burette, volumetric flask, round-bottomed flask, condenser, thermometer, Büchner, Hirsch or sintered glass funnel, ground-glass jointed glassware, TLC apparatus, colorimeter, melting point apparatus, separating funnel: named, chosen, drawn; the relative accuracy of apparatus for volumes)
-- `SKILLS.experimental` — Planning and evaluating experiments (an experiment planned to test a hypothesis or show an effect, its safety; a positive control; accuracy, precision and reproducibility; sources of error and improvements; why a result differs from a literature value; the reason for a step or a piece of apparatus; the better of two methods)
-- `SKILLS.data` — Graphs and tables (Data handling: Data handling and unfamiliar information (tables, scatter graphs and lines of best fit, means and rogue points; values, trends and conclusions from tables, graphs and diagrams the course does not teach: a phase diagram, carbon-13 NMR, photoelectron data, polarimetry; predictions from data); Numeracy: Numeracy in a chemical context (proportion, percentages, a dose per kilogram, scaling, prefixes and units, a relationship given in the question used as arithmetic with no course content behind it))
+- `SKILLS.apparatus` — Common chemical apparatus
+- `SKILLS.experimental` — Planning and evaluating experiments
+- `SKILLS.data` — Graphs and tables
 
 ### OFF — Old course topics
 Not on the current course: the old AH's content (the 2007–2015 old AH papers) that the current course does not have. The
 Revised and CfE AH's content is the current course's.
-- `OFF.bonding` — Lattices and bonding (ionic lattices: sodium and caesium chloride structures, 6:6 and 8:8 coordination, the radius ratio deciding which a compound adopts; covalent character from the polarising power of small, highly charged ions; resonance structures and formal charges; isoelectronic species; hybridisation using d orbitals, as in interhalogens; electronegativity and asymmetric bonding orbitals are on the course)
-- `OFF.conductors` — Semiconductors and superconductors (n-type and p-type doping, electrons and positive holes as carriers, photoconductivity; zero resistance below a critical temperature, coolants)
-- `OFF.periodic` — Oxides, chlorides and hydrides of the periodic table (their bonding and structure across periods 2 and 3; their reactions with water: acidic, basic and amphoteric oxides, chlorides fuming, ionic hydrides releasing hydrogen, the hydride ion shown by electrolysis)
-- `OFF.thermochemistry` — Born–Haber cycles and other enthalpy changes (lattice enthalpy; enthalpies of atomisation, sublimation, electron affinity, hydration and solution; Born–Haber and solution cycles, stability from them; which enthalpy changes can be measured directly, enthalpies of solution and neutralisation measured; Ellingham diagrams; Hess's law with given equations, bond enthalpies and formation, entropy and free energy are on the course)
-- `OFF.electrochemistry` — Electrochemical cells (standard electrode potentials, the standard hydrogen electrode and conditions, cell diagrams and salt bridges, emf and electron flow, ΔG° = −nFE° and a voltage from ΔG°, concentration cells; oxidising and reducing agents and ion-electron equations are on the course)
-- `OFF.equilibria` — Bases, solubility and equilibria (Kb and pKb and an alkaline buffer's pH from them, bases' strengths compared such as aromatic against aliphatic amines, the solubility product, the degree of dissociation; the partition coefficient is the current course's extraction equilibrium constant)
-- `OFF.analysis` — Analytical techniques (X-ray crystallography: electron density and the heavy atoms it locates most readily; gas–liquid and paper chromatography: stationary and mobile phases, partition between them; TLC and Rf are on the course)
-- `OFF.organic` — Organic chemistry (2,4-dinitrophenylhydrazine, Brady's reagent, and its derivatives' melting points to identify aldehydes and ketones; nucleophilic addition of hydrogen cyanide or hydrogensulfite to carbonyl compounds and 2-hydroxy acids from cyanohydrins, as reactions to recall; the acid strengths of alcohols, phenols and carboxylic acids compared from structure)
-- `OFF.practicals` — Prescribed practical activities (the old course's, recalled as such: a PPA's own indicator, reagent, colour or step: murexide in the nickel titration, the trioxalatoferrate(III) crystals' colour and oxidising agent, samples quenched with sodium hydrogencarbonate in the iodination of propanone, the solution crude cyclohexene is washed with; the techniques, and a PPA's chemistry when the question gives what it needs, are on the course)
-- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
+- `OFF.bonding` — Lattices and bonding
+- `OFF.conductors` — Semiconductors and superconductors
+- `OFF.periodic` — Oxides, chlorides and hydrides of the periodic table
+- `OFF.thermochemistry` — Born–Haber cycles and other enthalpy changes
+- `OFF.electrochemistry` — Electrochemical cells
+- `OFF.equilibria` — Bases, solubility and equilibria
+- `OFF.analysis` — Analytical techniques
+- `OFF.organic` — Organic chemistry
+- `OFF.practicals` — Prescribed practical activities
+- `OFF.other` — Other topics
 
 Still on the current course, though they may look old: quantum numbers and orbital box notation, the hydrogen spectrum
 and flame colours, VSEPR and electron dot diagrams, dative bonds, ligands, the spectrochemical series and complexes'

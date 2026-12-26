@@ -38,59 +38,59 @@ almost all the same content, so their questions are on it. The old Higher (2007�
 other units (Energy Matters; The World of Carbon; Chemical Reactions), part of whose content is off it (`OFF`).
 
 ### CCS — Chemical changes and structure
-- `CCS.periodicity` — Periodicity (groups and periods; the bonding and structure of the first 20 elements: metallic, covalent molecular including fullerenes, covalent network, monatomic; covalent radius, first and later ionisation energies and their equations, electronegativity: their trends across periods and down groups explained by occupied shells, nuclear charge and screening; an ion's size against its atom's or another ion's)
-- `CCS.bonding` — Types of chemical bond (covalent and polar covalent bonds, δ+ and δ− and dipoles, ionic bonds as electrostatic attraction, ionic lattices, ionic formulae, the bonding continuum and electronegativity difference; bonding and structure deduced from state, melting and boiling points, solubility and conductivity; covalent networks against molecules)
-- `CCS.intermolecular` — Intermolecular forces (van der Waals forces: London dispersion forces and the number of electrons, permanent dipole–permanent dipole interactions, hydrogen bonding, how each arises and their strengths; polar molecules from the arrangement of polar bonds; melting and boiling points, viscosity, solubility and miscibility explained or predicted; the anomalous boiling points of ammonia, water and hydrogen fluoride; the density of ice)
-- `CCS.redox` — Oxidising and reducing agents (oxidation and reduction as electron loss and gain, redox reactions; oxidising and reducing agents identified, electronegativity and groups 1 and 7, hydrogen peroxide, acidified dichromate and permanganate, carbon monoxide; oxidising agents as bleaches and disinfectants; the electrochemical series; ion-electron equations balanced with water, hydrogen ions and electrons, and combined into redox equations; moles of one reactant to another from them)
+- `CCS.periodicity` — Periodicity
+- `CCS.bonding` — Types of chemical bond
+- `CCS.intermolecular` — Intermolecular forces
+- `CCS.redox` — Oxidising and reducing agents
 
 ### NC — Nature's chemistry
-- `NC.carbon_chemistry` — Systematic carbon chemistry (saturated and unsaturated compounds, addition reactions and bromine solution; full and shortened structural formulae; isomers drawn from a name, a structure or a molecular formula; functional groups and homologous series identified)
-- `NC.alcohols` — Alcohols (the hydroxyl group; systematic names and structural or molecular formulae of straight-chain and branched alcohols up to eight carbons in the longest chain; primary, secondary and tertiary alcohols; diols and triols)
-- `NC.carboxylic_acids` — Carboxylic acids (the carboxyl group; systematic names and structural or molecular formulae up to eight carbons in the longest chain; reactions with metal oxides, hydroxides and carbonates; the salts formed, named and written)
-- `NC.esters` — Esters (the ester link; names from the parent alcohol and acid or from a structural formula, and structures from names; uses as flavourings, fragrances and solvents; condensation to form them; hydrolysis and its products named and drawn)
-- `NC.fats_oils` — Fats and oils (esters of glycerol and three fatty acids; saturated and unsaturated fatty acids; why oils melt lower than fats: double bonds, packing and van der Waals forces; the degree of unsaturation and bromine solution; fats and oils in the diet: concentrated energy, fat-soluble vitamins; hydrolysis into glycerol and fatty acids)
-- `NC.soaps_emulsions` — Soaps, detergents and emulsions (soaps from the alkaline hydrolysis of fats and oils; hydrophobic tails and hydrophilic heads; cleansing action and ball-like structures; hard water and scum; soapless detergents; emulsions; emulsifiers made from edible oils and glycerol, and how they work)
-- `NC.proteins` — Proteins (amino acids and their amino and carboxyl groups; condensation into proteins and the peptide or amide link; essential amino acids; enzymes as biological catalysts; hydrolysis into amino acids; amino acids drawn from a section of protein and a section from amino acids; the shapes of proteins held by intermolecular bonds between side chains; denaturing by heat and cooking)
-- `NC.oxidation` — Oxidation of food (oxidation and reduction of carbon compounds as the oxygen to hydrogen ratio; primary alcohols to aldehydes and carboxylic acids and secondary alcohols to ketones with copper(II) oxide or acidified dichromate, tertiary alcohols not oxidised, the colour changes; aldehydes and ketones: the carbonyl group, systematic names and structural formulae; Fehling's solution, Tollens' reagent and acidified dichromate to tell aldehydes from ketones; flavour molecules; rancidity; antioxidants)
-- `NC.fragrances` — Fragrances (essential oils and their properties; terpenes from isoprene units; isoprene's systematic name and structure; isoprene units identified and counted in a terpene; terpenes oxidised in plants)
-- `NC.skin_care` — Skin care: UV light and free radicals (UV light breaking bonds, sunburn and ageing, sun-block; free radicals and their unpaired electrons; chain reactions: initiation, propagation and termination steps written and recognised; free radical scavengers and the products they are added to)
+- `NC.carbon_chemistry` — Systematic carbon chemistry
+- `NC.alcohols` — Alcohols
+- `NC.carboxylic_acids` — Carboxylic acids
+- `NC.esters` — Esters
+- `NC.fats_oils` — Fats and oils
+- `NC.soaps_emulsions` — Soaps, detergents and emulsions
+- `NC.proteins` — Proteins
+- `NC.oxidation` — Oxidation of food
+- `NC.fragrances` — Fragrances
+- `NC.skin_care` — Skin care: UV light and free radicals
 
 ### CIS — Chemistry in society
-- `CIS.industry` — Industrial processes (processes designed to maximise profit and minimise the impact on the environment: feedstocks' availability, sustainability and cost, recycling, energy, by-products, yield; minimising waste, avoiding toxic substances, biodegradable products; a flow diagram read; one method preferred to another; an excess of the cheaper reactant)
-- `CIS.moles` — Mole calculations (Balanced equations and mole calculations (equations written and balanced with state symbols; gram formula mass; moles from masses, from the concentrations and volumes of solutions, and from gas volumes and the molar volume; moles of ions from a formula; reacting quantities from a balanced equation; the limiting reactant and the reactant in excess, and how much is left))
-- `CIS.yield` — Percentage yield and atom economy (theoretical and actual yield; percentage yield calculated, or used to find a mass or a cost of reactant; atom economy; why a high yield can have a low atom economy)
-- `CIS.rates` — Collision theory and rates (rates controlled in industry; relative rate as 1/t and reaction times, average rates from graphs; the effects of concentration, pressure, surface area, temperature and collision geometry explained by collision theory)
-- `CIS.pathways` — Reaction pathways (potential energy diagrams drawn and read; the enthalpy change and its sign; the activation energy, of the forward or the reverse reaction, and the activated complex; a catalyst's alternative pathway with a lower activation energy)
-- `CIS.energy_distribution` — Kinetic energy distribution (temperature as the particles' average kinetic energy; energy distribution diagrams drawn and read; the effects of temperature and of a catalyst on the number of particles with energy above the activation energy)
-- `CIS.enthalpy` — Enthalpy changes and Eh = cmΔT (exothermic and endothermic reactions and what they cost in industry; the heat released, Eh = cmΔT, and the enthalpy change per mole; the energy for a given amount from ΔH; the enthalpy of combustion, its definition and its measurement)
-- `CIS.hess` — Hess's law (the enthalpy change independent of the route; enthalpy changes calculated from given equations, a reaction pathway or the data booklet's enthalpies of combustion)
-- `CIS.bond_enthalpy` — Bond enthalpies (molar and mean molar bond enthalpies; a gas-phase reaction's enthalpy change estimated from the bonds broken and made, or a bond enthalpy found from the enthalpy change)
-- `CIS.equilibria` — Equilibria (reversible reactions and dynamic equilibrium in a closed system; equal rates, constant but rarely equal concentrations; the position of equilibrium moved by temperature, pressure and adding or removing a substance, with the rates of the forward and reverse reactions; a catalyst's equal effect on both rates; yields maximised in industry)
-- `CIS.chromatography` — Chromatography (separation by polarity or molecular size; a component's identity from the distance it travels or its retention time; chromatograms read for the components and their quantities; whether a product is pure)
-- `CIS.volumetric` — Volumetric analysis (titration to an end-point, indicators, concordant titres within 0·2 cm³, standard solutions, redox titrations with acidified permanganate needing no indicator; a concentration or a volume calculated from a titration)
+- `CIS.industry` — Industrial processes
+- `CIS.moles` — Mole calculations
+- `CIS.yield` — Percentage yield and atom economy
+- `CIS.rates` — Collision theory and rates
+- `CIS.pathways` — Reaction pathways
+- `CIS.energy_distribution` — Kinetic energy distribution
+- `CIS.enthalpy` — Enthalpy changes and Eh = cmΔT
+- `CIS.hess` — Hess's law
+- `CIS.bond_enthalpy` — Bond enthalpies
+- `CIS.equilibria` — Equilibria
+- `CIS.chromatography` — Chromatography
+- `CIS.volumetric` — Volumetric analysis
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic (Researching chemistry, and the skills of the question paper).
-- `SKILLS.apparatus` — Apparatus (the course's apparatus named, chosen or drawn: conical flask, beaker, measuring cylinder, delivery tube, dropper, test and boiling tubes, funnel and filter paper, evaporating basin, pipette with safety filler, burette, volumetric flask, distillation flask, condenser, thermometer, gas syringe; how accurate each is; labelled, sectional diagrams of assembled apparatus drawn or completed so that they work)
-- `SKILLS.techniques` — Practical techniques (filtration: residue and filtrate; a balance and weighing by difference; collecting a gas over water or in a gas syringe; heating safely with a Bunsen burner, a water bath or a heating mantle; an enthalpy change measured with Eh = cmΔT; titration: rinsing and filling a burette, using a pipette, reading the meniscus, seeing the end-point; preparing a standard solution; simple distillation: each named, or its steps described)
-- `SKILLS.experimental` — Planning and evaluating experiments (an experiment planned to test a hypothesis or show an effect, the measurements it needs, a variable to keep the same for a fair test, a hazard, the reason for a step, for a piece of apparatus or for a way of heating, but not how the step is done, an improvement to a procedure suggested and justified, why a result differs from the data booklet's or an expected value)
-- `SKILLS.data` — Graphs and tables (Data handling: tables with headings and units; scatter graphs with scales, labels and a line or curve of best fit; the mean of repeated results, rogue results and concordant titres; reproducibility; measurement ± uncertainty; values, trends and relationships read from tables, graphs, spectra and chromatograms; predictions, generalisations and conclusions from data; Numeracy: Numeracy in a chemical context (proportion, percentages and ratios, a dose per kilogram of body mass, a cost, scaling a quantity up or down, a quantity per mole, per gram or per litre, units converted: arithmetic rather than a course relationship))
+- `SKILLS.apparatus` — Apparatus
+- `SKILLS.techniques` — Practical techniques
+- `SKILLS.experimental` — Planning and evaluating experiments
+- `SKILLS.data` — Graphs and tables
 
 ### OFF — Old course topics
 Not on the current course: the old Higher's content (the 2007–2015 old Higher papers) that the current course does not
 have. The Revised and CfE Highers' content is almost all on it.
-- `OFF.acids_bases` — Acids and bases as equilibria (strong and weak acids and bases, an acid's ionisation in water and which of a molecule's hydrogens ionises, the pH of a strong acid's or alkali's solution from its concentration, the ionic product of water, why a salt's solution is acidic or alkaline, dilution's effect on pH and conductivity)
-- `OFF.electrolysis` — Electrolysis and its quantities (the faraday, Q = It, the mass or volume of a product from a current and a time, electrolysis of molten hydrides or of aluminium oxide, the quantitative electrolysis experiment)
-- `OFF.nuclear` — Nuclear chemistry (alpha, beta, gamma and positron emission, nuclear equations, half-life and count rates, radioisotopes' uses and dating, fission and fusion, isotopes in nuclide notation)
-- `OFF.polymers` — Synthetic polymers (addition and condensation polymerisation, monomers and repeating units, polyesters and polyamides such as Kevlar, new polymers such as poly(ethenol) and photoconductive polymers, chain length controlled)
-- `OFF.fuels` — Fuels (petrol: its hydrocarbons, reforming, cracking, knocking, oxygenates such as MTBE; alternative fuels: methanol, hydrogen, biogas; synthesis gas and steam reforming)
-- `OFF.organic` — Carbon chemistry (alkynes and their additions, dehydration of alcohols and the addition of hydrogen halides as reactions to recall, benzene and aromatic compounds, amines)
-- `OFF.enthalpies` — Other enthalpy changes (the enthalpies of solution, neutralisation and formation as course definitions; an enthalpy change measured with Eh = cmΔT and worked out per mole, whatever the reaction, is `CIS.enthalpy`, as the specification determines enthalpy changes so; a Hess's law calculation whose equation defines the enthalpy it asks for is on the course)
-- `OFF.catalysts` — Kinds of catalyst (heterogeneous and homogeneous catalysts, adsorption, catalyst poisoning and regeneration, catalytic converters)
-- `OFF.avogadro` — The Avogadro constant (the number of atoms, molecules or ions in a mass, a volume or an amount)
-- `OFF.industry` — The chemical industry (batch and continuous processes, raw materials told from feedstocks, capital, fixed and variable costs, siting a plant)
-- `OFF.ozone` — The ozone layer and CFCs (ozone absorbing ultraviolet radiation, CFCs breaking it down and their replacements; free radical chain reactions themselves are on the course)
-- `OFF.other` — Other topics (anything else not on the current course, such as an old prescribed practical activity the current course does not name: the effect of pH on an enzyme's activity; the question's note says what)
+- `OFF.acids_bases` — Acids and bases as equilibria
+- `OFF.electrolysis` — Electrolysis and its quantities
+- `OFF.nuclear` — Nuclear chemistry
+- `OFF.polymers` — Synthetic polymers
+- `OFF.fuels` — Fuels
+- `OFF.organic` — Carbon chemistry
+- `OFF.enthalpies` — Other enthalpy changes
+- `OFF.catalysts` — Kinds of catalyst
+- `OFF.avogadro` — The Avogadro constant
+- `OFF.industry` — The chemical industry
+- `OFF.ozone` — The ozone layer and CFCs
+- `OFF.other` — Other topics
 
 Still on the current course, though they may look old: the molar volume and reacting volumes of gases, Hess's law with
 combustion or formation equations the question gives, bond enthalpies, the bonding and structure of the first 20

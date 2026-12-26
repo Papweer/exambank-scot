@@ -39,34 +39,34 @@ papers (2007–2015) were set for the course of the units Mathematics 1, 2 and 3
 Paper 2 with one (60 marks in 2008–15). Their content, as those papers test it, is all in these topics.
 
 ### ALG — Algebra and functions
-- `ALG.polynomials` — Polynomials (factorising a cubic or quartic, the factor theorem and synthetic division, solving a cubic or quartic, the intersection of a line and a curve or of two curves, a polynomial's equation from its graph)
-- `ALG.logarithms` — Logarithms and exponents (the laws of logarithms and exponents, logarithmic and exponential equations, y = axᵇ and y = abˣ from a straight-line graph)
-- `ALG.exponential_models` — Exponential models (Modelling with exponential and logarithmic functions (growth, decay, half-life, a formula's constants found from data))
-- `ALG.related_functions` — Related functions (Identifying and sketching related functions (kf(x), f(kx), f(x) + k, f(x + k); y = f′(x) from y = f(x); the inverse of a logarithmic or exponential function))
-- `ALG.completing_square` — Completing the square (Completing the square with a non-unitary x² coefficient)
-- `ALG.composite_inverse` — Composite and inverse functions (domain and range, f(g(x)), f⁻¹(x))
-- `ALG.quadratics` — Quadratics (the discriminant to find an unknown from the nature of the roots, quadratic inequalities)
-- `ALG.sequences` — Sequences (a recurrence relation from given information, a required term, the limit of a sequence and what it means)
+- `ALG.polynomials` — Polynomials
+- `ALG.logarithms` — Logarithms and exponents
+- `ALG.exponential_models` — Exponential models
+- `ALG.related_functions` — Related functions
+- `ALG.completing_square` — Completing the square
+- `ALG.composite_inverse` — Composite and inverse functions
+- `ALG.quadratics` — Quadratics
+- `ALG.sequences` — Sequences
 
 ### TRIG — Trigonometry
-- `TRIG.formulae` — Addition and double angle formulae (The addition and double angle formulae and identities (expanding, exact values, proving an identity))
-- `TRIG.wave` — The wave function (a cos x + b sin x as k cos(x ± α) or k sin(x ± α), its maximum and minimum, an equation solved with it)
-- `TRIG.equations` — Trigonometric equations (Trigonometric equations in degrees or radians in a given interval, those with a double angle, a formula or an identity included)
+- `TRIG.formulae` — Addition and double angle formulae
+- `TRIG.wave` — The wave function
+- `TRIG.equations` — Trigonometric equations
 
 ### GEO — Geometry
-- `GEO.straight_line` — The straight line (The straight line in rectilinear shapes (parallel and perpendicular lines, m = tan θ, medians, altitudes and perpendicular bisectors, the intersection of lines, whether two lines are perpendicular))
-- `GEO.circles` — Circles (the equation of a circle, tangency, the intersection of circles or of a line and a circle)
-- `GEO.vector_connections` — Vector connections (the resultant of vector pathways in three dimensions, collinearity, the internal division of a line)
-- `GEO.scalar_product` — The scalar product (evaluating it, the angle between two vectors, its properties, perpendicular vectors, unit vectors, i, j, k as a basis)
+- `GEO.straight_line` — The straight line
+- `GEO.circles` — Circles
+- `GEO.vector_connections` — Vector connections
+- `GEO.scalar_product` — The scalar product
 
 ### CALC — Calculus
-- `CALC.differentiation` — Differentiating (powers of x after simplifying, k sin x and k cos x, a composite function by the chain rule)
-- `CALC.diff_properties` — Properties of functions (The nature and properties of functions by differentiation (the equation of a tangent, where a function is strictly increasing or decreasing, stationary points and their nature, the graph of an algebraic function))
-- `CALC.diff_applications` — Applying differential calculus (an optimal solution, the greatest and least values on a closed interval, a rate of change)
-- `CALC.integration` — Integrating (powers of x after simplifying, (px + q)ⁿ, p cos(qx + r) and p sin(qx + r))
-- `CALC.definite` — Definite integrals (limits that are integers, radians, surds or fractions)
-- `CALC.areas` — Areas by integration (between a curve and the x-axis, between a line and a curve or two curves)
-- `CALC.diff_equations` — Differential equations (A function from its rate of change and initial conditions (dy/dx = f(x)))
+- `CALC.differentiation` — Differentiating
+- `CALC.diff_properties` — Properties of functions
+- `CALC.diff_applications` — Applying differential calculus
+- `CALC.integration` — Integrating
+- `CALC.definite` — Definite integrals
+- `CALC.areas` — Areas by integration
+- `CALC.diff_equations` — Differential equations
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper since 2015, and in the old papers' list. A

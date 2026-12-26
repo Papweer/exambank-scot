@@ -26,22 +26,22 @@ calculator allowed, with a pre-released data booklet new each year. The bank lea
 says are completed on software (spreadsheets and R); the rest of each paper is 38 to 43 marks.
 
 ### MOD — Mathematical modelling
-- `MOD.models` — Modelling, units and error (Modelling a situation: variables, an appropriate form, formulae, graphs and charts; evaluating and interpreting a model's output; suggesting improvements; Units, error and tolerance: units of measure and their consistency; the limits of a compound measure such as velocity, density or a journey time; whether a process is within tolerance)
+- `MOD.models` — Modelling, units and error
 
 ### STAT — Statistics and probability
-- `STAT.probability` — Basic probability (tree and Venn diagrams, combined events, tables and graphs)
-- `STAT.literacy` — Statistical literacy (types of data, populations and samples, outliers, gathering data; frequency tables, stem-and-leaf diagrams, pie and bar charts, box plots, contingency tables, histograms, misleading graphs; symmetry, normality and skewness; measures of location and dispersion)
-- `STAT.inference` — Regression and data analysis (Correlation and linear regression: scatter plots, the slope and intercept, prediction and its accuracy, correlation and Pearson's coefficient, trends and seasonality; Data analysis and inference: research questions, hypotheses, confidence intervals, t-tests and paired t-tests, z-tests for two proportions, p-values, errors and confounding variables, interpreting a result against the question)
+- `STAT.probability` — Basic probability
+- `STAT.literacy` — Statistical literacy
+- `STAT.inference` — Regression and data analysis
 
 ### FIN — Finance
-- `FIN.present_values` — Present and accumulated values (capital and interest, effective rates, rates fixed or varying, different frequencies, single payments and series of payments)
-- `FIN.credit` — Loans, credit and savings (Credit cards and loans: their purpose, the effective rate, a repayment schedule, revised figures, the risks; Savings products: their purpose, saving for a goal, the risks)
-- `FIN.insurance` — Insurance (the purpose and the risks of its products)
-- `FIN.personal` — Personal financial planning (taxation systems, inflation and purchasing power, strategies and their risks)
+- `FIN.present_values` — Present and accumulated values
+- `FIN.credit` — Loans, credit and savings
+- `FIN.insurance` — Insurance
+- `FIN.personal` — Personal financial planning
 
 ### PLAN — Planning and decision making
-- `PLAN.networks` — Project planning (activity-on-node networks, PERT charts, early and late times, critical activities and paths, Gantt charts)
-- `PLAN.expected_value` — Risk and expected value (the expected value of costs and benefits, a decision from it)
+- `PLAN.networks` — Project planning
+- `PLAN.expected_value` — Risk and expected value
 
 ## Challenging — in Higher Applications of Mathematics
 The reports name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a few"

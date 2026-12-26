@@ -98,51 +98,51 @@ the modified 2022 and 2023 papers had 80 marks in 2 hours and sampled no environ
 Excellence Advanced Higher: as far as they test it, their content is on the current course, but for two video formats.
 
 ### OWN — Graphic ownership and project planning
-- `OWN.rights` — Rights and sourced graphics (Intellectual property: intellectual property, digital rights management, copyright, trademarks and the registered trade mark symbol, registered designs and watermarks: why a company protects its graphics, logos and brand, reputation management and payment; Stock libraries and sourced graphics: online stock libraries and stock sharing libraries of images, textures and models: their advantages and disadvantages to designers; graphics made in-house, modelled, scanned from sketches or sourced, compared)
-- `OWN.planning` — Project planning (Gantt charts and other planning charts: time, resources and equipment allocated, key activities, sub-tasks and intermediate targets with their dates, the plan reviewed and updated, the effect of a delay or a discovery on the plan and its resources, personnel and sub-contractors managed)
+- `OWN.rights` — Rights and sourced graphics
+- `OWN.planning` — Project planning
 
 ### CAD — Computer-aided design
-- `CAD.modelling` — Solid modelling (Higher's features and edits with Advanced Higher's: extrusion along a path, a sweep, with a taper; regular and irregular, variable, fillets and chamfers with their start and end values; lofting and lofting with rails; helices with their pitch, revolutions and taper; arrays: a component or a stage modelled from its technical graphics with their dimensions, in the most efficient way)
-- `CAD.surface` — Surface and freeform modelling (Surface modelling: lofted, revolved, boundary or patch surfaces, stitched or knitted, trimmed to intersect or subtracted, then thickened or offset to a solid rather than shelled; why surface modelling suits thin-walled and complex forms, and the edits it allows; Freeform modelling and polygons: morphing: a freeform mesh of a stated size applied, an axis of symmetry, nodes, edges and faces edited, the form converted to a solid; why it suits organic forms and animated characters; polygons in 3D graphics and the Boolean functions add, subtract, intersect and slice)
-- `CAD.concepts` — Modelling methods and 2D CAD (Top-down and bottom-up modelling: top-down modelling to produce or edit components within sub-assemblies and assemblies, geometry projected from one part to fit another: how it supports given components; bottom-up modelling; Assembly: the constraints that assemble components; 2D CAD: 2D sketch constraints such as tangency, standard 2D commands, import and export)
+- `CAD.modelling` — Solid modelling
+- `CAD.surface` — Surface and freeform modelling
+- `CAD.concepts` — Modelling methods and 2D CAD
 
 ### ILL — Computer-aided illustration
-- `ILL.techniques` — Illustration and lighting (Illustration techniques: material mapping, texture mapping and its scale, bump mapping, reflection, specularity, ambience, depth of field, volumetrics and dynamic effects in rendered illustrations, sited environments, games and animated films: named, identified in an image, how each adds realism; what rendered images tell a target market; Lighting: ambient, area, spot, point and directional lighting, image-based lighting (IBL) and high dynamic range imaging (HDRI): named, identified in an image, why each is used; lighting changed to correct a scene)
+- `ILL.techniques` — Illustration and lighting
 
 ### DRAW — Drawing standards and conventions
-- `DRAW.standards` — Drawing standards (British Standards errors: the errors in given technical graphics against the British Standards: line types, view labels, symbols, tolerances, not in-house matters such as text size; Views and sections: view types; full, half, part, removed, revolved and stepped sections, cut-aways and hatching; scale, detail, layout and layering in technical graphics; developments and what they show an audience; Tolerances: general and specific tolerances, functional tolerances and why applied, two tolerances' different functions, the limits of a size worked out with a feature's and the drawing's general tolerance; Symbols and conventions: surface finish symbols, datum faces and features, the centre of mass symbol, tolerance symbols: what each tells a manufacturer or a model maker, and why it matters for CAD/CAM)
+- `DRAW.standards` — Drawing standards
 
 ### BUILD — Built environment
-- `BUILD.users` — Built environment creators and users (Creators and users in the built environment (designers, architects, landscape architects, conservation bodies, building surveyors, quantity surveyors, town planners, interior designers, construction trades, prospective purchasers and clients, and those listed for the project: their roles and needs, how each uses a given graphic, why each is needed on a project))
-- `BUILD.surveys` — Surveys and planning drawings (Planning drawings: location, site and floor plans to British Standards against artist's impressions, the features each shows, the layers added for electrical, plumbing and other services, how a plan's information is used; Surveys: topographical: contours, slope aspect, natural land features; underground: previous land use, land composition, depth of substrate; drainage: storm and foul water; feature: hard landscaping such as paving, seating and lighting: named from a graphic, why each is needed for a project)
+- `BUILD.users` — Built environment creators and users
+- `BUILD.surveys` — Surveys and planning drawings
 
 ### ENG — Manufacturing and engineering
-- `ENG.cadcam` — Engineering and CAD/CAM (Engineering creators and users: Creators and users in manufacturing and engineering (manufacturing, civil, structural, mechanical, electronic and electrical engineers, model makers, manufacturers, end users and clients: their roles and needs, how each supports a design); CAD/CAM: 2D vectors for laser and vinyl cutting; 3D models prepared for 3D printing and CNC machining: set-up, orientation, supports or scaffolding, model manipulation and tolerances; model information: tool paths, volume, centre of mass and model mass, and how each makes production succeed; a model made into a 3D print; a 3D printed model's benefits to designers and manufacturers)
-- `ENG.simulation` — Simulation and digital testing (finite element analysis and computational fluid dynamics: what each predicts, the key stages of setting a test up, materials, constraints or fixing points, loads, static or dynamic analysis, fluids, flow and environmental conditions, scale of units; results analysed to change a design; factors that affect a test; digital simulation against physical testing; mechanical animations)
-- `ENG.file_types` — Technical file formats (dwg; 3ds; vrml for interactive 3D viewing, tours and customisation; step and iges to move models between software; stl for 3D printing, and why other formats are converted to it; dxf for cutting and CAD drawings: why a format suits a use)
+- `ENG.cadcam` — Engineering and CAD/CAM
+- `ENG.simulation` — Simulation and digital testing
+- `ENG.file_types` — Technical file formats
 
 ### DTP — Commercial and visual media: design and desktop publishing
-- `DTP.design` — Design principles and branding (Design elements and principles: Higher's with Advanced Higher's: pace, focal point, silhouettes, the golden ratio, the rule of thirds, dynamic effects, radial balance and negative space, which is not white space: how they are used in given graphics, websites, apps and animations and what they achieve for the audience; how a design meets its brief; a company's graphics judged for their target market and colour; Branding and logos: brand identity and its consistency across a suite of graphics and media, why logos use simple shapes and solid fills, the purpose of a logo on each item, the similarities that link a group's logos)
-- `DTP.techniques` — DTP planning and techniques (Planning strategies: thumbnails, digital thumbnails, visuals, mock-ups and wireframes: their purpose and the advantages of producing them digitally; DTP techniques: Higher's DTP terms and techniques in context; a photograph converted to a solid-colour fill or traced to a vector graphic; features hard to reproduce with vector software)
-- `DTP.file_types` — DTP file types (the raster formats jpg, png and bmp and the vector formats svg, ai and eps: why each is used for a photograph, a logo, a background or online; raster against vector; the role of PDFs)
+- `DTP.design` — Design principles and branding
+- `DTP.techniques` — DTP planning and techniques
+- `DTP.file_types` — DTP file types
 
 ### PRINT — Print and digital media
-- `PRINT.prepress` — Pre-press and printing terms (Pre-press: the quality checks before printing: CMYK and RGB colour spaces and conversion, Pantone references and exact colour matches, registration marks, bleed, resolution in dpi and ppi, crop marks, artwork and font checks, text converted to vector, colour calibration; the issues across different printed items and substrates; a test print or a proof checked; artwork guidelines; Printing terminology: edge to edge, bleed, gutter, colour calibration, densitometer, photo reduction, calendaring for glossy prints, paper weights, paper opacity, duplexing and camera ready copy: why each matters for an item)
-- `PRINT.methods` — Printing technologies (laser, ink-jet, solid ink, wide-format and screen printing and offset lithography: their set-up and process, why one suits a job and its specification or does not)
-- `PRINT.media` — Printed and digital media (a graphic or a logo replicated across printed and digital media: colour space, ppi against dpi, resolution, file types, sizes and formats; the factors that working across them raises; a website planned for screen sizes and orientations; internet-based and digital media against print for a company)
+- `PRINT.prepress` — Pre-press and printing terms
+- `PRINT.methods` — Printing technologies
+- `PRINT.media` — Printed and digital media
 
 ### ANIM — Animation
-- `ANIM.techniques` — Animation and editing (Animation techniques: motion capture, stop-frame and motion tweening: their set-up requirements, advantages and disadvantages, why one suits an application; key frames; motion capture used to analyse a product's use; Post-editing: transitions such as blend, fade, zoom and dissolve, text overlays such as subtitles and captions, picture overlays, speed changes, trimming, filters and visual effects: how they would enhance a given video or animation; Animation and video in use: animations and videos against printed instructions or safety information: their advantages to users and their disadvantages to companies)
-- `ANIM.file_types` — Animation file types (avi, mov, mpeg and mp4 and gif: their advantages and disadvantages for playback, devices and sharing)
+- `ANIM.techniques` — Animation and editing
+- `ANIM.file_types` — Animation file types
 
 ### SOC — Environment and society
-- `SOC.impact` — Social and environmental impact (Environmental impact: the environmental footprint of graphics technologies and printing: sources, supply chains and disposal, recycled and biodegradable substrates, solvent-free and natural inks, solid ink systems, efficient pre-press, energy-efficient and renewable systems, digital displays and online sources instead of print; the environmental outcomes of 3D printing, CAD/CAM and digital simulation; digital advertising's advantages and disadvantages for the environment; Impact on society: how digital technologies and graphics affect society: digital systems such as VRML tours, internet-based graphics, a company's public image, advertising's social responsibilities)
+- `SOC.impact` — Social and environmental impact
 
 ### OFF — Old course topics
 Not on the current course: content the papers tested that the current specification (version 4.0) does not have, in the
 first CfE Advanced Higher papers (2016, 2018, 2019) and, for the .3gp format removed in 2026, in the 2021–2026 papers
 too.
-- `OFF.file_types` — Video formats (.3gp, removed from the specification in 2026; .wmv)
+- `OFF.file_types` — Video formats
 
 Off the course: .3gp and .wmv for an accessible website (2019 Q5(c)(i)), the advantage of .3gp beside .mpeg's (2022
 Q3(e)), .3gp for social media adverts (2025 Q6(c)), .3gp beside .avi for playback on devices (2026 Q5(d)).

@@ -13,44 +13,44 @@ engineering its marks test; a question ranges over several units, so each part i
 run from 2016: 60 marks to 2019, 75 from 2021, the same content. Worksheets are printed in the answer booklet.
 
 ### SYS — The systems approach and energy
-- `SYS.systems` — Systems analysis (system, sub-system and control diagrams of complex engineering systems, time- and event-based systems)
-- `SYS.energy` — Energy and efficiency (energy audits and their cost implications, applied calculations of efficiency, work done and power in complex situations)
+- `SYS.systems` — Systems analysis
+- `SYS.energy` — Energy and efficiency
 
 ### PROJ — Engineering project management
-- `PROJ.time` — Time management (activity networks, critical path analysis, Gantt charts, float, latest finish times)
-- `PROJ.cost` — Cost management (capital, direct, indirect and on costs, classifying costs)
-- `PROJ.lifecycle` — Project life cycle and resources (planning a project's stages, research and development, resource management)
-- `PROJ.impacts` — Impacts of engineering (social, economic, environmental and ethical impacts, sustainability, real-world projects)
+- `PROJ.time` — Time management
+- `PROJ.cost` — Cost management
+- `PROJ.lifecycle` — Project life cycle and resources
+- `PROJ.impacts` — Impacts of engineering
 
 ### ANALOGUE — Analogue electronics
-- `ANALOGUE.nodal` — Kirchhoff's laws and nodal analysis (circuits with two unknowns)
-- `ANALOGUE.biasing` — Transistor biasing (class A amplifiers with BJTs and MOSFETs, DC load line, Q-point, voltage-divider biasing)
-- `ANALOGUE.opamps` — Operational amplifiers (inverting, non-inverting, difference and summing amplifiers, integrating amplifiers, voltage followers)
-- `ANALOGUE.schmitt` — Schmitt triggers (and producing square waves with them)
-- `ANALOGUE.oscillators` — Oscillators (555 and Wien bridge oscillators, frequency, mark and space, shaped waveforms and clock signals)
+- `ANALOGUE.nodal` — Kirchhoff's laws and nodal analysis
+- `ANALOGUE.biasing` — Transistor biasing
+- `ANALOGUE.opamps` — Operational amplifiers
+- `ANALOGUE.schmitt` — Schmitt triggers
+- `ANALOGUE.oscillators` — Oscillators
 
 ### DIGITAL — Digital electronics and control
-- `DIGITAL.interfacing` — Interfacing microcontrollers (digital and analogue inputs and outputs, a conditioning circuit to suit an ADC input, drive circuits and relay interfaces)
-- `DIGITAL.conversion` — A–D and D–A conversion (designs, speed, linearity and resolution; binary output for an analogue input; analogue output for a binary input, based on a summing amplifier)
-- `DIGITAL.programs` — Programming control (high-level programs with multiple inputs and outputs, proportional control, input, output, branching, fixed, continuous and nested loops, time delays, logic and arithmetic, subroutines)
-- `DIGITAL.logic` — Logic (truth tables and combinational logic)
+- `DIGITAL.interfacing` — Interfacing microcontrollers
+- `DIGITAL.conversion` — A–D and D–A conversion
+- `DIGITAL.programs` — Programming control
+- `DIGITAL.logic` — Logic
 
 ### POWER — Generation and transmission
-- `POWER.generation` — Electrical power generation (principles and examples, base load and peak load, generation technologies)
-- `POWER.transmission` — Electrical power transmission (transformers, busbars and circuit breakers, advantages of AC, the national grid, why high voltage reduces losses)
-- `POWER.conversion` — AC–DC and DC–AC conversion (rectifiers, inverters, the sub-systems needed)
+- `POWER.generation` — Electrical power generation
+- `POWER.transmission` — Electrical power transmission
+- `POWER.conversion` — AC–DC and DC–AC conversion
 
 ### DRIVE — Drive systems
-- `DRIVE.forces` — Forces and torque (Forces and torque in drive systems (spur gears, belts and pulleys, power transmitted, duty of a drive))
+- `DRIVE.forces` — Forces and torque
 
 ### STRUCT — Structures and forces
-- `STRUCT.equilibrium` — Equations of equilibrium (free-body diagrams of a beam under gear or pulley forces, simply supported and cantilever beams, forces in three dimensions resolved into two orthogonal planes, bearing reactions)
-- `STRUCT.diagrams` — Shear force and bending moment (Shear force and bending moment diagrams)
+- `STRUCT.equilibrium` — Equations of equilibrium
+- `STRUCT.diagrams` — Shear force and bending moment
 
 ### MAT — Materials
-- `MAT.second_moment` — Second moment of area (common sections, standard sections from the booklet's tables, hollow sections)
-- `MAT.bending` — Bending equation (The general bending equation (bending stress, selecting a section))
-- `MAT.deflection` — Deflection of beams (maximum deflection of cantilever, simply supported and built-in beams under a point load or a uniformly distributed load)
+- `MAT.second_moment` — Second moment of area
+- `MAT.bending` — Bending equation
+- `MAT.deflection` — Deflection of beams
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the Advanced Higher Engineering Science Data Booklet (plus a few for methods).

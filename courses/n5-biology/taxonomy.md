@@ -26,41 +26,41 @@ alleles, natural selection and speciation are `LIFE.evolution`; genetic crosses 
 Stem cells and specialisation are `MULTI.new_cells`.
 
 ### CELL — Cell biology
-- `CELL.structure` — Cell structure (ultrastructure and functions of the cell wall, mitochondrion, chloroplast, cell membrane, cytoplasm, vacuole, nucleus, ribosome and plasmid in plant, animal, fungal and bacterial cells; what the cell wall is made of in each; identifying a cell's type from its structures; magnification and cell size from a microscope's field of view)
-- `CELL.transport` — Transport across cell membranes (the membrane of phospholipids and proteins, selectively permeable; passive transport down a concentration gradient without energy: diffusion and osmosis; animal cells bursting or shrinking, plant cells turgid or plasmolysed in solutions of different concentration; active transport by membrane proteins against the gradient, needing energy; percentage change in mass of tissue in solutions)
-- `CELL.dna` — DNA and the production of proteins (the double-stranded helix, complementary bases A–T and C–G, the base sequence determining the amino acid sequence, a gene; mRNA carrying a complementary copy of the code from the nucleus to a ribosome; counting bases from a strand)
-- `CELL.proteins` — Proteins and enzymes (protein shapes and functions from the amino acid sequence: structural, enzymes, hormones, antibodies, receptors; enzymes as biological catalysts, the active site complementary to its specific substrate, products, degradation and synthesis reactions; optimum conditions, the effects of temperature and pH, denaturation)
-- `CELL.genetic_engineering` — Genetic engineering (the stages: identifying and extracting the gene, extracting the plasmid, inserting the gene into the plasmid, inserting the plasmid into a host bacterium, a GM organism; the enzymes used)
-- `CELL.respiration` — Respiration (glucose's chemical energy released by enzyme-controlled reactions; ATP and its uses: muscle contraction, cell division, protein synthesis, nerve impulses; glucose to two pyruvate yielding two ATP; aerobic respiration to carbon dioxide and water yielding many ATP; fermentation to lactate in animals and to carbon dioxide and ethanol in plants and yeast, yielding only two ATP; where each stage happens; respirometers and measuring the rate of respiration)
+- `CELL.structure` — Cell structure
+- `CELL.transport` — Transport across cell membranes
+- `CELL.dna` — DNA and the production of proteins
+- `CELL.proteins` — Proteins and enzymes
+- `CELL.genetic_engineering` — Genetic engineering
+- `CELL.respiration` — Respiration
 
 ### MULTI — Multicellular organisms
-- `MULTI.new_cells` — Producing new cells (the sequence of mitosis: chromatids, equator, spindle fibres; mitosis for growth, repair and replacement, keeping the diploid complement; stem cells, unspecialised and self-renewing; specialisation into cells, tissues, organs and systems, the hierarchy)
-- `MULTI.nervous` — Nervous control (the CNS of brain and spinal cord and other nerves; the cerebrum, cerebellum and medulla and their functions; sensory, inter and motor neurons; receptors; electrical impulses along neurons, chemicals across synapses; the reflex arc and the purpose of a reflex)
-- `MULTI.hormones` — Hormonal control (endocrine glands releasing hormones into the bloodstream; target tissues with complementary receptor proteins; blood glucose regulation by insulin and glucagon, glycogen, the pancreas and the liver; diabetes as a context)
-- `MULTI.reproduction` — Reproduction (diploid body cells and haploid gametes; the gametes, the organs that make them and where they are in plants and animals; sperm and egg structure; fertilisation as the fusion of two haploid nuclei into a diploid zygote, then an embryo)
-- `MULTI.inheritance` — Variation and inheritance (discrete and continuous variation, single gene and polygenic; gene, allele, phenotype, genotype, dominant, recessive, homozygous, heterozygous, P, F1, F2; monohybrid crosses through to F2, Punnett squares, ratios; why predicted ratios are not always achieved)
-- `MULTI.plant_transport` — Transport systems in plants (roots, stems and leaves; the leaf's structure: upper epidermis, palisade and spongy mesophyll, veins of xylem and phloem, lower epidermis, guard cells, stomata; water and minerals entering by root hairs, carried in dead xylem; transpiration and the effects of wind speed, humidity, temperature and surface area; potometers; sugar carried up and down in living phloem)
-- `MULTI.blood` — Transport systems in animals (blood: plasma, red and white blood cells, what it carries; red blood cells' biconcave shape, no nucleus, haemoglobin and oxyhaemoglobin; white blood cells: phagocytes and phagocytosis, lymphocytes making antibodies specific to a pathogen; the pathway of blood through the heart, lungs and body; the heart's chambers, valves and vessels: aorta, vena cava, pulmonary artery and vein, coronary arteries; arteries, veins and their valves, capillaries)
-- `MULTI.absorption` — Absorption of materials (oxygen and nutrients absorbed into the blood, wastes such as carbon dioxide removed; capillary networks; absorbing surfaces' large area, thin walls and good blood supply; the lungs' alveoli; villi in the small intestine, capillaries for glucose and amino acids and the lacteal for fatty acids and glycerol)
+- `MULTI.new_cells` — Producing new cells
+- `MULTI.nervous` — Nervous control
+- `MULTI.hormones` — Hormonal control
+- `MULTI.reproduction` — Reproduction
+- `MULTI.inheritance` — Variation and inheritance
+- `MULTI.plant_transport` — Transport systems in plants
+- `MULTI.blood` — Transport systems in animals
+- `MULTI.absorption` — Absorption of materials
 
 ### LIFE — Life on Earth
-- `LIFE.ecosystems` — Ecosystems (species, biodiversity, population, producer, consumer, herbivore, carnivore, omnivore, predator, prey, food chains and webs and changes in them; an ecosystem as a community and its habitat's non-living components; the niche; interspecific and intraspecific competition and which is more intense)
-- `LIFE.distribution` — Distribution of organisms (biotic and abiotic factors and their effects on biodiversity and distribution; measuring light intensity, soil moisture, pH and temperature, errors and how to minimise them; sampling with quadrats and pitfall traps, their limitations; transects; paired-statement keys used and made; indicator species)
-- `LIFE.photosynthesis` — Photosynthesis (the light reactions: light trapped by chlorophyll in chloroplasts, chemical energy generating ATP, water split into hydrogen and oxygen, oxygen diffusing out; carbon fixation: enzyme-controlled reactions using hydrogen and ATP with carbon dioxide to make sugar; sugar used for respiration or made into starch and cellulose; limiting factors: carbon dioxide concentration, light intensity and temperature, and their graphs; measuring the rate of photosynthesis)
-- `LIFE.energy` — Energy in ecosystems (energy lost between levels of a food chain as heat, movement and undigested material, only a little used for growth; pyramids of numbers and of energy defined, compared and drawn; percentage of energy passed on)
-- `LIFE.food_production` — Food production (a growing population needing more food; fertilisers' nitrates absorbed and made into amino acids and plant proteins; leaching, algal blooms, bacteria using up oxygen; pesticides accumulating along food chains to toxic levels; biological control and GM crops as alternatives)
-- `LIFE.evolution` — Evolution of species (mutation as a random change, neutral, advantageous or disadvantageous, the only source of new alleles, its rate raised by radiation and some chemicals; variation and adaptation; more offspring than the environment can sustain, selection pressures, natural selection and allele frequencies; speciation after isolation by a geographical, ecological or behavioural barrier, different mutations and selection pressures in each sub-population)
+- `LIFE.ecosystems` — Ecosystems
+- `LIFE.distribution` — Distribution of organisms
+- `LIFE.photosynthesis` — Photosynthesis
+- `LIFE.energy` — Energy in ecosystems
+- `LIFE.food_production` — Food production
+- `LIFE.evolution` — Evolution of species
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic (the scientific inquiry, analytical thinking and problem-solving skills
 the question paper assesses, and the course's apparatus and techniques).
-- `SKILLS.design` — Planning and evaluating investigations (the independent and dependent variables, variables to control and why, a control and its purpose, replicates and repeats, validity and reliability told apart, a sample size, an improvement suggested, a source of error, the apparatus and techniques the specification lists: beaker, balance, measuring cylinder, dropper, syringe, timer, microscope, quadrat, pitfall trap, light and moisture meter, water bath, respirometer, potometer, transect)
-- `SKILLS.data` — Graphs and tables (Selecting and presenting information: information selected from a passage, table, graph or diagram; a line or bar graph drawn with scales, labels and units, points plotted and joined; a table completed; trends and relationships described; values read; predictions and generalisations; conclusions drawn and supported by the data; Processing information: an average, a percentage, a percentage change or increase, a ratio and its simplest form, a total, a rate per unit time, a value scaled up or down, magnification and size; arithmetic on the question's data rather than course content)
+- `SKILLS.design` — Planning and evaluating investigations
+- `SKILLS.data` — Graphs and tables
 
 ### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) or a paper's context tests and
 the current specification does not.
-- `OFF.other` — Topics not on the current course (the question's note says what: a detail the current key areas do not name, such as a named biotechnology process, an old course's unit content dropped since)
+- `OFF.other` — Topics not on the current course
 
 Still on the current course, though they may look old or unusual: mitosis and stem cells, genetic engineering's stages,
 fermentation in yeast and in muscle, the reflex arc, blood glucose regulation, pyramids, algal blooms, pesticides and

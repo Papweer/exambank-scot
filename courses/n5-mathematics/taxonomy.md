@@ -35,46 +35,46 @@ minutes), and the same two papers in 2014–2017. The 2018–2021 papers were lo
 content. The 2020 papers were never sat, and the 2021 papers are the year's assessment resources.
 
 ### NUM — Numerical skills
-- `NUM.surds` — Working with surds (simplifying, rationalising a denominator)
-- `NUM.indices` — Indices and scientific notation (Laws of indices and scientific notation (multiplication and division with positive, negative and fractional indices; calculations in scientific notation))
-- `NUM.rounding` — Significant figures (Rounding to a given number of significant figures (where the part's mark is for the rounding))
-- `NUM.percentages` — Percentages (reverse percentages for an original quantity, appreciation including compound interest, depreciation)
-- `NUM.fractions` — Fractions and mixed numbers (the four operations and their combinations)
+- `NUM.surds` — Working with surds
+- `NUM.indices` — Indices and scientific notation
+- `NUM.rounding` — Significant figures
+- `NUM.percentages` — Percentages
+- `NUM.fractions` — Fractions and mixed numbers
 
 ### ALG — Algebraic skills
-- `ALG.expanding` — Expanding brackets and simplifying (a(bx + c) + d(ex + f), ax(bx + c), (ax + b)(cx + d), (ax + b)(cx² + dx + e))
-- `ALG.factorising` — Factorising (a common factor, a difference of squares, trinomials with unitary and non-unitary x² coefficient, combinations of these)
-- `ALG.completing_square` — Completing the square (Completing the square in x² + bx + c)
-- `ALG.fractions` — Algebraic fractions (reducing to simplest form; the four operations)
-- `ALG.straight_line` — Equation of a straight line (The equation of a straight line (y − b = m(x − a) from two points or a point and gradient; gradient and intercept from an equation or a graph))
-- `ALG.functions` — Functional notation (evaluating f(a), solving f(x) = k for a linear or quadratic function)
+- `ALG.expanding` — Expanding brackets and simplifying
+- `ALG.factorising` — Factorising
+- `ALG.completing_square` — Completing the square
+- `ALG.fractions` — Algebraic fractions
+- `ALG.straight_line` — Equation of a straight line
+- `ALG.functions` — Functional notation
 - `ALG.linear_equations` — Linear equations and inequations
-- `ALG.simultaneous` — Simultaneous linear equations (constructed from text, solved graphically or algebraically)
-- `ALG.change_subject` — Changing the subject (Changing the subject of a formula (linear; involving a simple square or square root))
-- `ALG.quadratic_graphs` — Quadratic functions and graphs (the equation from a graph, y = kx² or y = k(x + p)² + q; sketching; the nature and coordinates of the turning point; the axis of symmetry)
-- `ALG.quadratic_equations` — Quadratic equations (Solving a quadratic equation (from factorised form, by factorising first, graphically, by the quadratic formula))
-- `ALG.discriminant` — The discriminant (its value; the number and nature of the roots in the course's wording)
+- `ALG.simultaneous` — Simultaneous linear equations
+- `ALG.change_subject` — Changing the subject
+- `ALG.quadratic_graphs` — Quadratic functions and graphs
+- `ALG.quadratic_equations` — Quadratic equations
+- `ALG.discriminant` — The discriminant
 
 ### GEO — Geometric skills
-- `GEO.gradient` — Gradient (The gradient of a straight line from two points, m = (y₂ − y₁)/(x₂ − x₁))
-- `GEO.arcs_sectors` — Arcs and sectors (Circle geometry: the length of an arc, the area of a sector (and a segment worked from a sector and a triangle))
-- `GEO.volume` — Volume of solids (The volume of a sphere, cone or pyramid, and of solids made of them)
-- `GEO.pythagoras` — Pythagoras' theorem (Pythagoras' theorem in complex situations (a converse, three dimensions, a chord and a radius))
-- `GEO.angles` — Angles in shapes (The properties of shapes to find an angle in two or more steps (quadrilaterals, triangles, polygons, circles; a tangent, a chord and its perpendicular bisector))
-- `GEO.similarity` — Similarity (the interrelationship of scale in length, area and volume)
-- `GEO.vectors` — Vectors (adding or subtracting two-dimensional vectors by directed line segments; three-dimensional coordinates from a diagram; components in two and three dimensions; magnitude)
+- `GEO.gradient` — Gradient
+- `GEO.arcs_sectors` — Arcs and sectors
+- `GEO.volume` — Volume of solids
+- `GEO.pythagoras` — Pythagoras' theorem
+- `GEO.angles` — Angles in shapes
+- `GEO.similarity` — Similarity
+- `GEO.vectors` — Vectors
 
 ### TRIG — Trigonometric skills
-- `TRIG.graphs` — Trigonometric graphs (The graphs of trigonometric functions (basic graphs, amplitude, vertical translation, multiple angle, phase angle; a, b and c read from a graph))
-- `TRIG.equations` — Trigonometric equations (Trigonometric relationships in degrees (sin, cos and tan of angles 0–360°, period, related angles, solving basic equations))
-- `TRIG.identities` — Trigonometric identities (The identities cos²x + sin²x = 1 and tan x = sin x / cos x)
-- `TRIG.area` — Area of a triangle (The area of a triangle, A = ½ab sin C)
-- `TRIG.sine_cosine_rules` — Sine and cosine rules (The sine and cosine rules for a side or an angle)
-- `TRIG.bearings` — Bearings (Bearings with trigonometry, to find a distance or direction)
+- `TRIG.graphs` — Trigonometric graphs
+- `TRIG.equations` — Trigonometric equations
+- `TRIG.identities` — Trigonometric identities
+- `TRIG.area` — Area of a triangle
+- `TRIG.sine_cosine_rules` — Sine and cosine rules
+- `TRIG.bearings` — Bearings
 
 ### STAT — Statistical skills
-- `STAT.comparing` — Comparing data sets (Comparing data sets by calculated statistics (the median, interquartile range, mean and standard deviation; a comparison in words))
-- `STAT.best_fit` — Line of best fit (A linear model from data (the equation of a best-fitting line on a scattergraph, and an estimate of y from x))
+- `STAT.comparing` — Comparing data sets
+- `STAT.best_fit` — Line of best fit
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on page 2 of every paper since 2014. A part uses a formula when the

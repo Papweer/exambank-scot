@@ -10,39 +10,39 @@ The units are the course specification's areas. Section 1's questions rest on a 
 them. The course has no skills codes, so a part's skills are always empty.
 
 ### ROLE — Administrative theory and practice
-- `ROLE.assistant` — Role of administrative assistants (The role of the Administrative Assistant and Senior Administrative Assistant)
-- `ROLE.time` — Time and task management (skills, targets, priorities, monitoring and evaluating progress, time stealers, its benefits and the consequences of poor management)
-- `ROLE.teams` — Effective teams (features, formation, team members' skills, benefits)
+- `ROLE.assistant` — Role of administrative assistants
+- `ROLE.time` — Time and task management
+- `ROLE.teams` — Effective teams
 
 ### LAW — Workplace legislation
-- `LAW.health` — Health and safety legislation (employer and employee responsibilities, compliance, consequences of breaches)
-- `LAW.data` — Data legislation (UK GDPR, Computer Misuse Act 1990, Freedom of Information Act 2000, Copyright, Designs and Patents Act 1988)
-- `LAW.training` — Training staff on legislation (Training, reminding and updating staff about legislation)
+- `LAW.health` — Health and safety legislation
+- `LAW.data` — Data legislation
+- `LAW.training` — Training staff on legislation
 
 ### DIGITAL — The impact of digital technology
 - `DIGITAL.layout` — Office layout and ergonomics
-- `DIGITAL.flexible` — Flexible working (Flexible working options, employee morale and wellbeing)
-- `DIGITAL.data` — Data and file management (Data and file management, security of information)
+- `DIGITAL.flexible` — Flexible working
+- `DIGITAL.data` — Data and file management
 
 ### CARE — Customer care
-- `CARE.features` — Features of good customer care (a written policy, mission and vision statements, loyalty schemes)
-- `CARE.monitoring` — Monitoring customer care (Monitoring and evaluating customer care (market research, surveys, focus groups, mystery shoppers, suggestion schemes, websites and forums))
-- `CARE.consequences` — Good and poor customer care (The benefits of good and the consequences of poor customer care, complaints)
+- `CARE.features` — Features of good customer care
+- `CARE.monitoring` — Monitoring customer care
+- `CARE.consequences` — Good and poor customer care
 
 ### EVENTS — Meetings and events
-- `EVENTS.planning` — Planning meetings and events (the roles of the Administrative Assistant and Chairperson, tasks before, during and after)
-- `EVENTS.documents` — Meeting and event documents (Documentation for meetings and events, evaluation forms)
-- `EVENTS.technology` — Technology for meetings and events (Digital technology in planning meetings and events)
+- `EVENTS.planning` — Planning meetings and events
+- `EVENTS.documents` — Meeting and event documents
+- `EVENTS.technology` — Technology for meetings and events
 
 ### COMMS — Communication and research
-- `COMMS.methods` — Communication methods (Communication methods, traditional and digital, and choosing among them)
-- `COMMS.barriers` — Barriers to communication (Barriers to communication, and adjustments made for them)
-- `COMMS.research` — Research (the reliability and value of information, comparing sources)
+- `COMMS.methods` — Communication methods
+- `COMMS.barriers` — Barriers to communication
+- `COMMS.research` — Research
 
 ### IT — IT applications
-- `IT.word` — Word processing (features, documents, mail merge)
-- `IT.spreadsheet` — Spreadsheets (functions, features, presenting data)
-- `IT.database` — Relational databases (relationships, searching, calculations, forms)
+- `IT.word` — Word processing
+- `IT.spreadsheet` — Spreadsheets
+- `IT.database` — Relational databases
 
 ## Challenging — in Higher Administration and IT
 Most candidates manage: consequences of poor time and task management, the problems of complaints on social media, team

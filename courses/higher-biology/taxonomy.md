@@ -24,40 +24,40 @@ conditions are `MET.culture`. Thermoregulation is `MET.conformers`. Breeding, fi
 `SUS.breeding`; weeds, pests and pesticides `SUS.crop_protection`.
 
 ### DNA — DNA and the genome
-- `DNA.structure` — DNA structure (The structure of DNA (nucleotides of deoxyribose, phosphate and base; the sugar–phosphate backbone; base pairing A–T and G–C by hydrogen bonds; antiparallel strands, 3' and 5' ends; the double helix; prokaryotes' circular chromosome and plasmids, eukaryotes' linear chromosomes packaged with proteins, circular chromosomes in mitochondria and chloroplasts, yeast's plasmids))
-- `DNA.replication` — Replication of DNA and PCR (DNA polymerase and primers, nucleotides added to the 3' end, leading and lagging strands, fragments joined by ligase; the polymerase chain reaction: primers for a target sequence, cycles of heating and cooling and their temperatures, amplification, the number of molecules after n cycles, practical uses)
-- `DNA.expression` — Gene expression (transcription and translation; mRNA, tRNA and rRNA; RNA polymerase and the primary transcript; RNA splicing, introns and exons, the mature transcript; translation at the ribosome, start and stop codons, codons and anticodons, peptide bonds; alternative RNA splicing; polypeptides folding into a protein's shape held by hydrogen bonds and other interactions; phenotype from the proteins expressed)
-- `DNA.differentiation` — Cellular differentiation (cells expressing certain genes to specialise; meristems in plants; embryonic stem cells pluripotent, tissue stem cells multipotent; therapeutic and research uses of stem cells; the ethics of embryonic stem cells)
-- `DNA.genome` — Genome structure (The structure of the genome (the genome as an organism's hereditary information; genes coding for proteins and the other sequences: regulating transcription, transcribed but never translated))
-- `DNA.mutations` — Mutations (no protein or an altered protein; single gene mutations: substitution — missense, nonsense, splice-site — and insertion and deletion causing frame-shifts; chromosome structure mutations: duplication, deletion, inversion, translocation; mutations and gene duplication in evolution)
-- `DNA.evolution` — Evolution (changes over generations from genomic variation; natural selection as the non-random increase of sequences that increase survival; stabilising, directional and disruptive selection; faster selection in prokaryotes, horizontal and vertical gene transfer; speciation by isolation, mutation and selection; geographical, behavioural and ecological barriers; allopatric and sympatric speciation)
-- `DNA.genomics` — Genomic sequencing (sequencing genes and genomes; comparing genomes, highly conserved genes; phylogenetics and molecular clocks, sequence data and fossils, the main sequence of events in evolution; the three domains: bacteria, archaea, eukaryotes; analysing an individual's genome to predict disease; pharmacogenetics and personalised medicine)
+- `DNA.structure` — DNA structure
+- `DNA.replication` — Replication of DNA and PCR
+- `DNA.expression` — Gene expression
+- `DNA.differentiation` — Cellular differentiation
+- `DNA.genome` — Genome structure
+- `DNA.mutations` — Mutations
+- `DNA.evolution` — Evolution
+- `DNA.genomics` — Genomic sequencing
 
 ### MET — Metabolism and survival
-- `MET.pathways` — Metabolic pathways (Metabolic pathways and their control (integrated, enzyme-catalysed pathways with reversible and irreversible steps and alternative routes; anabolic and catabolic reactions; protein pores, pumps and enzymes in membranes; control by the presence or absence of enzymes and the regulation of key enzymes; induced fit, the active site and activation energy, substrate and product affinity; substrate and product concentrations and the direction and rate of reactions; competitive, non-competitive and feedback inhibition))
-- `MET.respiration` — Cellular respiration (glycolysis in the cytoplasm, the energy investment and pay-off stages, a net gain of ATP; pyruvate to acetyl coenzyme A; the citric acid cycle in the matrix: oxaloacetate, citrate, ATP and carbon dioxide; dehydrogenases and NAD/NADH; the electron transport chain on the inner membrane, hydrogen ions pumped, ATP synthase, oxygen as the final acceptor forming water; fermentation in animals (lactate, reversible) and in plants and yeast (ethanol and CO2, irreversible), less ATP; the role of ATP; respirometers)
-- `MET.metabolic_rate` — Metabolic rate (oxygen consumption, carbon dioxide and heat production measured to compare metabolic rates; high metabolic rates needing efficient oxygen delivery; the hearts and circulations of fish, amphibians, reptiles, mammals and birds compared: single and double, complete and incomplete)
-- `MET.conformers` — Conformers and regulators (abiotic factors and metabolic rate; conformers' behavioural responses, low metabolic costs and narrow niches; regulators' homeostasis, wider niches and higher costs; thermoregulation by negative feedback: the hypothalamus, nerves and effectors; sweating, vasodilation, shivering, vasoconstriction, hair erector muscles, metabolic rate; why regulate temperature: enzyme activity and diffusion)
-- `MET.adverse` — Metabolism and adverse conditions (dormancy, predictive and consequential; hibernation, aestivation, daily torpor; migration, innate and learned behaviour, the techniques that study long-distance migration)
-- `MET.culture` — Environmental control of metabolism (micro-organisms: archaea, bacteria, some eukaryotes; growth media with raw materials and an energy source; sterility and control of temperature, oxygen and pH; the lag, log, stationary and death phases; growth curves; viable and total cell counts; generation time and doubling)
-- `MET.genetic_control` — Genetic control of metabolism (improving wild strains by mutagenesis or recombinant DNA technology; recombinant plasmids and artificial chromosomes as vectors; restriction endonucleases and ligase; restriction sites, regulatory sequences, origin of replication, selectable markers; safety genes; recombinant yeast making active forms of proteins inactive in bacteria)
+- `MET.pathways` — Metabolic pathways
+- `MET.respiration` — Cellular respiration
+- `MET.metabolic_rate` — Metabolic rate
+- `MET.conformers` — Conformers and regulators
+- `MET.adverse` — Metabolism and adverse conditions
+- `MET.culture` — Environmental control of metabolism
+- `MET.genetic_control` — Genetic control of metabolism
 
 ### SUS — Sustainability and interdependence
-- `SUS.food_supply` — Food supply and plant growth (Food supply, plant growth and productivity (food security and sustainable production; the demand from a growing population; limited land; higher-yielding cultivars, fertiliser, protection from pests, diseases and competition; livestock producing less food per unit area than crops; productivity))
-- `SUS.photosynthesis` — Photosynthesis (absorption and action spectra of chlorophyll a and b and carotenoids; carotenoids passing energy on; excited electrons along the electron transport chain generating ATP by ATP synthase; photolysis of water, oxygen evolved, hydrogen to NADP; the Calvin cycle: RuBisCO fixing CO2 to RuBP, 3PG phosphorylated and reduced to G3P, RuBP regenerated, glucose made; glucose's uses; chromatography of pigments, Rf values)
-- `SUS.breeding` — Plant and animal breeding (improving characteristics for sustainable food production; field trials: treatments, replicates, randomisation, evaluating GM crops; inbreeding, true breeding, inbreeding depression from homozygous recessive deleterious alleles; cross breeding and F1 hybrids, hybrid vigour, why F1 are not bred together; genetic technology: genome sequencing identifying desirable genes, GM crops in breeding)
-- `SUS.crop_protection` — Crop protection (weeds, pests and diseases reducing productivity; annual and perennial weeds' properties; invertebrate pests; plant diseases from fungi, bacteria and viruses carried by invertebrates; cultural control; selective and systemic pesticides; their problems: toxicity to non-target species, persistence, bioaccumulation and biomagnification, resistant populations; biological control and its risks, integrated pest management)
-- `SUS.welfare` — Animal welfare (the costs, benefits and ethics of levels of welfare in livestock production; behavioural indicators of poor welfare: stereotypy, misdirected behaviour, failure in sexual or parental behaviour, altered activity)
-- `SUS.symbiosis` — Symbiosis (co-evolved intimate relationships; parasitism: the parasite's benefit and the host's harm, limited metabolism, transmission by direct contact, resistant stages and vectors, intermediate hosts and life cycles; mutualism, both partners benefiting)
-- `SUS.social` — Social behaviour (social hierarchy, co-operative hunting, social defence; altruism and kin selection; social insects: queens, drones and sterile workers; primates' parental care, ritualistic display, appeasement and alliances)
-- `SUS.biodiversity` — Components of biodiversity (genetic diversity: the number and frequency of alleles; species diversity: species richness and relative abundance; ecosystem diversity)
-- `SUS.threats` — Threats to biodiversity (exploitation, recovery and the bottleneck effect; habitat loss and fragmentation, edge degradation, species richness and fragment size, habitat corridors; introduced, naturalised and invasive species and their effects on native species)
+- `SUS.food_supply` — Food supply and plant growth
+- `SUS.photosynthesis` — Photosynthesis
+- `SUS.breeding` — Plant and animal breeding
+- `SUS.crop_protection` — Crop protection
+- `SUS.welfare` — Animal welfare
+- `SUS.symbiosis` — Symbiosis
+- `SUS.social` — Social behaviour
+- `SUS.biodiversity` — Components of biodiversity
+- `SUS.threats` — Threats to biodiversity
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic (the question paper's scientific inquiry skills, and the course's
 apparatus and techniques).
-- `SKILLS.design` — Planning and evaluating experiments (independent and dependent variables, variables to control, a control and its purpose, replicates and repeats, validity and reliability, an improvement, a source of error, why a step of the method was done; the course's apparatus and techniques: colorimeter, spectroscope, simple fermenter, respirometer, chromatography, gel electrophoresis, probes)
-- `SKILLS.data` — Graphs and tables (Selecting and presenting information: information selected from a passage, table, graph or diagram; graphs drawn with scales, labels and units; trends described; values read; predictions and conclusions supported by data; Processing information: averages, percentages, percentage change, ratios, rates, numbers after doubling or cycles, scaling; arithmetic on the question's data)
+- `SKILLS.design` — Planning and evaluating experiments
+- `SKILLS.data` — Graphs and tables
 
 ### OFF — Old course topics
 Not on the current course: content the CfE Higher course (the 2015–2018 papers), the revised Higher (2012–2015) and the
@@ -72,7 +72,7 @@ old Higher (2007–2015) had and the current course dropped.
 - `OFF.gene_control` — The lac operon
 - `OFF.ecology` — Succession and populations
 - `OFF.behaviour` — Foraging and learned behaviour
-- `OFF.other` — Topics not on the current course (the question's note says what: mass extinctions and their causes, an old key area's detail the current specification does not name)
+- `OFF.other` — Topics not on the current course
 
 Still on the current course, though they may look old or unusual: PCR, alternative splicing, stem cells and their
 ethics, phylogenetics and molecular clocks, the heart and circulation of fish, amphibians and reptiles, dormancy and

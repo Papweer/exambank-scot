@@ -19,35 +19,35 @@ Kinds in this course: Paper 1 (RUAE) sets `understanding`, `analysis`, `link` an
 one other poem or short story). Paper 2 Section 2 (Critical essay) is always `essay`.
 
 ### RUAE — Reading for understanding, analysis and evaluation
-- `RUAE.understanding` — Understanding (identifying, explaining and summarising the writer's ideas in the candidate's own words)
-- `RUAE.analysis` — Analysis (analysing word choice, imagery, sentence structure, tone and other language features)
-- `RUAE.link` — Link (showing how a sentence or lines link earlier and later parts of the writer's argument)
-- `RUAE.evaluation` — Evaluation (evaluating how effective a feature, opening, title or conclusion is)
+- `RUAE.understanding` — Understanding
+- `RUAE.analysis` — Analysis
+- `RUAE.link` — Link
+- `RUAE.evaluation` — Evaluation
 
 ### SCOT — Scottish text
-- `SCOT.greig` — David Greig: Yellow Moon (drama)
-- `SCOT.spence` — Alan Spence: Sailmaker (drama)
-- `SCOT.di_mambro` — Ann Marie di Mambro: Tally's Blood (drama)
-- `SCOT.percy` — Ely Percy: Duck Feet (prose)
-- `SCOT.stories` — Short story collection (Scottish short stories anthology, including Helen McClory)
-- `SCOT.stevenson` — Robert Louis Stevenson: Dr Jekyll and Mr Hyde (prose; The Strange Case of Dr Jekyll and Mr Hyde)
-- `SCOT.donovan` — Anne Donovan: short stories (prose)
-- `SCOT.poems` — Poetry collection (Scottish poetry anthology, including The Twa Corbies)
-- `SCOT.duffy` — Carol Ann Duffy: poetry (poetry)
-- `SCOT.morgan` — Edwin Morgan: poetry (poetry)
-- `SCOT.maccaig` — Norman MacCaig: poetry (poetry)
-- `SCOT.kay` — Jackie Kay: poetry (poetry)
+- `SCOT.greig` — David Greig: Yellow Moon
+- `SCOT.spence` — Alan Spence: Sailmaker
+- `SCOT.di_mambro` — Ann Marie di Mambro: Tally's Blood
+- `SCOT.percy` — Ely Percy: Duck Feet
+- `SCOT.stories` — Short story collection
+- `SCOT.stevenson` — Robert Louis Stevenson: Dr Jekyll and Mr Hyde
+- `SCOT.donovan` — Anne Donovan: short stories
+- `SCOT.poems` — Poetry collection
+- `SCOT.duffy` — Carol Ann Duffy: poetry
+- `SCOT.morgan` — Edwin Morgan: poetry
+- `SCOT.maccaig` — Norman MacCaig: poetry
+- `SCOT.kay` — Jackie Kay: poetry
 
 ### ESSAY — Critical essay
-- `ESSAY.drama` — Drama (critical essay on a studied drama text)
-- `ESSAY.prose` — Prose (critical essay on a studied prose text)
-- `ESSAY.poetry` — Poetry (critical essay on studied poetry)
-- `ESSAY.film_tv` — Film and television drama (critical essay on a studied film or television drama)
-- `ESSAY.language` — Language (critical essay on a studied language text)
+- `ESSAY.drama` — Drama
+- `ESSAY.prose` — Prose
+- `ESSAY.poetry` — Poetry
+- `ESSAY.film_tv` — Film and television drama
+- `ESSAY.language` — Language
 
 ### OFF — Off the course
-- `OFF.munro` — Rona Munro: Bold Girls (drama; retired from the Scottish set text list after 2025)
-- `OFF.robertson` — James Robertson: The Testament of Gideon Mack (prose; retired from the Scottish set text list after 2025)
-- `OFF.jenkins` — Robin Jenkins: The Cone-Gatherers (prose; retired from the Scottish set text list after 2025)
-- `OFF.crichton_smith` — Iain Crichton Smith: short stories (prose; retired from the National 5 Scottish set text list after 2025)
-- `OFF.kidnapped` — Robert Louis Stevenson: Kidnapped (prose; retired from the National 5 Scottish set text list after 2018)
+- `OFF.munro` — Rona Munro: Bold Girls
+- `OFF.robertson` — James Robertson: The Testament of Gideon Mack
+- `OFF.jenkins` — Robin Jenkins: The Cone-Gatherers
+- `OFF.crichton_smith` — Iain Crichton Smith: short stories
+- `OFF.kidnapped` — Robert Louis Stevenson: Kidnapped

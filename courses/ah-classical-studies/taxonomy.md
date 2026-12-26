@@ -9,30 +9,30 @@ The units follow the paper's four sections, each with Part A (source questions) 
 Kinds in this course: Part B's 25-mark essays ("How valid …", "Discuss …", "To what extent …") take `judgement`. Part A's source questions take `source_analysis`, `usefulness` or `compare` according to what they ask of the source.
 
 ### HIST — History and historiography
-- `HIST.evidence` — Attitudes to evidence (Herodotus, Thucydides, Polybius, Livy, Tacitus: how they weigh and use sources)
-- `HIST.selection` — Selection and arrangement (selection and arrangement of material, including set speeches)
-- `HIST.myth` — Myth, legend and history (relationship of myth and legend to history)
-- `HIST.uses` — Uses of history (as a moral example, as a political argument; purpose and value of studying history)
-- `HIST.bias` — Historical bias and causation (bias, causation and their consequences)
+- `HIST.evidence` — Attitudes to evidence
+- `HIST.selection` — Selection and arrangement
+- `HIST.myth` — Myth, legend and history
+- `HIST.uses` — Uses of history
+- `HIST.bias` — Historical bias and causation
 
 ### INDIV — Individual and community
-- `INDIV.organisation` — Community and the individual (organisation of the community and the place of the individual within it)
-- `INDIV.power` — The weak and the powerful (relationship between the weak and the powerful)
-- `INDIV.obligations` — Moral obligations in society (justice, conduct in war, duty)
-- `INDIV.necessity` — Need for social organisation (why social organisation is necessary)
+- `INDIV.organisation` — Community and the individual
+- `INDIV.power` — The weak and the powerful
+- `INDIV.obligations` — Moral obligations in society
+- `INDIV.necessity` — Need for social organisation
 
 ### HEROES — Heroes and heroism
 - `HEROES.morality` — Morality and the hero
-- `HEROES.changing` — Changing nature of heroism (how heroism changes across texts and periods)
+- `HEROES.changing` — Changing nature of heroism
 - `HEROES.views` — Greek and Roman views of heroism
 - `HEROES.model` — The hero as role model
-- `HEROES.women` — The hero and women (women's roles and suffering in heroic texts)
+- `HEROES.women` — The hero and women
 - `HEROES.anti` — Heroes and anti-heroes
 
 ### COMEDY — Comedy, satire and society
-- `COMEDY.conventions` — Conventions of comedy and satire (literary and dramatic conventions)
+- `COMEDY.conventions` — Conventions of comedy and satire
 - `COMEDY.politics` — Politics and war
-- `COMEDY.ambition` — Ambition and corruption (social and political ambition and corruption of relationships)
+- `COMEDY.ambition` — Ambition and corruption
 - `COMEDY.luxury` — Plain living versus luxury
-- `COMEDY.sexes` — Relations between the sexes (relationships and changing values between the sexes)
-- `COMEDY.peace` — Quest for peace of mind (philosophical and social quest for peace of mind)
+- `COMEDY.sexes` — Relations between the sexes
+- `COMEDY.peace` — Quest for peace of mind

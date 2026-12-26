@@ -31,34 +31,34 @@ calculators allowed) were set for a course of the same content; their questions 
 papers (2005–2015, Section A) are also in the bank and shown with the modern Statistical Formulae and Tables booklet.
 
 ### DATA — Data analysis and modelling
-- `DATA.eda` — Exploratory data analysis (Exploratory data analysis of univariate data (tables, dot plots, stem-and-leaf diagrams, box plots, data types and methods of collection, outliers and what to do about them))
-- `DATA.probability` — Probability (Theoretical and experimental probability (set notation, the addition and multiplication laws, events not mutually exclusive, simulation))
-- `DATA.conditional` — Conditional probability (simple conditional probabilities, Bayes' theorem)
-- `DATA.random_variables` — Discrete random variables (a probability distribution constructed, its mean and standard deviation, simulation)
-- `DATA.expectation` — Expectation and variance (The laws of expectation and variance (E(aX + b), E(X ± Y), V(aX + b), V(X ± Y) for independent variables, SD(aX + bY)))
-- `DATA.discrete` — Discrete distributions (uniform, binomial and Poisson probabilities, their means and variances, simulation)
-- `DATA.continuous` — Continuous distributions (rectangular probabilities, normal probabilities, the sum or difference of two independent normal variables)
-- `DATA.normal_approx` — Normal approximations (The normal approximation to a binomial or Poisson distribution (its conditions and parameters, the continuity correction))
+- `DATA.eda` — Exploratory data analysis
+- `DATA.probability` — Probability
+- `DATA.conditional` — Conditional probability
+- `DATA.random_variables` — Discrete random variables
+- `DATA.expectation` — Expectation and variance
+- `DATA.discrete` — Discrete distributions
+- `DATA.continuous` — Continuous distributions
+- `DATA.normal_approx` — Normal approximations
 
 ### INF — Statistical inference
-- `INF.sampling` — Random sampling methods (a simple random sample; systematic, stratified, cluster; quota and convenience sampling and bias)
-- `INF.sampling_distribution` — Sampling distributions (The distribution of sample means and proportions (normal populations, the central limit theorem, standard errors, the sample mean and variance as estimates))
-- `INF.confidence` — Confidence intervals (a z-interval, the need for Student's t, the approximate interval for a proportion, a required sample size)
-- `INF.control_charts` — Control charts (Shewhart charts for a mean or a proportion, the Western Electric rules, common and special causes, parameters estimated from a sample)
-- `INF.regression` — Fitting a linear model (a scatter plot judged, the least squares lines of y on x and x on y, the difference between them)
-- `INF.correlation` — Linear association (the product moment correlation coefficient, the coefficient of determination, fitted values and residuals, residual plots, transformations)
-- `INF.prediction` — Estimating with bivariate data (reliability, interpolation and extrapolation, a prediction interval, a confidence interval for a mean response)
+- `INF.sampling` — Random sampling methods
+- `INF.sampling_distribution` — Sampling distributions
+- `INF.confidence` — Confidence intervals
+- `INF.control_charts` — Control charts
+- `INF.regression` — Fitting a linear model
+- `INF.correlation` — Linear association
+- `INF.prediction` — Estimating with bivariate data
 
 ### TEST — Hypothesis testing
-- `TEST.one_sample` — One-sample tests (One-sample tests for a mean or a proportion (z-tests, a t-test, the choice and its assumptions))
-- `TEST.two_sample` — Two-sample tests (a paired t-test, z- and t-tests for two means, a z-test for two proportions, the choice and its assumptions)
-- `TEST.nonparametric` — Tests for medians (the Wilcoxon signed-rank test, the Mann-Whitney test, a normal approximation, the choice and its assumptions)
-- `TEST.chi_squared` — Chi-squared tests (goodness of fit to a discrete distribution, association in a contingency table, small expected frequencies)
-- `TEST.bivariate` — Tests on bivariate data (the slope being zero, the population correlation coefficient being zero, their assumptions)
+- `TEST.one_sample` — One-sample tests
+- `TEST.two_sample` — Two-sample tests
+- `TEST.nonparametric` — Tests for medians
+- `TEST.chi_squared` — Chi-squared tests
+- `TEST.bivariate` — Tests on bivariate data
 
 ### SKILLS — Skills
 Cross-cutting: tested beside a content topic.
-- `SKILLS.critique` — Critiquing a study or a method (flaws in a report's design, data or conclusions; whether an assumption holds; what should be done instead)
+- `SKILLS.critique` — Critiquing a study or a method
 
 ### OFF — Old course topics
 Not on the current course: content older papers had that the current course or the modern Statistical Formulae and

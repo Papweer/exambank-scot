@@ -12,13 +12,13 @@ chosen stimulus (`DEVISING`). A part's topic is the area of the specification it
 across two takes the one with most of them. The course has no skills codes, so a part's skills are always empty.
 
 ### EVALUATION — Evaluation of self and others
-- `EVALUATION.performance` — Performance and audience (target audience, audience reaction, genre, themes, mood and atmosphere)
-- `EVALUATION.rehearsal` — Rehearsal process (rehearsal activities and preparation for performance)
-- `EVALUATION.concepts` — Evaluating concepts (effectiveness of own or another student's acting/performance or design/production concepts)
+- `EVALUATION.performance` — Performance and audience
+- `EVALUATION.rehearsal` — Rehearsal process
+- `EVALUATION.concepts` — Evaluating concepts
 
 ### DEVISING — Creating a drama from a stimulus
-- `DEVISING.response` — Responding to stimuli (developing initial ideas, purpose, genre, themes, issues, mood and atmosphere, target audience)
-- `DEVISING.form` — Form, structure and conventions (form, structure, conventions, staging, settings and styles)
-- `DEVISING.characterisation` — Characterisation (relationships, status, motivation, rehearsal and characterisation techniques)
-- `DEVISING.concepts` — Performance and design concepts (acting concepts and production roles: set, costume, make-up and hair, props, lighting, sound)
-- `DEVISING.audience` — Audience impact (applying concepts for impact and audience reaction)
+- `DEVISING.response` — Responding to stimuli
+- `DEVISING.form` — Form, structure and conventions
+- `DEVISING.characterisation` — Characterisation
+- `DEVISING.concepts` — Performance and design concepts
+- `DEVISING.audience` — Audience impact

@@ -45,40 +45,40 @@ course. The old AH papers (2007–2015: one paper, 100 marks, calculators allowe
 arrangements (units Mathematics 1, 2 and 3 (AH)), whose content, as those papers test it, is all in these topics.
 
 ### CALC — Calculus
-- `CALC.differentiation` — Differentiation (exponential and logarithmic functions; the chain rule for up to three functions, the product and quotient rules and their combinations; tan x, cot x, sec x and cosec x: their definitions, their derivatives used and derived; the inverse trigonometric functions sin⁻¹, cos⁻¹ and tan⁻¹ of a function; dx/dy = 1/(dy/dx); second and higher derivatives of a function given explicitly; a derivative's value at a point, its simplification; showing that a function satisfies a given differential equation)
-- `CALC.implicit` — Implicit and logarithmic differentiation (dy/dx and d²y/dx² for a relation defined implicitly, the gradient or the equation of a tangent at a point, a curve's stationary points and where its tangent is vertical; logarithmic differentiation of extended products and quotients and of functions with the variable in an index, such as xˣ or x^(sin x), directed or not)
-- `CALC.parametric` — Parametric differentiation (dy/dx and d²y/dx² for a curve defined parametrically, tangents and normals, the curve's stationary points; motion in a plane: velocity components and the instantaneous speed √((dx/dt)² + (dy/dt)²); y in terms of t found from a given dy/dx and x(t))
-- `CALC.diff_applications` — Applications of differentiation (related rates with the relationship given or set up from the shape: spheres and balloons, cones, cylinders and tanks filling or leaking, ladders, rods, a rhombus, a spotlight's beam; rectilinear motion: velocity and acceleration from displacement, a = v dv/dx; optimisation in a context: the greatest or least value of a modelled quantity on its interval, the end points included; a rate of change in context)
-- `CALC.standard_integrals` — Integration by standard results (the formulae list's integrals of sec²(ax), 1/√(a² − x²), 1/(a² + x²), 1/x and eᵃˣ, with linear substitutions and coefficients taken out; ∫f′(x)/f(x) dx and ∫g(f(x))f′(x) dx by recognition; rational functions, proper or improper, integrated through partial fractions; tan²x through sec²x − 1; definite integrals and exact values)
-- `CALC.substitution` — Integration by substitution (a given or an evident substitution, for indefinite and definite integrals: dx replaced, the limits changed, the answer in the original variable; trigonometric substitutions such as x = a sin θ, x = tan θ, u = tan x)
-- `CALC.by_parts` — Integration by parts (one or more applications; ln x and inverse trigonometric functions integrated as 1 × f(x); cyclic integration such as ∫eˣ sin x dx; a recurrence or reduction formula the question leads to; integration by parts with a function the question leaves unnamed)
-- `CALC.int_applications` — Applications of integration (the area between a curve and an axis or between two curves, integration with respect to y, an area from symmetry; volumes of revolution about the x-axis or the y-axis; a limit of integration found from a given area or volume; displacement from velocity; integration in a context)
-- `CALC.separable` — Separable differential equations (First-order separable differential equations (dy/dx = g(x)h(y): general and particular solutions, y expressed in terms of x; growth and decay, Newton's law of cooling, logistic population models through partial fractions, Torricelli's law, circuits; a constant found from data; the time for a value, a long-term value))
-- `CALC.integrating_factor` — First-order linear equations (First-order linear differential equations (dy/dx + P(x)y = f(x) by an integrating factor: rearranged into standard form, general and particular solutions; mixing tanks, circuits, motion with resistance; the limit the solution approaches))
-- `CALC.second_order` — Second-order linear equations (Second-order linear differential equations (a d²y/dx² + b dy/dx + cy = f(x) with constant coefficients: the auxiliary equation with real and distinct, equal or complex roots, the complementary function, a particular integral for a polynomial, exponential or trigonometric f(x), general and particular solutions from two initial conditions))
+- `CALC.differentiation` — Differentiation
+- `CALC.implicit` — Implicit and logarithmic differentiation
+- `CALC.parametric` — Parametric differentiation
+- `CALC.diff_applications` — Applications of differentiation
+- `CALC.standard_integrals` — Integration by standard results
+- `CALC.substitution` — Integration by substitution
+- `CALC.by_parts` — Integration by parts
+- `CALC.int_applications` — Applications of integration
+- `CALC.separable` — Separable differential equations
+- `CALC.integrating_factor` — First-order linear equations
+- `CALC.second_order` — Second-order linear equations
 
 ### ALG — Algebra, proof and number theory
-- `ALG.partial_fractions` — Partial fractions (a proper rational function with a denominator of degree at most three: distinct linear factors, a repeated linear factor, an irreducible quadratic factor; an improper one reduced first by algebraic long division or otherwise; an improper fraction written as a polynomial and a proper fraction; the decomposition on its own)
-- `ALG.functions` — Functions and graphs (vertical and non-vertical asymptotes of rational functions, the latter by division; stationary points and their nature, points of inflection and the change of concavity they need, greatest and least values on a closed interval; domain and range, continuity; odd, even or neither, shown algebraically or read from a graph; sketching a graph from its features; the graphs of related functions: modulus, inverse, the derivative, translations and reflections, a graph completed from its symmetry; the number of solutions of f(x) = k read from a graph)
-- `ALG.binomial` — The binomial theorem (expanding (axᵖ + byᵠ)ⁿ and simplifying; the general term, a particular term, a coefficient, the term independent of x, an unknown constant from a given coefficient; binomial coefficients ⁿCᵣ and identities between them; an expansion used for an approximation; a complex number's power expanded in Cartesian form)
-- `ALG.sequences` — Sequences and series (Arithmetic and geometric sequences and series (the nth term, the sum to n terms, the first term and the common difference or ratio from two terms; terms in a variable shown to form an arithmetic or geometric sequence; the sum to infinity and the condition for it, |r| < 1, a series in x and the values of x for which it converges; the least n for a sum to pass a value; the effect of scaling a sequence))
-- `ALG.summation` — Summation formulae (Σr, Σr² and Σr³ and their combinations, such as Σ(ar + b) or Σr(r + 1), an expression found and factorised; sums between other limits as a difference of two sums, a limit in terms of a variable; sigma notation)
-- `ALG.maclaurin` — Maclaurin expansions (a power series to a stated number of terms from the derivatives at zero; the standard series of eˣ, sin x, cos x and ln(1 ± x); expansions combined by substitution, product, squaring or composition; an expansion from a given derivative and a first term)
-- `ALG.proof` — Methods of proof (a conjecture disproved by a counterexample, with its conclusion; the symbols ∃ and ∀, the negation of a statement; direct proof about integers: odd, even and consecutive integers in general form with their source set, divisibility, a statement decided true or false and proved; proof by contradiction, such as an irrationality; the contrapositive stated and used to prove; an algebraic or trigonometric identity, or a property of odd and even functions, proved on its own)
-- `ALG.induction` — Proof by induction (sums, divisibility, inequalities, powers of a matrix, a formula for a derivative, de Moivre's theorem: the base case, the inductive hypothesis, the inductive step and the conclusion)
-- `ALG.number_theory` — Number theory (Euclid's algorithm for the greatest common divisor of two positive integers, the divisor as a linear combination of the two and a multiple of it, ax + by = c; integers written in bases other than ten; the fundamental theorem of arithmetic)
+- `ALG.partial_fractions` — Partial fractions
+- `ALG.functions` — Functions and graphs
+- `ALG.binomial` — The binomial theorem
+- `ALG.sequences` — Sequences and series
+- `ALG.summation` — Summation formulae
+- `ALG.maclaurin` — Maclaurin expansions
+- `ALG.proof` — Methods of proof
+- `ALG.induction` — Proof by induction
+- `ALG.number_theory` — Number theory
 
 ### MVC — Matrices, vectors and complex numbers
-- `MVC.gaussian` — Systems of linear equations (Gaussian elimination on a 3 × 3 augmented matrix to upper triangular form: a unique solution, no solution (inconsistency) or infinitely many (redundancy), the value of a parameter for each and the solution for a value of it; the point where three planes meet, or the condition for them to meet in a line, found by elimination; ill-conditioning: the solutions of related systems compared)
-- `MVC.matrices` — Matrix algebra (sums, scalar multiples and products of matrices up to order three, conformability, equality; the transpose and its properties, the identity, orthogonal matrices; the determinant of a 2 × 2 or 3 × 3 matrix, singular matrices and the values that make one singular, det(AB) = det A det B; the inverse of a 2 × 2 or 3 × 3 matrix and whether it exists; matrix equations such as AM = B; powers and the inverse of a matrix from a relation such as A² = pA + qI)
-- `MVC.transformations` — Transformation matrices (2 × 2 matrices for rotations about the origin, reflections in the axes and in y = ±x, and dilatations; combinations, multiplied in the right order; the transformation a matrix represents, or why it is not a rotation; powers of a rotation)
-- `MVC.vector_product` — The vector product (a × b in three dimensions in component form, its magnitude; the scalar triple product a·(b × c) and its geometric meaning)
-- `MVC.lines` — Lines in three dimensions (a line's equations in vector, parametric or symmetric form from suitable information; the angle between two lines; whether two lines intersect, and where; a line perpendicular to two others, the distance between skew lines when the question leads)
-- `MVC.planes` — Planes (a plane's equation in vector, parametric or Cartesian form, its normal from a vector product; the point where a line meets a plane, or that it does not; the line of intersection of two planes, verified or found; how three planes meet; the angle between a line and a plane or between two planes; parallel planes and the distance between them)
-- `MVC.complex_algebra` — Complex numbers in Cartesian form (addition, subtraction, multiplication and division by the conjugate; the conjugate, equality, real and imaginary parts; square roots; equations in z, z̄ and |z| solved by equating real and imaginary parts; the roots of a cubic or quartic with real coefficients when one complex root is given: the conjugate root, the quadratic factor and the division)
-- `MVC.complex_polar` — The Argand diagram and polar form (complex numbers plotted, roots plotted; modulus and argument, the principal argument; Cartesian form to polar form and back, a number read from a diagram)
-- `MVC.de_moivre` — De Moivre's theorem (powers with integer and fractional indices; the nth roots of a complex number, roots of unity, their sum; multiple-angle formulae: cos nθ and sin nθ in powers of cos θ and sin θ through the binomial expansion of (cos θ + i sin θ)ⁿ, and powers of cos θ and sin θ in multiple angles through z + 1/z)
-- `MVC.loci` — Loci in the complex plane (the circle or straight line an equation such as |z − a| = r or |z − a| = |z − b| represents, a region an inequality gives, sketched or described)
+- `MVC.gaussian` — Systems of linear equations
+- `MVC.matrices` — Matrix algebra
+- `MVC.transformations` — Transformation matrices
+- `MVC.vector_product` — The vector product
+- `MVC.lines` — Lines in three dimensions
+- `MVC.planes` — Planes
+- `MVC.complex_algebra` — Complex numbers in Cartesian form
+- `MVC.complex_polar` — The Argand diagram and polar form
+- `MVC.de_moivre` — De Moivre's theorem
+- `MVC.loci` — Loci in the complex plane
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the formulae of the formulae list printed on pages 2 and 3 of every paper since 2016 (the 2024–2026 list; the

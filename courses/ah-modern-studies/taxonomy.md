@@ -14,20 +14,20 @@ marks reach across two takes the one with most of them. The course has no skills
 empty.
 
 ### POLITICS — Political issues
-- `POLITICS.power` — Power and influence (influences on the political process, interest groups, media, political parties, electoral systems and theories of voting behaviour)
-- `POLITICS.ideology` — Political ideology (Liberalism, Conservatism, Socialism, Nationalism; contemporary relevance to parties and political issues)
-- `POLITICS.structures` — Political structures (constitutions and political systems; relationships between branches and levels of government)
+- `POLITICS.power` — Power and influence
+- `POLITICS.ideology` — Political ideology
+- `POLITICS.structures` — Political structures
 
 ### LAW — Law and order
-- `LAW.justice` — Understanding the criminal justice system (judicial frameworks; human rights, civil liberties and criminal justice issues)
-- `LAW.behaviour` — Understanding criminal behaviour (definitions, measurements, perceptions; physiological, psychological and sociological theories; social and economic impact)
-- `LAW.responses` — Responses by society to crime (theories of punishment; preventative responses; custodial and non-custodial sentences)
+- `LAW.justice` — Understanding the criminal justice system
+- `LAW.behaviour` — Understanding criminal behaviour
+- `LAW.responses` — Responses by society to crime
 
 ### INEQUALITY — Social inequality
-- `INEQUALITY.understanding` — Understanding social inequality (definitions, measurements, perceptions; social stratification; individualism, functionalism, structuralism, conflict theory)
-- `INEQUALITY.impact` — Impact of social inequality (individual level, local level, national level)
-- `INEQUALITY.responses` — Responses to social inequality (individualism and collectivism; government responses; NGO responses)
+- `INEQUALITY.understanding` — Understanding social inequality
+- `INEQUALITY.impact` — Impact of social inequality
+- `INEQUALITY.responses` — Responses to social inequality
 
 ### RESEARCH — Social science research methods and issues
-- `RESEARCH.methods` — Research methodology (official statistics, surveys, interviews, focus groups, observation, case studies, longitudinal studies)
+- `RESEARCH.methods` — Research methodology
 - `RESEARCH.sources` — Source evaluation (evaluating trustworthiness of data, reports, documents, surveys, interviews, focus groups, observation, media, virtual outputs, case studies)

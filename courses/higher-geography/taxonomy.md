@@ -45,33 +45,33 @@ Development and Health `GLO.development`. Its Industrial Geography, its Rural Ge
 European Regional Inequalities are no longer on the course (`OFF`).
 
 ### PHY — Physical environments
-- `PHY.atmosphere` — Atmosphere (the global heat budget; redistribution of energy by atmospheric and oceanic circulation; the Intertropical Convergence Zone: its cause, characteristics and impact)
-- `PHY.hydrosphere` — Hydrosphere (the formation of V-shaped valleys, waterfalls, meanders and oxbow lakes; the hydrological cycle within a drainage basin; hydrographs interpreted)
-- `PHY.lithosphere` — Lithosphere (the formation of erosional and depositional features in glaciated landscapes and in coastal landscapes)
-- `PHY.biosphere` — Biosphere (the properties and formation of podzol, brown earth and gley soils)
+- `PHY.atmosphere` — Atmosphere
+- `PHY.hydrosphere` — Hydrosphere
+- `PHY.lithosphere` — Lithosphere
+- `PHY.biosphere` — Biosphere
 
 ### HUM — Human environments
-- `HUM.population` — Population (methods and problems of data collection, the census; the consequences of population structure; the causes and impacts of forced or voluntary migration)
-- `HUM.rural` — Rural (the impact and management of rural land degradation in a rainforest or a semi-arid area; rural land-use conflicts and their management in a glaciated or coastal landscape)
-- `HUM.urban` — Urban (the need to manage recent urban change, housing and transport, in a developed and in a developing world city; the strategies employed and their impact)
+- `HUM.population` — Population
+- `HUM.rural` — Rural
+- `HUM.urban` — Urban
 
 ### GLO — Global issues
-- `GLO.river_basin` — River basin management (a river basin's physical characteristics; the need for water management; the selection and development of sites; the consequences of water control projects)
-- `GLO.development` — Development and health (the validity of development indicators; differences in development between developing countries; a water-related disease: causes, impact, management; primary healthcare strategies)
-- `GLO.climate` — Global climate change (physical and human causes; local and global effects; management strategies and their limitations)
-- `GLO.energy` — Energy (the global distribution of energy resources; changing demand in developed and developing countries; renewable and non-renewable approaches, their effectiveness and suitability)
+- `GLO.river_basin` — River basin management
+- `GLO.development` — Development and health
+- `GLO.climate` — Global climate change
+- `GLO.energy` — Energy
 
 ### SKILLS — Geographical skills
 - `SKILLS.map` — Map and fieldwork skills (Map skills: Ordnance Survey maps with photographs, field sketches and cross sections: interpretation and analysis; a site, a route or a development judged from the map and the other sources; Research and fieldwork: gathering, processing, interpreting and evaluating: techniques and their reliability)
-- `SKILLS.data` — Graphs and tables (statistical, graphical and tabular information read, analysed and its limitations)
+- `SKILLS.data` — Graphs and tables
 
 ### OFF — Old course topics
-- `OFF.trade` — Trade, aid and geopolitics (the first CfE Higher's global issue, 2015-2018: world trade patterns, aid and geopolitics)
-- `OFF.industry` — Industrial geography (the old Higher's, 2008-2015: an industrial area's location factors, its decline and regeneration, the changing industrial landscape)
-- `OFF.farming` — Farming systems (the old Higher's rural geography, 2008-2015: shifting cultivation, intensive peasant farming, commercial arable and extensive farming, their changes and impact)
-- `OFF.european` — European regional inequalities (the old Higher's Paper 2 issue, 2008-2015: core and periphery, the causes of regional disparities, EU and national policies to reduce them)
-- `OFF.limestone` — Upland limestone landscapes (the old Higher's Lithosphere, 2008-2015: Carboniferous limestone surface and underground features, their formation)
-- `OFF.succession` — Vegetation succession (the old Higher's Biosphere, 2008-2015: sand dune succession, climax vegetation)
+- `OFF.trade` — Trade, aid and geopolitics
+- `OFF.industry` — Industrial geography
+- `OFF.farming` — Farming systems
+- `OFF.european` — European regional inequalities
+- `OFF.limestone` — Upland limestone landscapes
+- `OFF.succession` — Vegetation succession
 
 ## Challenging — in Higher Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was:

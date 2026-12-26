@@ -11,25 +11,25 @@ whose marks reach across two taking the one with most of them. The course has no
 empty.
 
 ### HEALTH — Food for health
-- `HEALTH.nutrients` — Nutrients and health (The functions of nutrients and their impact on health: protein, fat, carbohydrate, vitamin A, vitamin B complex, vitamin C, vitamin D, vitamin E, folic acid, calcium, phosphorus, iron, sodium)
-- `HEALTH.interrelations` — Nutrient inter-relationships (The inter-relationships of nutrients and their impact on health: vitamins A, C and E; vitamin C and iron; calcium, phosphorus and vitamin D)
-- `HEALTH.other` — Water, fibre and energy (The functions and effects on health of water, dietary fibre and energy)
-- `HEALTH.needs` — Dietary needs (Dietary needs of babies and toddlers, children, teenagers, adults, the elderly, lacto-ovo vegetarians and vegans, females during pregnancy and lactation)
-- `HEALTH.advice` — Dietary advice (Specific current dietary advice and the effect on health of following it; the benefits of a balanced and varied diet)
-- `HEALTH.diseases` — Diet-related diseases (The effects on health of diet-related diseases or conditions: obesity, dental caries, coronary heart disease, bowel disease, anaemia, high blood pressure, stroke, osteoporosis, type 2 diabetes)
+- `HEALTH.nutrients` — Nutrients and health
+- `HEALTH.interrelations` — Nutrient inter-relationships
+- `HEALTH.other` — Water, fibre and energy
+- `HEALTH.needs` — Dietary needs
+- `HEALTH.advice` — Dietary advice
+- `HEALTH.diseases` — Diet-related diseases
 
 ### PRODUCT — Food product development
-- `PRODUCT.contamination` — Food contamination (Food contamination sources and conditions for bacterial growth, applied to food production)
-- `PRODUCT.stages` — Product development stages (The food product development process in detail: concept generation, concept screening, prototype production, product testing, first production run, marketing plan, product launch)
-- `PRODUCT.properties` — Functional properties of ingredients (Functional properties of ingredients and their impact on product development: aeration, binding, caramelisation, coagulation, dextrinisation, emulsification, gelatinisation, shortening, sweetener)
-- `PRODUCT.research` — Research techniques (Techniques to research health or consumer issues: questionnaire, survey, interview, sensory testing, literary or internet search, nutritional analysis, cost analysis)
+- `PRODUCT.contamination` — Food contamination
+- `PRODUCT.stages` — Product development stages
+- `PRODUCT.properties` — Functional properties of ingredients
+- `PRODUCT.research` — Research techniques
 
 ### CONSUMER — Contemporary food issues
-- `CONSUMER.choice` — Consumers' food choice (Factors affecting consumers' choice of foods: budget, lifestyle, advertising and the media, nutritional knowledge, health and allergies)
-- `CONSUMER.ethical` — Environmental and ethical issues (food miles, organic produce, sustainability, seasonality, Fair Trade, recycling and packaging, genetically modified food)
-- `CONSUMER.technology` — Technological developments (Technological developments in food production: food additives, functional foods, cook-chill products, modified atmosphere packed products, Ultra Heat Treated products, alternative proteins)
-- `CONSUMER.organisations` — Consumer protection (Organisations protecting consumers: Environmental Health, Trading Standards, Food Standards Scotland, Consumers' Association, Citizens Advice, Advertising Standards Authority)
-- `CONSUMER.labelling` — Food labelling (Food labelling and how it helps consumers)
+- `CONSUMER.choice` — Consumers' food choice
+- `CONSUMER.ethical` — Environmental and ethical issues
+- `CONSUMER.technology` — Technological developments
+- `CONSUMER.organisations` — Consumer protection
+- `CONSUMER.labelling` — Food labelling
 
 ## Challenging — in Higher Health and Food Technology
 Most candidates manage: explaining how a stated need or a nutrient affects health in general terms, the results of sensory

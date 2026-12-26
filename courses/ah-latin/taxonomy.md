@@ -16,10 +16,10 @@ question covering the wider prescribed text) — never `translation` or `writing
 `translation`.
 
 ### LETTERS — Letters and letter-writing
-- `LETTERS.letters` — Letters and letter-writing (Paper 1 literary appreciation)
+- `LETTERS.letters` — Letters and letter-writing
 
 ### LOVE — Ovid and Latin love-poetry
-- `LOVE.love` — Ovid and Latin love-poetry (Paper 1 literary appreciation)
+- `LOVE.love` — Ovid and Latin love-poetry
 
 ### TRANS — Translating
-- `TRANS.translating` — Translating (Paper 2 unseen Latin translation)
+- `TRANS.translating` — Translating

@@ -14,48 +14,48 @@ marks to 2018, 110 from 2019, the same content. A program may be printed twice, 
 answering in either.
 
 ### SYS — The systems approach
-- `SYS.diagrams` — System diagrams (System, sub-system and control diagrams (complex systems, the sub-systems of a control system and their functions))
-- `SYS.control` — Feedback and control (negative feedback, closed-loop, two-state and proportional control, error detection in a closed-loop system)
+- `SYS.diagrams` — System diagrams
+- `SYS.control` — Feedback and control
 
 ### ENERGY — Energy and efficiency
-- `ENERGY.forms` — Forms of energy (Forms of energy and their calculations (work done, kinetic, potential, electrical and heat energy, power))
-- `ENERGY.efficiency` — Efficiency and energy audits (inputs, outputs and losses, overall efficiency of a system of stages)
+- `ENERGY.forms` — Forms of energy
+- `ENERGY.efficiency` — Efficiency and energy audits
 
 ### ROLE — Engineering roles and impacts
-- `ROLE.disciplines` — Engineering roles and skills (the professional engineer within a project, communication and team working, the specialist skills and knowledge of each discipline)
-- `ROLE.impacts` — Impacts of engineering (social, economic and environmental impacts, sustainability of engineering solutions, emerging technologies and their impact)
+- `ROLE.disciplines` — Engineering roles and skills
+- `ROLE.impacts` — Impacts of engineering
 
 ### ANALOGUE — Analogue electronic control systems
-- `ANALOGUE.circuits` — Circuits (Ohm's law, resistors, Kirchhoff's laws, electrical power)
-- `ANALOGUE.divider` — Voltage dividers and sensors (variable resistors, light and temperature sensors, strain gauges in voltage dividers, transducer characteristics, designing a divider to a specification)
-- `ANALOGUE.bjt` — Bipolar junction transistors (function and purpose, a BJT as a current amplifier, current gain)
-- `ANALOGUE.mosfet` — MOSFETs (function and purpose, a voltage-operated switch, threshold voltage, transconductance, comparing a MOSFET and a BJT)
-- `ANALOGUE.opamps` — Operational amplifiers (inverting, non-inverting, comparator, difference and summing amplifiers, voltage followers, gain, saturation and clipping)
+- `ANALOGUE.circuits` — Circuits
+- `ANALOGUE.divider` — Voltage dividers and sensors
+- `ANALOGUE.bjt` — Bipolar junction transistors
+- `ANALOGUE.mosfet` — MOSFETs
+- `ANALOGUE.opamps` — Operational amplifiers
 
 ### DIGITAL — Digital electronic control systems
-- `DIGITAL.logic` — Logic (AND, OR, NOT, NAND, NOR and EOR functions and combinations with up to four inputs, NAND equivalents, truth tables, logic diagrams and Boolean expressions from a specification)
-- `DIGITAL.programs` — Programmable control (flowcharts and high-level programs: inputs and outputs, loops, time delays, decisions by logic and arithmetic, analogue inputs)
-- `DIGITAL.pwm` — Pulse-width modulation (controlling a motor, duty cycle)
+- `DIGITAL.logic` — Logic
+- `DIGITAL.programs` — Programmable control
+- `DIGITAL.pwm` — Pulse-width modulation
 
 ### DRIVE — Drive systems
-- `DRIVE.systems` — Drive systems (Selecting and calculating drive systems (simple and compound gear trains, belt and chain drives, rack and pinion, worm and wheel, worm and nut, their diagrams))
-- `DRIVE.components` — Drive components (Couplings, bearings, brakes and clutches (purpose of rigid and flexible couplings, radial and thrust bearings, friction in brakes and clutches))
-- `DRIVE.torque` — Torque and power (torque, power in a drive system)
+- `DRIVE.systems` — Drive systems
+- `DRIVE.components` — Drive components
+- `DRIVE.torque` — Torque and power
 
 ### PNEU — Pneumatics
-- `PNEU.circuits` — Sequential control circuits (up to three cylinders, how a circuit operates, its faults)
-- `PNEU.electro` — Electro-pneumatic control (solenoid valves and their control)
+- `PNEU.circuits` — Sequential control circuits
+- `PNEU.electro` — Electro-pneumatic control
 - `PNEU.force` — Force, pressure and area
 
 ### STRUCT — Structures and forces
-- `STRUCT.equilibrium` — Equilibrium of forces (concurrent and non-concurrent forces in two dimensions, resolving, triangle or polygon of forces, resultant and equilibrant)
-- `STRUCT.beams` — Reaction forces (simply supported beams or structures, loads not exclusively horizontal or vertical, hinge and roller supports, uniformly distributed loads)
-- `STRUCT.frames` — Frames (nodal analysis: the size and nature of the forces in a frame's members, simultaneous equations)
+- `STRUCT.equilibrium` — Equilibrium of forces
+- `STRUCT.beams` — Reaction forces
+- `STRUCT.frames` — Frames
 
 ### MAT — Materials
-- `MAT.properties` — Properties of materials (brittleness, elasticity, ductility, plasticity, strength, malleability, stress–strain and load–extension graphs, selecting a material from the booklet's table)
-- `MAT.stress` — Stress, strain and Young's modulus (direct stress, strain, Young's modulus, strain gauges used to measure them)
-- `MAT.safety` — Factor of safety and strain energy (factor of safety, its choice, elastic strain energy)
+- `MAT.properties` — Properties of materials
+- `MAT.stress` — Stress, strain and Young's modulus
+- `MAT.safety` — Factor of safety and strain energy
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships of the Higher Engineering Science Data Booklet (plus a few for methods).

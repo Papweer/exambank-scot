@@ -100,64 +100,64 @@ Design and Development and Information System Design and Development: much of th
 databases, CSS, JavaScript, encryption, intelligent systems), the rest is off it (`OFF`).
 
 ### SDD — Software design and development
-- `SDD.methodologies` — Development methodologies (the iterative development process and agile methodologies described and compared: the client involved at the start and the end, or throughout with feedback on prototypes; teams of specialists working apart, or developers collaborating; detailed documentation, or little; progress against a plan, or in short sprints; predictive or adaptive; testing and evaluation as phases, or alongside coding; which suits a client or a project, and why)
-- `SDD.analysis` — Software analysis (Analysis (a problem's purpose, scope (the deliverables and any time limit), boundaries (its limits and the assumptions made: valid inputs and ranges, the number of items, what the program need not do) and functional requirements as inputs, processes and outputs, identified from a scenario; a process as a manipulation of the data, not an input or an output))
-- `SDD.design` — Design notations and data flow (top-level designs, refinements and the data flow IN and OUT of each step, arrays marked by brackets and single variables not, completed or written; designs in structure diagrams and pseudocode read, and why one misses a requirement; user-interface design with a wireframe; why the data flow helps the programmer: it gives each sub-program's parameters)
-- `SDD.data_structures` — Data types and structures (records defined with fields of suitable types: string, character, integer, real, Boolean; an array of records declared for a given number of items; parallel 1D arrays declared; fields read and set with dot notation, data assigned to a record; a record against parallel arrays; the data types and structures a problem needs; why a count of the items stored is used when an array is only partly filled)
-- `SDD.subprograms` — Sub-programs, parameters and scope (functions and procedures defined by their name, parameters and return value, and one chosen for a step; a function called with its actual parameters and its result assigned, and what a call does when it runs; formal and actual parameters picked out and matched, a mismatch in their number found and corrected; local and global variables, a variable's scope identified and explained from where it is declared; the benefits of local variables and parameter passing (memory used only while a sub-program runs, no clash between modules' variables, maintainability) and of modular code (reuse, modules tested and edited apart, errors easier to find, programmers working in parallel))
-- `SDD.predefined_functions` — Pre-defined functions (substrings: the first characters, those before or after a given character, a character at a variable or a random position; a character's ASCII code and a code's character, characters classified by their codes; a real number converted to an integer; modulus for a remainder or divisibility; with National 5's length and random; their parameters in the right order and the result assigned)
-- `SDD.file_handling` — File handling (sequential CSV and txt files opened or created, read into parallel arrays or an array of records, written to and closed; results or a count written to a named file)
-- `SDD.standard_algorithms` — Standard algorithms (Higher's linear search, find minimum and maximum (the value or its position) and count occurrences, and National 5's input validation, running total within a loop and traversing an array: on parallel 1D arrays or arrays of records, designed or coded, with conditions on one or more fields or a target the user enters, every match displayed or a flag and a single message when none is found; a count or a total and the average of the values that meet a condition)
-- `SDD.constructs` — Constructs and reading code (the National 5 constructs Higher code is built from: assignment, arithmetic and concatenation, simple and complex conditions with AND, OR, NOT and brackets, nested selection and ELSE IF, fixed and conditional loops and their terminating conditions; a line completed or corrected; what given code outputs or does, and why it gives a wrong result when the fault is in these constructs: a statement inside a loop that belongs outside it, an ELSE that always runs, a condition wrongly bracketed, the wrong array index)
-- `SDD.testing` — Testing and debugging (a comprehensive final test plan and its benefit: every functional requirement tested; test data and test tables; syntax, execution and logic errors identified and explained; dry runs; trace tables completed for the lines where variables change; breakpoints and watchpoints named, described, told apart, and the values they would show)
-- `SDD.evaluation` — Evaluation (a solution evaluated for fitness for purpose against its specification, efficient use of coding constructs (a conditional loop that stops when the item is found, loops and arrays rather than repeated code, parameters rather than global variables), usability, maintainability (readability, modularity) and robustness (coping with exceptional and incorrect data, an empty array or an index out of range, without crashing); a change that would make the given code more efficient or more robust, in its context)
+- `SDD.methodologies` — Development methodologies
+- `SDD.analysis` — Software analysis
+- `SDD.design` — Design notations and data flow
+- `SDD.data_structures` — Data types and structures
+- `SDD.subprograms` — Sub-programs, parameters and scope
+- `SDD.predefined_functions` — Pre-defined functions
+- `SDD.file_handling` — File handling
+- `SDD.standard_algorithms` — Standard algorithms
+- `SDD.constructs` — Constructs and reading code
+- `SDD.testing` — Testing and debugging
+- `SDD.evaluation` — Evaluation
 
 ### CS — Computer systems
-- `CS.twos_complement` — Two's complement (positive and negative integers converted between denary and two's complement binary, usually 8-bit; the range an n-bit representation holds, −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1; the largest value from the lowest, and the bits a number needs)
-- `CS.floating_point` — Floating-point representation (positive and negative real numbers as a sign bit, a mantissa and an exponent: the binary point moved to give a fraction, the exponent in two's complement, negative for small fractions, in the course's 16-bit mantissa with its sign bit and 8-bit exponent; the bits shared between them: more for the mantissa gives precision, more for the exponent range)
-- `CS.unicode` — Unicode and extended ASCII (Unicode's advantage over 8-bit extended ASCII: more bits for a character, so many more characters, other alphabets and symbols)
-- `CS.graphics` — Bit-mapped and vector graphics (their relative advantages and disadvantages: pixels edited one by one and realistic images, or objects and their attributes edited, moved and layered independently and scaled without pixelation; file size as an image or its number of objects grows; which of two scaled graphics is the vector, justified)
-- `CS.fetch_execute` — The fetch-execute cycle (the address set up on the address bus, the read line activated on the control bus, the instruction fetched from memory on the data bus into the instruction register, decoded and carried out; steps completed or described)
-- `CS.performance` — Factors affecting performance (the number of processors or cores, the width of the data bus, cache memory (frequently used data and instructions, cache hits, fewer fetches from slower main memory, a larger cache against a smaller one) and clock speed, each with how it improves performance)
-- `CS.environment` — Environmental impact (Environmental impact of intelligent systems (smart heating systems: learnt preferences, activity sensors, remote control; intelligent traffic control: cameras, sensors, signals and navigation keeping traffic moving; car management systems: start-stop systems, engine control units; how each cuts energy use, fuel and emissions))
-- `CS.misuse_act` — The Computer Misuse Act 1990 (its three offences: unauthorised access to computer material, unauthorised access with intent to commit a further offence, unauthorised modification of programs or data; the offences identified in a scenario and their implications for individuals and businesses)
-- `CS.cookies_dos` — Tracking cookies and denial of service (tracking cookies' risks: profiles of the sites a user visits, targeted advertising, privacy; DOS attacks: symptoms (slow performance, no access), effects on users and businesses, costs (lost revenue, labour to rectify the fault), types of fault (bandwidth consumption, resource starvation of the processor, memory or storage, DNS) and reasons (financial, political, personal))
-- `CS.encryption` — Encryption and certificates (Encryption, digital certificates and signatures (public keys encrypt and private keys decrypt; digital certificates: what they hold (the site or organisation, its public key, the issuing certificate authority and its signature, dates, a serial number) and that they prove a website's or a sender's identity; digital signatures authenticate the sender and show the document has not been altered; certificates and signatures told apart))
+- `CS.twos_complement` — Two's complement
+- `CS.floating_point` — Floating-point representation
+- `CS.unicode` — Unicode and extended ASCII
+- `CS.graphics` — Bit-mapped and vector graphics
+- `CS.fetch_execute` — The fetch-execute cycle
+- `CS.performance` — Factors affecting performance
+- `CS.environment` — Environmental impact
+- `CS.misuse_act` — The Computer Misuse Act 1990
+- `CS.cookies_dos` — Tracking cookies and denial of service
+- `CS.encryption` — Encryption and certificates
 
 ### DDD — Database design and development
-- `DDD.analysis` — Analysis and evaluation (end-user requirements as the tasks users expect to carry out; functional requirements as what the database must do to meet them, written as "a query to …" that searches, sorts, calculates or counts; a requirement the database cannot meet and what it would need; a solution's fitness for purpose and the accuracy of its output)
-- `DDD.er_diagrams` — Entity-relationship modelling (entity-relationship diagrams for three or more entities, with their names, attributes, relationship names and cardinality, one-to-one, one-to-many or many-to-many, drawn from tables and their foreign keys or from a description; a many-to-many relationship resolved by a link entity into two one-to-many; entity-occurrence diagrams drawn from sample data, and the cardinality they show)
-- `DDD.keys` — Keys and the data dictionary (primary, foreign and compound keys identified, defined and explained; why a compound key is or is not suitable: each combination must be unique and no part may be blank; why a record cannot be added, or an INSERT fails, because of its key; a data dictionary's entity and attribute names, keys, attribute types (text, number, date, time, Boolean), sizes and validation (presence check, restricted choice, field length, range))
-- `DDD.sql_select` — SQL queries without aggregates (SELECT from two to four linked tables joined by equi-joins in WHERE; criteria with comparisons, AND and OR, and LIKE with the wildcards % and _, dates matched by a pattern or a range; ORDER BY on one or two fields, ascending or descending; computed values with aliases; designed in the query design grid, written, completed, read for their output or corrected)
-- `DDD.sql_aggregates` — Aggregate functions and grouping (MIN, MAX, AVG, SUM and COUNT of a field or of a computed value, with aliases; GROUP BY on one or more fields, and why it is needed beside a non-aggregate field; ORDER BY on an aggregate; designed, written, read for their output or corrected: a missing GROUP BY, join or table, the wrong function or alias)
-- `DDD.query_results` — Using the result of a query (an aggregate cannot be used in WHERE, so a saved query's result, an average, a maximum or a minimum, is used in a second query's FROM and WHERE: the records above or below the average, those matching the highest; designed, written, completed or described as the solution; a subquery accepted for the same)
-- `DDD.sql_modify` — UPDATE, DELETE and INSERT (UPDATE that SETs one or more fields to a value or a calculation, a field increased by an amount or a percentage, WHERE with several conditions or a wildcard; DELETE FROM with a WHERE and a wildcard; INSERT INTO with its fields and values)
+- `DDD.analysis` — Analysis and evaluation
+- `DDD.er_diagrams` — Entity-relationship modelling
+- `DDD.keys` — Keys and the data dictionary
+- `DDD.sql_select` — SQL queries without aggregates
+- `DDD.sql_aggregates` — Aggregate functions and grouping
+- `DDD.query_results` — Using the result of a query
+- `DDD.sql_modify` — UPDATE, DELETE and INSERT
 
 ### WDD — Web design and development
-- `WDD.analysis` — Website analysis (Analysis (a website's end-user and functional requirements identified from a scenario: a functional requirement names the feature that delivers it, a form to create an account, an element to watch or upload videos, JavaScript to show a player's details))
-- `WDD.structure` — Website structure (multi-level navigational structures with a home page and two further levels, no more than four pages a level, the pages on the horizontal navigation bar shaded; drawn from a description, or checked against the requirements and against a page's navigation bar)
-- `WDD.wireframes` — Wireframes and prototyping (wireframes for a page or a form, taking account of end-user requirements and device type: the horizontal navigation bar, the relative horizontal and vertical positions of text and media and the media's file formats, form inputs with labels, suitable controls (radio buttons or a drop-down list for a fixed choice), validation shown and a submit button; why a wireframe is not an effective design; low-fidelity prototypes made from wireframes, and their benefits to the developer and the client)
-- `WDD.html` — HTML page structure (the page elements header, nav, main, section and footer, and div, identified on a page or written; the id attribute; the National 5 elements Higher pages use: head, title, body, headings, paragraphs, images, anchors and lists, and the link to an external stylesheet)
-- `WDD.forms` — HTML forms and validation (form elements: input of type text, number, radio and submit, textarea, select with its options, size and multiple; length (maxlength, minlength), presence (required) and range (min, max) validation; values pre-populated and a radio button checked; a drop-down list against radio buttons)
-- `WDD.css_selectors` — CSS rules and selectors (inline, internal and external CSS, and why an external stylesheet is efficient; grouping selectors to remove repetition; descendant selectors and the elements they style; class and id selectors; which of two rules applies to an element; a rule's effect on given HTML, element by element; the text and colour properties carried from National 5: font-family, font-size, color, background-color, text-align)
-- `WDD.css_layout` — CSS appearance and positioning (display: block, inline or none; float left or right, and clear: both; margins and padding from a wireframe's spacing, and their effect on the width an element takes; height and width; why elements sit side by side or on new lines)
-- `WDD.nav_bar` — Horizontal navigation bars (a nav element's unordered list styled with list-style-type: none, its items floated left with a width, its anchors displayed as blocks with padding, and a:hover's colours; completed, written or corrected)
-- `WDD.javascript` — JavaScript mouse events (onmouseover, onmouseout and onclick calling functions, with this as a parameter or an element found by getElementById; functions that change an element's style (size, colour, display to show or hide it), its src for a rollover image, or call another function; a missing event or call found)
-- `WDD.testing` — Testing and evaluation (usability testing of low-fidelity prototypes with personas, test cases and scenarios, and the issues it should find; testing input validation, the navigation bar's links and that media display correctly; compatibility testing on device types (tablet, smartphone, desktop: screen size and resolution) and browsers; a site evaluated for fitness for purpose and usability)
+- `WDD.analysis` — Website analysis
+- `WDD.structure` — Website structure
+- `WDD.wireframes` — Wireframes and prototyping
+- `WDD.html` — HTML page structure
+- `WDD.forms` — HTML forms and validation
+- `WDD.css_selectors` — CSS rules and selectors
+- `WDD.css_layout` — CSS appearance and positioning
+- `WDD.nav_bar` — Horizontal navigation bars
+- `WDD.javascript` — JavaScript mouse events
+- `WDD.testing` — Testing and evaluation
 
 ### OFF — Old course topics
 Not on the current course: content of the first CfE Higher course (the 2015–2018 papers) that the current specification
 dropped. The 2019, 2021 and later papers are all on it.
-- `OFF.paradigms` — Programming paradigms (declarative languages: facts, rules, queries, variables and instantiation, recursion; object-oriented programming: classes and subclasses, inheritance, objects and methods, and how software is built from them; procedural, scripting and domain-specific languages compared)
-- `OFF.rad` — Rapid application development (RAD: prototypes built and refined with the client, how it shortens development)
-- `OFF.parameter_passing` — Passing by value and by reference (which a parameter needs and why, a copy against an address, the memory a copied array takes; formal and actual parameters themselves are on the course)
-- `OFF.media` — Sound, image and video data and compression (sampling rate and depth, resolution, colour or bit depth and frame rate; uncompressed file sizes calculated in suitable units; compression described: run-length encoding, LZW, JPEG, MPEG, interframe and intraframe; standard file formats compared)
-- `OFF.systems_software` — Operating systems and compatibility (operating system functions: memory, file and process management, input and output, access rights for groups of users; emulators, virtual machines and compatibility modes; software and hardware reasons a program will not run; interfaces: buffering, data format, voltage and protocol conversion, status signals)
-- `OFF.web_technologies` — Web technologies (client-side and server-side scripting, what each generates and how it runs; database-driven websites and pages generated dynamically; search engines, search engine optimisation and meta tags; web apps against native apps)
-- `OFF.information_systems` — Information systems and their management (public, private and hybrid clouds and their security; backup strategies and schedules, RAID mirroring, protection against data loss; open-source against proprietary software; the costs of scaling a system; online communities; features for users with impairments; security threats and precautions other than encryption: keylogging, brute-force attacks and partial passwords)
-- `OFF.databases` — Database features (surrogate keys; reports: a total or a count placed in a report footer or a summary field; the tables, fields and criteria of a report's query are on the course as a query design)
-- `OFF.legal` — Legislation (the Regulation of Investigatory Powers Act 2000 and its implications for businesses; data protection: the Data Protection Act and UK GDPR, consent to share personal data; the Copyright, Designs and Patents Act; the Computer Misuse Act is on the course)
-- `OFF.environment` — Environmental impact other than intelligent systems (computers' energy use and its reduction, disposal and landfill, upgrading against replacing computers; intelligent heating, traffic control and car management are on the course)
+- `OFF.paradigms` — Programming paradigms
+- `OFF.rad` — Rapid application development
+- `OFF.parameter_passing` — Passing by value and by reference
+- `OFF.media` — Sound, image and video data and compression
+- `OFF.systems_software` — Operating systems and compatibility
+- `OFF.web_technologies` — Web technologies
+- `OFF.information_systems` — Information systems and their management
+- `OFF.databases` — Database features
+- `OFF.legal` — Legislation
+- `OFF.environment` — Environmental impact other than intelligent systems
 
 Off the course in the CfE papers: declarative and object-oriented features (2015 Q4, 2016 Q3, 2017 Q8, 2018 Q3), RAD
 (2015 Q8, 2016 Q4), passing by value or by reference (2015 Q14(c), 2016 Q10(c)), media sizes and compression (2015

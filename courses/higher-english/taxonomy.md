@@ -19,41 +19,41 @@ Kinds in this course: Paper 1 (RUAE) sets `understanding`, `analysis`, `link`, `
 text or to at least one other poem or short story). Paper 2 Section 2 (Critical essay) is always `essay`.
 
 ### RUAE — Reading for understanding, analysis and evaluation
-- `RUAE.understanding` — Understanding (identifying, explaining and summarising the writer's ideas in the candidate's own words)
-- `RUAE.analysis` — Analysis (analysing word choice, imagery, sentence structure, tone and other language features)
-- `RUAE.link` — Link (showing how a sentence or lines link earlier and later parts of the writer's argument)
-- `RUAE.evaluation` — Evaluation (evaluating how effective a feature, opening, title or conclusion is)
-- `RUAE.comparison` — Comparison (identifying key areas of agreement or disagreement across both passages)
+- `RUAE.understanding` — Understanding
+- `RUAE.analysis` — Analysis
+- `RUAE.link` — Link
+- `RUAE.evaluation` — Evaluation
+- `RUAE.comparison` — Comparison
 
 ### SCOT — Scottish text
-- `SCOT.byrne` — John Byrne: The Slab Boys (drama)
-- `SCOT.murray` — Donald S. Murray: Sequamur (drama)
-- `SCOT.stewart` — Ena Lamont Stewart: Men Should Weep (drama)
-- `SCOT.crichton_smith` — Iain Crichton Smith: short stories (prose)
-- `SCOT.fagan` — Jenni Fagan: The Sunlight Pilgrims (prose)
-- `SCOT.stevenson` — Robert Louis Stevenson: Dr Jekyll and Mr Hyde (prose; The Strange Case of Dr Jekyll and Mr Hyde)
-- `SCOT.stories` — Short story collection (Scottish short stories anthology, including Duncan Williamson)
-- `SCOT.poems` — Poetry collection (Scottish poetry anthology, including Rhoda Bulter)
-- `SCOT.dharker` — Imtiaz Dharker: poetry (poetry)
-- `SCOT.duffy` — Carol Ann Duffy: poetry (poetry)
-- `SCOT.lochhead` — Liz Lochhead: poetry (poetry)
-- `SCOT.maccaig` — Norman MacCaig: poetry (poetry)
-- `SCOT.jamie` — Kathleen Jamie: poetry (poetry)
-- `SCOT.paterson` — Don Paterson: poetry (poetry)
+- `SCOT.byrne` — John Byrne: The Slab Boys
+- `SCOT.murray` — Donald S. Murray: Sequamur
+- `SCOT.stewart` — Ena Lamont Stewart: Men Should Weep
+- `SCOT.crichton_smith` — Iain Crichton Smith: short stories
+- `SCOT.fagan` — Jenni Fagan: The Sunlight Pilgrims
+- `SCOT.stevenson` — Robert Louis Stevenson: Dr Jekyll and Mr Hyde
+- `SCOT.stories` — Short story collection
+- `SCOT.poems` — Poetry collection
+- `SCOT.dharker` — Imtiaz Dharker: poetry
+- `SCOT.duffy` — Carol Ann Duffy: poetry
+- `SCOT.lochhead` — Liz Lochhead: poetry
+- `SCOT.maccaig` — Norman MacCaig: poetry
+- `SCOT.jamie` — Kathleen Jamie: poetry
+- `SCOT.paterson` — Don Paterson: poetry
 
 ### ESSAY — Critical essay
-- `ESSAY.drama` — Drama (critical essay on a studied drama text)
-- `ESSAY.prose_fiction` — Prose fiction (critical essay on a studied prose fiction text)
-- `ESSAY.prose_non_fiction` — Prose non-fiction (critical essay on a studied prose non-fiction text)
-- `ESSAY.poetry` — Poetry (critical essay on studied poetry)
-- `ESSAY.film_tv` — Film and television drama (critical essay on a studied film or television drama)
-- `ESSAY.language` — Language (critical essay on a studied language text)
+- `ESSAY.drama` — Drama
+- `ESSAY.prose_fiction` — Prose fiction
+- `ESSAY.prose_non_fiction` — Prose non-fiction
+- `ESSAY.poetry` — Poetry
+- `ESSAY.film_tv` — Film and television drama
+- `ESSAY.language` — Language
 
 ### OFF — Off the course
-- `OFF.mcgrath` — John McGrath: The Cheviot, the Stag and the Black, Black Oil (drama; retired from the Scottish set text list after 2025)
-- `OFF.galloway` — Janice Galloway: The Trick Is To Keep Breathing (prose; retired from the Scottish set text list after 2018)
-- `OFF.gibbon` — Lewis Grassic Gibbon: Sunset Song (prose; retired from the Scottish set text list after 2025)
-- `OFF.jenkins` — Robin Jenkins: The Cone-Gatherers (prose; retired from the Scottish set text list after 2025)
-- `OFF.mackay_brown` — George Mackay Brown: short stories (prose; retired from the Scottish set text list after 2025)
-- `OFF.burns` — Robert Burns: poetry (poetry; retired from the Scottish set text list after 2025)
-- `OFF.maclean` — Sorley MacLean: poetry (poetry; retired from the Scottish set text list after 2025)
+- `OFF.mcgrath` — John McGrath: The Cheviot, the Stag and the Black, Black Oil
+- `OFF.galloway` — Janice Galloway: The Trick Is To Keep Breathing
+- `OFF.gibbon` — Lewis Grassic Gibbon: Sunset Song
+- `OFF.jenkins` — Robin Jenkins: The Cone-Gatherers
+- `OFF.mackay_brown` — George Mackay Brown: short stories
+- `OFF.burns` — Robert Burns: poetry
+- `OFF.maclean` — Sorley MacLean: poetry

@@ -12,24 +12,24 @@ table of nutrients takes `HEALTH.needs`, unless the part asks only what a nutrie
 a part's skills are always empty.
 
 ### HEALTH — Food for health
-- `HEALTH.nutrients` — Nutrients and health (The functions, effects on health and sources of nutrients: protein, fat, carbohydrate, vitamin A, vitamin B group, vitamin C, vitamin D, vitamin E, calcium, iron, sodium)
-- `HEALTH.other` — Water, fibre and energy (The functions and effects on health of water, dietary fibre and energy)
-- `HEALTH.needs` — Dietary needs (Dietary needs of babies and toddlers, children, teenagers, adults, the elderly, pregnant women, vegetarians)
-- `HEALTH.advice` — Dietary advice (Current dietary advice and the effect on individuals' health of following it; the benefits of a balanced and varied diet)
-- `HEALTH.diseases` — Diet-related diseases (The effects on health of diet-related diseases or conditions: obesity, dental caries, coronary heart disease, bowel disease, anaemia, high blood pressure, osteoporosis)
+- `HEALTH.nutrients` — Nutrients and health
+- `HEALTH.other` — Water, fibre and energy
+- `HEALTH.needs` — Dietary needs
+- `HEALTH.advice` — Dietary advice
+- `HEALTH.diseases` — Diet-related diseases
 
 ### PRODUCT — Food product development
-- `PRODUCT.hygiene` — Hygiene and safety (Standards of hygiene and safety when carrying out food production tasks)
-- `PRODUCT.stages` — Product development stages (The food product development process: concept generation, concept screening, prototype production, product testing, first production run, marketing plan, product launch)
-- `PRODUCT.properties` — Functional properties of ingredients (The functional properties of ingredients in food products: eggs, flour, sugar, fat, milk)
-- `PRODUCT.investigate` — Research techniques (Techniques to investigate health and consumer issues: questionnaire, survey, interview, sensory testing, literary or internet search)
+- `PRODUCT.hygiene` — Hygiene and safety
+- `PRODUCT.stages` — Product development stages
+- `PRODUCT.properties` — Functional properties of ingredients
+- `PRODUCT.investigate` — Research techniques
 
 ### CONSUMER — Contemporary food issues
-- `CONSUMER.choice` — Consumers' food choice (Factors affecting a consumer's choice of foods: budget, lifestyle, advertising and the media, nutritional knowledge, health and allergies)
-- `CONSUMER.ethical` — Environmental and ethical issues (food miles, organic produce, sustainability, seasonality, Fair Trade, recycling and packaging)
-- `CONSUMER.labelling` — Food labelling (Food labelling and how it helps consumers)
-- `CONSUMER.technology` — Technological developments (Technological developments in food production: food additives, cook-chill products, modified atmosphere packed products, Ultra Heat Treated products)
-- `CONSUMER.organisations` — Consumer protection (Consumer organisations: Environmental Health, Trading Standards, Food Standards Scotland, Consumers' Association, Citizens' Advice Bureau)
+- `CONSUMER.choice` — Consumers' food choice
+- `CONSUMER.ethical` — Environmental and ethical issues
+- `CONSUMER.labelling` — Food labelling
+- `CONSUMER.technology` — Technological developments
+- `CONSUMER.organisations` — Consumer protection
 
 ## Challenging — in National 5 Health and Food Technology
 Most candidates manage: functions and sources of nutrients, a nutrient's effect on the health of the group named, sensory

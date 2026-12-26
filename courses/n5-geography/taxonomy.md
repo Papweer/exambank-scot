@@ -51,30 +51,30 @@ degradation, management strategies). The course has no off-the-course code: ever
 numbered straight through each paper.
 
 ### PHY — Physical environments
-- `PHY.weather` — Weather (the effect of latitude, relief, aspect and distance from the sea on local weather; the five air masses affecting the UK and their weather; depressions, fronts and anticyclones: their weather, synoptic charts read and weather conditions compared and explained; weather forecasts)
-- `PHY.glaciated` — Glaciated uplands (corries, arêtes, pyramidal peaks, truncated spurs, U-shaped valleys, hanging valleys and ribbon lakes: identified on the map and their formation explained, the processes of glacial erosion; the land uses of glaciated uplands)
-- `PHY.coastal` — Coastal landscapes (cliffs, caves, arches, stacks, headlands and bays, spits and sand bars: identified on the map and their formation explained, the processes of coastal erosion and deposition; the land uses of coasts)
-- `PHY.limestone` — Upland limestone (limestone pavements, potholes and swallow holes, caverns, stalactites and stalagmites, intermittent drainage: identified on the map and their formation explained, chemical weathering; the land uses of limestone areas)
-- `PHY.rivers` — Rivers and their valleys (V-shaped valleys, waterfalls, meanders, oxbow lakes and levees: identified on the map and their formation explained, the processes of a river; the land uses of river valleys)
-- `PHY.land_use` — Land uses and their conflicts (farming, forestry, industry, recreation and tourism, water storage and supply, renewable energy in a landscape type; the conflicts between them and the solutions adopted, in a named area or a landscape the candidate chooses)
+- `PHY.weather` — Weather
+- `PHY.glaciated` — Glaciated uplands
+- `PHY.coastal` — Coastal landscapes
+- `PHY.limestone` — Upland limestone
+- `PHY.rivers` — Rivers and their valleys
+- `PHY.land_use` — Land uses and their conflicts
 
 ### HUM — Human environments
-- `HUM.indicators` — Development indicators (social and economic indicators of development, their use and limitations; differences between developed and developing countries)
-- `HUM.population` — Population (world population distribution and its physical and human factors; birth and death rates and the factors affecting them; population structure and pyramids; population change)
-- `HUM.urban` — Urban areas (land-use zones in developed world cities and their characteristics, identified on the map; recent developments in the CBD, the inner city and the rural/urban fringe; developing world cities' informal housing settlements and the developments that deal with their issues)
-- `HUM.rural` — Rural areas (changes in the rural landscape and in farming in developed countries: diversification, new technology, organic farming, genetic modification, government policy; in developing countries: genetic modification, new technology, biofuels; their impact)
+- `HUM.indicators` — Development indicators
+- `HUM.population` — Population
+- `HUM.urban` — Urban areas
+- `HUM.rural` — Rural areas
 
 ### GLO — Global issues
-- `GLO.climate` — Climate change (its features; physical and human causes; local and global effects; strategies to manage it)
-- `GLO.natural_regions` — Natural regions (tundra and equatorial rainforest climates and ecosystems; their use and misuse; land degradation and its effects; management strategies)
-- `GLO.hazards` — Environmental hazards (earthquakes, volcanoes and tropical storms: their features, causes and impact; prediction, planning and the response to them)
-- `GLO.trade` — Trade and globalisation (world trade patterns; causes of inequalities in trade; impact on people and the environment; trade alliances, fair trade and sustainable practices)
-- `GLO.tourism` — Tourism (mass tourism and eco-tourism: their causes, impact on people and the environment, and management)
-- `GLO.health` — Health (the distribution of world diseases; HIV/AIDS, a developed-world disease and a developing-world disease: causes, effects and strategies)
+- `GLO.climate` — Climate change
+- `GLO.natural_regions` — Natural regions
+- `GLO.hazards` — Environmental hazards
+- `GLO.trade` — Trade and globalisation
+- `GLO.tourism` — Tourism
+- `GLO.health` — Health
 
 ### SKILLS — Geographical skills
-- `SKILLS.map` — Ordnance Survey map skills (four- and six-figure grid references, features and patterns identified and located, distances by scale, relief and contours, the map used with photographs, sketches and cross sections; map evidence; a site or a route judged on the map)
-- `SKILLS.data` — Graphs and tables (graphs, tables, diagrams and maps the paper gives: information extracted, interpreted and described, changes and trends, figures compared)
+- `SKILLS.map` — Ordnance Survey map skills
+- `SKILLS.data` — Graphs and tables
 
 ## Challenging — in National 5 Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was: "few

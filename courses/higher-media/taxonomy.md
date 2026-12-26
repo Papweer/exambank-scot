@@ -12,18 +12,18 @@ From 2019 the course has three exam areas: Paper 1 Section 1 (`CONTENT`), Paper 
 most of them. The course has no skills codes, so a part's skills are always empty.
 
 ### CONTENT — Analysis of media content in context
-- `CONTENT.categories` — Categories (genre, purpose, tone, style)
-- `CONTENT.language` — Media language (technical codes, cultural codes, anchorage)
-- `CONTENT.narrative` — Narrative (structures, codes, conventions)
-- `CONTENT.representation` — Representation (selection and portrayal, stereotypes, cultural assumptions, ideological discourses)
-- `CONTENT.audience` — Audience (target audience, preferred reading, differential decoding, consumption)
-- `CONTENT.institution` — Institutions (internal and external factors)
-- `CONTENT.society` — Society (time, place, history, politics, economics, technology)
+- `CONTENT.categories` — Categories
+- `CONTENT.language` — Media language
+- `CONTENT.narrative` — Narrative
+- `CONTENT.representation` — Representation
+- `CONTENT.audience` — Audience
+- `CONTENT.institution` — Institutions
+- `CONTENT.society` — Society
 
 ### TEXT — Analysis of media texts
-- `TEXT.comparison` — Comparing unseen media texts (film posters, magazine covers or advertisements analysed through key aspects of media literacy)
+- `TEXT.comparison` — Comparing unseen media texts
 
 ### ROLE — The role of media
-- `ROLE.needs` — Meeting needs (entertainment, education, information)
-- `ROLE.purposes` — Achieving purposes (profit, promotion, public service)
-- `ROLE.influence` — Influencing attitudes and behaviour (intentionally and unintentionally)
+- `ROLE.needs` — Meeting needs
+- `ROLE.purposes` — Achieving purposes
+- `ROLE.influence` — Influencing attitudes and behaviour
