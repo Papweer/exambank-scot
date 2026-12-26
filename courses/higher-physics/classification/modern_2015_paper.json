@@ -609,7 +609,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The magnitude of the impulse on trolley Y is 0·50 N s.",
     "challenging": true
    }
   ],
@@ -1015,7 +1015,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The e.m.f. of the battery is 12·6 V.",
     "challenging": false
    },
    {

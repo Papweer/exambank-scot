@@ -270,7 +270,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The pupil data is stored in details, an array of 10 records indexed from 0. Each record has the fields PupilID, FirstName, LastName, DateOfBirth and RegClass.",
     "challenging": true
    },
    {
@@ -297,7 +297,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The pupil data is stored in details, an array of 10 records indexed from 0. Each record has the fields PupilID, FirstName, LastName, DateOfBirth and RegClass.",
     "challenging": false
    },
    {

@@ -332,7 +332,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The curve y = f(x) has a minimum turning point at x = -5 and a maximum turning point at x = 2.",
+    "given": "The curve y = f(x) has a minimum turning point at x = −5 and a maximum turning point at x = 2.",
     "challenging": true
    }
   ],
@@ -478,7 +478,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The vectors AB = (9, -3, 6) and BC = (6, -2, 4) are parallel, with AB = 3/2 BC.",
+    "given": "The vectors AB = (9, −3, 6) and BC = (6, −2, 4) are parallel, with AB = 3/2 BC.",
     "challenging": true
    }
   ],
@@ -687,7 +687,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The function h is given by h(x) = (1 - x^3)^5 + 3.",
+    "given": "The function h is given by h(x) = (1 − x^3)^5 + 3.",
     "challenging": true,
     "fixed": [
      "challenging"

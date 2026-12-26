@@ -155,7 +155,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "The determinant of $B$ is 4.",
     "challenging": false
    }
   ],

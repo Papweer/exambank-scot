@@ -151,7 +151,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "The registration details have been assigned to the server-side variables $title, $firstname, $lastname, $phone and $password, and the connection to the database server is held in $conn.",
+    "given": "The userID field is generated automatically by the database server. The registration details have been assigned to the server-side variables $title, $firstname, $lastname, $phone and $password, and the connection to the database server is held in $conn.",
     "challenging": true
    },
    {

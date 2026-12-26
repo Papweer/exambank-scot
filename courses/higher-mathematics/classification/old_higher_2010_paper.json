@@ -625,7 +625,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The vectors are VM = (0, -1, -3) and VN = (4, 0, -1).",
+    "given": "The vectors are VM = (0, −1, −3) and VN = (4, 0, −1).",
     "challenging": false
    }
   ],

@@ -984,7 +984,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The upward force exerted by the weightlifter on the barbell is equal in size and opposite in direction to the weight of the barbell.",
     "challenging": false
    },
    {

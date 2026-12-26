@@ -772,7 +772,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "At the frequency f0 at which the impedance of the circuit is a minimum, f0 = 1/(2π√(LC)).",
+    "given": "At the frequency f_{0} at which the impedance of the circuit is a minimum, f_{0} = 1/(2π√(LC)).",
     "challenging": false
    },
    {

@@ -594,7 +594,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "Molecule M is a primer.",
     "challenging": false
    },
    {
@@ -730,7 +730,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "Enzyme X is ATP synthase and substance Y is oxygen.",
     "challenging": true
    }
   ],

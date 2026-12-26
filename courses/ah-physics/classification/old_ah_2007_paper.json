@@ -611,7 +611,7 @@
      "a.i.A",
      "a.i.B"
     ],
-    "given": "",
+    "given": "The component of the electron’s initial velocity parallel to the magnetic field is 4·8 × 10⁷ m s⁻¹ and the component perpendicular to the magnetic field is 8·2 × 10⁷ m s⁻¹.",
     "challenging": true
    },
    {
@@ -722,7 +722,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The vertical displacement of a point on the water surface is given by $y=0{·}05\\sin2\\mathrm{π}\\left(3t-\\dfrac{x}{0{·}02}\\right)$, where $x$ and $y$ are in metres and $t$ is in seconds.",
     "challenging": false
    }
   ],
@@ -758,7 +758,7 @@
     "depends_on": [
      "a.i.B"
     ],
-    "given": "",
+    "given": "The light reflected from the rear surface of the coating undergoes a phase change of π.",
     "challenging": false
    },
    {

@@ -1293,7 +1293,7 @@
     "depends_on": [
      "b.iii.A"
     ],
-    "given": "",
+    "given": "The average titre value is 11.55 cm³.",
     "challenging": false,
     "fixed": [
      "depends_on"

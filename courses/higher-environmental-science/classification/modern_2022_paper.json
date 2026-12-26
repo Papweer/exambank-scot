@@ -807,7 +807,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The graph shows the mean temperature and the mean precipitation for each month, as listed in the table.",
     "challenging": true,
     "fixed": [
      "challenging"

@@ -264,7 +264,7 @@
     "relationships": [
      "poisson"
     ],
-    "given": ""
+    "given": "The number of major hurricanes per annum in the area can be modelled by a Poisson distribution with mean 1·52."
    }
   ],
   "q": 7,

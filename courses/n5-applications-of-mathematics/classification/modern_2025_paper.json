@@ -473,7 +473,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The mean of these times is 55 minutes.",
     "challenging": false
    },
    {

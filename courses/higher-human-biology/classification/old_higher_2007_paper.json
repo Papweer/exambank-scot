@@ -748,7 +748,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "Stage X is glycolysis, stage Y is the Krebs cycle and stage Z is the cytochrome system.",
     "challenging": false
    },
    {

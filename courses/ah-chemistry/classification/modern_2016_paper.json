@@ -1369,7 +1369,7 @@
      "c.i",
      "c.ii"
     ],
-    "given": "The molecular formula of compound A is C₃H₄O₂ and its infrared spectrum shows a C=O group.",
+    "given": "The molecular formula of compound A is C₃H₄O₂ and its infrared spectrum shows a C=O group. The peak at m/z 27 in its mass spectrum may be due to the ion fragment [C₂H₃]⁺.",
     "challenging": true
    }
   ],

@@ -674,7 +674,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "A section of DNA codes for a protein.",
     "challenging": true,
     "fixed": [
      "challenging"

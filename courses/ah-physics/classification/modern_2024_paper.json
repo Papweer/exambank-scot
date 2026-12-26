@@ -78,7 +78,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The forces acting on the pig are its weight, acting vertically downwards, and the tension, acting along the string towards the ceiling.",
     "challenging": true
    },
    {

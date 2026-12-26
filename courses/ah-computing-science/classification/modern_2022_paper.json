@@ -175,7 +175,7 @@
     "depends_on": [
      "d.ii"
     ],
-    "given": "",
+    "given": "Line 81 declares fleet as an array of 76 objects of the Plane class, and Line 82 assigns the object plane1 to its first element.",
     "challenging": false
    }
   ],
@@ -523,7 +523,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "The connection to the database server is held in the variable $conn.",
     "challenging": true
    },
    {

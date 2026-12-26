@@ -429,7 +429,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "These problems are the social, economic and environmental problems often found in these shanty town areas.",
     "fixed": [
      "depends_on"
     ]

@@ -834,7 +834,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "Structure A is a seminiferous tubule.",
     "challenging": true
    },
    {

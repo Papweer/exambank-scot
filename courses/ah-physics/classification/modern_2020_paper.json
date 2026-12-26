@@ -155,7 +155,7 @@
     "depends_on": [
      "b.ii"
     ],
-    "given": "",
+    "given": "In (b)(ii), a small cube with a moment of inertia of 3·57 × 10⁻³ kg m² was dropped onto the rotating disc, and the angular velocity of the disc decreased from 7·75 rad s⁻¹ to 5·74 rad s⁻¹.",
     "challenging": false
    }
   ],

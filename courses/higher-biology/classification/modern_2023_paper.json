@@ -901,7 +901,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "Stage 1 is glycolysis.",
     "challenging": false,
     "fixed": [
      "challenging"
@@ -1382,7 +1382,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The tunnels are known as habitat corridors.",
     "challenging": true,
     "fixed": [
      "challenging"

@@ -1258,7 +1258,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The empirical formula of Meldrum’s acid is C₃H₄O₂.",
     "challenging": false
    },
    {
@@ -1325,7 +1325,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The compound is the solid derivative formed when ethanal reacts with 2,4-dinitrophenylhydrazine.",
     "challenging": false
    },
    {
@@ -1338,7 +1338,7 @@
     "depends_on": [
      "c.ii"
     ],
-    "given": "",
+    "given": "The compound formed when ethanal reacts with 2,4-dinitrophenylhydrazine has been purified by recrystallisation.",
     "challenging": false
    },
    {

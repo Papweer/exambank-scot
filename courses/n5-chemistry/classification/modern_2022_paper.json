@@ -1020,7 +1020,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "The student's average boiling point for the 1.5 mol l⁻¹ sodium chloride solution was 106.7 °C.",
+    "given": "The student’s average boiling points were 101.3 °C for the 0.5 mol l⁻¹ sodium chloride solution, 104.0 °C for the 1.0 mol l⁻¹ solution and 106.7 °C for the 1.5 mol l⁻¹ solution.",
     "challenging": false
    }
   ],
@@ -1228,7 +1228,7 @@
     "depends_on": [
      "b.ii"
     ],
-    "given": "",
+    "given": "3-methylbutan-2-ol is a secondary alcohol.",
     "challenging": true
    }
   ],

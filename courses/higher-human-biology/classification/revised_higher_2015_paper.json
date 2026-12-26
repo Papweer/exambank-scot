@@ -892,7 +892,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "Structure A is a seminiferous tubule.",
     "challenging": true
    },
    {
@@ -1216,7 +1216,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The cells that produce the myelin sheath are glial cells.",
     "challenging": true
    },
    {

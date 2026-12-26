@@ -788,7 +788,7 @@
     "depends_on": [
      "b.ii"
     ],
-    "given": "The reading on voltmeter V2 for the original value of R_f of 45 kΩ is −5·4 V.",
+    "given": "The reading on voltmeter V_{2} for the original value of R_f of 45 kΩ is −5·4 V.",
     "challenging": true
    }
   ],

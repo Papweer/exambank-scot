@@ -564,7 +564,7 @@
      "a.i",
      "a.ii"
     ],
-    "given": "The change in momentum of the cart is 0·80 kg m s⁻¹ to the left.",
+    "given": "The magnitude of the impulse on the cart during the collision is 0·80 N s, and the change in momentum of the cart is 0·80 kg m s⁻¹ to the left.",
     "challenging": true
    },
    {
@@ -701,7 +701,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "",
+    "given": "The internal resistance of the supply is 2·0 Ω.",
     "challenging": false
    }
   ],
@@ -1079,7 +1079,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The wavelength absorbed in the transition from E1 to E3 is 489 nm.",
+    "given": "The wavelength absorbed in the transition from E_{1} to E_{3} is 489 nm.",
     "challenging": false
    }
   ],

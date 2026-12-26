@@ -1143,7 +1143,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "Type A cells are myeloma cells, which allow the hybridomas to divide indefinitely.",
     "challenging": false
    },
    {

@@ -428,7 +428,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The range of the ball is 12√((u²-6g)/(6g)) metres.",
+    "given": "The range of the ball is 12√((u²−6g)/(6g)) metres.",
     "challenging": true
    }
   ],

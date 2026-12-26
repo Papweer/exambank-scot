@@ -471,7 +471,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The centre of circle C_{1} is (-1, -2).",
+    "given": "The centre of circle C_{1} is (−1, −2).",
     "challenging": false
    },
    {

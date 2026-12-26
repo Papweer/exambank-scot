@@ -180,7 +180,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The object saleHouse1 has been created by DECLARE saleHouse1 INITIALLY ForSale (\"12 Albert Road\", \"Dundee\", 2, \"Well presented bungalow\", 140000, 150000, \"20/6/18\", FALSE, FALSE).",
     "challenging": false
    },
    {
@@ -194,7 +194,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "",
+    "given": "saleHouse1 is an object of the ForSale class. Its number of bedrooms has been changed by calling updateBedrooms, a method it inherits from the House class.",
     "challenging": false
    },
    {
@@ -207,7 +207,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "saleHouse1 is an object of the ForSale class.",
     "challenging": false
    },
    {

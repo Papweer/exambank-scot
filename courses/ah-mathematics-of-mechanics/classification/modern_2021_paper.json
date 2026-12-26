@@ -247,7 +247,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "At t = π/6 seconds, dx/dt = π/6 + √3/2 and dy/dt = -3 (metres per second).",
+    "given": "At t = π/6 seconds, dx/dt = π/6 + √3/2 and dy/dt = −3 (metres per second).",
     "challenging": false
    }
   ],
@@ -408,7 +408,7 @@
      "a",
      "b"
     ],
-    "given": "The skydiver's velocity is v = √(g(1−e^(−2kx))/k), where x metres is the distance fallen, and k = 0·00348... (from the terminal velocity of 53 m s⁻¹).",
+    "given": "The skydiver's velocity is v = √(g(1−e^{−2kx})/k), where x metres is the distance fallen, and k = 0·00348... (from the terminal velocity of 53 m s⁻¹).",
     "challenging": false
    }
   ],

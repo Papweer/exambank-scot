@@ -278,7 +278,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "The current A2 is 0·0082 A (8·2 mA).",
+    "given": "The total resistance of the circuit is 310 Ω, the voltage across the 390 Ω resistor is 12 V and the current A_{2} is 8·2 mA.",
     "challenging": false
    },
    {

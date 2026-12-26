@@ -333,7 +333,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The voltage V1 decreases when the resistance of the variable resistor R is increased.",
+    "given": "The voltage V_{1} decreases when the resistance of the variable resistor R is increased.",
     "challenging": true,
     "fixed": [
      "challenging"

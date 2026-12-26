@@ -150,7 +150,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "newPlayer is an object of the Player class, with the nationality “French” and the username “Player1626”.",
     "challenging": false
    },
    {
@@ -167,7 +167,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The variable league is an array of 10 objects of the Player class, indexed from 0.",
     "challenging": true,
     "fixed": [
      "challenging"

@@ -260,7 +260,7 @@
      "a.i",
      "a.ii"
     ],
-    "given": "The maximum speed of the protons as they hit the target is 2·8 × 10⁷ m s⁻¹. The distance of closest approach is given by r = qQ/(2πε0mv²).",
+    "given": "The maximum speed of the protons as they hit the target is 2·8 × 10⁷ m s⁻¹. The distance of closest approach is given by r = qQ/(2πε_{0}mv²).",
     "challenging": false
    },
    {

@@ -72,7 +72,7 @@
     "depends_on": [
      "c.ii"
     ],
-    "given": "",
+    "given": "The check is that at least 80% of the expected frequencies are at least 5 and none is less than 1.",
     "challenging": false,
     "fixed": [
      "challenging"
@@ -178,7 +178,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The hypotheses are H0: the median viral load of the population under standard treatment equals that under new treatment; H1: the two population medians are not equal.",
+    "given": "The hypotheses are H_{0}: the median viral load of the population under standard treatment equals that under new treatment; H_{1}: the two population medians are not equal.",
     "challenging": false
    },
    {

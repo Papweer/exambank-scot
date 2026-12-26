@@ -667,7 +667,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The frequency of the wave is 2·4 Hz.",
     "challenging": false
    },
    {

@@ -559,7 +559,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The radiation is called cosmic microwave background radiation.",
     "challenging": false
    }
   ],
@@ -1051,7 +1051,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "In part (b), the resistance of R is 6·0 kΩ and the initial discharging current is 2·0 mA.",
     "challenging": true
    },
    {

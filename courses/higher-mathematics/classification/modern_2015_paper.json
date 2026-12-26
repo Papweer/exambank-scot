@@ -319,7 +319,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The value of $b$ is 5.",
     "challenging": false
    },
    {
@@ -433,7 +433,7 @@
      "a",
      "b"
     ],
-    "given": "The equation of the altitude from C is x - 3y = 4, and the equation of the median from B is y = 2x - 3.",
+    "given": "The equation of the altitude from C is x − 3y = 4, and the equation of the median from B is y = 2x − 3.",
     "challenging": false
    }
   ],
@@ -633,7 +633,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The vector EC is equal to -q + p + r.",
+    "given": "The vector EC is equal to −q + p + r.",
     "challenging": true
    }
   ],

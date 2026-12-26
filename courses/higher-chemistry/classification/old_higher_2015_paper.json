@@ -1127,7 +1127,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The cobalt-60 pellets would need to be replaced after 21 years.",
     "challenging": false,
     "fixed": [
      "depends_on"

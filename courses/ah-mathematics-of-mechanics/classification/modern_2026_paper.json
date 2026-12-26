@@ -425,7 +425,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The stationary points on the curve are (3, -6) and (-3, 6).",
+    "given": "The stationary points on the curve are (3, −6) and (−3, 6).",
     "challenging": false
    }
   ],
@@ -628,7 +628,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The velocity of the car is -5 m s⁻¹ at t = 0, zero at t = 2.5 s (point Q) and 6 m s⁻¹ at t = 5.5 s.",
+    "given": "The velocity of the car is −5 m s⁻¹ at t = 0, zero at t = 2.5 s (point Q) and 6 m s⁻¹ at t = 5.5 s.",
     "challenging": false,
     "fixed": [
      "challenging"
@@ -660,7 +660,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The car has velocity -5 m s⁻¹ at t = 0, is at rest at t = 2.5 s and reaches 6 m s⁻¹ at t = 5.5 s.",
+    "given": "The car has velocity −5 m s⁻¹ at t = 0, is at rest at t = 2.5 s and reaches 6 m s⁻¹ at t = 5.5 s.",
     "challenging": true
    }
   ],

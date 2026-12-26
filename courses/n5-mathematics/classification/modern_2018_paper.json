@@ -422,7 +422,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The expression x² - 6x - 81 can be written as (x - 3)² - 90.",
+    "given": "The expression x² − 6x − 81 can be written as (x − 3)² − 90.",
     "challenging": false
    },
    {

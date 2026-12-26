@@ -314,7 +314,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "The distribution of the sample means, $\\bar{X}$, with $n=25$, is approximately $\\mathrm{N}\\left(165{·}6,\\dfrac{23{·}1^{2}}{25}\\right)$.",
     "challenging": false
    }
   ],

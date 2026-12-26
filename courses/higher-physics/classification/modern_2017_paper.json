@@ -865,7 +865,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The magnetic field inside beam guide R is directed out of the page.",
     "challenging": true
    },
    {

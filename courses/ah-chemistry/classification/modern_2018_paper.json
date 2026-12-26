@@ -1317,7 +1317,7 @@
     "depends_on": [
      "c.i.A"
     ],
-    "given": "",
+    "given": "A calibration graph of absorbance against concentration has been drawn using decamethylcobaltocene solutions of known concentration.",
     "challenging": false
    },
    {

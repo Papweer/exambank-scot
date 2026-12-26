@@ -1485,7 +1485,7 @@
      "a.ii",
      "a.iii"
     ],
-    "given": "The coefficient of restitution e for the collision between the cricket ball and the wooden block is 0.713.",
+    "given": "The heights are related by $h_{r}=e^{2}h_{d}$. The gradient of the line of best fit on a graph of $h_{r}$ against $h_{d}$ is 0.509, and the coefficient of restitution $e$ for the collision between the cricket ball and the wooden block is 0.713.",
     "challenging": false
    }
   ],

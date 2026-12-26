@@ -1245,7 +1245,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The expression for the equilibrium constant is $K=\\dfrac{[\\mathrm{I}_{3}^{-}(\\mathrm{aq})]}{[\\mathrm{I}_{2}(\\mathrm{aq})][\\mathrm{I}^{-}(\\mathrm{aq})]}$.",
     "challenging": true
    },
    {

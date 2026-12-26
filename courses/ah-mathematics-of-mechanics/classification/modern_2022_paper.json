@@ -486,7 +486,7 @@
      "a.ii",
      "b.i"
     ],
-    "given": "The position of the jet at this time is (108, 0, 11.6) km, and its resultant velocity after this time, allowing for the wind, is (832.6, -50, 0) km h⁻¹.",
+    "given": "After 12 minutes, the speed of the jet is 843 km h⁻¹ and its position is (108, 0, 11.6) km. Its resultant velocity after this time, allowing for the wind, is (832.6, −50, 0) km h⁻¹.",
     "challenging": true
    }
   ],

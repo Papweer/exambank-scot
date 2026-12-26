@@ -347,7 +347,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime.",
+    "given": "You have studied another moral theory as well as utilitarianism.",
     "secondary_topics": [
      "MORAL.other"
     ]

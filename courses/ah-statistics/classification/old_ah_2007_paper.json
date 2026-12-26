@@ -72,7 +72,7 @@
     ],
     "challenging": false,
     "relationships": [],
-    "given": ""
+    "given": "Method A selects a randomly chosen bottle from the first 20 produced and every 20th bottle thereafter, as they come off the conveyor belt. This is systematic sampling. Method B selects, every hour, four randomly chosen bottles from each of the 25 moulds in the machine. This is a form of stratified sampling."
    }
   ],
   "q": 2,

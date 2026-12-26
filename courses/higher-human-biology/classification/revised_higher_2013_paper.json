@@ -1395,7 +1395,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "",
+    "given": "The control group would not be given the distraction task.",
     "challenging": true
    },
    {

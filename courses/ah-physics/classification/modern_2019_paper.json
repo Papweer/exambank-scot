@@ -499,7 +499,7 @@
     "depends_on": [
      "a.i.B"
     ],
-    "given": "",
+    "given": "The radius of the circular path of the alpha particles is 6·2 × 10⁻² m.",
     "challenging": true
    },
    {
@@ -696,7 +696,7 @@
      "b.ii",
      "c.i"
     ],
-    "given": "The value obtained in (b) is (370 ± 8) m s⁻¹.",
+    "given": "The value obtained in (b) is (370 ± 8) m s⁻¹ and the value obtained by the graphical method is 330 m s⁻¹.",
     "challenging": true
    },
    {

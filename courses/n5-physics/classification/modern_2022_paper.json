@@ -1389,7 +1389,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "Source Z has the longest half-life.",
     "challenging": true
    },
    {

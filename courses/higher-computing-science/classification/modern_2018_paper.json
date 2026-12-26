@@ -152,7 +152,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "Line 8 is SET position TO index and line 10 is UNTIL <end of list> OR target=list[index].",
     "challenging": false
    }
   ],
@@ -519,7 +519,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "A report shows an instructor a list of the lessons that they will deliver on a specific date, and ends with ‘Number of lessons: 4’.",
     "challenging": false
    },
    {

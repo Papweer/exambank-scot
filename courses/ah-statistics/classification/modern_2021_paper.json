@@ -608,7 +608,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The scores in the previous study appear to be normally distributed.",
     "challenging": false
    },
    {

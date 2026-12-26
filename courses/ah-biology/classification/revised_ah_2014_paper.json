@@ -598,7 +598,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "Before insulin treatment, all of the GLUT1 in both types of muscle cell is in the plasma membrane (PM).",
     "challenging": false
    },
    {

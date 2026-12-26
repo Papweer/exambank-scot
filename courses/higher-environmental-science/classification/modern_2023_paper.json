@@ -495,7 +495,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The mean annual rate of peat formation suggested by this soil core is 0.051 cm yr^-1.",
+    "given": "The mean annual rate of peat formation suggested by this soil core is 0.051 cm yr⁻¹.",
     "challenging": false
    },
    {

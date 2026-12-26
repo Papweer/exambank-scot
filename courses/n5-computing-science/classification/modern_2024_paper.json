@@ -605,7 +605,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "The game ‘Water Rage’, which has the gameID 183B, has been reclassified as an 18 rating. The SQL statement UPDATE Game SET rating = \"18\" WHERE programmer = \"CodeQueen\" changes the rating of all of CodeQueen’s games to 18.",
     "challenging": true,
     "fixed": [
      "depends_on"

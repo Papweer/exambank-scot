@@ -358,7 +358,7 @@
      "a.i",
      "a.ii"
     ],
-    "given": "B divides AC in the ratio 3:2.",
+    "given": "$\\left|\\overrightarrow{\\mathrm{AB}}\\right|=9$ and B divides AC in the ratio 3:2.",
     "challenging": false
    }
   ],
@@ -603,7 +603,7 @@
      "a",
      "b"
     ],
-    "given": "The line L1 has equation 3x - 2y = 7 and the line L2 has equation x = -1.",
+    "given": "The line L_{1} has equation 3x − 2y = 7 and the line L_{2} has equation x = −1.",
     "challenging": false
    }
   ],
@@ -800,7 +800,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "It is shown that $2\\tan x\\cos^{2}x=\\sin2x$ , where $-\\dfrac{\\mathrm{π}}{2}<x<\\dfrac{\\mathrm{π}}{2}$ .",
+    "given": "It is shown that $2\\tan x\\cos^{2}x=\\sin2x$, where $-\\dfrac{\\mathrm{π}}{2}<x<\\dfrac{\\mathrm{π}}{2}$.",
     "challenging": true
    }
   ],

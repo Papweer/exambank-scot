@@ -909,7 +909,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "When compound A is gently heated with Tollens’ reagent, a silver mirror is formed.",
     "challenging": false,
     "fixed": [
      "depends_on"

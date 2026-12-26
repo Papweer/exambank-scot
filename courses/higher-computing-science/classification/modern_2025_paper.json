@@ -371,7 +371,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "A trace table has been completed for the test case in which 99 is entered at line 21. It lists the values of newList, position and index as each line is executed.",
     "challenging": false
    },
    {
@@ -683,7 +683,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The CSS rule in part (i), section p {background-color: DarkGrey;}, uses a descendant selector.",
     "challenging": false
    },
    {

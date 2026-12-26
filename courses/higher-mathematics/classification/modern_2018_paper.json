@@ -236,7 +236,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "BC = -t + u.",
+    "given": "BC = −t + u.",
     "challenging": true
    }
   ],
@@ -555,7 +555,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "L_1, the perpendicular bisector of PQ, has equation y = x - 5.",
+    "given": "L_1, the perpendicular bisector of PQ, has equation y = x − 5.",
     "challenging": false
    },
    {
@@ -857,7 +857,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The centre of C_1 is (13, -4).",
+    "given": "The centre of C_1 is (13, −4).",
     "challenging": false
    },
    {
@@ -872,7 +872,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "The equation of C_2 is x^2 + y^2 + 14x - 22y - 455 = 0, and the centre of C_1 (13, -4) lies on its circumference.",
+    "given": "The equation of C_2 is x^2 + y^2 + 14x − 22y − 455 = 0, and the centre of C_1 (13, −4) lies on its circumference.",
     "challenging": true
    },
    {
@@ -888,7 +888,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "P divides the line joining the centres of the circles in the ratio 3:2, with the centre of C_2 at (-7, 11) and the centre of C_1 at (13, -4).",
+    "given": "P divides the line joining the centres of the circles in the ratio 3:2, with the centre of C_2 at (−7, 11) and the centre of C_1 at (13, −4).",
     "challenging": true
    },
    {

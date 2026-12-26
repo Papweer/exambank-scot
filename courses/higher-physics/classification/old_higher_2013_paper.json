@@ -383,7 +383,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The initial acceleration of the motorcycle is 5·0 m s⁻².",
     "challenging": false
    },
    {

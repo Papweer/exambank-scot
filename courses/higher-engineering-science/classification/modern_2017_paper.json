@@ -327,7 +327,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The value of V1 required to make the drone hover is 1·25 V.",
+    "given": "The value of V_{1} required to make the drone hover is 1·25 V.",
     "challenging": true
    },
    {
@@ -532,7 +532,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "When valve 2 is actuated, valve 5 changes state and cylinder A outstrokes. Cylinder A actuates valve 3, which makes cylinder B outstroke. Cylinder B then actuates valve 4, which makes cylinder B instroke, and valve 7, which makes cylinder A instroke.",
     "challenging": true,
     "secondary_topics": [
      "PNEU.electro"

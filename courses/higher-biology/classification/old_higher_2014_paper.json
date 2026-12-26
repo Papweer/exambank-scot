@@ -678,7 +678,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "",
+    "given": "Substance S is oxygen.",
     "challenging": false
    },
    {
@@ -1433,7 +1433,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The process of gradual change in plant communities shown in the diagram is called succession.",
     "challenging": false
    },
    {

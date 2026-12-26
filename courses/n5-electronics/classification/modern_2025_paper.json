@@ -149,7 +149,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The effective resistance of R2 and R3 in parallel is 4 Ω.",
+    "given": "The effective resistance of R_{2} and R_{3} in parallel is 4 Ω.",
     "challenging": false
    }
   ],

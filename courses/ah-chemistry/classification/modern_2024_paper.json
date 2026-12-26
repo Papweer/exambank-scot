@@ -1110,7 +1110,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The expression for the equilibrium constant is $K=\\dfrac{[\\mathrm{SO}_{2}]^{2}[\\mathrm{O}_{2}]}{[\\mathrm{SO}_{3}]^{2}}$.",
     "challenging": true
    },
    {
@@ -1428,7 +1428,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "Molecule X is 2-methylpropan-1-ol.",
     "challenging": true
    },
    {
@@ -1441,7 +1441,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "Molecule X is 2-methylpropan-1-ol.",
     "challenging": true,
     "fixed": [
      "challenging"
@@ -1457,7 +1457,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "Molecule X is 2-methylpropan-1-ol.",
     "challenging": true
    },
    {

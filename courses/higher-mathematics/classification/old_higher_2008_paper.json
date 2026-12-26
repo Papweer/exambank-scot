@@ -756,7 +756,7 @@
      "a.ii",
      "b"
     ],
-    "given": "",
+    "given": "$f(x)=\\sqrt{7}\\cos x$, $g(x)=-3\\sin x$ and $f(x)+g(x)=4\\cos(x+0{·}848)$.",
     "challenging": false,
     "fixed": [
      "topic",
@@ -803,7 +803,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The first circle has centre (-4, -2) and radius $\\sqrt{58}$.",
+    "given": "The first circle has centre (−4, −2) and radius $\\sqrt{58}$.",
     "challenging": false
    },
    {

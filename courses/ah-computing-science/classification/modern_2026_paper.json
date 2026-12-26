@@ -230,7 +230,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "",
+    "given": "The variable newPosition holds the player’s new position after the dice roll has been added, and the variable colour holds the player’s colour.",
     "challenging": false
    },
    {
@@ -247,7 +247,7 @@
      "b",
      "d.i"
     ],
-    "given": "The player's square in gameboard has been found and its indexes are stored in the variables row and column.",
+    "given": "The 2-D array gameboard holds a record for each square, with the fields position, player and pointer. The player’s square in gameboard has been found and its indexes are stored in the variables row and column.",
     "challenging": false
    },
    {

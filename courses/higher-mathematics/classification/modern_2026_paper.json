@@ -121,7 +121,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "The exact value of sin(p+q) is 56/65 and the exact value of cos(p+q) is -33/65.",
+    "given": "The exact value of sin(p+q) is 56/65 and the exact value of cos(p+q) is −33/65.",
     "challenging": false
    }
   ],
@@ -552,7 +552,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The value of $u_{1}$ is 7.25.",
     "challenging": true
    }
   ],
@@ -736,7 +736,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The stationary points of the curve with equation y = f(x) occur at x = 2/3 and x = -2.",
+    "given": "The stationary points of the curve with equation y = f(x) occur at x = 2/3 and x = −2.",
     "challenging": true,
     "fixed": [
      "challenging"

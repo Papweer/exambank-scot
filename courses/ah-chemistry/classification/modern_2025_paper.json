@@ -1302,7 +1302,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "",
+    "given": "The type of reaction taking place in step ② is oxidation.",
     "challenging": true
    },
    {

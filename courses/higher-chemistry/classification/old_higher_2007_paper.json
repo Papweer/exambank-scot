@@ -1221,7 +1221,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "One dipeptide is formed when the carboxyl group of phenylalanine reacts with the amine group of alanine.",
     "challenging": true,
     "fixed": [
      "depends_on"

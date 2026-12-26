@@ -362,7 +362,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The equation for the output of the first integrator is V2 = -2t.",
+    "given": "The equation for the output of the first integrator is V_{2} = −2t.",
     "challenging": false
    },
    {
@@ -375,7 +375,7 @@
     "depends_on": [
      "c.ii"
     ],
-    "given": "The equation for V3 in terms of time, t, is V3 = 0.61t² (V3 = 20t²/33).",
+    "given": "The equation for V_{3} in terms of time, t, is V_{3} = 0.61t² (V_{3} = 20t²/33).",
     "challenging": true
    },
    {
@@ -390,7 +390,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "The output of the first integrator is V2 = -2t.",
+    "given": "The output of the first integrator is V_{2} = −2t.",
     "challenging": false
    },
    {

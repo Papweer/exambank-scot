@@ -1151,7 +1151,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "The value for the partition coefficient calculated earlier is 0·13.",
     "challenging": false
    },
    {
@@ -1432,7 +1432,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The carbon atom responsible for the optical activity of lipoic acid is the one where the chain joins the ring.",
     "challenging": false
    }
   ],

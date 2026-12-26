@@ -727,7 +727,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "",
+    "given": "A section of DNA that codes for a protein is called a gene.",
     "challenging": true,
     "fixed": [
      "challenging"

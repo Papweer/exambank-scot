@@ -499,7 +499,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The SQL statement is SELECT forename, surname FROM Result WHERE test1 < 10 OR test2 > 90; and its expected output is Julie White and Olivia Arran.",
     "challenging": true,
     "fixed": [
      "depends_on",

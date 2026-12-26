@@ -480,7 +480,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The line L has equation y = -x + 6.",
+    "given": "The line L has equation y = −x + 6.",
     "challenging": false
    }
   ],
@@ -598,7 +598,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "Circle C_1 has centre (-5, 6) and radius 3, and circle C_2 has centre (3, 0) and radius 5.",
+    "given": "Circle C_1 has centre (−5, 6) and radius 3, and circle C_2 has centre (3, 0) and radius 5.",
     "challenging": false
    }
   ],
@@ -635,7 +635,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The vectors AB = (-8, 16, 2) and AC = (-2, -8, 16) in component form.",
+    "given": "The vectors AB = (−8, 16, 2) and AC = (−2, −8, 16) in component form.",
     "challenging": false
    }
   ],

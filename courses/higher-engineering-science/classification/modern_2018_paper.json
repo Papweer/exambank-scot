@@ -213,7 +213,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "The Boolean equation for the logic diagram is $\\mathrm{Z}=\\overline{\\mathrm{A}}\\oplus(\\mathrm{B}+\\mathrm{C})$.",
     "challenging": false
    }
   ],

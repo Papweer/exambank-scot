@@ -202,7 +202,7 @@
      "d",
      "e"
     ],
-    "given": "The 99% prediction interval for Katarina's sprint time is (22.5224, 25.7508).",
+    "given": "The 99% prediction interval for Katarina’s sprint time is (22.5224, 25.7508), using the assumption that the residuals are normally distributed.",
     "challenging": true
    },
    {

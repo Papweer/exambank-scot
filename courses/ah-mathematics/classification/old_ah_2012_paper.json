@@ -439,7 +439,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "$(\\cos θ+i\\sin θ)^{n}=\\cos nθ+i\\sin nθ$ for all integers $n\\ge1$.",
     "challenging": false
    }
   ],

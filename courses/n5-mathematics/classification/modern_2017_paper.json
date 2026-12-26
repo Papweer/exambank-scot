@@ -549,7 +549,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The expression 4x^2 - 25 factorises as (2x - 5)(2x + 5).",
+    "given": "The expression 4x^2 − 25 factorises as (2x − 5)(2x + 5).",
     "challenging": false,
     "secondary_topics": [
      "ALG.factorising"

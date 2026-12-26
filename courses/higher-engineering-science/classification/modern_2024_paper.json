@@ -345,7 +345,7 @@
     "depends_on": [
      "d"
     ],
-    "given": "",
+    "given": "The motor turns only when V_{in} is between 1.1 V (V_{ref}B, the reference voltage at the inverting input of op-amp B) and 3.9 V (V_{ref}A, the reference voltage at the non-inverting input of op-amp A). V_{in} is connected to the other input of each op-amp. Op-amp A controls MOSFET A and op-amp B controls MOSFET B, and both MOSFETs are in series with the motor.",
     "challenging": true
    },
    {
@@ -373,7 +373,7 @@
     "depends_on": [
      "f.i"
     ],
-    "given": "The output voltage of the summing circuit is -2.7 V.",
+    "given": "The output voltage of the summing circuit is −2.7 V.",
     "challenging": false,
     "fixed": [
      "challenging"

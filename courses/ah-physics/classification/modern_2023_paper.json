@@ -227,7 +227,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The escape velocity from the surface of Mars is 5.03 × 10³ m s⁻¹.",
     "challenging": false,
     "fixed": [
      "challenging"
@@ -945,7 +945,7 @@
      "a",
      "b.i"
     ],
-    "given": "In (a) the value of μ0 was calculated from a single measurement of magnetic induction and current; in (b)(i) it was found from the gradient of a graph of magnetic induction against current for a range of currents.",
+    "given": "In (a) the value of μ_{0} was calculated from a single measurement of magnetic induction and current; in (b)(i) it was found from the gradient of a graph of magnetic induction against current for a range of currents.",
     "challenging": true
    },
    {
@@ -962,7 +962,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "The value of μ0 obtained from the gradient of the graph is 1.2 × 10⁻⁶ H m⁻¹.",
+    "given": "The value of μ_{0} obtained from the gradient of the graph is 1.2 × 10⁻⁶ H m⁻¹.",
     "challenging": true
    },
    {

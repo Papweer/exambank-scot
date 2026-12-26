@@ -87,7 +87,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "$AB=\\begin{pmatrix}q+16 & 5 \\\\ pq+8 & 3p-3 \\\\ -2q+20 & -7\\end{pmatrix}$.",
     "challenging": true
    }
   ],
@@ -498,7 +498,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The line of intersection, $L_{1}$, of the two planes has parametric equations $x=2λ+3$, $y=λ-1$, $z=λ$.",
     "challenging": false
    },
    {
@@ -511,7 +511,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The line of intersection, $L_{1}$, of the two planes has parametric equations $x=2λ+3$, $y=λ-1$, $z=λ$. The plane $π_{3}$ has equation $-2x+4y+3z=4$.",
     "challenging": false
    }
   ],

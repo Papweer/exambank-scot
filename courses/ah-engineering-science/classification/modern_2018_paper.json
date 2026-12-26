@@ -324,7 +324,7 @@
     "depends_on": [
      "d"
     ],
-    "given": "The circuit has Rx = 4·17 kΩ and R1 = 200 kΩ, so that Vin = 5 ((10 × ΣVload) − 0·2) and the self-weight of 200 kg gives a total sensor signal of 20 mV.",
+    "given": "The circuit has R_{x} = 4·17 kΩ and R_{1} = 200 kΩ, so that V_{in} = 5 ((10 × ΣV_{load}) − 0·2) and the self-weight of 200 kg gives a total sensor signal of 20 mV.",
     "challenging": true,
     "fixed": [
      "relationships"
@@ -399,7 +399,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "The output waveform in part (c) has a period of 20 ms. A pulse of 1·0 ms moves the precision motor to 0°, a pulse of 1·5 ms to 90° and a pulse of 2·0 ms to 180°.",
     "challenging": false,
     "fixed": [
      "depends_on"
@@ -415,7 +415,7 @@
     "depends_on": [
      "d"
     ],
-    "given": "",
+    "given": "In the original section B, mark was calculated in one step, by multiplying the wheel angle by 1000, dividing by 255 and adding 1000. The value of space was 20000 − mark, and it was produced by a single delay in microseconds. The value of the wheel angle is between 106 and 149. The largest value that an integer variable can hold is 32767 (Arduino) or 65535 (PBASIC), and the longest delay that can be specified in microseconds is 16383.",
     "challenging": true,
     "fixed": [
      "depends_on"

@@ -125,7 +125,7 @@
     "depends_on": [
      "e.i"
     ],
-    "given": ""
+    "given": "Feature A was created by taper turning, feature B by step turning and feature C by knurling."
    },
    {
     "label": "f.i",

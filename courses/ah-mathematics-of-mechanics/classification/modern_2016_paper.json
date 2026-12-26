@@ -456,7 +456,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The displacement of the mass is x = 0·25e^(-4t) - 0·05e^(-20t) metres.",
+    "given": "The displacement of the mass is x = 0·25e^{−4t} − 0·05e^{−20t} metres.",
     "challenging": false
    }
   ],

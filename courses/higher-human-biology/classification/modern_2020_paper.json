@@ -812,7 +812,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "Inhibitor B is non-competitive and inhibitor A is competitive.",
     "challenging": false
    },
    {

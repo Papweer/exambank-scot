@@ -201,7 +201,7 @@
      "a.i",
      "a.ii"
     ],
-    "given": "",
+    "given": "The data is stored in an array of 800 records. Each record has the fields name, club, event and distance.",
     "challenging": false
    },
    {
@@ -697,7 +697,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "A wireframe has been drawn for a new web page with a form where customers can enquire about bookings.",
     "challenging": false
    },
    {

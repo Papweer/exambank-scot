@@ -984,7 +984,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "Stage A is glycolysis.",
     "challenging": false
    },
    {
@@ -998,7 +998,7 @@
      "a.i",
      "a.ii"
     ],
-    "given": "",
+    "given": "Stage B is the citric acid cycle and substance X is oxaloacetate.",
     "challenging": false
    },
    {
@@ -1022,7 +1022,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "Stage A is glycolysis.",
     "challenging": false
    }
   ],

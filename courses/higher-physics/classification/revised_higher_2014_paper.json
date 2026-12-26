@@ -932,7 +932,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The e.m.f. of the car battery is 12 V.",
     "challenging": false
    },
    {

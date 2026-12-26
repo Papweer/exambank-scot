@@ -305,7 +305,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "The coefficient of determination for the data is $R^{2}=0{·}3348$.",
     "challenging": true
    },
    {
@@ -373,7 +373,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The test in part (a) is a one-tailed z-test of H0: μ = 50 against H1: μ < 50 for a sample of 25 with σ = 4, at the 5% and 1% levels of significance, with critical values -1·64 and -2·33.",
+    "given": "The test in part (a) is a one-tailed z-test of H_{0}: μ = 50 against H_{1}: μ < 50 for a sample of 25 with σ = 4, at the 5% and 1% levels of significance, with critical values −1·64 and −2·33.",
     "challenging": true
    },
    {
@@ -474,7 +474,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The expected value of the player's profit for one low stakes game is E(X) = -0·1029 dollars and the standard deviation is SD(X) = 4·8562 dollars.",
+    "given": "The expected value of the player's profit for one low stakes game is E(X) = −0·1029 dollars and the standard deviation is SD(X) = 4·8562 dollars.",
     "challenging": true
    }
   ],

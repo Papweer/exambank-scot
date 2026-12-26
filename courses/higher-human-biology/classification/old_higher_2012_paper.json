@@ -676,7 +676,7 @@
     "depends_on": [
      "e.i"
     ],
-    "given": "",
+    "given": "Injecting ready-made antibodies gives artificial passive immunity.",
     "challenging": false
    }
   ],

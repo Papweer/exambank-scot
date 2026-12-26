@@ -1037,7 +1037,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The number represented by $r$ is 95 and the number represented by $s$ is 7.",
     "challenging": false
    },
    {

@@ -698,7 +698,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The thickness of the wall, x metres, satisfies the equation 2x^2 + 10x - 5 = 0.",
+    "given": "The thickness of the wall, x metres, satisfies the equation 2x^2 + 10x − 5 = 0.",
     "challenging": true
    }
   ],

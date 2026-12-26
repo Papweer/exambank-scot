@@ -552,7 +552,7 @@
      "a.i",
      "a.ii"
     ],
-    "given": "The common ratio of the geometric sequence is 3.",
+    "given": "The common ratio of the geometric sequence is 3 and the first term is $\\dfrac{1}{3}$.",
     "challenging": true
    }
   ],
@@ -761,7 +761,7 @@
      "a",
      "b"
     ],
-    "given": "$\\int\\dfrac{x+1}{1+(x+1)^{4}}dx=\\dfrac{1}{2}\\tan^{-1}\\left((x+1)^{2}\\right)+c$.",
+    "given": "The Maclaurin expansion of $f(x)$ up to and including the term in $x^{2}$ is $1+\\dfrac{1}{2}x-\\dfrac{1}{4}x^{2}$, and $\\int\\dfrac{x+1}{1+(x+1)^{4}}dx=\\dfrac{1}{2}\\tan^{-1}\\left((x+1)^{2}\\right)+c$.",
     "challenging": true
    }
   ],

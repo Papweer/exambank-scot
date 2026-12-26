@@ -1157,7 +1157,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "Body temperature increases by 0.59 °C between days 12 and 18 of the cycle.",
     "challenging": false
    },
    {

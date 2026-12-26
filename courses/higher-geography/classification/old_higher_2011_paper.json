@@ -563,7 +563,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "Part (c) is about Italy or any other country of the European Union which has marked differences in economic development between regions.",
     "fixed": [
      "depends_on"
     ]

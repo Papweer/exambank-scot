@@ -1332,7 +1332,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The peak voltage of the output of the signal generator is 15 V.",
     "challenging": true
    }
   ],

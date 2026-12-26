@@ -468,7 +468,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The solutions of $z^{4}+1=0$ are $z=\\cos\\dfrac{\\mathrm{π}}{4}\\pm i\\sin\\dfrac{\\mathrm{π}}{4}$ and $z=\\cos\\dfrac{3\\mathrm{π}}{4}\\pm i\\sin\\dfrac{3\\mathrm{π}}{4}$.",
     "challenging": false
    },
    {

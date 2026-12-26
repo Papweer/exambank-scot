@@ -1071,7 +1071,7 @@
     "depends_on": [
      "a.i.A"
     ],
-    "given": "",
+    "given": "On the potential energy diagram for this reaction, the point labelled X is the highest point of the curve, between the reactants and the products.",
     "challenging": false,
     "fixed": [
      "depends_on"

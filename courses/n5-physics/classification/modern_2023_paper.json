@@ -685,7 +685,7 @@
     "depends_on": [
      "c.ii"
     ],
-    "given": "",
+    "given": "The maximum vertical speed of the chip as it reaches the ground is 12 m s⁻¹.",
     "challenging": true
    }
   ],

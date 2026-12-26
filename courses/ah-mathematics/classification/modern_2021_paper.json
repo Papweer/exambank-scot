@@ -220,7 +220,7 @@
      "a.ii",
      "b"
     ],
-    "given": "",
+    "given": "The graph of $y=f(x)$ has asymptotes $x=2$ and $y=x+2$. Its turning points are (0, 0) and (4, 8), and there are no other stationary points.",
     "challenging": false
    },
    {
@@ -234,7 +234,7 @@
      "b",
      "c.i"
     ],
-    "given": "",
+    "given": "The turning points on the graph of $y=f(x)$ are (0, 0) and (4, 8), and there are no other stationary points.",
     "challenging": false
    }
   ],

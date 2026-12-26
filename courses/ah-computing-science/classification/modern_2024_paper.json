@@ -418,7 +418,7 @@
     "depends_on": [
      "f.i"
     ],
-    "given": "",
+    "given": "The subquery returns the dates 09/06/2024, 12/06/2024, 12/06/2024 and 14/06/2024.",
     "challenging": false
    },
    {

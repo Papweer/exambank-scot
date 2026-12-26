@@ -126,7 +126,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "order2 is an object of the SitIn class. The array declared by DECLARE orderList AS ARRAY OF Order INITIALLY [order1, order2, order3] can store it because of polymorphism. Line 6 is orderList[1].addExtraItem(\"Ice cream\", 4.99).",
     "challenging": true,
     "fixed": [
      "challenging"
@@ -142,7 +142,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "order2 is an object of the SitIn class. The array declared by DECLARE orderList AS ARRAY OF Order INITIALLY [order1, order2, order3] can store it because of polymorphism. Line 6 is orderList[1].addExtraItem(\"Ice cream\", 4.99).",
     "challenging": true
    },
    {

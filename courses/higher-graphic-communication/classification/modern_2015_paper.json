@@ -198,7 +198,7 @@
     "depends_on": [
      "d"
     ],
-    "given": ""
+    "given": "The component drawing of the wooden dowel shows that it is 46 mm long. The technical drawing of the dowel joint shows that the hole for the dowel in the table leg is 32 mm deep."
    },
    {
     "label": "f",
@@ -230,7 +230,7 @@
     "depends_on": [
      "d"
     ],
-    "given": ""
+    "given": "Figure 5 is an enlarged technical drawing of the dowel joint. It shows the top of the table leg, hatched, with the hole for the dowel, and the rest of the leg below an irregular break line."
    }
   ],
   "on_course": "yes",

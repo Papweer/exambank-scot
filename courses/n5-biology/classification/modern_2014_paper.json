@@ -821,7 +821,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "In the diagram, A is low, B is high, C is glucagon and D is insulin.",
     "challenging": false
    },
    {

@@ -25,7 +25,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": ""
+    "given": "The chart used is a pie chart."
    },
    {
     "label": "b",

@@ -828,7 +828,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The size of the resultant force acting on the ship is 10 × 10³ N.",
     "challenging": true
    },
    {
@@ -895,7 +895,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The student measures the length of the card, the time taken for the card to pass through the light gate, and the time taken for the trolley to travel from its starting position to the light gate.",
     "challenging": true,
     "fixed": [
      "challenging"

@@ -97,7 +97,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "The effective resistance of R1 and R2 in parallel is 8 Ω.",
+    "given": "The effective resistance of R_{1} and R_{2} in parallel is 8 Ω.",
     "challenging": false
    },
    {
@@ -130,7 +130,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The current in resistor R3 is 0·5 A.",
+    "given": "The current in resistor R_{3} is 0·5 A.",
     "challenging": true,
     "fixed": [
      "challenging"

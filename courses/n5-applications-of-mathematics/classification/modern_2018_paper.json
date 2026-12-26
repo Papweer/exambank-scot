@@ -637,7 +637,7 @@
     "depends_on": [
      "c.i"
     ],
-    "given": "",
+    "given": "The mean of these speeds is 59·6 kilometres per hour.",
     "challenging": false
    },
    {

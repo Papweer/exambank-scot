@@ -495,7 +495,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The values are a = -1 and b = -2, so the polynomial is $6x^{3}+7x^{2}-x-2$, and x + 1 is a factor.",
+    "given": "The values are a = −1 and b = −2, so the polynomial is $6x^{3}+7x^{2}-x-2$, and x + 1 is a factor.",
     "challenging": false
    }
   ],
@@ -723,7 +723,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The vectors are CB = (0, -8, -4) and CD = (-3, -4, -2), in components.",
+    "given": "The vectors are CB = (0, −8, −4) and CD = (−3, −4, −2), in components.",
     "challenging": false
    }
   ],
@@ -864,7 +864,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The acceleration of the object t seconds after the start of the motion is a(t) = -16 sin(2t - π/2).",
+    "given": "The acceleration of the object t seconds after the start of the motion is a(t) = −16 sin(2t − π/2).",
     "challenging": false
    },
    {

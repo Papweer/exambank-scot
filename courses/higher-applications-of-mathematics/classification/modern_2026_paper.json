@@ -230,7 +230,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "",
+    "given": "The null hypothesis is that there is no difference in the mean time taken to run 100 metres between pupils aged 10 and pupils aged 12. The alternative hypothesis is that there is a difference.",
     "challenging": true
    }
   ],

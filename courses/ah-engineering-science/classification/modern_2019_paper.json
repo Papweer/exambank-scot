@@ -260,7 +260,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "For the left-hand half of the model of the Forth Road Bridge, the bending moment is zero up to 5 m, rises to 80 kNm at 6 m and to its maximum of 400 kNm at 14 m, and then stays constant to the centreline at 16 m.",
     "challenging": true,
     "fixed": [
      "relationships"

@@ -406,7 +406,7 @@
      "b.i",
      "b.ii"
     ],
-    "given": "The required gain of the op-amp circuit is 5.",
+    "given": "A suitable op-amp circuit is a non-inverting amplifier, and the required gain is 5.",
     "challenging": false
    },
    {

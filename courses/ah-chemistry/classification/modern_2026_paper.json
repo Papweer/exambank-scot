@@ -1185,7 +1185,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The type of reaction taking place in step 1 is electrophilic substitution.",
     "challenging": true
    }
   ],
@@ -1300,7 +1300,7 @@
     "depends_on": [
      "b.ii.B.I"
     ],
-    "given": "",
+    "given": "The expression for this equilibrium constant is $K=\\dfrac{[\\text{tartaric acid}(\\text{MIBK})]}{[\\text{tartaric acid}(\\mathrm{aq})]}$.",
     "challenging": true
    },
    {
@@ -1516,7 +1516,7 @@
      "c.ii",
      "d"
     ],
-    "given": "",
+    "given": "The empirical formula of creatine is C₄H₉N₃O₂ and its molecular ion peak is at m/z 131. The peak at m/z 15 in its mass spectrum may be due to the ion fragment [CH₃]⁺. Its infrared spectrum shows O–H, C=O, C–H and C–N bonds, and all the peaks in its high-resolution ¹H NMR spectrum are singlets.",
     "challenging": true
    }
   ],

@@ -954,7 +954,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "BMI is used to determine body mass category.",
     "challenging": false
    },
    {

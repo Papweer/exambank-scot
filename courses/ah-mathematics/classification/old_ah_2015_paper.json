@@ -359,7 +359,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The vector equation of $L_{1}$ is $\\mathbf{r}=\\begin{pmatrix}2 \\\\ 4 \\\\ 1\\end{pmatrix}+λ\\begin{pmatrix}1 \\\\ 2 \\\\ -1\\end{pmatrix}$ and the vector equation of $L_{2}$ is $\\mathbf{r}=\\begin{pmatrix}-5 \\\\ 2 \\\\ 5\\end{pmatrix}+μ\\begin{pmatrix}-4 \\\\ 4 \\\\ 1\\end{pmatrix}$.",
     "challenging": false
    },
    {

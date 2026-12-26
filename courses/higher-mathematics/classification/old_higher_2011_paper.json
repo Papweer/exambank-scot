@@ -512,7 +512,7 @@
      "a.ii",
      "b"
     ],
-    "given": "",
+    "given": "The graph of $y=f(x)$ cuts the $x$-axis at (2, 0) and the $y$-axis at (0, −2). It has a maximum turning point at $\\left(\\dfrac{1}{3},-\\dfrac{50}{27}\\right)$ and a minimum turning point at (1, −2).",
     "challenging": false,
     "fixed": [
      "topic",
@@ -608,7 +608,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "The vectors DB and DM have components (2, 2, -6) and (0, -2, -6) respectively.",
+    "given": "The vectors DB and DM have components (2, 2, −6) and (0, −2, −6) respectively.",
     "challenging": false
    }
   ],

@@ -457,7 +457,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The coordinates of P are (−3, 0).",
     "challenging": false,
     "fixed": [
      "topic",

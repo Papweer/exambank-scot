@@ -1097,7 +1097,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The genotypes of the gametes of the male are BE, Be, bE and be.",
     "challenging": false
    },
    {
@@ -1422,7 +1422,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The letter L on diagram B shows the position of a lateral meristem.",
     "challenging": true
    }
   ],

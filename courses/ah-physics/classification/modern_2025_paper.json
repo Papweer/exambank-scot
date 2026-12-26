@@ -514,7 +514,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The vertical displacement, in metres, of the child from their starting position is given by $y=0.33\\sin2.2t$.",
     "challenging": false
    },
    {
@@ -529,7 +529,7 @@
     "depends_on": [
      "b.i"
     ],
-    "given": "",
+    "given": "The vertical displacement, in metres, of the child from their starting position is given by $y=0.33\\sin2.2t$.",
     "challenging": false
    },
    {

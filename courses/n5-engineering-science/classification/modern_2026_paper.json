@@ -481,7 +481,7 @@
     "depends_on": [
      "c"
     ],
-    "given": "",
+    "given": "In the sub-system diagram, the set horizontal level and the signal from the level sensor go into the control unit, which is followed by the output driver and the motor. The level sensor detects the actual level.",
     "challenging": true
    },
    {

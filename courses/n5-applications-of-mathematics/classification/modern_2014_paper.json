@@ -194,7 +194,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "",
+    "given": "The boxplot represents the data for the boys.",
     "challenging": false
    },
    {

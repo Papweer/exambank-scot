@@ -431,7 +431,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The relationship $2\\mathrm{π}r=nλ$ is found by considering quantisation of angular momentum and the de Broglie wavelength of the electron.",
     "challenging": true,
     "fixed": [
      "challenging"

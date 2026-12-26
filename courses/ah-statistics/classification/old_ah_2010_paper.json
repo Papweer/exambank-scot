@@ -204,7 +204,7 @@
         ],
         "challenging": true,
         "relationships": [],
-        "given": "",
+        "given": "The 3-sigma control limits for the mean waiting time of a random sample of 25 patients are 30·6 days and 41·4 days.",
         "secondary_topics": [
           "INF.sampling_distribution"
         ]

@@ -934,7 +934,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The expression for the equilibrium constant is $K=\\dfrac{[\\mathrm{HI}]^{2}}{[\\mathrm{H}_{2}][\\mathrm{I}_{2}]}$.",
     "challenging": true
    },
    {

@@ -203,7 +203,7 @@
     "depends_on": [
      "b"
     ],
-    "given": ""
+    "given": "The other moral theory is a moral theory you have studied other than Utilitarianism."
    },
    {
     "label": "d",
@@ -215,7 +215,7 @@
     "depends_on": [
      "b"
     ],
-    "given": "",
+    "given": "The other moral theory is a moral theory you have studied other than Utilitarianism.",
     "secondary_topics": [
      "MORAL.other"
     ]

@@ -553,7 +553,7 @@
      "c.i",
      "c.ii"
     ],
-    "given": "The equation for the vertical forces at N1 is F1 sin45° − F2 sin60° = 15 sin30°, and the equation for the horizontal forces at N1 is F1 cos45° + F2 cos60° = 15 cos30°.",
+    "given": "The equation for the vertical forces at N_{1} is F_{1} sin45° − F_{2} sin60° = 15 sin30°, and the equation for the horizontal forces at N_{1} is F_{1} cos45° + F_{2} cos60° = 15 cos30°.",
     "challenging": true
    },
    {

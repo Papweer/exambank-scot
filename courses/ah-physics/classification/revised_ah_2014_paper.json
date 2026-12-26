@@ -138,7 +138,7 @@
     "depends_on": [
      "a.ii"
     ],
-    "given": "",
+    "given": "The escape velocity of the exoplanet is given by $v=\\sqrt{\\dfrac{2GM}{r}}$, where $M$ is its mass and $r$ is its radius.",
     "challenging": false
    },
    {

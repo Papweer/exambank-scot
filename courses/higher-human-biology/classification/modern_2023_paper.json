@@ -582,7 +582,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "The repeating units that make up DNA are nucleotides.",
     "challenging": false
    },
    {
@@ -1324,7 +1324,7 @@
     "depends_on": [
      "a.i"
     ],
-    "given": "",
+    "given": "Structure X is the axon.",
     "challenging": true,
     "fixed": [
      "challenging"

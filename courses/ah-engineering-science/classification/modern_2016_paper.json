@@ -321,7 +321,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The reactions are R1 = 41·5 kN and R2 = 48·5 kN, and the shear force falls from 31·5 kN at 1 m to −33·5 kN at 7·5 m at a gradient of −10 kN/m.",
+    "given": "The reactions are R_{1} = 41·5 kN and R_{2} = 48·5 kN, and the shear force falls from 31·5 kN at 1 m to −33·5 kN at 7·5 m at a gradient of −10 kN/m.",
     "challenging": true,
     "fixed": [
      "relationships"
@@ -339,7 +339,7 @@
     "depends_on": [
      "a"
     ],
-    "given": "The reactions are R1 = 41·5 kN and R2 = 48·5 kN, with a UDL of 10 kN/m over the 9 m beam.",
+    "given": "The reactions are R_{1} = 41·5 kN and R_{2} = 48·5 kN, with a UDL of 10 kN/m over the 9 m beam.",
     "challenging": false,
     "fixed": [
      "relationships"

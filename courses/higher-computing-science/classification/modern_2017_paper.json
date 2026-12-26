@@ -503,7 +503,7 @@
     "depends_on": [
      "d.i"
     ],
-    "given": "",
+    "given": "One strategy to protect against a loss of data is a backup schedule.",
     "challenging": false
    },
    {
