@@ -4,7 +4,7 @@ What a pupil already knows from Higher Chemistry needs no topic when it's only a
 
 `RES` (Researching chemistry) is taught content, not a skill: a titration, a gravimetric analysis, a multi-step stoichiometric calculation or a technique's steps has a `RES` topic as its main topic.
 
-A mark needs one practical skill at most, chosen by what its answer is. Equipment named, chosen, compared for accuracy or drawn is `SKILLS.apparatus`. A reason, a control, a source of error, an improvement or why a result differs is `SKILLS.experimental`. A technique named, or its steps described, is its `RES` topic and needs neither, unless a mark is for naming the equipment.
+Choose a practical skill by what a mark's answer is. A part needs every skill a pupil has to use to gain its marks, and one mark can need two. Equipment named, chosen, compared for accuracy or drawn is `SKILLS.apparatus`. A reason, a control, a source of error, an improvement or why a result differs is `SKILLS.experimental`. A technique named, or its steps described, is its `RES` topic and needs neither, unless a mark is for naming the equipment.
 
 - An energy or wavelength from E = Lhc/λ, and atomic spectroscopy, are `INORG.spectra` wherever the light comes from.
 - Colour from d–d transitions is `INORG.colour`; from a conjugated system, `ORG.colour`.

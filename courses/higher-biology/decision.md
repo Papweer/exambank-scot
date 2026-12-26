@@ -10,12 +10,12 @@ What a pupil already knows from National 5 Biology adds no second topic: cell st
 - Reading a phylogenetic tree, or comparing sequences to tell how closely species are related, is `DNA.genomics`, not only `SKILLS.data`. A phase of growth, or a viable count told from a total count, is `MET.culture`.
 - Altruism and kin selection are `SUS.social`; parasites and mutualism are `SUS.symbiosis`.
 
-Give each mark one skill, chosen by what its answer is:
+Choose a skill by what a mark's answer is:
 
 - Planning or judging a method is `SKILLS.design`: a variable, a control, repeats, reliability or validity, an improvement, a source of error, why a step was done.
 - What results show is `SKILLS.data`: a graph drawn, a value read, a calculation on the data, a trend, a conclusion.
 
-A part needs both only when different marks test them.
+A part needs every skill a pupil has to use to gain its marks, and one mark can need two.
 
 The older papers (Old Higher 2007–2015, Revised Higher 2012–2015 and the first CfE Higher 2015–2018) were set for earlier courses. Still on the current course, though they may look old: PCR, alternative splicing, stem cells and their ethics, molecular clocks, the circulation of fish, amphibians and reptiles, dormancy and migration, growth phases, recombinant yeast, field trials, F1 hybrids, animal welfare, social insects, habitat corridors and invasive species.
 

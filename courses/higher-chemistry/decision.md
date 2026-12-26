@@ -18,7 +18,7 @@ Give each mark one practical skill, chosen by what its answer is:
 - A reason, a variable, a hazard, an improvement or the measurements to take is `SKILLS.experimental` alone, whatever technique or equipment it's about: why a water bath is used, why a burette is rinsed.
 - Results already taken are `SKILLS.data`: a mean, which titres are concordant, a trend, a conclusion.
 
-A part needs two of these only when different marks test them. An open-ended question about an experiment is `SKILLS.experimental` alone, unless it also tells the pupil to select apparatus, which adds `SKILLS.apparatus`.
+A part needs every skill a pupil has to use to gain its marks, and one mark can need two. An open-ended question about an experiment is `SKILLS.experimental` alone, unless it also tells the pupil to select apparatus, which adds `SKILLS.apparatus`.
 
 A practical part has the experiment's content as its main topic when a mark needs that content, and its skill as its main topic when only the apparatus or technique is tested.
 

@@ -12,7 +12,7 @@ A calculation set in space (a rocket's acceleration, a weight on Mars, the heat 
 
 A part needs a second topic when it combines two of these, such as a kinetic energy found first and then a stopping force.
 
-How an experiment is done, judged or improved, and why, is `SKILLS.experimental`. What its results show is `SKILLS.data`: a graph, a mean, a relationship or a conclusion. A part needs both only when different marks test them.
+How an experiment is done, judged or improved, and why, is `SKILLS.experimental`. What its results show is `SKILLS.data`: a graph, a mean, a relationship or a conclusion. A part needs every skill a pupil has to use to gain its marks, and one mark can need two.
 
 TOPIC LIST
 

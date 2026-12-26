@@ -10,12 +10,12 @@ What a pupil already knows from National 5 Biology adds no second topic: cell st
 - Clinical trials are `NEURO.trials`, even for a vaccine; adjuvants, herd immunity and antigenic variation are `NEURO.immunisation`. A trial's double-blind design, placebo and group size are `NEURO.trials`, not only `SKILLS.design`.
 - Inflammation and phagocytes are `NEURO.nonspecific`; lymphocytes, antibodies, allergy, autoimmunity and HIV are `NEURO.specific`.
 
-Give each mark one skill, chosen by what its answer is:
+Choose a skill by what a mark's answer is:
 
 - Planning or judging a method is `SKILLS.design`: a variable, a control, repeats, reliability or validity, an improvement, a source of error, why a step was done.
 - What results show is `SKILLS.data`: a graph drawn, a value read, a calculation on the data, a trend, a conclusion.
 
-A part needs both only when different marks test them.
+A part needs every skill a pupil has to use to gain its marks, and one mark can need two.
 
 The older papers were set for earlier courses. Still on the current course, though they may look unusual: tumours, PCR, alternative splicing, pharmacogenetics, ICSI and genetic diagnosis of embryos, karyotypes, sex-linked inheritance, ECGs, statins, the glucose tolerance test, BMI, the working memory model, recreational drugs and herd immunity.
 
