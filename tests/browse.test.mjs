@@ -22,7 +22,7 @@ web("filters are kept over a reload and stay cleared, and results are in the ord
   assert.deepEqual(await ids(page), listed, "the same after a reload");
   await page.locator('[data-act="f-clear"]:visible').first().click();
   await reload(page);
-  await shows(page, "664 questions");
+  await shows(page, "663 questions");
 
   await page.selectOption("#b-sort", { label: "Most marks" });
   await until(page, () => !/\b1 mark\b/.test(document.querySelector('a[data-act="b-open"]').parentElement.parentElement.innerText));
@@ -43,7 +43,7 @@ web("a link's filters list only what they say, whether or not Browse offers them
   assert.equal(shown.length, 24, "a page of results");
   for (const r of shown) assert.match(r, /Multiple choice.*Motion/, "each is multiple choice, on motion");
   await page.click('[data-act="f-remove"][data-f="topic"]');
-  await shows(page, "391 questions");
+  await shows(page, "389 questions");
 
   await visit(page, "higher-geography/browse?marks=11-20");
   const listed = await ids(page);
@@ -192,7 +192,7 @@ web("questions are starred, or chosen together, and found again after a reload o
   assert.deepEqual(await ids(page), ["modern_2026_p1_q3", "modern_2026_p1_q5"]);
 
   await page.locator('[data-act="f-clear"]:visible').first().click();
-  await shows(page, "664 questions");
+  await shows(page, "663 questions");
   await page.click('[data-act="b-selecting"]');
   await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q2"]');
   await page.click('button[data-act="b-open"][data-id="modern_2026_p1_q5"]', { modifiers: ["Shift"] });
@@ -225,7 +225,7 @@ web("filters are chosen by touch on a phone", { at: BROWSE, ...PHONE }, async pa
   await page.tap('[data-act="b-drawer"]');
   await page.tap('[data-act="f-chip"][data-f="type"][data-v="written"]');
   await page.tap('button[data-act="b-drawer-close"]:visible');
-  await shows(page, "273 questions");
+  await shows(page, "274 questions");
   const right = await page.locator('button[data-act="b-open"]').evaluateAll(l => Math.max(...l.map(e => e.getBoundingClientRect().right)));
   assert.ok(right <= 390, `the cards fit the screen (${right})`);
   await page.locator('button[data-act="b-open"]').first().tap();

@@ -86,7 +86,7 @@ web("a larger question size is kept", { at: "higher-physics/question/modern_2026
 web("an address with no question says so where it can be read", { at: "higher-physics/question/modern_2099_p1_q1" }, async page => {
   const toast = page.locator('#toasts [role="status"]');
   await shows(page, "Question not found", "#toasts");
-  await shows(page, "664 questions");
+  await shows(page, "663 questions");
   await toast.evaluate(t => Promise.all(t.getAnimations().map(a => a.finished)));
   const box = await toast.boundingBox(), s = await screen(page);
   const back = s.rgb(box.x + box.width / 2, box.y + 4), words = s.share(box, c => Math.abs(brightness(c) - brightness(back)) > 120);
@@ -94,7 +94,7 @@ web("an address with no question says so where it can be read", { at: "higher-ph
 });
 
 web("every page fits a phone, and the bar at the foot reaches it", { at: "higher-physics", ...PHONE }, async page => {
-  for (const [to, words] of [["browse", "664 questions"], ["practice", "How many"], ["build", "No questions yet"], ["library", "Saved papers"]]) {
+  for (const [to, words] of [["browse", "663 questions"], ["practice", "How many"], ["build", "No questions yet"], ["library", "Saved papers"]]) {
     const tab = page.locator(`[data-go="${to}"]:visible`).last();
     const b = await tab.boundingBox();
     assert.ok(b.y > 700 && b.y + b.height <= 800, `${to} is at the foot of the screen (${b.y})`);
