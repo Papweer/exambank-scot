@@ -507,7 +507,9 @@
     "relationships": [
      "ω=2πf"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -520,7 +522,9 @@
     "relationships": [
      "v=±ω√(A²-y²)"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
