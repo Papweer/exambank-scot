@@ -43,6 +43,15 @@ def test_relationships_are_asked_one_by_one_only_of_a_part_that_uses_any(physics
     assert set(decision_eval.proposed_part(b)["relationships"]) == {"V=IR", "P=IV"}
 
 
+def test_a_batch_names_each_question_by_its_paper(physics, monkeypatch):
+    monkeypatch.setattr(decision, "_decision_text", lambda entry, q, seen=None: q["source"]["label"])
+    name = decision._load_q(QID)["source"]["label"]
+    _, qs, _ = decision.questions(physics, QID, {}, "q7_")
+    assert all(f"{name}, part (" in q["instructions"] for q in qs.values())
+    text = decision._wrap_batch(physics, [(QID, "q1_", qs), (QID, "q2_", {})])["input"]
+    assert f'such as "{name}"' in text and "ITEM" not in text
+
+
 def test_a_course_with_no_relationships_is_asked_none(physics, monkeypatch):
     prompt = physics.replace("\nRELATIONSHIPS\n", "\nNOTHING\n")
     _, qs, _ = decision.questions(prompt, QID, {})

@@ -35,7 +35,7 @@ RELATIONSHIP_GATE = 0.10    # the same for a part's relationships
 DEPENDS_ON_GATE = 0.3           # (a real link often scores 0.3 to 0.5, a false one seldom does)
 LANGUAGES_EXTRA_GATE = 0.20 # languages Pass 2 gate (skips TOPIC_SPLIT_GATE)
 TOPIC_SPLIT_GATE = 0.85     # main-topic probability below which Pass 2 also checks secondary topics
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 MATERIAL_NAMES = {
     "yes": "The material helps with the marks",
@@ -62,8 +62,12 @@ def _load_q(qid):
 
 # ---------- building requests (Pass 1 & Pass 2) ----------
 
-def _where(label, tag):
-    whole = f"item {tag[1:-1]}" if tag else "the question"
+def _name(qid):
+    return _load_q(qid)["source"]["label"]
+
+
+def _where(qid, label, tag):
+    whole = _name(qid) if tag else "the question"
     return whole if label == "q" else f"{whole + ', ' if tag else ''}part {classify.printed(label)}"
 
 
@@ -90,7 +94,7 @@ def questions(prompt, qid, cur, tag=""):
     now = {p["label"]: p for p in cur.get("parts", [])}
     qs, keys = {}, {}
     for n, label in enumerate(labels):
-        p, where = f"{tag}p{n}", _where(label, tag)
+        p, where = f"{tag}p{n}", _where(qid, label, tag)
         if len(names) == 1:
             keys[f"{p}_topic"] = (label, "topic", next(iter(names)))
         elif names:
@@ -129,7 +133,7 @@ def secondary_questions(prompt, qid, parts_to_check, tag=""):
     non_skills = [t for t in _topics(prompt, _by_id()[qid]) if not t.startswith("SKILLS.")]
     qs, keys = {}, {}
     for n, (label, main_topic, rels) in enumerate(parts_to_check):
-        p, where = f"{tag}p{n}", _where(label, tag)
+        p, where = f"{tag}p{n}", _where(qid, label, tag)
         for i, t in enumerate(t for t in non_skills if main_topic and t != main_topic):
             keys[f"{p}_x{i}"] = (label, "topics", t)
             qs[f"{p}_x{i}"] = {"type": "noul", "instructions": f"Besides its main topic `{main_topic}`, does {where} also need `{t}`?"}
@@ -189,7 +193,7 @@ def merge_pass2(ans, keys, a):
         part["topics"], part["extra_checked"] = ([main] if main else []) + extras, True
 
 
-def _decision_text(entry, q, seen_sources=None, q_num=1):
+def _decision_text(entry, q, seen_sources=None):
     """classify.question_text trimmed for Decision 2: drop principle:* grids and a case study its supplementary sheet
     also holds, collapse [diagram] lines, and deduplicate identical SOURCE and SUPPLEMENTARY SHEETS blocks in a batch."""
     pieces, dedup_notes = dict(q.get("pieces", {})), []
@@ -200,16 +204,16 @@ def _decision_text(entry, q, seen_sources=None, q_num=1):
             sig = ("supp", entry["source"]["paper"], tuple(entry["supp"]))
             if sig in seen_sources:
                 entry = {**entry, "supp": []}
-                dedup_notes.append(f"SUPPLEMENTARY SHEETS (same as ITEM {seen_sources[sig]} above)")
+                dedup_notes.append(f"SUPPLEMENTARY SHEETS (same as in {seen_sources[sig]} above)")
             else:
-                seen_sources[sig] = q_num
+                seen_sources[sig] = q["source"]["label"]
         for key in sorted(k for k in pieces if k.startswith("source:")):
             sig = (key, "\n".join(classify.lines(pieces[key].get("objects", []))))
             if sig in seen_sources:
                 pieces.pop(key)
-                dedup_notes.append(f"SOURCE {key.split(':', 1)[1]} (same as ITEM {seen_sources[sig]} above)")
+                dedup_notes.append(f"SOURCE {key.split(':', 1)[1]} (same as in {seen_sources[sig]} above)")
             else:
-                seen_sources[sig] = q_num
+                seen_sources[sig] = q["source"]["label"]
     ms = {k: v for k, v in q.get("ms", {}).items() if not k.startswith("principle:")}
     had_principle = len(ms) < len(q.get("ms", {}))
     has_other_ms = any(" ".join(classify.lines(v.get("objects", []))) for v in ms.values())
@@ -234,20 +238,19 @@ def _section_line(entry):
 def _wrap_batch(prompt, items):
     """items: [(qid, tag, these_qs)] -> request body"""
     texts, qs, seen_sources, by_id = [], {}, {}, _by_id()
-    for j, (qid, tag, these) in enumerate(items, 1):
-        text = _decision_text(by_id[qid], _load_q(qid), seen_sources if len(items) > 1 else None, j)
+    for qid, _, these in items:
+        text = _decision_text(by_id[qid], _load_q(qid), seen_sources if len(items) > 1 else None)
         if "`Section` line" in prompt:
             text = text.replace("\n", f"\n{_section_line(by_id[qid])}\n", 1)
-        texts.append(f"ITEM {j} OF {len(items)}\n\n{text}" if tag else text)
+        texts.append(text)
         qs.update(these)
     base_lead = (LEAD if "\nTOPIC LIST\n" in prompt else LEAD_NO_TOPIC) + (LEAD_RELATIONSHIPS if relationship_codes(prompt) else "")
     lead = base_lead if len(items) == 1 else base_lead + (
-        f"There are {len(items)} questions below, each under its own heading \"ITEM n OF {len(items)}\". An item's number "
-        f"isn't the number its paper gives the question. "
+        f"There are {len(items)} questions below, each headed by its paper and number, such as \"{_name(items[0][0])}\". "
         f"Judge each question on its own. Where a question notes that a SOURCE or SUPPLEMENTARY SHEETS block is the "
-        f"same as an earlier item's, that material applies to it too.\n"
+        f"same as in an earlier question, that material applies to it too.\n"
     )
-    return {"model": MODEL, "input": prompt + lead + "\n" + "\n\n".join(texts), "questions": qs}
+    return {"model": MODEL, "input": prompt + lead + "\n" + "\n\n\n".join(texts), "questions": qs}
 
 
 def request(prompt, qids, cur_map=None):
@@ -280,7 +283,7 @@ def _pack_batches(items, max_q, max_tokens=None, base_chars=0):
         if n > MOST_ASKED:
             sys.exit(f"single question needs {n} asks (limit {MOST_ASKED}): {item}")
         probe_seen = dict(cur_seen) if max_tokens else {}
-        add_chars = (ask_chars + len(_decision_text(by_id[qid], _load_q(qid), probe_seen, len(batches[-1][0]) + 1 if batches else 1))) if max_tokens else 0
+        add_chars = (ask_chars + len(_decision_text(by_id[qid], _load_q(qid), probe_seen))) if max_tokens else 0
         fits_q = bool(batches) and len(batches[-1][0]) < max_q and batches[-1][1] + n <= MOST_ASKED
         est = (cur_chars + add_chars) / CHARS_PER_TOKEN + TOKENS_PER_ASK * ((batches[-1][1] if batches else 0) + n)
         if fits_q and (not max_tokens or est <= max_tokens):
@@ -290,7 +293,7 @@ def _pack_batches(items, max_q, max_tokens=None, base_chars=0):
             batches.append(([item], n))
             if max_tokens:
                 cur_seen = {}
-                cur_chars = base_chars + ask_chars + len(_decision_text(by_id[qid], _load_q(qid), cur_seen, 1))
+                cur_chars = base_chars + ask_chars + len(_decision_text(by_id[qid], _load_q(qid), cur_seen))
     return batches
 
 

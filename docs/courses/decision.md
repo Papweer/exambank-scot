@@ -103,8 +103,9 @@ topic choice. `OFF.*` topics are always included whenever `TOPIC LIST` contains 
 sending, Decision 2 drops paper-wide `principle:*` marking grids (keeping a one-line placeholder when a question has no
 other marking rows), leaves out a case study that the question's supplementary sheet also holds, collapses repeated
 `[diagram]` lines, and prints identical `SOURCE` and `SUPPLEMENTARY SHEETS` blocks once per batch. A tick-box question,
-which prints no letters, has each option under the letter its `ticks` give it (`classify.tick_lines()`). A batch numbers its questions as items (`ITEM 8 OF 20`), and asks about "item 8, part (e)",
-because a question's text also has its number in the paper.
+which prints no letters, has each option under the letter its `ticks` give it (`classify.tick_lines()`). A batch
+names each question by its paper and number, as its heading prints it ("Higher 2026 Paper 1 Q4, part (b)"). A number of
+its own would be confused with the number in the paper.
 
 **Pass 1** asks, for each marked part:
 
