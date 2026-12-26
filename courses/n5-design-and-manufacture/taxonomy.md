@@ -29,13 +29,14 @@ The marks decide, not the product or the section a part is set in:
   woods, manufactured boards, sheet and bar metal, acrylic sheet) is `WSM.materials`; a material for a commercially
   manufactured product (Section 2's first question, or a mass-produced product anywhere: a thermoplastic for an
   injection-moulded casing, a metal for a die-cast or sand-cast part) is `COM.materials`, aluminium for die-cast chess
-  pieces in a workshop question included (2014 Q1(f)(i)). The commercial processes (vacuum forming, sand casting,
+  pieces in a workshop question included (2014 Q1(f)(i)). A wood or a manufactured board is `WSM.materials` wherever
+  the product is made (plywood for a clock cut by CAM, 2015 Q2(a)(i)). The commercial processes (vacuum forming, sand casting,
   injection moulding, rotational moulding, die casting) are `COM.processes` wherever they are asked, Question 1 included
   (a vacuum-formed tray's pattern, 2014 Q1(d)); CAM, CNC, laser cutters and 3D printers are `COM.cam`, a 3D-printed
   prototype included (2017 Q5(d)); the processes of the school workshop are `WSM` topics.
 - Workshop topics by what the marks are for: a woodwork joint named, chosen, marked out and cut, the mortise machine
   and a mortise's depth included, is `WSM.joints` (a housing marked and cut out, 2018 Q1(d), 2025 Q1(b); the depth of a
-  mortise, 2024 Q1(b)(ii)); marking out anything else (dowel positions, centre lines, chamfers, curves, rounded corners
+  mortise, 2024 Q1(b)(ii)); marking out anything else (dowel positions, a dowel joint's included, centre lines, chamfers, curves, rounded corners
   and folds on sheet metal, with a template) and checking a size (outside callipers for a diameter) `WSM.marking_out`;
   holes and the drill bits, pilot holes and countersinks for them `WSM.drilling`; adhesives, fixings, clamping and
   checking a frame for squareness `WSM.assembly`; both lathes, their checks before use included, `WSM.turning`; heating

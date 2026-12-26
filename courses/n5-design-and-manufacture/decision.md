@@ -4,9 +4,9 @@ The product or the section doesn't decide the topic; the content the marks are f
 
 These rules decide between close topics:
 
-- A material or a process has a topic for each place of manufacture. For a product made in the school workshop, a wood, board, metal or acrylic sheet is `WSM.materials`. For a commercially made or mass-produced product, it's `COM.materials`.
+- A material or a process has a topic for each place of manufacture. For a product made in the school workshop, a wood, board, metal or acrylic sheet is `WSM.materials`. For a commercially made or mass-produced product, a plastic or a metal is `COM.materials`. A wood or a manufactured board, such as plywood or MDF, is `WSM.materials` wherever the product is made, because its properties are the same.
 - Vacuum forming, sand casting, injection moulding, rotational moulding and die casting are `COM.processes` wherever they're asked. CAM, CNC, laser cutters and 3D printers are `COM.cam`, a 3D-printed prototype included.
-- A woodwork joint named, chosen, marked out or cut is `WSM.joints`. Marking out anything else, or checking a size, is `WSM.marking_out`. Holes and drill bits are `WSM.drilling`. Adhesives, fixings, clamping and checking a frame is square are `WSM.assembly`.
+- A woodwork joint named, chosen, marked out or cut is `WSM.joints`. Marking out only the positions of holes or dowels, a dowel joint's included, is `WSM.marking_out`, and so is marking out anything else or checking a size. Holes and drill bits are `WSM.drilling`. Adhesives, fixings, clamping and checking a frame is square are `WSM.assembly`.
 - Either lathe, with its checks before use, is `WSM.turning`. Threads cut with taps and dies are `WSM.cutting`.
 - A sequence of operations, a cutting list, or identical parts made with a jig is `WSM.planning`.
 - A survey, a user trip, a user trial, a test or a comparison is `DES.research`, whether it comes before designing or evaluates a product. The specification itself is `DES.brief`.
