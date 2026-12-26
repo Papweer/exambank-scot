@@ -320,6 +320,7 @@
     "kind": "calculation",
     "relationships": [
      "V=IR",
+     "Vpeak=√2Vrms",
      "Ipeak=√2Irms"
     ],
     "depends_on": [],

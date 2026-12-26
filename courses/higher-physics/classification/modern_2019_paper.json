@@ -766,6 +766,7 @@
      "W=mg"
     ],
     "depends_on": [
+     "a",
      "b"
     ],
     "given": "The mass of the satellite is 260 kg.",
