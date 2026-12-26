@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.muscle",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -27,7 +27,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -116,7 +116,7 @@
     "marks": 1,
     "topic": "CELLS.expression",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -135,7 +135,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [
      "SKILLS.data"
     ],
@@ -179,7 +179,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pregnancy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -233,7 +233,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.blood",
     "skills": [],
     "kind": "calculation",
     "relationships": [],
@@ -266,7 +266,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pregnancy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -323,7 +323,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.liver_kidney",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -344,7 +344,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.liver_kidney",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -446,7 +446,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -494,7 +494,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -525,7 +525,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -536,9 +536,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -547,7 +547,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -558,7 +558,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -658,7 +658,7 @@
    {
     "label": "e.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.immunity",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -669,7 +669,7 @@
    {
     "label": "e.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.immunity",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -692,7 +692,7 @@
     "marks": 1,
     "topic": "PHYS.screening",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1073,7 +1073,7 @@
     "marks": 1,
     "topic": "CELLS.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1092,7 +1092,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.liver_kidney",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1103,7 +1103,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.liver_kidney",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1114,7 +1114,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.liver_kidney",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1127,7 +1127,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.liver_kidney",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1230,7 +1230,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.behaviour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1241,7 +1241,7 @@
    {
     "label": "d.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.behaviour",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1359,9 +1359,9 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1370,7 +1370,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1381,7 +1381,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1392,7 +1392,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1403,9 +1403,9 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1424,9 +1424,9 @@
    {
     "label": "A.i",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1435,9 +1435,9 @@
    {
     "label": "A.ii",
     "marks": 6,
-    "topic": "OFF.other",
+    "topic": "OFF.environment",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1448,7 +1448,7 @@
     "marks": 6,
     "topic": "NEURO.neurons",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1459,7 +1459,7 @@
     "marks": 4,
     "topic": "NEURO.nervous_system",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1480,7 +1480,7 @@
     "marks": 10,
     "topic": "PHYS.vessels",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1489,9 +1489,9 @@
    {
     "label": "B",
     "marks": 10,
-    "topic": "OFF.other",
+    "topic": "OFF.temperature",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

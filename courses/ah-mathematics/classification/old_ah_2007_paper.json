@@ -92,7 +92,7 @@
     "marks": 6,
     "topic": "CALC.standard_integrals",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "∫(1/x)dx"
     ],
@@ -126,7 +126,7 @@
     "marks": 3,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -413,7 +413,7 @@
     "marks": 3,
     "topic": "MVC.lines",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a×b(determinant)"
     ],
@@ -426,7 +426,7 @@
     "marks": 3,
     "topic": "MVC.lines",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"

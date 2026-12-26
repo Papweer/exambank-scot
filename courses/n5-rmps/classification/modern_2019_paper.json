@@ -28,7 +28,7 @@
     "marks": 4,
     "topic": "BUDDHISM.kamma",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -208,7 +208,7 @@
     "marks": 4,
     "topic": "HINDUISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -298,7 +298,7 @@
     "marks": 4,
     "topic": "ISLAM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -388,7 +388,7 @@
     "marks": 4,
     "topic": "JUDAISM.judgement",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -478,7 +478,7 @@
     "marks": 4,
     "topic": "SIKHISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1158,7 +1158,7 @@
     "marks": 5,
     "topic": "GOD.nature",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1238,7 +1238,7 @@
     "marks": 4,
     "topic": "EVIL.types",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

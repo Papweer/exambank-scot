@@ -67,7 +67,7 @@
     "marks": 5,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "Sn=½n[2a+(n-1)d]"
     ],
@@ -245,7 +245,7 @@
     "marks": 4,
     "topic": "MVC.transformations",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "rotation-matrix"
     ],

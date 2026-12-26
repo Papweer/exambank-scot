@@ -10,7 +10,7 @@
     "marks": 3,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "a=dv/dt"
     ],
@@ -23,7 +23,7 @@
     "marks": 3,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "v=ds/dt"
     ],
@@ -145,7 +145,7 @@
     "marks": 3,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "F=GMm/r²",
      "W=mg"
@@ -198,7 +198,7 @@
     "marks": 3,
     "topic": "ROT.stellar_physics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "L=4πr²σT⁴"
     ],
@@ -389,7 +389,7 @@
     "marks": 1,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -660,7 +660,7 @@
     "marks": 1,
     "topic": "QW.polarisation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

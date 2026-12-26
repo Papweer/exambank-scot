@@ -99,7 +99,7 @@
     "marks": 1,
     "topic": "ODU.forces",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -143,7 +143,7 @@
     "marks": 1,
     "topic": "ODU.collisions",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "momentum-conservation",
      "p=mv"
@@ -188,7 +188,7 @@
     "marks": 1,
     "topic": "ODU.relativity",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -319,7 +319,7 @@
     "marks": 1,
     "topic": "PW.standard_model",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -340,7 +340,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -361,7 +361,7 @@
     "marks": 1,
     "topic": "PW.photoelectric",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -545,7 +545,7 @@
     "marks": 1,
     "topic": "ELEC.capacitors",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -792,7 +792,7 @@
     "marks": 2,
     "topic": "PW.standard_model",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1043,7 +1043,7 @@
     "marks": 2,
     "topic": "ODU.forces",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1083,7 +1083,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [
      "I=k/d²"
     ],
@@ -1173,7 +1173,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

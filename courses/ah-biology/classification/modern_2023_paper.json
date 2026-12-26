@@ -52,7 +52,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -117,7 +117,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -388,7 +388,7 @@
     "marks": 1,
     "topic": "INV.evaluation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -552,7 +552,7 @@
     "marks": 1,
     "topic": "INV.experimentation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -608,7 +608,7 @@
     "marks": 2,
     "topic": "CELLS.lab_techniques",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -767,7 +767,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -939,7 +939,7 @@
     "marks": 5,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1079,7 +1079,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1248,7 +1248,7 @@
     "marks": 9,
     "topic": "CELLS.protein_structure",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1262,7 +1262,7 @@
     "marks": 9,
     "topic": "CELLS.signalling",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

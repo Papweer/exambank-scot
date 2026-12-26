@@ -35,7 +35,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -251,7 +251,7 @@
     "marks": 1,
     "topic": "NC.alkenes",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -382,7 +382,7 @@
     "marks": 1,
     "topic": "CIS.cells",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -403,7 +403,7 @@
     "marks": 1,
     "topic": "OFF.condensation",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -720,7 +720,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -953,7 +953,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

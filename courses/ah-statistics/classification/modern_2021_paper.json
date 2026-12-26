@@ -116,7 +116,7 @@
     "marks": 2,
     "topic": "INF.regression",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -213,7 +213,7 @@
     "marks": 2,
     "topic": "DATA.random_variables",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -258,7 +258,7 @@
     "marks": 2,
     "topic": "DATA.conditional",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -324,7 +324,7 @@
     "marks": 2,
     "topic": "DATA.discrete",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "poisson"
     ],
@@ -601,7 +601,7 @@
     "marks": 7,
     "topic": "TEST.two_sample",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "z-two-means"
     ],

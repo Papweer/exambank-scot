@@ -217,7 +217,7 @@
     "marks": 2,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "W=QV",
      "Ek=½mv²"
@@ -345,7 +345,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "B=μ0I/2πr",
      "F=IlBsinθ"
@@ -567,7 +567,7 @@
     "marks": 2,
     "topic": "QW.polarisation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

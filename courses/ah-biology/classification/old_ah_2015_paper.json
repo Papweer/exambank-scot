@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -48,7 +48,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -162,7 +162,7 @@
     "marks": 1,
     "topic": "CELLS.protein_structure",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -183,7 +183,7 @@
     "marks": 1,
     "topic": "OFF.biotechnology",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -225,7 +225,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [
      "SKILLS.data"
     ],
@@ -248,9 +248,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -269,7 +269,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -290,7 +290,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -380,7 +380,7 @@
     "marks": 1,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -401,7 +401,7 @@
     "marks": 1,
     "topic": "OFF.animal_behaviour",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -420,7 +420,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -443,7 +443,7 @@
     "marks": 1,
     "topic": "OFF.animal_behaviour",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -462,11 +462,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pollution",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -489,7 +489,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -508,9 +508,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pollution",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -579,7 +579,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -590,7 +590,7 @@
    {
     "label": "e",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -601,7 +601,7 @@
    {
     "label": "f.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pollution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -625,7 +625,7 @@
    {
     "label": "g",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pollution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -646,7 +646,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.energy",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -670,7 +670,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -681,7 +681,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -702,7 +702,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.energy",
     "skills": [
      "SKILLS.data"
     ],
@@ -715,7 +715,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pollution",
     "skills": [
      "SKILLS.data"
     ],
@@ -728,7 +728,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.pollution",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -762,7 +762,7 @@
     "marks": 5,
     "topic": "ORG.parasitism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -781,7 +781,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.biochemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -792,7 +792,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.biochemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -803,7 +803,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.biochemistry",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -814,7 +814,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.biochemistry",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -880,7 +880,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -891,7 +891,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -902,7 +902,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -913,7 +913,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [
      "SKILLS.data"
     ],
@@ -926,7 +926,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_technology",
     "skills": [
      "SKILLS.data"
     ],
@@ -951,7 +951,7 @@
     "marks": 5,
     "topic": "CELLS.proteome",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -962,7 +962,7 @@
     "marks": 4,
     "topic": "CELLS.membranes",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -973,7 +973,7 @@
     "marks": 6,
     "topic": "CELLS.membranes",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -982,9 +982,9 @@
    {
     "label": "B.i",
     "marks": 6,
-    "topic": "OFF.other",
+    "topic": "OFF.biochemistry",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -995,7 +995,7 @@
     "marks": 4,
     "topic": "OFF.other",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1006,7 +1006,7 @@
     "marks": 5,
     "topic": "CELLS.cell_division",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1170,7 +1170,7 @@
     "marks": 5,
     "topic": "OFF.biotechnology",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1236,7 +1236,7 @@
     "marks": 1,
     "topic": "OFF.animal_behaviour",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1305,7 +1305,7 @@
     "marks": 1,
     "topic": "OFF.animal_behaviour",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1359,7 +1359,7 @@
     "marks": 5,
     "topic": "OFF.animal_behaviour",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1483,7 +1483,7 @@
     "marks": 5,
     "topic": "OFF.physiology",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -100,7 +100,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -123,7 +123,7 @@
     "skills": [
      "SKILLS.design"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -168,7 +168,7 @@
     "marks": 1,
     "topic": "MULTI.new_cells",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -481,7 +481,7 @@
     "marks": 1,
     "topic": "LIFE.food_production",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -623,7 +623,7 @@
     "marks": 1,
     "topic": "CELL.transport",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -636,7 +636,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -886,7 +886,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -897,7 +897,7 @@
     "marks": 4,
     "topic": "MULTI.hormones",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1167,7 +1167,7 @@
     "marks": 1,
     "topic": "LIFE.energy",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1298,7 +1298,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1449,7 +1449,7 @@
     "marks": 4,
     "topic": "CELL.genetic_engineering",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -425,7 +425,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -881,7 +881,7 @@
     "marks": 1,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "a.ii.A"

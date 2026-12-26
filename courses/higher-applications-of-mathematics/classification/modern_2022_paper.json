@@ -115,7 +115,7 @@
     "marks": 1,
     "topic": "STAT.inference",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "c"
@@ -231,7 +231,7 @@
     "marks": 2,
     "topic": "FIN.personal",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -297,7 +297,7 @@
     "marks": 3,
     "topic": "FIN.present_values",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -360,7 +360,7 @@
     "marks": 3,
     "topic": "MOD.models",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",

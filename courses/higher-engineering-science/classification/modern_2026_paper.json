@@ -353,7 +353,7 @@
     "marks": 3,
     "topic": "ANALOGUE.opamps",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [
      "difference"
     ],
@@ -419,7 +419,7 @@
     "marks": 8,
     "topic": "PNEU.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

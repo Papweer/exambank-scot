@@ -495,7 +495,7 @@
     "marks": 2,
     "topic": "CALC.differentiation",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "d/dx(eˣ)"
     ],
@@ -520,7 +520,7 @@
     "marks": 1,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -531,7 +531,7 @@
     "marks": 1,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.i"

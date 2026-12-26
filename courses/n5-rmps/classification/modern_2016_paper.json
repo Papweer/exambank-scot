@@ -38,7 +38,7 @@
     "marks": 4,
     "topic": "BUDDHISM.kamma",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -278,7 +278,7 @@
     "marks": 4,
     "topic": "JUDAISM.judgement",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -368,7 +368,7 @@
     "marks": 4,
     "topic": "JUSTICE.punishment",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -448,7 +448,7 @@
     "marks": 4,
     "topic": "RELATIONS.equality",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -528,7 +528,7 @@
     "marks": 4,
     "topic": "ENVIRONMENT.resources",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

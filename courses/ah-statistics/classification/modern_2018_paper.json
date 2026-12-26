@@ -8,7 +8,7 @@
     "marks": 2,
     "topic": "DATA.discrete",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "poisson"
     ],
@@ -44,7 +44,7 @@
     "marks": 3,
     "topic": "DATA.conditional",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -384,7 +384,7 @@
     "marks": 6,
     "topic": "INF.regression",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "S-sums",
      "regression-coefficients"

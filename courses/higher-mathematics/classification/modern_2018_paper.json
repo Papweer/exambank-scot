@@ -107,7 +107,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -317,7 +317,7 @@
     "marks": 3,
     "topic": "GEO.scalar_product",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -559,7 +559,7 @@
     "marks": 2,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "circle-centre-radius"
     ],
@@ -870,7 +870,7 @@
     "marks": 2,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b.i"

@@ -116,7 +116,7 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "Ek=½mv²",
      "Ep=-GMm/r",
@@ -456,7 +456,7 @@
     "marks": 2,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "ω=dθ/dt",
      "Ek=½mω²(A²-y²)"
@@ -763,7 +763,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

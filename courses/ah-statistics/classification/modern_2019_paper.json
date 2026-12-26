@@ -399,7 +399,7 @@
     "marks": 2,
     "topic": "DATA.conditional",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -447,7 +447,7 @@
     "marks": 5,
     "topic": "DATA.random_variables",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "binomial"
     ],

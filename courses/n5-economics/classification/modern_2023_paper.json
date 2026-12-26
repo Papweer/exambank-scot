@@ -174,7 +174,7 @@
     "marks": 1,
     "topic": "GLOBAL.multinationals",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -450,7 +450,7 @@
     "marks": 1,
     "topic": "UK.growth",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -470,7 +470,7 @@
     "marks": 3,
     "topic": "UK.growth",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

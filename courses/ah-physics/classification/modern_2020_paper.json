@@ -736,7 +736,7 @@
     "marks": 2,
     "topic": "QW.polarisation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -985,7 +985,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -1198,7 +1198,7 @@
     "marks": 5,
     "topic": "EVIL.problems",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1298,7 +1298,7 @@
     "marks": 5,
     "topic": "MIRACLES.intervention",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

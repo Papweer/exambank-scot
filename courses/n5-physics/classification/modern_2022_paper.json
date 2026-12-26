@@ -76,7 +76,7 @@
     "marks": 1,
     "topic": "DYN.newton",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -127,7 +127,7 @@
     "marks": 1,
     "topic": "DYN.newton",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -169,7 +169,7 @@
     "marks": 1,
     "topic": "SPACE.exploration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -213,7 +213,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "W=mg"
     ],
@@ -259,7 +259,7 @@
     "marks": 1,
     "topic": "ELEC.ohms_law",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [
      "V=IR"
     ],
@@ -495,7 +495,7 @@
     "marks": 1,
     "topic": "RAD.properties",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -539,7 +539,7 @@
     "marks": 1,
     "topic": "RAD.properties",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1030,7 +1030,7 @@
     "marks": 1,
     "topic": "ELEC.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1105,7 +1105,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [
      "p1/T1=p2/T2"
     ],
@@ -1249,7 +1249,7 @@
     "marks": 1,
     "topic": "WAVES.refraction",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1344,7 +1344,7 @@
     "marks": 2,
     "topic": "RAD.properties",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

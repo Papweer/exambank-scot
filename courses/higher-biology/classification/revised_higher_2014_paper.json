@@ -27,7 +27,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.evolution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -306,7 +306,7 @@
     "marks": 1,
     "topic": "MET.pathways",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -415,7 +415,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -545,7 +545,7 @@
     "marks": 1,
     "topic": "SUS.symbiosis",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -810,7 +810,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.evolution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -821,7 +821,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.evolution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1357,7 +1357,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1406,7 +1406,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1634,7 +1634,7 @@
     "marks": 10,
     "topic": "DNA.differentiation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1645,7 +1645,7 @@
     "marks": 10,
     "topic": "DNA.genomics",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -297,7 +297,7 @@
     "marks": 1,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "W=QV",
      "Ek=½mv²",

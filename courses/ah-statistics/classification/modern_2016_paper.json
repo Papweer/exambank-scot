@@ -306,7 +306,7 @@
     "marks": 4,
     "topic": "DATA.conditional",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -491,7 +491,7 @@
     "marks": 6,
     "topic": "TEST.nonparametric",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -531,7 +531,7 @@
     "marks": 1,
     "topic": "INF.correlation",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

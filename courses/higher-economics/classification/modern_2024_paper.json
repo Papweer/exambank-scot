@@ -95,7 +95,7 @@
     "marks": 2,
     "topic": "UK.finance",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -280,7 +280,7 @@
     "marks": 3,
     "topic": "UK.scotland",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

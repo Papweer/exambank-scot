@@ -75,7 +75,7 @@
     "marks": 1,
     "topic": "ODU.forces",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [
      "F=ma"
     ],
@@ -353,7 +353,7 @@
     "marks": 1,
     "topic": "PW.spectra",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [
      "E2-E1=hf",
      "v=fλ"

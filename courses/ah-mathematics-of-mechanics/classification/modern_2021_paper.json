@@ -95,7 +95,7 @@
     "marks": 2,
     "topic": "MOT.vectors",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -365,7 +365,7 @@
     "marks": 6,
     "topic": "MOT.newton",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "∫(1/x)dx"
     ],
@@ -424,7 +424,7 @@
     "marks": 2,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

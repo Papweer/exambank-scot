@@ -448,7 +448,7 @@
     "marks": 3,
     "topic": "MOT.linear",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"
@@ -505,7 +505,7 @@
     "marks": 4,
     "topic": "MOT.circular",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

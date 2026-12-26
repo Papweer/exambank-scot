@@ -103,7 +103,7 @@
     "marks": 1,
     "topic": "ODU.collisions",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "momentum-conservation",
      "p=mv"
@@ -305,7 +305,7 @@
     "marks": 1,
     "topic": "PW.interference",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

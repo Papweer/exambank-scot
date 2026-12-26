@@ -26,7 +26,7 @@
     "skills": [
      "SKILLS.critique"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -169,7 +169,7 @@
     "marks": 2,
     "topic": "INF.prediction",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "prediction-interval"
     ],
@@ -696,7 +696,7 @@
     "marks": 2,
     "topic": "DATA.probability",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

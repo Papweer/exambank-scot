@@ -23,7 +23,7 @@
     "marks": 3,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "v=ds/dt"
     ],
@@ -633,7 +633,7 @@
     "marks": 3,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "E=kA²"
     ],
@@ -754,7 +754,7 @@
     "marks": 3,
     "topic": "QW.polarisation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -913,7 +913,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "B=μ0I/2πr"
     ],
@@ -987,7 +987,7 @@
     "marks": 1,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

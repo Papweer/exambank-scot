@@ -52,7 +52,7 @@
     "marks": 2,
     "topic": "MARKET.markets",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -399,7 +399,7 @@
     "marks": 2,
     "topic": "UK.inflation",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

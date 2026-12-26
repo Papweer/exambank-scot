@@ -28,7 +28,7 @@
     "marks": 4,
     "topic": "BUDDHISM.existence",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -98,7 +98,7 @@
     "marks": 4,
     "topic": "CHRISTIANITY.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -118,7 +118,7 @@
     "marks": 4,
     "topic": "CHRISTIANITY.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -208,7 +208,7 @@
     "marks": 4,
     "topic": "HINDUISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -368,7 +368,7 @@
     "marks": 4,
     "topic": "JUDAISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -388,7 +388,7 @@
     "marks": 4,
     "topic": "JUDAISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -478,7 +478,7 @@
     "marks": 4,
     "topic": "SIKHISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -29,7 +29,7 @@
     "marks": 2,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "circle-centre-radius"
     ],
@@ -394,7 +394,7 @@
     "marks": 2,
     "topic": "ALG.logarithms",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -627,7 +627,7 @@
     "marks": 2,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -795,7 +795,7 @@
     "marks": 4,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "circle-centre-radius"
     ],

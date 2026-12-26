@@ -8,7 +8,7 @@
     "marks": 3,
     "topic": "MEAS.tolerance",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -74,7 +74,7 @@
     "marks": 1,
     "topic": "STAT.best_fit",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b"
@@ -304,7 +304,7 @@
     "marks": 2,
     "topic": "MEAS.scale_drawing",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "a"
@@ -327,7 +327,7 @@
     "marks": 3,
     "topic": "GEO.pythagoras",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "theorem-of-pythagoras"
     ],
@@ -600,7 +600,7 @@
     "marks": 4,
     "topic": "FIN.interest",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

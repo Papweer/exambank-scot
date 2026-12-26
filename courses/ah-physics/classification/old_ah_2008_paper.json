@@ -98,7 +98,7 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "W=mg",
      "F=GMm/r²"
@@ -125,7 +125,7 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "GMm/r²=mv²/r"
     ],
@@ -302,7 +302,7 @@
     "marks": 2,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "λ=h/p",
      "p=mv"

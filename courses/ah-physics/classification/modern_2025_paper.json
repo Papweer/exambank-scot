@@ -678,7 +678,7 @@
     "marks": 2,
     "topic": "QW.interference",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "opd=n×gpd",
      "opd=mλ"
@@ -810,7 +810,7 @@
     "marks": 3,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "W=mg"
     ],
@@ -862,7 +862,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "F=qvB",
      "F=QE"

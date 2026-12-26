@@ -88,7 +88,7 @@
     "marks": 2,
     "topic": "ROT.angular_motion",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -420,7 +420,7 @@
     "marks": 1,
     "topic": "QW.quantum",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -540,7 +540,7 @@
     "marks": 3,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "v=ds/dt",
      "y=Acosωt"
@@ -969,7 +969,7 @@
     "marks": 4,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "τ=Fr"
     ],

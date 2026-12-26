@@ -80,7 +80,7 @@
     "marks": 1,
     "topic": "ODU.forces",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "W=mg"
     ],
@@ -220,7 +220,7 @@
     "marks": 1,
     "topic": "PW.charged_particles",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -289,7 +289,7 @@
     "marks": 1,
     "topic": "PW.nuclear",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -743,7 +743,7 @@
     "marks": 3,
     "topic": "ODU.collisions",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "momentum-conservation"
     ],
@@ -913,7 +913,7 @@
     "marks": 1,
     "topic": "PW.standard_model",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

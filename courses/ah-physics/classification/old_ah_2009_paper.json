@@ -75,7 +75,7 @@
     "marks": 2,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "Ep=-GMm/r",
      "Ek=½mv²",
@@ -395,7 +395,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "F=QE",
      "F=qvB"
@@ -411,7 +411,7 @@
     "marks": 3,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "F=mv²/r"
     ],
@@ -741,7 +741,7 @@
     "marks": 2,
     "topic": "QW.interference",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "opd=mλ"
     ],
@@ -766,7 +766,7 @@
     "marks": 1,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

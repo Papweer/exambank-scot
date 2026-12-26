@@ -188,7 +188,7 @@
     "marks": 2,
     "topic": "ROT.rotational_dynamics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -842,7 +842,7 @@
     "marks": 1,
     "topic": "EM.electric_fields",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1098,7 +1098,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a.ii",

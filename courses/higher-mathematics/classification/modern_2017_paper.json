@@ -661,7 +661,7 @@
     "marks": 3,
     "topic": "CALC.diff_applications",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

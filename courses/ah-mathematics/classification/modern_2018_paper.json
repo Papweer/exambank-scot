@@ -129,7 +129,7 @@
     "marks": 1,
     "topic": "MVC.complex_algebra",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -494,7 +494,7 @@
     "marks": 3,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "Sn=½n[2a+(n-1)d]"
     ],

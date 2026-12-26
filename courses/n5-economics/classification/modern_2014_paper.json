@@ -172,7 +172,7 @@
     "marks": 2,
     "topic": "MARKET.demandshift",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

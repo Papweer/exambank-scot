@@ -192,7 +192,7 @@
     "marks": 1,
     "topic": "PW.photoelectric",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -258,7 +258,7 @@
     "marks": 1,
     "topic": "PW.refraction",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -702,7 +702,7 @@
     "marks": 1,
     "topic": "PW.spectra",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -758,7 +758,7 @@
     "marks": 1,
     "topic": "PW.standard_model",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -946,7 +946,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "dsinθ=mλ"
     ],
@@ -1222,7 +1222,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "b.ii"

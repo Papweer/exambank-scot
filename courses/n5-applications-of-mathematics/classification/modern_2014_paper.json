@@ -63,7 +63,7 @@
     "marks": 2,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -254,7 +254,7 @@
     "marks": 4,
     "topic": "GEO.composite_solid",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "volume-of-cylinder",
      "volume-of-cone"
@@ -346,7 +346,7 @@
     "marks": 3,
     "topic": "MEAS.navigation",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -357,7 +357,7 @@
     "marks": 2,
     "topic": "MEAS.navigation",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "a",

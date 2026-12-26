@@ -201,7 +201,7 @@
     "marks": 3,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "d=vt"
     ],
@@ -547,7 +547,7 @@
     "marks": 2,
     "topic": "QW.particles_from_space",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

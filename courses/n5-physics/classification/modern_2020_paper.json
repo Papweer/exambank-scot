@@ -96,7 +96,7 @@
     "marks": 1,
     "topic": "DYN.projectiles",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [
      "a=(v-u)/t"
     ],
@@ -165,7 +165,7 @@
     "marks": 1,
     "topic": "SPACE.cosmology",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "d=vt"
     ],
@@ -254,7 +254,7 @@
     "marks": 1,
     "topic": "ELEC.ohms_law",
     "skills": [],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [
      "V=IR"
     ],
@@ -277,7 +277,7 @@
     "marks": 1,
     "topic": "ELEC.circuits",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -365,7 +365,7 @@
     "marks": 1,
     "topic": "MATTER.gas_laws",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -475,7 +475,7 @@
     "marks": 1,
     "topic": "ELEC.fields",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -517,7 +517,7 @@
     "marks": 1,
     "topic": "RAD.properties",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -658,7 +658,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -948,7 +948,7 @@
     "marks": 1,
     "topic": "ELEC.power",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "b.ii"

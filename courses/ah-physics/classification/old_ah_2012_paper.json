@@ -77,7 +77,7 @@
     "marks": 2,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "a=dv/dt"
     ],
@@ -179,7 +179,7 @@
     "marks": 1,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "a=-ω²y",
      "ω=2πf"
@@ -277,7 +277,7 @@
     "marks": 1,
     "topic": "ROT.gravitation",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "F=GMm/r²",
      "W=mg"
@@ -428,7 +428,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "F=qvB",
      "F=mv²/r"
@@ -642,7 +642,7 @@
     "marks": 1,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "B=μ0I/2πr",
      "F=IlBsinθ"
@@ -775,7 +775,7 @@
     "marks": 2,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "v=ds/dt"
     ],

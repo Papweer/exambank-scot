@@ -144,7 +144,7 @@
     "marks": 3,
     "topic": "DATA.probability",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -212,7 +212,7 @@
     "marks": 3,
     "topic": "NUM.fractions",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -233,7 +233,7 @@
     "marks": 2,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "circumference-of-circle"
     ],
@@ -280,7 +280,7 @@
     "marks": 4,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "theorem-of-pythagoras"
     ],

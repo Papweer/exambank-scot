@@ -189,7 +189,7 @@
     "marks": 3,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -562,7 +562,7 @@
     "marks": 4,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "circle-general"
     ],

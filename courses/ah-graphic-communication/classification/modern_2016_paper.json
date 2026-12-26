@@ -20,7 +20,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -50,7 +50,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -60,7 +60,7 @@
     "marks": 2,
     "topic": "BUILD.users",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -218,7 +218,7 @@
     "marks": 5,
     "topic": "HINDUISM.karma",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -378,7 +378,7 @@
     "marks": 5,
     "topic": "JUDAISM.judgement",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -458,7 +458,7 @@
     "marks": 5,
     "topic": "SIKHISM.liberation",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

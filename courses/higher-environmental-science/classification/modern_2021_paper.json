@@ -56,7 +56,7 @@
     "marks": 1,
     "topic": "LIVING.interdependence",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -326,7 +326,7 @@
     "marks": 4,
     "topic": "EARTH.geosphere",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -450,7 +450,7 @@
     "marks": 2,
     "topic": "SUSTAIN.waste",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -561,7 +561,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -708,7 +708,7 @@
     "marks": 2,
     "topic": "SUSTAIN.energy",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -757,7 +757,7 @@
     "marks": 2,
     "topic": "SUSTAIN.energy",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

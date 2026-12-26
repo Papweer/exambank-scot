@@ -117,7 +117,7 @@
     "marks": 1,
     "topic": "DRIVE.gears",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -313,7 +313,7 @@
     "marks": 1,
     "topic": "ANALOGUE.circuits",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [
      "V1/V2=R1/R2"
     ],
@@ -326,7 +326,7 @@
     "marks": 1,
     "topic": "ANALOGUE.circuits",
     "skills": [],
-    "kind": "analysis",
+    "kind": "reading",
     "relationships": [
      "V=IR"
     ],
@@ -723,7 +723,7 @@
     "marks": 5,
     "topic": "PNEU.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

@@ -715,7 +715,7 @@
     "marks": 2,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -777,7 +777,7 @@
     "marks": 1,
     "topic": "EM.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "c.i"

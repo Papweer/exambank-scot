@@ -8,7 +8,7 @@
     "marks": 1,
     "topic": "DNA.mutations",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -75,7 +75,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -184,7 +184,7 @@
     "marks": 1,
     "topic": "MET.adverse",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -339,7 +339,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -383,7 +383,7 @@
     "marks": 1,
     "topic": "SUS.breeding",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -404,7 +404,7 @@
     "marks": 1,
     "topic": "SUS.social",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -425,7 +425,7 @@
     "marks": 1,
     "topic": "SUS.welfare",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -738,7 +738,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.evolution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -749,7 +749,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.evolution",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -828,7 +828,7 @@
     "marks": 4,
     "topic": "MET.pathways",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1204,7 +1204,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",

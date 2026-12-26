@@ -206,7 +206,7 @@
    {
     "label": "a",
     "marks": 6,
-    "topic": "OFF.other",
+    "topic": "OFF.marketing",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -246,7 +246,7 @@
    {
     "label": "e",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "OFF.information",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -286,7 +286,7 @@
    {
     "label": "b.ii",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "OFF.production",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -326,7 +326,7 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "OFF.information",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -346,7 +346,7 @@
    {
     "label": "c",
     "marks": 6,
-    "topic": "OFF.other",
+    "topic": "OFF.people",
     "skills": [],
     "kind": "justify",
     "relationships": [],
@@ -416,7 +416,7 @@
    {
     "label": "d.i",
     "marks": 3,
-    "topic": "OFF.other",
+    "topic": "OFF.people",
     "skills": [],
     "kind": "compare",
     "relationships": [],
@@ -426,7 +426,7 @@
    {
     "label": "d.ii",
     "marks": 4,
-    "topic": "OFF.other",
+    "topic": "OFF.people",
     "skills": [],
     "kind": "describe",
     "relationships": [],

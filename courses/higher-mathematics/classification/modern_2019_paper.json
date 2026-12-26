@@ -74,7 +74,7 @@
     "marks": 3,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -163,7 +163,7 @@
     "marks": 4,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -231,7 +231,7 @@
     "marks": 3,
     "topic": "GEO.scalar_product",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a.b=a₁b₁+a₂b₂+a₃b₃"
     ],
@@ -358,7 +358,7 @@
     "marks": 1,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -369,7 +369,7 @@
     "marks": 1,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -862,7 +862,7 @@
     "marks": 5,
     "topic": "ALG.polynomials",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -961,7 +961,7 @@
     "marks": 4,
     "topic": "GEO.scalar_product",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a.b=|a||b|cosθ"
     ],

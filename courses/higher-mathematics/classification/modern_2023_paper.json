@@ -71,7 +71,7 @@
     "marks": 2,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -743,7 +743,7 @@
     "marks": 2,
     "topic": "CALC.diff_applications",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.i"

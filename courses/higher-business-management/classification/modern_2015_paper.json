@@ -6,7 +6,7 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.production",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -20,7 +20,7 @@
    {
     "label": "a.ii",
     "marks": 5,
-    "topic": "OFF.other",
+    "topic": "OFF.production",
     "skills": [],
     "kind": "discuss",
     "relationships": [],

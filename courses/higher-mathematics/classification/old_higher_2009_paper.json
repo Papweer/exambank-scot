@@ -94,7 +94,7 @@
     "marks": 2,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -472,7 +472,7 @@
     "marks": 4,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"
@@ -652,7 +652,7 @@
     "marks": 4,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "sin(A±B)"
     ],
@@ -728,7 +728,7 @@
     "marks": 3,
     "topic": "CALC.differentiation",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -834,7 +834,7 @@
     "marks": 5,
     "topic": "GEO.circles",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "circle-centre-radius"
     ],

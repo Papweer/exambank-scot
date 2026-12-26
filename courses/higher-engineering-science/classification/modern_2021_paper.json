@@ -197,7 +197,7 @@
     "marks": 3,
     "topic": "ANALOGUE.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -218,7 +218,7 @@
     "marks": 3,
     "topic": "ANALOGUE.opamps",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [
      "comparator"
     ],
@@ -285,7 +285,7 @@
     "marks": 4,
     "topic": "DIGITAL.pwm",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [
      "duty-cycle"
     ],
@@ -377,7 +377,7 @@
     "marks": 6,
     "topic": "PNEU.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -578,7 +578,7 @@
     "marks": 2,
     "topic": "MAT.safety",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

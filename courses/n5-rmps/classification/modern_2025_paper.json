@@ -8,7 +8,7 @@
     "marks": 5,
     "topic": "BUDDHISM.existence",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -28,7 +28,7 @@
     "marks": 6,
     "topic": "BUDDHISM.kamma",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -88,7 +88,7 @@
     "marks": 5,
     "topic": "CHRISTIANITY.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -108,7 +108,7 @@
     "marks": 6,
     "topic": "CHRISTIANITY.judgement",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -168,7 +168,7 @@
     "marks": 5,
     "topic": "HINDUISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -188,7 +188,7 @@
     "marks": 6,
     "topic": "HINDUISM.karma",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -248,7 +248,7 @@
     "marks": 5,
     "topic": "ISLAM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -268,7 +268,7 @@
     "marks": 6,
     "topic": "ISLAM.judgement",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -328,7 +328,7 @@
     "marks": 5,
     "topic": "JUDAISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -348,7 +348,7 @@
     "marks": 6,
     "topic": "JUDAISM.judgement",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -408,7 +408,7 @@
     "marks": 5,
     "topic": "SIKHISM.god",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -428,7 +428,7 @@
     "marks": 6,
     "topic": "SIKHISM.liberation",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -498,7 +498,7 @@
     "marks": 6,
     "topic": "JUSTICE.punishment",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -578,7 +578,7 @@
     "marks": 6,
     "topic": "RELATIONS.equality",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -658,7 +658,7 @@
     "marks": 6,
     "topic": "ENVIRONMENT.poverty",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -738,7 +738,7 @@
     "marks": 6,
     "topic": "MEDICINE.care",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -818,7 +818,7 @@
     "marks": 6,
     "topic": "CONFLICT.alternatives",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1128,7 +1128,7 @@
     "marks": 5,
     "topic": "MIRACLES.intervention",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -55,7 +55,7 @@
     "marks": 3,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -215,7 +215,7 @@
     "marks": 3,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -226,7 +226,7 @@
     "marks": 2,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"

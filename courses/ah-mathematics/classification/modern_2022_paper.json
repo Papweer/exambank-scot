@@ -97,7 +97,7 @@
     "marks": 1,
     "topic": "CALC.implicit",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -214,7 +214,7 @@
     "marks": 1,
     "topic": "CALC.int_applications",
     "skills": [],
-    "kind": "problem",
+    "kind": "context",
     "relationships": [],
     "depends_on": [
      "a"
@@ -238,7 +238,7 @@
     "marks": 4,
     "topic": "CALC.int_applications",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [
      "∫1/(a²+x²)dx"
     ],
@@ -349,7 +349,7 @@
     "marks": 3,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -443,7 +443,7 @@
     "marks": 1,
     "topic": "MVC.complex_algebra",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"

@@ -184,7 +184,7 @@
     "marks": 2,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -229,7 +229,7 @@
     "marks": 2,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "area-of-circle"
     ],
@@ -503,7 +503,7 @@
     "marks": 4,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "theorem-of-pythagoras",
      "circumference-of-circle"
@@ -594,7 +594,7 @@
     "marks": 2,
     "topic": "FIN.best_deal",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

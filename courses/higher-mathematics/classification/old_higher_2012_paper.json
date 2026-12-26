@@ -350,7 +350,7 @@
     "marks": 2,
     "topic": "GEO.scalar_product",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a.b=a₁b₁+a₂b₂+a₃b₃"
     ],
@@ -483,7 +483,7 @@
     "marks": 3,
     "topic": "TRIG.wave",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

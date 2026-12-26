@@ -306,7 +306,7 @@
     "marks": 1,
     "topic": "ALG.number_theory",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -398,7 +398,7 @@
     "marks": 2,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -596,7 +596,7 @@
     "marks": 1,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -637,7 +637,7 @@
     "marks": 3,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -774,7 +774,7 @@
     "marks": 1,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -785,7 +785,7 @@
     "marks": 2,
     "topic": "MVC.de_moivre",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "c"

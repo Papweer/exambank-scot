@@ -155,7 +155,7 @@
     "marks": 2,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -565,7 +565,7 @@
     "marks": 5,
     "topic": "GEO.scalar_product",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a.b=a₁b₁+a₂b₂+a₃b₃"
     ],
@@ -588,7 +588,7 @@
     "marks": 4,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -667,7 +667,7 @@
     "marks": 5,
     "topic": "CALC.diff_properties",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -690,7 +690,7 @@
     "marks": 6,
     "topic": "CALC.areas",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",

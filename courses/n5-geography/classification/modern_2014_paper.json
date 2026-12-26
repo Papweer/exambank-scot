@@ -270,7 +270,7 @@
     "marks": 6,
     "topic": "GLO.natural_regions",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -302,7 +302,7 @@
     "marks": 6,
     "topic": "GLO.hazards",
     "skills": [],
-    "kind": "source",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": ""

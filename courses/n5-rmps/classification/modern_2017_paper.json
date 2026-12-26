@@ -468,7 +468,7 @@
     "marks": 4,
     "topic": "JUSTICE.punishment",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -508,7 +508,7 @@
     "marks": 3,
     "topic": "RELATIONS.gender",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -548,7 +548,7 @@
     "marks": 4,
     "topic": "RELATIONS.sexual",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -588,7 +588,7 @@
     "marks": 3,
     "topic": "ENVIRONMENT.poverty",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -668,7 +668,7 @@
     "marks": 3,
     "topic": "MEDICINE.euthanasia",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

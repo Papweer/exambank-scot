@@ -10,7 +10,7 @@
     "marks": 2,
     "topic": "ROT.angular_motion",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "s=rθ",
      "v=ds/dt",
@@ -304,7 +304,7 @@
     "marks": 2,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "v=ds/dt"
     ],
@@ -368,7 +368,7 @@
     "marks": 2,
     "topic": "OFF.conductors",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [
      "b.i"
@@ -470,7 +470,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "F=QE",
      "F=qvB"
@@ -691,7 +691,7 @@
     "marks": 2,
     "topic": "QW.interference",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -716,7 +716,7 @@
     "marks": 2,
     "topic": "QW.interference",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "opd=n×gpd",
      "opd=mλ"

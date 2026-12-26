@@ -208,7 +208,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -257,7 +257,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -365,9 +365,9 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.behaviour",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -596,7 +596,7 @@
     "marks": 1,
     "topic": "CELLS.mutations",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -693,7 +693,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -706,7 +706,7 @@
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "graph",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -960,7 +960,7 @@
     "marks": 1,
     "topic": "NEURO.memory",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -969,7 +969,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.brain",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -990,9 +990,9 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.brain",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1001,9 +1001,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.brain",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1012,7 +1012,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.brain",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1131,7 +1131,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.behaviour",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1181,7 +1181,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.disease",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1195,7 +1195,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.disease",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1312,7 +1312,7 @@
     "marks": 8,
     "topic": "PHYS.reproduction",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1323,7 +1323,7 @@
     "marks": 8,
     "topic": "PHYS.fertility",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

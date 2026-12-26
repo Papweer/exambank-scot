@@ -80,7 +80,7 @@
     "marks": 2,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -91,7 +91,7 @@
     "marks": 1,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -263,7 +263,7 @@
     "marks": 3,
     "topic": "CALC.implicit",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -588,7 +588,7 @@
     "marks": 1,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"
@@ -753,7 +753,7 @@
     "marks": 3,
     "topic": "MVC.planes",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a×b(determinant)"
     ],

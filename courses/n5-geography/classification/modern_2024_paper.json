@@ -301,7 +301,7 @@
     "marks": 5,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "evaluation",
+    "kind": "process",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -400,7 +400,7 @@
     "marks": 6,
     "topic": "GLO.hazards",
     "skills": [],
-    "kind": "source",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -499,7 +499,7 @@
     "marks": 6,
     "topic": "GLO.health",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": ""

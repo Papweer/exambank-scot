@@ -149,7 +149,7 @@
     "marks": 3,
     "topic": "FIN.best_deal",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -170,7 +170,7 @@
     "marks": 4,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "area-of-circle"
     ],
@@ -337,7 +337,7 @@
     "marks": 2,
     "topic": "MEAS.navigation",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "a.i"
@@ -373,7 +373,7 @@
     "marks": 2,
     "topic": "FIN.best_deal",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -551,7 +551,7 @@
     "marks": 3,
     "topic": "FIN.budget",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

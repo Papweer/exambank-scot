@@ -45,7 +45,7 @@
     "marks": 5,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "Sn=a(1-rⁿ)/(1-r)"
     ],
@@ -113,7 +113,7 @@
     "marks": 5,
     "topic": "MVC.planes",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a×b(determinant)"
     ],

@@ -199,7 +199,7 @@
     "marks": 1,
     "topic": "PW.charged_particles",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1208,7 +1208,7 @@
     "skills": [
      "SKILLS.experimental"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [
      "b.ii"

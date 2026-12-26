@@ -92,7 +92,7 @@
     "marks": 1,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -103,7 +103,7 @@
     "marks": 2,
     "topic": "TRIG.formulae",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -352,7 +352,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a.ii"
@@ -407,7 +407,7 @@
     "marks": 3,
     "topic": "GEO.scalar_product",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a.b=|a||b|cosθ"
     ],
@@ -485,7 +485,7 @@
     "marks": 2,
     "topic": "ALG.composite_inverse",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -742,7 +742,7 @@
     "marks": 3,
     "topic": "CALC.diff_applications",
     "skills": [],
-    "kind": "technique",
+    "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -872,7 +872,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -883,7 +883,7 @@
     "marks": 1,
     "topic": "GEO.vector_connections",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "a"

@@ -10,7 +10,7 @@
     "marks": 4,
     "topic": "ALG.sequences",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "Sn=½n[2a+(n-1)d]"
     ],
@@ -90,7 +90,7 @@
     "marks": 6,
     "topic": "CALC.standard_integrals",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "∫(1/x)dx"
     ],
@@ -145,7 +145,7 @@
     "marks": 3,
     "topic": "MVC.matrices",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -347,7 +347,7 @@
     "marks": 4,
     "topic": "MVC.planes",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "a×b(determinant)"
     ],

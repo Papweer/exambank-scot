@@ -366,7 +366,7 @@
     "marks": 2,
     "topic": "MARKET.demand",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -518,7 +518,7 @@
     "marks": 4,
     "topic": "GLOBAL.trade",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -550,7 +550,7 @@
     "marks": 1,
     "topic": "GLOBAL.exchange",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -542,7 +542,7 @@
     "marks": 2,
     "topic": "OFF.doppler",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "v=fλ"
     ],
@@ -602,7 +602,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "B=μ0I/2πr",
      "F=IlBsinθ"
@@ -725,7 +725,7 @@
     "marks": 2,
     "topic": "QW.interference",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -785,7 +785,7 @@
     "marks": 2,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

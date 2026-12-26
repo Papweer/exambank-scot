@@ -88,7 +88,7 @@
     "marks": 1,
     "topic": "OFF.density_pressure",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -191,7 +191,7 @@
     "marks": 1,
     "topic": "OFF.ac_capacitor_frequency",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -352,7 +352,7 @@
     "marks": 1,
     "topic": "ODU.motion",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "a.i"

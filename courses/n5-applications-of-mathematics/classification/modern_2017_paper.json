@@ -87,7 +87,7 @@
     "marks": 1,
     "topic": "STAT.best_fit",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [
      "b"
@@ -133,7 +133,7 @@
     "marks": 1,
     "topic": "DATA.interpreting",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -241,7 +241,7 @@
     "marks": 4,
     "topic": "GEO.composite",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [
      "theorem-of-pythagoras",
      "circumference-of-circle"
@@ -355,7 +355,7 @@
     "marks": 1,
     "topic": "DATA.interpreting",
     "skills": [],
-    "kind": "technique",
+    "kind": "graph",
     "relationships": [],
     "depends_on": [],
     "given": "",

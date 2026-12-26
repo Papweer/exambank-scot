@@ -28,7 +28,7 @@
     "marks": 6,
     "topic": "BUDDHISM.buddha",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -58,7 +58,7 @@
     "marks": 4,
     "topic": "BUDDHISM.existence",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -108,7 +108,7 @@
     "marks": 6,
     "topic": "CHRISTIANITY.jesus",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -188,7 +188,7 @@
     "marks": 6,
     "topic": "HINDUISM.krishna",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -268,7 +268,7 @@
     "marks": 6,
     "topic": "ISLAM.muhammad",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -348,7 +348,7 @@
     "marks": 6,
     "topic": "JUDAISM.covenant",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -498,7 +498,7 @@
     "marks": 4,
     "topic": "JUSTICE.causes",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -578,7 +578,7 @@
     "marks": 4,
     "topic": "RELATIONS.marriage",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -658,7 +658,7 @@
     "marks": 4,
     "topic": "ENVIRONMENT.crises",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -738,7 +738,7 @@
     "marks": 4,
     "topic": "MEDICINE.embryos",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -968,7 +968,7 @@
     "marks": 4,
     "topic": "GOD.nature",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -1068,7 +1068,7 @@
     "marks": 5,
     "topic": "EVIL.problems",
     "skills": [],
-    "kind": "describe",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

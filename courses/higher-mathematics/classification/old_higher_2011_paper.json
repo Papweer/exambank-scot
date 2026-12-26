@@ -458,7 +458,7 @@
     "marks": 5,
     "topic": "GEO.straight_line",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b"

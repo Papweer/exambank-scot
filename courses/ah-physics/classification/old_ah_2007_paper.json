@@ -10,7 +10,7 @@
     "marks": 2,
     "topic": "ROT.kinematics",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [
      "v=ds/dt",
      "v=u+at"
@@ -356,7 +356,7 @@
     "marks": 2,
     "topic": "OFF.conductors",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -627,7 +627,7 @@
     "marks": 2,
     "topic": "EM.magnetism",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "d=vt"
     ],
@@ -838,7 +838,7 @@
     "skills": [
      "SKILLS.uncertainty"
     ],
-    "kind": "experimental",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",

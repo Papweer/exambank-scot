@@ -44,7 +44,7 @@
     "marks": 1,
     "topic": "ROT.angular_motion",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -451,7 +451,7 @@
     "marks": 2,
     "topic": "QW.shm",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "T=1/f"
     ],
@@ -517,7 +517,7 @@
     "marks": 3,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [
      "E=kA²"
     ],
@@ -541,7 +541,7 @@
     "marks": 1,
     "topic": "QW.waves",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

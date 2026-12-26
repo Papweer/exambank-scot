@@ -6,7 +6,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -27,7 +27,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -50,7 +50,7 @@
     "marks": 1,
     "topic": "SUS.photosynthesis",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -92,7 +92,7 @@
     "marks": 1,
     "topic": "MET.respiration",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -167,7 +167,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -188,7 +188,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.defence",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -209,11 +209,11 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [
      "SKILLS.data"
     ],
-    "kind": "calculation",
+    "kind": "formula",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -255,7 +255,7 @@
     "marks": 1,
     "topic": "DNA.evolution",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -318,7 +318,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.homeostasis",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -339,7 +339,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_water",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -381,7 +381,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [
      "SKILLS.data"
     ],
@@ -406,7 +406,7 @@
     "marks": 1,
     "topic": "DNA.mutations",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -446,7 +446,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -467,7 +467,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -534,7 +534,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.homeostasis",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -622,7 +622,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -708,7 +708,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.defence",
     "skills": [
      "SKILLS.data"
     ],
@@ -760,9 +760,9 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.defence",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -781,7 +781,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -792,7 +792,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.cells",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -914,9 +914,9 @@
    {
     "label": "a.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -925,9 +925,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -936,7 +936,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -947,9 +947,9 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -958,7 +958,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1014,7 +1014,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1059,9 +1059,9 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1070,7 +1070,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [
      "SKILLS.data"
     ],
@@ -1083,7 +1083,7 @@
    {
     "label": "c",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.genetics",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1104,7 +1104,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_water",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1115,7 +1115,7 @@
    {
     "label": "a.ii",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_water",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1126,7 +1126,7 @@
    {
     "label": "a.iii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_water",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1137,7 +1137,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_water",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1158,7 +1158,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1169,7 +1169,7 @@
    {
     "label": "b",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1322,7 +1322,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.homeostasis",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1333,7 +1333,7 @@
    {
     "label": "d",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.homeostasis",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1393,7 +1393,7 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.homeostasis",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1414,9 +1414,9 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_control",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1425,9 +1425,9 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.gene_control",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1459,9 +1459,9 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1470,7 +1470,7 @@
    {
     "label": "b.i",
     "marks": 2,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1481,7 +1481,7 @@
    {
     "label": "b.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "OFF.plant_growth",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -1504,7 +1504,7 @@
     "marks": 4,
     "topic": "SUS.photosynthesis",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1515,7 +1515,7 @@
     "marks": 6,
     "topic": "SUS.photosynthesis",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1526,7 +1526,7 @@
     "marks": 7,
     "topic": "DNA.expression",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1556,9 +1556,9 @@
    {
     "label": "A",
     "marks": 10,
-    "topic": "OFF.other",
+    "topic": "OFF.homeostasis",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -1567,9 +1567,9 @@
    {
     "label": "B",
     "marks": 10,
-    "topic": "OFF.other",
+    "topic": "OFF.ecology",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",

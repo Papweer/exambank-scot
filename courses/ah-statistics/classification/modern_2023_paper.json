@@ -59,7 +59,7 @@
     "marks": 1,
     "topic": "TEST.two_sample",
     "skills": [],
-    "kind": "explanation",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -188,7 +188,7 @@
     "marks": 3,
     "topic": "INF.correlation",
     "skills": [],
-    "kind": "technique",
+    "kind": "problem",
     "relationships": [],
     "depends_on": [
      "b.i"
