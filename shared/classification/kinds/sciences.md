@@ -14,12 +14,14 @@ done (`experimental`). `open` is only for an answer marked as a whole.
   intermediate result carried on
 - `formula` — a quantity worked out in one step: one relationship used once, rearranged or not, or one percentage,
   percentage change, ratio or average (not a mean of repeated readings), including when a value first takes simple
-  arithmetic (two masses or two forces added) or a reading
+  arithmetic (two masses or two forces added) or a reading. A chance or a ratio of offspring is this only when it's
+  read from a completed Punnett square or from counts
 - `graph` — a graph, a trace, a chart or a table of data read, or a graph drawn, sketched or chosen, with no further
   reasoning: a value or a trend read, results plotted, a line of best fit. A table that only sets out a multiple-choice
   question's options isn't one
 - `explanation` — an answer reached by reasoning, written or chosen, and not a quantity: explain, justify, predict,
-  compare, or apply a rule or an idea to the case the question gives
+  compare, or apply a rule or an idea to the case the question gives. A chance or a ratio of offspring worked out from
+  how alleles are inherited is this, though it's a quantity
 - `recall` — an answer the course teaches as it stands and nothing worked out: a fact, a law, a unit, a particle, a
   definition, a process described, scalar or vector. A multiple-choice question whose answer must be worked out isn't
   recall, however short it is: a quantity worked out is `calculation` or `formula`, and any other answer worked out
