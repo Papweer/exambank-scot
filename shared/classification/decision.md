@@ -20,8 +20,8 @@ SKILLS TOPICS
 
 A part needs a `SKILLS` topic when a mark tests that skill. Whether the skill or a content topic is its main topic depends on what its marks need:
 
-- A content topic is the main topic when any mark depends on something the course teaches or on the science being measured: a law verified, a quantity the course defines measured, an explanation of a result, a conclusion that uses the course's content. The skill goes beside it, even when most of the marks test the skill.
-- A skill is the main topic when the marks would be the same whatever the question was about, even though its setting is a topic in TOPIC LIST: a value read from a graph, a mean, an uncertainty, a control any experiment would have, or only a piece of apparatus or a general technique (a pipette chosen, a burette read, a gas collected over water). This holds even where TOPICS says a part answered from the question's own information takes the topic it's about. A skill is also the main topic when the question isn't about any topic in TOPIC LIST.
+- A content topic is the main topic when any mark depends on something the course teaches or on the science being measured: a quantity the course defines measured, an explanation of a result, a conclusion that uses the course's content. The skill goes beside it, even when most of the marks test the skill.
+- A skill is the main topic when the marks would be the same whatever the question was about, even though its setting is a topic in TOPIC LIST: a value read from a graph, a relationship found or confirmed from the results alone (even one the course teaches), a mean, an uncertainty, a control any experiment would have, or only a piece of apparatus or a general technique (a pipette chosen, a burette read, a gas collected over water). This holds even where TOPICS says a part answered from the question's own information takes the topic it's about. A skill is also the main topic when the question isn't about any topic in TOPIC LIST.
 
 OFF TOPICS
 

@@ -24,13 +24,14 @@ The marks decide, not the product or the section a part is set in:
   steel suits the splashback), takes a materials topic; a process described in its stages, or named and justified,
   takes the process's topic; how a design factor shaped the product shown takes the factor's topic. A part that asks
   for two of these takes the one with most of its marks.
-- Materials and processes have a topic in each manufacturing area, and the product's manufacture decides. A material
+- Materials and processes have a topic in each manufacturing area. For why a material suits a product, the benefits the
+  marks are for decide; when they fit both areas, or a material is only named, the product's manufacture decides. A material
   for a product made in the school workshop (Question 1's design proposal and the older papers' Section 1 product:
   woods, manufactured boards, sheet and bar metal, acrylic sheet) is `WSM.materials`; a material for a commercially
   manufactured product (Section 2's first question, or a mass-produced product anywhere: a thermoplastic for an
   injection-moulded casing, a metal for a die-cast or sand-cast part) is `COM.materials`, aluminium for die-cast chess
-  pieces in a workshop question included (2014 Q1(f)(i)). A wood or a manufactured board is `WSM.materials` wherever
-  the product is made (plywood for a clock cut by CAM, 2015 Q2(a)(i)). The commercial processes (vacuum forming, sand casting,
+  pieces in a workshop question included (2014 Q1(f)(i)). The benefits of a wood or a manufactured board are
+  `WSM.materials` wherever the product is made (plywood for a clock cut by CAM, 2015 Q2(a)(i)). The commercial processes (vacuum forming, sand casting,
   injection moulding, rotational moulding, die casting) are `COM.processes` wherever they are asked, Question 1 included
   (a vacuum-formed tray's pattern, 2014 Q1(d)); CAM, CNC, laser cutters and 3D printers are `COM.cam`, a 3D-printed
   prototype included (2017 Q5(d)); the processes of the school workshop are `WSM` topics.

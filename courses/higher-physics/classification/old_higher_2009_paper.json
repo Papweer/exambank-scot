@@ -606,7 +606,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "OFF.gas_laws",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -663,8 +663,8 @@
     "challenging": false
    }
   ],
-  "on_course": "no",
-  "course_note": "All parts test content not on the current Higher course: Boyle's law and the kinetic model of gas pressure (a, b(ii), c) and pressure in fluids, P = ρgh (b(i))."
+  "on_course": "partial",
+  "course_note": "Part (a)(i) only uses the printed results. The other parts test content not on the current Higher course: Boyle's law and the kinetic model of gas pressure (a(ii), b(ii), c) and pressure in fluids, P = ρgh (b(i))."
  },
  {
   "part": 1,
