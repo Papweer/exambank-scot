@@ -13,8 +13,10 @@ topic. A question's unit is the unit with most of its marks.
 A part takes the topic of the mechanics its marks test: the differentiation, integration or algebra inside a
 mechanics problem is that problem's topic. Variable acceleration integrated for a velocity is `MOT.linear`, the
 partial fractions in a differential equation of motion `MOT.newton`, the integral for a lamina's centre of mass
-`FEM.centre_of_mass`. `TECH` is for a part set as pure mathematics with no mechanics in it (differentiate, integrate,
-solve a differential equation, a related rate with no forces), as most papers set among their questions.
+`FEM.centre_of_mass`. `TECH` is for a part whose marks are mostly for one of its techniques and need no mechanics beyond
+what a symbol stands for: a part set as pure mathematics (differentiate, integrate, solve a differential equation, a
+related rate with no forces), as most papers set among their questions, or an equation in v and t differentiated
+implicitly for an acceleration.
 
 Where a part fits two topics, the one its marks are mainly for: a collision's speed before a projectile's flight is
 `FEM.momentum`, the flight `MOT.projectiles`; energy conserved around a vertical circle is `FEM.energy`, the reaction

@@ -2,7 +2,7 @@ TOPICS
 
 What a pupil already knows from Higher Mathematics adds no second topic: vectors in component form, trigonometry, and basic differentiation and integration.
 
-A part has the topic of the mechanics its marks test: the calculus or algebra inside a mechanics problem is that problem's topic. Variable acceleration integrated for a velocity is `MOT.linear`, the partial fractions in a differential equation of motion are `MOT.newton`, and the integral for a lamina's centre of mass is `FEM.centre_of_mass`. `TECH` is only for a part set as pure mathematics with no mechanics in it.
+A part has the topic of the mechanics its marks test: the calculus or algebra inside a mechanics problem is that problem's topic. Variable acceleration integrated for a velocity is `MOT.linear`, the partial fractions in a differential equation of motion are `MOT.newton`, and the integral for a lamina's centre of mass is `FEM.centre_of_mass`. `TECH` is for a part whose marks are mostly for one of its techniques and need no mechanics beyond what a symbol stands for: a part set as pure mathematics, or an equation in v and t differentiated implicitly for an acceleration.
 
 - A collision's speed before a projectile's flight is `FEM.momentum`; the flight is `MOT.projectiles`.
 - Energy conserved around a vertical circle is `FEM.energy`; the reaction or tension at a point of it is `MOT.circular`.
