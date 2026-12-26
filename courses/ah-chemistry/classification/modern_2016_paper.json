@@ -871,9 +871,6 @@
     "label": "b.i",
     "marks": 1,
     "topic": "RES.preparative",
-    "secondary_topics": [
-     "RES.gravimetric"
-    ],
     "skills": [],
     "kind": "experimental",
     "relationships": [],
