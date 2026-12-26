@@ -149,7 +149,9 @@
     "skills": [],
     "kind": "trace",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": "",
     "challenging": false
    }

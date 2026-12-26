@@ -570,6 +570,9 @@
     "label": "q",
     "marks": 4,
     "topic": "MEDI.church",
+    "secondary_topics": [
+     "MEDI.normans"
+    ],
     "skills": [],
     "kind": "compare",
     "relationships": [],

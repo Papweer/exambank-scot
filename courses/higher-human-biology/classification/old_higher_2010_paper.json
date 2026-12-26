@@ -1634,6 +1634,9 @@
     "label": "A",
     "marks": 10,
     "topic": "PHYS.fertility",
+    "secondary_topics": [
+     "PHYS.reproduction"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

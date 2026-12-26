@@ -1016,7 +1016,7 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "PW.inverse_square",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -1148,8 +1148,10 @@
    {
     "label": "c",
     "marks": 2,
-    "topic": "PW.spectra",
-    "skills": [],
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

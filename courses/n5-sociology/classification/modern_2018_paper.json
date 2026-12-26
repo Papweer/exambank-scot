@@ -77,6 +77,9 @@
     "label": "a",
     "marks": 4,
     "topic": "CULTURE.identity",
+    "secondary_topics": [
+     "CULTURE.socialisation"
+    ],
     "skills": [],
     "kind": "describe",
     "relationships": [],

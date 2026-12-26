@@ -451,9 +451,10 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "V=IR",
      "Rs=R1+R2",
      "1/Rp=1/R1+1/R2",
-     "V=IR"
+     "V2=R2Vs/(R1+R2)"
     ],
     "depends_on": [],
     "given": "",

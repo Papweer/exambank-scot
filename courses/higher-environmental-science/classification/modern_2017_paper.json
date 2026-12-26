@@ -85,7 +85,9 @@
     "label": "a.i",
     "marks": 1,
     "topic": "EARTH.geosphere",
-    "skills": [],
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],

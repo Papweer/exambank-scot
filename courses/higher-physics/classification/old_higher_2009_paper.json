@@ -907,6 +907,7 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [
+     "E=hf",
      "E2-E1=hf",
      "v=fλ"
     ],

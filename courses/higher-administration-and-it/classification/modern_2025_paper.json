@@ -7,6 +7,9 @@
     "label": "q",
     "marks": 5,
     "topic": "CARE.consequences",
+    "secondary_topics": [
+     "DIGITAL.data"
+    ],
     "skills": [],
     "kind": "recall",
     "relationships": [],

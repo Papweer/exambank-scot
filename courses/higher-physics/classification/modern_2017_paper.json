@@ -389,6 +389,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V2=R2Vs/(R1+R2)",
      "E=½QV"
     ],
@@ -853,7 +854,9 @@
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": true
    },

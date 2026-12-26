@@ -523,7 +523,9 @@
     "skills": [],
     "kind": "analysis",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.i"
+    ],
     "given": "",
     "challenging": true,
     "secondary_topics": [

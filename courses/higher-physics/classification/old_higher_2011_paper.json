@@ -602,7 +602,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.density_pressure",
+    "topic": "SKILLS.experimental",
     "skills": [
      "SKILLS.experimental"
     ],
@@ -639,8 +639,8 @@
     "challenging": true
    }
   ],
-  "on_course": "no",
-  "course_note": "All parts test content no longer on the current course: density of air from mass and volume in (a), and the gas law P1V1=P2V2 and the kinetic model of gas pressure in (b)."
+  "on_course": "partial",
+  "course_note": "Parts (a)(i), (b)(i) and (b)(ii) test content no longer on the current course: density of air from mass and volume, the gas law P1V1=P2V2 and the kinetic model of gas pressure."
  },
  {
   "part": 1,

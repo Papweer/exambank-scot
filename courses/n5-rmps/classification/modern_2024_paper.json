@@ -67,6 +67,9 @@
     "label": "b",
     "marks": 8,
     "topic": "BUDDHISM.existence",
+    "secondary_topics": [
+     "BUDDHISM.practice"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],
@@ -1107,6 +1110,9 @@
     "label": "b",
     "marks": 8,
     "topic": "EVIL.explanations",
+    "secondary_topics": [
+     "EVIL.problems"
+    ],
     "skills": [],
     "kind": "judgement",
     "relationships": [],

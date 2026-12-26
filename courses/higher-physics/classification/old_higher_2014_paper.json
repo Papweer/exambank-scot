@@ -783,6 +783,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "E=hf",
      "E2-E1=hf",
      "v=fλ"
     ],

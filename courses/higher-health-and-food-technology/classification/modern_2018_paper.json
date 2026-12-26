@@ -17,6 +17,10 @@
     "label": "b",
     "marks": 3,
     "topic": "HEALTH.diseases",
+    "secondary_topics": [
+     "HEALTH.nutrients",
+     "HEALTH.interrelations"
+    ],
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -27,6 +31,9 @@
     "label": "c",
     "marks": 9,
     "topic": "HEALTH.needs",
+    "secondary_topics": [
+     "HEALTH.nutrients"
+    ],
     "skills": [],
     "kind": "analyse",
     "relationships": [],

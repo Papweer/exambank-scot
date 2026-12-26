@@ -882,7 +882,9 @@
     "topic": "PW.refraction",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "sinθc=1/n"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true

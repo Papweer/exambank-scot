@@ -408,6 +408,9 @@
     "label": "a.i",
     "marks": 2,
     "topic": "STAT.statistics",
+    "secondary_topics": [
+     "DATA.interpreting"
+    ],
     "skills": [],
     "kind": "graph",
     "relationships": [],

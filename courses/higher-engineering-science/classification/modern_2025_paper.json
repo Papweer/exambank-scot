@@ -327,6 +327,9 @@
     "label": "b.i",
     "marks": 3,
     "topic": "ANALOGUE.bjt",
+    "secondary_topics": [
+     "ANALOGUE.opamps"
+    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [
