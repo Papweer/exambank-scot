@@ -131,7 +131,10 @@
     "kind": "studied",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "DESIGN.influences"
+    ]
    }
   ],
   "q": 7,

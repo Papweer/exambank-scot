@@ -315,7 +315,7 @@
     "marks": 2,
     "topic": "MOT.projectiles",
     "skills": [],
-    "kind": "proof",
+    "kind": "problem",
     "depends_on": [
      "a.i",
      "a.ii"

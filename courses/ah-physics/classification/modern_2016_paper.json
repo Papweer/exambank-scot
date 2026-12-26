@@ -320,8 +320,10 @@
    {
     "label": "a.i",
     "marks": 3,
-    "topic": "QW.quantum",
-    "skills": [],
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
     "kind": "formula",
     "relationships": [],
     "depends_on": [],

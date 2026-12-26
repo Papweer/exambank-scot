@@ -101,7 +101,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TEXTILES.fibres"
+    ]
    }
   ],
   "q": 3,

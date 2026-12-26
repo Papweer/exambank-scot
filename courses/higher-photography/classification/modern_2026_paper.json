@@ -52,7 +52,10 @@
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "CONTROLS.exposure"
+    ]
    }
   ],
   "q": 3,
@@ -230,7 +233,7 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "EQUIPMENT.camera",
+    "topic": "CONTROLS.exposure",
     "skills": [],
     "kind": "explain",
     "relationships": [],

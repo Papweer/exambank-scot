@@ -91,7 +91,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TECHNIQUES.decoration"
+    ]
    },
    {
     "label": "b",

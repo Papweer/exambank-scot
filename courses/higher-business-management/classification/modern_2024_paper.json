@@ -116,12 +116,15 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "PPL.planning",
+    "topic": "PPL.technology",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "PPL.planning"
+    ]
    },
    {
     "label": "c",

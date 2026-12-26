@@ -161,7 +161,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ROT.general_relativity"
+    ]
    }
   ],
   "on_course": "yes",

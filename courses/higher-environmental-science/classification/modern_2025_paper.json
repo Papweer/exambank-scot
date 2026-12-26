@@ -864,7 +864,7 @@
    {
     "label": "a.i",
     "marks": 3,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -875,7 +875,7 @@
    {
     "label": "a.ii",
     "marks": 3,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -886,7 +886,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -900,7 +900,7 @@
    {
     "label": "b.ii",
     "marks": 2,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -911,7 +911,7 @@
    {
     "label": "c.i",
     "marks": 1,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -922,7 +922,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "EARTH.geosphere",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "recall",
     "relationships": [],

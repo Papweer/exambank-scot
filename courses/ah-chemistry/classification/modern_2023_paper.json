@@ -1226,9 +1226,7 @@
     "label": "a.iii",
     "marks": 1,
     "topic": "ORG.alkenes",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -1293,7 +1291,7 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "ORG.molecular_orbitals",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

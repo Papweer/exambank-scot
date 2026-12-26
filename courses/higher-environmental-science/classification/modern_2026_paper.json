@@ -327,9 +327,7 @@
     "label": "a.i",
     "marks": 1,
     "topic": "SUSTAIN.water",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -340,9 +338,7 @@
     "label": "a.ii",
     "marks": 1,
     "topic": "SUSTAIN.water",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -352,7 +348,7 @@
    {
     "label": "b.i",
     "marks": 1,
-    "topic": "SUSTAIN.waste",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -365,7 +361,7 @@
    {
     "label": "b.ii.A",
     "marks": 1,
-    "topic": "SUSTAIN.waste",
+    "topic": "SUSTAIN.water",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -376,7 +372,7 @@
    {
     "label": "b.ii.B",
     "marks": 1,
-    "topic": "SUSTAIN.waste",
+    "topic": "SUSTAIN.water",
     "skills": [],
     "kind": "recall",
     "relationships": [],

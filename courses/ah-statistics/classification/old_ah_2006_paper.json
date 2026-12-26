@@ -75,7 +75,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    }
   ],

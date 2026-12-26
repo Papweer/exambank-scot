@@ -580,7 +580,9 @@
     "topic": "QW.shm",
     "skills": [],
     "kind": "explanation",
-    "relationships": [],
+    "relationships": [
+     "y=Acosωt"
+    ],
     "depends_on": [],
     "given": "",
     "challenging": true

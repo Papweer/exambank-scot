@@ -136,7 +136,7 @@
    {
     "label": "d",
     "marks": 4,
-    "topic": "KNOWLEDGE.cogito",
+    "topic": "KNOWLEDGE.doubt",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -166,7 +166,7 @@
    {
     "label": "g",
     "marks": 4,
-    "topic": "KNOWLEDGE.criticisms",
+    "topic": "KNOWLEDGE.cogito",
     "skills": [],
     "kind": "explain",
     "relationships": [],

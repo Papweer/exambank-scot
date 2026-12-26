@@ -304,7 +304,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "secondary_topics": [
+     "FEM.momentum",
+     "FEM.friction"
+    ]
    }
   ],
   "q": 12,

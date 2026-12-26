@@ -271,11 +271,11 @@
     "marks": 2,
     "topic": "VALUES.principles",
     "skills": [],
-    "kind": "explain",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "no"
    }
   ],
   "q": 13,

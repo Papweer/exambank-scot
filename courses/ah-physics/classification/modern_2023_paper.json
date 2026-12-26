@@ -945,13 +945,11 @@
     "marks": 3,
     "topic": "SKILLS.uncertainty",
     "skills": [
-     "SKILLS.uncertainty",
-     "SKILLS.data"
+     "SKILLS.uncertainty"
     ],
     "kind": "experimental",
     "relationships": [
-     "uncertainty-product",
-     "percentage-uncertainty"
+     "uncertainty-product"
     ],
     "depends_on": [
      "b.i"

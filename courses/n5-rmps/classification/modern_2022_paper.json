@@ -441,7 +441,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "SIKHISM.god"
+    ]
    }
   ],
   "q": 17,

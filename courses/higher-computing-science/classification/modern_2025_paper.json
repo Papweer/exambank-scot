@@ -678,7 +678,9 @@
     "skills": [],
     "kind": "trace",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b.i"
+    ],
     "given": "",
     "challenging": false
    },
@@ -763,7 +765,7 @@
     "marks": 2,
     "topic": "WDD.css_layout",
     "skills": [],
-    "kind": "explanation",
+    "kind": "testing",
     "relationships": [],
     "depends_on": [],
     "given": "",

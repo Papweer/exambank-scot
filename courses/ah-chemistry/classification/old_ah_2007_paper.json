@@ -303,14 +303,11 @@
     "label": "q",
     "marks": 1,
     "topic": "PHYS.equilibrium",
-    "secondary_topics": [
-     "RES.preparative"
-    ],
     "skills": [],
     "kind": "formula",
     "relationships": [
      "K=[C]^c[D]^d/[A]^a[B]^b",
-     "n=cV"
+     "c1V1/n1=c2V2/n2"
     ],
     "depends_on": [],
     "given": "",

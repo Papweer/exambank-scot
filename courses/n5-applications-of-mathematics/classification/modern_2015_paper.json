@@ -473,7 +473,7 @@
     "marks": 2,
     "topic": "NUM.percentages",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "b.i"

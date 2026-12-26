@@ -440,7 +440,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "BUILD.components"
+    ]
    }
   ],
   "q": 11,

@@ -38,7 +38,7 @@
     "marks": 2,
     "topic": "ARGUMENTS.validity",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -329,22 +329,23 @@
     "skills": [],
     "kind": "apply",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime."
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "c.iii",
     "marks": 6,
-    "topic": "MORAL.other",
+    "topic": "MORAL.applying",
     "skills": [],
     "kind": "apply",
     "relationships": [],
     "depends_on": [
-     "c.i"
+     "b"
     ],
-    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime."
+    "given": "The scenario in 3 (c) (i) is: violent mobs are searching for somebody they believe is guilty of a terrible crime, society is in chaos, and you have the power to stop the chaos by sending an innocent person to jail for the crime.",
+    "secondary_topics": [
+     "MORAL.other"
+    ]
    }
   ],
   "q": 3,

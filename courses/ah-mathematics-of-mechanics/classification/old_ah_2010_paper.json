@@ -378,7 +378,9 @@
     "kind": "problem",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫(1/x)dx"
+    ],
     "given": "",
     "secondary_topics": [
      "TECH.integration"

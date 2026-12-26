@@ -533,9 +533,7 @@
     "topic": "STRUCT.frames",
     "skills": [],
     "kind": "calculation",
-    "relationships": [
-     "ΣI=0"
-    ],
+    "relationships": [],
     "depends_on": [],
     "given": "",
     "challenging": true

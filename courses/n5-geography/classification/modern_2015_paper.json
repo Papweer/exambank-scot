@@ -54,7 +54,9 @@
     "skills": [],
     "kind": "process",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "given": ""
    }
   ],

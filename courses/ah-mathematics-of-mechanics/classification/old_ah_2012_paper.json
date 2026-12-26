@@ -313,7 +313,9 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "∫eᵃˣdx"
+    ],
     "given": ""
    }
   ],

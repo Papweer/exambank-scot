@@ -26,7 +26,7 @@
    {
     "label": "c",
     "marks": 4,
-    "topic": "OFF.approaches",
+    "topic": "OFF.choice",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -68,7 +68,7 @@
     "marks": 1,
     "topic": "CONFORM.minority",
     "skills": [],
-    "kind": "recall",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -98,7 +98,7 @@
     "marks": 4,
     "topic": "CONFORM.factors",
     "skills": [],
-    "kind": "describe",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -91,7 +91,7 @@
     "marks": 3,
     "topic": "THEORY.theories",
     "skills": [],
-    "kind": "explain",
+    "kind": "apply",
     "relationships": [],
     "depends_on": [
      "a"

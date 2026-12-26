@@ -160,7 +160,7 @@
    {
     "label": "a",
     "marks": 1,
-    "topic": "BUILD.components",
+    "topic": "DESIGN.logic",
     "skills": [],
     "kind": "drawing",
     "relationships": [],
@@ -173,7 +173,7 @@
     "marks": 1,
     "topic": "DESIGN.logic",
     "skills": [],
-    "kind": "recall",
+    "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",

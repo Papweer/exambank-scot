@@ -8,10 +8,13 @@
     "marks": 6,
     "topic": "INGREDIENTS.dietary",
     "skills": [],
-    "kind": "explain",
+    "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TECHNIQUE.processes"
+    ]
    },
    {
     "label": "b",

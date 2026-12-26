@@ -292,9 +292,7 @@
     "topic": "ROT.gravitation",
     "skills": [],
     "kind": "formula",
-    "relationships": [
-     "F=GMm/r²"
-    ],
+    "relationships": [],
     "depends_on": [
      "a"
     ],

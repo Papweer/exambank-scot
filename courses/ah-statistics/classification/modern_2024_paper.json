@@ -526,7 +526,9 @@
     "topic": "DATA.discrete",
     "skills": [],
     "kind": "problem",
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "depends_on": [
      "a"
     ],

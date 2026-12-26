@@ -996,9 +996,6 @@
     "label": "b",
     "marks": 2,
     "topic": "RES.gravimetric",
-    "secondary_topics": [
-     "RES.stoichiometry"
-    ],
     "skills": [],
     "kind": "calculation",
     "relationships": [

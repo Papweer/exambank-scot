@@ -519,13 +519,16 @@
    {
     "label": "a.ii",
     "marks": 6,
-    "topic": "PNEU.electro",
+    "topic": "PNEU.circuits",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "PNEU.electro"
+    ]
    },
    {
     "label": "b",

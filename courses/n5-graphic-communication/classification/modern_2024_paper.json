@@ -330,7 +330,7 @@
     "marks": 1,
     "topic": "TYPES.informational",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "f.i"
@@ -352,7 +352,7 @@
     "marks": 1,
     "topic": "TYPES.informational",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "g.i"
@@ -374,7 +374,7 @@
     "marks": 1,
     "topic": "TYPES.informational",
     "skills": [],
-    "kind": "analysis",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [
      "h.i"

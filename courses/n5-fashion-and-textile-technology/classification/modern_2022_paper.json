@@ -58,7 +58,7 @@
     "marks": 6,
     "topic": "FASHION.briefs",
     "skills": [],
-    "kind": "explain",
+    "kind": "describe",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -71,7 +71,10 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TEXTILES.fibres"
+    ]
    }
   ],
   "q": 2,

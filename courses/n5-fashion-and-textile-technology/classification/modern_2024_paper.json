@@ -6,12 +6,15 @@
    {
     "label": "a",
     "marks": 4,
-    "topic": "TECHNIQUES.decoration",
+    "topic": "TECHNIQUES.construction",
     "skills": [],
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TECHNIQUES.decoration"
+    ]
    },
    {
     "label": "b",
@@ -21,7 +24,10 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TEXTILES.fibres"
+    ]
    },
    {
     "label": "c",

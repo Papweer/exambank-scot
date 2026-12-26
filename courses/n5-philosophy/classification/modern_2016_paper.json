@@ -176,7 +176,7 @@
    {
     "label": "a.iii",
     "marks": 2,
-    "topic": "MORAL.criticisms",
+    "topic": "MORAL.pleasures",
     "skills": [],
     "kind": "recall",
     "relationships": [],
@@ -200,18 +200,25 @@
     "skills": [],
     "kind": "explain",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": ""
    },
    {
     "label": "d",
     "marks": 2,
-    "topic": "MORAL.other",
+    "topic": "MORAL.applying",
     "skills": [],
     "kind": "apply",
     "relationships": [],
-    "depends_on": [],
-    "given": ""
+    "depends_on": [
+     "b"
+    ],
+    "given": "",
+    "secondary_topics": [
+     "MORAL.other"
+    ]
    }
   ],
   "q": 3,

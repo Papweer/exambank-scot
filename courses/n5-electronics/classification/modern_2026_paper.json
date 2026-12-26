@@ -237,7 +237,7 @@
     "marks": 1,
     "topic": "BUILD.testing",
     "skills": [],
-    "kind": "recall",
+    "kind": "explanation",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -341,6 +341,9 @@
     "challenging": false,
     "fixed": [
      "challenging"
+    ],
+    "secondary_topics": [
+     "CONCEPT.circuits"
     ]
    },
    {

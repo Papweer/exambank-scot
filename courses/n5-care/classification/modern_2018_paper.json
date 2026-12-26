@@ -92,7 +92,10 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "SOCIAL.prejudice"
+    ]
    }
   ],
   "q": 5,

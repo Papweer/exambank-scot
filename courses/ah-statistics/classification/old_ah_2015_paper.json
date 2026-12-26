@@ -244,7 +244,10 @@
     "kind": "technique",
     "depends_on": [],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson",
+     "chi-squared-statistic"
+    ],
     "given": ""
    },
    {
@@ -253,9 +256,13 @@
     "topic": "DATA.discrete",
     "skills": [],
     "kind": "problem",
-    "depends_on": [],
+    "depends_on": [
+     "a"
+    ],
     "challenging": false,
-    "relationships": [],
+    "relationships": [
+     "poisson"
+    ],
     "given": ""
    }
   ],

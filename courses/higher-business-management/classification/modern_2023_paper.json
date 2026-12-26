@@ -17,7 +17,7 @@
    {
     "label": "b.i",
     "marks": 3,
-    "topic": "UB.growth",
+    "topic": "UB.decisions",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -45,7 +45,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "no"
+    "material": "yes"
    },
    {
     "label": "d.i",
@@ -83,7 +83,7 @@
    {
     "label": "f",
     "marks": 3,
-    "topic": "MKT.promotion",
+    "topic": "OPS.quality",
     "skills": [],
     "kind": "explain",
     "relationships": [],

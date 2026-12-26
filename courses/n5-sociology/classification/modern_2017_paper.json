@@ -11,7 +11,10 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "HUMAN.perspectives"
+    ]
    },
    {
     "label": "b",
@@ -71,12 +74,15 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "CULTURE.subculture"
+    ]
    },
    {
     "label": "d",
     "marks": 5,
-    "topic": "ISSUES.evidence",
+    "topic": "CULTURE.identity",
     "skills": [],
     "kind": "explain",
     "relationships": [],

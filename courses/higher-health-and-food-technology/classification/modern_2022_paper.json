@@ -146,12 +146,15 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "CONSUMER.ethical",
+    "topic": "CONSUMER.choice",
     "skills": [],
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "CONSUMER.ethical"
+    ]
    },
    {
     "label": "c",

@@ -199,7 +199,7 @@
    {
     "label": "a",
     "marks": 2,
-    "topic": "CONTROLS.aperture",
+    "topic": "CONTROLS.exposure",
     "skills": [],
     "kind": "explain",
     "relationships": [],
@@ -216,7 +216,10 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "secondary_topics": [
+     "EQUIPMENT.filters"
+    ]
    },
    {
     "label": "c",

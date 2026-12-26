@@ -12,7 +12,11 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "yes",
+    "secondary_topics": [
+     "DIGITAL.layout",
+     "DIGITAL.data"
+    ]
    }
   ],
   "q": 1,
@@ -33,7 +37,7 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "material": "yes"
+    "material": "no"
    }
   ],
   "q": 2,

@@ -96,7 +96,7 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "SUSTAIN.assessment",
+    "topic": "EARTH.biosphere",
     "skills": [
      "SKILLS.data"
     ],
@@ -110,14 +110,12 @@
    {
     "label": "c.ii",
     "marks": 2,
-    "topic": "LIVING.human",
+    "topic": "EARTH.biosphere",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
-    "given": "The estate's felling and restocking plan (Source C) shows that softwoods are planted at a density of 2500 stems per hectare and hardwoods at 1600 stems per hectare.",
+    "depends_on": [],
+    "given": "",
     "challenging": true,
     "material": "no"
    }

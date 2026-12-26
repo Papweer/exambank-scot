@@ -190,18 +190,24 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "DIGITAL.pwm"
+    ]
    },
    {
     "label": "b",
     "marks": 3,
-    "topic": "ANALOGUE.circuits",
+    "topic": "DIGITAL.programs",
     "skills": [],
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.mosfet"
+    ]
    }
   ],
   "q": 7,

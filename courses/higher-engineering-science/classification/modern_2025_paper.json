@@ -316,6 +316,7 @@
     "skills": [],
     "kind": "calculation",
     "relationships": [
+     "Rs=R1+R2",
      "V1/V2=R1/R2"
     ],
     "depends_on": [],
@@ -359,14 +360,17 @@
     ],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "secondary_topics": [
+     "ANALOGUE.bjt"
+    ]
    },
    {
     "label": "d",
     "marks": 2,
     "topic": "ANALOGUE.divider",
     "skills": [],
-    "kind": "explanation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",

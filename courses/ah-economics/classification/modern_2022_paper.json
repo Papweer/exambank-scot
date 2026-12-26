@@ -107,7 +107,7 @@
    {
     "label": "q",
     "marks": 6,
-    "topic": "NATIONAL.supply",
+    "topic": "NATIONAL.current",
     "skills": [],
     "kind": "discuss",
     "relationships": [],
@@ -161,7 +161,7 @@
     "marks": 6,
     "topic": "STRUCT.competition",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -171,7 +171,7 @@
     "marks": 7,
     "topic": "INTERV.externalities",
     "skills": [],
-    "kind": "diagram",
+    "kind": "explain",
     "relationships": [],
     "depends_on": [],
     "given": ""

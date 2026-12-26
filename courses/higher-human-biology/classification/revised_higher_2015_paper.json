@@ -205,9 +205,7 @@
     "label": "q",
     "marks": 1,
     "topic": "CELLS.pathways",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

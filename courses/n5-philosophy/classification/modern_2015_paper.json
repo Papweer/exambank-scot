@@ -28,7 +28,7 @@
     "marks": 1,
     "topic": "ARGUMENTS.terms",
     "skills": [],
-    "kind": "recall",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -38,7 +38,7 @@
     "marks": 3,
     "topic": "ARGUMENTS.validity",
     "skills": [],
-    "kind": "explain",
+    "kind": "argument",
     "relationships": [],
     "depends_on": [],
     "given": ""
@@ -48,7 +48,7 @@
     "marks": 3,
     "topic": "ARGUMENTS.fallacies",
     "skills": [],
-    "kind": "explain",
+    "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": ""

@@ -506,12 +506,16 @@
    {
     "label": "q",
     "marks": 8,
-    "topic": "THREE.challenges",
+    "topic": "THREE.cromwell",
     "skills": [],
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "THREE.challenges",
+     "THREE.charles"
+    ]
    }
   ],
   "q": 26,

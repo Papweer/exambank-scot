@@ -995,7 +995,7 @@
    {
     "label": "a.i",
     "marks": 2,
-    "topic": "PHYS.fertility",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -1052,8 +1052,7 @@
     "marks": 1,
     "topic": "SKILLS.data",
     "skills": [
-     "SKILLS.data",
-     "SKILLS.design"
+     "SKILLS.data"
     ],
     "kind": "explanation",
     "relationships": [],
@@ -1077,7 +1076,7 @@
    {
     "label": "c.ii",
     "marks": 1,
-    "topic": "PHYS.fertility",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],

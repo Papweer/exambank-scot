@@ -518,12 +518,15 @@
    {
     "label": "e",
     "marks": 4,
-    "topic": "MKT.customers",
+    "topic": "MKT.research",
     "skills": [],
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "MKT.customers"
+    ]
    }
   ],
   "q": 5,

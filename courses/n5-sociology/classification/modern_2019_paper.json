@@ -150,9 +150,7 @@
     "skills": [],
     "kind": "describe",
     "relationships": [],
-    "depends_on": [
-     "c.i"
-    ],
+    "depends_on": [],
     "given": "",
     "fixed": [
      "given"

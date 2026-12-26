@@ -556,7 +556,7 @@
    {
     "label": "b",
     "marks": 4,
-    "topic": "ENVIRONMENT.crises",
+    "topic": "ENVIRONMENT.resources",
     "skills": [],
     "kind": "describe",
     "relationships": [],
@@ -571,7 +571,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "ENVIRONMENT.crises"
+    ]
    }
   ],
   "q": 1,

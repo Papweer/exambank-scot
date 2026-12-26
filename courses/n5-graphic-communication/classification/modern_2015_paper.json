@@ -18,12 +18,15 @@
    {
     "label": "b",
     "marks": 1,
-    "topic": "VIEWS.pictorial",
+    "topic": "VIEWS.assembly",
     "skills": [],
     "kind": "reading",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "VIEWS.pictorial"
+    ]
    },
    {
     "label": "c",

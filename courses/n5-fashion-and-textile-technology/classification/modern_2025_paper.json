@@ -91,7 +91,10 @@
     "kind": "evaluate",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "TEXTILES.fibres"
+    ]
    },
    {
     "label": "c.i",

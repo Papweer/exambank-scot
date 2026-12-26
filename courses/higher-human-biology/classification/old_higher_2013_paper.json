@@ -506,7 +506,7 @@
    {
     "label": "q",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "SKILLS.data",
     "skills": [
      "SKILLS.data"
     ],
@@ -519,8 +519,8 @@
   ],
   "q": 27,
   "type": "mcq",
-  "on_course": "no",
-  "course_note": "The whole question tests the carbon cycle (net carbon flux between atmosphere, oceans, land and organic deposits), which is ecology content from the old Higher Biology course. The current Higher Human Biology course does not have it, and the answer needs carbon cycle content, not just reading the diagram."
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,

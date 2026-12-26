@@ -981,7 +981,7 @@
    {
     "label": "a.ii",
     "marks": 1,
-    "topic": "OFF.other",
+    "topic": "CELLS.expression",
     "skills": [],
     "kind": "explanation",
     "relationships": [],
@@ -1025,8 +1025,8 @@
   ],
   "q": 5,
   "type": "written",
-  "on_course": "no",
-  "course_note": "All parts test content the current course does not have: lactation and the hormone prolactin, colostrum compared with later breast milk, and non-verbal communication and bonding between mother and baby. a.ii asks why secretory cells are rich in ribosomes (protein synthesis), but it is set in the lactation context and answered with the milk's proteins and antibodies, so it is also off."
+  "on_course": "partial",
+  "course_note": "Parts (a)(i) and (b) test content the current course does not have: lactation and the hormone prolactin, colostrum compared with later breast milk, and non-verbal communication and bonding between mother and baby."
  },
  {
   "marks": 7,

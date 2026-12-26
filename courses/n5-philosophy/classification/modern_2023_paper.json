@@ -243,7 +243,10 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": ""
+    "given": "",
+    "secondary_topics": [
+     "KNOWLEDGE.ideas"
+    ]
    },
    {
     "label": "b",
@@ -262,10 +265,8 @@
     "skills": [],
     "kind": "judgement",
     "relationships": [],
-    "depends_on": [
-     "b"
-    ],
-    "given": "The missing shade of blue is a case where someone who has experienced every shade of blue except one can imagine the missing shade, so has an idea without a corresponding impression; Hume says it is so singular it is scarcely worth observing and does not change his theory."
+    "depends_on": [],
+    "given": ""
    },
    {
     "label": "d",

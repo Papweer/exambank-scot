@@ -576,7 +576,7 @@
     "marks": 4,
     "topic": "ALG.quadratics",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [],
     "depends_on": [
      "a.i",

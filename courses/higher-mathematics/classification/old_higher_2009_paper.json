@@ -795,6 +795,9 @@
      "depends_on",
      "given",
      "challenging"
+    ],
+    "secondary_topics": [
+     "ALG.polynomials"
     ]
    }
   ],

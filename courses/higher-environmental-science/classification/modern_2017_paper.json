@@ -42,9 +42,7 @@
     "label": "c.ii",
     "marks": 1,
     "topic": "LIVING.investigating",
-    "skills": [
-     "SKILLS.method"
-    ],
+    "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
@@ -538,10 +536,8 @@
    {
     "label": "c.i",
     "marks": 2,
-    "topic": "SUSTAIN.climate",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "topic": "SUSTAIN.global",
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],
@@ -563,9 +559,7 @@
     "label": "d",
     "marks": 2,
     "topic": "LIVING.human",
-    "skills": [
-     "SKILLS.data"
-    ],
+    "skills": [],
     "kind": "explanation",
     "relationships": [],
     "depends_on": [],

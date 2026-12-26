@@ -44,7 +44,7 @@
    {
     "label": "q",
     "marks": 10,
-    "topic": "CONTENT.language",
+    "topic": "CONTENT.representation",
     "skills": [],
     "kind": "studied",
     "relationships": [],
@@ -52,6 +52,9 @@
     "given": "",
     "fixed": [
      "kind"
+    ],
+    "secondary_topics": [
+     "CONTENT.language"
     ]
    }
   ],
