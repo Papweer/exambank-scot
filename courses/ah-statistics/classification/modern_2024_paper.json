@@ -211,7 +211,7 @@
     "kind": "technique",
     "relationships": [],
     "depends_on": [
-     "d"
+     "c"
     ],
     "given": "The test statistic is W = 18, with n = 15 non-zero differences, for a two-tailed test.",
     "challenging": true,

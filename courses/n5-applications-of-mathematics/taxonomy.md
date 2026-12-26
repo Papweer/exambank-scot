@@ -12,7 +12,8 @@ question's unit is the unit with most of its marks.
 
 Nearly every part is set in a real situation, so a part takes the topic of what its marks test, not of its story:
 - a pay, bonus, loan or savings calculation is `FIN`, whatever the job or shop; the percentage inside it is that
-  financial topic, and a percentage or fraction of a quantity with nothing financial is `NUM.percentages`;
+  financial topic, and a percentage or fraction of a quantity with nothing financial is `NUM.percentages`, as is a
+  salary that only rises or falls by a percentage, once or year after year;
 - a "best deal" among three products is `FIN.best_deal` even where its marks are for a unit price; a direct or inverse
   proportion with no comparison to make is `NUM.proportion`;
 - a time plan or a journey with its time zones is `MEAS.time`, a speed, distance or time calculated alone is

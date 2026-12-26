@@ -3,7 +3,7 @@ TOPICS
 What a pupil already knows adds no second topic: adding, multiplying and rounding as steps, money, simple percentages inside a larger task, and reading one value from a table to use it.
 
 Nearly every part is set in a real situation, so a part has the topic of what its marks test, not of its story:
-- Pay, bonus, loan and savings calculations are `FIN`, and the percentage inside one is that financial topic. A percentage of a quantity with nothing financial, and a percentage profit or loss, are `NUM.percentages`.
+- Pay, bonus, loan and savings calculations are `FIN`, and the percentage inside one is that financial topic. A salary that only rises or falls by a percentage, once or year after year, is `NUM.percentages`. A percentage of a quantity with nothing financial, and a percentage profit or loss, are `NUM.percentages`.
 - A best deal among products is `FIN.best_deal`, even where the marks are for a unit price. A direct or inverse proportion with nothing to compare is `NUM.proportion`.
 - A time plan, or a journey with time zones, is `MEAS.time`; a speed, distance or time calculated alone is `NUM.speed`. A precedence table, a critical path or the least time for tasks is `MEAS.precedence`.
 - A mean, range or standard deviation calculated, and two data sets compared by them, are `STAT.statistics`. A diagram drawn from data is `STAT.diagrams`; a value or trend read from one is `DATA.interpreting`.

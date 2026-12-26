@@ -304,7 +304,10 @@
    {
     "label": "c.i",
     "marks": 4,
-    "topic": "DATA.conditional",
+    "topic": "DATA.probability",
+    "secondary_topics": [
+     "DATA.conditional"
+    ],
     "skills": [],
     "kind": "problem",
     "relationships": [],
